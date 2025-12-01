@@ -1,0 +1,179 @@
+# Stellux 项目 Makefile
+# 用于编译整个微服务项目
+
+.PHONY: all clean install compile test package help framework services datasource blade-services trade-services docker-build
+
+# 默认目标
+.DEFAULT_GOAL := help
+
+# Maven 配置
+MVN := mvn
+MVN_SETTINGS := -s .mvn/settings.xml
+MVN_OPTS := -DskipTests
+MVN_PARALLEL := -T 4C
+
+# 项目版本
+VERSION := 3.3.1.RELEASE
+
+# 颜色输出
+GREEN := \033[0;32m
+YELLOW := \033[0;33m
+RED := \033[0;31m
+NC := \033[0m # No Color
+
+# ==================== 帮助信息 ====================
+help: ## 显示帮助信息
+	@echo "$(GREEN)Stellux 项目编译工具$(NC)"
+	@echo ""
+	@echo "$(YELLOW)可用命令：$(NC)"
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  $(GREEN)%-20s$(NC) %s\n", $$1, $$2}'
+	@echo ""
+	@echo "$(YELLOW)编译顺序：$(NC)"
+	@echo "  1. make framework      # 编译框架模块"
+	@echo "  2. make all            # 编译所有模块"
+	@echo ""
+
+# ==================== 完整编译 ====================
+all: check-env framework install ## 编译整个项目（推荐）
+	@echo "$(GREEN)✅ 所有模块编译完成！$(NC)"
+
+# ==================== 环境检查 ====================
+check-env: ## 检查编译环境
+	@echo "$(YELLOW)>>> 检查编译环境...$(NC)"
+	@java -version
+	@echo ""
+	@$(MVN) -version
+	@echo ""
+
+# ==================== 框架编译 ====================
+framework: ## 编译 bladex-framework 框架
+	@echo "$(YELLOW)>>> 编译框架模块 bladex-framework...$(NC)"
+	@cd bladex-framework && $(MVN) clean install $(MVN_OPTS) -s ../.mvn/settings.xml
+	@echo "$(GREEN)✅ 框架编译完成$(NC)"
+	@echo ""
+
+# ==================== 根项目编译 ====================
+install: ## 编译并安装所有模块到本地仓库
+	@echo "$(YELLOW)>>> 编译根项目（包含所有子模块）...$(NC)"
+	@$(MVN) clean install $(MVN_OPTS) $(MVN_SETTINGS)
+	@echo "$(GREEN)✅ 根项目编译完成$(NC)"
+	@echo ""
+
+# ==================== 仅打包不安装 ====================
+package: check-env framework ## 仅打包，不安装到本地仓库
+	@echo "$(YELLOW)>>> 打包所有模块...$(NC)"
+	@$(MVN) clean package $(MVN_OPTS) $(MVN_SETTINGS) $(MVN_PARALLEL)
+	@echo "$(GREEN)✅ 打包完成$(NC)"
+
+# ==================== 分模块编译 ====================
+blade-common: ## 编译 blade-common 模块
+	@echo "$(YELLOW)>>> 编译 blade-common...$(NC)"
+	@cd blade-common && $(MVN) clean install $(MVN_OPTS) -s ../.mvn/settings.xml
+
+blade-service-api: ## 编译 blade-service-api 模块
+	@echo "$(YELLOW)>>> 编译 blade-service-api...$(NC)"
+	@cd blade-service-api && $(MVN) clean install $(MVN_OPTS) -s ../.mvn/settings.xml
+
+trade-service-api: ## 编译 trade-service-api 模块
+	@echo "$(YELLOW)>>> 编译 trade-service-api...$(NC)"
+	@cd trade-service-api && $(MVN) clean install $(MVN_OPTS) -s ../.mvn/settings.xml
+
+datasource: ## 编译数据源适配器 trade-datasource-jar
+	@echo "$(YELLOW)>>> 编译数据源适配器 trade-datasource-jar...$(NC)"
+	@cd trade-datasource-jar && $(MVN) clean install $(MVN_OPTS) -s ../.mvn/settings.xml
+
+blade-services: ## 编译所有 blade-service 服务
+	@echo "$(YELLOW)>>> 编译 blade-service 服务...$(NC)"
+	@cd blade-service && $(MVN) clean install $(MVN_OPTS) -s ../.mvn/settings.xml
+
+trade-services: ## 编译所有 trade-service 服务
+	@echo "$(YELLOW)>>> 编译 trade-service 服务...$(NC)"
+	@cd trade-service && $(MVN) clean install $(MVN_OPTS) -s ../.mvn/settings.xml
+
+# ==================== 按顺序编译 ====================
+compile-ordered: check-env ## 按依赖顺序逐个编译（调试用）
+	@echo "$(YELLOW)>>> 按依赖顺序编译所有模块...$(NC)"
+	@make framework
+	@make blade-common
+	@make blade-service-api
+	@make trade-service-api
+	@make datasource
+	@make blade-services
+	@make trade-services
+	@echo "$(GREEN)✅ 按顺序编译完成！$(NC)"
+
+# ==================== 清理 ====================
+clean: ## 清理所有编译产物
+	@echo "$(YELLOW)>>> 清理所有模块...$(NC)"
+	@$(MVN) clean $(MVN_SETTINGS)
+	@cd bladex-framework && $(MVN) clean -s ../.mvn/settings.xml
+	@echo "$(GREEN)✅ 清理完成$(NC)"
+
+clean-all: clean ## 清理所有编译产物（包括 target 目录）
+	@echo "$(YELLOW)>>> 深度清理...$(NC)"
+	@find . -type d -name "target" -exec rm -rf {} + 2>/dev/null || true
+	@echo "$(GREEN)✅ 深度清理完成$(NC)"
+
+# ==================== 测试 ====================
+test: ## 运行所有测试
+	@echo "$(YELLOW)>>> 运行测试...$(NC)"
+	@$(MVN) test $(MVN_SETTINGS)
+
+# ==================== Docker 相关 ====================
+docker-build: ## 构建所有 Docker 镜像
+	@echo "$(YELLOW)>>> 构建 Docker 镜像...$(NC)"
+	@$(MVN) clean package docker:build $(MVN_SETTINGS) $(MVN_PARALLEL)
+	@echo "$(GREEN)✅ Docker 镜像构建完成$(NC)"
+
+docker-push: ## 推送 Docker 镜像到仓库
+	@echo "$(YELLOW)>>> 推送 Docker 镜像...$(NC)"
+	@$(MVN) docker:push $(MVN_SETTINGS)
+	@echo "$(GREEN)✅ Docker 镜像推送完成$(NC)"
+
+# ==================== 快速编译（开发模式） ====================
+quick: ## 快速编译（跳过测试和文档）
+	@echo "$(YELLOW)>>> 快速编译模式...$(NC)"
+	@$(MVN) clean install -DskipTests -Dmaven.javadoc.skip=true $(MVN_SETTINGS) $(MVN_PARALLEL)
+	@echo "$(GREEN)✅ 快速编译完成$(NC)"
+
+incremental: ## 增量编译（不清理，仅编译变更）
+	@echo "$(YELLOW)>>> 增量编译模式（不执行 clean）...$(NC)"
+	@cd bladex-framework && $(MVN) install $(MVN_OPTS) -s ../.mvn/settings.xml
+	@$(MVN) install $(MVN_OPTS) $(MVN_SETTINGS)
+	@echo "$(GREEN)✅ 增量编译完成$(NC)"
+
+# ==================== 仅编译特定服务 ====================
+gateway: ## 编译 blade-gateway
+	@cd blade-service/blade-gateway && $(MVN) clean package $(MVN_OPTS) -s ../../.mvn/settings.xml
+
+auth: ## 编译 blade-auth
+	@cd blade-service/blade-auth && $(MVN) clean package $(MVN_OPTS) -s ../../.mvn/settings.xml
+
+system: ## 编译 blade-system
+	@cd blade-service/blade-system && $(MVN) clean package $(MVN_OPTS) -s ../../.mvn/settings.xml
+
+license: ## 编译 blade-license
+	@cd blade-service/blade-license && $(MVN) clean package $(MVN_OPTS) -s ../../.mvn/settings.xml
+
+trade-core: ## 编译 trade-core
+	@cd trade-service/trade-core && $(MVN) clean package $(MVN_OPTS) -s ../../.mvn/settings.xml
+
+trade-market: ## 编译 trade-market
+	@cd trade-service/trade-market && $(MVN) clean package $(MVN_OPTS) -s ../../.mvn/settings.xml
+
+trade-payment: ## 编译 trade-payment
+	@cd trade-service/trade-payment && $(MVN) clean package $(MVN_OPTS) -s ../../.mvn/settings.xml
+
+# ==================== 查看编译结果 ====================
+list-jars: ## 列出所有生成的 JAR 文件
+	@echo "$(YELLOW)>>> 查找生成的 JAR 文件...$(NC)"
+	@find . -name "*.jar" -path "*/target/*" -not -path "*/original-*" | grep -v "\.flattened" | sort
+
+# ==================== 版本信息 ====================
+version: ## 显示项目版本信息
+	@echo "$(GREEN)项目版本: $(VERSION)$(NC)"
+	@echo "JDK 版本:"
+	@java -version
+	@echo ""
+	@echo "Maven 版本:"
+	@$(MVN) -version
