@@ -13,18 +13,18 @@
     <name>${project.artifactId}</name>
     <version>${project.parent.version}</version>
     <packaging>jar</packaging>
-    <description>plugin-customize-version:2.0.0.RELEASE</description>
+    <description>plugin-customize-version:1.2.0.RELEASE</description>
 
     <properties>
-        <java.version>17</java.version>
-        <maven.plugin.version>3.11.0</maven.plugin.version>
+        <java.version>1.8</java.version>
+        <maven.plugin.version>3.8.1</maven.plugin.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
-        <blade.version>4.7.0.RELEASE</blade.version>
-        <spring.integration.mqtt.version>6.3.2</spring.integration.mqtt.version>
+
+        <spring.integration.mqtt.version>5.3.8.RELEASE</spring.integration.mqtt.version>
         <alibaba.fastjson.version>1.2.80</alibaba.fastjson.version>
-        <spring.autoconfigure.version>3.2.7</spring.autoconfigure.version>
+        <spring.autoconfigure.version>2.7.1</spring.autoconfigure.version>
     </properties>
 
     <dependencies>
@@ -32,19 +32,13 @@
         <dependency>
             <groupId>org.springblade</groupId>
             <artifactId>blade-core-auto</artifactId>
-            <version>${blade.version}</version>
+            <version>${parent.version}</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>org.springblade</groupId>
             <artifactId>blade-core-tool</artifactId>
-            <version>${blade.version}</version>
-        </dependency>
-
-        <dependency>
-            <groupId>org.springblade</groupId>
-            <artifactId>blade-starter-redis</artifactId>
-            <version>${blade.version}</version>
+            <version>${parent.version}</version>
         </dependency>
 
         <!-- MQTT插件-->
@@ -53,19 +47,11 @@
             <artifactId>spring-integration-mqtt</artifactId>
             <version>${spring.integration.mqtt.version}</version>
         </dependency>
-        <!-- mqttv3 -->
-        <dependency>
-            <groupId>org.eclipse.paho</groupId>
-            <artifactId>org.eclipse.paho.client.mqttv3</artifactId>
-            <version>1.2.5</version>
-        </dependency>
-
         <!-- 自动装配 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-autoconfigure</artifactId>
             <version>${spring.autoconfigure.version}</version>
-            <scope>provided</scope>
         </dependency>
         <!-- fastjson -->
         <dependency>

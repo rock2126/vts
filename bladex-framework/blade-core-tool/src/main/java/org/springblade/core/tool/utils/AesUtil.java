@@ -1,27 +1,18 @@
-/**
- * BladeX Commercial License Agreement
- * Copyright (c) 2018-2099, https://bladex.cn. All rights reserved.
- * <p>
- * Use of this software is governed by the Commercial License Agreement
- * obtained after purchasing a license from BladeX.
- * <p>
- * 1. This software is for development use only under a valid license
- * from BladeX.
- * <p>
- * 2. Redistribution of this software's source code to any third party
- * without a commercial license is strictly prohibited.
- * <p>
- * 3. Licensees may copyright their own code but cannot use segments
- * from this software for such purposes. Copyright of this software
- * remains with BladeX.
- * <p>
- * Using this software signifies agreement to this License, and the software
- * must not be used for illegal purposes.
- * <p>
- * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY. The author is
- * not liable for any claims arising from secondary or illegal development.
- * <p>
- * Author: DreamLu (596392912@qq.com)
+/*
+ *      Copyright (c) 2018-2028, DreamLu All rights reserved.
+ *
+ *  Redistribution and use in source and binary forms, with or without
+ *  modification, are permitted provided that the following conditions are met:
+ *
+ *  Redistributions of source code must retain the above copyright notice,
+ *  this list of conditions and the following disclaimer.
+ *  Redistributions in binary form must reproduce the above copyright
+ *  notice, this list of conditions and the following disclaimer in the
+ *  documentation and/or other materials provided with the distribution.
+ *  Neither the name of the dreamlu.net developer nor the names of its
+ *  contributors may be used to endorse or promote products derived from
+ *  this software without specific prior written permission.
+ *  Author: DreamLu 卢春梦 (596392912@qq.com)
  */
 package org.springblade.core.tool.utils;
 
@@ -32,10 +23,8 @@ import javax.crypto.Cipher;
 import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.Charset;
-import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Objects;
-import java.util.function.Function;
 
 /**
  * 完全兼容微信所使用的AES加密工具类
@@ -44,65 +33,103 @@ import java.util.function.Function;
  * @author L.cm
  */
 public class AesUtil {
+
 	public static final Charset DEFAULT_CHARSET = Charsets.UTF_8;
 
+	/**
+	 * 获取密钥
+	 *
+	 * @return {String}
+	 */
 	public static String genAesKey() {
 		return StringUtil.random(32);
 	}
 
 	/**
-	 * 转换成mysql aes
+	 * 加密
 	 *
-	 * @param key key
-	 * @return SecretKeySpec
+	 * @param content    文本内容
+	 * @param aesTextKey 文本密钥
+	 * @return byte[]
 	 */
-	public static SecretKeySpec genMySqlAesKey(final byte[] key) {
-		final byte[] finalKey = new byte[16];
-		int i = 0;
-		for (byte b : key) {
-			finalKey[i++ % 16] ^= b;
-		}
-		return new SecretKeySpec(finalKey, "AES");
-	}
-
-	/**
-	 * 转换成mysql aes
-	 *
-	 * @param key key
-	 * @return SecretKeySpec
-	 */
-	public static SecretKeySpec genMySqlAesKey(final String key) {
-		return genMySqlAesKey(key.getBytes(DEFAULT_CHARSET));
-	}
-
-	public static String encryptToHex(String content, String aesTextKey) {
-		return HexUtil.encodeToString(encrypt(content, aesTextKey));
-	}
-
-	public static String encryptToHex(byte[] content, String aesTextKey) {
-		return HexUtil.encodeToString(encrypt(content, aesTextKey));
-	}
-
-	public static String encryptToBase64(String content, String aesTextKey) {
-		return Base64Util.encodeToString(encrypt(content, aesTextKey));
-	}
-
-	public static String encryptToBase64(byte[] content, String aesTextKey) {
-		return Base64Util.encodeToString(encrypt(content, aesTextKey));
-	}
-
 	public static byte[] encrypt(String content, String aesTextKey) {
 		return encrypt(content.getBytes(DEFAULT_CHARSET), aesTextKey);
 	}
 
+	/**
+	 * 加密
+	 *
+	 * @param content    文本内容
+	 * @param charset    编码
+	 * @param aesTextKey 文本密钥
+	 * @return byte[]
+	 */
 	public static byte[] encrypt(String content, Charset charset, String aesTextKey) {
 		return encrypt(content.getBytes(charset), aesTextKey);
 	}
 
+	/**
+	 * 加密
+	 *
+	 * @param content    内容
+	 * @param aesTextKey 文本密钥
+	 * @return byte[]
+	 */
 	public static byte[] encrypt(byte[] content, String aesTextKey) {
 		return encrypt(content, Objects.requireNonNull(aesTextKey).getBytes(DEFAULT_CHARSET));
 	}
 
+	/**
+	 * hex加密
+	 *
+	 * @param content    文本内容
+	 * @param aesTextKey 文本密钥
+	 * @return {String}
+	 */
+	public static String encryptToHex(String content, String aesTextKey) {
+		return HexUtil.encodeToString(encrypt(content, aesTextKey));
+	}
+
+	/**
+	 * hex加密
+	 *
+	 * @param content    内容
+	 * @param aesTextKey 文本密钥
+	 * @return {String}
+	 */
+	public static String encryptToHex(byte[] content, String aesTextKey) {
+		return HexUtil.encodeToString(encrypt(content, aesTextKey));
+	}
+
+	/**
+	 * Base64加密
+	 *
+	 * @param content    文本内容
+	 * @param aesTextKey 文本密钥
+	 * @return {String}
+	 */
+	public static String encryptToBase64(String content, String aesTextKey) {
+		return Base64Util.encodeToString(encrypt(content, aesTextKey));
+	}
+
+	/**
+	 * Base64加密
+	 *
+	 * @param content    内容
+	 * @param aesTextKey 文本密钥
+	 * @return {String}
+	 */
+	public static String encryptToBase64(byte[] content, String aesTextKey) {
+		return Base64Util.encodeToString(encrypt(content, aesTextKey));
+	}
+
+	/**
+	 * hex解密
+	 *
+	 * @param content    文本内容
+	 * @param aesTextKey 文本密钥
+	 * @return {String}
+	 */
 	@Nullable
 	public static String decryptFormHexToString(@Nullable String content, String aesTextKey) {
 		byte[] hexBytes = decryptFormHex(content, aesTextKey);
@@ -112,6 +139,13 @@ public class AesUtil {
 		return new String(hexBytes, DEFAULT_CHARSET);
 	}
 
+	/**
+	 * hex解密
+	 *
+	 * @param content    文本内容
+	 * @param aesTextKey 文本密钥
+	 * @return byte[]
+	 */
 	@Nullable
 	public static byte[] decryptFormHex(@Nullable String content, String aesTextKey) {
 		if (StringUtil.isBlank(content)) {
@@ -120,10 +154,24 @@ public class AesUtil {
 		return decryptFormHex(content.getBytes(DEFAULT_CHARSET), aesTextKey);
 	}
 
+	/**
+	 * hex解密
+	 *
+	 * @param content    内容
+	 * @param aesTextKey 文本密钥
+	 * @return byte[]
+	 */
 	public static byte[] decryptFormHex(byte[] content, String aesTextKey) {
 		return decrypt(HexUtil.decode(content), aesTextKey);
 	}
 
+	/**
+	 * Base64解密
+	 *
+	 * @param content    文本内容
+	 * @param aesTextKey 文本密钥
+	 * @return {String}
+	 */
 	@Nullable
 	public static String decryptFormBase64ToString(@Nullable String content, String aesTextKey) {
 		byte[] hexBytes = decryptFormBase64(content, aesTextKey);
@@ -133,6 +181,13 @@ public class AesUtil {
 		return new String(hexBytes, DEFAULT_CHARSET);
 	}
 
+	/**
+	 * Base64解密
+	 *
+	 * @param content    文本内容
+	 * @param aesTextKey 文本密钥
+	 * @return byte[]
+	 */
 	@Nullable
 	public static byte[] decryptFormBase64(@Nullable String content, String aesTextKey) {
 		if (StringUtil.isBlank(content)) {
@@ -141,26 +196,69 @@ public class AesUtil {
 		return decryptFormBase64(content.getBytes(DEFAULT_CHARSET), aesTextKey);
 	}
 
+	/**
+	 * Base64解密
+	 *
+	 * @param content    内容
+	 * @param aesTextKey 文本密钥
+	 * @return byte[]
+	 */
 	public static byte[] decryptFormBase64(byte[] content, String aesTextKey) {
 		return decrypt(Base64Util.decode(content), aesTextKey);
 	}
 
+	/**
+	 * 解密
+	 *
+	 * @param content    内容
+	 * @param aesTextKey 文本密钥
+	 * @return {String}
+	 */
 	public static String decryptToString(byte[] content, String aesTextKey) {
 		return new String(decrypt(content, aesTextKey), DEFAULT_CHARSET);
 	}
 
+	/**
+	 * 解密
+	 *
+	 * @param content    内容
+	 * @param aesTextKey 文本密钥
+	 * @return byte[]
+	 */
 	public static byte[] decrypt(byte[] content, String aesTextKey) {
 		return decrypt(content, Objects.requireNonNull(aesTextKey).getBytes(DEFAULT_CHARSET));
 	}
 
+	/**
+	 * 解密
+	 *
+	 * @param content 内容
+	 * @param aesKey  密钥
+	 * @return byte[]
+	 */
 	public static byte[] encrypt(byte[] content, byte[] aesKey) {
 		return aes(Pkcs7Encoder.encode(content), aesKey, Cipher.ENCRYPT_MODE);
 	}
 
+	/**
+	 * 加密
+	 *
+	 * @param encrypted 内容
+	 * @param aesKey    密钥
+	 * @return byte[]
+	 */
 	public static byte[] decrypt(byte[] encrypted, byte[] aesKey) {
 		return Pkcs7Encoder.decode(aes(encrypted, aesKey, Cipher.DECRYPT_MODE));
 	}
 
+	/**
+	 * ase加密
+	 *
+	 * @param encrypted 内容
+	 * @param aesKey    密钥
+	 * @param mode      模式
+	 * @return byte[]
+	 */
 	private static byte[] aes(byte[] encrypted, byte[] aesKey, int mode) {
 		Assert.isTrue(aesKey.length == 32, "IllegalAesKey, aesKey's length must be 32");
 		try {
@@ -174,86 +272,38 @@ public class AesUtil {
 		}
 	}
 
-
 	/**
-	 * 兼容 mysql 的 aes 加密
-	 *
-	 * @param input  input
-	 * @param aesKey aesKey
-	 * @return byte array
+	 * 提供基于PKCS7算法的加解密接口.
 	 */
-	public static byte[] encryptMysql(String input, String aesKey) {
-		return encryptMysql(input, aesKey, Function.identity());
-	}
+	private static class Pkcs7Encoder {
+		private static final int BLOCK_SIZE = 32;
 
-	/**
-	 * 兼容 mysql 的 aes 加密
-	 *
-	 * @param input  input
-	 * @param aesKey aesKey
-	 * @param <T>    泛型标记
-	 * @return T 泛型对象
-	 */
-	public static <T> T encryptMysql(String input, String aesKey, Function<byte[], T> mapper) {
-		try {
-			Cipher cipher = Cipher.getInstance("AES/ECB/PKCS5Padding");
-			cipher.init(Cipher.ENCRYPT_MODE, genMySqlAesKey(aesKey));
-			byte[] bytes = cipher.doFinal(input.getBytes(StandardCharsets.UTF_8));
-			return mapper.apply(bytes);
-		} catch (Exception e) {
-			throw Exceptions.unchecked(e);
+		private static byte[] encode(byte[] src) {
+			int count = src.length;
+			// 计算需要填充的位数
+			int amountToPad = BLOCK_SIZE - (count % BLOCK_SIZE);
+			// 获得补位所用的字符
+			byte pad = (byte) (amountToPad & 0xFF);
+			byte[] pads = new byte[amountToPad];
+			for (int index = 0; index < amountToPad; index++) {
+				pads[index] = pad;
+			}
+			int length = count + amountToPad;
+			byte[] dest = new byte[length];
+			System.arraycopy(src, 0, dest, 0, count);
+			System.arraycopy(pads, 0, dest, count, amountToPad);
+			return dest;
+		}
+
+		private static byte[] decode(byte[] decrypted) {
+			int pad = decrypted[decrypted.length - 1];
+			if (pad < 1 || pad > BLOCK_SIZE) {
+				pad = 0;
+			}
+			if (pad > 0) {
+				return Arrays.copyOfRange(decrypted, 0, decrypted.length - pad);
+			}
+			return decrypted;
 		}
 	}
-
-	/**
-	 * 兼容 mysql 的 aes 加密
-	 *
-	 * @param input  input
-	 * @param aesKey aesKey
-	 * @return byte 数组
-	 */
-	public static byte[] decryptMysql(String input, String aesKey) {
-		return decryptMysql(input, txt -> txt.getBytes(DEFAULT_CHARSET), aesKey);
-	}
-
-	/**
-	 * 兼容 mysql 的 aes 加密
-	 *
-	 * @param input  input
-	 * @param aesKey aesKey
-	 * @return byte 数组
-	 */
-	public static byte[] decryptMysql(String input, Function<String, byte[]> inputMapper, String aesKey) {
-		try {
-			Cipher cipher = Cipher.getInstance("AES/ECB/PKCS5Padding");
-			cipher.init(Cipher.DECRYPT_MODE, genMySqlAesKey(aesKey));
-			return cipher.doFinal(inputMapper.apply(input));
-		} catch (Exception e) {
-			throw Exceptions.unchecked(e);
-		}
-	}
-
-	/**
-	 * 兼容 mysql 的 aes 加密
-	 *
-	 * @param input       input
-	 * @param inputMapper Function
-	 * @param aesKey      aesKey
-	 * @return 字符串
-	 */
-	public static String decryptMysqlToString(String input, Function<String, byte[]> inputMapper, String aesKey) {
-		return new String(decryptMysql(input, inputMapper, aesKey), DEFAULT_CHARSET);
-	}
-
-	/**
-	 * 兼容 mysql 的 aes 加密
-	 *
-	 * @param input  input
-	 * @param aesKey aesKey
-	 * @return 字符串
-	 */
-	public static String decryptMysqlToString(String input, String aesKey) {
-		return decryptMysqlToString(input, txt -> txt.getBytes(DEFAULT_CHARSET), aesKey);
-	}
-
 }

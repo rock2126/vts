@@ -1,27 +1,18 @@
-/**
- * BladeX Commercial License Agreement
- * Copyright (c) 2018-2099, https://bladex.cn. All rights reserved.
- * <p>
- * Use of this software is governed by the Commercial License Agreement
- * obtained after purchasing a license from BladeX.
- * <p>
- * 1. This software is for development use only under a valid license
- * from BladeX.
- * <p>
- * 2. Redistribution of this software's source code to any third party
- * without a commercial license is strictly prohibited.
- * <p>
- * 3. Licensees may copyright their own code but cannot use segments
- * from this software for such purposes. Copyright of this software
- * remains with BladeX.
- * <p>
- * Using this software signifies agreement to this License, and the software
- * must not be used for illegal purposes.
- * <p>
- * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY. The author is
- * not liable for any claims arising from secondary or illegal development.
- * <p>
- * Author: Chill Zhuang (bladejava@qq.com)
+/*
+ *      Copyright (c) 2018-2028, Chill Zhuang All rights reserved.
+ *
+ *  Redistribution and use in source and binary forms, with or without
+ *  modification, are permitted provided that the following conditions are met:
+ *
+ *  Redistributions of source code must retain the above copyright notice,
+ *  this list of conditions and the following disclaimer.
+ *  Redistributions in binary form must reproduce the above copyright
+ *  notice, this list of conditions and the following disclaimer in the
+ *  documentation and/or other materials provided with the distribution.
+ *  Neither the name of the dreamlu.net developer nor the names of its
+ *  contributors may be used to endorse or promote products derived from
+ *  this software without specific prior written permission.
+ *  Author: Chill 庄骞 (smallchill@163.com)
  */
 package org.springblade.develop.support;
 
@@ -32,7 +23,6 @@ import com.baomidou.mybatisplus.generator.config.builder.CustomFile;
 import com.baomidou.mybatisplus.generator.config.po.TableInfo;
 import com.baomidou.mybatisplus.generator.engine.BeetlTemplateEngine;
 import lombok.AllArgsConstructor;
-import org.springblade.core.tool.utils.Func;
 import org.springblade.core.tool.utils.StringUtil;
 
 import java.io.File;
@@ -49,10 +39,6 @@ public class BladeTemplateEngine extends BeetlTemplateEngine {
 
 	private String outputDir;
 	private String outputWebDir;
-	/**
-	 * 默认父级菜单ID(工作台菜单)
-	 */
-	private static final String PARENT_MENU_ID = "1123598815738675201";
 
 	@Override
 	protected void outputCustomFile(List<CustomFile> customFiles, TableInfo tableInfo, Map<String, Object> objectMap) {
@@ -60,8 +46,6 @@ public class BladeTemplateEngine extends BeetlTemplateEngine {
 		String serviceCode = String.valueOf(objectMap.get("serviceCode"));
 		String modelCode = String.valueOf(objectMap.get("modelCode"));
 		String entityName = String.valueOf(objectMap.get("modelClass"));
-		String menuId = String.valueOf(objectMap.get("menuId"));
-		Boolean hasMenuSql = Func.toBoolean(objectMap.get("hasMenuSql"));
 		String entityNameLower = entityName.toLowerCase();
 
 		customFiles.forEach(customFile -> {
@@ -69,8 +53,7 @@ public class BladeTemplateEngine extends BeetlTemplateEngine {
 			String value = customFile.getTemplatePath();
 			String outputPath = getPathInfo(OutputFile.parent);
 			objectMap.put("entityKey", entityNameLower);
-			if (StringUtil.equals(key, "menu.sql") && hasMenuSql) {
-				objectMap.put("parentMenuId", StringUtil.isBlank(menuId) ? PARENT_MENU_ID : menuId);
+			if (StringUtil.equals(key, "menu.sql")) {
 				objectMap.put("menuId", IdWorker.getId());
 				objectMap.put("addMenuId", IdWorker.getId());
 				objectMap.put("editMenuId", IdWorker.getId());
@@ -79,15 +62,15 @@ public class BladeTemplateEngine extends BeetlTemplateEngine {
 				outputPath = outputDir + StringPool.SLASH + "sql" + StringPool.SLASH + entityNameLower + ".menu.sql";
 			}
 			if (StringUtil.equals(key, "entityVO.java")) {
-				outputPath = outputDir + StringPool.SLASH + packageName.replace(StringPool.DOT, StringPool.SLASH) + StringPool.SLASH + "/pojo/vo" + StringPool.SLASH + entityName + "VO" + StringPool.DOT_JAVA;
+				outputPath = outputDir + StringPool.SLASH + packageName.replace(StringPool.DOT, StringPool.SLASH) + StringPool.SLASH + "vo" + StringPool.SLASH + entityName + "VO" + StringPool.DOT_JAVA;
 			}
 
 			if (StringUtil.equals(key, "entityDTO.java")) {
-				outputPath = outputDir + StringPool.SLASH + packageName.replace(StringPool.DOT, StringPool.SLASH) + StringPool.SLASH + "/pojo/dto" + StringPool.SLASH + entityName + "DTO" + StringPool.DOT_JAVA;
+				outputPath = outputDir + StringPool.SLASH + packageName.replace(StringPool.DOT, StringPool.SLASH) + StringPool.SLASH + "dto" + StringPool.SLASH + entityName + "DTO" + StringPool.DOT_JAVA;
 			}
 
 			if (StringUtil.equals(key, "entityExcel.java")) {
-				outputPath = outputDir + StringPool.SLASH + packageName.replace(StringPool.DOT, StringPool.SLASH) + StringPool.SLASH + "/excel" + StringPool.SLASH + entityName + "Excel" + StringPool.DOT_JAVA;
+				outputPath = outputDir + StringPool.SLASH + packageName.replace(StringPool.DOT, StringPool.SLASH) + StringPool.SLASH + "excel" + StringPool.SLASH + entityName + "Excel" + StringPool.DOT_JAVA;
 			}
 
 			if (StringUtil.equals(key, "wrapper.java")) {

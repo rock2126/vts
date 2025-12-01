@@ -14,10 +14,6 @@
     <version>${project.parent.version}</version>
     <packaging>jar</packaging>
 
-    <properties>
-        <module.name>org.springblade.blade.core.auto</module.name>
-    </properties>
-
     <build>
         <plugins>
             <plugin>

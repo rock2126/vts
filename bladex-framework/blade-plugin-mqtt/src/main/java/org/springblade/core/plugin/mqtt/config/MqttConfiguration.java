@@ -1,26 +1,15 @@
 package org.springblade.core.plugin.mqtt.config;
 
-import jakarta.annotation.PostConstruct;
-import lombok.Data;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.paho.client.mqttv3.MqttConnectOptions;
 import org.springblade.core.plugin.mqtt.constant.MqttConstant;
-import org.springblade.core.plugin.mqtt.handler.MqttConsumerMessageHandler;
-import org.springblade.core.plugin.mqtt.handler.MqttConsumerServiceFactory;
-import org.springblade.core.plugin.mqtt.handler.MqttUCLockHandle;
 import org.springblade.core.plugin.mqtt.props.MqttProperties;
-import org.springblade.core.plugin.mqtt.service.IMqttConsumerCustomService;
-import org.springblade.core.plugin.mqtt.service.IMqttConsumerService;
-import org.springblade.core.redis.cache.BladeRedis;
 import org.springblade.core.tool.utils.Func;
 import org.springblade.core.tool.utils.StringUtil;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
 import org.springframework.integration.annotation.IntegrationComponentScan;
 import org.springframework.integration.annotation.MessagingGateway;
 import org.springframework.integration.annotation.ServiceActivator;
@@ -36,11 +25,12 @@ import org.springframework.messaging.MessageChannel;
 import org.springframework.messaging.MessageHandler;
 import org.springframework.messaging.handler.annotation.Header;
 
-import java.net.InetAddress;
+import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
+import java.net.Inet4Address;
 import java.net.UnknownHostException;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
+import static org.springblade.core.plugin.mqtt.constant.MqttConstant.DEFAULT_QOS;
 import static org.springblade.core.plugin.mqtt.constant.MqttConstant.TOPIC_SEPARATOR;
 
 
@@ -48,104 +38,88 @@ import static org.springblade.core.plugin.mqtt.constant.MqttConstant.TOPIC_SEPAR
  * spring mqtt 组件
  */
 @Slf4j
-@Data
-@Configuration("mqttConfiguration")
-@RequiredArgsConstructor
+@Configuration
 @IntegrationComponentScan
-@EnableConfigurationProperties(MqttProperties.class) //开启使用映射实体对象
+// 控制是否开启加载，只有属性值为true才加载
 @ConditionalOnProperty(value = MqttProperties.PROPERTIES_PREFIX + ".enabled", havingValue = "true")
 public class MqttConfiguration {
 	/**
-	 * 应用上下文
+	 * mqtt属性
 	 */
-	private final ApplicationContext applicationContext;
+	@Resource
+	private MqttProperties props;
+
+	@Resource
+	private Environment environment;
 
 	/**
-	 * mqtt配置
-	 */
-	private final MqttProperties props;
-
-	/**
-	 * 当前服务名
-	 */
-	@Value("${spring.application.name}")
-	private String serverName;
-
-	/**
-	 * 当前服务端口
-	 */
-	@Value("${server.port}")
-	private String port;
-
-
-	/**
-	 * 客户端名称
+	 * 客户端名称，拼接随机数
 	 */
 	private String clientId;
+
+	public String getClientId() {
+		return clientId;
+	}
 
 	/**
 	 * 定义MQTT 监听的全局变量
 	 */
 	private MqttPahoMessageDrivenChannelAdapter adapter;
 
+	public MqttPahoMessageDrivenChannelAdapter getAdapter() {
+		return adapter;
+	}
 
 	/**
-	 * 初始化 客户端ID
+	 * mqtt初始化
 	 */
 	@PostConstruct
-	public void mqttInitClientId() {
+	public void mqttInit() {
+		// 服务名称
+		String serverName = environment.getProperty("spring.application.name");
+		String port = environment.getProperty("server.port");
 		String ip = "0";
 		try {
-			ip = InetAddress.getLocalHost().getHostAddress();
+			ip = Inet4Address.getLocalHost().getHostAddress();
 		} catch (UnknownHostException e) {
-			log.warn("MQTT插件模块，获取主机IP地址失败");
+			e.printStackTrace();
 		}
-		// 组装客户端ID,{自定义前缀}@@{服务名}@@{客户端ID，规则：Client_客户端IP_端口}@@{5位随机串}
-		clientId = String.format("%s@@%s@@Client_%s_%s@@%s", props.getEnvPrefix(), serverName, ip, port, StringUtil.random(5));
-		log.debug("MQTT插件，初始化，客户端ID={}", clientId);
-		log.debug("MQTT插件，初始化，配置信息={}", props);
+		// 组装客户端ID,前缀@@服务名@@客户端ID@@客户端IP_端口@@随机串
+		if (Func.isEmpty(props.getClientId())) {
+			clientId = String.format("%s@@%s@@Client@@%s_%s@@%s",
+					props.getEnvPrefix(), serverName, ip, port, StringUtil.random(5));
+		} else {
+			clientId = String.format("%s@@%s@@%s@@%s_%s@@%s",
+					props.getEnvPrefix(), serverName, props.getClientId(), ip, port, StringUtil.random(5));
+		}
+		log.debug("MQTT插件模块，客户端[{}]初始化，属性信息={}", clientId, props);
 	}
 
 	/**
-	 * 初始化，策略工厂
-	 *
-	 * @return
-	 */
-	@Bean
-	public MqttConsumerServiceFactory mqttConsumerServiceFactory() {
-		log.info("MQTT插件，初始化，加载消费者服务策略");
-		Map<String, IMqttConsumerService> strategyMaps = new ConcurrentHashMap<>(3);
-		strategyMaps.putAll(applicationContext.getBeansOfType(IMqttConsumerService.class));
-
-		Map<String, IMqttConsumerCustomService> customStrategyMaps = new ConcurrentHashMap<>(3);
-		customStrategyMaps.putAll(applicationContext.getBeansOfType(IMqttConsumerCustomService.class));
-
-		return new MqttConsumerServiceFactory(strategyMaps, customStrategyMaps);
-	}
-
-	/**
-	 * 创建MqttPahoClientFactory，设置MQTT Broker连接属性
-	 * 注：如果使用SSL验证，也在这里设置
+	 * 创建MqttPahoClientFactory，设置MQTT Broker连接属性，如果使用SSL验证，也在这里设置
 	 *
 	 * @return
 	 */
 	@Bean
 	public MqttPahoClientFactory mqttClientFactory() {
+		// 获取连接信息
 		MqttConnectOptions options = new MqttConnectOptions();
-		// 设置主机地址、用户名、密码
+		// 设置主机地址
 		options.setServerURIs(Func.toStrArray(props.getHost()));
 		if (Func.isNotEmpty(props.getUser())) {
+			// 设置用户名
 			options.setUserName(props.getUser());
+			// 用户名非空时，密码不为空时，设置密码
 			if (Func.isNotEmpty(props.getPasswd())) {
+				// 设置密码
 				options.setPassword(props.getPasswd().toCharArray());
 			}
 		}
-		// 如要设置SSL证书，请在此处设置
 
-		options.setKeepAliveInterval(props.getKeepAliveInterval());
-		options.setAutomaticReconnect(props.getAutomaticReconnect());
-		log.info("MQTT插件，初始化，MqttConnectOptions参数={}", clientId, Func.toJson(options.getDebug()));
-
+		options.setKeepAliveInterval(Func.toInt(props.getKeepAliveInterval(), 60));
+		// 自动重连，默认否
+		options.setAutomaticReconnect(Func.toBoolean(props.getAutomaticReconnect(), Boolean.FALSE));
+		log.info("MQTT插件模块，客户端[{}]，MqttConnectOptions参数={}", clientId, options);
 		DefaultMqttPahoClientFactory factory = new DefaultMqttPahoClientFactory();
 		factory.setConnectionOptions(options);
 		return factory;
@@ -153,7 +127,7 @@ public class MqttConfiguration {
 
 
 	/**
-	 * 生产者，出站通道
+	 * MQTT 信息通道（生产者）
 	 */
 	@Bean(name = MqttConstant.OUTBOUND_CHANNEL)
 	public MessageChannel mqttOutboundChannel() {
@@ -161,31 +135,80 @@ public class MqttConfiguration {
 	}
 
 	/**
-	 * 生产者，消息处理器
+	 * MQTT 消息处理器 （生产者）
+	 * 通过 ServiceActivator 匹配
 	 *
 	 * @return
 	 */
 	@Bean
 	@ServiceActivator(inputChannel = MqttConstant.OUTBOUND_CHANNEL)
 	public MessageHandler mqttOutbound() {
-		String realClientId = String.format("%s_producer", clientId);
 		// 在这里进行mqttOutboundChannel的相关设置
-		MqttPahoMessageHandler messageHandler = new MqttPahoMessageHandler(realClientId, mqttClientFactory());
+		MqttPahoMessageHandler messageHandler = new MqttPahoMessageHandler(String.format("%s_producer", clientId), mqttClientFactory());
 		// 默认推送主题
 		if (Func.isNotEmpty(props.getOutboundDefaultTopic())) {
 			// 获取默认消费的真实地址后，进行设置
 			messageHandler.setDefaultTopic(String.format("%s%s%s", props.getEnvPrefix(), TOPIC_SEPARATOR, props.getOutboundDefaultTopic()));
+			log.info("MQTT插件模块，客户端[{}]，生产者，默认推送主题[{}]", clientId, props.getOutboundDefaultTopic());
+		} else {
+			log.info("MQTT插件模块，客户端[{}]，生产者，默认推送为空", clientId);
 		}
-		log.info("MQTT插件，生产者[{}]，默认推送主题[{}]", realClientId, props.getOutboundDefaultTopic());
 		// 如果设置成true，发送消息时将不会阻塞。
 		messageHandler.setAsync(true);
 		messageHandler.setAsyncEvents(false);
-		messageHandler.setCompletionTimeout(props.getOutboundCompletionTimeout());
+		messageHandler.setCompletionTimeout(Func.toLong(props.getOutboundCompletionTimeout(), 3000));
 		return messageHandler;
 	}
 
+
 	/**
-	 * 生产者，接口定义
+	 * MQTT 信息通道（消费者）
+	 */
+	@Bean(name = MqttConstant.INPUT_CHANNEL)
+	public MessageChannel mqttInboundChannel() {
+		return new DirectChannel();
+	}
+
+	/**
+	 * MQTT 消息订阅绑定（消费者）
+	 *
+	 * @return
+	 */
+	@Bean
+	public MessageProducer mqttInbound() {
+		String[] topicArray = new String[]{};
+		if (Func.isNotEmpty(props.getInboundTopic())) {
+			// 从配置文件获取默认绑定的主题（不带前缀），转化为真实的注册监听地址
+			topicArray = Func.toStrList(props.getInboundTopic()).stream().map(topic -> String.format("%s%s%s", props.getEnvPrefix(), TOPIC_SEPARATOR, topic)).toArray(String[]::new);
+			log.info("MQTT插件模块，客户端[{}]，消费者，默认订阅主题[{}]", clientId, props.getInboundTopic());
+		} else {
+			log.info("MQTT插件模块，客户端[{}]，消费者，默认订阅为空", clientId);
+		}
+		// adapter为全局变量，使用addTopic添加主题
+		adapter = new MqttPahoMessageDrivenChannelAdapter(String.format("%s_consumer", clientId), mqttClientFactory(), topicArray);
+
+		// 连接超时时间
+		adapter.setCompletionTimeout(Func.toLong(props.getInboundCompletionTimeout(), 5000));
+		adapter.setConverter(new DefaultPahoMessageConverter());
+		adapter.setQos(Func.toInt(props.getQos(), DEFAULT_QOS));
+
+		// 设置订阅通道
+		adapter.setOutputChannel(mqttInboundChannel());
+		return adapter;
+	}
+
+	/**
+	 * MQTT 消息处理器（消费者）
+	 * @return
+	 */
+//	@Bean
+//	@ServiceActivator(inputChannel = MqttConst.INPUT_CHANNEL)
+//	public MessageHandler mqttInboundHandle(){
+//		return new MqttConsumer();
+//	}
+
+	/**
+	 * 生产者
 	 */
 	@MessagingGateway(defaultRequestChannel = MqttConstant.OUTBOUND_CHANNEL)
 	public interface MqttProducer {
@@ -202,60 +225,4 @@ public class MqttConfiguration {
 		void sendToMqtt(@Header(MqttHeaders.TOPIC) String topic, @Header(MqttHeaders.QOS) int qos, String payload);
 	}
 
-
-	/**
-	 * 消费者，进站通道
-	 */
-	@Bean(name = MqttConstant.INPUT_CHANNEL)
-	public MessageChannel mqttInboundChannel() {
-		return new DirectChannel();
-	}
-
-	/**
-	 * 消费者，消息订阅
-	 *
-	 * @return
-	 */
-	@Bean
-	public MessageProducer mqttInbound() {
-		String realClient = String.format("%s_consumer", clientId);
-		String[] topicArray = new String[]{};
-		if (Func.isNotEmpty(props.getInboundTopic())) {
-			// 从配置文件获取默认绑定的主题（不带前缀），转化为真实的注册监听地址
-			topicArray = Func.toStrList(props.getInboundTopic()).stream().map(topic -> String.format("%s%s%s", props.getEnvPrefix(), TOPIC_SEPARATOR, topic)).toArray(String[]::new);
-		}
-		log.info("MQTT插件，消费者[{}]，默认订阅主题[{}]", realClient, props.getInboundTopic());
-		// adapter为全局变量，使用addTopic添加主题
-		adapter = new MqttPahoMessageDrivenChannelAdapter(realClient, mqttClientFactory(), topicArray);
-
-		// 连接超时时间
-		adapter.setCompletionTimeout(props.getInboundCompletionTimeout());
-		adapter.setConverter(new DefaultPahoMessageConverter());
-		adapter.setQos(props.getQos());
-
-		// 设置订阅通道
-		adapter.setOutputChannel(mqttInboundChannel());
-		return adapter;
-	}
-
-	/**
-	 * 消费者，消息处理器
-	 * @return
-	 */
-	@Bean
-	@ServiceActivator(inputChannel = MqttConstant.INPUT_CHANNEL)
-	public MessageHandler mqttInboundHandle(MqttConsumerServiceFactory mqttConsumerServiceFactory, MqttUCLockHandle lockHandle){
-		return new MqttConsumerMessageHandler(mqttConsumerServiceFactory, lockHandle);
-	}
-
-	/**
-	 * 唯一消费锁 实例
-	 *
-//	 * @param redis
-	 * @return
-	 */
-	@Bean
-	public MqttUCLockHandle uniqueConsumptionLock(BladeRedis redis) {
-		return new MqttUCLockHandle(redis);
-	}
 }

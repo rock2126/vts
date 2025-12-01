@@ -1,7 +1,7 @@
-import { BasicColumn } from '@/components/Table';
-import { FormSchema } from '@/components/Table';
-import { DescItem } from '@/components/Description/index';
-import { getDictList } from '@/api/system/system';
+import { BasicColumn } from '/@/components/Table';
+import { FormSchema } from '/@/components/Table';
+import { DescItem } from '/@/components/Description/index';
+import { getDictList } from '/@/api/system/system';
 
 
 export const columns: BasicColumn[] = [
@@ -19,7 +19,7 @@ export const searchFormSchema: FormSchema[] = [
       #for(x in prototypes) {
          #if(x.isQuery==1){
             {
-                field: "${x.propertyName!}_${x.queryType!}",
+                field: "${x.propertyName!}",
                 label: "${x.jdbcComment!}",
                 #if(x.componentType=="input"){
                 component: 'Input',

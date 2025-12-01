@@ -14,10 +14,6 @@
     <version>${project.parent.version}</version>
     <packaging>jar</packaging>
 
-    <properties>
-        <module.name>org.springblade.blade.core.log4j2</module.name>
-    </properties>
-
     <dependencies>
         <dependency>
             <groupId>org.springblade</groupId>

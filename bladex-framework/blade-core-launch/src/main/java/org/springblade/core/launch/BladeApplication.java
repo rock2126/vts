@@ -1,27 +1,18 @@
-/**
- * BladeX Commercial License Agreement
- * Copyright (c) 2018-2099, https://bladex.cn. All rights reserved.
- * <p>
- * Use of this software is governed by the Commercial License Agreement
- * obtained after purchasing a license from BladeX.
- * <p>
- * 1. This software is for development use only under a valid license
- * from BladeX.
- * <p>
- * 2. Redistribution of this software's source code to any third party
- * without a commercial license is strictly prohibited.
- * <p>
- * 3. Licensees may copyright their own code but cannot use segments
- * from this software for such purposes. Copyright of this software
- * remains with BladeX.
- * <p>
- * Using this software signifies agreement to this License, and the software
- * must not be used for illegal purposes.
- * <p>
- * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY. The author is
- * not liable for any claims arising from secondary or illegal development.
- * <p>
- * Author: Chill Zhuang (bladejava@qq.com)
+/*
+ *      Copyright (c) 2018-2028, Chill Zhuang All rights reserved.
+ *
+ *  Redistribution and use in source and binary forms, with or without
+ *  modification, are permitted provided that the following conditions are met:
+ *
+ *  Redistributions of source code must retain the above copyright notice,
+ *  this list of conditions and the following disclaimer.
+ *  Redistributions in binary form must reproduce the above copyright
+ *  notice, this list of conditions and the following disclaimer in the
+ *  documentation and/or other materials provided with the distribution.
+ *  Neither the name of the dreamlu.net developer nor the names of its
+ *  contributors may be used to endorse or promote products derived from
+ *  this software without specific prior written permission.
+ *  Author: Chill 庄骞 (smallchill@163.com)
  */
 package org.springblade.core.launch;
 
@@ -36,142 +27,64 @@ import org.springframework.util.StringUtils;
 
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
- * BladeX 应用启动类
- * <p>
- * 该类主要封装启动逻辑，包括环境变量处理、配置属性设置、以及自定义组件的加载。
+ * 项目启动器，搞定环境变量问题
  *
- * @author BladeX
+ * @author Chill
  */
 public class BladeApplication {
 
 	/**
-	 * 启动SpringBoot应用，不使用自定义SpringApplicationBuilder
+	 * Create an application context
+	 * java -jar app.jar --spring.profiles.active=prod --server.port=2333
 	 *
-	 * @param appName 应用名称
-	 * @param source  Spring Boot应用的主类
-	 * @param args    命令行参数
-	 * @return 配置完成的应用上下文
+	 * @param appName application name
+	 * @param source  The sources
+	 * @return an application context created from the current state
 	 */
-	public static ConfigurableApplicationContext run(String appName, Class<?> source, String... args) {
-		SpringApplicationBuilder springApplicationBuilder = createSpringApplicationBuilder(appName, source, args);
-		return springApplicationBuilder.run(args);
+	public static ConfigurableApplicationContext run(String appName, Class source, String... args) {
+		SpringApplicationBuilder builder = createSpringApplicationBuilder(appName, source, args);
+		return builder.run(args);
 	}
 
-	/**
-	 * 启动SpringBoot应用，使用自定义SpringApplicationBuilder
-	 *
-	 * @param appName 应用名称
-	 * @param source  Spring Boot应用的主类
-	 * @param builder 自定义的SpringApplicationBuilder
-	 * @param args    命令行参数
-	 * @return 配置完成的应用上下文
-	 */
-	public static ConfigurableApplicationContext run(String appName, Class<?> source, SpringApplicationBuilder builder, String... args) {
-		SpringApplicationBuilder springApplicationBuilder = createSpringApplicationBuilder(appName, source, builder, args);
-		return springApplicationBuilder.run(args);
-	}
-
-	/**
-	 * 创建SpringApplicationBuilder实例，包括环境配置、系统属性设置、默认属性设置和自定义组件加载
-	 *
-	 * @param appName 应用名称
-	 * @param source  Spring Boot应用的主类
-	 * @param args    命令行参数
-	 * @return 配置完成的SpringApplicationBuilder实例
-	 */
-	public static SpringApplicationBuilder createSpringApplicationBuilder(String appName, Class<?> source, String... args) {
-		return createSpringApplicationBuilder(appName, source, null, args);
-	}
-
-	/**
-	 * 创建SpringApplicationBuilder实例，包括环境配置、系统属性设置、默认属性设置和自定义组件加载
-	 *
-	 * @param appName 应用名称
-	 * @param source  Spring Boot应用的主类
-	 * @param builder 自定义的SpringApplicationBuilder
-	 * @param args    命令行参数
-	 * @return 配置完成的SpringApplicationBuilder实例
-	 */
-	public static SpringApplicationBuilder createSpringApplicationBuilder(String appName, Class<?> source, SpringApplicationBuilder builder, String... args) {
-		Assert.hasText(appName, "[appName]服务名不能为空"); // 确保应用名称不为空
-		ConfigurableEnvironment environment = configureEnvironment(args); // 配置环境变量，包括命令行参数、系统属性和系统环境变量
-		List<String> activeProfileList = getActiveProfiles(environment); // 获取当前激活的Spring配置文件列表
-		String profile = determineActiveProfile(activeProfileList); // 确定要激活的配置文件，如果存在多个则抛出异常
-		if (builder == null) { // 如果没有提供自定义的SpringApplicationBuilder，则创建一个新的
-			builder = new SpringApplicationBuilder(source); // 使用Spring Boot应用的主类初始化SpringApplicationBuilder
-		}
-		builder.profiles(profile); // 设置SpringApplicationBuilder要激活的配置文件
-		setSystemProperties(appName, profile); // 设置系统属性，包括应用名称、激活的配置文件等
-		Properties defaultProperties = setDefaultProperties(appName, profile); // 设置默认的一些属性
-		builder.properties(defaultProperties); // 将这些默认属性添加到SpringApplicationBuilder中
-		loadCustomComponents(builder, appName, profile); // 加载自定义组件，如各种启动器服务
-		return builder; // 返回配置好的SpringApplicationBuilder实例
-	}
-
-	/**
-	 * 判断是否为本地开发环境
-	 *
-	 * @return true如果是本地开发环境，否则为false
-	 */
-	public static boolean isLocalDev() {
-		String osName = System.getProperty("os.name");
-		return StringUtils.hasText(osName) && !(AppConstant.OS_NAME_LINUX.equalsIgnoreCase(osName));
-	}
-
-
-	/**
-	 * 配置环境变量
-	 *
-	 * @param args 命令行参数
-	 * @return 配置完成的环境
-	 */
-	private static ConfigurableEnvironment configureEnvironment(String... args) {
+	public static SpringApplicationBuilder createSpringApplicationBuilder(String appName, Class source, String... args) {
+		Assert.hasText(appName, "[appName]服务名不能为空");
+		// 读取环境变量，使用spring boot的规则
 		ConfigurableEnvironment environment = new StandardEnvironment();
 		MutablePropertySources propertySources = environment.getPropertySources();
 		propertySources.addFirst(new SimpleCommandLinePropertySource(args));
 		propertySources.addLast(new MapPropertySource(StandardEnvironment.SYSTEM_PROPERTIES_PROPERTY_SOURCE_NAME, environment.getSystemProperties()));
 		propertySources.addLast(new SystemEnvironmentPropertySource(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME, environment.getSystemEnvironment()));
-		return environment;
-	}
-
-	/**
-	 * 获取激活的配置文件列表
-	 *
-	 * @param environment 环境配置
-	 * @return 激活的配置文件列表
-	 */
-	private static List<String> getActiveProfiles(ConfigurableEnvironment environment) {
+		// 获取配置的环境变量
 		String[] activeProfiles = environment.getActiveProfiles();
-		return new ArrayList<>(Arrays.asList(activeProfiles));
-	}
-
-	/**
-	 * 确定激活的配置文件
-	 *
-	 * @param activeProfileList 激活的配置文件列表
-	 * @return 确定的激活配置文件
-	 */
-	private static String determineActiveProfile(List<String> activeProfileList) {
+		// 判断环境:dev、test、prod
+		List<String> profiles = Arrays.asList(activeProfiles);
+		// 预设的环境
+		List<String> presetProfiles = new ArrayList<>(Arrays.asList(AppConstant.DEV_CODE, AppConstant.TEST_CODE, AppConstant.PROD_CODE));
+		// 交集
+		presetProfiles.retainAll(profiles);
+		// 当前使用
+		List<String> activeProfileList = new ArrayList<>(profiles);
+		Function<Object[], String> joinFun = StringUtils::arrayToCommaDelimitedString;
+		SpringApplicationBuilder builder = new SpringApplicationBuilder(source);
+		String profile;
 		if (activeProfileList.isEmpty()) {
-			String defaultProfile = AppConstant.DEV_CODE;
-			activeProfileList.add(defaultProfile);
-			return defaultProfile;
+			// 默认dev开发
+			profile = AppConstant.DEV_CODE;
+			activeProfileList.add(profile);
+			builder.profiles(profile);
 		} else if (activeProfileList.size() == 1) {
-			return activeProfileList.get(0);
+			profile = activeProfileList.get(0);
 		} else {
-			throw new IllegalStateException("不可同时存在多个环境变量: " + String.join(", ", activeProfileList));
+			// 同时存在dev、test、prod环境时
+			throw new RuntimeException("同时存在环境变量:[" + StringUtils.arrayToCommaDelimitedString(activeProfiles) + "]");
 		}
-	}
-
-	/**
-	 * 设置系统属性
-	 *
-	 * @param appName 应用名称
-	 * @param profile 激活的配置文件
-	 */
-	private static void setSystemProperties(String appName, String profile) {
+		String startJarPath = BladeApplication.class.getResource("/").getPath().split("!")[0];
+		String activePros = joinFun.apply(activeProfileList.toArray());
+		System.out.printf("----启动中，读取到的环境变量:[%s]，jar地址:[%s]----%n", activePros, startJarPath);
 		Properties props = System.getProperties();
 		props.setProperty("spring.application.name", appName);
 		props.setProperty("spring.profiles.active", profile);
@@ -184,37 +97,35 @@ public class BladeApplication {
 		props.setProperty("blade.dev-mode", profile.equals(AppConstant.PROD_CODE) ? "false" : "true");
 		props.setProperty("blade.service.version", AppConstant.APPLICATION_VERSION);
 		props.setProperty("loadbalancer.client.name", appName);
-	}
-
-	/**
-	 * 设置默认属性
-	 *
-	 * @param appName 应用名称
-	 * @param profile 激活的配置文件
-	 * @return 默认属性集
-	 */
-	private static Properties setDefaultProperties(String appName, String profile) {
 		Properties defaultProperties = new Properties();
+		defaultProperties.setProperty("nacos.logging.default.config.enabled", "false");
 		defaultProperties.setProperty("spring.main.allow-bean-definition-overriding", "true");
 		defaultProperties.setProperty("spring.sleuth.sampler.percentage", "1.0");
 		defaultProperties.setProperty("spring.cloud.alibaba.seata.tx-service-group", appName.concat(NacosConstant.NACOS_GROUP_SUFFIX));
-		defaultProperties.setProperty("nacos.logging.default.config.enabled", "false");
-		defaultProperties.setProperty("spring.config.import", String.join(",", NacosConstant.dataId(), NacosConstant.dataId(profile), NacosConstant.dataId(appName, profile)));
-		return defaultProperties;
-	}
-
-	/**
-	 * 加载自定义组件
-	 *
-	 * @param builder SpringApplicationBuilder实例
-	 * @param appName 应用名称
-	 * @param profile 激活的配置文件
-	 */
-	private static void loadCustomComponents(SpringApplicationBuilder builder, String appName, String profile) {
+		defaultProperties.setProperty("spring.cloud.nacos.config.file-extension", NacosConstant.NACOS_CONFIG_FORMAT);
+		defaultProperties.setProperty("spring.cloud.nacos.config.shared-configs[0].data-id", NacosConstant.sharedDataId());
+		defaultProperties.setProperty("spring.cloud.nacos.config.shared-configs[0].group", NacosConstant.NACOS_CONFIG_GROUP);
+		defaultProperties.setProperty("spring.cloud.nacos.config.shared-configs[0].refresh", NacosConstant.NACOS_CONFIG_REFRESH);
+		defaultProperties.setProperty("spring.cloud.nacos.config.shared-configs[1].data-id", NacosConstant.sharedDataId(profile));
+		defaultProperties.setProperty("spring.cloud.nacos.config.shared-configs[1].group", NacosConstant.NACOS_CONFIG_GROUP);
+		defaultProperties.setProperty("spring.cloud.nacos.config.shared-configs[1].refresh", NacosConstant.NACOS_CONFIG_REFRESH);
+		builder.properties(defaultProperties);
 		// 加载自定义组件
 		List<LauncherService> launcherList = new ArrayList<>();
 		ServiceLoader.load(LauncherService.class).forEach(launcherList::add);
-		launcherList.stream().sorted(Comparator.comparing(LauncherService::getOrder)).toList()
+		launcherList.stream().sorted(Comparator.comparing(LauncherService::getOrder)).collect(Collectors.toList())
 			.forEach(launcherService -> launcherService.launcher(builder, appName, profile, isLocalDev()));
+		return builder;
 	}
+
+	/**
+	 * 判断是否为本地开发环境
+	 *
+	 * @return boolean
+	 */
+	public static boolean isLocalDev() {
+		String osName = System.getProperty("os.name");
+		return StringUtils.hasText(osName) && !(AppConstant.OS_NAME_LINUX.equalsIgnoreCase(osName));
+	}
+
 }

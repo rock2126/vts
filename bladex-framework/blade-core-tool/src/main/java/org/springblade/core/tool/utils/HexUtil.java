@@ -1,27 +1,18 @@
-/**
- * BladeX Commercial License Agreement
- * Copyright (c) 2018-2099, https://bladex.cn. All rights reserved.
- * <p>
- * Use of this software is governed by the Commercial License Agreement
- * obtained after purchasing a license from BladeX.
- * <p>
- * 1. This software is for development use only under a valid license
- * from BladeX.
- * <p>
- * 2. Redistribution of this software's source code to any third party
- * without a commercial license is strictly prohibited.
- * <p>
- * 3. Licensees may copyright their own code but cannot use segments
- * from this software for such purposes. Copyright of this software
- * remains with BladeX.
- * <p>
- * Using this software signifies agreement to this License, and the software
- * must not be used for illegal purposes.
- * <p>
- * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY. The author is
- * not liable for any claims arising from secondary or illegal development.
- * <p>
- * Author: DreamLu (596392912@qq.com)
+/*
+ *      Copyright (c) 2018-2028, DreamLu All rights reserved.
+ *
+ *  Redistribution and use in source and binary forms, with or without
+ *  modification, are permitted provided that the following conditions are met:
+ *
+ *  Redistributions of source code must retain the above copyright notice,
+ *  this list of conditions and the following disclaimer.
+ *  Redistributions in binary form must reproduce the above copyright
+ *  notice, this list of conditions and the following disclaimer in the
+ *  documentation and/or other materials provided with the distribution.
+ *  Neither the name of the dreamlu.net developer nor the names of its
+ *  contributors may be used to endorse or promote products derived from
+ *  this software without specific prior written permission.
+ *  Author: DreamLu 卢春梦 (596392912@qq.com)
  */
 package org.springblade.core.tool.utils;
 
@@ -94,18 +85,7 @@ public class HexUtil {
 	 * @return bytes as a hex string
 	 */
 	public static String encodeToString(byte[] data) {
-		return encodeToString(data, DEFAULT_CHARSET);
-	}
-
-	/**
-	 * encode Hex
-	 *
-	 * @param data    Data to Hex
-	 * @param charset Charset
-	 * @return bytes as a hex string
-	 */
-	public static String encodeToString(byte[] data, Charset charset) {
-		return new String(encode(data), charset);
+		return new String(encode(data), DEFAULT_CHARSET);
 	}
 
 	/**
@@ -128,47 +108,27 @@ public class HexUtil {
 	 * @param data Hex data
 	 * @return decode hex to bytes
 	 */
-	public static byte[] decode(String data) {
-		return decode(data, DEFAULT_CHARSET);
-	}
-
-	/**
-	 * decode Hex
-	 *
-	 * @param data    Hex data
-	 * @param charset Charset
-	 * @return decode hex to bytes
-	 */
-	public static byte[] decode(String data, Charset charset) {
+	@Nullable
+	public static byte[] decode(@Nullable String data) {
 		if (StringUtil.isBlank(data)) {
 			return null;
 		}
-		return decode(data.getBytes(charset));
+		return decode(data.getBytes(DEFAULT_CHARSET));
 	}
 
 	/**
-	 * decodeToString Hex
-	 *
-	 * @param data Data to Hex
-	 * @return bytes as a hex string
-	 */
-	public static String decodeToString(byte[] data) {
-		byte[] decodeBytes = decode(data);
-		return new String(decodeBytes, DEFAULT_CHARSET);
-	}
-
-	/**
-	 * decodeToString Hex
+	 * encode Hex
 	 *
 	 * @param data Data to Hex
 	 * @return bytes as a hex string
 	 */
 	@Nullable
 	public static String decodeToString(@Nullable String data) {
-		if (StringUtil.isBlank(data)) {
+		byte[] decodeBytes = decode(data);
+		if (decodeBytes == null) {
 			return null;
 		}
-		return decodeToString(data.getBytes(DEFAULT_CHARSET));
+		return new String(decodeBytes, DEFAULT_CHARSET);
 	}
 
 	/**

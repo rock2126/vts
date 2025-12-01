@@ -1,31 +1,23 @@
-/**
- * BladeX Commercial License Agreement
- * Copyright (c) 2018-2099, https://bladex.cn. All rights reserved.
- * <p>
- * Use of this software is governed by the Commercial License Agreement
- * obtained after purchasing a license from BladeX.
- * <p>
- * 1. This software is for development use only under a valid license
- * from BladeX.
- * <p>
- * 2. Redistribution of this software's source code to any third party
- * without a commercial license is strictly prohibited.
- * <p>
- * 3. Licensees may copyright their own code but cannot use segments
- * from this software for such purposes. Copyright of this software
- * remains with BladeX.
- * <p>
- * Using this software signifies agreement to this License, and the software
- * must not be used for illegal purposes.
- * <p>
- * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY. The author is
- * not liable for any claims arising from secondary or illegal development.
- * <p>
- * Author: DreamLu (596392912@qq.com)
+/*
+ *      Copyright (c) 2018-2028, DreamLu All rights reserved.
+ *
+ *  Redistribution and use in source and binary forms, with or without
+ *  modification, are permitted provided that the following conditions are met:
+ *
+ *  Redistributions of source code must retain the above copyright notice,
+ *  this list of conditions and the following disclaimer.
+ *  Redistributions in binary form must reproduce the above copyright
+ *  notice, this list of conditions and the following disclaimer in the
+ *  documentation and/or other materials provided with the distribution.
+ *  Neither the name of the dreamlu.net developer nor the names of its
+ *  contributors may be used to endorse or promote products derived from
+ *  this software without specific prior written permission.
+ *  Author: DreamLu 卢春梦 (596392912@qq.com)
  */
 package org.springblade.core.tool.utils;
 
 import org.springframework.lang.Nullable;
+import org.springframework.util.Base64Utils;
 
 import org.springblade.core.tool.tuple.KeyPair;
 import javax.crypto.Cipher;
@@ -142,7 +134,7 @@ public class RsaUtil {
 	 */
 	public static PublicKey getPublicKey(String base64PubKey) {
 		Objects.requireNonNull(base64PubKey, "base64 public key is null.");
-		byte[] keyBytes = Base64Util.decodeFromString(base64PubKey);
+		byte[] keyBytes = Base64Utils.decodeFromString(base64PubKey);
 		X509EncodedKeySpec keySpec = new X509EncodedKeySpec(keyBytes);
 		try {
 			KeyFactory keyFactory = KeyFactory.getInstance(RSA_ALGORITHM);
@@ -171,7 +163,7 @@ public class RsaUtil {
 	 */
 	public static PrivateKey getPrivateKey(String base64PriKey) {
 		Objects.requireNonNull(base64PriKey, "base64 private key is null.");
-		byte[] keyBytes = Base64Util.decodeFromString(base64PriKey);
+		byte[] keyBytes = Base64Utils.decodeFromString(base64PriKey);
 		PKCS8EncodedKeySpec keySpec = new PKCS8EncodedKeySpec(keyBytes);
 		try {
 			KeyFactory keyFactory = KeyFactory.getInstance(RSA_ALGORITHM);
@@ -188,7 +180,7 @@ public class RsaUtil {
 	 * @return base 64 编码后的 key
 	 */
 	public static String getKeyString(Key key) {
-		return Base64Util.encodeToString(key.getEncoded());
+		return Base64Utils.encodeToString(key.getEncoded());
 	}
 
 	/**
@@ -269,7 +261,7 @@ public class RsaUtil {
 		if (StringUtil.isBlank(data)) {
 			return null;
 		}
-		return Base64Util.encodeToString(encrypt(base64PublicKey, data.getBytes(Charsets.UTF_8)));
+		return Base64Utils.encodeToString(encrypt(base64PublicKey, data.getBytes(Charsets.UTF_8)));
 	}
 
 	/**
@@ -357,7 +349,7 @@ public class RsaUtil {
 		if (StringUtil.isBlank(base64Data)) {
 			return null;
 		}
-		return new String(decrypt(base64PrivateKey, Base64Util.decodeFromString(base64Data)), Charsets.UTF_8);
+		return new String(decrypt(base64PrivateKey, Base64Utils.decodeFromString(base64Data)), Charsets.UTF_8);
 	}
 
 	/**
@@ -368,7 +360,7 @@ public class RsaUtil {
 	 * @return 解密后的数据
 	 */
 	public static byte[] decryptFromBase64(String base64PrivateKey, byte[] base64Data) {
-		return decrypt(base64PrivateKey, Base64Util.decode(base64Data));
+		return decrypt(base64PrivateKey, Base64Utils.decode(base64Data));
 	}
 
 	/**
@@ -383,7 +375,7 @@ public class RsaUtil {
 		if (StringUtil.isBlank(base64Data)) {
 			return null;
 		}
-		return new String(decryptByPublicKeyFromBase64(base64PublicKey, Base64Util.decodeFromString(base64Data)), Charsets.UTF_8);
+		return new String(decryptByPublicKeyFromBase64(base64PublicKey, Base64Utils.decodeFromString(base64Data)), Charsets.UTF_8);
 	}
 
 }

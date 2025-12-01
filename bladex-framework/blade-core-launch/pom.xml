@@ -14,10 +14,6 @@
     <version>${project.parent.version}</version>
     <packaging>jar</packaging>
 
-    <properties>
-        <module.name>org.springblade.blade.core.launch</module.name>
-    </properties>
-
     <dependencies>
         <!--Spring-->
         <dependency>
@@ -37,10 +33,6 @@
         <dependency>
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-bootstrap</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.google.code.findbugs</groupId>
-            <artifactId>jsr305</artifactId>
         </dependency>
         <!-- Auto -->
         <dependency>

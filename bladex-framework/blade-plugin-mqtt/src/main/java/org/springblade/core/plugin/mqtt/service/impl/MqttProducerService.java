@@ -2,14 +2,17 @@ package org.springblade.core.plugin.mqtt.service.impl;
 
 import com.alibaba.fastjson.JSON;
 import lombok.extern.slf4j.Slf4j;
-import org.springblade.core.plugin.mqtt.config.MqttConfiguration.MqttProducer;
-import org.springblade.core.plugin.mqtt.service.IMqttProducerService;
+import org.springblade.core.plugin.mqtt.config.MqttConfiguration;
 import org.springblade.core.plugin.mqtt.util.MqttUtil;
-import org.springblade.core.plugin.mqtt.vo.TopicPackageData;
 import org.springblade.core.tool.constant.BladeConstant;
 import org.springblade.core.tool.utils.Func;
+import org.springblade.core.plugin.mqtt.service.IMqttProducerService;
+import org.springblade.core.plugin.mqtt.vo.TopicPackageData;
 import org.springblade.core.tool.utils.SpringUtil;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+
+import static org.springblade.core.plugin.mqtt.constant.MqttConstant.DEFAULT_QOS;
 
 
 /**
@@ -23,11 +26,11 @@ public class MqttProducerService implements IMqttProducerService {
 	 * 消息发送者
 	 * 避免不开启配置时，无法注入，直接bean获取
 	 */
-	private MqttProducer mqttProducer;
+	private MqttConfiguration.MqttProducer mqttProducer;
 
-	public MqttProducer getMqttProducer() {
+	public MqttConfiguration.MqttProducer getMqttProducer() {
 		if (Func.isEmpty(mqttProducer)) {
-			mqttProducer = SpringUtil.getBean(MqttProducer.class);
+			mqttProducer = SpringUtil.getBean(MqttConfiguration.MqttProducer.class);
 		}
 		return mqttProducer;
 	}
@@ -41,21 +44,11 @@ public class MqttProducerService implements IMqttProducerService {
 	 */
 	@Override
 	public boolean sendToMqtt(String currentTenantId, String topic, TopicPackageData message) {
-		if (!MqttUtil.enabledPlugin() || Func.isEmpty(topic) || !checkDataValidate(currentTenantId, topic, message)) {
+		if (!validMqttPluginEnabled() || Func.isEmpty(topic) || !checkDataValidate(currentTenantId, topic, message)) {
 			return false;
 		}
 
-		getMqttProducer().sendToMqtt(topic, MqttUtil.getProperties().getQos(), JSON.toJSONString(message));
-		return true;
-	}
-
-	@Override
-	public boolean sendToMqtt(String topic, String content) {
-		if (!MqttUtil.enabledPlugin() || Func.isEmpty(topic)) {
-			return false;
-		}
-
-		getMqttProducer().sendToMqtt(topic, MqttUtil.getProperties().getQos(), content);
+		getMqttProducer().sendToMqtt(topic, Func.toInt(MqttUtil.getProperties().getQos(), DEFAULT_QOS), JSON.toJSONString(message));
 		return true;
 	}
 
@@ -70,19 +63,18 @@ public class MqttProducerService implements IMqttProducerService {
 	 */
 	@Override
 	public boolean sendToMqtt(String currentTenantId, String topic, int qos, TopicPackageData message) {
-		if (!MqttUtil.enabledPlugin() || Func.isEmpty(topic) || !checkDataValidate(currentTenantId, topic, message)) {
+		if (!validMqttPluginEnabled() || Func.isEmpty(topic) || !checkDataValidate(currentTenantId, topic, message)) {
 			return false;
 		}
 		getMqttProducer().sendToMqtt(topic, qos, JSON.toJSONString(message));
 		return true;
 	}
 
-	@Override
-	public boolean sendToMqtt(String topic, int qos, String content) {
-		if (!MqttUtil.enabledPlugin() || Func.isEmpty(topic)) {
+	private boolean validMqttPluginEnabled() {
+		if (Func.isEmpty(MqttUtil.getProperties()) || !MqttUtil.getProperties().isEnabled()) {
+			log.warn("MQTT消息发送，失败，原因：MQTT插件未启用！");
 			return false;
 		}
-		getMqttProducer().sendToMqtt(topic, qos, content);
 		return true;
 	}
 

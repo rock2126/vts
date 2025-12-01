@@ -6,28 +6,27 @@ import org.springblade.core.plugin.mqtt.constant.MqttConstant;
 import org.springblade.core.plugin.mqtt.props.MqttProperties;
 import org.springblade.core.tool.utils.Func;
 import org.springblade.core.tool.utils.SpringUtil;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.integration.mqtt.inbound.MqttPahoMessageDrivenChannelAdapter;
+import org.springframework.stereotype.Component;
 
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import static org.springblade.core.plugin.mqtt.constant.MqttConstant.DEFAULT_QOS;
+
 /**
  * mqtt工具类
  */
 @Slf4j
+@Component
 public class MqttUtil {
-
 
 	/**
 	 * mqtt属性
 	 */
 	private static MqttProperties properties;
-
-	/**
-	 * mqtt配置类
-	 */
-	private static MqttConfiguration mqttConfiguration;
 
 	public static MqttProperties getProperties() {
 		if (Func.isEmpty(properties)) {
@@ -36,22 +35,17 @@ public class MqttUtil {
 		return properties;
 	}
 
+	/**
+	 * mqtt配置类
+	 */
+	private static MqttConfiguration mqttConfiguration;
+
 	private static MqttConfiguration getMqttConfig() {
 		if (Func.isEmpty(mqttConfiguration)) {
 			mqttConfiguration = SpringUtil.getBean(MqttConfiguration.class);
 		}
 		return mqttConfiguration;
 	}
-
-	/**
-	 * 插件是否启用
-	 *
-	 * @return
-	 */
-	public static boolean enabledPlugin() {
-		return Func.toBoolean(SpringUtil.getContext().getEnvironment().getProperty(MqttProperties.PROPERTIES_PREFIX + ".enabled"), Boolean.FALSE);
-	}
-
 
 	/**
 	 * 添加主题
@@ -63,6 +57,7 @@ public class MqttUtil {
 		return addListenTopic(Arrays.asList(topic));
 	}
 
+
 	/**
 	 * 添加主题
 	 *
@@ -70,39 +65,42 @@ public class MqttUtil {
 	 * @return ture添加成功，false失败
 	 */
 	public static boolean addListenTopic(List<String> topics) {
-		if (!MqttUtil.enabledPlugin()) {
-			log.warn("MQTT插件，操作失败，原因：插件未启用");
+		if (getProperties() == null || !getProperties().isEnabled()) {
+			log.warn("MQTT插件模块，订阅失败，原因：插件未启用");
 			return false;
 		}
 		String clientId = getMqttConfig().getClientId();
-		log.info("MQTT插件，主题订阅，消费者[{}]，订阅主题:{}", clientId, topics);
+		MqttPahoMessageDrivenChannelAdapter adapter = getMqttConfig().getAdapter();
+		log.info("MQTT插件模块，客户端[{}]，消费者，订阅主题:{}", clientId, topics);
 		if (Func.isEmpty(topics)) {
+			log.debug("MQTT插件模块，客户端[{}]，消费者，订阅主题为空！", clientId);
+			return false;
+		}
+		if (adapter == null) {
+			log.error("MQTT插件模块，客户端[{}]，消费者，未绑定或未初始化，无法添加订阅！", clientId);
 			return false;
 		}
 
-		MqttPahoMessageDrivenChannelAdapter adapter = getMqttConfig().getAdapter();
-
-		// 获取当前的 主题， 排除已添加主题
 		List<String> topicList = null;
+		// 获取当前的 主题， 排除已添加主题
 		String[] currentTopics = adapter.getTopic();
 		if (Func.isNotEmpty(currentTopics)) {
 			List<String> currentTopicList = Arrays.stream(currentTopics).collect(Collectors.toList());
-			// 对比差集，求出最新变化量（未订阅部分）
+			// 对比差集，求出最新变化量
 			topicList = topics.stream().filter(item -> !currentTopicList.contains(item)).collect(Collectors.toList());
 		} else {
 			topicList = topics.stream().collect(Collectors.toList());
 		}
 
 		if (Func.isEmpty(topicList)) {
-			log.debug("MQTT插件，主题订阅，操作成功，消费者[{}]，主题已订阅，无需再次订阅", clientId);
+			log.debug("MQTT插件模块，客户端[{}]，消费者，主题已订阅，无需再次订阅！", clientId);
 			return true;
 		}
 
-
+		log.debug("MQTT插件模块，客户端[{}]，消费者，订阅差异化主题:{}", clientId, topicList);
 		for (String topic : topicList) {
-			adapter.addTopic(topic, getProperties().getQos());
+			adapter.addTopic(topic, Func.toInt(getProperties().getQos(), DEFAULT_QOS));
 		}
-		log.info("MQTT插件，主题订阅，操作成功，消费者[{}]，实际订阅主题:{}", clientId, topicList);
 		return true;
 	}
 
@@ -113,43 +111,34 @@ public class MqttUtil {
 	 * @return ture删除成功，false失败
 	 */
 	public static boolean removeListenTopic(String topic) {
-		return removeListenTopic(Arrays.asList(topic));
-	}
-
-	/**
-	 * 移除主题
-	 *
-	 * @param topics 真实主题，通过 getRealTopic 方法获取
-	 * @return ture删除成功，false失败
-	 */
-	public static boolean removeListenTopic(List<String> topics) {
-		if (!MqttUtil.enabledPlugin()) {
-			log.warn("MQTT插件，操作失败，原因：插件未启用");
+		if (getProperties() == null || !getProperties().isEnabled()) {
+			log.warn("MQTT插件模块，订阅失败，原因：插件未启用");
 			return false;
 		}
 		String clientId = getMqttConfig().getClientId();
-		log.info("MQTT插件，取消订阅，消费者[{}]，取消主题:{}", clientId, topics);
-		if (Func.isEmpty(topics)) {
+		MqttPahoMessageDrivenChannelAdapter adapter = getMqttConfig().getAdapter();
+		log.info("MQTT插件模块，客户端[{}]，消费者，取消订阅主题:{}", clientId, topic);
+		if (Func.isEmpty(topic)) {
+			log.debug("MQTT插件模块，客户端[{}]，消费者，取消订阅主题为空", clientId);
+			return false;
+		}
+		if (adapter == null) {
+			log.error("MQTT插件模块，客户端[{}]，消费者，未进行注册！", clientId);
 			return false;
 		}
 
-		MqttPahoMessageDrivenChannelAdapter adapter = getMqttConfig().getAdapter();
-
 		String[] currentTopics = adapter.getTopic();
-		if (Func.isEmpty(currentTopics)) {
-			log.warn("MQTT插件，取消订阅，操作成功，消费者[{}]，当前未监听任何主题。", clientId);
-			return true;
-		} else {
-			List<String> currentTopicList = Arrays.stream(currentTopics).collect(Collectors.toList());
-			// 对比交集，求出交叉部分（被订阅部分）
-			List<String> topicList = topics.stream().filter(item -> currentTopicList.contains(item)).collect(Collectors.toList());
-			if (Func.isNotEmpty(topicList)) {
-				for (String topic: topicList) {
-					adapter.removeTopic(topic);
-				}
-				log.info("MQTT插件，取消订阅，操作成功，消费者[{}]，移除主题[{}]", clientId, topics);
+		if (Func.isNotEmpty(currentTopics)) {
+			// 对比差集，求出最新变化量
+			boolean isExist = Arrays.stream(currentTopics).anyMatch(item -> item.equals(topic));
+			if (isExist) {
+				adapter.removeTopic(topic);
+				log.debug("MQTT插件模块，客户端[{}]，消费者，主题[{}]移除完成", clientId, topic);
+			} else {
+				log.debug("MQTT插件模块，客户端[{}]，消费者，主题[{}]当前未监听或已移除", clientId, topic);
 			}
-			log.warn("MQTT插件，取消订阅，操作成功，消费者[{}]，未订阅主题[{}]", clientId, topics);
+		} else {
+			log.debug("MQTT插件模块，客户端[{}]，消费者，当前未监听任何主题。", clientId);
 		}
 		return true;
 	}
@@ -161,8 +150,8 @@ public class MqttUtil {
 	 * @return
 	 */
 	public static String getRealTopic(String serviceName, String topic) {
-		if (!MqttUtil.enabledPlugin()) {
-			log.warn("MQTT插件，操作失败，原因：插件未启用");
+		if (getProperties() == null || !getProperties().isEnabled()) {
+			log.warn("MQTT插件模块，真实主题名称获取失败，原因：插件未启用");
 			return null;
 		}
 		if (Func.isEmpty(getProperties().getEnvPrefix()) || Func.isEmpty(serviceName)) {
@@ -182,29 +171,26 @@ public class MqttUtil {
 	 * @return
 	 */
 	public static String getBusinessServiceName(String receiveTopic) {
+		if (getProperties() == null || !getProperties().isEnabled()) {
+			log.warn("MQTT插件模块，业务服务类获取失败，原因：插件未启用");
+			return null;
+		}
 		// 未设置前缀、主题未空、不包括当前分隔符
-		if (!MqttUtil.enabledPlugin()) {
-			log.warn("MQTT插件，操作失败，原因：插件未启用");
+		if (Func.isEmpty(getProperties().getEnvPrefix()) || Func.isEmpty(receiveTopic) || !receiveTopic.contains(MqttConstant.TOPIC_SEPARATOR)) {
 			return receiveTopic;
 		}
-
-		// 判断是否符合默认规则
-		if (receiveTopic.contains(MqttConstant.TOPIC_SEPARATOR)) {
-			return receiveTopic.split(MqttConstant.TOPIC_SEPARATOR)[1];
-		}
-		return null;
+		return receiveTopic.split(MqttConstant.TOPIC_SEPARATOR)[1];
 	}
 
 	/**
 	 * 获取业务主题
-	 *
 	 * @param receiveTopic
 	 * @return
 	 */
 	public static String getBusinessTopic(String receiveTopic) {
-		if (!MqttUtil.enabledPlugin()) {
-			log.warn("MQTT插件，操作失败，原因：插件未启用");
-			return receiveTopic;
+		if (getProperties() == null || !getProperties().isEnabled()) {
+			log.warn("MQTT插件模块，业务服务类获取失败，原因：插件未启用");
+			return null;
 		}
 		// 未设置前缀、主题未空、不包括当前分隔符
 		if (Func.isEmpty(getProperties().getEnvPrefix()) || Func.isEmpty(receiveTopic) || !receiveTopic.contains(MqttConstant.TOPIC_SEPARATOR)) {

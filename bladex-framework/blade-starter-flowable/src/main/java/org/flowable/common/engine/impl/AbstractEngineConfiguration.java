@@ -12,8 +12,6 @@
  */
 package org.flowable.common.engine.impl;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.builder.xml.XMLConfigBuilder;
 import org.apache.ibatis.builder.xml.XMLMapperBuilder;
@@ -26,42 +24,26 @@ import org.apache.ibatis.session.defaults.DefaultSqlSessionFactory;
 import org.apache.ibatis.transaction.TransactionFactory;
 import org.apache.ibatis.transaction.jdbc.JdbcTransactionFactory;
 import org.apache.ibatis.transaction.managed.ManagedTransactionFactory;
-import org.apache.ibatis.type.*;
 import org.flowable.common.engine.api.FlowableException;
-import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEventDispatcher;
 import org.flowable.common.engine.api.delegate.event.FlowableEventListener;
-import org.flowable.common.engine.api.engine.EngineLifecycleListener;
-import org.flowable.common.engine.impl.agenda.AgendaOperationExecutionListener;
-import org.flowable.common.engine.impl.agenda.AgendaOperationRunner;
 import org.flowable.common.engine.impl.cfg.CommandExecutorImpl;
 import org.flowable.common.engine.impl.cfg.IdGenerator;
 import org.flowable.common.engine.impl.cfg.TransactionContextFactory;
 import org.flowable.common.engine.impl.cfg.standalone.StandaloneMybatisTransactionContextFactory;
 import org.flowable.common.engine.impl.db.*;
 import org.flowable.common.engine.impl.event.EventDispatchAction;
-import org.flowable.common.engine.impl.event.FlowableEventDispatcherImpl;
 import org.flowable.common.engine.impl.interceptor.*;
-import org.flowable.common.engine.impl.lock.LockManager;
-import org.flowable.common.engine.impl.lock.LockManagerImpl;
-import org.flowable.common.engine.impl.logging.LoggingListener;
-import org.flowable.common.engine.impl.logging.LoggingSession;
-import org.flowable.common.engine.impl.logging.LoggingSessionFactory;
 import org.flowable.common.engine.impl.persistence.GenericManagerFactory;
 import org.flowable.common.engine.impl.persistence.StrongUuidGenerator;
 import org.flowable.common.engine.impl.persistence.cache.EntityCache;
 import org.flowable.common.engine.impl.persistence.cache.EntityCacheImpl;
-import org.flowable.common.engine.impl.persistence.entity.*;
-import org.flowable.common.engine.impl.persistence.entity.data.ByteArrayDataManager;
-import org.flowable.common.engine.impl.persistence.entity.data.PropertyDataManager;
-import org.flowable.common.engine.impl.persistence.entity.data.impl.MybatisByteArrayDataManager;
-import org.flowable.common.engine.impl.persistence.entity.data.impl.MybatisPropertyDataManager;
+import org.flowable.common.engine.impl.persistence.entity.Entity;
 import org.flowable.common.engine.impl.runtime.Clock;
 import org.flowable.common.engine.impl.service.CommonEngineServiceImpl;
 import org.flowable.common.engine.impl.util.DefaultClockImpl;
 import org.flowable.common.engine.impl.util.IoUtil;
 import org.flowable.common.engine.impl.util.ReflectUtil;
-import org.flowable.eventregistry.api.EventRegistryEventConsumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -71,7 +53,6 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.sql.*;
-import java.time.Duration;
 import java.util.*;
 
 public abstract class AbstractEngineConfiguration {
@@ -106,8 +87,8 @@ public abstract class AbstractEngineConfiguration {
 	protected String jdbcUsername = "sa";
 	protected String jdbcPassword = "";
 	protected String dataSourceJndiName;
-	protected int jdbcMaxActiveConnections = 16;
-	protected int jdbcMaxIdleConnections = 8;
+	protected int jdbcMaxActiveConnections;
+	protected int jdbcMaxIdleConnections;
 	protected int jdbcMaxCheckoutTime;
 	protected int jdbcMaxWaitTime;
 	protected boolean jdbcPingEnabled;
@@ -121,11 +102,6 @@ public abstract class AbstractEngineConfiguration {
 
 	protected String databaseSchemaUpdate = DB_SCHEMA_UPDATE_FALSE;
 
-	/**
-	 * Whether to use a lock when performing the database schema create or update operations.
-	 */
-	protected boolean useLockForDatabaseSchemaUpdate = false;
-
 	protected String xmlEncoding = "UTF-8";
 
 	// COMMAND EXECUTORS ///////////////////////////////////////////////
@@ -136,9 +112,6 @@ public abstract class AbstractEngineConfiguration {
 	protected CommandConfig schemaCommandConfig;
 	protected CommandContextFactory commandContextFactory;
 	protected CommandInterceptor commandInvoker;
-
-	protected AgendaOperationRunner agendaOperationRunner = (commandContext, runnable) -> runnable.run();
-	protected Collection<AgendaOperationExecutionListener> agendaOperationExecutionListeners;
 
 	protected List<CommandInterceptor> customPreCommandInterceptors;
 	protected List<CommandInterceptor> customPostCommandInterceptors;
@@ -152,11 +125,6 @@ public abstract class AbstractEngineConfiguration {
 	 * Either use Class.forName or ClassLoader.loadClass for class loading. See http://forums.activiti.org/content/reflectutilloadclass-and-custom- classloader
 	 */
 	protected boolean useClassForNameClassLoading = true;
-
-	protected List<EngineLifecycleListener> engineLifecycleListeners;
-
-	// Event Registry //////////////////////////////////////////////////
-	protected Map<String, EventRegistryEventConsumer> eventRegistryEventConsumers = new HashMap<>();
 
 	// MYBATIS SQL SESSION FACTORY /////////////////////////////////////
 
@@ -176,16 +144,16 @@ public abstract class AbstractEngineConfiguration {
 	 * Some databases have a limit of how many parameters one sql insert can have (eg SQL Server, 2000 params (!= insert statements) ). Tweak this parameter in case of exceptions indicating too much
 	 * is being put into one bulk insert, or make it higher if your database can cope with it and there are inserts with a huge amount of data.
 	 * <p>
-	 * By default: 100 (55 for mssql server as it has a hard limit of 2000 parameters in a statement)
+	 * By default: 100 (75 for mssql server as it has a hard limit of 2000 parameters in a statement)
 	 */
 	protected int maxNrOfStatementsInBulkInsert = 100;
 
-	public int DEFAULT_MAX_NR_OF_STATEMENTS_BULK_INSERT_SQL_SERVER = 55; // currently Execution has most params (35). 2000 / 35 = 57.
+	public int DEFAULT_MAX_NR_OF_STATEMENTS_BULK_INSERT_SQL_SERVER = 60; // currently Execution has most params (31). 2000 / 31 = 64.
 
-	protected String mybatisMappingFile;
 	protected Set<Class<?>> customMybatisMappers;
 	protected Set<String> customMybatisXMLMappers;
 	protected List<Interceptor> customMybatisInterceptors;
+
 
 	protected Set<String> dependentEngineMyBatisXmlMappers;
 	protected List<MybatisTypeAliasConfigurator> dependentEngineMybatisTypeAliasConfigs;
@@ -201,8 +169,6 @@ public abstract class AbstractEngineConfiguration {
 	protected Map<String, List<FlowableEventListener>> typedEventListeners;
 	protected List<EventDispatchAction> additionalEventDispatchActions;
 
-	protected LoggingListener loggingListener;
-
 	protected boolean transactionsExternallyManaged;
 
 	/**
@@ -216,8 +182,8 @@ public abstract class AbstractEngineConfiguration {
 	protected boolean usingRelationalDatabase = true;
 
 	/**
-	 * Flag that can be set to configure whether or not a schema is used. This is useful for custom implementations that do not use relational databases at all.
-	 * Setting {@link #usingRelationalDatabase} to true will automatically imply using a schema.
+	 * Flag that can be set to configure whether or not a schema is used. This is usefil for custom implementations that do not use relational databases at all.
+	 * Setting {@link #usingRelationalDatabase} to true will automotically imply using a schema.
 	 */
 	protected boolean usingSchemaMgmt = true;
 
@@ -225,7 +191,7 @@ public abstract class AbstractEngineConfiguration {
 	 * Allows configuring a database table prefix which is used for all runtime operations of the process engine. For example, if you specify a prefix named 'PRE1.', Flowable will query for executions
 	 * in a table named 'PRE1.ACT_RU_EXECUTION_'.
 	 *
-	 * <p>
+	 * <p />
 	 * <strong>NOTE: the prefix is not respected by automatic database schema management. If you use {@link AbstractEngineConfiguration#DB_SCHEMA_UPDATE_CREATE_DROP} or
 	 * {@link AbstractEngineConfiguration#DB_SCHEMA_UPDATE_TRUE}, Flowable will create the database tables using the default names, regardless of the prefix configured here.</strong>
 	 */
@@ -277,27 +243,6 @@ public abstract class AbstractEngineConfiguration {
 
 	protected Properties databaseTypeMappings = getDefaultDatabaseTypeMappings();
 
-	/**
-	 * Duration between the checks when acquiring a lock.
-	 */
-	protected Duration lockPollRate = Duration.ofSeconds(10);
-
-	/**
-	 * Duration to wait for the DB Schema lock before giving up.
-	 */
-	protected Duration schemaLockWaitTime = Duration.ofMinutes(5);
-
-	// DATA MANAGERS //////////////////////////////////////////////////////////////////
-
-	protected PropertyDataManager propertyDataManager;
-	protected ByteArrayDataManager byteArrayDataManager;
-	protected TableDataManager tableDataManager;
-
-	// ENTITY MANAGERS ////////////////////////////////////////////////////////////////
-
-	protected PropertyEntityManager propertyEntityManager;
-	protected ByteArrayEntityManager byteArrayEntityManager;
-
 	protected List<EngineDeployer> customPreDeployers;
 	protected List<EngineDeployer> customPostDeployers;
 	protected List<EngineDeployer> deployers;
@@ -308,7 +253,6 @@ public abstract class AbstractEngineConfiguration {
 	protected List<EngineConfigurator> configurators; // The injected configurators
 	protected List<EngineConfigurator> allConfigurators; // Including auto-discovered configurators
 	protected EngineConfigurator idmEngineConfigurator;
-	protected EngineConfigurator eventRegistryConfigurator;
 
 	public static final String PRODUCT_NAME_POSTGRES = "PostgreSQL";
 	public static final String PRODUCT_NAME_CRDB = "CockroachDB";
@@ -323,7 +267,6 @@ public abstract class AbstractEngineConfiguration {
 	public static final String DATABASE_TYPE_COCKROACHDB = "cockroachdb";
 	public static final String DATABASE_TYPE_DM = "oracle";
 	public static final String DATABASE_TYPE_YASDB = "oracle";
-	public static final String DATABASE_TYPE_KINGBASE = "postgres";
 
 	public static Properties getDefaultDatabaseTypeMappings() {
 		Properties databaseTypeMappings = new Properties();
@@ -344,7 +287,6 @@ public abstract class AbstractEngineConfiguration {
 		databaseTypeMappings.setProperty("DB2/LINUXX8664", DATABASE_TYPE_DB2);
 		databaseTypeMappings.setProperty("DB2/LINUXZ64", DATABASE_TYPE_DB2);
 		databaseTypeMappings.setProperty("DB2/LINUXPPC64", DATABASE_TYPE_DB2);
-		databaseTypeMappings.setProperty("DB2/LINUXPPC64LE", DATABASE_TYPE_DB2);
 		databaseTypeMappings.setProperty("DB2/400 SQL", DATABASE_TYPE_DB2);
 		databaseTypeMappings.setProperty("DB2/6000", DATABASE_TYPE_DB2);
 		databaseTypeMappings.setProperty("DB2 UDB iSeries", DATABASE_TYPE_DB2);
@@ -358,7 +300,6 @@ public abstract class AbstractEngineConfiguration {
 		databaseTypeMappings.setProperty("DB2 UDB AS400", DATABASE_TYPE_DB2);
 		databaseTypeMappings.setProperty("DM DBMS", DATABASE_TYPE_DM);
 		databaseTypeMappings.setProperty("YashanDB", DATABASE_TYPE_YASDB);
-		databaseTypeMappings.setProperty("KingbaseES", DATABASE_TYPE_KINGBASE);
 		databaseTypeMappings.setProperty(PRODUCT_NAME_CRDB, DATABASE_TYPE_COCKROACHDB);
 		return databaseTypeMappings;
 	}
@@ -369,7 +310,6 @@ public abstract class AbstractEngineConfiguration {
 	protected boolean usePrefixId;
 
 	protected Clock clock;
-	protected ObjectMapper objectMapper;
 
 	// Variables
 
@@ -382,7 +322,7 @@ public abstract class AbstractEngineConfiguration {
 	protected int maxLengthStringVariableType = -1;
 
 	protected void initEngineConfigurations() {
-		addEngineConfiguration(getEngineCfgKey(), getEngineScopeType(), this);
+		engineConfigurations.put(getEngineCfgKey(), this);
 	}
 
 	// DataSource
@@ -454,17 +394,17 @@ public abstract class AbstractEngineConfiguration {
 
 			// CRDB does not expose the version through the jdbc driver, so we need to fetch it through version().
 			if (PRODUCT_NAME_POSTGRES.equalsIgnoreCase(databaseProductName)) {
-				try (PreparedStatement preparedStatement = connection.prepareStatement("select version() as version;");
-					 ResultSet resultSet = preparedStatement.executeQuery()) {
-					String version = null;
-					if (resultSet.next()) {
-						version = resultSet.getString("version");
-					}
+				PreparedStatement preparedStatement = connection.prepareStatement("select version() as version;");
+				ResultSet resultSet = preparedStatement.executeQuery();
+				String version = null;
+				if (resultSet.next()) {
+					version = resultSet.getString("version");
+				}
+				resultSet.close();
 
-					if (StringUtils.isNotEmpty(version) && version.toLowerCase().startsWith(PRODUCT_NAME_CRDB.toLowerCase())) {
-						databaseProductName = PRODUCT_NAME_CRDB;
-						logger.info("CockroachDB version '{}' detected", version);
-					}
+				if (StringUtils.isNotEmpty(version) && version.toLowerCase().startsWith(PRODUCT_NAME_CRDB.toLowerCase())) {
+					databaseProductName = PRODUCT_NAME_CRDB;
+					logger.info("CockroachDB version '{}' detected", version);
 				}
 			}
 
@@ -475,7 +415,7 @@ public abstract class AbstractEngineConfiguration {
 			logger.debug("using database type: {}", databaseType);
 
 		} catch (SQLException e) {
-			throw new RuntimeException("Exception while initializing Database connection", e);
+			logger.error("Exception while initializing Database connection", e);
 		} finally {
 			try {
 				if (connection != null) {
@@ -574,11 +514,11 @@ public abstract class AbstractEngineConfiguration {
 
 			if (commandContextFactory != null) {
 				String engineCfgKey = getEngineCfgKey();
-				CommandContextInterceptor commandContextInterceptor = new CommandContextInterceptor(commandContextFactory,
-					classLoader, useClassForNameClassLoading, clock, objectMapper);
+				CommandContextInterceptor commandContextInterceptor = new CommandContextInterceptor(commandContextFactory);
 				engineConfigurations.put(engineCfgKey, this);
-				commandContextInterceptor.setEngineCfgKey(engineCfgKey);
 				commandContextInterceptor.setEngineConfigurations(engineConfigurations);
+				commandContextInterceptor.setServiceConfigurations(serviceConfigurations);
+				commandContextInterceptor.setCurrentEngineConfigurationKey(engineCfgKey);
 				interceptors.add(commandContextInterceptor);
 			}
 
@@ -597,8 +537,6 @@ public abstract class AbstractEngineConfiguration {
 	}
 
 	public abstract String getEngineCfgKey();
-
-	public abstract String getEngineScopeType();
 
 	public List<CommandInterceptor> getAdditionalDefaultCommandInterceptors() {
 		return null;
@@ -639,44 +577,9 @@ public abstract class AbstractEngineConfiguration {
 		}
 	}
 
-	public void initObjectMapper() {
-		if (objectMapper == null) {
-			objectMapper = new ObjectMapper();
-			objectMapper.configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
-		}
-	}
-
 	public void initClock() {
 		if (clock == null) {
 			clock = new DefaultClockImpl();
-		}
-	}
-
-	// Data managers ///////////////////////////////////////////////////////////
-
-	public void initDataManagers() {
-		if (propertyDataManager == null) {
-			propertyDataManager = new MybatisPropertyDataManager(idGenerator);
-		}
-
-		if (byteArrayDataManager == null) {
-			byteArrayDataManager = new MybatisByteArrayDataManager(idGenerator);
-		}
-	}
-
-	// Entity managers //////////////////////////////////////////////////////////
-
-	public void initEntityManagers() {
-		if (propertyEntityManager == null) {
-			propertyEntityManager = new PropertyEntityManagerImpl(this, propertyDataManager);
-		}
-
-		if (byteArrayEntityManager == null) {
-			byteArrayEntityManager = new ByteArrayEntityManagerImpl(byteArrayDataManager, getEngineCfgKey(), this::getEventDispatcher);
-		}
-
-		if (tableDataManager == null) {
-			tableDataManager = new TableDataManagerImpl(this);
 		}
 	}
 
@@ -701,22 +604,7 @@ public abstract class AbstractEngineConfiguration {
 			}
 
 			addSessionFactory(new GenericManagerFactory(EntityCache.class, EntityCacheImpl.class));
-
-			if (isLoggingSessionEnabled()) {
-				if (!sessionFactories.containsKey(LoggingSession.class)) {
-					LoggingSessionFactory loggingSessionFactory = new LoggingSessionFactory();
-					loggingSessionFactory.setLoggingListener(loggingListener);
-					loggingSessionFactory.setObjectMapper(objectMapper);
-					sessionFactories.put(LoggingSession.class, loggingSessionFactory);
-				}
-			}
-
 			commandContextFactory.setSessionFactories(sessionFactories);
-
-		} else {
-			if (usingRelationalDatabase) {
-				initDbSqlSessionFactoryEntitySettings();
-			}
 		}
 
 		if (customSessionFactories != null) {
@@ -802,8 +690,8 @@ public abstract class AbstractEngineConfiguration {
 				properties.put("limitBefore", "");
 				properties.put("limitAfter", "");
 				properties.put("limitBetween", "");
+				properties.put("limitOuterJoinBetween", "");
 				properties.put("limitBeforeNativeQuery", "");
-				properties.put("limitAfterNativeQuery", "");
 				properties.put("blobType", "BLOB");
 				properties.put("boolValue", "TRUE");
 
@@ -819,10 +707,6 @@ public abstract class AbstractEngineConfiguration {
 			} finally {
 				IoUtil.closeSilently(inputStream);
 			}
-		} else {
-			// This is needed when the SQL Session Factory is created by another engine.
-			// When custom XML Mappers are registered with this engine they need to be loaded in the configuration as well
-			applyCustomMybatisCustomizations(sqlSessionFactory.getConfiguration());
 		}
 	}
 
@@ -840,6 +724,7 @@ public abstract class AbstractEngineConfiguration {
 
 		configuration.setEnvironment(environment);
 
+		initCustomMybatisMappers(configuration);
 		initMybatisTypeHandlers(configuration);
 		initCustomMybatisInterceptors(configuration);
 		if (isEnableLogSqlExecutionTime()) {
@@ -853,57 +738,13 @@ public abstract class AbstractEngineConfiguration {
 	public void initCustomMybatisMappers(Configuration configuration) {
 		if (getCustomMybatisMappers() != null) {
 			for (Class<?> clazz : getCustomMybatisMappers()) {
-				if (!configuration.hasMapper(clazz)) {
-					configuration.addMapper(clazz);
-				}
+				configuration.addMapper(clazz);
 			}
 		}
 	}
 
 	public void initMybatisTypeHandlers(Configuration configuration) {
-		// When mapping into Map<String, Object> there is currently a problem with MyBatis.
-		// It will return objects which are driver specific.
-		// Therefore we are registering the mappings between Object.class and the specific jdbc type here.
-		// see https://github.com/mybatis/mybatis-3/issues/2216 for more info
-		TypeHandlerRegistry handlerRegistry = configuration.getTypeHandlerRegistry();
-
-		handlerRegistry.register(Object.class, JdbcType.BOOLEAN, new BooleanTypeHandler());
-		handlerRegistry.register(Object.class, JdbcType.BIT, new BooleanTypeHandler());
-
-		handlerRegistry.register(Object.class, JdbcType.TINYINT, new ByteTypeHandler());
-
-		handlerRegistry.register(Object.class, JdbcType.SMALLINT, new ShortTypeHandler());
-
-		handlerRegistry.register(Object.class, JdbcType.INTEGER, new IntegerTypeHandler());
-
-		handlerRegistry.register(Object.class, JdbcType.FLOAT, new FloatTypeHandler());
-
-		handlerRegistry.register(Object.class, JdbcType.DOUBLE, new DoubleTypeHandler());
-
-		handlerRegistry.register(Object.class, JdbcType.CHAR, new StringTypeHandler());
-		handlerRegistry.register(Object.class, JdbcType.CLOB, new ClobTypeHandler());
-		handlerRegistry.register(Object.class, JdbcType.VARCHAR, new StringTypeHandler());
-		handlerRegistry.register(Object.class, JdbcType.LONGVARCHAR, new StringTypeHandler());
-		handlerRegistry.register(Object.class, JdbcType.NVARCHAR, new NStringTypeHandler());
-		handlerRegistry.register(Object.class, JdbcType.NCHAR, new NStringTypeHandler());
-		handlerRegistry.register(Object.class, JdbcType.NCLOB, new NClobTypeHandler());
-
-		handlerRegistry.register(Object.class, JdbcType.ARRAY, new ArrayTypeHandler());
-
-		handlerRegistry.register(Object.class, JdbcType.BIGINT, new LongTypeHandler());
-
-		handlerRegistry.register(Object.class, JdbcType.REAL, new BigDecimalTypeHandler());
-		handlerRegistry.register(Object.class, JdbcType.DECIMAL, new BigDecimalTypeHandler());
-		handlerRegistry.register(Object.class, JdbcType.NUMERIC, new BigDecimalTypeHandler());
-
-		handlerRegistry.register(Object.class, JdbcType.BLOB, new BlobInputStreamTypeHandler());
-		handlerRegistry.register(Object.class, JdbcType.LONGVARBINARY, new BlobTypeHandler());
-
-		handlerRegistry.register(Object.class, JdbcType.DATE, new DateOnlyTypeHandler());
-		handlerRegistry.register(Object.class, JdbcType.TIME, new TimeOnlyTypeHandler());
-		handlerRegistry.register(Object.class, JdbcType.TIMESTAMP, new DateTypeHandler());
-
-		handlerRegistry.register(Object.class, JdbcType.SQLXML, new SqlxmlTypeHandler());
+		// To be extended
 	}
 
 	public void initCustomMybatisInterceptors(Configuration configuration) {
@@ -921,13 +762,6 @@ public abstract class AbstractEngineConfiguration {
 	public Configuration parseMybatisConfiguration(XMLConfigBuilder parser) {
 		Configuration configuration = parser.parse();
 
-		applyCustomMybatisCustomizations(configuration);
-		return configuration;
-	}
-
-	protected void applyCustomMybatisCustomizations(Configuration configuration) {
-		initCustomMybatisMappers(configuration);
-
 		if (dependentEngineMybatisTypeAliasConfigs != null) {
 			for (MybatisTypeAliasConfigurator typeAliasConfig : dependentEngineMybatisTypeAliasConfigs) {
 				typeAliasConfig.configure(configuration.getTypeAliasRegistry());
@@ -941,6 +775,7 @@ public abstract class AbstractEngineConfiguration {
 
 		parseDependentEngineMybatisXMLMappers(configuration);
 		parseCustomMybatisXMLMappers(configuration);
+		return configuration;
 	}
 
 	public void parseCustomMybatisXMLMappers(Configuration configuration) {
@@ -972,14 +807,6 @@ public abstract class AbstractEngineConfiguration {
 		} else {
 			return this.getClass().getClassLoader().getResourceAsStream(resource);
 		}
-	}
-
-	public void setMybatisMappingFile(String file) {
-		this.mybatisMappingFile = file;
-	}
-
-	public String getMybatisMappingFile() {
-		return mybatisMappingFile;
 	}
 
 	public abstract InputStream getMyBatisXmlConfigurationStream();
@@ -1016,8 +843,7 @@ public abstract class AbstractEngineConfiguration {
 
 				// Order them according to the priorities (useful for dependent
 				// configurator)
-				allConfigurators.sort(new Comparator<EngineConfigurator>() {
-
+				Collections.sort(allConfigurators, new Comparator<EngineConfigurator>() {
 					@Override
 					public int compare(EngineConfigurator configurator1, EngineConfigurator configurator2) {
 						int priority1 = configurator1.getPriority();
@@ -1073,10 +899,6 @@ public abstract class AbstractEngineConfiguration {
 		}
 	}
 
-	public LockManager getLockManager(String lockName) {
-		return new LockManagerImpl(commandExecutor, lockName, getLockPollRate(), getEngineCfgKey());
-	}
-
 	// getters and setters
 	// //////////////////////////////////////////////////////
 
@@ -1097,22 +919,6 @@ public abstract class AbstractEngineConfiguration {
 
 	public AbstractEngineConfiguration setUseClassForNameClassLoading(boolean useClassForNameClassLoading) {
 		this.useClassForNameClassLoading = useClassForNameClassLoading;
-		return this;
-	}
-
-	public void addEngineLifecycleListener(EngineLifecycleListener engineLifecycleListener) {
-		if (this.engineLifecycleListeners == null) {
-			this.engineLifecycleListeners = new ArrayList<>();
-		}
-		this.engineLifecycleListeners.add(engineLifecycleListener);
-	}
-
-	public List<EngineLifecycleListener> getEngineLifecycleListeners() {
-		return engineLifecycleListeners;
-	}
-
-	public AbstractEngineConfiguration setEngineLifecycleListeners(List<EngineLifecycleListener> engineLifecycleListeners) {
-		this.engineLifecycleListeners = engineLifecycleListeners;
 		return this;
 	}
 
@@ -1368,42 +1174,8 @@ public abstract class AbstractEngineConfiguration {
 		return this;
 	}
 
-	public AgendaOperationRunner getAgendaOperationRunner() {
-		return agendaOperationRunner;
-	}
-
-	public AbstractEngineConfiguration setAgendaOperationRunner(AgendaOperationRunner agendaOperationRunner) {
-		this.agendaOperationRunner = agendaOperationRunner;
-		return this;
-	}
-
-	public Collection<AgendaOperationExecutionListener> getAgendaOperationExecutionListeners() {
-		return agendaOperationExecutionListeners;
-	}
-
-	public AbstractEngineConfiguration addAgendaOperationExecutionListener(AgendaOperationExecutionListener listener) {
-		if (this.agendaOperationExecutionListeners == null) {
-			this.agendaOperationExecutionListeners = new ArrayList<>();
-		}
-		this.agendaOperationExecutionListeners.add(listener);
-		return this;
-	}
-
-	public AbstractEngineConfiguration setAgendaOperationExecutionListeners(Collection<AgendaOperationExecutionListener> agendaOperationExecutionListeners) {
-		this.agendaOperationExecutionListeners = agendaOperationExecutionListeners;
-		return this;
-	}
-
 	public List<CommandInterceptor> getCustomPreCommandInterceptors() {
 		return customPreCommandInterceptors;
-	}
-
-	public AbstractEngineConfiguration addCustomPreCommandInterceptor(CommandInterceptor commandInterceptor) {
-		if (this.customPreCommandInterceptors == null) {
-			this.customPreCommandInterceptors = new ArrayList<>();
-		}
-		this.customPreCommandInterceptors.add(commandInterceptor);
-		return this;
 	}
 
 	public AbstractEngineConfiguration setCustomPreCommandInterceptors(List<CommandInterceptor> customPreCommandInterceptors) {
@@ -1413,14 +1185,6 @@ public abstract class AbstractEngineConfiguration {
 
 	public List<CommandInterceptor> getCustomPostCommandInterceptors() {
 		return customPostCommandInterceptors;
-	}
-
-	public AbstractEngineConfiguration addCustomPostCommandInterceptor(CommandInterceptor commandInterceptor) {
-		if (this.customPostCommandInterceptors == null) {
-			this.customPostCommandInterceptors = new ArrayList<>();
-		}
-		this.customPostCommandInterceptors.add(commandInterceptor);
-		return this;
 	}
 
 	public AbstractEngineConfiguration setCustomPostCommandInterceptors(List<CommandInterceptor> customPostCommandInterceptors) {
@@ -1446,12 +1210,11 @@ public abstract class AbstractEngineConfiguration {
 		return this;
 	}
 
-	public void addEngineConfiguration(String key, String scopeType, AbstractEngineConfiguration engineConfiguration) {
+	public void addEngineConfiguration(String key, AbstractEngineConfiguration engineConfiguration) {
 		if (engineConfigurations == null) {
 			engineConfigurations = new HashMap<>();
 		}
 		engineConfigurations.put(key, engineConfiguration);
-		engineConfigurations.put(scopeType, engineConfiguration);
 	}
 
 	public Map<String, AbstractServiceConfiguration> getServiceConfigurations() {
@@ -1470,25 +1233,8 @@ public abstract class AbstractEngineConfiguration {
 		serviceConfigurations.put(key, serviceConfiguration);
 	}
 
-	public Map<String, EventRegistryEventConsumer> getEventRegistryEventConsumers() {
-		return eventRegistryEventConsumers;
-	}
-
-	public AbstractEngineConfiguration setEventRegistryEventConsumers(Map<String, EventRegistryEventConsumer> eventRegistryEventConsumers) {
-		this.eventRegistryEventConsumers = eventRegistryEventConsumers;
-		return this;
-	}
-
-	public void addEventRegistryEventConsumer(String key, EventRegistryEventConsumer eventRegistryEventConsumer) {
-		if (eventRegistryEventConsumers == null) {
-			eventRegistryEventConsumers = new HashMap<>();
-		}
-		eventRegistryEventConsumers.put(key, eventRegistryEventConsumer);
-	}
-
-	public AbstractEngineConfiguration setDefaultCommandInterceptors(Collection<? extends CommandInterceptor> defaultCommandInterceptors) {
+	public void setDefaultCommandInterceptors(Collection<? extends CommandInterceptor> defaultCommandInterceptors) {
 		this.defaultCommandInterceptors = defaultCommandInterceptors;
-		return this;
 	}
 
 	public SqlSessionFactory getSqlSessionFactory() {
@@ -1706,6 +1452,15 @@ public abstract class AbstractEngineConfiguration {
 		return this;
 	}
 
+	/**
+	 * @return name of the default tenant
+	 * @deprecated use {@link AbstractEngineConfiguration#getDefaultTenantProvider()} instead
+	 */
+	@Deprecated
+	public String getDefaultTenantValue() {
+		return getDefaultTenantProvider().getDefaultTenant(null, null, null);
+	}
+
 	public AbstractEngineConfiguration setDefaultTenantValue(String defaultTenantValue) {
 		this.defaultTenantProvider = (tenantId, scope, scopeKey) -> defaultTenantValue;
 		return this;
@@ -1743,15 +1498,6 @@ public abstract class AbstractEngineConfiguration {
 
 	public AbstractEngineConfiguration setDatabaseSchemaUpdate(String databaseSchemaUpdate) {
 		this.databaseSchemaUpdate = databaseSchemaUpdate;
-		return this;
-	}
-
-	public boolean isUseLockForDatabaseSchemaUpdate() {
-		return useLockForDatabaseSchemaUpdate;
-	}
-
-	public AbstractEngineConfiguration setUseLockForDatabaseSchemaUpdate(boolean useLockForDatabaseSchemaUpdate) {
-		this.useLockForDatabaseSchemaUpdate = useLockForDatabaseSchemaUpdate;
 		return this;
 	}
 
@@ -1800,73 +1546,12 @@ public abstract class AbstractEngineConfiguration {
 		return this;
 	}
 
-	public void initEventDispatcher() {
-		if (this.eventDispatcher == null) {
-			this.eventDispatcher = new FlowableEventDispatcherImpl();
-		}
-
-		initAdditionalEventDispatchActions();
-
-		this.eventDispatcher.setEnabled(enableEventDispatcher);
-
-		initEventListeners();
-		initTypedEventListeners();
-	}
-
-	protected void initEventListeners() {
-		if (eventListeners != null) {
-			for (FlowableEventListener listenerToAdd : eventListeners) {
-				this.eventDispatcher.addEventListener(listenerToAdd);
-			}
-		}
-	}
-
-	protected void initAdditionalEventDispatchActions() {
-		if (this.additionalEventDispatchActions == null) {
-			this.additionalEventDispatchActions = new ArrayList<>();
-		}
-	}
-
-	protected void initTypedEventListeners() {
-		if (typedEventListeners != null) {
-			for (Map.Entry<String, List<FlowableEventListener>> listenersToAdd : typedEventListeners.entrySet()) {
-				// Extract types from the given string
-				FlowableEngineEventType[] types = FlowableEngineEventType.getTypesFromString(listenersToAdd.getKey());
-
-				for (FlowableEventListener listenerToAdd : listenersToAdd.getValue()) {
-					this.eventDispatcher.addEventListener(listenerToAdd, types);
-				}
-			}
-		}
-	}
-
-	public boolean isLoggingSessionEnabled() {
-		return loggingListener != null;
-	}
-
-	public LoggingListener getLoggingListener() {
-		return loggingListener;
-	}
-
-	public void setLoggingListener(LoggingListener loggingListener) {
-		this.loggingListener = loggingListener;
-	}
-
 	public Clock getClock() {
 		return clock;
 	}
 
 	public AbstractEngineConfiguration setClock(Clock clock) {
 		this.clock = clock;
-		return this;
-	}
-
-	public ObjectMapper getObjectMapper() {
-		return objectMapper;
-	}
-
-	public AbstractEngineConfiguration setObjectMapper(ObjectMapper objectMapper) {
-		this.objectMapper = objectMapper;
 		return this;
 	}
 
@@ -1888,68 +1573,6 @@ public abstract class AbstractEngineConfiguration {
 
 	public AbstractEngineConfiguration setMaxLengthStringVariableType(int maxLengthStringVariableType) {
 		this.maxLengthStringVariableType = maxLengthStringVariableType;
-		return this;
-	}
-
-	public PropertyDataManager getPropertyDataManager() {
-		return propertyDataManager;
-	}
-
-	public Duration getLockPollRate() {
-		return lockPollRate;
-	}
-
-	public AbstractEngineConfiguration setLockPollRate(Duration lockPollRate) {
-		this.lockPollRate = lockPollRate;
-		return this;
-	}
-
-	public Duration getSchemaLockWaitTime() {
-		return schemaLockWaitTime;
-	}
-
-	public void setSchemaLockWaitTime(Duration schemaLockWaitTime) {
-		this.schemaLockWaitTime = schemaLockWaitTime;
-	}
-
-	public AbstractEngineConfiguration setPropertyDataManager(PropertyDataManager propertyDataManager) {
-		this.propertyDataManager = propertyDataManager;
-		return this;
-	}
-
-	public PropertyEntityManager getPropertyEntityManager() {
-		return propertyEntityManager;
-	}
-
-	public AbstractEngineConfiguration setPropertyEntityManager(PropertyEntityManager propertyEntityManager) {
-		this.propertyEntityManager = propertyEntityManager;
-		return this;
-	}
-
-	public ByteArrayDataManager getByteArrayDataManager() {
-		return byteArrayDataManager;
-	}
-
-	public AbstractEngineConfiguration setByteArrayDataManager(ByteArrayDataManager byteArrayDataManager) {
-		this.byteArrayDataManager = byteArrayDataManager;
-		return this;
-	}
-
-	public ByteArrayEntityManager getByteArrayEntityManager() {
-		return byteArrayEntityManager;
-	}
-
-	public AbstractEngineConfiguration setByteArrayEntityManager(ByteArrayEntityManager byteArrayEntityManager) {
-		this.byteArrayEntityManager = byteArrayEntityManager;
-		return this;
-	}
-
-	public TableDataManager getTableDataManager() {
-		return tableDataManager;
-	}
-
-	public AbstractEngineConfiguration setTableDataManager(TableDataManager tableDataManager) {
-		this.tableDataManager = tableDataManager;
 		return this;
 	}
 
@@ -2001,14 +1624,6 @@ public abstract class AbstractEngineConfiguration {
 		return this;
 	}
 
-	/**
-	 * @return All {@link EngineConfigurator} instances. Will only contain values after init of the engine.
-	 * Use the {@link #getConfigurators()} or {@link #addConfigurator(EngineConfigurator)} methods otherwise.
-	 */
-	public List<EngineConfigurator> getAllConfigurators() {
-		return allConfigurators;
-	}
-
 	public AbstractEngineConfiguration setConfigurators(List<EngineConfigurator> configurators) {
 		this.configurators = configurators;
 		return this;
@@ -2020,15 +1635,6 @@ public abstract class AbstractEngineConfiguration {
 
 	public AbstractEngineConfiguration setIdmEngineConfigurator(EngineConfigurator idmEngineConfigurator) {
 		this.idmEngineConfigurator = idmEngineConfigurator;
-		return this;
-	}
-
-	public EngineConfigurator getEventRegistryConfigurator() {
-		return eventRegistryConfigurator;
-	}
-
-	public AbstractEngineConfiguration setEventRegistryConfigurator(EngineConfigurator eventRegistryConfigurator) {
-		this.eventRegistryConfigurator = eventRegistryConfigurator;
 		return this;
 	}
 

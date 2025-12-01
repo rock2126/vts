@@ -25,6 +25,7 @@
         <dependency>
             <groupId>org.springblade</groupId>
             <artifactId>blade-starter-datascope</artifactId>
+            <version>${base.revision}</version>
         </dependency>
     </dependencies>
 

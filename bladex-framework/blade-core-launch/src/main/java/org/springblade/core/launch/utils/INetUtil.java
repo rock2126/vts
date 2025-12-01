@@ -1,32 +1,23 @@
-/**
- * BladeX Commercial License Agreement
- * Copyright (c) 2018-2099, https://bladex.cn. All rights reserved.
- * <p>
- * Use of this software is governed by the Commercial License Agreement
- * obtained after purchasing a license from BladeX.
- * <p>
- * 1. This software is for development use only under a valid license
- * from BladeX.
- * <p>
- * 2. Redistribution of this software's source code to any third party
- * without a commercial license is strictly prohibited.
- * <p>
- * 3. Licensees may copyright their own code but cannot use segments
- * from this software for such purposes. Copyright of this software
- * remains with BladeX.
- * <p>
- * Using this software signifies agreement to this License, and the software
- * must not be used for illegal purposes.
- * <p>
- * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY. The author is
- * not liable for any claims arising from secondary or illegal development.
- * <p>
- * Author: DreamLu (596392912@qq.com)
+/*
+ *      Copyright (c) 2018-2028, DreamLu All rights reserved.
+ *
+ *  Redistribution and use in source and binary forms, with or without
+ *  modification, are permitted provided that the following conditions are met:
+ *
+ *  Redistributions of source code must retain the above copyright notice,
+ *  this list of conditions and the following disclaimer.
+ *  Redistributions in binary form must reproduce the above copyright
+ *  notice, this list of conditions and the following disclaimer in the
+ *  documentation and/or other materials provided with the distribution.
+ *  Neither the name of the dreamlu.net developer nor the names of its
+ *  contributors may be used to endorse or promote products derived from
+ *  this software without specific prior written permission.
+ *  Author: DreamLu 卢春梦 (596392912@qq.com)
  */
 
 package org.springblade.core.launch.utils;
 
-import org.springframework.util.ObjectUtils;
+import org.springframework.util.StringUtils;
 
 import java.net.InetAddress;
 import java.net.NetworkInterface;
@@ -53,7 +44,7 @@ public class INetUtil {
 			InetAddress address = InetAddress.getLocalHost();
 			// force a best effort reverse DNS lookup
 			hostname = address.getHostName();
-			if (ObjectUtils.isEmpty(hostname)) {
+			if (StringUtils.isEmpty(hostname)) {
 				hostname = address.toString();
 			}
 		} catch (UnknownHostException ignore) {
@@ -73,7 +64,7 @@ public class INetUtil {
 			InetAddress address = INetUtil.getLocalHostLANAddress();
 			// force a best effort reverse DNS lookup
 			hostAddress = address.getHostAddress();
-			if (ObjectUtils.isEmpty(hostAddress)) {
+			if (StringUtils.isEmpty(hostAddress)) {
 				hostAddress = address.toString();
 			}
 		} catch (UnknownHostException ignore) {
@@ -111,10 +102,10 @@ public class INetUtil {
 		try {
 			InetAddress candidateAddress = null;
 			// Iterate all NICs (network interface cards)...
-			for (Enumeration<NetworkInterface> ifaces = NetworkInterface.getNetworkInterfaces(); ifaces.hasMoreElements(); ) {
+			for (Enumeration ifaces = NetworkInterface.getNetworkInterfaces(); ifaces.hasMoreElements(); ) {
 				NetworkInterface iface = (NetworkInterface) ifaces.nextElement();
 				// Iterate all IP addresses assigned to each card...
-				for (Enumeration<InetAddress> inetAddrs = iface.getInetAddresses(); inetAddrs.hasMoreElements(); ) {
+				for (Enumeration inetAddrs = iface.getInetAddresses(); inetAddrs.hasMoreElements(); ) {
 					InetAddress inetAddr = (InetAddress) inetAddrs.nextElement();
 					if (!inetAddr.isLoopbackAddress()) {
 

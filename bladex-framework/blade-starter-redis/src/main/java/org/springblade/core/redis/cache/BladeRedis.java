@@ -1,49 +1,32 @@
-/**
- * BladeX Commercial License Agreement
- * Copyright (c) 2018-2099, https://bladex.cn. All rights reserved.
- * <p>
- * Use of this software is governed by the Commercial License Agreement
- * obtained after purchasing a license from BladeX.
- * <p>
- * 1. This software is for development use only under a valid license
- * from BladeX.
- * <p>
- * 2. Redistribution of this software's source code to any third party
- * without a commercial license is strictly prohibited.
- * <p>
- * 3. Licensees may copyright their own code but cannot use segments
- * from this software for such purposes. Copyright of this software
- * remains with BladeX.
- * <p>
- * Using this software signifies agreement to this License, and the software
- * must not be used for illegal purposes.
- * <p>
- * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY. The author is
- * not liable for any claims arising from secondary or illegal development.
- * <p>
- * Author: DreamLu (596392912@qq.com)
+/*
+ *      Copyright (c) 2018-2028, DreamLu All rights reserved.
+ *
+ *  Redistribution and use in source and binary forms, with or without
+ *  modification, are permitted provided that the following conditions are met:
+ *
+ *  Redistributions of source code must retain the above copyright notice,
+ *  this list of conditions and the following disclaimer.
+ *  Redistributions in binary form must reproduce the above copyright
+ *  notice, this list of conditions and the following disclaimer in the
+ *  documentation and/or other materials provided with the distribution.
+ *  Neither the name of the dreamlu.net developer nor the names of its
+ *  contributors may be used to endorse or promote products derived from
+ *  this software without specific prior written permission.
+ *  Author: DreamLu 卢春梦 (596392912@qq.com)
  */
 
 package org.springblade.core.redis.cache;
 
 import lombok.Getter;
-import org.springblade.core.redis.support.BitMapModel;
 import org.springblade.core.tool.utils.CollectionUtil;
 import org.springblade.core.tool.utils.NumberUtil;
-import org.springframework.data.domain.Range;
-import org.springframework.data.redis.connection.BitFieldSubCommands;
-import org.springframework.data.redis.connection.RedisKeyCommands;
-import org.springframework.data.redis.connection.RedisServerCommands;
 import org.springframework.data.redis.core.*;
-import org.springframework.data.redis.serializer.RedisSerializer;
 import org.springframework.lang.Nullable;
 import org.springframework.util.Assert;
 
 import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Consumer;
-import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
@@ -97,17 +80,6 @@ public class BladeRedis {
 	}
 
 	/**
-	 * 存放 key value 对到 redis，用于自定义序列化的方式
-	 *
-	 * @param key    redis key
-	 * @param mapper 序列化转换
-	 * @param <T>    泛型
-	 */
-	public <T> void set(String key, T value, Function<T, byte[]> mapper) {
-		redisTemplate.execute((RedisCallback<Object>) redis -> redis.stringCommands().set(keySerialize(key), mapper.apply(value)));
-	}
-
-	/**
 	 * 存放 key value 对到 redis，并将 key 的生存时间设为 seconds (以秒为单位)。
 	 * 如果 key 已经存在， SETEX 命令将覆写旧值。
 	 */
@@ -124,39 +96,12 @@ public class BladeRedis {
 	}
 
 	/**
-	 * 存放 key value 对到 redis，并将 key 的生存时间设为自定义单位。
-	 * 如果 key 已经存在， SETEX 命令将覆写旧值。
-	 */
-	public void setEx(String key, Object value, Long timeout, TimeUnit unit) {
-		valueOps.set(key, value, timeout, unit);
-	}
-
-	/**
 	 * 返回 key 所关联的 value 值
 	 * 如果 key 不存在那么返回特殊值 nil 。
 	 */
 	@Nullable
 	public <T> T get(String key) {
 		return (T) valueOps.get(key);
-	}
-
-	/**
-	 * 返回 key 所关联的 value 值
-	 *
-	 * @param key    redis key
-	 * @param mapper 函数式
-	 * @param <T>    泛型
-	 * @return T
-	 */
-	@Nullable
-	public <T> T get(String key, Function<byte[], T> mapper) {
-		return redisTemplate.execute((RedisCallback<T>) redis -> {
-			byte[] value = redis.stringCommands().get(keySerialize(key));
-			if (value == null) {
-				return null;
-			}
-			return mapper.apply(value);
-		});
 	}
 
 	/**
@@ -214,20 +159,6 @@ public class BladeRedis {
 	}
 
 	/**
-	 * 获取 key 对应的值，并删除 key
-	 *
-	 * @param key 键
-	 * @param <T> 返回值类型
-	 * @return 值
-	 */
-	@Nullable
-	public <T> T getAndDel(String key) {
-		T o = this.get(key);
-		this.del(key);
-		return o;
-	}
-
-	/**
 	 * 删除给定的一个 key
 	 * 不存在的 key 会被忽略。
 	 */
@@ -269,72 +200,6 @@ public class BladeRedis {
 	 */
 	public Set<String> keys(String pattern) {
 		return redisTemplate.keys(pattern);
-	}
-
-	/**
-	 * redis scan，count 默认 100
-	 *
-	 * @param pattern 匹配表达式
-	 * @return 扫描结果
-	 */
-	public Set<String> scan(String pattern) {
-		return scan(pattern, 100L);
-	}
-
-	/**
-	 * redis scan
-	 *
-	 * @param pattern 匹配表达式
-	 * @param count   一次扫描的数量, redis 默认为 10
-	 * @return 扫描结果
-	 */
-	public Set<String> scan(String pattern, @Nullable Long count) {
-		final Set<String> keySet = new HashSet<>();
-		scan(pattern, count, keySet::add);
-		return keySet;
-	}
-
-	/**
-	 * redis scan, count 默认 100
-	 *
-	 * @param pattern  匹配表达式
-	 * @param consumer 消费者
-	 */
-	public void scan(String pattern, Consumer<String> consumer) {
-		scan(pattern, 100L, consumer);
-	}
-
-	/**
-	 * redis scan
-	 *
-	 * @param pattern  匹配表达式
-	 * @param count    一次扫描的数量
-	 * @param consumer 消费者
-	 */
-	public void scan(String pattern, @Nullable Long count, Consumer<String> consumer) {
-		scanBytes(pattern, count, (bytes) -> consumer.accept(keyDeserialize(bytes)));
-	}
-
-	/**
-	 * redis scan
-	 *
-	 * @param pattern  匹配表达式
-	 * @param count    一次扫描的数量
-	 * @param consumer 消费者
-	 */
-	public void scanBytes(String pattern, @Nullable Long count, Consumer<byte[]> consumer) {
-		redisTemplate.execute((RedisCallback<Object>) redis -> {
-			ScanOptions.ScanOptionsBuilder builder = ScanOptions.scanOptions()
-				.match(pattern);
-			if (count != null) {
-				builder.count(count);
-			}
-			RedisKeyCommands commands = redis.keyCommands();
-			try (Cursor<byte[]> cursor = commands.scan(builder.build())) {
-				cursor.forEachRemaining(consumer);
-			}
-			return null;
-		});
 	}
 
 	/**
@@ -969,170 +834,6 @@ public class BladeRedis {
 	 */
 	public Double zScore(String key, Object member) {
 		return zSetOps.score(key, member);
-	}
-
-	/**
-	 * redis publish
-	 *
-	 * @param channel channel
-	 * @param message message
-	 * @param mapper  mapper
-	 * @param <T>     泛型标记
-	 * @return Long
-	 */
-	@Nullable
-	public <T> Long publish(String channel, T message, Function<T, byte[]> mapper) {
-		return redisTemplate.execute((RedisCallback<Long>) redis -> {
-			byte[] channelBytes = keySerialize(channel);
-			return redis.publish(channelBytes, mapper.apply(message));
-		});
-	}
-
-	/**
-	 * 位图统计个数
-	 *
-	 * @param key key
-	 * @return 位图统计个数
-	 */
-	@Nullable
-	public Long bitCount(String key) {
-		return redisTemplate.execute((RedisCallback<Long>) redis -> redis.stringCommands().bitCount(keySerialize(key)));
-	}
-
-	/**
-	 * 位图统计个数，start，end可以使用负数：比如 -1 表示最后一个位，而 -2 表示倒数第二个位等。
-	 *
-	 * @param key   key
-	 * @param start start
-	 * @param end   end
-	 * @return 位图统计个数
-	 */
-	@Nullable
-	public Long bitCount(String key, long start, long end) {
-		return redisTemplate.execute((RedisCallback<Long>) redis -> redis.stringCommands().bitCount(keySerialize(key), start, end));
-	}
-
-	/**
-	 * 位图统计个数
-	 * 注意：<a href="https://redis.io/commands/bitcount/#History">model 需要 redis 版本 7.0以上</a>
-	 *
-	 * @param key   key
-	 * @param start start
-	 * @param end   end
-	 * @param model model
-	 * @return 位图统计个数
-	 */
-	@Nullable
-	public Long bitCount(String key, long start, long end, BitMapModel model) {
-		return redisTemplate.execute((RedisCallback<Long>) redis ->
-			(Long) redis.execute(RedisCommand.BITCOUNT.name(), keySerialize(key),
-				keySerialize(Long.toString(start)), keySerialize(Long.toString(end)),
-				keySerialize(model.name()))
-		);
-	}
-
-	/**
-	 * 获取/操作存储在给定键处的不同位宽和任意非（必要）对齐偏移量的特定整数字段。
-	 *
-	 * @param key      key
-	 * @param commands commands
-	 * @return 子命令的相应结果
-	 */
-	@Nullable
-	public List<Long> bitField(String key, BitFieldSubCommands commands) {
-		return redisTemplate.execute((RedisCallback<List<Long>>) redis -> redis.stringCommands().bitField(keySerialize(key), commands));
-	}
-
-	/**
-	 * 计算第一位为 1 或者 0 的 offset 位置
-	 *
-	 * @param key key
-	 * @param bit bit
-	 * @return offset 位置
-	 */
-	@Nullable
-	public Long bitPos(String key, boolean bit) {
-		return redisTemplate.execute((RedisCallback<Long>) redis -> redis.bitPos(keySerialize(key), bit));
-	}
-
-	/**
-	 * 计算range范围内为 1 或者 0 的 offset 位置
-	 *
-	 * @param key key
-	 * @param bit bit
-	 * @return offset 位置
-	 */
-	@Nullable
-	public Long bitPos(String key, boolean bit, Range<Long> range) {
-		return redisTemplate.execute((RedisCallback<Long>) redis -> redis.stringCommands().bitPos(keySerialize(key), bit, range));
-	}
-
-	/**
-	 * 获取第 offset 位的值（offset 从 0 开始算）
-	 *
-	 * @param key    key
-	 * @param offset offset
-	 * @return 第 offset 位的值
-	 */
-	@Nullable
-	public Boolean getBit(String key, long offset) {
-		return redisTemplate.execute((RedisCallback<Boolean>) redis -> redis.stringCommands().getBit(keySerialize(key), offset));
-	}
-
-	/**
-	 * 设置第 offset 位的值（offset 从 0 开始算）
-	 *
-	 * @param key    key
-	 * @param offset offset
-	 * @param value  value
-	 * @return 第 offset 位的值
-	 */
-	@Nullable
-	public Boolean setBit(String key, long offset, boolean value) {
-		return redisTemplate.execute((RedisCallback<Boolean>) redis -> redis.stringCommands().setBit(keySerialize(key), offset, value));
-	}
-
-	/**
-	 * 获取 redis 时间
-	 *
-	 * @return redis 时间
-	 */
-	@Nullable
-	public Long getTime() {
-		return redisTemplate.execute((RedisCallback<Long>) RedisServerCommands::time);
-	}
-
-	/**
-	 * redisKey 序列化
-	 *
-	 * @param redisKey redisKey
-	 * @return byte array
-	 */
-	public byte[] keySerialize(String redisKey) {
-		RedisSerializer<String> keySerializer = (RedisSerializer<String>) this.redisTemplate.getKeySerializer();
-		return Objects.requireNonNull(keySerializer.serialize(redisKey), "Redis key is null.");
-	}
-
-	/**
-	 * redisKey 序列化
-	 *
-	 * @param redisKey redisKey
-	 * @return byte array
-	 */
-	public byte[] hashKeySerializer(Object redisKey) {
-		RedisSerializer<Object> hashKeySerializer = (RedisSerializer<Object>) this.redisTemplate.getHashKeySerializer();
-		return Objects.requireNonNull(hashKeySerializer.serialize(redisKey), "Redis key is null.");
-	}
-
-	/**
-	 * redisKey 序列化
-	 *
-	 * @param redisKey redisKey
-	 * @return byte array
-	 */
-	public String keyDeserialize(byte[] redisKey) {
-		RedisSerializer<String> keySerializer = (RedisSerializer<String>) this.redisTemplate.getKeySerializer();
-		return Objects.requireNonNull(keySerializer.deserialize(redisKey), "Redis key is null.");
 	}
 
 }

@@ -1,27 +1,18 @@
-/**
- * BladeX Commercial License Agreement
- * Copyright (c) 2018-2099, https://bladex.cn. All rights reserved.
- * <p>
- * Use of this software is governed by the Commercial License Agreement
- * obtained after purchasing a license from BladeX.
- * <p>
- * 1. This software is for development use only under a valid license
- * from BladeX.
- * <p>
- * 2. Redistribution of this software's source code to any third party
- * without a commercial license is strictly prohibited.
- * <p>
- * 3. Licensees may copyright their own code but cannot use segments
- * from this software for such purposes. Copyright of this software
- * remains with BladeX.
- * <p>
- * Using this software signifies agreement to this License, and the software
- * must not be used for illegal purposes.
- * <p>
- * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY. The author is
- * not liable for any claims arising from secondary or illegal development.
- * <p>
- * Author: Chill Zhuang (bladejava@qq.com)
+/*
+ *      Copyright (c) 2018-2028, Chill Zhuang All rights reserved.
+ *
+ *  Redistribution and use in source and binary forms, with or without
+ *  modification, are permitted provided that the following conditions are met:
+ *
+ *  Redistributions of source code must retain the above copyright notice,
+ *  this list of conditions and the following disclaimer.
+ *  Redistributions in binary form must reproduce the above copyright
+ *  notice, this list of conditions and the following disclaimer in the
+ *  documentation and/or other materials provided with the distribution.
+ *  Neither the name of the dreamlu.net developer nor the names of its
+ *  contributors may be used to endorse or promote products derived from
+ *  this software without specific prior written permission.
+ *  Author: Chill 庄骞 (smallchill@163.com)
  */
 package org.springblade.core.log.error;
 
@@ -52,10 +43,9 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.servlet.DispatcherServlet;
 import org.springframework.web.servlet.NoHandlerFoundException;
 
-import jakarta.servlet.Servlet;
-import jakarta.validation.ConstraintViolation;
-import jakarta.validation.ConstraintViolationException;
-
+import javax.servlet.Servlet;
+import javax.validation.ConstraintViolation;
+import javax.validation.ConstraintViolationException;
 import java.util.Set;
 
 /**
@@ -67,14 +57,14 @@ import java.util.Set;
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @AutoConfiguration
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
-@ConditionalOnClass({Servlet.class, DispatcherServlet.class})
+@ConditionalOnClass({ Servlet.class, DispatcherServlet.class })
 @RestControllerAdvice
 public class RestExceptionTranslator {
 
 	@ExceptionHandler(MissingServletRequestParameterException.class)
 	@ResponseStatus(HttpStatus.BAD_REQUEST)
 	public R handleError(MissingServletRequestParameterException e) {
-		log.warn("缺少请求参数:{}", e.getMessage());
+		log.warn("缺少请求参数", e.getMessage());
 		String message = String.format("缺少必要的请求参数: %s", e.getParameterName());
 		return R.fail(ResultCode.PARAM_MISS, message);
 	}
@@ -82,7 +72,7 @@ public class RestExceptionTranslator {
 	@ExceptionHandler(MethodArgumentTypeMismatchException.class)
 	@ResponseStatus(HttpStatus.BAD_REQUEST)
 	public R handleError(MethodArgumentTypeMismatchException e) {
-		log.warn("请求参数格式错误:{}", e.getMessage());
+		log.warn("请求参数格式错误", e.getMessage());
 		String message = String.format("请求参数格式错误: %s", e.getName());
 		return R.fail(ResultCode.PARAM_TYPE_ERROR, message);
 	}
@@ -90,14 +80,14 @@ public class RestExceptionTranslator {
 	@ExceptionHandler(MethodArgumentNotValidException.class)
 	@ResponseStatus(HttpStatus.BAD_REQUEST)
 	public R handleError(MethodArgumentNotValidException e) {
-		log.warn("参数验证失败:{}", e.getMessage());
+		log.warn("参数验证失败", e.getMessage());
 		return handleError(e.getBindingResult());
 	}
 
 	@ExceptionHandler(BindException.class)
 	@ResponseStatus(HttpStatus.BAD_REQUEST)
 	public R handleError(BindException e) {
-		log.warn("参数绑定失败:{}", e.getMessage());
+		log.warn("参数绑定失败", e.getMessage());
 		return handleError(e.getBindingResult());
 	}
 
@@ -110,11 +100,11 @@ public class RestExceptionTranslator {
 	@ExceptionHandler(ConstraintViolationException.class)
 	@ResponseStatus(HttpStatus.BAD_REQUEST)
 	public R handleError(ConstraintViolationException e) {
-		log.warn("参数校验失败:{}", e.getMessage());
+		log.warn("参数验证失败", e.getMessage());
 		Set<ConstraintViolation<?>> violations = e.getConstraintViolations();
 		ConstraintViolation<?> violation = violations.iterator().next();
 		String path = ((PathImpl) violation.getPropertyPath()).getLeafNode().getName();
-		String message = String.format("%s:%s", path, violation.getMessage());
+		String message = String.format("%s", violation.getMessage());
 		return R.fail(ResultCode.PARAM_VALID_ERROR, message);
 	}
 

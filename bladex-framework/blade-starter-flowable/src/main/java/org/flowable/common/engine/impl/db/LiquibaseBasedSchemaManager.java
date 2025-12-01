@@ -13,14 +13,12 @@
 package org.flowable.common.engine.impl.db;
 
 import liquibase.Liquibase;
-import liquibase.Scope;
 import liquibase.database.Database;
 import liquibase.database.DatabaseConnection;
 import liquibase.database.DatabaseFactory;
 import liquibase.database.jvm.JdbcConnection;
 import liquibase.exception.DatabaseException;
 import liquibase.resource.ClassLoaderResourceAccessor;
-import liquibase.ui.LoggerUIService;
 import org.apache.commons.lang3.StringUtils;
 import org.flowable.common.engine.api.FlowableException;
 import org.flowable.common.engine.impl.AbstractEngineConfiguration;
@@ -28,30 +26,14 @@ import org.flowable.common.engine.impl.context.Context;
 import org.flowable.common.engine.impl.interceptor.CommandContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.util.ClassUtils;
 
 import java.sql.Connection;
 import java.sql.SQLException;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.logging.Level;
 
 /**
  * @author Filip Hrisafov
  */
 public abstract class LiquibaseBasedSchemaManager implements SchemaManager {
-
-	private static final String LIQUIBASE_HUB_SERVICE_CLASS_NAME = "liquibase.hub.HubService";
-	protected static final Map<String, Object> LIQUIBASE_SCOPE_VALUES = new HashMap<>();
-
-	static {
-		if (ClassUtils.isPresent(LIQUIBASE_HUB_SERVICE_CLASS_NAME, null)) {
-			LIQUIBASE_SCOPE_VALUES.put("liquibase.plugin." + LIQUIBASE_HUB_SERVICE_CLASS_NAME, FlowableLiquibaseHubService.class);
-			LoggerUIService uiService = new LoggerUIService();
-			uiService.setStandardLogLevel(Level.FINE);
-			LIQUIBASE_SCOPE_VALUES.put(Scope.Attr.ui.name(), uiService);
-		}
-	}
 
 	protected final Logger logger = LoggerFactory.getLogger(getClass());
 
@@ -67,32 +49,23 @@ public abstract class LiquibaseBasedSchemaManager implements SchemaManager {
 
 	public void initSchema(String databaseSchemaUpdate) {
 		try {
-			if (AbstractEngineConfiguration.DB_SCHEMA_UPDATE_CREATE.equals(databaseSchemaUpdate)) {
-				runForLiquibase(this::schemaCreate);
-			}
-			else if (AbstractEngineConfiguration.DB_SCHEMA_UPDATE_CREATE_DROP.equals(databaseSchemaUpdate)) {
-				runForLiquibase(this::schemaCreate);
+			if (AbstractEngineConfiguration.DB_SCHEMA_UPDATE_CREATE_DROP.equals(databaseSchemaUpdate)) {
+				schemaCreate();
 
 			} else if (AbstractEngineConfiguration.DB_SCHEMA_UPDATE_DROP_CREATE.equals(databaseSchemaUpdate)) {
-				runForLiquibase(() -> {
-					schemaDrop();
-					schemaCreate();
-				});
+				schemaDrop();
+				schemaCreate();
 
 			} else if (AbstractEngineConfiguration.DB_SCHEMA_UPDATE_TRUE.equals(databaseSchemaUpdate)) {
-				runForLiquibase(this::schemaUpdate);
+				schemaUpdate();
 
 			} else if (AbstractEngineConfiguration.DB_SCHEMA_UPDATE_FALSE.equals(databaseSchemaUpdate)) {
 				//取消自检查
-				//runForLiquibase(this::schemaCheckVersion);
+				//schemaCheckVersion();
 			}
 		} catch (Exception e) {
 			throw new FlowableException("Error initialising " + context + " data model", e);
 		}
-	}
-
-	protected void runForLiquibase(Runnable runnable) throws Exception {
-		Scope.child(LIQUIBASE_SCOPE_VALUES, runnable::run);
 	}
 
 	@Override

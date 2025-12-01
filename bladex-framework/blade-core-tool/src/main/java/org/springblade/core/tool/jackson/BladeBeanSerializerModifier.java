@@ -1,28 +1,3 @@
-/**
- * BladeX Commercial License Agreement
- * Copyright (c) 2018-2099, https://bladex.cn. All rights reserved.
- * <p>
- * Use of this software is governed by the Commercial License Agreement
- * obtained after purchasing a license from BladeX.
- * <p>
- * 1. This software is for development use only under a valid license
- * from BladeX.
- * <p>
- * 2. Redistribution of this software's source code to any third party
- * without a commercial license is strictly prohibited.
- * <p>
- * 3. Licensees may copyright their own code but cannot use segments
- * from this software for such purposes. Copyright of this software
- * remains with BladeX.
- * <p>
- * Using this software signifies agreement to this License, and the software
- * must not be used for illegal purposes.
- * <p>
- * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY. The author is
- * not liable for any claims arising from secondary or illegal development.
- * <p>
- * Author: DreamLu (596392912@qq.com)
- */
 package org.springblade.core.tool.jackson;
 
 import com.fasterxml.jackson.core.JsonGenerator;
@@ -38,8 +13,6 @@ import java.time.temporal.TemporalAccessor;
 import java.util.Collection;
 import java.util.Date;
 import java.util.List;
-
-import static org.springblade.core.tool.constant.BladeConstant.DB_PRIMARY_KEY;
 
 /**
  * jackson 默认值为 null 时的处理
@@ -70,10 +43,6 @@ public class BladeBeanSerializerModifier extends BeanSerializerModifier {
 			JavaType type = writer.getType();
 			Class<?> clazz = type.getRawClass();
 			if (type.isTypeOrSubTypeOf(Number.class)) {
-				// 如果字段名为 id，则跳过 null 序列化处理
-				if (StringUtil.equalsIgnoreCase(DB_PRIMARY_KEY, writer.getName())) {
-					return;
-				}
 				writer.assignNullSerializer(NullJsonSerializers.NUMBER_JSON_SERIALIZER);
 			} else if (type.isTypeOrSubTypeOf(Boolean.class)) {
 				writer.assignNullSerializer(NullJsonSerializers.BOOLEAN_JSON_SERIALIZER);

@@ -3,6 +3,7 @@ package org.springblade.core.oss.config;
 import com.aliyun.oss.OSSClient;
 import com.obs.services.ObsClient;
 import com.obs.services.ObsConfiguration;
+import lombok.AllArgsConstructor;
 import org.springblade.core.oss.HuaweiObsTemplate;
 import org.springblade.core.oss.props.OssProperties;
 import org.springblade.core.oss.rule.BladeOssRule;
@@ -18,21 +19,23 @@ import org.springframework.context.annotation.Bean;
 /**
  * @author Tonny
  */
+@AllArgsConstructor
 @AutoConfiguration(after = OssConfiguration.class)
 @EnableConfigurationProperties(OssProperties.class)
 @ConditionalOnClass({OSSClient.class})
 @ConditionalOnProperty(value = "oss.name", havingValue = "huaweiobs")
 public class HuaweiObsConfiguration {
+	private final OssProperties ossProperties;
 
 	@Bean
 	@ConditionalOnMissingBean(OssRule.class)
-	public OssRule ossRule(OssProperties ossProperties) {
+	public OssRule ossRule() {
 		return new BladeOssRule(ossProperties.getTenantMode());
 	}
 
 	@Bean
 	@ConditionalOnMissingBean(ObsClient.class)
-	public ObsClient ossClient(OssProperties ossProperties) {
+	public ObsClient ossClient() {
 		// 使用可定制各参数的配置类（ObsConfiguration）创建OBS客户端（ObsClient），创建完成后不支持再次修改参数
 		ObsConfiguration conf = new ObsConfiguration ();
 
@@ -56,7 +59,7 @@ public class HuaweiObsConfiguration {
 	@Bean
 	@ConditionalOnMissingBean(HuaweiObsTemplate.class)
 	@ConditionalOnBean({ObsClient.class, OssRule.class})
-	public HuaweiObsTemplate huaweiobsTemplate(ObsClient obsClient, OssProperties ossProperties, OssRule ossRule) {
+	public HuaweiObsTemplate huaweiobsTemplate(ObsClient obsClient, OssRule ossRule) {
 		return new HuaweiObsTemplate(obsClient, ossProperties, ossRule);
 	}
 }

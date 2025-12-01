@@ -14,16 +14,21 @@ public interface MqttConstant {
 	/**
 	 * 出站通道 ，生产者，发布的 bean 名称
 	 */
-	String OUTBOUND_CHANNEL = "mqttOutboundChannel2";
+	String OUTBOUND_CHANNEL = "mqttOutboundChannel";
 
 	/**
 	 * 入站通道，消费者，发布的 bean 名称
 	 */
-	String INPUT_CHANNEL = "mqttInputChannel2";
+	String INPUT_CHANNEL = "mqttInputChannel";
 
 	/**
-	 * 唯一消费锁，缓存名称
+	 * 未知主题消息 服务
 	 */
-	String CACHE_NAME_CONSUMPTION_LOCK = "blade:plugin:mqtt:unique-consumption-lock";
+	String SERVICE_RECEIVE_UNKNOWN_TOPIC = "receiveUnknownTopic";
+
+	/**
+	 * 默认消息接收策略
+	 */
+	Integer DEFAULT_QOS = 1;
 
 }

@@ -14,10 +14,6 @@
     <version>${project.parent.version}</version>
     <packaging>jar</packaging>
 
-    <properties>
-        <module.name>org.springblade.blade.starter.redis</module.name>
-    </properties>
-
     <dependencies>
         <!--Blade-->
         <dependency>
@@ -26,7 +22,7 @@
         </dependency>
         <dependency>
             <groupId>org.springblade</groupId>
-            <artifactId>blade-starter-auth</artifactId>
+            <artifactId>blade-starter-jwt</artifactId>
         </dependency>
         <!--Redis-->
         <dependency>

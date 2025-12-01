@@ -1,42 +1,33 @@
-/**
- * BladeX Commercial License Agreement
- * Copyright (c) 2018-2099, https://bladex.cn. All rights reserved.
- * <p>
- * Use of this software is governed by the Commercial License Agreement
- * obtained after purchasing a license from BladeX.
- * <p>
- * 1. This software is for development use only under a valid license
- * from BladeX.
- * <p>
- * 2. Redistribution of this software's source code to any third party
- * without a commercial license is strictly prohibited.
- * <p>
- * 3. Licensees may copyright their own code but cannot use segments
- * from this software for such purposes. Copyright of this software
- * remains with BladeX.
- * <p>
- * Using this software signifies agreement to this License, and the software
- * must not be used for illegal purposes.
- * <p>
- * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY. The author is
- * not liable for any claims arising from secondary or illegal development.
- * <p>
- * Author: DreamLu (596392912@qq.com)
+/*
+ *      Copyright (c) 2018-2028, DreamLu All rights reserved.
+ *
+ *  Redistribution and use in source and binary forms, with or without
+ *  modification, are permitted provided that the following conditions are met:
+ *
+ *  Redistributions of source code must retain the above copyright notice,
+ *  this list of conditions and the following disclaimer.
+ *  Redistributions in binary form must reproduce the above copyright
+ *  notice, this list of conditions and the following disclaimer in the
+ *  documentation and/or other materials provided with the distribution.
+ *  Neither the name of the dreamlu.net developer nor the names of its
+ *  contributors may be used to endorse or promote products derived from
+ *  this software without specific prior written permission.
+ *  Author: DreamLu 卢春梦 (596392912@qq.com)
  */
 
 package org.springblade.core.http.cache;
 
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import lombok.RequiredArgsConstructor;
+import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springblade.core.tool.utils.ClassUtil;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.lang.NonNull;
 import org.springframework.web.method.HandlerMethod;
-import org.springframework.web.servlet.HandlerInterceptor;
+import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
 
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import java.time.Clock;
 import java.util.Arrays;
 import java.util.List;
@@ -48,24 +39,28 @@ import java.util.concurrent.TimeUnit;
  * @author L.cm
  */
 @Slf4j
-@RequiredArgsConstructor
-public class HttpCacheInterceptor implements HandlerInterceptor {
+@AllArgsConstructor
+public class HttpCacheInterceptor extends HandlerInterceptorAdapter {
 	private final HttpCacheService httpCacheService;
 
 	@Override
 	public boolean preHandle(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response, @NonNull Object handler) throws Exception {
 		// 非控制器请求直接跳出
-		if (!(handler instanceof HandlerMethod handlerMethod)) {
+		if (!(handler instanceof HandlerMethod)) {
 			return true;
 		}
 		// http cache 针对 HEAD 和 GET 请求
 		String method = request.getMethod();
-		HttpMethod httpMethod = HttpMethod.valueOf(method);
+		HttpMethod httpMethod = HttpMethod.resolve(method);
+		if (httpMethod == null) {
+			return true;
+		}
 		List<HttpMethod> allowList = Arrays.asList(HttpMethod.HEAD, HttpMethod.GET);
 		if (!allowList.contains(httpMethod)) {
 			return true;
 		}
 		// 处理HttpCacheAble
+		HandlerMethod handlerMethod = (HandlerMethod) handler;
 		HttpCacheAble cacheAble = ClassUtil.getAnnotation(handlerMethod, HttpCacheAble.class);
 		if (cacheAble == null) {
 			return true;
@@ -94,7 +89,7 @@ public class HttpCacheInterceptor implements HandlerInterceptor {
 		response.addDateHeader(HttpHeaders.EXPIRES, now + maxAgeMicros);
 		response.addDateHeader(HttpHeaders.LAST_MODIFIED, now);
 		httpCacheService.set(cacheKey);
-		return true;
+		return super.preHandle(request, response, handler);
 	}
 
 }

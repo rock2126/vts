@@ -1,27 +1,18 @@
-/**
- * BladeX Commercial License Agreement
- * Copyright (c) 2018-2099, https://bladex.cn. All rights reserved.
- * <p>
- * Use of this software is governed by the Commercial License Agreement
- * obtained after purchasing a license from BladeX.
- * <p>
- * 1. This software is for development use only under a valid license
- * from BladeX.
- * <p>
- * 2. Redistribution of this software's source code to any third party
- * without a commercial license is strictly prohibited.
- * <p>
- * 3. Licensees may copyright their own code but cannot use segments
- * from this software for such purposes. Copyright of this software
- * remains with BladeX.
- * <p>
- * Using this software signifies agreement to this License, and the software
- * must not be used for illegal purposes.
- * <p>
- * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY. The author is
- * not liable for any claims arising from secondary or illegal development.
- * <p>
- * Author: DreamLu (596392912@qq.com)
+/*
+ *      Copyright (c) 2018-2028, DreamLu All rights reserved.
+ *
+ *  Redistribution and use in source and binary forms, with or without
+ *  modification, are permitted provided that the following conditions are met:
+ *
+ *  Redistributions of source code must retain the above copyright notice,
+ *  this list of conditions and the following disclaimer.
+ *  Redistributions in binary form must reproduce the above copyright
+ *  notice, this list of conditions and the following disclaimer in the
+ *  documentation and/or other materials provided with the distribution.
+ *  Neither the name of the dreamlu.net developer nor the names of its
+ *  contributors may be used to endorse or promote products derived from
+ *  this software without specific prior written permission.
+ *  Author: DreamLu 卢春梦 (596392912@qq.com)
  */
 package org.springblade.core.tool.utils;
 
@@ -37,7 +28,6 @@ import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -70,8 +60,8 @@ public class ReflectUtil extends ReflectionUtils {
 	/**
 	 * 获取 Bean 的所有 PropertyDescriptor
 	 *
-	 * @param type  类
-	 * @param read  读取方法
+	 * @param type 类
+	 * @param read 读取方法
 	 * @param write 写方法
 	 * @return PropertyDescriptor数组
 	 */
@@ -98,7 +88,6 @@ public class ReflectUtil extends ReflectionUtils {
 
 	/**
 	 * 获取 bean 的属性信息
-	 *
 	 * @param propertyType 类型
 	 * @param propertyName 属性名
 	 * @return {Property}
@@ -114,10 +103,9 @@ public class ReflectUtil extends ReflectionUtils {
 
 	/**
 	 * 获取 bean 的属性信息
-	 *
-	 * @param propertyType       类型
+	 * @param propertyType 类型
 	 * @param propertyDescriptor PropertyDescriptor
-	 * @param propertyName       属性名
+	 * @param propertyName 属性名
 	 * @return {Property}
 	 */
 	public static Property getProperty(Class<?> propertyType, PropertyDescriptor propertyDescriptor, String propertyName) {
@@ -128,7 +116,6 @@ public class ReflectUtil extends ReflectionUtils {
 
 	/**
 	 * 获取 bean 的属性信息
-	 *
 	 * @param propertyType 类型
 	 * @param propertyName 属性名
 	 * @return {Property}
@@ -144,10 +131,9 @@ public class ReflectUtil extends ReflectionUtils {
 
 	/**
 	 * 获取 类属性信息
-	 *
-	 * @param propertyType       类型
+	 * @param propertyType 类型
 	 * @param propertyDescriptor PropertyDescriptor
-	 * @param propertyName       属性名
+	 * @param propertyName 属性名
 	 * @return {Property}
 	 */
 	public static TypeDescriptor getTypeDescriptor(Class<?> propertyType, PropertyDescriptor propertyDescriptor, String propertyName) {
@@ -159,8 +145,7 @@ public class ReflectUtil extends ReflectionUtils {
 
 	/**
 	 * 获取 类属性
-	 *
-	 * @param clazz     类信息
+	 * @param clazz 类信息
 	 * @param fieldName 属性名
 	 * @return Field
 	 */
@@ -177,32 +162,11 @@ public class ReflectUtil extends ReflectionUtils {
 	}
 
 	/**
-	 * 获取类的所有字段（包括父类字段）
-	 *
-	 * @param clazz 类
-	 * @return 字段数组
-	 */
-	public static Field[] getFields(Class<?> clazz) {
-		List<Field> fieldList = new ArrayList<>();
-		Class<?> currentClass = clazz;
-
-		// 遍历当前类及所有父类，直到 Object 类
-		while (currentClass != null && currentClass != Object.class) {
-			Field[] declaredFields = currentClass.getDeclaredFields();
-			Collections.addAll(fieldList, declaredFields);
-			currentClass = currentClass.getSuperclass();
-		}
-
-		return fieldList.toArray(new Field[0]);
-	}
-
-	/**
 	 * 获取 所有 field 属性上的注解
-	 *
-	 * @param clazz           类
-	 * @param fieldName       属性名
+	 * @param clazz 类
+	 * @param fieldName 属性名
 	 * @param annotationClass 注解
-	 * @param <T>             注解泛型
+	 * @param <T> 注解泛型
 	 * @return 注解
 	 */
 	@Nullable

@@ -1,39 +1,24 @@
-/**
- * BladeX Commercial License Agreement
- * Copyright (c) 2018-2099, https://bladex.cn. All rights reserved.
- * <p>
- * Use of this software is governed by the Commercial License Agreement
- * obtained after purchasing a license from BladeX.
- * <p>
- * 1. This software is for development use only under a valid license
- * from BladeX.
- * <p>
- * 2. Redistribution of this software's source code to any third party
- * without a commercial license is strictly prohibited.
- * <p>
- * 3. Licensees may copyright their own code but cannot use segments
- * from this software for such purposes. Copyright of this software
- * remains with BladeX.
- * <p>
- * Using this software signifies agreement to this License, and the software
- * must not be used for illegal purposes.
- * <p>
- * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY. The author is
- * not liable for any claims arising from secondary or illegal development.
- * <p>
- * Author: Chill Zhuang (bladejava@qq.com)
+/*
+ *      Copyright (c) 2018-2028, Chill Zhuang All rights reserved.
+ *
+ *  Redistribution and use in source and binary forms, with or without
+ *  modification, are permitted provided that the following conditions are met:
+ *
+ *  Redistributions of source code must retain the above copyright notice,
+ *  this list of conditions and the following disclaimer.
+ *  Redistributions in binary form must reproduce the above copyright
+ *  notice, this list of conditions and the following disclaimer in the
+ *  documentation and/or other materials provided with the distribution.
+ *  Neither the name of the dreamlu.net developer nor the names of its
+ *  contributors may be used to endorse or promote products derived from
+ *  this software without specific prior written permission.
+ *  Author: Chill 庄骞 (smallchill@163.com)
  */
 package org.springblade.core.mp.base;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.SneakyThrows;
-import org.springblade.core.mp.support.Condition;
 import org.springblade.core.secure.BladeUser;
 import org.springblade.core.secure.utils.AuthUtil;
 import org.springblade.core.tool.constant.BladeConstant;
@@ -41,15 +26,13 @@ import org.springblade.core.tool.utils.*;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
-import jakarta.validation.constraints.NotEmpty;
-
+import javax.validation.constraints.NotEmpty;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 业务封装基础类
@@ -60,25 +43,6 @@ import java.util.Map;
  */
 @Validated
 public class BaseServiceImpl<M extends BaseMapper<T>, T extends BaseEntity> extends ServiceImpl<M, T> implements BaseService<T> {
-
-	@Override
-	public T queryOne(QueryWrapper<T> queryWrapper) {
-		Page<T> page = Page.of(1, 1);
-		Page<T> result = super.page(page, queryWrapper);
-		return result.getRecords().isEmpty() ? null : result.getRecords().get(0);
-	}
-
-	@Override
-	public T queryDetail(T entity) {
-		QueryWrapper<T> queryWrapper = Condition.getQueryWrapper(entity);
-		return queryWrapper.isEmptyOfWhere() ? null : queryOne(queryWrapper);
-	}
-
-	@Override
-	public T queryDetail(Map<String, Object> entity) {
-		QueryWrapper<T> queryWrapper = Condition.getQueryWrapper(entity, getEntityClass());
-		return queryWrapper.isEmptyOfWhere() ? null : queryOne(queryWrapper);
-	}
 
 	@Override
 	public boolean save(T entity) {
@@ -125,7 +89,7 @@ public class BaseServiceImpl<M extends BaseMapper<T>, T extends BaseEntity> exte
 		BladeUser user = AuthUtil.getUser();
 		List<T> list = new ArrayList<>();
 		ids.forEach(id -> {
-			T entity = BeanUtil.newInstance(getEntityClass());
+			T entity = BeanUtil.newInstance(currentModelClass());
 			if (user != null) {
 				entity.setUpdateUser(user.getUserId());
 			}
@@ -141,7 +105,7 @@ public class BaseServiceImpl<M extends BaseMapper<T>, T extends BaseEntity> exte
 		BladeUser user = AuthUtil.getUser();
 		List<T> list = new ArrayList<>();
 		ids.forEach(id -> {
-			T entity = BeanUtil.newInstance(getEntityClass());
+			T entity = BeanUtil.newInstance(currentModelClass());
 			if (user != null) {
 				entity.setUpdateUser(user.getUserId());
 			}
@@ -151,23 +115,6 @@ public class BaseServiceImpl<M extends BaseMapper<T>, T extends BaseEntity> exte
 			list.add(entity);
 		});
 		return super.updateBatchById(list);
-	}
-
-	@Override
-	public boolean isFieldDuplicate(SFunction<T, ?> field, Object value) {
-		LambdaQueryWrapper<T> queryWrapper = Wrappers.lambdaQuery();
-		queryWrapper.eq(field, value);
-		return super.count(queryWrapper) > 0;
-	}
-
-	@Override
-	public boolean isFieldDuplicate(SFunction<T, ?> field, Object value, Long excludedId) {
-		LambdaQueryWrapper<T> queryWrapper = Wrappers.lambdaQuery();
-		queryWrapper.eq(field, value);
-		if (excludedId != null) {
-			queryWrapper.ne(T::getId, excludedId);
-		}
-		return super.count(queryWrapper) > 0;
 	}
 
 	@SneakyThrows

@@ -14,10 +14,6 @@
     <version>${project.parent.version}</version>
     <packaging>jar</packaging>
 
-    <properties>
-        <module.name>org.springblade.blade.starter.sms</module.name>
-    </properties>
-
     <dependencies>
         <dependency>
             <groupId>org.springblade</groupId>
@@ -42,8 +38,8 @@
             <scope>provided</scope>
         </dependency>
         <dependency>
-            <groupId>com.tencentcloudapi</groupId>
-            <artifactId>tencentcloud-sdk-java-sms</artifactId>
+            <groupId>com.github.qcloudsms</groupId>
+            <artifactId>qcloudsms-java</artifactId>
             <scope>provided</scope>
         </dependency>
         <dependency>

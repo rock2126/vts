@@ -40,7 +40,7 @@ import java.lang.reflect.Type;
 @RequiredArgsConstructor
 @ConditionalOnProperty(value = ApiCryptoProperties.PREFIX + ".enabled", havingValue = "true", matchIfMissing = true)
 public class ApiDecryptRequestBodyAdvice implements RequestBodyAdvice {
-	private final ApiCryptoProperties apiCryptoProperties;
+	private final ApiCryptoProperties properties;
 
 	@Override
 	public boolean supports(MethodParameter methodParameter, @NonNull Type targetType, @NonNull Class<? extends HttpMessageConverter<?>> converterType) {
@@ -67,7 +67,7 @@ public class ApiDecryptRequestBodyAdvice implements RequestBodyAdvice {
 		if (cryptoInfoBean != null) {
 			// base64 byte array
 			byte[] bodyByteArray = StreamUtils.copyToByteArray(messageBody);
-			decryptedBody = ApiCryptoUtil.decryptData(apiCryptoProperties, bodyByteArray, cryptoInfoBean);
+			decryptedBody = ApiCryptoUtil.decryptData(properties, bodyByteArray, cryptoInfoBean);
 		}
 		if (decryptedBody == null) {
 			throw new DecryptBodyFailException("Decryption error, " +

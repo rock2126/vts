@@ -42,13 +42,13 @@
   </BasicDrawer>
 </template>
 <script lang="ts" setup>
-  import { BasicTable, useTable, TableAction } from '@/components/Table';
-  import { BasicDrawer, useDrawerInner } from '@/components/Drawer';
-  import { getList, remove } from '@/api/${serviceCode!}/${modelCode!}';
+  import { BasicTable, useTable, TableAction } from '/@/components/Table';
+  import { BasicDrawer, useDrawerInner } from '/@/components/Drawer';
+  import { getList, remove } from '/@/api/${serviceCode!}/${modelCode!}';
   import { columns, searchFormSchema } from './${modelCode!}.data';
-  import { useModal } from '@/components/Modal';
+  import { useModal } from '/@/components/Modal';
   import ${modelClass!}Modal from './${modelClass!}Modal.vue';
-  import { useMessage } from '@/hooks/web/useMessage';
+  import { useMessage } from '/@/hooks/web/useMessage';
   const { createMessage } = useMessage();
   const { success } = createMessage;
   const [registerModal, { openModal }] = useModal();

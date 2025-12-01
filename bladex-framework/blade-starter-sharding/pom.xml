@@ -14,19 +14,22 @@
     <version>${project.parent.version}</version>
     <packaging>jar</packaging>
 
-    <properties>
-        <module.name>org.springblade.blade.starter.sharding</module.name>
-    </properties>
-
     <dependencies>
         <!-- Blade -->
         <dependency>
             <groupId>org.springblade</groupId>
             <artifactId>blade-core-launch</artifactId>
         </dependency>
+        <!-- Druid -->
         <dependency>
-            <groupId>org.springblade</groupId>
-            <artifactId>blade-starter-db-dynamic</artifactId>
+            <groupId>com.alibaba</groupId>
+            <artifactId>druid-spring-boot-starter</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <!--Dynamic-->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>dynamic-datasource-spring-boot-starter</artifactId>
         </dependency>
         <!-- sharding-jdbc -->
         <dependency>

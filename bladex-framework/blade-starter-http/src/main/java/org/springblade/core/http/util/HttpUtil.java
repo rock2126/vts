@@ -1,27 +1,18 @@
-/**
- * BladeX Commercial License Agreement
- * Copyright (c) 2018-2099, https://bladex.cn. All rights reserved.
- * <p>
- * Use of this software is governed by the Commercial License Agreement
- * obtained after purchasing a license from BladeX.
- * <p>
- * 1. This software is for development use only under a valid license
- * from BladeX.
- * <p>
- * 2. Redistribution of this software's source code to any third party
- * without a commercial license is strictly prohibited.
- * <p>
- * 3. Licensees may copyright their own code but cannot use segments
- * from this software for such purposes. Copyright of this software
- * remains with BladeX.
- * <p>
- * Using this software signifies agreement to this License, and the software
- * must not be used for illegal purposes.
- * <p>
- * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY. The author is
- * not liable for any claims arising from secondary or illegal development.
- * <p>
- * Author: DreamLu (596392912@qq.com)
+/*
+ *      Copyright (c) 2018-2028, DreamLu All rights reserved.
+ *
+ *  Redistribution and use in source and binary forms, with or without
+ *  modification, are permitted provided that the following conditions are met:
+ *
+ *  Redistributions of source code must retain the above copyright notice,
+ *  this list of conditions and the following disclaimer.
+ *  Redistributions in binary form must reproduce the above copyright
+ *  notice, this list of conditions and the following disclaimer in the
+ *  documentation and/or other materials provided with the distribution.
+ *  Neither the name of the dreamlu.net developer nor the names of its
+ *  contributors may be used to endorse or promote products derived from
+ *  this software without specific prior written permission.
+ *  Author: DreamLu 卢春梦 (596392912@qq.com)
  */
 package org.springblade.core.http.util;
 
@@ -62,7 +53,7 @@ public class HttpUtil {
 	public static String get(String url, Map<String, String> header, Map<String, Object> queries) {
 		// 添加请求头
 		HttpRequest httpRequest = HttpRequest.get(url);
-		if (header != null && !header.isEmpty()) {
+		if (header != null && header.keySet().size() > 0) {
 			header.forEach(httpRequest::addHeader);
 		}
 		// 添加参数
@@ -117,42 +108,26 @@ public class HttpUtil {
 	}
 
 	public static Exchange exchange(String url, Map<String, String> header, Map<String, Object> params) {
-		HttpRequest httpRequest = HttpRequest.post(ensureHttpUrl(url));
+		HttpRequest httpRequest = HttpRequest.post(url);
 		//添加请求头
-		if (header != null && !header.isEmpty()) {
+		if (header != null && header.keySet().size() > 0) {
 			header.forEach(httpRequest::addHeader);
 		}
 		FormBuilder formBuilder = httpRequest.formBuilder();
 		//添加参数
-		if (params != null && !params.isEmpty()) {
+		if (params != null && params.keySet().size() > 0) {
 			params.forEach(formBuilder::add);
 		}
 		return formBuilder.execute();
 	}
 
 	public static Exchange exchange(String url, Map<String, String> header, String content) {
-		HttpRequest httpRequest = HttpRequest.post(ensureHttpUrl(url));
+		HttpRequest httpRequest = HttpRequest.post(url);
 		//添加请求头
-		if (header != null && !header.isEmpty()) {
+		if (header != null && header.keySet().size() > 0) {
 			header.forEach(httpRequest::addHeader);
 		}
 		return httpRequest.bodyString(content).execute();
-	}
-
-	/**
-	 * 确保URL具有http或https协议头
-	 *
-	 * @param url 要处理的URL字符串
-	 * @return 处理后的URL字符串
-	 */
-	public static String ensureHttpUrl(String url) {
-		if (url == null || url.isEmpty()) {
-			return url;
-		}
-		if (!url.toLowerCase().startsWith("http://") && !url.toLowerCase().startsWith("https://")) {
-			return "http://" + url;
-		}
-		return url;
 	}
 
 }

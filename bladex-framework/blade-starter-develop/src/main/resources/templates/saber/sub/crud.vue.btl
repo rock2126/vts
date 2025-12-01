@@ -78,8 +78,8 @@
 <script>
   import {getList, getDetail, add, update, remove} from "@/api/${serviceCode!}/${model.modelCode!}";
   import {getList as getListSub, getDetail as getDetailSub, add as addSub, update as updateSub, remove as removeSub} from "@/api/${serviceCode!}/${subModel.modelCode!}";
-  import option from "@/option/${serviceCode!}/${model.modelCode!}";
-  import optionSub from "@/option/${serviceCode!}/${subModel.modelCode!}";
+  import option from "@/const/${serviceCode!}/${model.modelCode!}";
+  import optionSub from "@/const/${serviceCode!}/${subModel.modelCode!}";
   import {mapGetters} from "vuex";
   import {exportBlob} from "@/api/common";
   import {getToken} from '@/util/auth';

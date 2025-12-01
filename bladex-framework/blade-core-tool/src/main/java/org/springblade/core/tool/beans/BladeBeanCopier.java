@@ -1,33 +1,23 @@
-/**
- * BladeX Commercial License Agreement
- * Copyright (c) 2018-2099, https://bladex.cn. All rights reserved.
- * <p>
- * Use of this software is governed by the Commercial License Agreement
- * obtained after purchasing a license from BladeX.
- * <p>
- * 1. This software is for development use only under a valid license
- * from BladeX.
- * <p>
- * 2. Redistribution of this software's source code to any third party
- * without a commercial license is strictly prohibited.
- * <p>
- * 3. Licensees may copyright their own code but cannot use segments
- * from this software for such purposes. Copyright of this software
- * remains with BladeX.
- * <p>
- * Using this software signifies agreement to this License, and the software
- * must not be used for illegal purposes.
- * <p>
- * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY. The author is
- * not liable for any claims arising from secondary or illegal development.
- * <p>
- * Author: DreamLu (596392912@qq.com)
+/*
+ *      Copyright (c) 2018-2028, DreamLu All rights reserved.
+ *
+ *  Redistribution and use in source and binary forms, with or without
+ *  modification, are permitted provided that the following conditions are met:
+ *
+ *  Redistributions of source code must retain the above copyright notice,
+ *  this list of conditions and the following disclaimer.
+ *  Redistributions in binary form must reproduce the above copyright
+ *  notice, this list of conditions and the following disclaimer in the
+ *  documentation and/or other materials provided with the distribution.
+ *  Neither the name of the dreamlu.net developer nor the names of its
+ *  contributors may be used to endorse or promote products derived from
+ *  this software without specific prior written permission.
+ *  Author: DreamLu 卢春梦 (596392912@qq.com)
  */
 
 package org.springblade.core.tool.beans;
 
 
-import lombok.Setter;
 import org.springblade.core.tool.utils.BeanUtil;
 import org.springblade.core.tool.utils.ClassUtil;
 import org.springblade.core.tool.utils.ReflectUtil;
@@ -41,7 +31,6 @@ import org.springframework.lang.Nullable;
 import org.springframework.util.ClassUtils;
 
 import java.beans.PropertyDescriptor;
-import java.lang.invoke.MethodHandles;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.security.ProtectionDomain;
@@ -54,16 +43,15 @@ import java.util.concurrent.ConcurrentMap;
  * spring cglib 魔改
  *
  * <p>
- * 1. 支持链式 bean，支持 map
- * 2. ClassLoader 跟 target 保持一致
+ *     1. 支持链式 bean，支持 map
+ *     2. ClassLoader 跟 target 保持一致
  * </p>
  *
  * @author L.cm
  */
 public abstract class BladeBeanCopier {
-	private static final String BEAN_NAME_PREFIX = BladeBeanCopier.class.getName();
 	private static final Type CONVERTER = TypeUtils.parseType("org.springframework.cglib.core.Converter");
-	private static final Type BEAN_COPIER = TypeUtils.parseType(BEAN_NAME_PREFIX);
+	private static final Type BEAN_COPIER = TypeUtils.parseType(BladeBeanCopier.class.getName());
 	private static final Type BEAN_MAP = TypeUtils.parseType(Map.class.getName());
 	private static final Signature COPY = new Signature("copy", Type.VOID_TYPE, new Type[]{Constants.TYPE_OBJECT, Constants.TYPE_OBJECT, CONVERTER});
 	private static final Signature CONVERT = TypeUtils.parseSignature("Object convert(Object, Class, Object)");
@@ -83,12 +71,11 @@ public abstract class BladeBeanCopier {
 		BladeBeanCopierKey copierKey = new BladeBeanCopierKey(source, target, useConverter, nonNull);
 		// 利用 ConcurrentMap 缓存 提高性能，接近 直接 get set
 		return BEAN_COPIER_MAP.computeIfAbsent(copierKey, key -> {
-			Generator gen = new Generator(copierKey);
+			Generator gen = new Generator();
 			gen.setSource(key.getSource());
 			gen.setTarget(key.getTarget());
 			gen.setUseConverter(key.isUseConverter());
 			gen.setNonNull(key.isNonNull());
-			gen.setUseCache(true);
 			return gen.create(key);
 		});
 	}
@@ -96,26 +83,21 @@ public abstract class BladeBeanCopier {
 	/**
 	 * Bean copy
 	 *
-	 * @param from      from Bean
-	 * @param to        to Bean
+	 * @param from from Bean
+	 * @param to to Bean
 	 * @param converter Converter
 	 */
 	abstract public void copy(Object from, Object to, @Nullable Converter converter);
 
 	public static class Generator extends AbstractClassGenerator {
-		private static final Source SOURCE = new Source(BEAN_NAME_PREFIX);
-		private final Object key;
+		private static final Source SOURCE = new Source(BladeBeanCopier.class.getName());
 		private Class source;
 		private Class target;
-		@Setter
 		private boolean useConverter;
-		@Setter
 		private boolean nonNull;
-		private String className;
 
-		Generator(Object key) {
+		Generator() {
 			super(SOURCE);
-			this.key = key;
 		}
 
 		public void setSource(Class source) {
@@ -130,6 +112,14 @@ public abstract class BladeBeanCopier {
 				setNamePrefix(target.getName());
 			}
 			this.target = target;
+		}
+
+		public void setUseConverter(boolean useConverter) {
+			this.useConverter = useConverter;
+		}
+
+		public void setNonNull(boolean nonNull) {
+			this.nonNull = nonNull;
 		}
 
 		@Override
@@ -148,10 +138,6 @@ public abstract class BladeBeanCopier {
 			return (BladeBeanCopier) super.create(key);
 		}
 
-		public BladeBeanCopier create() {
-			return (BladeBeanCopier) super.create(key);
-		}
-
 		@Override
 		public void generateClass(ClassVisitor v) {
 			Type sourceType = Type.getType(source);
@@ -159,7 +145,7 @@ public abstract class BladeBeanCopier {
 			ClassEmitter ce = new ClassEmitter(v);
 			ce.begin_class(Constants.V1_2,
 				Constants.ACC_PUBLIC,
-				this.className,
+				getClassName(),
 				BEAN_COPIER,
 				null,
 				Constants.SOURCE_FILE);
@@ -313,29 +299,10 @@ public abstract class BladeBeanCopier {
 			return instance;
 		}
 
-		@Override
-		protected Class generate(ClassLoaderData data) {
-			// 生成类名
-			data.reserveName(generateClassName(data.getUniqueNamePredicate()));
-			try {
-				return MethodHandles.lookup()
-					.defineClass(DefaultGeneratorStrategy.INSTANCE.generate(this))
-					.asSubclass(BladeBeanCopier.class);
-			} catch (Exception ex) {
-				throw new CodeGenerationException(ex);
-			}
-		}
-
-		private String generateClassName(Predicate nameTestPredicate) {
-			this.className = DefaultNamingPolicy.INSTANCE.getClassName(BEAN_NAME_PREFIX, BEAN_NAME_PREFIX, key, nameTestPredicate);
-			return this.className;
-		}
-
 		/**
 		 * 处理 map 的 copy
-		 *
-		 * @param ce         ClassEmitter
-		 * @param e          CodeEmitter
+		 * @param ce ClassEmitter
+		 * @param e CodeEmitter
 		 * @param sourceType sourceType
 		 * @param targetType targetType
 		 */

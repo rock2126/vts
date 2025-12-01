@@ -1,27 +1,18 @@
-/**
- * BladeX Commercial License Agreement
- * Copyright (c) 2018-2099, https://bladex.cn. All rights reserved.
- * <p>
- * Use of this software is governed by the Commercial License Agreement
- * obtained after purchasing a license from BladeX.
- * <p>
- * 1. This software is for development use only under a valid license
- * from BladeX.
- * <p>
- * 2. Redistribution of this software's source code to any third party
- * without a commercial license is strictly prohibited.
- * <p>
- * 3. Licensees may copyright their own code but cannot use segments
- * from this software for such purposes. Copyright of this software
- * remains with BladeX.
- * <p>
- * Using this software signifies agreement to this License, and the software
- * must not be used for illegal purposes.
- * <p>
- * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY. The author is
- * not liable for any claims arising from secondary or illegal development.
- * <p>
- * Author: DreamLu (596392912@qq.com)
+/*
+ *      Copyright (c) 2018-2028, DreamLu All rights reserved.
+ *
+ *  Redistribution and use in source and binary forms, with or without
+ *  modification, are permitted provided that the following conditions are met:
+ *
+ *  Redistributions of source code must retain the above copyright notice,
+ *  this list of conditions and the following disclaimer.
+ *  Redistributions in binary form must reproduce the above copyright
+ *  notice, this list of conditions and the following disclaimer in the
+ *  documentation and/or other materials provided with the distribution.
+ *  Neither the name of the dreamlu.net developer nor the names of its
+ *  contributors may be used to endorse or promote products derived from
+ *  this software without specific prior written permission.
+ *  Author: DreamLu 卢春梦 (596392912@qq.com)
  */
 package org.springblade.core.tool.utils;
 
@@ -144,7 +135,7 @@ public class NumberUtil extends org.springframework.util.NumberUtils {
 	/**
 	 * <p>Convert a <code>String</code> to a <code>Double</code>
 	 *
-	 * @param value        value
+	 * @param value value
 	 * @param defaultValue 默认值
 	 * @return double value
 	 */
@@ -168,7 +159,7 @@ public class NumberUtil extends org.springframework.util.NumberUtils {
 	/**
 	 * <p>Convert a <code>String</code> to a <code>Double</code>
 	 *
-	 * @param value        value
+	 * @param value value
 	 * @param defaultValue 默认值
 	 * @return double value
 	 */
@@ -214,35 +205,6 @@ public class NumberUtil extends org.springframework.util.NumberUtils {
 		buf[charPos] = DIGITS[(int) (-i)];
 
 		return new String(buf, charPos, (65 - charPos));
-	}
-
-	/**
-	 * 根据指定的分隔符分割字符串并尝试解析为整数。
-	 *
-	 * @param str 需要分割和解析的字符串
-	 * @return 分割后数组的第一个元素转换成的整数，或者在无法解析时返回0
-	 */
-	public static int parseFirstInt(String str) {
-		// 定义分隔符数组
-		String[] delimiters = {"-", ":", ","};
-
-		// 对每个分隔符进行处理
-		for (String delimiter : delimiters) {
-			String[] parts = str.split(delimiter);
-
-			// 如果分割后数组长度大于2，尝试解析第一个元素
-			if (parts.length >= 2) {
-				try {
-					return Integer.parseInt(parts[0].trim());
-				} catch (NumberFormatException e) {
-					// 如果解析失败，返回0
-					return 999;
-				}
-			}
-		}
-
-		// 如果没有分隔符或者分割后数组长度不足2，返回999
-		return 999;
 	}
 
 }

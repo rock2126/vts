@@ -125,18 +125,17 @@ public class PlaceholderUtil {
 	}
 
 	/**
-	 * 替换模板中占位符内容，支持嵌套属性解析。
+	 * 替换模板中占位符内容，占位符的内容即为map key对应的值，key为占位符中的内容。<br/><br/>
+	 * 如：content = product:${id}:detail:${did}<br/>
+	 * valueMap = id -> 1; pid -> 2<br/>
+	 * 经过解析返回 product:1:detail:2<br/>
 	 *
 	 * @param content  模板内容
 	 * @param valueMap 值映射
 	 * @return 替换完成后的字符串
 	 */
 	public String resolveByMap(String content, final Map<String, Object> valueMap) {
-		return resolveByRule(content, placeholderValue -> {
-			// 支持嵌套属性解析
-			Object value = getNestedValue(valueMap, placeholderValue);
-			return String.valueOf(value);
-		});
+		return resolveByRule(content, placeholderValue -> String.valueOf(valueMap.get(placeholderValue)));
 	}
 
 	/**
@@ -148,26 +147,6 @@ public class PlaceholderUtil {
 	 */
 	public String resolveByProperties(String content, final Properties properties) {
 		return resolveByRule(content, properties::getProperty);
-	}
-
-	/**
-	 * 根据点分隔的键，递归获取嵌套Map中的值。
-	 *
-	 * @param map   值映射
-	 * @param key   点分隔的键，如 "detail.test"
-	 * @return 最终属性值
-	 */
-	private static Object getNestedValue(Map<String, Object> map, String key) {
-		String[] parts = key.split("\\.");
-		Object current = map;
-		for (String part : parts) {
-			if (current instanceof Map) {
-				current = ((Map<?, ?>) current).get(part);
-			} else {
-				return null;  // 若路径中断，返回null
-			}
-		}
-		return current;
 	}
 
 }
