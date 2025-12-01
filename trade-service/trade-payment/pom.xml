@@ -71,6 +71,11 @@
         </dependency>
 
         <dependency>
+            <groupId>cn.hutool</groupId>
+            <artifactId>hutool-all</artifactId>
+        </dependency>
+
+        <dependency>
             <groupId>com.cregis</groupId>
             <artifactId>cregis-sdk-spring-boot-starter</artifactId>
             <version>${latest.version}</version>

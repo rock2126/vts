@@ -17,7 +17,6 @@
 package org.trade.payment.vo;
 
 import io.swagger.annotations.ApiModelProperty;
-import javafx.scene.layout.BackgroundImage;
 import org.trade.payment.entity.DepositFillOrderEntity;
 import org.springblade.core.tool.node.INode;
 import lombok.Data;
