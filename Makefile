@@ -122,7 +122,7 @@ test: ## 运行所有测试
 # ==================== Docker 相关 ====================
 docker-build: ## 构建所有 Docker 镜像
 	@echo "$(YELLOW)>>> 构建 Docker 镜像...$(NC)"
-	@$(MVN) clean package docker:build $(MVN_SETTINGS) $(MVN_PARALLEL)
+	@$(MVN) clean package docker:build -Ddocker.namespace=stellux $(MVN_SETTINGS) $(MVN_PARALLEL)
 	@echo "$(GREEN)✅ Docker 镜像构建完成$(NC)"
 
 docker-push: ## 推送 Docker 镜像到仓库
