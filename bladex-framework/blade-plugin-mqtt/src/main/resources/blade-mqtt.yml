@@ -1,0 +1,4 @@
+blade:
+  plugin:
+    mqtt:
+      enabled: false
