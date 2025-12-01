@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.springblade.plugin.email.mapper.EmailPlatFromMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="senderResultMap" type="org.springblade.plugin.email.entity.EmailPlatFrom">
+        <result column="id" property="id"/>
+        <result column="create_user" property="createUser"/>
+        <result column="create_dept" property="createDept"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="update_user" property="updateUser"/>
+        <result column="status" property="status"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="email_name" property="emailName"/>
+        <result column="user_name" property="userName"/>
+        <result column="password" property="password"/>
+        <result column="host" property="host"/>
+        <result column="port" property="port"/>
+        <result column="enable_ssl" property="enableSsl"/>
+        <result column="timeout" property="timeout"/>
+    </resultMap>
+
+
+    <select id="selectSenderPage" resultMap="senderResultMap">
+        select * from blade_email_plat_from where is_deleted = 0
+    </select>
+
+</mapper>

@@ -1,0 +1,56 @@
+/*
+ *      Copyright (c) 2018-2028, Chill Zhuang All rights reserved.
+ *
+ *  Redistribution and use in source and binary forms, with or without
+ *  modification, are permitted provided that the following conditions are met:
+ *
+ *  Redistributions of source code must retain the above copyright notice,
+ *  this list of conditions and the following disclaimer.
+ *  Redistributions in binary form must reproduce the above copyright
+ *  notice, this list of conditions and the following disclaimer in the
+ *  documentation and/or other materials provided with the distribution.
+ *  Neither the name of the dreamlu.net developer nor the names of its
+ *  contributors may be used to endorse or promote products derived from
+ *  this software without specific prior written permission.
+ *  Author: Chill 庄骞 (smallchill@163.com)
+ */
+package org.springblade.plugin.message.service;
+
+import org.springblade.plugin.message.dto.MessageTemplateDTO;
+import org.springblade.plugin.message.dto.MessageTemplateQueryDTO;
+import org.springblade.plugin.message.dto.MessageTemplateUpdateDTO;
+import org.springblade.plugin.message.entity.MessageTemplateEntity;
+import org.springblade.plugin.message.entity.MessageTemplateLanguageEntity;
+import org.springblade.plugin.message.vo.MessageTemplateVO;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.service.IService;
+import java.util.List;
+
+/**
+ * 消息模版 服务类
+ *
+ * @author trade
+ * @since 2024-09-20
+ */
+public interface IMessageTemplateService extends IService<MessageTemplateEntity> {
+	/**
+	 * 自定义分页
+	 *
+	 * @param page
+	 * @param messageTemplateQueryDTO
+	 * @return
+	 */
+	IPage<MessageTemplateVO> selectMessageTemplatePage(IPage<MessageTemplateVO> page, MessageTemplateQueryDTO messageTemplateQueryDTO);
+
+	/**
+	 * 根据Code获取模版
+	 * @param code
+	 * @param language
+	 * @return
+	 */
+	MessageTemplateLanguageEntity getTemplate(String code, String language);
+
+    Boolean saveOrUpdate(MessageTemplateDTO messageTemplateDTO);
+
+	Boolean updateSwitch(MessageTemplateUpdateDTO messageTemplateUpdateDTO);
+}

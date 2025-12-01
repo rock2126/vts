@@ -1,0 +1,13 @@
+#数据源配置
+spring:
+  datasource:
+    url: ${blade.datasource.prod.url}
+    username: ${blade.datasource.prod.username}
+    password: ${blade.datasource.prod.password}
+
+#mqtt配置
+#mqtt:
+#  server:
+#    ip: 0.0.0.0            # 服务端 ip 默认：0.0.0.0
+#    port: 8848                  # 端口，默认：1883
+#    websocket-port: 5883        # websocket 端口

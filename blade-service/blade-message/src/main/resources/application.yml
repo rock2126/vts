@@ -1,0 +1,17 @@
+#服务器端口
+server:
+  port: 8164
+
+# mybatis
+mybatis-plus:
+  mapper-locations: classpath:org/springblade/**/mapper/*Mapper.xml
+  #实体扫描，多个package用逗号或者分号分隔
+  typeAliasesPackage: org.springblade.**.entity
+  type-enums-package: org.springblade.**.enums
+  configuration:
+    default-enum-type-handler: com.baomidou.mybatisplus.core.handlers.MybatisEnumTypeHandler
+
+#swagger文档
+swagger:
+  base-packages:
+    - org.springblade.plugin.message.controller

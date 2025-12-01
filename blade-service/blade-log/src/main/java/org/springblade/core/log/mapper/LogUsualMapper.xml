@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.springblade.core.log.mapper.LogUsualMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="logResultMap" type="org.springblade.core.log.model.LogUsual">
+        <result column="id" property="id"/>
+        <result column="create_time" property="createTime"/>
+        <result column="service_id" property="serviceId"/>
+        <result column="server_host" property="serverHost"/>
+        <result column="server_ip" property="serverIp"/>
+        <result column="env" property="env"/>
+        <result column="log_level" property="logLevel"/>
+        <result column="log_data" property="logData"/>
+        <result column="method" property="method"/>
+        <result column="request_uri" property="requestUri"/>
+        <result column="user_agent" property="userAgent"/>
+        <result column="params" property="params"/>
+        <result column="client" property="client"/>
+        <result column="create_by" property="createBy"/>
+    </resultMap>
+
+    <select id="selectLogUsualPage" resultMap="logResultMap">
+        select * from blade_log_usual
+        where 1 = 1
+        <if test="logUsualSearchVO.serviceId != null and logUsualSearchVO.serviceId != ''">
+            and service_id like '%${logUsualSearchVO.serviceId}%'
+        </if>
+        <if test="logUsualSearchVO.serverHost != null and logUsualSearchVO.serverHost != ''">
+            and server_host like '%${logUsualSearchVO.serverHost}%'
+        </if>
+        <if test="logUsualSearchVO.serverIp != null and logUsualSearchVO.serverIp != ''">
+            and server_ip like '%${logUsualSearchVO.serverIp}%'
+        </if>
+        <if test="logUsualSearchVO.logId != null and logUsualSearchVO.logId != ''">
+            and log_id like '%${logUsualSearchVO.logId}%'
+        </if>
+        <if test="logUsualSearchVO.logLevel != null and logUsualSearchVO.logLevel != ''">
+            and log_level like '%${logUsualSearchVO.logLevel}%'
+        </if>
+        <if test="logUsualSearchVO.logData != null and logUsualSearchVO.logData != ''">
+            and log_data like '%${logUsualSearchVO.logData}%'
+        </if>
+        <if test="logUsualSearchVO.type != null and logUsualSearchVO.type != ''">
+            and type like '%${logUsualSearchVO.type}%'
+        </if>
+        <if test="logUsualSearchVO.title != null and logUsualSearchVO.title != ''">
+            and title like '%${logUsualSearchVO.title}%'
+        </if>
+        <if test="logUsualSearchVO.requestUri != null and logUsualSearchVO.requestUri != ''">
+            and request_uri like '%${logUsualSearchVO.requestUri}%'
+        </if>
+        <if test="logUsualSearchVO.client != null and logUsualSearchVO.client != ''">
+            and client like '%${logUsualSearchVO.client}%'
+        </if>
+        <if test="logUsualSearchVO.createBy != null and logUsualSearchVO.createBy != ''">
+            and create_by like '%${logUsualSearchVO.createBy}%'
+        </if>
+        <if test="logUsualSearchVO.startTime != null and logUsualSearchVO.endTime != null">
+            and create_time between #{logUsualSearchVO.startTime} and #{logUsualSearchVO.endTime}
+        </if>
+        order by create_time desc
+    </select>
+
+</mapper>

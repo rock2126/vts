@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.agent.mapper.UsersClosureMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="usersClosureResultMap" type="org.trade.agent.entity.UsersClosureEntity">
+        <result column="id" property="id"/>
+        <result column="ancestor" property="ancestor"/>
+        <result column="descendant" property="descendant"/>
+        <result column="depth" property="depth"/>
+    </resultMap>
+
+
+    <select id="selectUsersClosurePage" resultMap="usersClosureResultMap">
+        select * from agent_users_closure where is_deleted = 0
+    </select>
+
+    <!--所有上级-->
+    <select id="findAncestors" resultType="java.lang.Long">
+        SELECT ancestor FROM agent_users_closure
+        WHERE descendant = #{descendant}
+        ORDER BY depth ASC
+       <!-- AND depth > 0 这个是不含自己-->
+    </select>
+
+    <select id="exportUsersClosure" resultType="org.trade.agent.excel.UsersClosureExcel">
+        SELECT * FROM agent_users_closure ${ew.customSqlSegment}
+    </select>
+
+   <!--所有直接下级-->
+    <select id="findDirectSubAgent" resultType="java.lang.Long">
+        SELECT descendant
+        FROM agent_users_closure
+        WHERE ancestor =#{ancestorId} AND depth = 1
+        ORDER BY descendant;
+    </select>
+
+    <!-- 查询指定链路中的直接下级descendantId,本次链路的用户ID，起始用户ID -->
+    <select id="findDirectSubAgentInPath" resultType="java.lang.Long">
+        SELECT c1.descendant AS descendant
+        FROM agent_users_closure c1
+        JOIN agent_users_closure c2 ON c1.descendant = c2.ancestor
+        WHERE c1.ancestor = #{ancestorId}
+        AND c1.depth = 1
+        AND c2.descendant = #{descendantId}
+    </select>
+
+
+    <!--查询所有祖先/子节点含自身-->
+    <select id="getDescendantsByAncestors" resultType="org.trade.agent.count.AgentClosureRelation">
+        <if test="agentIds != null and agentIds.size() > 0">
+            SELECT ancestor, descendant, depth
+            FROM agent_users_closure
+            WHERE ancestor IN
+            <foreach item="agentId" collection="agentIds" open="(" separator="," close=")">
+                #{agentId}
+            </foreach>
+            OR descendant IN
+            <foreach item="agentId" collection="agentIds" open="(" separator="," close=")">
+                #{agentId}
+            </foreach>
+            ORDER BY depth
+        </if>
+        <if test="agentIds == null or agentIds.size() == 0">
+            SELECT NULL AS ancestor, NULL AS descendant, NULL AS depth
+        </if>
+    </select>
+
+   <!--查询所有子节点，不包含自己-->
+    <select id="getChildByAncestors" resultType="java.lang.Long">
+        SELECT descendant
+        FROM agent_users_closure
+        WHERE ancestor=#{agentId}
+        AND depth > 0
+    </select>
+
+    <!--查询所有子节点-->
+    <select id="getChildOrMeByAncestors" resultType="java.lang.Long">
+        SELECT descendant
+        FROM agent_users_closure
+        WHERE ancestor=#{agentId}
+    </select>
+
+
+
+    <select id="selectAncestors" resultType="org.trade.agent.count.AgentClosureRelation">
+        SELECT ancestor, descendant,depth FROM agent_users_closure WHERE descendant = #{agentId} AND depth >= 0
+    </select>
+
+   <!--不包含自己的所有下级-->
+    <select id="selectNextCount" resultType="java.lang.Integer">
+        SELECT COUNT(DISTINCT auc2.descendant) AS total_descendants
+        FROM agent_users_closure auc1
+        JOIN agent_users_closure auc2 ON auc1.descendant = auc2.ancestor
+        WHERE auc1.ancestor = #{dto.userId}  -- 替换为具体的 ancestor ID
+        <if test="dto.startTime != null and dto.startTime!=''" >
+            <![CDATA[AND auc1.create_time >=  STR_TO_DATE(#{dto.startTime}, '%Y-%m-%d %H:%i:%s')]]>
+        </if>
+        <if test="dto.endTime != null and dto.endTime!=''">
+            <![CDATA[AND auc1.create_time <= STR_TO_DATE(CONCAT(#{dto.endTime}, '23:59:59'), '%Y-%m-%d %H:%i:%s')]]>
+        </if>
+        AND auc2.descendant != auc1.ancestor;  -- 排除自己
+    </select>
+
+</mapper>

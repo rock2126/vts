@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.agent.mapper.CommonMultiLevelConfigMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="commonMultiLevelConfigResultMap" type="org.trade.agent.entity.CommonMultiLevelConfigEntity">
+        <result column="id" property="id"/>
+        <result column="account_group_id" property="accountGroupId"/>
+        <result column="symbol" property="symbol"/>
+        <result column="rebate_type" property="rebateType"/>
+        <result column="statistic_period" property="statisticPeriod"/>
+        <result column="rebate_value" property="rebateValue"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="remark" property="remark"/>
+    </resultMap>
+
+
+    <select id="selectCommonMultiLevelConfigPage" resultMap="commonMultiLevelConfigResultMap">
+        select * from agent_common_multi_level_config where is_deleted = 0
+    </select>
+
+
+    <select id="exportCommonMultiLevelConfig" resultType="org.trade.agent.excel.CommonMultiLevelConfigExcel">
+        SELECT * FROM agent_common_multi_level_config ${ew.customSqlSegment}
+    </select>
+
+</mapper>

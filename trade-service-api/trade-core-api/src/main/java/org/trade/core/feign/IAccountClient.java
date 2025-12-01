@@ -1,0 +1,111 @@
+package org.trade.core.feign;
+
+import org.springblade.common.constant.AppNameConstant;
+import org.springblade.core.tool.api.R;
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.trade.core.entity.AccountEntity;
+import org.trade.core.vo.AccountUnsealFollowVO;
+import org.trade.core.vo.FollowProfitVO;
+import org.trade.core.vo.HandRechargeVO;
+import org.trade.core.vo.PayAccountChangeVO;
+import org.trade.core.vo.detail.AccountCountVO;
+import org.trade.core.vo.page.AccountPageVO;
+import org.trade.core.vo.save.AccountCreateVO;
+
+import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
+import java.math.BigDecimal;
+import java.util.List;
+
+/**
+ * 交易账户 Feign接口类
+ */
+@FeignClient(
+	value = AppNameConstant.TRADE_CORE
+)
+public interface IAccountClient {
+
+	/**
+	 * 接口前缀
+	 */
+	String API_PREFIX = "/coreFeign/account";
+
+	/**
+	 * 支付账户金额
+	 * @param payAccountChangeVO
+	 * @return
+	 */
+	@PostMapping(API_PREFIX + "/payAccountChange")
+	R<AccountEntity> payAccountChange(@RequestBody PayAccountChangeVO payAccountChangeVO);
+
+	/**
+	 * 创建交易账户
+	 * @param accountCreate
+	 * @return
+	 */
+	@PostMapping(API_PREFIX + "/addAccount")
+	R<AccountEntity> addAccount(@RequestBody AccountCreateVO accountCreate);
+
+	/**
+	 * 查询交易账户信息
+	 * @param accountId
+	 * @return
+	 */
+	@GetMapping(API_PREFIX + "/getAccount")
+	R<AccountEntity> getAccount(@RequestParam("accountId") Long accountId);
+
+	/**
+	 * 查询交易账户详情信息
+	 * @param accountId
+	 * @return
+	 */
+	@GetMapping(API_PREFIX + "/getAccountDetail")
+	R<AccountPageVO> getAccountDetail(@RequestParam("accountId") Long accountId);
+
+	/**
+	 * 客户交易账户
+	 * @param clientId
+	 * @return
+	 */
+	@GetMapping(API_PREFIX + "/getClientAccount")
+	R<List<AccountEntity>> getClientAccount(@RequestParam("clientId") Long clientId);
+
+	/**
+	 * 交易账户统计
+	 * @param clientId
+	 * @return
+	 */
+	@GetMapping(API_PREFIX + "/accountCount")
+	R<List<AccountCountVO>> accountCount(@RequestParam("clientId") Long clientId);
+
+	/**
+	 * 开启跟单
+	 * @param accountUnsealFollowVO
+	 * @return
+	 */
+	@PostMapping(API_PREFIX + "/unsealFollow")
+	R unsealFollow(@RequestBody AccountUnsealFollowVO accountUnsealFollowVO);
+
+	/**
+	 * 关闭跟单
+	 * @param accountId
+	 * @return
+	 */
+	@PostMapping(API_PREFIX + "/closeFollow")
+	R closeFollow(@RequestParam("accountId") Long accountId);
+
+	/**
+	 * 跟单分润
+	 * @param followProfitVO
+	 * @return
+	 */
+	@PostMapping(API_PREFIX + "/followProfit")
+	R followProfit(@RequestBody FollowProfitVO followProfitVO);
+
+	@PostMapping(API_PREFIX + "/recharge")
+	public R recharge(@Valid @RequestBody HandRechargeVO handRechargeVO);
+}

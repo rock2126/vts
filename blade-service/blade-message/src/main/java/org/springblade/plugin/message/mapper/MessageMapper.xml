@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.springblade.plugin.message.mapper.MessageMapper">
+
+    <select id="selectMessagePage" resultType="org.springblade.plugin.message.entity.Message">
+        select * from blade_message
+        where is_deleted = 0
+        <if test="message.receiveUser != null and message.receiveUser!=''">
+            and receive_user =#{message.receiveUser}
+        </if>
+        <if test="message.type != null">
+            and type =#{message.type}
+        </if>
+        <if test="message.title != null">
+            and title like '%${message.title}%'
+        </if>
+        <if test="message.content != null">
+            and content like '%${message.content}%'
+        </if>
+        order by is_read desc,create_time desc
+    </select>
+
+    <select id="selectTopMessageList" resultType="org.springblade.plugin.message.entity.Message">
+        select *
+        from blade_message
+        where is_deleted = 0
+          and receive_user = #{userId}
+        order by is_read desc, create_time desc
+        limit 0,10
+    </select>
+
+    <!-- 获取未读消息数量 -->
+    <select id="unReadSize" resultType="java.lang.Integer">
+        select count(id) from blade_message
+        where is_deleted = 0 and is_read = 1 and receive_user = #{receiveUser}
+    </select>
+
+</mapper>

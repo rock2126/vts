@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.core.mapper.AccountGroupMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="accountGroupResultMap" type="org.trade.core.entity.AccountGroupEntity">
+        <result column="id" property="id"/>
+        <result column="group_code" property="groupCode"/>
+        <result column="group_name" property="groupName"/>
+        <result column="currency_unit" property="currencyUnit"/>
+        <result column="currency_decimal" property="currencyDecimal"/>
+        <result column="fund_transfer" property="fundTransfer"/>
+        <result column="order_mode" property="orderMode"/>
+        <result column="default_deposit" property="defaultDeposit"/>
+        <result column="usable_history" property="usableHistory"/>
+        <result column="usable_advance_charge" property="usableAdvanceCharge"/>
+        <result column="add_advance_charge" property="addAdvanceCharge"/>
+        <result column="compel_close_ratio" property="compelCloseRatio"/>
+        <result column="enable_connect" property="enableConnect"/>
+        <result column="enable_trade" property="enableTrade"/>
+        <result column="enable_isolated" property="enableIsolated"/>
+        <result column="enable_qphbcfjy" property="enableQphbcfjy"/>
+        <result column="is_simulate" property="isSimulate"/>
+        <result column="status" property="status"/>
+        <result column="synopsis" property="synopsis"/>
+        <result column="remark" property="remark"/>
+        <result column="is_deleted" property="isDeleted"/>
+    </resultMap>
+
+
+    <select id="selectAccountGroupPage" resultMap="accountGroupResultMap">
+        select * from trade_account_group where is_deleted = 0
+    </select>
+
+    <select id="deleteAccountGroupValidate" resultType="java.lang.Integer">
+        select count(*) from trade_account_group ag
+        inner join trade_account a on ag.id = a.account_group_id
+        left join trade_orders o on a.id = o.trade_account_id
+        where ag.id = #{accountGroupId}
+    </select>
+
+</mapper>

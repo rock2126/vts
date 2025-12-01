@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.agent.mapper.TradeSymbolGroupMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="tradeSymbolGroupResultMap" type="org.trade.agent.entity.AgentTradeSymbolGroupEntity">
+        <result column="id" property="id"/>
+        <result column="parent_id" property="parentId"/>
+        <result column="group_name" property="groupName"/>
+        <result column="remark" property="remark"/>
+    </resultMap>
+
+
+    <select id="selectTradeSymbolGroupPage" resultMap="tradeSymbolGroupResultMap">
+        select * from agent_trade_symbol_group where is_deleted = 0
+    </select>
+
+
+    <select id="exportTradeSymbolGroup" resultType="org.trade.agent.excel.TradeSymbolGroupExcel">
+        SELECT * FROM agent_trade_symbol_group ${ew.customSqlSegment}
+    </select>
+
+    <select id="selectByParentId" resultMap="tradeSymbolGroupResultMap">
+        SELECT * FROM agent_trade_symbol_group
+        WHERE parent_id = #{parentId}
+    </select>
+</mapper>

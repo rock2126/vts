@@ -1,0 +1,11 @@
+#数据源配置
+spring:
+  datasource:
+    url: ${blade.datasource.dev.url}
+    username: ${blade.datasource.dev.username}
+    password: ${blade.datasource.dev.password}
+
+#swagger文档
+swagger:
+  base-packages:
+    - org.trade.core.api

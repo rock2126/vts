@@ -1,0 +1,161 @@
+INSERT INTO test_agent.agent_users (
+    id,
+    level_id,
+    level_name,
+    user_type,
+    user_uid,
+    `password`,
+    user_name,
+    email,
+    phone_area_code,
+    phone,
+    create_time,
+    is_deleted
+)
+SELECT
+    id,
+    NULL AS level_id,  -- 根据需要填充
+    NULL AS level_name, -- 根据需要填充
+    1 AS user_type,     -- 默认设置为 1
+    account AS user_uid,
+    password,
+    real_name AS user_name,
+    email,
+    phone_area_code,
+    phone,
+    create_time,
+    is_deleted
+FROM
+    blade_user;
+
+
+
+
+INSERT INTO hk_agent.agent_account_group (
+    id,
+    group_code,
+    group_name,
+    remark,
+    is_deleted,
+        is_simulate
+)
+SELECT
+    id,
+    group_code,
+    group_name,
+    remark,
+    is_deleted,
+    is_simulate
+FROM
+    trade_account_group;
+
+
+
+INSERT INTO test_agent.agent_trade_symbol_group (
+    id,
+    parent_id,
+    group_name,
+    remark
+)
+SELECT
+    id,
+    parent_id,
+    group_name,
+    remark
+FROM
+    trade_symbol_group;
+
+
+
+
+    INSERT INTO test_agent.agent_trade_symbols (
+        id,
+        symbol,
+        alias,
+        symbol_group_id,
+        symbol_decimal,
+        classify,
+        img_url,
+        `status`,
+        remark,
+        is_deleted
+    )
+    SELECT
+        id,
+        symbol,
+        alias,
+        symbol_group_id,
+        symbol_decimal,
+        classify,
+        img_url,
+        status,
+        remark,
+        is_deleted
+    FROM
+        trade_symbols;
+
+
+
+        INSERT INTO test_agent.agent_trade_account (
+            id,
+            user_id,
+            account_group_id,
+            name,
+            money,
+            currency_unit,
+            status,
+            remark,
+            create_time,
+            is_deleted
+        )
+        SELECT
+            id,
+            client_id AS user_id,  -- 将 client_id 映射为 user_id
+            account_group_id,
+            name,
+            money,
+            currency_unit,
+            status,
+            remark,
+            create_time,
+            is_deleted
+        FROM
+            trade_account
+
+
+
+
+
+INSERT INTO test_agent.agent_account_group_symbols (
+    id,
+    account_group_id,
+    symbols,
+    symbol_conf_id,
+    is_default,
+    sort,
+    status,
+    is_deleted
+)
+SELECT
+    id,
+    account_group_id,
+    symbols,
+    symbol_conf_id,
+    is_default,
+    sort,
+    status,
+    is_deleted
+FROM trade_account_group_symbols;
+
+
+
+UPDATE hk_agent.agent_users AS au
+JOIN blade_user AS bu ON au.user_uid = bu.account  -- 假设通过 user_uid 和 account 进行连接
+SET
+    au.level_id = NULL,                -- 根据需要填充
+    au.level_name = NULL,              -- 根据需要填充
+    au.user_name = COALESCE(REPLACE(bu.real_name, '•', ''), REPLACE(bu.name, '•', '')),  -- 去除•后的全名
+    au.last_name = SUBSTRING_INDEX(COALESCE(bu.real_name, bu.name), '•', 1),  -- •前的姓
+    au.first_name = SUBSTRING_INDEX(COALESCE(bu.real_name, bu.name), '•', -1)  -- •后的名
+WHERE
+    au.user_uid = bu.account;  -- 可以根据需要添加其他条件

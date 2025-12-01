@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.follow.mapper.LeadOrdersMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="leadOrdersResultMap" type="org.trade.follow.entity.LeadOrdersEntity">
+        <result column="id" property="id"/>
+        <result column="lead_id" property="leadId"/>
+        <result column="trade_orders_id" property="tradeOrdersId"/>
+        <result column="buy_sell" property="buySell"/>
+        <result column="trading_volume" property="tradingVolume"/>
+        <result column="profit_sharing_sum_amount" property="profitSharingSumAmount"/>
+        <result column="profit" property="profit"/>
+        <result column="create_time" property="createTime"/>
+        <result column="bag_time" property="bagTime"/>
+
+        <result column="order_margin" property="orderMargin"/>
+        <result column="in_out" property="inOut"/>
+    </resultMap>
+
+
+    <select id="selectLeadOrdersPage" resultMap="leadOrdersResultMap">
+        select * from follow_lead_orders where is_deleted = 0
+    </select>
+
+
+    <select id="exportLeadOrders" resultType="org.trade.follow.excel.LeadOrdersExcel">
+        SELECT * FROM follow_lead_orders ${ew.customSqlSegment}
+    </select>
+    <select id="listOrders" resultType="org.trade.follow.vo.LeadOrderVO">
+        SELECT
+        lo.*,
+        tr.symbol,
+        ts.alias AS symbol_name
+        FROM
+        follow_lead_orders lo
+        LEFT JOIN trade_orders tr ON tr.id = lo.trade_orders_id
+        LEFT JOIN trade_symbols ts ON ts.symbol = tr.symbol
+        where lo.lead_id = #{leadId,jdbcType=BIGINT} and lo.in_out = 'out'
+        <if test="startTime != null">
+            and lo.create_time &gt;= #{startTime,jdbcType=TIMESTAMP}
+        </if>
+        <if test="endTime != null">
+            and lo.create_time &lt;= #{endTime,jdbcType=TIMESTAMP}
+        </if>
+    </select>
+
+    <select id="listBagOrders" resultType="org.trade.follow.vo.detail.LeadBagOrderVO">
+        select lo.id as lead_order_d, bo.*,COUNT(DISTINCT fo.follower_id) AS follower_number,s.alias,s.symbol_group_id,s.symbol_conf_id,s.data_source_code,s.data_source_symbol,s.classify,s.symbol_decimal,s.img_url ,lo.lead_id,l.account_group_name,l.project_name,ag.group_code from follow_lead_orders lo
+        left join follow_lead l on l.id = lo.lead_id
+        left join trade_account_group ag on ag.id = l.account_group_id
+        left join trade_bag_order bo on bo.id = lo.bag_order_id and lo.trade_account_id = bo.trade_account_id
+        left join follow_follower_orders fo on fo.lead_order_id = lo.id
+        left join trade_symbols s on s.symbol = bo.symbol
+        where  bo.status = '10'  and lo.in_out = 'in'
+        <if test="query.leadId != null">
+            and lo.lead_id =  #{query.leadId,jdbcType=BIGINT}
+        </if>
+
+        <if test="query.startTime != null">
+            and lo.create_time &gt;= #{query.startTime}
+        </if>
+        <if test="query.endTime != null">
+            and lo.create_time &lt;= #{query.endTime}
+        </if>
+        <if test="query.groupName != null and query.groupName != ''">
+            and l.account_group_name = #{query.groupName}
+        </if>
+        <if test="query.tradeAccountId != null">
+            and l.trade_account_id = #{query.tradeAccountId}
+        </if>
+        <if test="query.projectName != null and query.projectName !=''">
+            and l.project_name = #{query.projectName}
+        </if>
+        <if test="query.orderId != null">
+            and lo.id =#{query.orderId}
+        </if>
+        GROUP BY lo.id
+    </select>
+
+
+    <select id="listHistoryOrders" resultType="org.trade.follow.vo.detail.HistoryOrderVO">
+        select bo.*,COUNT(DISTINCT fo.follower_id) AS follower_number,s.alias,s.symbol_group_id,s.symbol_conf_id,s.data_source_code,s.data_source_symbol,s.classify,s.symbol_decimal,s.img_url  from follow_lead_orders lo
+        left join trade_bag_order bo on bo.id = lo.bag_order_id and lo.trade_account_id = bo.trade_account_id
+        left join follow_follower_orders fo on fo.lead_order_id = lo.id
+        left join trade_symbols s on s.symbol = bo.symbol
+        where  lo.in_out = 'out' and  bo.status = '20'
+        <if test="leadId != null">
+            and lo.lead_id =  #{leadId,jdbcType=BIGINT}
+        </if>
+        GROUP BY lo.id
+    </select>
+
+    <select id="getLeadTradeMarginTotal" resultType="java.math.BigDecimal">
+        select sum(order_margin) from follow_lead_orders lo
+        where lo.buy_sell = 10 and lead_id = #{leadId,jdbcType=BIGINT}
+    </select>
+
+
+    <select id="getTradeOrderById" resultType="org.trade.core.entity.OrdersEntity">
+        select * from trade_orders where id = #{tradeOrderId,jdbcType=BIGINT} and status = '10' and in_out= #{inOut,jdbcType=VARCHAR}
+    </select>
+</mapper>

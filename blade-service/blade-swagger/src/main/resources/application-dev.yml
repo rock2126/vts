@@ -1,0 +1,68 @@
+knife4j:
+  cloud:
+    routes:
+      - name: 授权模块
+        uri: 192.168.5.201:8000
+        location: /blade-auth/v2/api-docs
+      - name: 系统模块
+        uri: 192.168.5.201:8000
+        location: /blade-system/v2/api-docs
+      - name: 资源模块
+        uri: 192.168.5.201:8000
+        location: /blade-resource/v2/api-docs
+#      - name: 工作台模块
+#        uri: 192.168.5.201:8000
+#        location: /blade-desk/v2/api-docs
+#      - name: 代码生成模块
+#        uri: 192.168.5.201:8000
+#        location: /blade-develop/v2/api-docs
+#      - name: 工作流模块
+#        uri: 192.168.5.201:8000
+#        location: /blade-flow/v2/api-docs
+
+      - name: 日志模块
+        uri: 192.168.5.201:8000
+        location: /blade-log/v2/api-docs
+      - name: 邮件模块
+        uri: 192.168.5.201:8000
+        location: /blade-email/v2/api-docs
+      - name: 消息模块
+        uri: 192.168.5.201:8000
+        location: /blade-message/v2/api-docs
+#      - name: websocket模块
+#        uri: 192.168.5.201:8000
+#        location: /blade-websocket/v2/api-docs
+      - name: License授权模块
+        uri: 192.168.5.201:8000
+        location: /blade-license/v2/api-docs
+      - name: License平台授权模块
+        uri: 192.168.5.201:8000
+        location: /blade-license-admin/v2/api-docs
+
+      - name: 交易核心模块
+        uri: 192.168.5.201:8000
+        location: /trade-core/v2/api-docs
+      - name: CRM业务模块
+        uri: 192.168.5.201:8000
+        location: /trade-crm/v2/api-docs
+      - name: 行情中心模块
+        uri: 192.168.5.201:8000
+        location: /trade-market/v2/api-docs
+      - name: websocke模块
+        uri: 192.168.5.201:8000
+        location: /trade-websocket/v2/api-docs
+      - name: 跟单系统模块
+        uri: 192.168.5.201:8000
+        location: /trade-follow/v2/api-docs
+      - name: 运营系统模块
+        uri: 192.168.5.201:8000
+        location: /trade-operation/v2/api-docs
+      - name: 支付系统模块
+        uri: 192.168.5.201:8000
+        location: /trade-payment/v2/api-docs
+      - name: 代理商系统模块
+        uri: 192.168.5.201:8000
+        location: /trade-agent/v2/api-docs
+      - name: 活动系统模块
+        uri: 192.168.5.201:8000
+        location: /trade-activity/v2/api-docs

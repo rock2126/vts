@@ -1,0 +1,38 @@
+#服务器端口
+server:
+  port: 6006
+
+spring:
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Chongqing
+
+# mybatis
+mybatis-plus:
+  mapper-locations: classpath:org/trade/**/mapper/*Mapper.xml
+  #实体扫描，多个package用逗号或者分号分隔
+  typeAliasesPackage: org.trade.**.entity
+  type-enums-package: org.trade.**.enums
+  configuration:
+    default-enum-type-handler: com.baomidou.mybatisplus.core.handlers.MybatisEnumTypeHandler
+
+#swagger文档
+swagger:
+  base-packages:
+    - org.trade.follow.api
+#    - org.trade.follow.controller
+xxl:
+  job:
+    accessToken: default_token
+    admin:
+      addresses: http://172.31.26.28:8081/xxl-job-admin
+    executor:
+      # 执行器名称
+      appname: trade-follow
+      # 若使用docker部署xxl-job-admin并且本地开发机调试连接，需要开启指定ip，采用docker的internal配置
+      # 若生产部署不涉及跨网段，可不配置ip
+      ip: 172.31.26.227
+      port: 20060
+      logpath: ../applogs/xxl-job/jobhandler
+      logretentiondays: -1
+      address: ''

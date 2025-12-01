@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.agent.mapper.AccountGroupSymbolsMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="accountGroupSymbolsResultMap" type="org.trade.agent.entity.AgentAccountGroupSymbols">
+        <result column="id" property="id"/>
+        <result column="account_group_id" property="accountGroupId"/>
+        <result column="symbols" property="symbols"/>
+        <result column="status" property="status"/>
+        <result column="is_deleted" property="isDeleted"/>
+    </resultMap>
+
+
+
+
+</mapper>

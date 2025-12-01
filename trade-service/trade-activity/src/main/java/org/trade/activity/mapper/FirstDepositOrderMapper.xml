@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.activity.mapper.FirstDepositOrderMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="firstDepositOrderResultMap" type="org.trade.activity.entity.FirstDepositOrderEntity">
+        <result column="id" property="id"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <select id="selectOrderPage" resultType="org.trade.activity.vo.FirstDepositOrderVO">
+        select * from activity_first_deposit_order
+        <where>
+            <if test="dto.emailOrPhone != null">
+                AND (email LIKE CONCAT('%', #{dto.emailOrPhone}, '%') OR phone LIKE CONCAT('%', #{dto.emailOrPhone}, '%'))
+            </if>
+            <if test="dto.customerUid != null">
+                and customer_uid = #{dto.customerUid}
+            </if>
+            <if test="dto.activityOrderNo != null">
+                and activity_order_no  like CONCAT('%', #{dto.activityOrderNo}, '%')
+            </if>
+            <if test="dto.status != null">
+                and status = #{dto.status}
+            </if>
+            <if test="dto.signupStartTime != null">
+                <![CDATA[ and signup_time >= #{dto.signupStartTime}]]>
+            </if>
+            <if test="dto.signupEndTime != null">
+                <![CDATA[ and signup_time <= #{dto.signupEndTime}]]>
+            </if>
+        </where>
+    </select>
+
+    <select id="myActivityPage" resultType="org.trade.activity.vo.MyActivityListVO">
+        select * from activity_first_deposit_order
+        <where>
+             and user_id = #{dto.userId}
+            <if test="dto.status != null">
+                <![CDATA[ and signup_time < #{dto.endTime}]]>
+                <if test="dto.endTime != null">
+                    <![CDATA[ and end_time > #{dto.endTime}]]>
+                </if>
+                 and status =#{dto.status}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectByUserId" resultType="org.trade.activity.entity.FirstDepositOrderEntity">
+        select * from activity_first_deposit_order
+        <where>
+            and user_id = #{userId}
+            limit 1
+        </where>
+    </select>
+
+
+
+</mapper>

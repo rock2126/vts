@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.core.mapper.AccountMapper">
+
+    <!-- 交易品种查询映射结果 -->
+    <resultMap id="symbolConfResultMap" type="org.trade.core.vo.page.SymbolsPageVO">
+        <result column="id" property="id"/>
+        <result column="symbol" property="symbol"/>
+        <result column="alias" property="alias"/>
+        <result column="account_group_id" property="accountGroupId"/>
+        <result column="symbol_group_id" property="symbolGroupId"/>
+        <result column="symbol_conf_id" property="symbolConfId"/>
+        <result column="sub_symbol" property="subSymbol"/>
+        <result column="symbol_decimal" property="symbolDecimal"/>
+        <result column="classify" property="classify"/>
+        <result column="img_url" property="imgUrl"/>
+        <result column="status" property="status"/>
+        <result column="remark" property="remark"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <association property="symbolConf" javaType="org.trade.core.vo.SymbolConfVO">
+            <result column="depth_of_market" property="depthOfMarket"/>
+            <result column="spread_conf" property="spreadConf"/>
+            <result column="base_currency" property="baseCurrency"/>
+            <result column="base_currency_decimal" property="baseCurrencyDecimal"/>
+            <result column="profit_currency" property="profitCurrency"/>
+            <result column="profit_currency_decimal" property="profitCurrencyDecimal"/>
+            <result column="prepayment_currency" property="prepaymentCurrency"/>
+            <result column="prepayment_currency_decimal" property="prepaymentCurrencyDecimal"/>
+            <result column="contract_size" property="contractSize"/>
+            <result column="calculation_type" property="calculationType"/>
+            <result column="quotation_size" property="quotationSize"/>
+            <result column="trade_license" property="tradeLicense"/>
+            <result column="order_type" property="orderType"/>
+            <result column="gtc" property="gtc"/>
+            <result column="limit_stop_level" property="limitStopLevel"/>
+            <result column="quotation_delay" property="quotationDelay"/>
+            <result column="min_trade" property="minTrade"/>
+            <result column="max_trade" property="maxTrade"/>
+            <result column="trade_step" property="tradeStep"/>
+            <result column="trade_limit" property="tradeLimit"/>
+            <result column="nominal_value" property="nominalValue"/>
+            <result column="prepayment_conf" property="prepaymentConf"/>
+            <result column="enable_holding_cost" property="enableHoldingCost"/>
+            <result column="holding_cost_conf" property="holdingCostConf"/>
+            <result column="trade_time_conf" property="tradeTimeConf"/>
+            <result column="quotation_conf" property="quotationConf"/>
+            <result column="transaction_fee_conf" property="transactionFeeConf"/>
+        </association>
+    </resultMap>
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="accountResultMap" type="org.trade.core.entity.AccountEntity">
+        <result column="id" property="id"/>
+        <result column="client_id" property="clientId"/>
+        <result column="account_group_id" property="accountGroupId"/>
+        <result column="name" property="name"/>
+        <result column="money" property="money"/>
+        <result column="currency_unit" property="currencyUnit"/>
+        <result column="margin" property="margin"/>
+        <result column="isolated_margin" property="isolatedMargin"/>
+        <result column="status" property="status"/>
+        <result column="is_trade" property="isTrade"/>
+        <result column="remark" property="remark"/>
+        <result column="last_visited_time" property="lastVisitedTime"/>
+        <result column="create_time" property="createTime"/>
+        <result column="is_deleted" property="isDeleted"/>
+    </resultMap>
+
+    <select id="selectAccountPage" resultType="org.trade.core.vo.page.AccountPageVO">
+        select
+            a.*,
+            ag.group_code, ag.group_name, ag.fund_transfer, ag.order_mode, ag.enable_isolated, ag.is_simulate,
+            ag.add_advance_charge, ag.compel_close_ratio, ag.enable_connect, ag.enable_trade,
+            u.name as user_name, u.account as user_account, u.phone_area_code as user_phone_area_code, u.phone as user_phone, u.email as user_email,
+            (select sum(bg.profit) from trade_bag_order bg where bg.status = '20' and bg.trade_account_id = a.id) as totalProfit
+        from trade_account a
+        left join trade_account_group ag on a.account_group_id = ag.id
+        left join crm_client c on a.client_id = c.id
+        left join blade_user u on a.client_id = u.id
+        where a.is_deleted = 0
+        <if test="operationId != null and operationId != ''">
+            and (FIND_IN_SET(c.client_group_id, (select m.client_group from crm_manager m where m.id = #{operationId})) or c.id = #{operationId})
+        </if>
+        <if test="accountSearch.name != null">
+            and a.name like '%${accountSearch.name}%'
+        </if>
+        <if test="accountSearch.accountId != null">
+            and a.id = #{accountSearch.accountId}
+        </if>
+        <if test="accountSearch.accountGroupId != null">
+            and a.account_group_id = #{accountSearch.accountGroupId}
+        </if>
+        <if test="accountSearch.clientId != null">
+            and a.client_id = #{accountSearch.clientId}
+        </if>
+        <if test="accountSearch.clientAccount != null">
+            and u.account like '%${accountSearch.clientAccount}%'
+        </if>
+        <if test="accountSearch.orderMode != null">
+            and a.order_mode = #{accountSearch.orderMode}
+        </if>
+        <if test="accountSearch.isSimulate != null">
+            and ag.is_simulate = #{accountSearch.isSimulate}
+        </if>
+        order by ag.is_simulate, a.create_time desc
+    </select>
+
+    <!-- 账号交易品种 -->
+    <select id="accountTradeSymbolList" resultMap="symbolConfResultMap">
+        select distinct vsp.*, sc.*, ag.id as account_group_id from trade_account_group ag
+        left join trade_account_group_symbols ags on ag.id = ags.account_group_id and ags.is_deleted = 0
+        cross join view_symbol_path vsp on vsp.symbol_path like REPLACE(ags.symbols, '*', '%') or vsp.symbol = ags.symbols
+        left join trade_symbol_conf as sc on ags.symbol_conf_id = sc.id and ags.is_default = 0
+        where vsp.is_deleted = 0 and vsp.status != '0' AND ag.is_deleted = 0
+        <if test="accountGroupId != null">
+            and ag.id = #{accountGroupId}
+        </if>
+        <if test="symbol != null and symbol != ''">
+            and vsp.symbol = #{symbol}
+        </if>
+        <if test="symbolPath != null and symbolPath != ''">
+            and vsp.symbol_path like CONCAT('%', REPLACE(#{symbolPath}, '*', '%'), '%')
+        </if>
+        <if test="classify != null and classify != ''">
+            and vsp.classify = #{classify}
+        </if>
+    </select>
+
+    <!-- 账号统计 TODO 没有统计出入金 -->
+    <select id="accountCount" resultType="org.trade.core.vo.detail.AccountCountVO">
+        select
+            a.id, (a.money-a.margin-a.isolated_margin) as available_balance,
+            sum(r.trading_volume) as total_trade_volume, sum(r.profit) as total_profit_loss,
+            (select SUM(mr.money) from trade_money_records mr where mr.account_id = a.id and (mr.`type` in('10', '1000'))) as totalDeposit,
+            (select SUM(mr.money) from trade_money_records mr where mr.account_id = a.id and (mr.`type` in('20'))) as totalWithdrawal
+        from trade_account a
+        left join trade_account_group ag on a.account_group_id = ag.id
+        left join trade_records r on a.id = r.trade_account_id and r.in_out = 20
+        where a.is_deleted = 0 and ag.is_simulate = 0
+        <if test="accountId != null">
+            and a.id = #{accountId}
+        </if>
+        <if test="clientId != null">
+            and a.client_id = #{clientId}
+        </if>
+        group by a.id
+    </select>
+
+    <!-- 账户总交易量（限价+持仓）-->
+    <select id="totalTradeValue" resultType="java.math.BigDecimal">
+        select
+        coalesce((select sum(o.order_volume) from trade_orders o where o.status = '20' and o.`type` in ('10', '40', '50', '60', '70', '80', '90') and o.trade_account_id = a.id and o.symbol = #{symbol}), 0) +
+        coalesce((select sum(bo.order_volume) from trade_bag_order bo where bo.status = '10' and bo.trade_account_id = a.id and bo.symbol = #{symbol}), 0)
+        as order_volume
+        from trade_account a
+        where a.id = #{accountId}
+    </select>
+
+</mapper>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.springblade.plugin.email.mapper.EmailConfigMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="emailConfigResultMap" type="org.springblade.plugin.email.entity.EmailConfig">
+        <result column="id" property="id"/>
+        <result column="create_user" property="createUser"/>
+        <result column="create_dept" property="createDept"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="update_user" property="updateUser"/>
+        <result column="status" property="status"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="receive_type" property="receiveType"/>
+        <result column="receive_host" property="receiveHost"/>
+        <result column="receive_port" property="receivePort"/>
+        <result column="receive_ssl" property="receiveSsl"/>
+        <result column="user_name" property="userName"/>
+        <result column="password" property="password"/>
+        <result column="smtp_host" property="smtpHost"/>
+        <result column="smtp_port" property="smtpPort"/>
+        <result column="smtp_auth" property="smtpSsl"/>
+        <result column="timeout" property="timeout"/>
+        <result column="init_status" property="initStatus"/>
+    </resultMap>
+
+
+    <select id="selectEmailConfigPage" resultMap="emailConfigResultMap">
+        select * from blade_email_config where is_deleted = 0
+    </select>
+
+</mapper>

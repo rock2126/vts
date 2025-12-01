@@ -1,0 +1,316 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.operation.mapper.StatUserMapper">
+
+    <select id="findStatUserDay" resultType="org.trade.operation.entity.StatUserEntity">
+        <![CDATA[
+            SELECT
+                #{currentDate} show_date_str,
+
+                (SELECT COUNT(1) FROM `crm_client` t1 LEFT JOIN `blade_user` t2 ON t1.id = t2.id WHERE t2.create_time >=  #{currentDate} AND t2.create_time <  #{currentDate} + INTERVAL 1 DAY) new_user,
+
+                (SELECT COUNT(1) FROM `crm_kyc_auth` WHERE `status`=20 AND is_deleted=0 AND created_time >= #{currentDate} AND created_time < #{currentDate} + INTERVAL 1 DAY) new_kyc_user,
+
+               (SELECT COUNT(DISTINCT ta2.client_id) FROM (
+                SELECT t1.account_id, MIN(t1.create_time) AS first_trade_time
+                FROM `trade_money_records` t1
+                LEFT JOIN `trade_account` t3 ON t1.account_id = t3.id
+                LEFT JOIN `trade_account_group` t4 ON t3.account_group_id = t4.id
+                WHERE t1.type = 10
+                  AND t4.is_simulate = 0
+                  AND t1.create_time >= CONCAT(#{currentDate}, ' 00:00:00')
+                  AND t1.create_time <= CONCAT(#{currentDate}, ' 23:59:59')
+                GROUP BY t1.account_id
+            ) AS first_trades
+            LEFT JOIN `trade_account` ta2 ON first_trades.account_id = ta2.id
+           WHERE first_trade_time >= CONCAT(#{currentDate}, ' 00:00:00')
+           AND first_trade_time <= CONCAT(#{currentDate}, ' 23:59:59')
+            ) AS new_a_user,
+                (SELECT COUNT(1) FROM(
+                SELECT st3.`client_id` FROM `trade_money_records` st1
+                LEFT JOIN (
+                    SELECT DATE_FORMAT(ta.create_time, '%Y-%m-%d') datformat,ta.* FROM (
+                        SELECT (SELECT IF(t1.create_time = MIN(tt1.create_time),1,0)  FROM `trade_money_records` tt1
+                            LEFT JOIN `trade_account` tt3 ON tt1.account_id=tt3.id
+                            LEFT JOIN `trade_account_group` tt4 ON tt3.account_group_id=tt4.id
+                            WHERE tt1.type = 10 AND tt4.is_simulate = 0 AND tt1.account_id=t1.account_id
+                            GROUP BY tt1.account_id) AS isfasta ,t1.*
+                        FROM `trade_money_records` t1
+                        LEFT JOIN `trade_account` t3 ON t1.account_id=t3.id
+                        LEFT JOIN `trade_account_group` t4 ON t3.account_group_id=t4.id
+                        WHERE t1.type = 10 AND t4.is_simulate = 0
+                    )ta LEFT JOIN `trade_account` ta2 ON ta.account_id= ta2.id
+                    WHERE ta.isfasta=1
+                ) st2 ON st1.account_id=st2.account_id
+                LEFT JOIN `trade_account` st3 ON st1.`account_id`=st3.`id`
+                WHERE DATE_FORMAT(st1.`create_time`, '%Y-%m-%d') != st2.datformat AND st1.`type`=10 AND st1.create_time >= #{currentDate} AND st1.create_time < #{currentDate} + INTERVAL 1 DAY
+                GROUP BY st3.`client_id`
+            ) stg)  second_a_user,
+
+                (SELECT COUNT(1) FROM ( SELECT account_id FROM `trade_money_records` t2
+                LEFT JOIN `trade_account` t3 ON t2.account_id=t3.id
+                LEFT JOIN `trade_account_group` t4 ON t3.account_group_id=t4.id
+                WHERE t4.is_simulate=0 AND t2.`type`=10 AND t2.create_time >= #{currentDate} AND t2.create_time < #{currentDate} + INTERVAL 1 DAY GROUP BY t2.account_id )dd) a_user_count,
+
+                (SELECT COUNT(DISTINCT t1.id) FROM `crm_client` t1 LEFT JOIN `blade_user` t2 ON t1.id=t2.id
+            WHERE t2.last_login_time >=#{currentDate} AND t2.last_login_time < #{currentDate} + INTERVAL 1 DAY) active_user,
+
+            (SELECT COUNT(1) FROM (
+                SELECT t3.client_id FROM `trade_records` t1
+                    LEFT JOIN `trade_account` t3 ON t1.trade_account_id=t3.id
+                    LEFT JOIN `trade_account_group` t4 ON t3.account_group_id=t4.id
+                    WHERE t4.is_simulate = 0 AND t1.create_time >= #{currentDate}AND t1.create_time < #{currentDate}+ INTERVAL 1 DAY
+                    GROUP BY t3.client_id
+                UNION
+                SELECT t3.client_id FROM `trade_bag_order` t1
+                    LEFT JOIN `trade_account` t3 ON t1.trade_account_id=t3.id
+                    LEFT JOIN `trade_account_group` t4 ON t3.account_group_id=t4.id
+                    WHERE t4.is_simulate = 0 AND t1.create_time >= #{currentDate} AND t1.create_time < #{currentDate} + INTERVAL 1 DAY
+                    GROUP BY t3.client_id
+                UNION
+                SELECT t3.`client_id` FROM `trade_orders` t1
+                    LEFT JOIN `trade_account` t3 ON t1.trade_account_id=t3.id
+                    LEFT JOIN `trade_account_group` t4 ON t3.account_group_id=t4.id
+                    WHERE t4.is_simulate = 0 AND t1.type!='20' AND t1.type!='30' AND t1.create_time >= #{currentDate} AND t1.create_time < #{currentDate}+ INTERVAL 1 DAY
+                    GROUP BY t3.`client_id`
+                ) tc) operation_user,
+
+            (SELECT COALESCE(SUM(t2.trade_amount),0) FROM trade_records t2
+                LEFT JOIN `trade_account` t3 ON t2.trade_account_id=t3.id
+                LEFT JOIN `trade_account_group` t4 ON t3.account_group_id=t4.id
+                WHERE t2.in_out = '10' AND t4.is_simulate = 0 AND t2.create_time >= #{currentDate} AND t2.create_time < #{currentDate} + INTERVAL 1 DAY) operation_amount,
+
+                 (SELECT COALESCE(SUM(t2.trading_volume),0) FROM trade_records t2
+                LEFT JOIN `trade_account` ta ON t2.trade_account_id=ta.id
+                LEFT JOIN `trade_account_group` t4 ON ta.account_group_id=t4.id
+                WHERE t2.in_out = '10' AND t4.is_simulate = 0 AND t2.create_time >= #{currentDate} AND t2.create_time < #{currentDate} + INTERVAL 1 DAY) trading_volume,
+
+            (SELECT COALESCE(SUM(IF(t1.order_margin = 0,t1.order_base_margin,t1.order_margin)),0) FROM `trade_bag_order` t1
+                LEFT JOIN `trade_account` t3 ON t1.trade_account_id=t3.id
+                LEFT JOIN `trade_account_group` t4 ON t3.account_group_id=t4.id
+                WHERE t4.is_simulate=0 AND t1.create_time >= #{currentDate} AND t1.create_time < #{currentDate} + INTERVAL 1 DAY) order_margin,
+
+            (SELECT COALESCE(SUM(t1.margin+t1.`isolated_margin`),0) FROM  `trade_account` t1
+                LEFT JOIN `trade_account_group` tt4 ON t1.account_group_id = tt4.id
+                WHERE tt4.is_simulate = 0 ) occupy_order_margin,
+
+            (SELECT COALESCE(SUM(t1.money),0) FROM `trade_money_records` t1
+                LEFT JOIN `trade_account` t3 ON t1.account_id=t3.id
+                LEFT JOIN `trade_account_group` t4 ON t3.account_group_id=t4.id
+                WHERE t4.is_simulate = 0 AND t1.type=10 AND t1.create_time >= #{currentDate} AND t1.create_time < #{currentDate} + INTERVAL 1 DAY
+            ) total_amount,
+
+            (SELECT COALESCE(SUM(t1.money),0) FROM `trade_money_records` t1
+            LEFT JOIN `trade_account` t3 ON t1.account_id=t3.id
+            LEFT JOIN `trade_account_group` t4 ON t3.account_group_id=t4.id
+            WHERE t4.is_simulate = 0 AND t1.type=20 AND t1.create_time >= #{currentDate} AND t1.create_time < #{currentDate} + INTERVAL 1 DAY
+            ) total_withdraw,
+
+                (SELECT COALESCE(SUM(t1.money),0) FROM `trade_money_records` t1
+            LEFT JOIN `trade_account` t3 ON t1.account_id=t3.id
+            LEFT JOIN `trade_account_group` t4 ON t3.account_group_id=t4.id
+            WHERE t4.is_simulate = 0 AND t1.type=80 AND t1.create_time >= #{currentDate} AND t1.create_time < #{currentDate} + INTERVAL 1 DAY
+            ) total_withdraw_back,
+
+             (SELECT SUM(t2.money) FROM `trade_account` t2
+            LEFT JOIN `trade_account_group` t4 ON t2.account_group_id=t4.id
+            WHERE t4.is_simulate = 0 ) net_value,
+
+            (SELECT SUM(t2.money) FROM `trade_account` t2
+            LEFT JOIN `trade_account_group` t4 ON t2.account_group_id=t4.id
+            WHERE t4.is_simulate = 0) money,
+
+            (SELECT COALESCE(SUM(t1.interest_fees),0) FROM `trade_records` t1
+                LEFT JOIN `trade_account` t3 ON t1.trade_account_id=t3.id
+                LEFT JOIN `trade_account_group` t4 ON t3.account_group_id=t4.id
+                WHERE t4.is_simulate=0  AND t1.create_time >= #{currentDate} AND t1.create_time <#{currentDate} + INTERVAL 1 DAY) interest_fees,
+
+            (SELECT COALESCE(SUM(ABS(t1.handling_fees)),0) FROM `trade_records` t1
+                LEFT JOIN `trade_account` t3 ON t1.trade_account_id=t3.id
+                LEFT JOIN `trade_account_group` t4 ON t3.account_group_id=t4.id
+                WHERE t4.is_simulate=0  AND t1.create_time >=#{currentDate} AND t1.create_time <#{currentDate} + INTERVAL 1 DAY) handling_fees,
+
+            (SELECT COALESCE(SUM(t1.profit),0) FROM `trade_records` t1
+                LEFT JOIN `trade_account` t3 ON t1.trade_account_id=t3.id
+                LEFT JOIN `trade_account_group` t4 ON t3.account_group_id=t4.id
+                WHERE t4.is_simulate=0  AND t1.create_time >= #{currentDate} AND t1.create_time < #{currentDate} + INTERVAL 1 DAY) profit,
+               (SELECT COUNT(1) FROM (
+                SELECT t1.id
+                FROM `crm_client` t1
+                LEFT JOIN `blade_user` t2 ON t1.id = t2.id
+                WHERE t2.last_login_time >= #{currentDate}
+                  AND t2.last_login_time < #{currentDate} + INTERVAL 1 DAY
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM `blade_user` t3
+                      WHERE t3.id = t2.id
+                        AND t3.last_login_time >= LAST_DAY(DATE_SUB(#{currentDate}, INTERVAL 2 MONTH))
+                        AND t3.last_login_time < LAST_DAY(DATE_SUB(#{currentDate}, INTERVAL 1 MONTH)) + INTERVAL 1 DAY
+                  )
+                ) tc) AS backflow_user
+        ]]>
+    </select>
+
+    <select id="findStatUserMonth" resultType="org.trade.operation.entity.StatUserEntity">
+        <![CDATA[
+
+        SELECT
+            DATE_FORMAT(NOW(), '%Y-%m') show_date_str,
+
+            (SELECT COUNT(1) FROM `crm_client` t1 LEFT JOIN `blade_user` t2 ON t1.id = t2.id WHERE YEAR(t2.create_time) >= YEAR(CURDATE()) AND MONTH(t2.create_time) = MONTH(CURDATE())) new_user,
+
+            (SELECT COUNT(1) FROM `crm_kyc_auth` WHERE `status`=20 AND is_deleted=0 AND YEAR(created_time) >= YEAR(CURDATE()) AND MONTH(created_time) = MONTH(CURDATE())) new_kyc_user,
+
+            (SELECT COUNT(1) FROM(
+                SELECT ta2.client_id FROM (
+                    SELECT (SELECT IF(t1.create_time = MIN(tt1.create_time),1,0)  FROM `trade_money_records` tt1
+                        LEFT JOIN `trade_account` tt3 ON tt1.account_id=tt3.id
+                        LEFT JOIN `trade_account_group` tt4 ON tt3.account_group_id=tt4.id
+                        WHERE tt1.type = 10 AND tt4.is_simulate = 0 AND tt1.account_id=t1.account_id
+                        GROUP BY tt1.account_id) AS isfasta ,t1.*
+                    FROM `trade_money_records` t1
+                    LEFT JOIN `trade_account` t3 ON t1.account_id=t3.id
+                    LEFT JOIN `trade_account_group` t4 ON t3.account_group_id=t4.id
+                    WHERE t1.type = 10 AND t4.is_simulate = 0 AND YEAR(t1.create_time) >= YEAR(CURDATE()) AND MONTH(t1.create_time) = MONTH(CURDATE())
+                )ta LEFT JOIN `trade_account` ta2 ON ta.account_id= ta2.id
+                WHERE ta.isfasta=1
+                GROUP BY ta2.client_id
+            )tc) new_a_user,
+
+            (SELECT COUNT(1) FROM(
+                SELECT st3.`client_id` FROM `trade_money_records` st1
+                LEFT JOIN (
+                    SELECT DATE_FORMAT(ta.create_time, '%Y-%m-%d') datformat,ta.* FROM (
+                        SELECT (SELECT IF(t1.create_time = MIN(tt1.create_time),1,0)  FROM `trade_money_records` tt1
+                            LEFT JOIN `trade_account` tt3 ON tt1.account_id=tt3.id
+                            LEFT JOIN `trade_account_group` tt4 ON tt3.account_group_id=tt4.id
+                            WHERE tt1.type = 10 AND tt4.is_simulate = 0 AND tt1.account_id=t1.account_id
+                            GROUP BY tt1.account_id) AS isfasta ,t1.*
+                        FROM `trade_money_records` t1
+                        LEFT JOIN `trade_account` t3 ON t1.account_id=t3.id
+                        LEFT JOIN `trade_account_group` t4 ON t3.account_group_id=t4.id
+                        WHERE t1.type = 10 AND t4.is_simulate = 0
+                    )ta LEFT JOIN `trade_account` ta2 ON ta.account_id= ta2.id
+                    WHERE ta.isfasta=1
+                ) st2 ON st1.account_id=st2.account_id
+                LEFT JOIN `trade_account` st3 ON st1.`account_id`=st3.`id`
+                WHERE DATE_FORMAT(st1.`create_time`, '%Y-%m-%d') != st2.datformat AND st1.`type`=10 AND YEAR(st1.create_time) >= YEAR(CURDATE()) AND MONTH(st1.create_time) = MONTH(CURDATE())
+                GROUP BY st3.`client_id`
+            ) stg)  second_a_user,
+
+            (SELECT COUNT(1) FROM ( SELECT account_id FROM `trade_money_records` t2
+                LEFT JOIN `trade_account` t3 ON t2.account_id=t3.id
+                LEFT JOIN `trade_account_group` t4 ON t3.account_group_id=t4.id
+                WHERE t4.is_simulate=0 AND t2.`type`=10 AND YEAR(t2.create_time) >= YEAR(CURDATE()) AND MONTH(t2.create_time) = MONTH(CURDATE())
+            GROUP BY t2.account_id )dd) a_user_count,
+
+            (SELECT COUNT(DISTINCT t1.id) FROM `crm_client` t1 LEFT JOIN `blade_user` t2 ON t1.id=t2.id
+                WHERE YEAR(t2.last_login_time) >= YEAR(CURDATE()) AND MONTH(t2.last_login_time) = MONTH(CURDATE())) active_user,
+
+            (SELECT COUNT(1) FROM (
+                SELECT t3.client_id FROM `trade_records` t1
+                    LEFT JOIN `trade_account` t3 ON t1.trade_account_id=t3.id
+                    LEFT JOIN `trade_account_group` t4 ON t3.account_group_id=t4.id
+                    WHERE t4.is_simulate = 0 AND YEAR(t1.create_time) >= YEAR(CURDATE()) AND MONTH(t1.create_time) = MONTH(CURDATE())
+
+                    GROUP BY t3.client_id
+                UNION
+                SELECT t3.client_id FROM `trade_bag_order` t1
+                    LEFT JOIN `trade_account` t3 ON t1.trade_account_id=t3.id
+                    LEFT JOIN `trade_account_group` t4 ON t3.account_group_id=t4.id
+                    WHERE t4.is_simulate = 0 AND YEAR(t1.create_time) >= YEAR(CURDATE()) AND MONTH(t1.create_time) = MONTH(CURDATE())
+                    GROUP BY t3.client_id
+                UNION
+                SELECT t3.`client_id` FROM `trade_orders` t1
+                    LEFT JOIN `trade_account` t3 ON t1.trade_account_id=t3.id
+                    LEFT JOIN `trade_account_group` t4 ON t3.account_group_id=t4.id
+                    WHERE t4.is_simulate = 0 AND t1.type!='20' AND t1.type!=30 AND YEAR(t1.create_time) >= YEAR(CURDATE()) AND MONTH(t1.create_time) = MONTH(CURDATE())
+            GROUP BY t3.`client_id`
+            ) tc) operation_user,
+
+            (SELECT COALESCE(SUM(t2.trade_amount),0) FROM trade_records t2
+            LEFT JOIN `trade_account` t3 ON t2.trade_account_id=t3.id
+            LEFT JOIN `trade_account_group` t4 ON t3.account_group_id=t4.id
+            WHERE t2.in_out = '10' AND t4.is_simulate = 0 AND YEAR(t2.create_time) >= YEAR(CURDATE()) AND MONTH(t2.create_time) = MONTH(CURDATE())) operation_amount,
+
+            (SELECT COALESCE(SUM(t1.order_margin),0) FROM `trade_orders` t1
+            LEFT JOIN `trade_account` t3 ON t1.trade_account_id=t3.id
+            LEFT JOIN `trade_account_group` t4 ON t3.account_group_id=t4.id
+            WHERE t4.is_simulate=0 AND YEAR(t1.create_time) >= YEAR(CURDATE()) AND MONTH(t1.create_time) = MONTH(CURDATE())
+            ) order_margin,
+
+            (SELECT COALESCE(SUM(t1.margin+t1.`isolated_margin`),0) FROM  `trade_account` t1
+                LEFT JOIN `trade_account_group` tt4 ON t1.account_group_id = tt4.id
+                WHERE tt4.is_simulate = 0 ) occupy_order_margin,
+
+            (SELECT COALESCE(SUM(t1.money),0) FROM `trade_money_records` t1
+            LEFT JOIN `trade_account` t3 ON t1.account_id=t3.id
+            LEFT JOIN `trade_account_group` t4 ON t3.account_group_id=t4.id
+            WHERE t4.is_simulate = 0 AND t1.type=10 AND YEAR(t1.create_time) >= YEAR(CURDATE()) AND MONTH(t1.create_time) = MONTH(CURDATE())
+            ) total_amount,
+
+            (SELECT COALESCE(SUM(t1.money),0) FROM `trade_money_records` t1
+            LEFT JOIN `trade_account` t3 ON t1.account_id=t3.id
+            LEFT JOIN `trade_account_group` t4 ON t3.account_group_id=t4.id
+            WHERE t4.is_simulate = 0 AND t1.type=20 AND YEAR(t1.create_time) >= YEAR(CURDATE()) AND MONTH(t1.create_time) = MONTH(CURDATE())
+            ) total_withdraw,
+
+             (SELECT COALESCE(SUM(t1.money),0) FROM `trade_money_records` t1
+            LEFT JOIN `trade_account` t3 ON t1.account_id=t3.id
+            LEFT JOIN `trade_account_group` t4 ON t3.account_group_id=t4.id
+            WHERE t4.is_simulate = 0 AND t1.type=20 AND YEAR(t1.create_time) >= YEAR(CURDATE()) AND MONTH(t1.create_time) = MONTH(CURDATE())
+            ) total_withdraw_back,
+
+            ((SELECT COALESCE(SUM(t1.money),0) FROM `trade_money_records` t1
+                LEFT JOIN `trade_account` t3 ON t1.account_id=t3.id
+                LEFT JOIN `trade_account_group` t4 ON t3.account_group_id=t4.id
+                WHERE t4.is_simulate=0 AND t1.type=10 AND YEAR(t1.create_time) >= YEAR(CURDATE()) AND MONTH(t1.create_time) = MONTH(CURDATE()))
+                -(SELECT COALESCE(SUM(t1.money),0) FROM `trade_money_records` t1
+                LEFT JOIN `trade_account` t3 ON t1.account_id=t3.id
+                LEFT JOIN `trade_account_group` t4 ON t3.account_group_id=t4.id
+                WHERE t4.is_simulate=0 AND t1.type=20 AND YEAR(t1.create_time) >= YEAR(CURDATE()) AND MONTH(t1.create_time) = MONTH(CURDATE()))) net_value,
+
+            (SELECT SUM(t2.money) FROM `trade_account` t2
+            LEFT JOIN `trade_account_group` t4 ON t2.account_group_id=t4.id
+            WHERE t4.is_simulate = 0) money,
+
+            (SELECT COALESCE(SUM(t1.interest_fees),0) FROM `trade_records` t1
+                LEFT JOIN `trade_account` t3 ON t1.trade_account_id=t3.id
+                LEFT JOIN `trade_account_group` t4 ON t3.account_group_id=t4.id
+                WHERE t4.is_simulate=0  AND YEAR(t1.create_time) >= YEAR(CURDATE()) AND MONTH(t1.create_time) = MONTH(CURDATE())) interest_fees,
+
+            (SELECT COALESCE(SUM(ABS(t1.handling_fees)),0) FROM `trade_records` t1
+                LEFT JOIN `trade_account` t3 ON t1.trade_account_id=t3.id
+                LEFT JOIN `trade_account_group` t4 ON t3.account_group_id=t4.id
+                WHERE t4.is_simulate=0  AND YEAR(t1.create_time) >= YEAR(CURDATE()) AND MONTH(t1.create_time) = MONTH(CURDATE())) handling_fees,
+
+            (SELECT COALESCE(SUM(t1.profit),0) FROM `trade_records` t1
+                LEFT JOIN `trade_account` t3 ON t1.trade_account_id=t3.id
+                LEFT JOIN `trade_account_group` t4 ON t3.account_group_id=t4.id
+                WHERE t4.is_simulate=0  AND YEAR(t1.create_time) >= YEAR(CURDATE()) AND MONTH(t1.create_time) = MONTH(CURDATE())) profit,
+
+            (SELECT COUNT(1) FROM (
+                SELECT t1.id FROM `crm_client` t1
+                LEFT JOIN `blade_user` t2 ON t1.id=t2.id
+                WHERE  YEAR(t2.last_login_time) >= YEAR(CURDATE()) AND MONTH(t2.last_login_time) = MONTH(CURDATE())
+                AND  DATE_FORMAT(t2.create_time, '%Y-%m-%d') != DATE_FORMAT(CURDATE(), '%Y-%m-%d')
+            ) tc) backflow_user
+        ]]>
+    </select>
+
+    <select id="findByDateStr" parameterType="string" resultType="org.trade.operation.entity.StatUserEntity">
+        SELECT * FROM `operation_stat_user` WHERE show_date_str=#{str}
+    </select>
+
+    <select id="findStatUserByPage" resultType="org.trade.operation.entity.StatUserEntity">
+        SELECT * FROM `operation_stat_user` t1 where t1.`type`=#{map.type}
+            <if test="map.startDate != null">
+                <![CDATA[ AND t1.show_date_str >= #{map.startDate} ]]>
+            </if>
+            <if test="map.endDate != null">
+                <![CDATA[ AND t1.show_date_str <= #{map.endDate} ]]>
+            </if>
+        order by show_date_str desc
+    </select>
+
+</mapper>

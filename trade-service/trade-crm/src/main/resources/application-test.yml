@@ -1,0 +1,25 @@
+#数据源配置
+spring:
+  datasource:
+    url: ${blade.datasource.test.url}
+    username: ${blade.datasource.test.username}
+    password: ${blade.datasource.test.password}
+sms:
+  templateId: JzdLJ4
+  accessKey: 11111111111111111
+  secretKey: 22222222222222222
+  signName: 签名
+  open : false
+  send:
+    size: 1000
+cancel:
+  order:
+    time: 3
+tencent:
+  faceid:
+    secretId: ${TENCENT_SECRET_ID:your-secret-id}
+    secretKey: ${TENCENT_SECRET_KEY:your-secret-key}
+    region: ap-guangzhou
+    ruleId: 1
+  kyc:
+    open: false

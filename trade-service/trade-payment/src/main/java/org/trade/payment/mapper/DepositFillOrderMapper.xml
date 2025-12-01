@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.payment.mapper.DepositFillOrderMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="depositFillOrderResultMap" type="org.trade.payment.entity.DepositFillOrderEntity">
+        <result column="id" property="id"/>
+        <result column="fill_order_no" property="fillOrderNo"/>
+        <result column="user_order_no" property="userOrderNo"/>
+        <result column="symbol" property="symbol"/>
+        <result column="base_currency" property="baseCurrency"/>
+        <result column="channel_order_no" property="channelOrderNo"/>
+        <result column="voucher_picture" property="voucherPicture"/>
+        <result column="account" property="account"/>
+        <result column="trade_account_id" property="tradeAccountId"/>
+        <result column="channel_reveal_name" property="channelRevealName"/>
+        <result column="channel_name" property="channelName"/>
+        <result column="channel_type" property="channelType"/>
+        <result column="base_order_amount" property="baseOrderAmount"/>
+        <result column="exchange_rate" property="exchangeRate"/>
+        <result column="order_amount" property="orderAmount"/>
+        <result column="base_receipt_amount" property="baseReceiptAmount"/>
+        <result column="actual_amount" property="actualAmount"/>
+        <result column="status" property="status"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="is_deleted" property="isDeleted"/>
+    </resultMap>
+
+
+    <select id="selectDepositFillOrderPage" resultType="org.trade.payment.vo.DepositFillOrderPageVO">
+        select channel_reveal_name,exchange_rate,id,fill_order_no,user_order_no,channel_order_no,symbol,base_currency,account,
+        voucher_picture,trade_account_id,channel_type,channel_name,base_order_amount,order_amount,
+        base_receipt_amount,actual_amount,status,remark,create_time,update_time
+        from payment_deposit_fill_order
+        <where>
+            <if test="dto.fillOrderNo != null and dto.fillOrderNo!=''">
+                AND fill_order_no like '${dto.fillOrderNo}%'
+            </if>
+            <if test="dto.userOrderNo != null and dto.userOrderNo!=''">
+                AND  user_order_no like '${dto.userOrderNo}%'
+            </if>
+            <if test="dto.account != null">
+                AND account = #{dto.account}
+            </if>
+            <if test="dto.status != null">
+                AND status = #{dto.status}
+            </if>
+            <if test="dto.tradeAccountId != null">
+                AND trade_account_id = #{dto.tradeAccountId}
+            </if>
+            <if test="dto.createStartTime != null">
+                <![CDATA[ AND create_time >= #{dto.createStartTime} ]]>
+            </if>
+            <if test="dto.createEndTime != null">
+                <![CDATA[ AND create_time <= #{dto.createEndTime} ]]>
+            </if>
+            <if test="dto.receiptStartTime != null">
+                <![CDATA[ AND receipt_time >= #{dto.receiptStartTime} ]]>
+            </if>
+            <if test="dto.receiptEndTime != null">
+                <![CDATA[ AND receipt_time <= #{dto.receiptEndTime} ]]>
+            </if>
+            AND is_deleted = 0
+        </where>
+        order by create_time desc
+    </select>
+
+
+    <select id="exportDepositFillOrder" resultType="org.trade.payment.excel.DepositFillOrderExcel">
+        SELECT * FROM payment_deposit_fill_order ${ew.customSqlSegment}
+    </select>
+
+</mapper>

@@ -1,0 +1,19 @@
+{
+  "name": "Stellux",
+  "platform": "sux",
+  "websiteUrl": "www.stellux.io",
+  "CLIENT_ID": "StelluxTrader-client",
+  "CLIENT_SECRET": "stellux_trader_client_secret",
+  "REGISTER_APP_CODE": "123456",
+  "ws": "wss://websocket-test.stellux.io/websocketServer",
+  "imgDomain": "https://file-test.stellux.io/trade/",
+  "REGISTER_MODULE": true,
+  "SKIP_KYC_STEP_ONE": true,
+  "ID_CARD_ONLY": true,
+  "SHOW_QUOTE_CATEGORY_ALL_TAB": true,
+  "HIDE_ACCOUNT_TRANSFER": false,
+  "HIDE_CREATE_ACCOUNT": false,
+  "HIDE_ACCOUNT_RENAME": false,
+ "DEBUG": true,
+ "salesmartlyJSUrl": ""
+}

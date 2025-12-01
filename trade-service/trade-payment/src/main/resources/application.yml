@@ -1,0 +1,27 @@
+#服务器端口
+server:
+  port: 6008
+
+# mybatis
+mybatis-plus:
+  mapper-locations: classpath:org/trade/**/mapper/*Mapper.xml
+  #实体扫描，多个package用逗号或者分号分隔
+  typeAliasesPackage: org.trade.**.entity
+  type-enums-package: org.trade.**.enums
+  configuration:
+    default-enum-type-handler: com.baomidou.mybatisplus.core.handlers.MybatisEnumTypeHandler
+# xxl-job端口
+xxl:
+  job:
+    executor:
+      port: 60081
+#swagger文档
+swagger:
+  base-packages:
+    - org.trade.payment.api
+    - org.trade.payment.client
+spring:
+  jackson:
+    serialization:
+      write-big-decimal-as-plain: true
+

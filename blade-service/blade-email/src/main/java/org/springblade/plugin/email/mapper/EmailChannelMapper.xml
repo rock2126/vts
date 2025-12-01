@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.springblade.plugin.email.mapper.EmailChannelMapper">
+
+    <resultMap id="emailChannelResultMap" type="org.springblade.plugin.email.entity.EmailChannel">
+        <result column="id" property="id"/>
+        <result column="create_user" property="createUser"/>
+        <result column="create_dept" property="createDept"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="update_user" property="updateUser"/>
+        <result column="status" property="status"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="channel_name" property="channelName"/>
+        <result column="channel_type_code" property="channelTypeCode"/>
+        <result column="config_info" property="configInfo"/>
+    </resultMap>
+
+
+    <select id="selectEmailChannelPage" resultType="org.springblade.plugin.email.vo.EmailChannelVO">
+        select * from blade_email_channel where is_deleted = 0
+        <where>
+            <if test="dto.channelName != null and dto.channelName!=''">
+                and channel_name =#{dto.channelName}
+            </if>
+            <if test="dto.channelTypeCode != null and dto.channelTypeCode!=''">
+                and channel_type_code =#{dto.channelTypeCode}
+            </if>
+        </where>
+    </select>
+
+</mapper>

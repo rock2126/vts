@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.springblade.core.log.mapper.LogErrorMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="errorLogResultMap" type="org.springblade.core.log.model.LogError">
+        <result column="id" property="id"/>
+        <result column="create_time" property="createTime"/>
+        <result column="service_id" property="serviceId"/>
+        <result column="server_host" property="serverHost"/>
+        <result column="server_ip" property="serverIp"/>
+        <result column="env" property="env"/>
+        <result column="method" property="method"/>
+        <result column="request_uri" property="requestUri"/>
+        <result column="user_agent" property="userAgent"/>
+        <result column="stack_trace" property="stackTrace"/>
+        <result column="exception_name" property="exceptionName"/>
+        <result column="message" property="message"/>
+        <result column="line_number" property="lineNumber"/>
+        <result column="method_class" property="methodClass"/>
+        <result column="file_name" property="fileName"/>
+        <result column="method_name" property="methodName"/>
+        <result column="params" property="params"/>
+        <result column="client" property="client"/>
+        <result column="create_by" property="createBy"/>
+    </resultMap>
+
+    <select id="selectLogErrorPage" resultMap="errorLogResultMap">
+        select * from blade_log_error
+        where 1 = 1
+        <if test="logSearchVO.serviceId != null and logSearchVO.serviceId != ''">
+            and service_id like '%${logSearchVO.serviceId}%'
+        </if>
+        <if test="logSearchVO.serverHost != null and logSearchVO.serverHost != ''">
+            and server_host like '%${logSearchVO.serverHost}%'
+        </if>
+        <if test="logSearchVO.serverIp != null and logSearchVO.serverIp != ''">
+            and server_ip like '%${logSearchVO.serverIp}%'
+        </if>
+        <if test="logSearchVO.type != null and logSearchVO.type != ''">
+            and type like '%${logSearchVO.type}%'
+        </if>
+        <if test="logSearchVO.title != null and logSearchVO.title != ''">
+            and title like '%${logSearchVO.title}%'
+        </if>
+        <if test="logSearchVO.requestUri != null and logSearchVO.requestUri != ''">
+            and request_uri like '%${logSearchVO.requestUri}%'
+        </if>
+        <if test="logSearchVO.client != null and logSearchVO.client != ''">
+            and client like '%${logSearchVO.client}%'
+        </if>
+        <if test="logSearchVO.createBy != null and logSearchVO.createBy != ''">
+            and create_by like '%${logSearchVO.createBy}%'
+        </if>
+        <if test="logSearchVO.startTime != null and logSearchVO.endTime != null">
+            and create_time between #{logSearchVO.startTime} and #{logSearchVO.endTime}
+        </if>
+        order by create_time desc
+    </select>
+
+</mapper>

@@ -1,0 +1,392 @@
+固定金额返佣公式  （上级设置的返佣金额-给下级设置的返佣金额）* 成交订单用户交易手数
+净入金，盈亏百分比，手续费百分比返佣公式
+(上级设置的返佣百分例-给下级设置的返佣百分比）* 交易金额（净入金，盈亏金额，手续费）
+
+序号     账户组   交易产品组/交易对       类型
+1        *           */*              固定金额
+2        *           */*              净入金
+
+这种场景，如果前面一样，类型不一样，取序号最小的
+
+3        *          */BTC           固定金额
+这种场景，取固定金额，因为BTC更详细
+
+4       标准账户     CFD/BTC        手续费百分比
+
+这种场景  取手续费百分比，因为账户组和交易信息更详细
+
+
+5     标准账户     CFD/BTC         净入金百分比
+这种场景取序号4,因为4和5更详细，配置，但是4是序号更小的，所以取4
+
+
+  A[定时任务触发] --> B[查询未处理的交易和资金记录]
+    B --> C[通过工厂创建统一上下文]
+    C --> D{遍历每个上下文}
+    D --> E[等级模式处理]
+    D --> F[多层级模式处理]
+    E --> G[生成返佣记录]
+    F --> G
+    G --> H[批量更新原记录状态]
+
+src/main/java/com/example/rebate
+├── config
+│   ├── RebateConfig.java          # 返佣配置实体
+├── mapper
+│   ├── AgentUsersClosureMapper.java  # 闭包表操作
+│   ├── AgentRebateConfigMapper.java   # 返佣配置查询
+├── service
+│   ├── RebateConfigService.java       # 返佣配置服务
+│   ├── DynamicRebateProcessor.java    # 动态记录处理
+│   ├── RebateRecordLoader.java        # 记录加载器
+├── job
+│   ├── RebateJob.java                 # 定时任务入口
+├── strategy
+│   ├── RebateStrategy.java            # 策略接口
+│   ├── FixedAmountStrategy.java       # 固定金额策略
+│   ├── PercentageStrategy.java        # 百分比策略
+└── template
+    ├── LevelRebateTemplate.java       # 等级模式模板
+    ├── MultiLevelRebateTemplate.java  # 多层级模式模板
+SHOW TRIGGERS;
+DROP TRIGGER trigger_name;
+SELECT *
+        FROM agent_multi_level_config
+        WHERE
+        agent_id = 1881998748574928897
+        AND is_deleted = 0
+        AND (
+        -- 精确匹配账户组、交易组、交易品种
+        (
+        account_group_name = '标准账户'
+        AND SUBSTRING_INDEX(symbol, '\\', 1) = '标准账户'
+        AND SUBSTRING_INDEX(symbol, '\\', -1) = 'BTC'
+        )
+        -- 若无精确匹配，则匹配通配符（但优先级更低）
+        OR (
+        account_group_name = '标准账户'
+        AND SUBSTRING_INDEX(symbol, '\\', 1) ='Crypto'
+        AND SUBSTRING_INDEX(symbol, '\\', -1) = '*'
+        AND NOT EXISTS (
+        SELECT 1
+        FROM agent_multi_level_config
+        WHERE
+        agent_id = 1001
+        AND account_group_name = '标准账户'
+        AND SUBSTRING_INDEX(symbol, '\\', 1) = 'Crypto'
+        AND SUBSTRING_INDEX(symbol, '\\', -1) = 'BTC'
+        AND is_deleted = 0
+        ))
+        -- 兜底匹配账户组通配符
+        OR (
+        account_group_name = '*'
+        AND SUBSTRING_INDEX(symbol, '\\', 1) ='Crypto'
+        AND SUBSTRING_INDEX(symbol, '\\', -1) ='BTC'
+        AND NOT EXISTS (
+        SELECT 1
+        FROM agent_multi_level_config
+        WHERE
+        agent_id = 1881998748574928897
+        AND (account_group_name = '标准账户' OR account_group_name = '*')
+        AND SUBSTRING_INDEX(symbol, '\\', 1) =  'Crypto'
+        AND SUBSTRING_INDEX(symbol, '\\', -1) = 'BTC'
+        AND is_deleted = 0
+        )))
+        ORDER BY
+        -- 优先级排序（精确度从高到低）
+        CASE
+        WHEN account_group_name = '标准账户' AND SUBSTRING_INDEX(symbol, '\\', 1) = 'Crypto' AND SUBSTRING_INDEX(symbol, '\\', -1) = 'BTC' THEN 0
+        WHEN account_group_name = '标准账户' AND SUBSTRING_INDEX(symbol, '\\', 1) = 'Crypto' AND SUBSTRING_INDEX(symbol, '\\', -1) = '*' THEN 1
+        WHEN account_group_name = '*' AND SUBSTRING_INDEX(symbol, '\\', 1) = 'Crypto' AND SUBSTRING_INDEX(symbol, '\\', -1) = 'BTC' THEN 2
+        ELSE 3
+        END,
+        sort_index ASC;
+
+
+
+
+
+第一组数据 account_group_name=标准账户 symbol=Crypto\BTC,rebate_type=0,sort_index=2
+         account_group_name=标准账户 symbol=Crypto\*,rebate_type=0,sort_index=1
+前三个字段一样，按sort_index最小的，取一条，如果Crypto\BTC 后面的BTC更为精确优化级比*高，
+
+	第二组数据 account_group_name=标准账户 symbol=Crypto\BTC,rebate_type=0,sort_index=2
+	account_group_name=标准账户 symbol=Crypto\*,rebate_type=2,sort_index=1  rebate_type不一样，这里取两条数据
+
+
+	第三组数据 account_group_name=标准账户 symbol=Crypto\BTC,rebate_type=0,sort_index=2
+	account_group_name=标准账户 symbol=Crypto\*,rebate_type=2,sort_index=1  rebate_type不一样，取两条
+
+
+	第四组数据 account_group_name=* symbol=Crypto\BTC,rebate_type=0,sort_index=2
+	account_group_name=* symbol=Crypto\*,rebate_type=2,sort_index=1  rebate_type不一样，取两条
+
+
+	第四组数据 account_group_name=* symbol=Crypto\BTC,rebate_type=0,sort_index=2
+	account_group_name=* symbol=Crypto\BTC,rebate_type=0,sort_index=1
+	account_group_name=* symbol=Crypto\*,rebate_type=2,sort_index=1  rebate_type不一样，取两条,把rebate_type相同的过虑掉保留一条
+规则就是account_group_name只能是*，symbol的规则前面Crypto不能为*，后面的可能为*
+如果account_group_name和symbol都是*，优化级最低
+第二是优化取非*的精确的，如果有精确的，或者没有精确的重合了按sort_index=最小的那个序号，综合上面的需求，输出新的SQL
+表结构CREATE TABLE `agent_multi_level_config` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `agent_id` bigint(20) DEFAULT NULL COMMENT '代理商ID',
+  `account_group_id` varchar(50) DEFAULT NULL COMMENT '账户组',
+  `account_group_name` varchar(255) DEFAULT NULL,
+  `symbol` varchar(50) DEFAULT NULL COMMENT '交易品种',
+  `rebate_type` int(2) DEFAULT NULL COMMENT '类型（0-固定金额；1-净入金百分比；2-手续费百分比；3-盈亏百分比）',
+  `statistic_period` int(2) DEFAULT NULL COMMENT '统计周期（0-天；1-周；2-月；3-季度）',
+  `sort_index` int(11) DEFAULT NULL,
+  `rebate_value` decimal(20,8) DEFAULT NULL COMMENT '值',
+  `create_time` timestamp NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `is_deleted` tinyint(1) DEFAULT '0' COMMENT '0-正常；1-删除',
+  `remark` varchar(255) DEFAULT NULL COMMENT '备注',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=1915019082632019974 DEFAULT CHARSET=utf8mb4 COMMENT='代理商多层级配置表';
+
+
+
+
+SQL优化与优先级匹配规则
+SELECT
+    t_main.*
+FROM
+    agent_multi_level_config t_main
+INNER JOIN (
+    SELECT
+        rebate_type,
+        -- 动态选择优先级最高且 sort_index 最小的记录的 id
+        SUBSTRING_INDEX(
+            GROUP_CONCAT(
+                id
+                ORDER BY
+                    -- 优先级排序（数值越小优先级越高）
+                    CASE
+                        -- 1. 最高优先级: account_group_name 和 symbol 均无 *
+                        WHEN account_group_name != '*'
+                            AND SUBSTRING_INDEX(symbol, '\\', 1) != '*'
+                            AND SUBSTRING_INDEX(symbol, '\\', -1) != '*' THEN 0
+                        -- 2. 第二优先级: account_group_name 是 * 但 symbol 精确
+                        WHEN account_group_name = '*'
+                            AND SUBSTRING_INDEX(symbol, '\\', 1) != '*'
+                            AND SUBSTRING_INDEX(symbol, '\\', -1) != '*' THEN 1
+                        -- 3. 第三优先级: account_group_name 是 * 且 symbol 是通配符
+                        WHEN account_group_name = '*'
+                            AND SUBSTRING_INDEX(symbol, '\\', -1) = '*' THEN 2
+                        -- 4. 第四优先级: account_group_name 和 symbol 均是 *
+                        WHEN account_group_name = '*'
+                            AND symbol = '*\\*' THEN 3
+                        ELSE 4  -- 其他情况（理论上不会出现）
+                    END,
+                    sort_index ASC  -- 相同优先级按 sort_index 升序
+            ),
+            ',',
+            1
+        ) AS target_id
+    FROM
+        agent_multi_level_config
+    WHERE
+        agent_id = 1881998748574928897  -- 指定代理商
+        AND is_deleted = 0
+        AND (
+            -- 动态匹配所有可能的规则（以下参数需动态替换）
+            -- 1. 精确匹配输入的账户组和品种（例如 account_group_name=标准账户组, symbol=Crypto\BTC）
+            (
+                account_group_name = '标准账户组'  -- 动态替换为输入值
+                AND symbol = 'Crypto\\BTC'        -- 动态替换为输入值（注意转义反斜杠）
+            )
+            -- 2. 匹配账户组为 * 但 symbol 精确（需排除更高优先级）
+            OR (
+                account_group_name = '*'
+                AND symbol = 'Crypto\\BTC'        -- 动态替换为输入值
+                AND NOT EXISTS (
+                    SELECT 1
+                    FROM agent_multi_level_config sub
+                    WHERE
+                        sub.agent_id = 1881998748574928897
+                        AND sub.account_group_name = '标准账户组'  -- 动态替换为输入值
+                        AND sub.symbol = 'Crypto\\BTC'            -- 动态替换为输入值
+                        AND sub.is_deleted = 0
+                )
+            )
+            -- 3. 匹配账户组为 * 且 symbol 是通配符（例如 Crypto\*）
+            OR (
+                account_group_name = '*'
+                AND SUBSTRING_INDEX(symbol, '\\', 1) = 'Crypto'   -- 动态替换为输入值的组名（如 Crypto）
+                AND SUBSTRING_INDEX(symbol, '\\', -1) = '*'
+                AND NOT EXISTS (
+                    SELECT 1
+                    FROM agent_multi_level_config sub
+                    WHERE
+                        sub.agent_id = 1881998748574928897
+                        AND (
+                            -- 存在更高优先级（精确匹配或账户组为 * 的精确 symbol）
+                            (sub.account_group_name = '标准账户组' AND sub.symbol = 'Crypto\\BTC')
+                            OR (sub.account_group_name = '*' AND sub.symbol = 'Crypto\\BTC')
+                        )
+                        AND sub.is_deleted = 0
+                )
+            )
+            -- 4. 全局兜底（*\*）
+            OR (
+                account_group_name = '*'
+                AND symbol = '*\\*'
+                AND NOT EXISTS (
+                    SELECT 1
+                    FROM agent_multi_level_config sub
+                    WHERE
+                        sub.agent_id = 1881998748574928897
+                        AND (
+                            -- 存在更高优先级匹配
+                            (sub.account_group_name = '标准账户组' AND sub.symbol = 'Crypto\\BTC')
+                            OR (sub.account_group_name = '*' AND sub.symbol = 'Crypto\\BTC')
+                            OR (sub.account_group_name = '*' AND SUBSTRING_INDEX(sub.symbol, '\\', 1) = 'Crypto' AND SUBSTRING_INDEX(sub.symbol, '\\', -1) = '*')
+                        )
+                        AND sub.is_deleted = 0
+                )
+            )
+        )
+    GROUP BY
+        rebate_type  -- 按返佣类型分组
+) AS t_group ON
+    t_main.id = t_group.target_id
+ORDER BY
+    t_main.sort_index ASC;  CREATE TABLE `agent_multi_level_config` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `agent_id` bigint(20) DEFAULT NULL COMMENT '代理商ID',
+  `account_group_id` varchar(50) DEFAULT NULL COMMENT '账户组',
+  `account_group_name` varchar(255) DEFAULT NULL,
+  `symbol` varchar(50) DEFAULT NULL COMMENT '交易品种',
+  `rebate_type` int(2) DEFAULT NULL COMMENT '类型（0-固定金额；1-净入金百分比；2-手续费百分比；3-盈亏百分比）',
+  `statistic_period` int(2) DEFAULT NULL COMMENT '统计周期（0-天；1-周；2-月；3-季度）',
+  `sort_index` int(11) DEFAULT NULL,
+  `rebate_value` decimal(20,8) DEFAULT NULL COMMENT '值',
+  `create_time` timestamp NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `is_deleted` tinyint(1) DEFAULT '0' COMMENT '0-正常；1-删除',
+  `remark` varchar(255) DEFAULT NULL COMMENT '备注',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=1915019082632019974 DEFAULT CHARSET=utf8mb4 COMMENT='代理商多层级配置表';
+这个表是代理商的返佣配置表，数据有多条，需要做*和精确匹配，根据rebate_type分组结果，如果rebate_type相同的，优先级取symbol=Crpoty/BTC,也就是/前面没有*，/后面也没有*，account_group_name也没有*，这是优先级最高的，第二种是symbol=Crpoty/BTC /前后没有*，但是account_group_name有*的，第三优先级是account_group_name有*，但是Crpoty/BTC 的Crptoty/* 这里的/后面有*的，第四优先级是account_group_name有*，symbol也有*，最后的优先级是，如果以上的优先级有重合的，取sort_index最小的，如果是精确的条件例如account_group_name=标准账户组，输入这个组，需要匹配到这个优先级最高的，然后过滤，如果是Crpoty/BTC 这个/后面有具体的币种，比如是BTC，输入BTC，如果还有一条记录是*的，我优先匹配到有Crpoty/BTC这条记录的，如果匹配不上，例如输入的是SOL，那么这条记录是没有的，我需要实现以上的匹配规则，
+
+
+
+问题1 ，代理商后台佣金列表数据权限范围
+
+
+
+
+
+CREATE TRIGGER `trade_money_records_after_insert`
+AFTER INSERT ON `trade_money_records`
+FOR EACH ROW
+BEGIN
+    -- 同步条件：type=10/20 且 order_no为空
+    IF (NEW.type IN ('10', '20') AND NEW.order_no IS NULL) THEN
+
+        -- 查询账户组信息，确保是非模拟账户
+        SELECT
+            account_group_id,
+            name
+        INTO
+            @trade_group_code, @trade_group_name
+        FROM
+            trade_account
+        WHERE
+            id = NEW.account_id;
+
+        -- 过滤非模拟账户
+        IF EXISTS (
+            SELECT 1
+            FROM trade_account_group
+            WHERE id = @trade_group_code AND is_simulate = 0
+        ) THEN
+            -- 插入资金记录
+            INSERT INTO hk_agent.agent_fund_records (
+                user_id,
+                transaction_type,
+                trade_group_code,
+                trade_group_name,
+                trade_account_id,
+                amount,
+                receipt_time,
+                create_time,
+                remark,
+                status
+            )
+            VALUES (
+                NEW.user_id,
+                CASE NEW.type
+                    WHEN '10' THEN 0  -- 入金
+                    WHEN '20' THEN 1  -- 出金
+                END,
+                @trade_group_code,
+                @trade_group_name,
+                NEW.account_id,
+                NEW.money,
+                NEW.create_time,
+                NOW(),
+                NEW.remark,
+                1
+            );
+        END IF;
+    END IF;
+END;
+
+CREATE TRIGGER `trade_money_records_after_update`
+AFTER UPDATE ON `trade_money_records`
+FOR EACH ROW
+BEGIN
+    -- 同步条件：type=10/20 且 order_no为空（且状态变化触发）
+    IF (NEW.type IN ('10', '20') AND NEW.order_no IS NULL
+        AND (OLD.type <> NEW.type OR OLD.order_no IS NOT NULL)) THEN
+
+        -- 查询关联的账户组信息，确保是非模拟账户
+        SELECT
+            account_group_id,
+            name
+        INTO
+            @trade_group_code, @trade_group_name
+        FROM
+            trade_account
+        WHERE
+            id = NEW.account_id;
+
+        -- 过滤非模拟账户
+        IF EXISTS (
+            SELECT 1
+            FROM trade_account_group
+            WHERE id = @trade_group_code AND is_simulate = 0
+        ) THEN
+            -- 插入资金记录（更新生成新记录）
+            INSERT INTO hk_agent.agent_fund_records (
+                user_id,
+                transaction_type,
+                trade_group_code,
+                trade_group_name,
+                trade_account_id,
+                amount,
+                receipt_time,
+                create_time,
+                remark,
+                status
+            )
+            VALUES (
+                NEW.user_id,
+                CASE NEW.type
+                    WHEN '10' THEN 0
+                    WHEN '20' THEN 1
+                END,
+                @trade_group_code,
+                @trade_group_name,
+                NEW.account_id,
+                NEW.money,
+                NEW.create_time,
+                NOW(),
+                NEW.remark,
+                1
+            );
+        END IF;
+    END IF;
+END;

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.core.mapper.DelayUserMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="delayUserResultMap" type="org.trade.core.entity.DelayUserEntity">
+        <result column="id" property="id"/>
+        <result column="add_time" property="addTime"/>
+    </resultMap>
+
+
+    <select id="selectDelayUserPage" resultType="org.trade.core.vo.DelayUserInfoVO">
+        select du.*, bu.account, bu.phone, bu.email from trade_delay_user du
+        left join blade_user bu on du.id = bu.id
+        where bu.is_deleted = 0
+        <if test="accountEmailPhone != null">
+            and (bu.account = #{accountEmailPhone} or bu.phone = #{accountEmailPhone} or bu.email = #{accountEmailPhone})
+        </if>
+    </select>
+
+
+<!--    <select id="exportDelayUser" resultType="org.trade.core.excel.DelayUserExcel">-->
+<!--        SELECT * FROM trade_delay_user ${ew.customSqlSegment}-->
+<!--    </select>-->
+
+</mapper>

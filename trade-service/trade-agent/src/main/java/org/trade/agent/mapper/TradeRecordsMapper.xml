@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.agent.mapper.TradeRecordsMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="tradeRecordsResultMap" type="org.trade.agent.entity.AgentTradeRecordsEntity">
+        <result column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="trade_account_id" property="tradeAccountId"/>
+        <result column="trade_direction" property="tradeDirection"/>
+        <result column="trade_volume" property="tradeVolume"/>
+        <result column="realized_profit_loss" property="realizedProfitLoss"/>
+        <result column="create_time" property="createTime"/>
+        <result column="status" property="status"/>
+    </resultMap>
+
+
+    <select id="selectTradeRecordsPage" resultMap="tradeRecordsResultMap">
+        select * from agent_trade_records where is_deleted = 0
+    </select>
+
+
+    <select id="exportTradeRecords" resultType="org.trade.agent.excel.TradeRecordsExcel">
+        SELECT * FROM agent_trade_records ${ew.customSqlSegment}
+    </select>
+
+    <select id="selectTradeStatsByUserIds" resultType="org.trade.agent.count.AgentTradeStats">
+        <if test="userIds != null and userIds.size() > 0">
+            SELECT
+            user_id AS userId,
+            COALESCE(SUM(realized_profit_loss), 0) AS totalRealizedProfitLoss,
+            COALESCE(SUM(handling_fees), 0) AS totalHandlingFees,
+            COALESCE(SUM(trade_volume), 0) AS totalTradeVolume
+            FROM agent_trade_records
+            <where>
+                AND user_id IN
+                <foreach item="userId" collection="userIds" open="(" separator="," close=")">
+                    #{userId}
+                </foreach>
+                <if test="dto.startTime != null">
+                    <![CDATA[ AND create_time >=  STR_TO_DATE(#{dto.startTime}, '%Y-%m-%d %H:%i:%s') ]]>
+                </if>
+                <if test="dto.endTime != null">
+                    <![CDATA[ AND create_time <= STR_TO_DATE(CONCAT(#{dto.endTime}, '23:59:59'), '%Y-%m-%d %H:%i:%s')]]>
+                </if>
+
+            </where>
+            GROUP BY user_id
+        </if>
+
+        <if test="userIds == null or userIds.size() == 0">
+            SELECT NULL AS userId, NULL AS totalRealizedProfitLoss,NULL AS totalHandlingFees,NULL AS totalTradeVolume
+        </if>
+    </select>
+
+    <!--用户ID查交易总数-->
+    <select id="selectOneTradeStatsByUserIdsAndTime" resultType="org.trade.agent.count.AgentTradeStats">
+        <if test="userIds != null and userIds.size() > 0">
+            SELECT
+            COALESCE(SUM(realized_profit_loss), 0) AS totalRealizedProfitLoss,
+            COALESCE(SUM(handling_fees), 0) AS totalHandlingFees,
+            COALESCE(SUM(trade_volume), 0) AS totalTradeVolume
+            FROM agent_trade_records
+            <where>
+                AND user_id IN
+                <foreach item="userId" collection="userIds" open="(" separator="," close=")">
+                    #{userId}
+                </foreach>
+                <if test="dto.startTime != null">
+                    <![CDATA[ AND create_time >= STR_TO_DATE(#{dto.startTime}, '%Y-%m-%d %H:%i:%s') ]]>
+                </if>
+                <if test="dto.endTime != null">
+                    <![CDATA[ AND create_time <=STR_TO_DATE(CONCAT(#{dto.endTime}, '23:59:59'), '%Y-%m-%d %H:%i:%s') ]]>
+                </if>
+                <if test="dto.userUid != null">
+                    AND user_id =(select id from  agent_users where user_uid=#{dto.userUid})
+                </if>
+                <if test="dto.phone != null">
+                    AND user_id =(select phone from  agent_users where phone=#{dto.phone})
+                </if>
+                <if test="dto.userName != null">
+                    AND user_id in(select id from  agent_users where user_name LIKE CONCAT('%', #{dto.userName}, '%'))
+                </if>
+                <if test="dto.email != null">
+                    AND user_id =(select id from  agent_users where email=#{dto.email})
+                </if>
+            </where>
+        </if>
+        <if test="userIds == null or userIds.size() == 0">
+            SELECT  NULL AS totalRealizedProfitLoss,NULL AS totalHandlingFees,NULL AS totalTradeVolume
+        </if>
+    </select>
+
+    <!-- 批量查询未结算佣金 -->
+    <select id="getUnsettledCommissionsByAgentIds" resultType="org.trade.agent.count.AgentCommissionTotal">
+        <if test="agentId != null and agentId.size() > 0">
+            SELECT
+            agent_id AS userId,
+            COALESCE(SUM(rebate_commission), 0) AS totalCommission
+            FROM agent_commission_records
+            WHERE agent_id IN
+            <foreach item="agentId" collection="agentIds" open="(" separator="," close=")">
+                #{agentId}
+            </foreach>
+            AND settlement_status = 0
+            GROUP BY agent_id
+        </if>
+        <if test="agentId == null or agentId.size() == 0">
+            SELECT  NULL AS userId,NULL AS totalCommission
+        </if>
+    </select>
+
+    <!-- 总产生佣金（包含所有状态） -->
+    <select id="getTotalCommissionByUserIds" resultType="org.trade.agent.count.AgentCommissionTotal">
+        <if test="userIds != null and userIds.size() > 0">
+            SELECT
+            agent_id AS userId,
+            COALESCE(SUM(rebate_commission), 0) AS totalCommission
+            FROM agent_commission_records
+            WHERE agent_id IN
+            <foreach item="userId" collection="userIds" open="(" separator="," close=")">
+                #{userId}
+            </foreach>
+            GROUP BY agent_id
+        </if>
+        <if test="userIds == null or userIds.size() == 0">
+            SELECT NULL AS userId,NULL AS totalCommission
+        </if>
+
+    </select>
+
+    <!--根据用户查询对应交易数据合计-->
+    <select id="selectTradeRecordsCount" resultType="org.trade.agent.context.BaseRecordVO">
+        <if test="userIds != null and userIds.size() > 0">
+            SELECT
+            COUNT(DISTINCT user_id) AS tradeNumber,
+            SUM(trade_volume) AS tradeVolume,
+            SUM(realized_profit_loss) AS netValue
+            FROM
+            agent_trade_records
+            <where>
+                <if test="startTime != null">
+                    AND create_time &gt;= STR_TO_DATE(#{startTime}, '%Y-%m-%d %H:%i:%s')
+                </if>
+                <if test="endTime != null">
+                    AND create_time &lt;= STR_TO_DATE(CONCAT(#{endTime}, '23:59:59'), '%Y-%m-%d %H:%i:%s')
+                </if>
+                AND user_id in
+                <foreach item="userId" collection="userIds" open="(" separator="," close=")">
+                    #{userId}
+                </foreach>
+            </where>
+        </if>
+        <if test="userIds == null or userIds.size() == 0">
+            SELECT NULL AS tradeNumber,NULL AS tradeVolume,NULL AS netValue
+        </if>
+
+    </select>
+
+
+    <select id="selectTotalTradeRecordsByTime" resultType="org.trade.agent.vo.TradeRecordsVO">
+        SELECT
+        COALESCE(SUM(realized_profit_loss), 0) AS realizedProfitLoss,
+        COALESCE(SUM(handling_fees), 0) AS handlingFees,
+        COALESCE(SUM(trade_volume), 0) AS tradeVolume
+        FROM agent_trade_records
+        <where>
+            <if test="dto.startTime != null and dto.startTime!=''">
+                <![CDATA[AND create_time >= STR_TO_DATE(#{dto.startTime}, '%Y-%m-%d %H:%i:%s')]]>
+            </if>
+            <if test="dto.endTime != null and dto.endTime!=''">
+                <![CDATA[ AND create_time <= STR_TO_DATE(CONCAT(#{dto.endTime}, '23:59:59'), '%Y-%m-%d %H:%i:%s')]]>
+            </if>
+            <if test="dto.userUid != null and dto.userUid!=''">
+                AND user_id=(select id from agent_users where user_uid=#{dto.userUid})
+            </if>
+            <if test="dto.phone != null and dto.phone!=''">
+                AND user_id=(select id from agent_users where phone=#{dto.phone})
+            </if>
+            <if test="dto.userId != null">
+                AND user_id =#{dto.userId}
+            </if>
+            <if test="dto.email != null and dto.email!=''">
+                AND user_id=(select id from agent_users where email=#{dto.email})
+            </if>
+            <if test="dto.userName != null and dto.userName!=''">
+                AND user_id in (select id from agent_users where user_name LIKE CONCAT('%', #{dto.userName}, '%'))
+            </if>
+            <!--代理商统计只查有邀请关系的-->
+            <if test="dto.userType!=null and dto.userType.status==2">
+                AND user_id IN (select id from agent_users where agent_id is not null)
+            </if>
+            <!--普通客户-->
+            <if test="dto.userType!=null and dto.userType.status==1">
+                AND user_id IN (select id from agent_users where user_type=1)
+            </if>
+        </where>
+    </select>
+
+    <select id="selectUserTotalTradeRecordsByTime" resultType="org.trade.agent.vo.TradeRecordsVO">
+        SELECT
+        COALESCE(SUM(realized_profit_loss), 0) AS realizedProfitLoss,
+        COALESCE(SUM(handling_fees), 0) AS handlingFees,
+        COALESCE(SUM(trade_volume), 0) AS tradeVolume
+        FROM agent_trade_records
+        <where>
+            <if test="dto.startTime != null and dto.startTime!=''">
+                <![CDATA[AND create_time >= STR_TO_DATE(#{dto.startTime}, '%Y-%m-%d %H:%i:%s')]]>
+            </if>
+            <if test="dto.endTime != null and dto.endTime!=''">
+                <![CDATA[ AND create_time <= STR_TO_DATE(CONCAT(#{dto.endTime}, '23:59:59'), '%Y-%m-%d %H:%i:%s')]]>
+            </if>
+            <if test="dto.userUid != null and dto.userUid!=''">
+                AND user_id=(select id from agent_users where user_uid=#{dto.userUid})
+            </if>
+            <if test="dto.phone != null and dto.phone!=''">
+                AND user_id=(select id from agent_users where phone=#{dto.phone})
+            </if>
+            <if test="dto.userId != null">
+                AND user_id =#{dto.userId}
+            </if>
+            <if test="dto.email != null and dto.email!=''">
+                AND user_id=(select id from agent_users where email=#{dto.email})
+            </if>
+            <if test="dto.userName != null and dto.userName!=''">
+                AND user_id in (select id from agent_users where user_name LIKE CONCAT('%', #{dto.userName}, '%'))
+            </if>
+            <!--代理商统计只查有邀请关系的-->
+            <if test="dto.userType!=null and dto.userType.status==2">
+                AND user_id IN (select id from agent_users where user_type=2)
+            </if>
+            <!--普通客户-->
+            <if test="dto.userType!=null and dto.userType.status==1">
+                AND user_id IN (select id from agent_users where user_type=1)
+            </if>
+        </where>
+    </select>
+</mapper>

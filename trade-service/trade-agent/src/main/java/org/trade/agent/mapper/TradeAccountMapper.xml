@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.agent.mapper.TradeAccountMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="tradeAccountResultMap" type="org.trade.agent.entity.AgentTradeAccountEntity">
+        <result column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="account_group_id" property="accountGroupId"/>
+        <result column="name" property="name"/>
+        <result column="money" property="money"/>
+        <result column="currency_unit" property="currencyUnit"/>
+        <result column="status" property="status"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="is_deleted" property="isDeleted"/>
+    </resultMap>
+
+
+    <select id="selectTradeAccountPage" resultMap="tradeAccountResultMap">
+        select * from agent_trade_account where is_deleted = 0
+    </select>
+
+    <select id="selectTradeAccountList" resultType="org.trade.agent.entity.AgentTradeAccountEntity">
+        select t.* from agent_trade_account t left join agent_account_group t1 on t1.id=t.account_group_id
+        where t.is_deleted = 0 and t.user_id=#{userId} and t1.is_simulate=0
+    </select>
+
+    <select id="exportTradeAccount" resultType="org.trade.agent.excel.TradeAccountExcel">
+        SELECT * FROM agent_trade_account ${ew.customSqlSegment}
+    </select>
+
+</mapper>

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.core.mapper.SymbolsMapper">
+
+    <!-- 交易品种查询映射结果 -->
+    <resultMap id="symbolConfResultMap" type="org.trade.core.vo.page.SymbolsPageVO">
+        <result column="id" property="id"/>
+        <result column="symbol" property="symbol"/>
+        <result column="alias" property="alias"/>
+        <result column="symbol_group_id" property="symbolGroupId"/>
+        <result column="symbol_conf_id" property="symbolConfId"/>
+        <result column="sub_symbol" property="subSymbol"/>
+        <result column="symbol_decimal" property="symbolDecimal"/>
+        <result column="classify" property="classify"/>
+        <result column="img_url" property="imgUrl"/>
+        <result column="status" property="status"/>
+        <result column="remark" property="remark"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <association property="symbolConf" javaType="org.trade.core.vo.SymbolConfVO">
+            <result column="depth_of_market" property="depthOfMarket"/>
+            <result column="spread_conf" property="spreadConf"/>
+            <result column="base_currency" property="baseCurrency"/>
+            <result column="base_currency_decimal" property="baseCurrencyDecimal"/>
+            <result column="profit_currency" property="profitCurrency"/>
+            <result column="profit_currency_decimal" property="profitCurrencyDecimal"/>
+            <result column="prepayment_currency" property="prepaymentCurrency"/>
+            <result column="prepayment_currency_decimal" property="prepaymentCurrencyDecimal"/>
+            <result column="contract_size" property="contractSize"/>
+            <result column="calculation_type" property="calculationType"/>
+            <result column="quotation_size" property="quotationSize"/>
+            <result column="trade_license" property="tradeLicense"/>
+            <result column="order_type" property="orderType"/>
+            <result column="gtc" property="gtc"/>
+            <result column="limit_stop_level" property="limitStopLevel"/>
+            <result column="quotation_delay" property="quotationDelay"/>
+            <result column="min_trade" property="minTrade"/>
+            <result column="max_trade" property="maxTrade"/>
+            <result column="trade_step" property="tradeStep"/>
+            <result column="trade_limit" property="tradeLimit"/>
+            <result column="nominal_value" property="nominalValue"/>
+            <result column="prepayment_conf" property="prepaymentConf"/>
+            <result column="enable_holding_cost" property="enableHoldingCost"/>
+            <result column="holding_cost_conf" property="holdingCostConf"/>
+            <result column="trade_time_conf" property="tradeTimeConf"/>
+            <result column="quotation_conf" property="quotationConf"/>
+            <result column="transaction_fee_conf" property="transactionFeeConf"/>
+        </association>
+    </resultMap>
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="symbolsResultMap" type="org.trade.core.entity.SymbolsEntity">
+        <result column="id" property="id"/>
+        <result column="symbol" property="symbol"/>
+        <result column="alias" property="alias"/>
+        <result column="symbol_group_id" property="symbolGroupId"/>
+        <result column="symbol_conf_id" property="symbolConfId"/>
+        <result column="market_symbol_id" property="marketSymbolId"/>
+        <result column="symbol_decimal" property="symbolDecimal"/>
+        <result column="classify" property="classify"/>
+        <result column="img_url" property="imgUrl"/>
+        <result column="status" property="status"/>
+        <result column="remark" property="remark"/>
+        <result column="is_deleted" property="isDeleted"/>
+    </resultMap>
+
+    <select id="selectSymbolsPage" resultMap="symbolConfResultMap">
+        select s.*, sc.* from trade_symbols as s
+        left join trade_symbol_conf as sc on s.symbol_conf_id = sc.id
+        where s.is_deleted = 0
+        <if test="symbolsSearchVO.symbolGroupId != null">
+            and s.symbol_group_id like '%${symbolsSearchVO.symbolGroupId}%'
+        </if>
+        <if test="symbolsSearchVO.symbol != null">
+            -- and s.symbol like '%${symbolsSearchVO.symbol}%'
+            and LOWER(s.symbol) LIKE CONCAT('%', LOWER(#{symbolsSearchVO.symbol}), '%')
+        </if>
+        <if test="symbolsSearchVO.calculationType != null">
+            and sc.calculation_type = #{symbolsSearchVO.calculationType}
+        </if>
+        <if test="symbolsSearchVO.status != null">
+            and s.status = #{symbolsSearchVO.status}
+        </if>
+        <if test="symbolsSearchVO.remark != null">
+            and s.remark like '%${symbolsSearchVO.remark}%'
+        </if>
+    </select>
+
+    <!-- 更新 subSymbol 为空 -->
+    <update id="updateSubSymbolNull">
+        update trade_symbols set sub_symbol = NULL where id = #{id}
+    </update>
+
+</mapper>

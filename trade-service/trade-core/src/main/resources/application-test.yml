@@ -1,0 +1,10 @@
+#数据源配置
+spring:
+  datasource:
+    url: ${blade.datasource.test.url}
+    username: ${blade.datasource.test.username}
+    password: ${blade.datasource.test.password}
+  main:
+    allow-circular-references: true
+sms:
+  open : false

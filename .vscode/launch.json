@@ -1,0 +1,75 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Debug Gateway",
+      "request": "launch",
+      "mainClass": "org.springblade.gateway.GatewayApplication",
+      "projectName": "blade-gateway",
+      "args": "",
+      "vmArgs": "-Dspring.profiles.active=dev"
+    },
+    {
+      "type": "java",
+      "name": "Debug System",
+      "request": "launch",
+      "mainClass": "org.springblade.system.SystemApplication",
+      "projectName": "blade-system",
+      "args": "",
+      "vmArgs": "-Dspring.profiles.active=dev"
+    },
+    {
+      "type": "java",
+      "name": "Debug Auth",
+      "request": "launch",
+      "mainClass": "org.springblade.auth.AuthApplication",
+      "projectName": "blade-auth",
+      "args": "",
+      "vmArgs": "-Dspring.profiles.active=dev"
+    },
+    {
+      "type": "java",
+      "name": "Debug Admin",
+      "request": "launch",
+      "mainClass": "org.springblade.admin.AdminApplication",
+      "projectName": "blade-admin",
+      "args": "",
+      "vmArgs": "-Dspring.profiles.active=dev"
+    },
+    {
+      "type": "java",
+      "name": "Debug Trade-Core",
+      "request": "launch",
+      "mainClass": "org.trade.core.CoreApplication",
+      "projectName": "trade-core",
+      "args": "",
+      "vmArgs": "-Dspring.profiles.active=dev"
+    },
+    {
+      "type": "java",
+      "name": "Debug Trade-Market",
+      "request": "launch",
+      "mainClass": "org.trade.market.MarketApplication",
+      "projectName": "trade-market",
+      "args": "",
+      "vmArgs": "-Dspring.profiles.active=dev"
+    },
+    {
+      "type": "java",
+      "name": "Debug Trade-Websocket",
+      "request": "launch",
+      "mainClass": "org.trade.websocket.WebsocketApplication",
+      "projectName": "trade-websocket",
+      "args": "",
+      "vmArgs": "-Dspring.profiles.active=dev"
+    },
+    {
+      "type": "java",
+      "name": "Debug (Attach)",
+      "request": "attach",
+      "hostName": "localhost",
+      "port": 5005
+    }
+  ]
+}

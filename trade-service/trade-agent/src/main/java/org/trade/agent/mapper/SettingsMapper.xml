@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.agent.mapper.SettingsMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="settingsResultMap" type="org.trade.agent.entity.SettingsEntity">
+        <result column="id" property="id"/>
+        <result column="level_mode" property="levelMode"/>
+        <result column="multi_level_mode" property="multiLevelMode"/>
+        <result column="settlement_account" property="settlementAccount"/>
+        <result column="withdraw_frequency" property="withdrawFrequency"/>
+        <result column="withdraw_audit_mode" property="withdrawAuditMode"/>
+        <result column="max_auto_audit_amount" property="maxAutoAuditAmount"/>
+        <result column="min_withdraw_amount" property="minWithdrawAmount"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+
+    <select id="selectSettingsPage" resultMap="settingsResultMap">
+        select * from agent_settings where is_deleted = 0
+    </select>
+
+
+    <select id="exportSettings" resultType="org.trade.agent.excel.SettingsExcel">
+        SELECT * FROM agent_settings ${ew.customSqlSegment}
+    </select>
+
+</mapper>

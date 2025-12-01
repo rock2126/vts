@@ -1,0 +1,122 @@
+version: '3.3'
+
+services:
+
+  mysql-db:
+    image: "mysql:5.7.32"
+    # hostname: "docker-mysql"
+    container_name: "docker-mysql"
+    command: [
+      '--character-set-server=utf8mb4',
+      '--collation-server=utf8mb4_unicode_ci'
+    ]
+    environment:
+      MYSQL_ROOT_PASSWORD: t5Mhib6EHkVUrF9
+      MYSQL_USER: trade
+      MYSQL_PASSWORD: D7Cw7Wtz5VkTJ9H   # slave
+    volumes:
+      - ./docker-mysql/logs:/var/log/mysql
+      - ./docker-mysql/data:/var/lib/mysql
+      - ./docker-mysql/conf/my.cnf:/etc/my.cnf
+      - ./docker-mysql/init:/docker-entrypoint-initdb.d/
+      - /etc/localtime:/etc/localtime
+    ports:
+      - "3306:3306"
+    privileged: true
+    restart: always
+    network_mode: "host"
+
+  rabbitmq:
+    image: "rabbitmq:3.12.14-management"
+    # hostname: "docker-rabbitmq"
+    container_name: "docker-rabbitmq"
+    volumes:
+      - ./docker-rabbitmq/data/:/var/lib/rabbitmq/
+      - ./docker-rabbitmq/log/:/var/log/rabbitmq/log/
+    ports:
+      - 15672:15672
+      - 15674:15674
+      - 5672:5672
+      - 1883:1883
+    environment:
+      RABBITMQ_DEFAULT_USER: "trade"     # 设置默认用户名
+      RABBITMQ_DEFAULT_PASS: "1qazse4"   # 设置默认密码
+    restart: always
+    network_mode: "host"
+    # docker exec -it $APP rabbitmq-plugins enable rabbitmq_mqtt
+
+  redis:
+    image: "redis:7.2.5"
+    # hostname: "docker-redis"
+    container_name: "docker-redis"
+    ports:
+      - "6379:6379"
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./docker-redis/data:/data
+      - ./docker-redis/conf/redis.conf:/usr/local/etc/redis/redis.conf:ro
+    #command: redis-server --appendonly yes --notify-keyspace-events Eglx  --requirepass "121513797"
+    command: [ "redis-server", "/usr/local/etc/redis/redis.conf" ]
+    privileged: true
+    restart: always
+    network_mode: "host"
+
+  nacos:
+    image: "nacos/nacos-server:v2.3.2"
+    # hostname: docker-nacos
+    container_name: "docker-nacos"
+    env_file:
+      - ./docker-nacos/env/custom-application-config.env
+    volumes:
+      - ./docker-nacos/standalone-logs/:/home/nacos/logs
+      - ./docker-nacos/init.d/application.properties:/home/nacos/conf/application.properties
+    ports:
+      - "8848:8848"
+      - "9848:9848"
+    restart: always
+    network_mode: "host"
+
+  xxl-job:
+    image: "xuxueli/xxl-job-admin:2.4.1"
+    # hostname: "docker-xxl-job"
+    container_name: "docker-xxl-job"
+    environment:
+      PARAMS: "--spring.datasource.url=jdbc:mysql://127.0.0.1:3306/xxl-job-v2.4.1?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&serverTimezone=Asia/Shanghai --spring.datasource.username=root --spring.datasource.password=t5Mhib6EHkVUrF9"
+    volumes:
+      - ./docker-xxl-job/logs:/data/applogs
+      - /etc/localtime:/etc/localtime
+    ports:
+      - "8081:8080"
+    restart: always
+    network_mode: "host"
+
+  minio:
+    image: "minio/minio"
+    # hostname: 'docker-minio'
+    container_name: 'docker-minio'
+    ports:
+      - 9000:9000     # api端口
+      - 9001:9001     # 控制台端口
+    environment:
+      - MINIO_ROOT_USER=9099eb06-c723-ce2c-ad36-895338f81da2
+      - MINIO_ROOT_PASSWORD=ca235e9e-429a-b4fb-809a-a6ac42768c8b
+    volumes:
+      - ./docker-minio/data:/data
+      - ./docker-minio/config:/root/.minio/
+      - /etc/localtime:/etc/localtime:ro              #防止时间异常
+    command: server --console-address ":9001" /data     #指定容器中的目录 /data
+    privileged: true
+    restart: always
+    network_mode: "host"
+
+  sentinel:
+    image: "bladex/sentinel-dashboard:1.8.6"
+    # hostname: "docker-sentinel"
+    container_name: 'docker-sentinel'
+    environment:
+      - TZ=Asia/Shanghai
+    ports:
+      - 8858:8858
+    restart: always
+    network_mode: "host"
+

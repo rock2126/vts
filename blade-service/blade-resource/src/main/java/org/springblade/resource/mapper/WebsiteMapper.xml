@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.springblade.resource.mapper.WebsiteMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="websiteResultMap" type="org.springblade.resource.entity.WebsiteEntity">
+        <result column="id" property="id"/>
+        <result column="blog_type" property="blogType"/>
+        <result column="title_cn" property="titleCn"/>
+        <result column="content_cn" property="contentCn"/>
+        <result column="title_en" property="titleEn"/>
+        <result column="content_en" property="contentEn"/>
+        <result column="send_time" property="sendTime"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+
+    <select id="selectWebsitePage" resultMap="websiteResultMap">
+        select * from stellux_website where is_deleted = 0
+    </select>
+
+</mapper>

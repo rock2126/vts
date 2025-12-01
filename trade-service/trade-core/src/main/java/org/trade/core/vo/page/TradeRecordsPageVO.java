@@ -1,0 +1,87 @@
+/*
+ *      Copyright (c) 2018-2028, Chill Zhuang All rights reserved.
+ *
+ *  Redistribution and use in source and binary forms, with or without
+ *  modification, are permitted provided that the following conditions are met:
+ *
+ *  Redistributions of source code must retain the above copyright notice,
+ *  this list of conditions and the following disclaimer.
+ *  Redistributions in binary form must reproduce the above copyright
+ *  notice, this list of conditions and the following disclaimer in the
+ *  documentation and/or other materials provided with the distribution.
+ *  Neither the name of the dreamlu.net developer nor the names of its
+ *  contributors may be used to endorse or promote products derived from
+ *  this software without specific prior written permission.
+ *  Author: Chill 庄骞 (smallchill@163.com)
+ */
+package org.trade.core.vo.page;
+
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import org.trade.core.entity.TradeRecordsEntity;
+import org.trade.core.enums.MarginType;
+
+/**
+ * 成交记录 page 视图实体类
+ *
+ * @author trade
+ * @since 2024-04-24
+ */
+@Data
+@EqualsAndHashCode(callSuper = true)
+public class TradeRecordsPageVO extends TradeRecordsEntity {
+	private static final long serialVersionUID = 1L;
+
+	/**
+	 * 订阅Symbol
+	 */
+	@ApiModelProperty(value = "订阅Symbol")
+	private String subSymbol;
+	/**
+	 * 品种小数位
+	 */
+	@ApiModelProperty(value = "品种小数位")
+	private Integer symbolDecimal;
+	/**
+	 * 图标
+	 */
+	@ApiModelProperty(value = "图标")
+	private String imgUrl;
+	/**
+	 * 別名
+	 */
+	@ApiModelProperty(value = "別名")
+	private String alias;
+
+	/**
+	 * 交易账户ID
+	 */
+	@JsonSerialize(using = ToStringSerializer.class)
+	@ApiModelProperty(value = "交易账户ID")
+	private Long accountId;
+	/**
+	 * 交易账户名
+	 */
+	@ApiModelProperty(value = "交易账户名")
+	private String accountName;
+	/**
+	 * 用户登录账户
+	 */
+	@ApiModelProperty(value = "用户登录账户")
+	private String userAccount;
+	/**
+	 * 用户名称
+	 */
+	@ApiModelProperty(value = "用户名称")
+	private String userName;
+
+	/**
+	 * 保证金类型
+	 */
+	@ApiModelProperty(value = "保证金类型")
+	private MarginType marginType;
+
+}

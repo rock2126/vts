@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.crm.mapper.BankCardMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="bankCardResultMap" type="org.trade.crm.entity.BankCardEntity">
+        <result column="id" property="id"/>
+        <result column="client_id" property="clientId"/>
+        <result column="bank_card_type" property="bankCardType"/>
+        <result column="bank_name" property="bankName"/>
+        <result column="bank_card_code" property="bankCardCode"/>
+        <result column="create_bank" property="createBank"/>
+        <result column="holder" property="holder"/>
+        <result column="auth_imgs_url" property="authImgsUrl"/>
+        <result column="status" property="status"/>
+        <result column="remark" property="remark"/>
+        <result column="created_time" property="createdTime"/>
+        <result column="audit_user_id" property="auditUserId"/>
+        <result column="audit_time" property="auditTime"/>
+        <result column="is_deleted" property="isDeleted"/>
+    </resultMap>
+
+
+    <select id="selectBankCardPage" resultMap="bankCardResultMap">
+        select * from crm_bank_card where is_deleted = 0
+    </select>
+
+</mapper>

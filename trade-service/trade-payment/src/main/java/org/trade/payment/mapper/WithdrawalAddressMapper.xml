@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.payment.mapper.WithdrawalAddressMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="withdrawalAddressResultMap" type="org.trade.payment.entity.WithdrawalAddressEntity">
+        <result column="id" property="id"/>
+        <result column="trade_account_id" property="tradeAccountId"/>
+        <result column="address" property="address"/>
+        <result column="channel_name" property="channelName"/>
+        <result column="channel_id" property="channelId"/>
+        <result column="symbol" property="symbol"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="is_deleted" property="isDeleted"/>
+    </resultMap>
+
+
+    <select id="selectWithdrawalAddressPage" resultType="org.trade.payment.vo.WithdrawalAddressPageVO">
+        select t1.*,t2.channel_icon from payment_withdrawal_address t1
+        left join payment_channel_config t2 on t1.channel_id=t2.id
+        <where>
+            AND t1.is_deleted = 0
+            AND t1.user_id=#{userId}
+        </where>
+        order by t1.create_time desc
+    </select>
+
+
+    <select id="exportWithdrawalAddress" resultType="org.trade.payment.excel.WithdrawalAddressExcel">
+        SELECT * FROM payment_withdrawal_address ${ew.customSqlSegment}
+    </select>
+
+</mapper>

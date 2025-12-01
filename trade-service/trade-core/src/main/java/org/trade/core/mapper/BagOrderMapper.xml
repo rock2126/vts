@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.core.mapper.BagOrderMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="bagOrderResultMap" type="org.trade.core.entity.BagOrderEntity">
+        <result column="id" property="id"/>
+        <result column="trade_account_id" property="tradeAccountId"/>
+        <result column="account_group_id" property="accountGroupId"/>
+        <result column="symbol" property="symbol"/>
+        <result column="mode" property="mode"/>
+        <result column="buy_sell" property="buySell"/>
+        <result column="margin_type" property="marginType"/>
+        <result column="order_margin" property="orderMargin"/>
+        <result column="order_base_margin" property="orderBaseMargin"/>
+        <result column="exchange_rate" property="exchangeRate"/>
+        <result column="order_volume" property="orderVolume"/>
+        <result column="trade_amount" property="tradeAmount"/>
+        <result column="start_price" property="startPrice"/>
+        <result column="close_price" property="closePrice"/>
+        <result column="take_profit" property="takeProfit"/>
+        <result column="stop_loss" property="stopLoss"/>
+        <result column="leverage_multiple" property="leverageMultiple"/>
+        <result column="handling_fees" property="handlingFees"/>
+        <result column="interest_fees" property="interestFees"/>
+        <result column="profit" property="profit"/>
+        <result column="status" property="status"/>
+        <result column="remark" property="remark"/>
+        <result column="conf" property="conf"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="finish_time" property="finishTime"/>
+    </resultMap>
+
+    <select id="selectBagOrderPage" resultType="org.trade.core.vo.page.BagOrderPageVO">
+        select
+            distinct b.*, s.sub_symbol, s.symbol_decimal, s.img_url, s.alias,
+            a.id as account_id, a.name as account_name, u.account as user_account, u.name as user_name,
+            ag.add_advance_charge, ag.compel_close_ratio
+        from trade_bag_order b
+        left join trade_symbols s on b.symbol = s.symbol
+        left join trade_account a on b.trade_account_id = a.id
+        left join trade_account_group g on g.id=a.account_group_id
+        left join trade_account_group ag on a.account_group_id = ag.id
+        left join crm_client c on a.client_id = c.id
+        left join blade_user u on a.client_id = u.id
+        where 1 = 1
+        <if test="operationId != null and operationId != ''">
+            and (FIND_IN_SET(c.client_group_id, (select m.client_group from crm_manager m where m.id = #{operationId})) or c.id = #{operationId})
+        </if>
+        <if test="bagOrderSearch.userAccount != null and bagOrderSearch.userAccount != ''">
+            and u.account like '%${bagOrderSearch.userAccount}%'
+        </if>
+        <if test="bagOrderSearch.clientId != null and bagOrderSearch.clientId != ''">
+            and a.client_id = #{bagOrderSearch.clientId}
+        </if>
+        <if test="bagOrderSearch.accountId != null and bagOrderSearch.accountId != ''">
+            and a.id = #{bagOrderSearch.accountId}
+        </if>
+        <if test="bagOrderSearch.bagOrderId != null and bagOrderSearch.bagOrderId != ''">
+            and b.id = #{bagOrderSearch.bagOrderId}
+        </if>
+        <if test="bagOrderSearch.symbol != null and bagOrderSearch.symbol != ''">
+            and b.symbol like '%${bagOrderSearch.symbol}%'
+        </if>
+        <if test="bagOrderSearch.mode != null">
+            and b.mode = #{bagOrderSearch.mode}
+        </if>
+        <if test="bagOrderSearch.buySell != null">
+            and b.buy_sell = #{bagOrderSearch.buySell}
+        </if>
+        <if test="bagOrderSearch.marginType != null">
+            and b.margin_type = #{bagOrderSearch.marginType}
+        </if>
+        <if test="bagOrderSearch.status != null">
+            and b.status = #{bagOrderSearch.status}
+        </if>
+        <if test="bagOrderSearch.startTime != null and bagOrderSearch.endTime != null">
+            and b.create_time between #{bagOrderSearch.startTime} and #{bagOrderSearch.endTime}
+        </if>
+        <if test="usableTime != null">
+            and b.create_time &gt; #{usableTime}
+        </if>
+        <!-- 持仓时间筛选（秒）-->
+        <if test="bagOrderSearch.bagOrderTime != null">
+            and (TIME_TO_SEC(b.finish_time) - TIME_TO_SEC(b.create_time)) &lt; #{bagOrderSearch.bagOrderTime}
+        </if>
+        <!-- 筛选真实模拟-->
+        <if test="bagOrderSearch.isSimulate != null">
+            and g.is_simulate = #{bagOrderSearch.isSimulate}
+        </if>
+        <if test="bagOrderSearch.emailOrPhone != null and bagOrderSearch.emailOrPhone != ''">
+            and (u.email like '%${bagOrderSearch.emailOrPhone}%' OR u.phone like '%${bagOrderSearch.emailOrPhone}%')
+        </if>
+        <!-- 排序 -->
+        <choose>
+            <when test="bagOrderSearch.orderByField != null and bagOrderSearch.orderByField != '' and bagOrderSearch.orderBy != null">
+                order by b.${bagOrderSearch.orderByField} ${bagOrderSearch.orderBy}
+            </when>
+            <otherwise>
+                order by b.create_time desc
+            </otherwise>
+        </choose>
+    </select>
+
+    <!-- 【全仓】查询客户有持仓的交易账号 -->
+    <select id="crossBagOrderAccount" resultType="org.trade.core.vo.AccountHighVO">
+        select
+            b.trade_account_id as account_id, u.id as client_id, u.account as client, ag.group_name as account_group, a.money
+        from trade_bag_order b
+        left join trade_account a on b.trade_account_id = a.id
+        left join trade_account_group ag on a.account_group_id = ag.id
+        left join crm_client c on a.client_id = c.id
+        left join blade_user u on c.id = u.id
+        where b.margin_type = "10" and b.status = "10"
+        <if test="operationId != null and operationId != ''">
+            and (FIND_IN_SET(c.client_group_id, (select m.client_group from crm_manager m where m.id = #{operationId})) or c.id = #{operationId})
+        </if>
+        group by b.trade_account_id
+    </select>
+
+    <!-- 【逐仓】查询客户有持仓的交易订单 -->
+    <select id="isolatedBagOrderAccountOrder" resultType="org.trade.core.vo.OrderHighVO">
+        select
+            b.trade_account_id as account_id, b.id as bag_order_id, u.id as client_id, u.account as client,
+            ag.group_name as account_group, b.order_margin as money
+        from trade_bag_order b
+        left join trade_account a on b.trade_account_id = a.id
+        left join trade_account_group ag on a.account_group_id = ag.id
+        left join crm_client c on a.client_id = c.id
+        left join blade_user u on c.id = u.id
+        where b.margin_type = "20" and b.status = "10"
+        <if test="operationId != null and operationId != ''">
+            and (FIND_IN_SET(c.client_group_id, (select m.client_group from crm_manager m where m.id = #{operationId})) or c.id = #{operationId})
+        </if>
+        group by b.trade_account_id, b.id
+    </select>
+
+
+
+</mapper>

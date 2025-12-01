@@ -1,0 +1,17 @@
+#数据源配置
+spring:
+  datasource:
+    url: ${blade.datasource.dev.url}
+    username: ${blade.datasource.dev.username}
+    password: ${blade.datasource.dev.password}
+
+sms:
+  open : false
+#订单不支付自动取消的时间
+cancel:
+  order:
+    time: 3
+    size: 3
+
+channel:
+  ipAddress: 18.143.53.174

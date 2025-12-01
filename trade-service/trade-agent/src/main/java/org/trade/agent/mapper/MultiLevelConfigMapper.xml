@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.agent.mapper.MultiLevelConfigMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="multiLevelConfigResultMap" type="org.trade.agent.entity.MultiLevelConfigEntity">
+        <result column="id" property="id"/>
+        <result column="agent_id" property="agentId"/>
+        <result column="account_group_id" property="accountGroupId"/>
+        <result column="account_group_name" property="accountGroupName"/>
+        <result column="symbol" property="symbol"/>
+        <result column="rebate_type" property="rebateType"/>
+        <result column="statistic_period" property="statisticPeriod"/>
+        <result column="rebate_value" property="rebateValue"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="remark" property="remark"/>
+    </resultMap>
+
+
+    <select id="selectMultiLevelConfigPage" resultMap="multiLevelConfigResultMap">
+        select * from agent_multi_level_config where is_deleted = 0
+    </select>
+
+
+    <select id="exportMultiLevelConfig" resultType="org.trade.agent.excel.MultiLevelConfigExcel">
+        SELECT * FROM agent_multi_level_config ${ew.customSqlSegment}
+    </select>
+
+    <select id="findBestMatch" resultMap="multiLevelConfigResultMap">
+        SELECT
+        t_main.*
+        FROM
+        agent_multi_level_config t_main
+        INNER JOIN (
+        SELECT
+        id,
+        rebate_type
+        FROM (
+        SELECT
+        id,
+        rebate_type,
+        @rn := IF(@prev_rebate_type = rebate_type, @rn + 1, 1) AS rn,
+        @prev_rebate_type := rebate_type
+        FROM (
+        SELECT
+        id,
+        rebate_type,
+        CASE
+        -- 1. 精确匹配：标准账户 + Crypto\BTC（最高优先级）
+        WHEN account_group_name = #{accountGroupName} AND symbol = CONCAT(#{symbolGroupName}, '\\', #{symbol}) THEN 0
+        -- 2. 全局账户组 + 精确符号（Crypto\BTC）
+        WHEN account_group_name = '*' AND symbol = CONCAT(#{symbolGroupName}, '\\', #{symbol}) THEN 1
+        -- 3. 标准账户 + Crypto分组通配符（Crypto\*）
+        WHEN account_group_name = #{accountGroupName} AND SUBSTRING_INDEX(symbol, '\\', 1) = #{symbolGroupName} AND SUBSTRING_INDEX(symbol, '\\', -1) = '*' THEN 2
+        -- 4. 全局账户组 + Crypto分组通配符（Crypto\*）
+        WHEN account_group_name = '*' AND SUBSTRING_INDEX(symbol, '\\', 1) = #{symbolGroupName} AND SUBSTRING_INDEX(symbol, '\\', -1) = '*' THEN 3
+        -- 5. 标准账户 + 全局符号*
+        WHEN account_group_name = #{accountGroupName} AND symbol = '*' THEN 4
+        -- 6. 全局账户组 + 全局符号（*\*）
+        WHEN account_group_name = '*' AND (symbol = '*\\*' OR symbol = '*') THEN 5
+        ELSE 6
+        END AS priority,
+        sort_index
+        FROM
+        agent_multi_level_config
+        WHERE
+        agent_id = #{agentId}
+        AND is_deleted = 0
+        AND (
+        -- 精确匹配：标准账户 + Crypto\BTC
+        (account_group_name = #{accountGroupName} AND symbol = CONCAT(#{symbolGroupName}, '\\', #{symbol}))
+        -- 全局账户组 + 精确符号（Crypto\BTC）
+        OR (account_group_name = '*' AND symbol = CONCAT(#{symbolGroupName}, '\\', #{symbol}))
+        -- 标准账户 + Crypto分组通配符
+        OR (account_group_name = #{accountGroupName} AND SUBSTRING_INDEX(symbol, '\\', 1) = #{symbolGroupName} AND SUBSTRING_INDEX(symbol, '\\', -1) = '*')
+        -- 全局账户组 + Crypto分组通配符
+        OR (account_group_name = '*' AND SUBSTRING_INDEX(symbol, '\\', 1) = #{symbolGroupName} AND SUBSTRING_INDEX(symbol, '\\', -1) = '*')
+        -- 标准账户 + 全局符号*
+        OR (account_group_name = #{accountGroupName} AND symbol = '*')
+        -- 全局账户组 + 全局符号（*\*）
+        OR (account_group_name = '*' AND (symbol = '*\\*' OR symbol = '*'))
+        )
+        ORDER BY
+        rebate_type,   -- 按返佣类型分组
+        priority ASC,   -- 优先级升序
+        sort_index ASC  -- 相同优先级按 sort_index 升序
+        ) AS t_sorted
+        CROSS JOIN (SELECT @rn := 0, @prev_rebate_type := NULL) AS vars  -- 显式初始化变量
+        ORDER BY rebate_type, priority, sort_index  -- 确保排序正确
+        ) AS t_ranked
+        WHERE rn = 1  -- 每组取第一条
+        ) AS t_group ON t_main.id = t_group.id
+        ORDER BY
+        t_main.sort_index ASC;
+    </select>
+
+    <select id="findByAgent" resultMap="multiLevelConfigResultMap">
+        SELECT * FROM agent_multi_level_config WHERE agent_id=#{agentId} LIMIT 1
+    </select>
+
+    <!--后续这种唯一条件查询换成唯一ID标识-->
+    <select id="findByAgentAndSymbolAndGroup" resultMap="multiLevelConfigResultMap">
+        SELECT * FROM agent_multi_level_config WHERE agent_id=#{agentId}
+        AND account_group_id=#{accountGroupId} and symbol=#{symbol}
+        and statistic_period=#{statisticPeriod}
+        and rebate_type= #{rebateType}
+        LIMIT 1
+    </select>
+
+
+
+
+</mapper>

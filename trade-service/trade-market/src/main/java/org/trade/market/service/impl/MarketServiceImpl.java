@@ -1,0 +1,471 @@
+/*
+ *      Copyright (c) 2018-2028, Chill Zhuang All rights reserved.
+ *
+ *  Redistribution and use in source and binary forms, with or without
+ *  modification, are permitted provided that the following conditions are met:
+ *
+ *  Redistributions of source code must retain the above copyright notice,
+ *  this list of conditions and the following disclaimer.
+ *  Redistributions in binary form must reproduce the above copyright
+ *  notice, this list of conditions and the following disclaimer in the
+ *  documentation and/or other materials provided with the distribution.
+ *  Neither the name of the dreamlu.net developer nor the names of its
+ *  contributors may be used to endorse or promote products derived from
+ *  this software without specific prior written permission.
+ *  Author: Chill 庄骞 (smallchill@163.com)
+ */
+package org.trade.market.service.impl;
+
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
+import lombok.extern.slf4j.Slf4j;
+import org.springblade.common.constant.RedisKey;
+import org.springblade.common.dto.DepthDataDTO;
+import org.springblade.common.dto.PriceDataDTO;
+import org.springblade.common.dto.SymbolDepthDTO;
+import org.springblade.common.dto.SymbolPriceDTO;
+import org.springblade.core.plugin.mqtt.service.IMqttProducerService;
+import org.springblade.core.plugin.mqtt.util.MqttUtil;
+import org.springblade.core.plugin.mqtt.vo.TopicHeader;
+import org.springblade.core.plugin.mqtt.vo.TopicPackageData;
+import org.springblade.core.redis.cache.BladeRedis;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Service;
+import org.springframework.util.StopWatch;
+import org.trade.market.conf.StaticCacheInfo;
+import org.trade.market.entity.DatasourceEntity;
+import org.trade.market.enums.KlineTypeEnum;
+import org.trade.market.enums.PriceDiscardReasonEnum;
+import org.trade.market.job.BatchSavePriceCron;
+import org.trade.market.service.IDatasourceService;
+import org.trade.market.service.IMarketService;
+import org.trade.market.utils.KlineUtil;
+import org.trade.websocket.feign.IPriceSendClient;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.Date;
+import java.util.List;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * mqtt 服务实现类
+ *
+ * @author trade
+ * @since 2024-05-11
+ */
+@Slf4j
+@Service
+public class MarketServiceImpl implements IMarketService {
+
+	public static ThreadPoolExecutor sendMarketThreadPool = new ThreadPoolExecutor(
+		5, 10, 100, TimeUnit.SECONDS, new LinkedBlockingQueue<>(10000));
+
+	@Autowired
+	private BladeRedis bladeRedis;
+	@Autowired
+	private IMqttProducerService MqttProducerService;
+	@Autowired
+	private IPriceSendClient priceSendClient;
+	@Autowired
+	private IDatasourceService datasourceService;
+
+	/**
+	 * 发送价格薄
+	 * @param symbolDepthDTO
+	 */
+	@Async
+	@Override
+	public void sendPriceBook(SymbolDepthDTO symbolDepthDTO) {
+		StopWatch priceStopWatch = new StopWatch();
+		priceStopWatch.start();
+
+		try {
+			Long dsTime = symbolDepthDTO.getTs();	// 原行情源时间
+			Long timestamp = System.currentTimeMillis();	// 统一以当前时间为行情源时间
+			symbolDepthDTO.setTs(timestamp);
+			String dataSourceSymbol = symbolDepthDTO.getDatasource();
+
+			if (symbolDepthDTO != null && symbolDepthDTO.getBids().size() > 0 && symbolDepthDTO.getAsks().size() > 0) {
+				BigDecimal firstBid = symbolDepthDTO.getBids().get(0).getPrice();
+				BigDecimal firstBidSize = symbolDepthDTO.getBids().get(0).getAmount();
+				BigDecimal firstAsk = symbolDepthDTO.getAsks().get(0).getPrice();
+				BigDecimal firstAskSize = symbolDepthDTO.getAsks().get(0).getAmount();
+				if (firstBid.compareTo(BigDecimal.ZERO) > 0 && firstAsk.compareTo(BigDecimal.ZERO) > 0) {
+					// 发送源数据报价至MQTT 买一卖一发生变化推送
+					String newPrice = firstBid + "," + symbolDepthDTO.getBids().get(0).getAmount() + "," + firstAsk + "," + symbolDepthDTO.getAsks().get(0).getAmount();
+					boolean lastVary = !(StaticCacheInfo.lastDsPriceMap.get(dataSourceSymbol) != null && StaticCacheInfo.lastDsPriceMap.get(dataSourceSymbol).equals(newPrice));
+					StaticCacheInfo.lastDsPriceMap.put(dataSourceSymbol, newPrice);
+					// 发送源数据报价至WS
+					if (lastVary) sendPriceFeign(timestamp, dataSourceSymbol,
+							firstBid, symbolDepthDTO.getBids().get(0).getAmount(), firstAsk, symbolDepthDTO.getAsks().get(0).getAmount(), lastVary, null, null);
+					// 发送源数据深度至WS
+					sendDepthFeign(timestamp, dataSourceSymbol, symbolDepthDTO.getBids(), symbolDepthDTO.getAsks(), null, null);
+
+					String priceBook = JSON.toJSONString(symbolDepthDTO);
+					// 将行情分发给订阅的交易品种, 加点差后发送至MQTT
+					List<String> subscribeSymbolList = StaticCacheInfo.subscribeSymbolMap.get(dataSourceSymbol);
+					if (subscribeSymbolList != null && subscribeSymbolList.size() > 0) {
+						for (String symbol : subscribeSymbolList) {
+							// 判断交易品种是否是交易时间或假期
+							if (StaticCacheInfo.priceTimeOnOffMap.containsKey(symbol) && StaticCacheInfo.priceTimeOnOffMap.get(symbol)) {
+								// 获取并解析交易品种信息
+								Object symbolInfo = StaticCacheInfo.tradeSymbolConfMap.get(symbol);
+								if (symbolInfo != null && JSON.isValidObject(symbolInfo.toString())) {
+									JSONObject symbolInfoJson = JSON.parseObject(symbolInfo.toString());
+									BigDecimal quotationDelay = symbolInfoJson.getBigDecimal("quotationDelay");// 最高报价延迟
+									BigDecimal symbolDecimal = symbolInfoJson.getBigDecimal("symbolDecimal");	// 交易品种小数位
+									String quotationConf = symbolInfoJson.getString("quotationConf"); // 报价过滤配置
+
+									// 报价信息分发，判断报价延迟，切换行情源
+									String[] split = dataSourceSymbol.split("-");
+									String datasource = split[0];
+									String dsSymbol = split[1];
+									Integer sort = StaticCacheInfo.dsSortMap.get(datasource);
+									if (sort != null) {
+										Integer symbolSort = StaticCacheInfo.symbolDsSortMap.get(symbol);
+										if (symbolSort == null || sort <= symbolSort) {
+											// 更新当前品种行情源排序
+											if (symbolSort == null || sort < symbolSort) StaticCacheInfo.symbolDsSortMap.put(symbol, sort);
+											// 更新当前品种行情同步时间
+											StaticCacheInfo.lastSymbolTimeMap.put(symbol, System.currentTimeMillis());
+
+											// 报价过滤
+											PriceDiscardReasonEnum priceDiscardReason = priceFilter(symbol, timestamp, firstAsk, firstBid, quotationConf, symbolDecimal);
+											if (priceDiscardReason != PriceDiscardReasonEnum.NORMAL) {
+												savePrice(symbol, timestamp, firstBid, firstAsk, datasource, dsSymbol, dsTime, priceDiscardReason);
+												return;
+											}
+
+											// 存储行情报价到数据库， 重复行情不存储
+											if (lastVary) {
+												// Redis 保存未加点报价数据
+												SymbolPriceDTO symbolPriceDTO = new SymbolPriceDTO(datasource, symbol, null, new PriceDataDTO(timestamp, firstAsk, firstAskSize, firstBid, firstBidSize));
+												bladeRedis.getHashOps().put(RedisKey.MARKET_LATEST_PRICE, symbol, JSON.toJSONString(symbolPriceDTO));
+												// Redis 保存未加点深度数据
+												bladeRedis.getHashOps().put(RedisKey.MARKET_LATEST_DEPTH, symbol, priceBook);
+
+												// 插入价格到JSON 500毫秒内相同的价格不存储
+												String newSavePrice = firstBid + "," + firstAsk;
+												boolean isSavePrice = !StaticCacheInfo.lastSymbolSaveMap.containsKey(symbol) || isSavePrice(symbol, timestamp, newSavePrice);
+												if (isSavePrice) {
+													savePrice(symbol, timestamp, firstBid, firstAsk, datasource, dsSymbol, dsTime, PriceDiscardReasonEnum.NORMAL);
+													// 存储1分钟价格到redis, 用于统计1分钟K线
+													bladeRedis.getListOps().rightPush(RedisKey.MARKET_PRICE_1MIN + ":" + symbol + ":" + KlineUtil.convertKlineTypeTime(timestamp, KlineTypeEnum.MIN1.getCode()), firstBid);
+													Object[] savePrice = {timestamp, newSavePrice};
+													StaticCacheInfo.lastSymbolSaveMap.put(symbol, savePrice);
+												}
+											}
+
+											// 获取交易品种所有账户组并解析
+											JSONArray accountGroupIds = symbolInfoJson.getJSONArray("accountGroupIds");
+											for (int i = 0; i < accountGroupIds.size(); i++) {
+												Long groupId = accountGroupIds.getLong(i);
+												Object accountGroupConf = StaticCacheInfo.tradeAccountGroupConfMap.get(symbol + "-" + groupId);
+												if (accountGroupConf != null && JSON.isValidObject(accountGroupConf.toString())) {
+													JSONObject accountGroupConfJson = JSON.parseObject(accountGroupConf.toString());
+													priceBookSpread(accountGroupConfJson.getString("spreadConf"), priceBook, symbolDecimal, lastVary, symbol, groupId);
+												}
+											}
+										}
+									} else {
+										log.error("{} 获取数据源信息失败！", datasource);
+									}
+								}
+							}
+						}
+					}
+				} else {
+					log.error("报价错误：{}", JSON.toJSONString(symbolDepthDTO));
+				}
+			}
+		} catch (Exception e) {
+			log.error("{} 价格加点差转发处理异常：", JSON.toJSONString(symbolDepthDTO), e);
+		}
+		priceStopWatch.stop();
+		if (priceStopWatch.getTotalTimeMillis() > 100) log.warn("价格加点差转发处理耗时：{} 秒", priceStopWatch.getTotalTimeSeconds());
+	}
+
+	/**
+	 * 保存价格
+	 * @param symbol
+	 * @param timestamp
+	 * @param firstBid
+	 * @param firstAsk
+	 * @param datasource
+	 * @param dsSymbol
+	 * @param dsTime
+	 * @param priceDiscardReason
+	 */
+	private static void savePrice(String symbol, Long timestamp, BigDecimal firstBid, BigDecimal firstAsk, String datasource, String dsSymbol, Long dsTime, PriceDiscardReasonEnum priceDiscardReason) {
+		// 记录丢弃价格
+		StringBuilder dataSb = new StringBuilder();
+		dataSb.append("\"").append(timestamp).append(",").append(firstBid.stripTrailingZeros().toPlainString()).append(",")
+			.append(firstAsk.stripTrailingZeros().toPlainString()).append(",").append(datasource).append(",").append(dsSymbol).append(",").append(dsTime)
+			.append(",").append(priceDiscardReason.name()).append("\"");
+		String dataInfo = dataSb.toString();
+		BatchSavePriceCron.addPriceMap(symbol, timestamp, dataInfo);
+	}
+
+	/**
+	 * 保存最后连接时间
+	 * @param dsId
+	 */
+	@Override
+	public void saveLastConnectTime(Long dsId) {
+		DatasourceEntity datasource = new DatasourceEntity();
+		datasource.setId(dsId);
+		datasource.setLastConnectTime(new Date());
+		datasourceService.updateById(datasource);
+	}
+
+	/**
+	 * 500毫秒内相同的价格不存储
+	 * @param symbol
+	 * @param timestamp
+	 * @param newSavePrice
+	 * @return
+	 */
+	private boolean isSavePrice(String symbol, long timestamp, String newSavePrice) {
+		try {
+			Object[] lastPriceSave = StaticCacheInfo.lastSymbolSaveMap.get(symbol);
+			long lastTimestamp = (long) lastPriceSave[0];
+			String lastPrice = (String) lastPriceSave[1];
+			if ((timestamp-lastTimestamp) >= 500 || !lastPrice.equals(newSavePrice)) return true;
+			else return false;
+		} catch (Exception e) { log.error("异常：", e); }
+		return true;
+	}
+
+	/**
+	 * 价格过滤
+	 * @param symbol
+	 * @param timestamp
+	 * @param firstAsk
+	 * @param firstBid
+	 * @param quotationConf
+	 * @param symbolDecimal
+	 * @return
+	 */
+	private PriceDiscardReasonEnum priceFilter(String symbol, long timestamp, BigDecimal firstAsk, BigDecimal firstBid, String quotationConf, BigDecimal symbolDecimal) {
+		try {
+			if (quotationConf != null && JSON.isValidObject(quotationConf)) {
+				JSONObject confJson = JSONObject.parseObject(quotationConf);
+				BigDecimal lastSymbolBid = StaticCacheInfo.filterLastSymbolBidMap.get(symbol);
+				BigDecimal difference = null;
+				if (lastSymbolBid != null) difference = lastSymbolBid.subtract(firstBid).divide(symbolDecimal, 8, RoundingMode.DOWN);
+				// 1、丢弃过滤级别
+				try {
+					if (confJson.containsKey("discard") && confJson.get("discard") != null && lastSymbolBid != null) {
+						BigDecimal discard = confJson.getBigDecimal("discard");
+						if (difference.abs().compareTo(discard) > 0)
+							return PriceDiscardReasonEnum.DISCARD;
+					}
+				} catch (Exception e) { log.error("{}:{},丢弃过滤级别异常：{}", symbol, quotationConf,  e.getMessage()); }
+				// 2、点差过滤
+				try {
+					if (confJson.containsKey("minSpread") && confJson.get("minSpread") != null
+						&& confJson.containsKey("maxSpread") && confJson.get("maxSpread") != null) {
+						BigDecimal minSpread = confJson.getBigDecimal("minSpread");
+						BigDecimal maxSpread = confJson.getBigDecimal("maxSpread");
+						BigDecimal spread = firstAsk.subtract(firstBid).divide(symbolDecimal, 8, RoundingMode.DOWN);
+						if (spread.compareTo(minSpread) < 0) return PriceDiscardReasonEnum.SPREAD_MIN;
+						if (spread.compareTo(maxSpread) > 0) return PriceDiscardReasonEnum.SPREAD_MAX;
+					}
+				} catch (Exception e) { log.error("{}:{},点差过滤异常：{}", symbol, quotationConf, e.getMessage()); }
+				// 3、普通过滤级别
+				try {
+					if (confJson.containsKey("ordinary") && confJson.get("ordinary") != null
+						&& confJson.containsKey("filterNum") && confJson.get("filterNum") != null && lastSymbolBid != null) {
+						BigDecimal ordinary = confJson.getBigDecimal("ordinary");
+						Integer filterNum = confJson.getInteger("filterNum");
+						boolean symbolFilterNumBl = StaticCacheInfo.filterSymbolBidNumMap.containsKey(symbol);
+						if (difference.abs().compareTo(ordinary) > 0) {
+							StaticCacheInfo.filterSymbolBidNumMap.put(symbol, symbolFilterNumBl ? StaticCacheInfo.filterSymbolBidNumMap.get(symbol) + 1 : 1);
+							if (StaticCacheInfo.filterSymbolBidNumMap.get(symbol) <= filterNum) return PriceDiscardReasonEnum.ORDINARY;
+						}
+					}
+				} catch (Exception e) { log.error("{}:{},普通过滤级别异常：{}", symbol, quotationConf,  e.getMessage()); }
+			}
+			StaticCacheInfo.filterLastSymbolBidMap.put(symbol, firstBid);
+			StaticCacheInfo.filterSymbolBidNumMap.remove(symbol);
+		} catch (Exception e) {
+			log.error("{}:{}, 价格过滤:{}", symbol, quotationConf, e.getMessage());
+		}
+		return PriceDiscardReasonEnum.NORMAL;
+	}
+
+	/**
+	 * 价格薄加点差
+	 * @param spreadConfStr
+	 * @param priceBook
+	 * @param symbolDecimal
+	 * @param lastVary
+	 * @param tradeSymbol
+	 * @param accountGroupId
+	 */
+	private void priceBookSpread(String spreadConfStr, String priceBook, BigDecimal symbolDecimal, Boolean lastVary, String tradeSymbol, Long accountGroupId) {
+		try {
+			JSONObject spreadJson = JSON.parseObject(spreadConfStr);
+			SymbolDepthDTO symbolDepth = JSON.parseObject(priceBook, SymbolDepthDTO.class); // 价格
+			// 加点差
+			if (spreadJson != null && spreadJson.containsKey("type")) {
+				String spreadType = spreadJson.getString("type");
+				JSONObject valueJson = spreadJson.getJSONObject(spreadType);
+				BigDecimal buySpread = valueJson.getBigDecimal("buy");
+
+				List<DepthDataDTO> askList = symbolDepth.getAsks();
+				List<DepthDataDTO> bidList = symbolDepth.getBids();
+				if (spreadType.equals("fixed")) {
+					// 固定点差
+					// 循环加点差买价深度薄 新卖盘价（买价） = 买盘价（卖一价） + 买价固定点差 + (卖盘当前深度层级卖盘价（买价） - 买一价)
+					BigDecimal askFirst = askList.get(0).getPrice(); // 卖盘（买价）第一个价格
+					BigDecimal bidFirst = bidList.get(0).getPrice(); // 买盘（卖价）第一个价格
+					for (int i = 0; i < askList.size(); i++) {
+						DepthDataDTO ask = askList.get(i);
+						ask.setPrice(bidFirst.add(buySpread.multiply(symbolDecimal))
+							.add(ask.getPrice().subtract(askFirst)));
+						askList.set(i, ask);
+					}
+					// 循环加点差卖价深度薄 新买盘价（卖价） = 买盘价（卖价）【无需操作】
+				} else if (spreadType.equals("float")) {
+					// 浮动点差
+					// 循环加点差买价深度薄 新卖盘价（买价） = 卖盘价（买价） + 买价浮动点差
+					for (int i = 0; i < askList.size(); i++) {
+						DepthDataDTO ask = askList.get(i);
+						ask.setPrice(ask.getPrice().add(buySpread.multiply(symbolDecimal)));
+						askList.set(i, ask);
+					}
+					// 循环加点差卖价深度薄 新买盘价（卖价） = 买盘价（卖价） 【无需操作】
+				}
+
+				// 发送加点后报价至MQTT
+				sendPriceMqtt(symbolDepth.getTs(), symbolDepth.getDatasource(),
+					bidList.get(0).getPrice(), bidList.get(0).getAmount(), askList.get(0).getPrice(), askList.get(0).getAmount(), lastVary, tradeSymbol, accountGroupId);
+				// 发送加点后深度至MQTT
+				sendDepthMqtt(symbolDepth.getTs(), symbolDepth.getDatasource(), bidList, askList, tradeSymbol, accountGroupId);
+			}
+		} catch (Exception e) {
+			log.error("价格薄加点差异常：", e);
+		}
+	}
+
+	/**
+	 * 发送价格 Feign
+	 * @param ts
+	 * @param dataSource
+	 * @param bid
+	 * @param bidSize
+	 * @param ask
+	 * @param askSize
+	 * @param lastVary
+	 * @param tradeSymbol
+	 * @param accountGroupId
+	 */
+	private void sendPriceFeign(Long ts, String dataSource, BigDecimal bid, BigDecimal bidSize, BigDecimal ask, BigDecimal askSize, Boolean lastVary, String tradeSymbol, Long accountGroupId) {
+		// TODO trade-weboskcet 部署多个时，需要发送到所有实例
+
+		SymbolPriceDTO symbolPriceDTO = new SymbolPriceDTO(dataSource, tradeSymbol, accountGroupId, new PriceDataDTO(ts, ask, askSize, bid, bidSize));
+		// 加点差后的价格加入交易品种和交易账户组，并保存Redis
+		if (tradeSymbol != null && accountGroupId != null) {
+			// Redis 保存加点后报价数据
+			bladeRedis.getHashOps().put(RedisKey.MARKET_SPREAD_PRICE, tradeSymbol + "-" + accountGroupId, JSON.toJSONString(symbolPriceDTO));
+		}
+
+		// 推送行情到 WS
+		if (lastVary) { // 价格发生改变推送数据
+			sendMarketThreadPool.execute(() -> {
+				priceSendClient.sendPrice(symbolPriceDTO);
+			});
+		}
+	}
+
+	/**
+	 * 发送深度 Feign
+	 * @param ts
+	 * @param dataSource
+	 * @param bids
+	 * @param asks
+	 * @param tradeSymbol
+	 * @param accountGroupId
+	 */
+	private void sendDepthFeign(Long ts, String dataSource, List<DepthDataDTO> bids, List<DepthDataDTO> asks, String tradeSymbol, Long accountGroupId) {
+		// TODO trade-weboskcet 部署多个时，需要发送到所有实例
+
+		SymbolDepthDTO symbolDepthDTO = new SymbolDepthDTO(ts, dataSource, tradeSymbol, accountGroupId, asks, bids);
+		// 加点差后的深度加入交易品种和交易账户组，并保存Redis
+		if (tradeSymbol != null && accountGroupId != null) {
+			// Redis 保存加点后深度数据
+			bladeRedis.getHashOps().put(RedisKey.MARKET_SPREAD_DEPTH, tradeSymbol + "-" + accountGroupId, JSON.toJSONString(symbolDepthDTO));
+		}
+
+		// 推送深度到 WS
+		sendMarketThreadPool.execute(() -> {
+			priceSendClient.sendDepth(symbolDepthDTO);
+		});
+	}
+
+	/**
+	 * 发送价格MQTT
+	 * @param ts
+	 * @param dataSource
+	 * @param bid
+	 * @param bidSize
+	 * @param ask
+	 * @param askSize
+	 * @param lastVary
+	 * @param tradeSymbol
+	 * @param accountGroupId
+	 */
+	private void sendPriceMqtt(Long ts, String dataSource, BigDecimal bid, BigDecimal bidSize, BigDecimal ask, BigDecimal askSize, Boolean lastVary, String tradeSymbol, Long accountGroupId) {
+
+		// header 消息请求头
+		TopicHeader topicHeader = new TopicHeader(ts+"", "000000", null, "symbol");
+		// body 为消息体
+		SymbolPriceDTO symbolPriceDTO = new SymbolPriceDTO(dataSource, tradeSymbol, accountGroupId, new PriceDataDTO(ts, ask, askSize, bid, bidSize));
+
+		// 加点差后的价格加入交易品种和交易账户组，并保存Redis
+		if (tradeSymbol != null && accountGroupId != null) {
+			// Redis 保存加点后报价数据
+			bladeRedis.getHashOps().put(RedisKey.MARKET_SPREAD_PRICE, tradeSymbol + "-" + accountGroupId, JSON.toJSONString(symbolPriceDTO));
+		}
+
+		// 推送行情到 mqtt （行情源基础行情）
+//		System.out.println("【Price】" + dataSourceSymbol + " - " + JSON.toJSONString(topicBody));
+		if (lastVary) { // 价格发生改变推送数据
+			String receiveTopic = MqttUtil.getRealTopic("message_topic_symbol", "");
+			MqttProducerService.sendToMqtt("000000", receiveTopic, new TopicPackageData(topicHeader, symbolPriceDTO));
+		}
+	}
+
+	/**
+	 * 发送深度 MQTT
+	 * @param ts
+	 * @param dataSource
+	 * @param bids
+	 * @param asks
+	 * @param tradeSymbol
+	 * @param accountGroupId
+	 */
+	private void sendDepthMqtt(Long ts, String dataSource, List<DepthDataDTO> bids, List<DepthDataDTO> asks, String tradeSymbol, Long accountGroupId) {
+		// header :消息请求头
+		TopicHeader topicHeader = new TopicHeader(ts+"", "000000", null, "depth");
+		// body :消息体
+		SymbolDepthDTO symbolDepthDTO = new SymbolDepthDTO(ts, dataSource, tradeSymbol, accountGroupId, asks, bids);
+
+		// 加点差后的深度加入交易品种和交易账户组，并保存Redis
+		if (tradeSymbol != null && accountGroupId != null) {
+			// Redis 保存加点后深度数据
+			bladeRedis.getHashOps().put(RedisKey.MARKET_SPREAD_DEPTH, tradeSymbol + "-" + accountGroupId, JSON.toJSONString(symbolDepthDTO));
+		}
+
+		// 推送深度到 mqtt （行情源基础深度）
+//		System.out.println("【Depth】" + dataSourceSymbol + " - " + JSON.toJSONString(topicBody));
+		String receiveTopic = MqttUtil.getRealTopic("message_topic_depth", "");
+		MqttProducerService.sendToMqtt("000000", receiveTopic, new TopicPackageData(topicHeader, symbolDepthDTO));
+	}
+}

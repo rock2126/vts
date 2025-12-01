@@ -1,0 +1,634 @@
+CREATE TRIGGER `after_trade_records_insert` AFTER INSERT ON `trade_records` FOR EACH ROW BEGIN
+    DECLARE v_open_time TIMESTAMP;
+    DECLARE v_is_simulate INT DEFAULT 1; -- 默认值为1（模拟账户）
+    DECLARE v_group_name VARCHAR(128);   -- 用于存储组名称
+
+    -- 获取 trade_bag_order 的 create_time、trade_account_group 的 is_simulate 和 group_name
+    SELECT
+        tbo.create_time,
+        tag.is_simulate,
+        tag.group_name  -- 获取 group_name
+    INTO
+        v_open_time,
+        v_is_simulate,
+        v_group_name
+    FROM trade_account ta
+    INNER JOIN trade_account_group tag ON ta.account_group_id = tag.id
+    INNER JOIN trade_bag_order tbo ON tbo.id = NEW.bag_order_id
+    WHERE ta.id = NEW.trade_account_id;
+
+    -- 仅当 in_out='20' 且 is_simulate=0（真实交易）同步
+    IF NEW.in_out = '20' AND v_is_simulate = 0 THEN
+        INSERT INTO test_agent.agent_trade_records (
+            id,                          -- 新增同步 ID
+            user_id,
+            trade_account_id,
+            trade_direction,
+            trade_volume,
+            realized_profit_loss,
+            order_no,
+            symbol,
+            open_time,
+            create_time,
+            handling_fees,              -- 新增字段
+            trade_group_name            -- 新增字段
+        )
+        VALUES (
+            NEW.id,                     -- 使用新插入的 ID
+            NEW.user_id,
+            NEW.trade_account_id,
+            CASE
+                WHEN NEW.buy_sell IN ('10', 'BUY', 'buy') THEN 2
+                WHEN NEW.buy_sell IN ('20', 'SELL', 'sell') THEN 1
+                ELSE 0
+            END,
+            NEW.trading_volume,
+            COALESCE(NEW.profit, 0.00000000),
+            CAST(NEW.id AS CHAR),
+            NEW.symbol,
+            v_open_time,
+            NEW.create_time,
+            COALESCE(NEW.handling_fees, 0.00000000), -- 新增字段的值
+            v_group_name                 -- 同步 group_name
+        );
+    END IF;
+END;
+
+CREATE TRIGGER `after_trade_records_update` AFTER UPDATE ON `trade_records` FOR EACH ROW BEGIN
+    DECLARE v_open_time TIMESTAMP;
+    DECLARE v_is_simulate INT DEFAULT 1; -- 默认值为1（模拟账户）
+    DECLARE v_group_name VARCHAR(128);   -- 用于存储组名称
+
+    -- 获取 trade_bag_order 的 create_time、trade_account_group 的 is_simulate 和 group_name
+    SELECT
+        tbo.create_time,
+        tag.is_simulate,
+        tag.group_name  -- 获取 group_name
+    INTO
+        v_open_time,
+        v_is_simulate,
+        v_group_name
+    FROM trade_account ta
+    INNER JOIN trade_account_group tag ON ta.account_group_id = tag.id
+    INNER JOIN trade_bag_order tbo ON tbo.id = NEW.bag_order_id
+    WHERE ta.id = NEW.trade_account_id;
+
+    -- 仅当 in_out='20' 且 is_simulate=0（真实交易） 时同步
+    IF NEW.in_out = '20' AND v_is_simulate = 0 THEN
+        INSERT INTO test_agent.agent_trade_records (
+            id,                          -- 新增同步 ID
+            user_id,
+            trade_account_id,
+            trade_direction,
+            trade_volume,
+            realized_profit_loss,
+            order_no,
+            symbol,
+            open_time,
+            create_time,
+            handling_fees,              -- 新增字段
+            trade_group_name            -- 新增字段
+        )
+        VALUES (
+            NEW.id,                     -- 使用新插入的 ID
+            NEW.user_id,
+            NEW.trade_account_id,
+            CASE
+                WHEN NEW.buy_sell IN ('10', 'BUY', 'buy') THEN 2
+                WHEN NEW.buy_sell IN ('20', 'SELL', 'sell') THEN 1
+                ELSE 0
+            END,
+            NEW.trading_volume,
+            COALESCE(NEW.profit, 0.00000000),
+            CAST(NEW.id AS CHAR),
+            NEW.symbol,
+            v_open_time,
+            NEW.create_time,
+            COALESCE(NEW.handling_fees, 0.00000000), -- 新增字段的值
+            v_group_name                 -- 同步 group_name
+        );
+    END IF;
+END;
+
+
+
+CREATE TRIGGER `trade_symbol_group_after_insert` AFTER INSERT ON `trade_symbol_group` FOR EACH ROW BEGIN
+    INSERT INTO test_agent.agent_trade_symbol_group (
+        id,                 -- 同步 ID
+        parent_id,
+        group_name,
+        remark
+    )
+    VALUES (
+        NEW.id,            -- 使用新插入的 ID
+        NEW.parent_id,
+        NEW.group_name,
+        NEW.remark
+    );
+END;
+
+CREATE TRIGGER `trade_symbol_group_after_update` AFTER UPDATE ON `trade_symbol_group` FOR EACH ROW BEGIN
+    UPDATE test_agent.agent_trade_symbol_group
+    SET
+        parent_id = NEW.parent_id,
+        group_name = NEW.group_name,
+        remark = NEW.remark
+    WHERE id = NEW.id;  -- 根据 ID 更新
+END;
+
+
+
+CREATE TRIGGER `trade_symbols_after_insert` AFTER INSERT ON `trade_symbols` FOR EACH ROW BEGIN
+    INSERT INTO test_agent.agent_trade_symbols (
+        id,                 -- 同步 ID
+        symbol,
+        alias,
+        symbol_group_id,
+        symbol_decimal,
+        classify,
+        img_url,
+        status,
+        remark,
+        is_deleted
+    )
+    VALUES (
+        NEW.id,            -- 使用新插入的 ID
+        NEW.symbol,
+        NEW.alias,
+        NEW.symbol_group_id,
+        NEW.symbol_decimal,
+        NEW.classify,
+        NEW.img_url,
+        NEW.status,
+        NEW.remark,
+        NEW.is_deleted
+    );
+END;
+
+CREATE TRIGGER `trade_symbols_after_update` AFTER UPDATE ON `trade_symbols` FOR EACH ROW BEGIN
+    UPDATE test_agent.agent_trade_symbols
+    SET
+        symbol = NEW.symbol,
+        alias = NEW.alias,
+        symbol_group_id = NEW.symbol_group_id,
+        symbol_decimal = NEW.symbol_decimal,
+        classify = NEW.classify,
+        img_url = NEW.img_url,
+        status = NEW.status,
+        remark = NEW.remark,
+        is_deleted = NEW.is_deleted
+    WHERE id = NEW.id;  -- 根据 ID 更新
+END;
+
+
+
+CREATE TRIGGER `trade_account_group_after_insert` AFTER INSERT ON `trade_account_group` FOR EACH ROW BEGIN
+    INSERT INTO test_agent.agent_account_group (
+        id,                 -- 同步 ID
+        group_code,
+        group_name,
+        remark,
+        is_deleted,
+        is_simulate
+    )
+    VALUES (
+        NEW.id,           -- 使用新插入的 ID
+        NEW.group_code,
+        NEW.group_name,
+        NEW.remark,
+        NEW.is_deleted,
+        NEW.is_simulate
+    );
+END;
+
+CREATE TRIGGER `trade_account_group_after_update` AFTER UPDATE ON `trade_account_group` FOR EACH ROW BEGIN
+    UPDATE test_agent.agent_account_group
+    SET
+        group_code = NEW.group_code,
+        group_name = NEW.group_name,
+        remark = NEW.remark,
+        is_deleted = NEW.is_deleted,
+        is_simulate=NEW.is_simulate
+    WHERE id = NEW.id;  -- 根据 ID 更新
+END;
+
+
+
+CREATE TRIGGER `trade_account_after_insert` AFTER INSERT ON `trade_account` FOR EACH ROW BEGIN
+    INSERT INTO test_agent.agent_trade_account (
+        id,
+        user_id,
+        account_group_id,
+        name,
+        money,
+        currency_unit,
+        status,
+        remark,
+        create_time,
+        is_deleted
+    )
+    VALUES (
+        NEW.id,
+        NEW.client_id,  -- 假设 user_id 与 client_id 相同
+        NEW.account_group_id,
+        NEW.name,
+        NEW.money,
+        NEW.currency_unit,
+        NEW.status,
+        NEW.remark,
+        NEW.create_time,
+        NEW.is_deleted
+    );
+END;
+
+CREATE TRIGGER `trade_account_after_update` AFTER UPDATE ON `trade_account` FOR EACH ROW BEGIN
+    UPDATE test_agent.agent_trade_account
+    SET
+        account_group_id = NEW.account_group_id,
+        name = NEW.name,
+        money = NEW.money,
+        currency_unit = NEW.currency_unit,
+        status = NEW.status,
+        remark = NEW.remark,
+        create_time = NEW.create_time,
+        is_deleted = NEW.is_deleted
+    WHERE id = NEW.id;
+END;
+
+
+
+
+-- 插入触发器
+CREATE TRIGGER `blade_user_after_insert` AFTER INSERT ON `blade_user` FOR EACH ROW BEGIN
+    -- 仅同步特定角色（role_id=1792377441658871810）
+    IF NEW.role_id = 1792377441658871810 THEN
+        INSERT INTO hk_agent.agent_users (
+            id,
+            user_type,
+            user_uid,
+            password,
+            user_name,    -- 原字段：去除•后的全名
+            last_name,    -- 新增字段：•前的姓
+            first_name,   -- 新增字段：•后的名
+            email,
+            phone_area_code,
+            phone,
+            create_time,
+            is_deleted
+        )
+        VALUES (
+            NEW.id,
+            CASE
+                WHEN NEW.user_type = 4 THEN 2
+                WHEN NEW.user_type = 5 THEN 1
+                ELSE 1
+            END,
+            NEW.account,
+            NEW.password,
+            -- user_name 保持原逻辑：去除•后的全名
+            COALESCE(REPLACE(NEW.real_name, '•', ''), REPLACE(NEW.name, '•', '')),
+            -- last_name 和 first_name 按•拆分
+            SUBSTRING_INDEX(COALESCE(NEW.real_name, NEW.name), '•', 1),
+            SUBSTRING_INDEX(COALESCE(NEW.real_name, NEW.name), '•', -1),
+            NEW.email,
+            NEW.phone_area_code,
+            NEW.phone,
+            COALESCE(NEW.create_time, NOW()),
+            COALESCE(NEW.is_deleted, 0)
+        )
+        ON DUPLICATE KEY UPDATE
+            user_type = CASE
+                            WHEN NEW.user_type = 4 THEN 2
+                            WHEN NEW.user_type = 5 THEN 1
+                            ELSE 1
+                        END,
+            user_uid = NEW.account,
+            password = NEW.password,
+            user_name = COALESCE(REPLACE(NEW.real_name, '•', ''), REPLACE(NEW.name, '•', '')),  -- 保持原逻辑
+            last_name = SUBSTRING_INDEX(COALESCE(NEW.real_name, NEW.name), '•', 1),
+            first_name = SUBSTRING_INDEX(COALESCE(NEW.real_name, NEW.name), '•', -1),
+            email = NEW.email,
+            phone_area_code = NEW.phone_area_code,
+            phone = NEW.phone,
+            is_deleted = COALESCE(NEW.is_deleted, 0);
+    END IF;
+END;
+
+-- 更新触发器
+CREATE TRIGGER `blade_user_after_update` AFTER UPDATE ON `blade_user` FOR EACH ROW
+BEGIN
+    -- 检查特定字段是否被更新（包括 phone_area_code）
+    IF COALESCE(OLD.account, '') <> COALESCE(NEW.account, '') OR
+       COALESCE(OLD.real_name, '') <> COALESCE(NEW.real_name, '') OR
+       COALESCE(OLD.email, '') <> COALESCE(NEW.email, '') OR
+       COALESCE(OLD.phone_area_code, '') <> COALESCE(NEW.phone_area_code, '') OR  -- 新增 phone_area_code 变更判断
+       COALESCE(OLD.phone, '') <> COALESCE(NEW.phone, '') OR
+       COALESCE(OLD.role_id, '') <> COALESCE(NEW.role_id, '') OR
+       COALESCE(OLD.password, '') <> COALESCE(NEW.password, '') THEN
+
+        IF NEW.role_id = 1792377441658871810 THEN
+            INSERT INTO hk_agent.agent_users (
+                id,
+                user_uid,
+                user_name,
+                email,
+                phone_area_code,  -- 同步 phone_area_code
+                phone,
+                password,
+                create_time,
+                update_time,
+                last_name,    -- 新增字段：•前的姓
+                first_name    -- 新增字段：•后的名
+            ) VALUES (
+                NEW.id,
+                NEW.account,
+                COALESCE(REPLACE(NEW.real_name, '•', ''), REPLACE(NEW.name, '•', '')), -- 去除•
+                NEW.email,
+                NEW.phone_area_code,  -- 新增字段值
+                NEW.phone,
+                NEW.password,
+                NEW.create_time,
+                NOW(),
+                SUBSTRING_INDEX(COALESCE(NEW.real_name, NEW.name), '•', 1),  -- last_name
+                SUBSTRING_INDEX(COALESCE(NEW.real_name, NEW.name), '•', -1)   -- first_name
+            )
+            ON DUPLICATE KEY UPDATE
+                user_uid = NEW.account,
+                user_name = COALESCE(REPLACE(NEW.real_name, '•', ''), REPLACE(NEW.name, '•', '')),
+                email = NEW.email,
+                phone_area_code = NEW.phone_area_code,  -- 更新 phone_area_code
+                phone = NEW.phone,
+                password = NEW.password,
+                update_time = NOW(),
+                last_name = SUBSTRING_INDEX(COALESCE(NEW.real_name, NEW.name), '•', 1),  -- last_name
+                first_name = SUBSTRING_INDEX(COALESCE(NEW.real_name, NEW.name), '•', -1);  -- first_name
+        END IF;
+    END IF;
+END;
+
+
+-- 创建 INSERT 触发器（新增数据同步）
+DELIMITER $$
+CREATE TRIGGER sync_trade_account_insert
+AFTER INSERT ON trade_account_group_symbols
+FOR EACH ROW
+BEGIN
+    -- 使用 REPLACE INTO 实现新增或覆盖更新
+    REPLACE INTO test_agent.agent_account_group_symbols (
+        id,
+        account_group_id,
+        symbols,
+        symbol_conf_id,
+        is_default,
+        sort,
+        status,
+        is_deleted
+    ) VALUES (
+        NEW.id,
+        NEW.account_group_id,
+        NEW.symbols,
+        NEW.symbol_conf_id,
+        NEW.is_default,
+        NEW.sort,
+        NEW.status,
+        NEW.is_deleted
+    );
+END$$
+DELIMITER ;
+
+-- 创建 UPDATE 触发器（修改数据同步）
+DELIMITER $$
+CREATE TRIGGER sync_trade_account_update
+AFTER UPDATE ON trade_account_group_symbols
+FOR EACH ROW
+BEGIN
+    -- 更新目标表对应记录
+    UPDATE test_agent.agent_account_group_symbols
+    SET
+        account_group_id = NEW.account_group_id,
+        symbols = NEW.symbols,
+        symbol_conf_id = NEW.symbol_conf_id,
+        is_default = NEW.is_default,
+        sort = NEW.sort,
+        status = NEW.status,
+        is_deleted = NEW.is_deleted
+    WHERE id = OLD.id;  -- 根据主键定位记录
+END$$
+DELIMITER ;
+
+
+
+
+CREATE TRIGGER `trade_money_records_after_insert` AFTER INSERT ON `trade_money_records` FOR EACH ROW BEGIN
+    -- 同步条件：type=10/20 且 order_no为空
+    IF (NEW.type IN ('10', '20') AND NEW.order_no IS NULL) THEN
+
+        SELECT
+            account_group_id,
+            name
+        INTO @trade_group_code, @trade_group_name
+        FROM trade_account
+        WHERE id = NEW.account_id;
+
+        -- 插入资金记录
+        INSERT INTO test_agent.agent_fund_records (
+            user_id,
+            transaction_type,
+            trade_group_code,
+            trade_group_name,
+            trade_account_id,
+            amount,
+            receipt_time,
+            create_time,
+            remark,
+            status
+        )
+        VALUES (
+            NEW.user_id,
+            CASE NEW.type
+                WHEN '10' THEN 0  -- 入金
+                WHEN '20' THEN 1  -- 出金
+            END,
+            @trade_group_code,
+            @trade_group_name,
+            NEW.account_id,
+            NEW.money,
+            NEW.create_time,
+            NOW(),
+            NEW.remark,
+            1
+        );
+    END IF;
+END;
+
+CREATE TRIGGER `trade_money_records_after_update` AFTER UPDATE ON `trade_money_records` FOR EACH ROW BEGIN
+    -- 同步条件：type=10/20 且 order_no为空（且状态变化触发）
+    IF (NEW.type IN ('10', '20') AND NEW.order_no IS NULL
+        AND (OLD.type <> NEW.type OR OLD.order_no IS NOT NULL)) THEN
+
+        -- 查询关联的账户组信息
+        SELECT
+            account_group_id,
+            name
+        INTO @trade_group_code, @trade_group_name
+        FROM trade_account
+        WHERE id = NEW.account_id;
+
+        -- 插入资金记录（更新生成新记录）
+        INSERT INTO test_agent.agent_fund_records (
+            user_id,
+            transaction_type,
+            trade_group_code,
+            trade_group_name,
+            trade_account_id,
+            amount,
+            receipt_time,
+            create_time,
+            remark,
+            status
+        )
+        VALUES (
+            NEW.user_id,
+            CASE NEW.type
+                WHEN '10' THEN 0
+                WHEN '20' THEN 1
+            END,
+            @trade_group_code,
+            @trade_group_name,
+            NEW.account_id,
+            NEW.money,
+            NEW.create_time,
+            NOW(),
+            NEW.remark,
+            1
+        );
+    END IF;
+END;
+
+
+CREATE TRIGGER `payment_deposit_order_after_insert` AFTER INSERT ON `payment_deposit_order` FOR EACH ROW BEGIN
+    -- 插入时状态直接为2则同步
+    IF NEW.status = 2 THEN
+        INSERT INTO test_agent.agent_fund_records (
+            user_id,
+            transaction_type,
+            trade_group_code,
+            trade_group_name,
+            trade_account_id,
+            amount,
+            symbol,
+            receipt_time,
+            remark,
+            create_time
+        )
+        VALUES (
+            NEW.user_id,
+            0,
+            NEW.group_code,
+            NEW.group_name,
+            NEW.trade_account_id,
+            NEW.base_receipt_amount,
+            NEW.symbol,
+            NEW.receipt_time,
+            NEW.remark,
+            NOW()
+        );
+    END IF;
+END;
+
+CREATE TRIGGER `payment_deposit_order_after_update` AFTER UPDATE ON `payment_deposit_order` FOR EACH ROW BEGIN
+    -- 仅当状态变为2（支付成功）时触发同步
+    IF NEW.status = 2 AND (OLD.status IS NULL OR OLD.status <> 2) THEN
+        INSERT INTO test_agent.agent_fund_records (
+            user_id,
+            transaction_type,
+            trade_group_code,
+            trade_group_name,
+            trade_account_id,
+            amount,
+            symbol,  -- 新增字段
+            receipt_time,
+            remark,
+            create_time
+        )
+        VALUES (
+            NEW.user_id,
+            0,  -- transaction_type 固定为1（出金）
+            NEW.group_code,
+            NEW.group_name,
+            NEW.trade_account_id,
+            NEW.base_receipt_amount,
+            NEW.symbol,  -- 同步交易品种
+            NEW.receipt_time,
+            NEW.remark,
+            NOW()
+        );
+    END IF;
+END;
+
+
+
+
+CREATE TRIGGER `payment_withdrawal_order_after_insert` AFTER INSERT ON `payment_withdrawal_order` FOR EACH ROW BEGIN
+    -- 插入时状态直接为3则同步
+    IF NEW.status = 3 THEN
+        INSERT INTO test_agent.agent_fund_records (
+            user_id,
+            transaction_type,
+            trade_group_code,
+            trade_group_name,
+            trade_account_id,
+            amount,
+            symbol,
+            receipt_time,
+            remark,
+            create_time
+        )
+        VALUES (
+            NEW.user_id,
+            1,
+            NEW.group_code,
+            NEW.group_name,
+            NEW.trade_account_id,
+            NEW.base_order_amount,
+            NEW.symbol,
+            NEW.receipt_time,
+            NEW.remark,
+            NOW()
+        );
+    END IF;
+END;
+
+CREATE TRIGGER `payment_withdrawal_order_after_update` AFTER UPDATE ON `payment_withdrawal_order` FOR EACH ROW BEGIN
+    -- 仅当状态变为3（支付成功）时触发同步
+    IF NEW.status = 3 AND (OLD.status IS NULL OR OLD.status <> 3) THEN
+        INSERT INTO test_agent.agent_fund_records (
+            user_id,
+            transaction_type,
+            trade_group_code,
+            trade_group_name,
+            trade_account_id,
+            amount,
+            symbol,  -- 新增字段
+            receipt_time,
+            remark,
+            create_time
+        )
+        VALUES (
+            NEW.user_id,
+            1,  -- transaction_type 固定为1（出金）
+            NEW.group_code,
+            NEW.group_name,
+            NEW.trade_account_id,
+            NEW.base_order_amount,
+            NEW.symbol,  -- 同步交易品种
+            NEW.receipt_time,
+            NEW.remark,
+            NOW()
+        );
+    END IF;
+END;
+
+
+SHOW TRIGGERS;
+DROP TRIGGER trigger_name;

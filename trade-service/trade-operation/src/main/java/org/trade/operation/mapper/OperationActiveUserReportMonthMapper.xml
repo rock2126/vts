@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.operation.mapper.OperationActiveUserReportMonthMapper">
+
+    <select id="getUserTableList"  resultType="org.trade.operation.entity.OperationActiveUserReportMonthEntity">
+        select * from operation_active_user_report_month
+        <where>
+            <if test="dto.startTime != null">
+                <![CDATA[ AND statistics_date >= #{dto.startTime} ]]>
+            </if>
+            <if test="dto.endTime != null">
+                <![CDATA[ AND  statistics_date <= #{dto.endTime} ]]>
+            </if>
+            <if test="dto.channelId != null">
+                <![CDATA[ AND  channel_id = #{dto.channelId} ]]>
+            </if>
+
+        </where>
+    </select>
+
+</mapper>

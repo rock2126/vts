@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.agent.mapper.UserStatisticsMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="userStatisticsResultMap" type="org.trade.agent.entity.UserStatisticsEntity">
+        <result column="id" property="id"/>
+        <result column="agent_id" property="agentId"/>
+        <result column="trade_volume" property="tradeVolume"/>
+        <result column="total_deposit" property="totalDeposit"/>
+        <result column="total_withdrawal" property="totalWithdrawal"/>
+        <result column="net_deposit" property="netDeposit"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="is_deleted" property="isDeleted"/>
+    </resultMap>
+
+
+    <select id="selectUserStatisticsPage" resultMap="userStatisticsResultMap">
+        select * from agent_user_statistics where is_deleted = 0
+    </select>
+
+
+    <select id="exportUserStatistics" resultType="org.trade.agent.excel.UserStatisticsExcel">
+        SELECT * FROM agent_user_statistics ${ew.customSqlSegment}
+    </select>
+
+    <select id="numberOfCustomers" resultType="java.lang.Long">
+        SELECT count(*) FROM agent_users where user_type=2
+        <if test="dto.startTime != null">
+            <![CDATA[ AND create_time >= STR_TO_DATE(#{dto.startTime}, '%Y-%m-%d %H:%i:%s') ]]>
+        </if>
+        <if test="dto.endTime != null">
+            <![CDATA[ AND  create_time <= STR_TO_DATE(CONCAT(#{dto.endTime}, '23:59:59'), '%Y-%m-%d %H:%i:%s')]]>
+        </if>
+        <if test="dto.userUid != null">
+            and user_uid = #{dto.userUid}
+        </if>
+        <if test="dto.userName != null">
+            and user_name LIKE CONCAT('%', #{dto.userName}, '%')
+        </if>
+        <if test="dto.phone != null">
+            and phone = #{dto.phone}
+        </if>
+        <if test="dto.email != null">
+            and email = #{dto.email}
+        </if>
+    </select>
+
+
+
+</mapper>

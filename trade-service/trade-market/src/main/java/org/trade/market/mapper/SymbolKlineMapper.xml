@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.market.mapper.SymbolKlineMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="symbolKlineResultMap" type="org.trade.market.entity.SymbolKlineEntity">
+        <result column="id" property="id"/>
+        <result column="symbol" property="symbol"/>
+        <result column="kline_time" property="klineTime"/>
+        <result column="kline_type" property="klineType"/>
+        <result column="open" property="open"/>
+        <result column="high" property="high"/>
+        <result column="low" property="low"/>
+        <result column="close" property="close"/>
+    </resultMap>
+
+
+    <select id="selectSymbolKlinePage" resultMap="symbolKlineResultMap">
+        select * from market_symbol_kline where is_deleted = 0
+    </select>
+
+
+    <select id="exportSymbolKline" resultType="org.trade.market.excel.SymbolKlineExcel">
+        SELECT * FROM market_symbol_kline ${ew.customSqlSegment}
+    </select>
+
+
+    <!-- 产品K线数据 分页（优化） 时间,开,高,低,收-->
+    <select id="symbolKlineHistory" resultType="java.lang.String" parameterType="org.trade.market.vo.SymbolKlineSearchVO">
+        select CONCAT_WS(',',
+            kline_time,
+            TRIM(TRAILING '.' FROM TRIM(TRAILING '0' FROM CAST(`open` AS CHAR))),
+            TRIM(TRAILING '.' FROM TRIM(TRAILING '0' FROM CAST(high AS CHAR))),
+            TRIM(TRAILING '.' FROM TRIM(TRAILING '0' FROM CAST(low AS CHAR))),
+            TRIM(TRAILING '.' FROM TRIM(TRAILING '0' FROM CAST(`close` AS CHAR)))
+        )
+        from market_symbol_kline
+        where 1 = 1
+        <if test="symbol != null and symbol != ''">
+            and symbol = #{symbol}
+        </if>
+        <if test="klineType != null and klineType != ''">
+            and kline_type = #{klineType}
+        </if>
+        <if test="klineTime != null and klineTime != ''">
+            and kline_time &lt; #{klineTime}
+        </if>
+        <if test="startKlineTime != null and startKlineTime != ''
+                and endKlineTime != null and endKlineTime != ''">
+            and kline_time between #{startKlineTime} and #{endKlineTime}
+        </if>
+        order by kline_time desc limit #{size}
+    </select>
+
+</mapper>

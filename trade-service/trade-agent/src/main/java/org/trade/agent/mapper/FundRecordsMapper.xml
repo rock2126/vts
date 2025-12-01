@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.agent.mapper.FundRecordsMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="fundRecordsResultMap" type="org.trade.agent.entity.FundRecordsEntity">
+        <result column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="transaction_type" property="transactionType"/>
+        <result column="trade_account_id" property="tradeAccountId"/>
+        <result column="amount" property="amount"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="receipt_time" property="receiptTime"/>
+        <result column="remark" property="remark"/>
+    </resultMap>
+
+
+    <select id="selectFundRecordsPage" resultMap="fundRecordsResultMap">
+        select * from agent_fund_records where is_deleted = 0
+    </select>
+
+
+    <select id="exportFundRecords" resultType="org.trade.agent.excel.FundRecordsExcel">
+        SELECT * FROM agent_fund_records ${ew.customSqlSegment}
+    </select>
+
+    <select id="selectFundStatsByUserIds" resultType="org.trade.agent.count.AgentFundStats">
+        <if test="userIds != null and userIds.size() > 0">
+            SELECT
+            user_id AS userId,
+            COALESCE(SUM(CASE WHEN transaction_type = 0 THEN amount ELSE 0 END), 0) AS totalDeposit,
+            COALESCE(SUM(CASE WHEN transaction_type = 1 THEN amount ELSE 0 END), 0) AS totalWithdrawal
+            FROM agent_fund_records
+            <where>
+                AND user_id IN
+                <foreach item="userId" collection="userIds" open="(" separator="," close=")">
+                    #{userId}
+                </foreach>
+                <if test="dto.startTime != null">
+                    <![CDATA[ AND create_time >= STR_TO_DATE(#{dto.startTime}, '%Y-%m-%d %H:%i:%s') ]]>
+                </if>
+                <if test="dto.endTime != null">
+                    <![CDATA[ AND create_time <=STR_TO_DATE(CONCAT(#{dto.endTime}, '23:59:59'), '%Y-%m-%d %H:%i:%s') ]]>
+                </if>
+            </where>
+            GROUP BY user_id
+        </if>
+
+        <if test="userIds == null or userIds.size() == 0">
+            SELECT NULL AS userId, NULL AS totalDeposit, NULL AS totalWithdrawal
+        </if>
+
+    </select>
+
+     <!--通过用户ID查询总入金总出金-->
+    <select id="selectOneFundStatsByUserIdsAndTime" resultType="org.trade.agent.count.AgentFundStats">
+        <if test="userIds != null and userIds.size() > 0">
+            SELECT
+            COALESCE(SUM(CASE WHEN transaction_type = 0 THEN amount ELSE 0 END), 0) AS totalDeposit,
+            COALESCE(SUM(CASE WHEN transaction_type = 1 THEN amount ELSE 0 END), 0) AS totalWithdrawal
+            FROM agent_fund_records
+            WHERE user_id IN
+            <foreach item="userId" collection="userIds" open="(" separator="," close=")">
+                #{userId}
+            </foreach>
+            <if test="dto.startTime != null">
+                <![CDATA[ AND create_time >=STR_TO_DATE(#{dto.startTime}, '%Y-%m-%d %H:%i:%s') ]]>
+            </if>
+            <if test="dto.endTime != null">
+                <![CDATA[ AND create_time <= STR_TO_DATE(CONCAT(#{dto.endTime}, '23:59:59'), '%Y-%m-%d %H:%i:%s')]]>
+            </if>
+            <if test="dto.userUid != null">
+                 AND user_id =(select id from  agent_users where user_uid=#{dto.userUid})
+            </if>
+            <if test="dto.phone != null">
+                AND user_id =(select phone from  agent_users where phone=#{dto.phone})
+            </if>
+            <if test="dto.userName != null">
+                AND user_id in(select id from  agent_users where  user_name LIKE CONCAT('%', #{dto.userName}, '%'))
+            </if>
+            <if test="dto.email != null">
+                AND user_id =(select id from  agent_users where email=#{dto.email})
+            </if>
+        </if>
+        <if test="userIds == null or userIds.size() == 0">
+            SELECT NULL AS totalDeposit, NULL AS totalWithdrawal
+        </if>
+    </select>
+
+    <select id="selectFundRecordsByPeriod" resultType="org.trade.agent.context.FundRecords">
+        SELECT r.*,a.name as accountGroupName from agent_fund_records r left join agent_trade_account a on r.trade_account_id=a.id
+        group by a.name
+    </select>
+
+
+    <select id="selectTotalFundRecordByTime" resultType="org.trade.agent.vo.FundRecordsCountVO">
+        SELECT
+        COALESCE(SUM(CASE WHEN transaction_type = 0 THEN amount ELSE 0 END), 0) AS totalDeposit,
+        COALESCE(SUM(CASE WHEN transaction_type = 1 THEN amount ELSE 0 END), 0) AS totalWithdrawal
+        FROM agent_fund_records
+        <where>
+            <if test="dto.startTime != null and dto.startTime!=''" >
+                <![CDATA[AND create_time >=STR_TO_DATE(#{dto.startTime}, '%Y-%m-%d %H:%i:%s')]]>
+            </if>
+            <if test="dto.endTime != null and dto.endTime!=''">
+                <![CDATA[AND create_time <= STR_TO_DATE(CONCAT(#{dto.endTime}, '23:59:59'), '%Y-%m-%d %H:%i:%s')]]>
+            </if>
+            <if test="dto.userUid != null and dto.userUid!=''">
+                AND user_id=(select id from agent_users where user_uid=#{dto.userUid})
+            </if>
+            <if test="dto.phone != null and dto.phone!=''">
+                AND user_id=(select id from agent_users where phone=#{dto.phone})
+            </if>
+            <if test="dto.email != null and dto.email!=''">
+                AND user_id=(select id from agent_users where email=#{dto.email})
+            </if>
+            <if test="dto.userName != null and dto.userName!=''">
+                AND user_id in (select id from agent_users where  user_name LIKE CONCAT('%', #{dto.userName}, '%'))
+            </if>
+            <if test="dto.userId != null">
+                AND user_id =#{dto.userId}
+            </if>
+            <!--代理商统计只查有邀请关系的-->
+            <if test="dto.userType!=null and dto.userType.status==2">
+                AND user_id IN (select id from agent_users where agent_id is not null)
+            </if>
+            <!--普通客户-->
+            <if test="dto.userType!=null and dto.userType.status==1">
+                AND user_id IN (select id from agent_users where user_type=1)
+            </if>
+        </where>
+    </select>
+
+    <select id="selectUserTotalFundRecordByTime" resultType="org.trade.agent.vo.FundRecordsCountVO">
+        SELECT
+        COALESCE(SUM(CASE WHEN transaction_type = 0 THEN amount ELSE 0 END), 0) AS totalDeposit,
+        COALESCE(SUM(CASE WHEN transaction_type = 1 THEN amount ELSE 0 END), 0) AS totalWithdrawal
+        FROM agent_fund_records
+        <where>
+            <if test="dto.startTime != null and dto.startTime!=''" >
+                <![CDATA[AND create_time >=STR_TO_DATE(#{dto.startTime}, '%Y-%m-%d %H:%i:%s')]]>
+            </if>
+            <if test="dto.endTime != null and dto.endTime!=''">
+                <![CDATA[AND create_time <= STR_TO_DATE(CONCAT(#{dto.endTime}, '23:59:59'), '%Y-%m-%d %H:%i:%s')]]>
+            </if>
+            <if test="dto.userUid != null and dto.userUid!=''">
+                AND user_id=(select id from agent_users where user_uid=#{dto.userUid})
+            </if>
+            <if test="dto.phone != null and dto.phone!=''">
+                AND user_id=(select id from agent_users where phone=#{dto.phone})
+            </if>
+            <if test="dto.email != null and dto.email!=''">
+                AND user_id=(select id from agent_users where email=#{dto.email})
+            </if>
+            <if test="dto.userName != null and dto.userName!=''">
+                AND user_id in (select id from agent_users where user_name LIKE CONCAT('%', #{dto.userName}, '%'))
+            </if>
+            <if test="dto.userId != null">
+                AND user_id =#{dto.userId}
+            </if>
+            <!--代理商统计只查有邀请关系的-->
+            <if test="dto.userType!=null and dto.userType.status==2">
+                AND user_id IN (select id from agent_users where user_type=2)
+            </if>
+            <!--普通客户-->
+            <if test="dto.userType!=null and dto.userType.status==1">
+                AND user_id IN (select id from agent_users where user_type=1)
+            </if>
+        </where>
+    </select>
+
+
+</mapper>

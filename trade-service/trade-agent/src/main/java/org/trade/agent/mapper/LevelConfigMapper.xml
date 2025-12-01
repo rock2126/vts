@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.agent.mapper.LevelConfigMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="levelConfigResultMap" type="org.trade.agent.entity.LevelConfigEntity">
+        <result column="id" property="id"/>
+        <result column="level_name" property="levelName"/>
+        <result column="trade_volume_min" property="tradeVolumeMin"/>
+        <result column="trade_volume_max" property="tradeVolumeMax"/>
+        <result column="user_count_min" property="userCountMin"/>
+        <result column="user_count_max" property="userCountMax"/>
+        <result column="net_deposit_min" property="netDepositMin"/>
+        <result column="net_deposit_max" property="netDepositMax"/>
+        <result column="net_value_min" property="netValueMin"/>
+        <result column="net_value_max" property="netValueMax"/>
+        <result column="evaluation_period" property="evaluationPeriod"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="is_deleted" property="isDeleted"/>
+    </resultMap>
+
+
+    <select id="selectLevelConfigPage" resultMap="levelConfigResultMap">
+        select * from agent_level_config where is_deleted = 0
+    </select>
+
+
+    <select id="exportLevelConfig" resultType="org.trade.agent.excel.LevelConfigExcel">
+        SELECT * FROM agent_level_config ${ew.customSqlSegment}
+    </select>
+
+</mapper>

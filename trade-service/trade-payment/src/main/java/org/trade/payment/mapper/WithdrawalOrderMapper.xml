@@ -1,0 +1,700 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.payment.mapper.WithdrawalOrderMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="withdrawalOrderResultMap" type="org.trade.payment.entity.WithdrawalOrderEntity">
+        <result column="id" property="id"/>
+        <result column="order_no" property="orderNo"/>
+        <result column="channel_order_no" property="channelOrderNo"/>
+        <result column="account" property="account"/>
+        <result column="channel_no" property="channelNo"/>
+        <result column="channel_no_value" property="channelNoValue"/>
+        <result column="group_code" property="groupCode"/>
+        <result column="balance" property="balance"/>
+        <result column="trade_account_id" property="tradeAccountId"/>
+        <result column="channel_reveal_name" property="channelRevealName"/>
+        <result column="group_name" property="groupName"/>
+        <result column="symbol" property="symbol"/>
+        <result column="base_currency" property="baseCurrency"/>
+        <result column="channel_name" property="channelName"/>
+        <result column="channel_type" property="channelType"/>
+        <result column="handling_fee" property="handlingFee"/>
+        <result column="base_handling_fee" property="baseHandlingFee"/>
+        <result column="order_amount" property="orderAmount"/>
+        <result column="base_order_amount" property="baseOrderAmount"/>
+        <result column="base_receipt_amount" property="baseReceiptAmount"/>
+        <result column="channel_handling_fee" property="channelHandlingFee"/>
+        <result column="channel_exchange_rate" property="channelExchangeRate"/>
+        <result column="exchange_difference_fee" property="exchangeDifferenceFee"/>
+        <result column="exchange_rate" property="exchangeRate"/>
+        <result column="address" property="address"/>
+        <result column="approver" property="approver"/>
+        <result column="approver_time" property="approverTime"/>
+        <result column="txid" property="txid"/>
+        <result column="status" property="status"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="is_deleted" property="isDeleted"/>
+    </resultMap>
+
+
+    <select id="selectWithdrawalOrderCPage" resultType="org.trade.payment.vo.WithdrawalOrderCPageVO">
+        SELECT * FROM (
+        select channel_no,status,address,trade_account_id,account,w.channel_order_no,w.create_time,w.order_no,w.base_order_amount,w.channel_name from payment_withdrawal_order w
+        <where>
+            <if test="dto.tradeAccountId != null">
+                AND w.trade_account_id = #{dto.tradeAccountId}
+            </if>
+            <if test="dto.account != null">
+                AND w.account = #{dto.account}
+            </if>
+            <if test="dto.userId != null">
+                AND w.user_id = #{dto.userId}
+            </if>
+            <if test="dto.channelOrderNo != null and dto.channelOrderNo!=''">
+                AND w.channel_order_no = #{dto.channelOrderNo}
+            </if>
+            <if test="dto.orderNo != null and dto.orderNo!=''">
+                AND w.order_no = #{dto.orderNo}
+            </if>
+            <if test="dto.channelType != null and dto.channelType!=''">
+                AND w.channel_type = #{dto.channelType}
+            </if>
+            <if test="dto.startTime != null">
+               AND w.create_time >= #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null">
+                AND w.create_time &lt;= #{dto.endTime}
+            </if>
+            AND w.is_deleted = 0
+        </where>
+
+        <if test="dto.channelType == null or dto.channelType == '' and dto.channelType=='balance'">
+            UNION ALL
+            select 'balance' as channel_no,3 as stauts,'' as address,account_id as trade_account_id,(select account from blade_user where user_id=m.user_id limit 0,1) as account,
+            m.id as channel_order_no,m.create_time,m.id as order_no,m.money as base_order_amount,'balance' as channel_name from trade_money_records m
+           <where>
+               AND m.type=20
+            <if test="dto.tradeAccountId != null">
+                AND m.account_id = #{dto.tradeAccountId}
+            </if>
+            <if test="dto.account != null">
+                AND m.user_id =(select id from blade_user where account= #{dto.account})
+            </if>
+            <if test="dto.userId != null">
+                AND m.user_id = #{dto.userId}
+            </if>
+            <if test="dto.channelOrderNo != null and dto.channelOrderNo!=''">
+                AND m.id = #{dto.channelOrderNo}
+            </if>
+            <if test="dto.orderNo != null and dto.orderNo!=''">
+                AND m.id = #{dto.orderNo}
+            </if>
+            <if test="dto.startTime != null">
+               AND m.create_time >=#{dto.startTime}
+            </if>
+            <if test="dto.endTime != null">
+              AND m.create_time  &lt;= #{dto.endTime}
+            </if>
+           </where>
+        </if>
+        ) as combined_results
+        ORDER BY create_time desc;
+
+    </select>
+
+    <select id="selectWithdrawalOrderPage" resultType="org.trade.payment.vo.WithdrawalOrderCommonVO">
+        select w.*,c.channel_reveal_name from payment_withdrawal_order w
+        left join payment_channel_config c on w.channel_id=c.id
+        <where>
+            <if test="dto.tradeAccountId != null">
+                AND w.trade_account_id = #{dto.tradeAccountId}
+            </if>
+            <if test="dto.status != null">
+                AND w.status = #{dto.status}
+            </if>
+            <if test="dto.orderNo != null and dto.orderNo!=''">
+                AND w.order_no = #{dto.orderNo}
+            </if>
+            <if test="dto.account != null">
+                AND w.account = #{dto.account}
+            </if>
+            <if test="dto.userId != null">
+                AND w.user_id = #{dto.userId}
+            </if>
+            <if test="dto.createStartTime != null">
+                <![CDATA[ AND w.create_time >= #{dto.createStartTime} ]]>
+            </if>
+            <if test="dto.createEndTime != null">
+                <![CDATA[ AND w.create_time <= #{dto.createEndTime} ]]>
+            </if>
+            <if test="dto.receiptStartTime != null">
+                <![CDATA[ AND w.receipt_time >= #{dto.receiptStartTime} ]]>
+            </if>
+            <if test="dto.receiptEndTime != null">
+                <![CDATA[ AND w.receipt_time <= #{dto.receiptEndTime} ]]>
+            </if>
+            AND w.is_deleted = 0
+        </where>
+        order by w.create_time desc
+    </select>
+
+<!--
+    <select id="selectClientWithdrawalOrderPage" resultType="org.trade.payment.vo.WithdrawalOrderCommonVO">
+        select * from (
+        select w.create_time,w.order_no,w.group_code,w.account,w.`status`,w.base_order_amount,
+        w.base_currency,w.trade_account_id,c.channel_reveal_name from payment_withdrawal_order w
+        left join payment_channel_config c on w.channel_id=c.id
+        <where>
+            <if test="dto.tradeAccountId != null">
+                AND w.trade_account_id = #{dto.tradeAccountId}
+            </if>
+            <if test="dto.userId != null">
+                AND w.user_id = #{dto.userId}
+            </if>
+            <if test="dto.startTime != null">
+                <![CDATA[ AND w.create_time >= #{dto.startTime} ]]>
+            </if>
+            <if test="dto.endTime != null">
+                <![CDATA[ AND w.create_time <= #{dto.endTime} ]]>
+            </if>
+            AND w.is_deleted = 0
+        </where>
+        UNION ALL
+        select tr.create_time,tr.id as order_no,tg.group_code,b.account,2 as `status`, tr.money,'USD' as base_currency,tr.account_id,'balance' as channel_reveal_name from trade_money_records tr
+        left join
+        trade_account ta on tr.account_id=ta.id
+        left join trade_account_group tg on ta.account_group_id=tg.id
+        left join blade_user b on b.id=tr.user_id
+        <where>
+            <if test="dto.tradeAccountId != null">
+                AND tr.trade_account_id = #{dto.tradeAccountId}
+            </if>
+            <if test="dto.userId != null">
+                AND tr.user_id = #{dto.userId}
+            </if>
+            <if test="dto.startTime != null">
+                <![CDATA[ AND tr.create_time >= #{dto.startTime} ]]>
+            </if>
+            <if test="dto.endTime != null">
+                <![CDATA[ AND tr.create_time <= #{dto.endTime} ]]>
+            </if>
+            AND tr.type=20
+        </where>
+        ) result
+        order by create_time desc
+
+    </select>
+-->
+    <select id="selectClientWithdrawalOrderPage" resultType="org.trade.payment.vo.WithdrawalOrderCommonVO">
+        select * from (
+        select w.*,c.channel_icon from payment_withdrawal_order w
+        left join payment_channel_config c on w.channel_id=c.id
+        <where>
+            <if test="dto.tradeAccountId != null">
+                AND w.trade_account_id = #{dto.tradeAccountId}
+            </if>
+            <if test="dto.userId != null">
+                AND w.user_id = #{dto.userId}
+            </if>
+            <if test="dto.startTime != null">
+                <![CDATA[ AND w.create_time >= #{dto.startTime} ]]>
+            </if>
+            <if test="dto.endTime != null">
+                <![CDATA[ AND w.create_time <= #{dto.endTime} ]]>
+            </if>
+            AND w.is_deleted = 0
+        </where>
+        ) result
+        order by create_time desc
+    </select>
+
+
+    <select id="selectWithdrawalOrderDetailPage" resultType="org.trade.payment.vo.WithdrawalOrderDetailCPageVO">
+        select * from (
+        SELECT
+        account,
+        channel_name AS channelName,
+        user_id,trade_account_id,
+        DATE_FORMAT(create_time, '%Y-%m-%d') AS orderTime,
+        SUM(CASE WHEN `status` = 3 THEN base_order_amount ELSE 0 END) AS baseOrderAmount,
+        SUM(CASE WHEN `status` = 3 THEN base_handling_fee ELSE 0 END) AS base_handling_fee,
+        SUM(CASE WHEN `status` = 3 THEN base_receipt_amount ELSE 0 END) AS base_receipt_amount,
+        MIN(balance) AS balance,
+        base_currency,
+        (SELECT COUNT(*)
+        FROM payment_withdrawal_order w
+        WHERE w.user_id = user_id AND w.is_deleted = 0) AS orderQuantity,  -- 用户所有天的累计订单数
+        (SELECT COUNT(*)
+        FROM payment_withdrawal_order w
+        WHERE w.user_id = user_id AND w.is_deleted = 0 AND w.status = 3) AS successOrderQuantity,
+        (SELECT sum(base_order_amount)
+        FROM payment_withdrawal_order w
+        WHERE w.user_id = user_id AND w.is_deleted = 0 AND w.status = 3) AS totalWithdrawalAmount,
+        address
+        FROM
+        payment_withdrawal_order
+        WHERE
+        is_deleted = 0
+        <if test="dto.tradeAccountId != null">
+            AND trade_account_id = #{dto.tradeAccountId}
+        </if>
+        <if test="dto.account != null and dto.account != ''">
+            AND account = #{dto.account}
+        </if>
+
+        <if test="dto.channelId != null">
+            AND channel_id = #{dto.channelId}
+        </if>
+        <if test="dto.startTime != null">
+            <![CDATA[ AND create_time >= #{dto.startTime} ]]>
+        </if>
+        <if test="dto.endTime != null">
+            <![CDATA[ AND create_time <= #{dto.endTime} ]]>
+        </if>
+        GROUP BY
+        account, DATE(create_time)
+        <if test="dto.channelType == null or dto.channelType == '' or dto.channelType == 'balance'">
+            UNION ALL
+            SELECT
+            (SELECT account FROM blade_user WHERE id = t1.user_id) AS account,
+            'balance' AS channel_name,
+            t1.user_id AS user_id,account_id as trade_account_id,
+            DATE(t1.create_time) AS orderTime,  -- 修改为 orderTime 与上面的字段名一致
+            SUM(t1.money) AS base_order_amount,  -- 使用 SUM 聚合
+            0 AS base_handling_fee,
+            SUM(t1.money) AS base_receipt_amount,
+            SUM(t1.new_balance) AS balance,  -- 使用 SUM 聚合
+            'USD' AS base_currency,
+            (SELECT COUNT(*)
+            FROM trade_money_records tm
+            WHERE tm.user_id = t1.user_id AND tm.type = 20) AS orderQuantity,  -- 用户所有天的累计订单数
+            (SELECT COUNT(*)
+            FROM trade_money_records tm
+            WHERE tm.user_id = t1.user_id AND tm.type = 20 AND tm.money > 0) AS successOrderQuantity,
+            (SELECT sum(money)
+            FROM trade_money_records w
+            WHERE w.user_id = t1.user_id and type=20) AS totalWithdrawalAmount,
+            '' AS address
+            FROM
+            trade_money_records AS t1
+            WHERE
+            t1.type = 20
+            <if test="dto.tradeAccountId != null">
+                AND t1.account_id = #{dto.tradeAccountId}
+            </if>
+            <if test="dto.account != null and dto.account != ''">
+                AND t1.user_id = #{select id from blade_user where account={dto.account}}
+            </if>
+            <if test="dto.startTime != null">
+                <![CDATA[ AND t1.create_time >= #{dto.startTime} ]]>
+            </if>
+            <if test="dto.channelId != null">
+                AND t1.channel_id = #{dto.channelId}
+            </if>
+            <if test="dto.endTime != null">
+                <![CDATA[ AND t1.create_time <= #{dto.endTime} ]]>
+            </if>
+            GROUP BY
+            t1.user_id, DATE(t1.create_time)
+        </if>
+        )result
+        ORDER BY orderTime DESC;
+    </select>
+
+    <select id="selectUserReportPage" resultType="org.trade.payment.vo.UserReportCountVO">
+        SELECT
+        account,-- 登录账号
+        trade_account_id as tradeAccountId,-- 交易账户
+        base_currency as baseCurrency,-- 货币类型
+        COALESCE(SUM(customerDepositAmount), 0) AS customerDepositAmount, -- 入金金额
+        COALESCE(SUM(customerWithdrawAmount),0) AS customerWithdrawAmount,-- 出金金额
+        COALESCE (SUM(depositSuccessQuantity),0) AS depositSuccessQuantity, -- 入金成功数
+        COALESCE(SUM(withdrawSuccessQuantity),0) AS withdrawSuccessQuantity,-- 出金成功数
+        COALESCE(SUM(customerDepositFee),0) AS depositHandlingFee,-- 入金手续费
+        COALESCE(SUM(customerWithdrawFee),0) AS withdrawHandlingFee,-- 出金手续费
+        COALESCE(SUM(depositOrderQuantity), 0) + COALESCE(SUM(withdrawalOrderQuantity), 0) AS orderQuantity,  -- 订单数量
+        COALESCE(SUM(withdrawalReceiptAmount),0) as withdrawalReceiptAmount -- 出金到账金额
+        FROM (
+        SELECT
+        account,
+        create_time,
+        trade_account_id,
+        base_currency,
+        NULL AS customerWithdrawAmount,
+        SUM(CASE WHEN status = 2 THEN base_receipt_amount ELSE 0 END) AS customerDepositAmount, -- 客户到账金额
+        NULL AS withdrawSuccessQuantity,
+        COUNT(CASE WHEN status = 2 THEN 1 END) AS depositSuccessQuantity,
+        NULL AS customerWithdrawFee,
+        SUM(CASE WHEN status = 2 THEN base_handling_fee ELSE 0 END) AS customerDepositFee,
+        NULL AS withdrawalOrderQuantity,
+        COUNT(*) AS depositOrderQuantity,
+        NULL AS withdrawalReceiptAmount,
+        SUM(CASE WHEN status = 2 THEN base_receipt_amount ELSE 0 END) as depositReceiptAmount
+        FROM payment_deposit_order
+        <where>
+            <if test="dto.startTime != null">
+                AND  <![CDATA[  receipt_time >= #{dto.startTime} ]]>
+            </if>
+            <if test="dto.endTime != null">
+                AND  <![CDATA[  receipt_time<=#{dto.endTime}  ]]>
+            </if>
+            <if test="dto.account != null">
+                AND account = #{dto.account}
+            </if>
+        </where>
+        GROUP BY trade_account_id, base_currency, account
+        UNION ALL
+        SELECT
+        account,
+        create_time,
+        trade_account_id,
+        base_currency,
+        SUM(CASE WHEN status = 3 THEN base_order_amount ELSE 0 END) AS customerWithdrawAmount, -- 出金金额
+        NULL AS customerDepositAmount,
+        COUNT(CASE WHEN status = 3 THEN 1 END) AS withdrawSuccessQuantity,
+        NULL AS depositSuccessQuantity,
+        SUM(CASE WHEN status = 3 THEN base_handling_fee ELSE 0 END) AS customerWithdrawFee,
+        NULL AS customerDepositFee,
+        COUNT(*) AS withdrawalOrderQuantity,
+        NULL AS depositOrderQuantity,
+        SUM(CASE WHEN status = 3 THEN base_receipt_amount ELSE 0 END) as withdrawalReceiptAmount, -- 出金到账金额（到渠道这）
+        NULL AS depositReceiptAmount
+        FROM payment_withdrawal_order
+        <where>
+            <if test="dto.startTime != null">
+                AND  <![CDATA[  receipt_time >= #{dto.startTime}]]>
+            </if>
+            <if test="dto.endTime != null">
+                AND  <![CDATA[  receipt_time <= #{dto.endTime}  ]]>
+            </if>
+            <if test="dto.account != null">
+                and account = #{dto.account}
+            </if>
+        </where>
+        GROUP BY
+        trade_account_id,
+        base_currency,account
+        ) AS combined
+        GROUP BY trade_account_id,base_currency,account
+        order by create_time desc
+    </select>
+
+    <select id="selectUserReportCount" resultType="org.trade.payment.vo.UserReportCountVO">
+        SELECT
+        account,-- 登录账号
+        trade_account_id as tradeAccountId,-- 交易账户
+        base_currency as baseCurrency,-- 货币类型
+        COALESCE(SUM(customerDepositAmount), 0) AS customerDepositAmount, -- 入金金额
+        COALESCE(SUM(customerWithdrawAmount),0) AS customerWithdrawAmount,-- 出金金额
+        COALESCE (SUM(depositSuccessQuantity),0) AS depositSuccessQuantity, -- 入金成功数
+        COALESCE(SUM(withdrawSuccessQuantity),0) AS withdrawSuccessQuantity,-- 出金成功数
+        COALESCE(SUM(customerDepositFee),0) AS depositHandlingFee,-- 入金手续费
+        COALESCE(SUM(customerWithdrawFee),0) AS withdrawHandlingFee,-- 出金手续费
+        COALESCE(SUM(depositOrderQuantity), 0) + COALESCE(SUM(withdrawalOrderQuantity), 0) AS orderQuantity,
+        COALESCE(SUM(withdrawalReceiptAmount),0) as withdrawalReceiptAmount -- 出金到账金额
+        FROM (
+        SELECT
+        account,
+        trade_account_id,
+        base_currency,
+        SUM(CASE WHEN status = 2 THEN base_order_amount ELSE 0 END) AS customerDepositAmount,-- 入金成功金额
+        NULL AS customerWithdrawAmount,
+        COUNT(CASE WHEN status = 2 THEN 1 END) AS depositSuccessesQuantity,-- 入金成功数量
+        NULL AS withdrawalSuccessesQuantity,
+        SUM(CASE WHEN status = 2 THEN base_handling_fee ELSE 0 END) AS customerDepositFee,  -- 成功入金手续费
+        NULL AS customerWithdrawFee,
+        COUNT(*) AS depositOrderQuantity, -- 入金订单数量
+        NULL AS withdrawalOrderQuantity,
+        SUM(base_receipt_amount) as deopsitReceiptAmount,  -- 到账金额
+        NULL AS withdrawalReceiptAmount
+        FROM
+        payment_deposit_order
+        <where>
+            <if test="dto.startTime != null">
+                and receipt_time >= #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null">
+                and receipt_time &lt;= #{dto.endTime}
+            </if>
+            <if test="dto.account != null">
+                and account = #{dto.account}
+            </if>
+        </where>
+        UNION ALL
+        SELECT
+        account,
+        trade_account_id,
+        base_currency,
+        SUM(CASE WHEN status = 3 THEN base_order_amount ELSE 0 END) AS customerWithdrawAmount,-- 出金成功金额
+        NULL AS customerDepositAmount,
+        COUNT(CASE WHEN status = 3 THEN 1 END) AS withdrawalSuccessesQuantity,     -- 出金成功数量
+        NULL AS depositSuccessesQuantity,
+        SUM(CASE WHEN status = 3 THEN base_handling_fee ELSE 0 END) AS customerWithdrawFee,  -- 成功出金手续费
+        NULL AS customerDepositFee,
+        COUNT(*) AS withdrawalOrderQuantity, -- 出金订单数量
+        NULL AS depositOrderQuantity,
+        SUM(base_receipt_amount) as withdrawalReceiptAmount,  -- 到账金额
+        NULL AS deopsitReceiptAmount
+        FROM
+        payment_withdrawal_order
+        <where>
+            <if test="dto.startTime != null">
+                and receipt_time >= #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null">
+                and receipt_time &lt;= #{dto.endTime}
+            </if>
+            <if test="dto.account != null">
+                and account = #{dto.account}
+            </if>
+        </where>
+        ) AS combined
+    </select>
+
+    <select id="selectChannelWithdrawalReportPage" resultType="org.trade.payment.vo.ChannelWithdrawalReportPageVO">
+        SELECT
+        channel_type,
+        channel_name,
+        channel_reveal_name,
+        symbol,
+        <if test="dto.timeType != null and dto.timeType.type=='day'">
+            DATE(create_time) AS statisticsDate,
+        </if>
+        <if test="dto.timeType != null and dto.timeType.type=='month'">
+            DATE_FORMAT(create_time, '%Y-%m') AS statisticsDate,  -- 转换为年月格式
+        </if>
+        COUNT(*) AS orderQuantity,              -- 出金订单数
+        SUM(CASE WHEN status = 3 THEN 1 ELSE 0 END) AS successesQuantity,  -- 出金成功数
+        SUM(CASE WHEN status = 3 THEN base_handling_fee ELSE 0 END) AS baseHandlingFee,     -- 客户出金手续费
+        SUM(CASE WHEN status = 3 THEN receipt_amount ELSE 0 END) AS channelWithdrawAmount,  -- 渠道出金金额
+        SUM(CASE WHEN status = 3 THEN receipt_amount+channel_handling_fee ELSE 0 END) AS channelWithdrawTotalAmount, -- 渠道出金金额合计
+        SUM(CASE WHEN status = 3 THEN channel_handling_fee ELSE 0 END) AS channelWithdrawFee, -- 渠道出金手续费
+        SUM(CASE WHEN status = 3 THEN order_amount ELSE 0 END) / NULLIF(SUM(CASE WHEN status = 3 THEN base_order_amount ELSE 0 END), 0) AS platformExchangeRate, -- 平台出金汇率
+        SUM(CASE WHEN status = 3 THEN base_order_amount ELSE 0 END) AS baseOrderAmount, -- 客户出金金额基准货币
+        SUM(CASE WHEN status = 3 THEN base_receipt_amount ELSE 0 END) AS customerReceiptAmount, -- 客户到账金额基准
+        COALESCE(SUM(CASE WHEN status = 3 THEN base_receipt_amount ELSE 0 END), 0) + COALESCE(SUM(CASE WHEN status = 3 THEN channel_handling_fee * channel_exchange_rate ELSE 0 END), 0) AS platformActualAmount,  -- 平台实际出金
+        SUM(CASE WHEN status = 3 THEN channel_handling_fee / channel_exchange_rate ELSE 0 END) AS platformWithdrawFee  -- 平台出金手续费
+        FROM
+        payment_withdrawal_order
+        <where>
+            <if test="dto.startTime != null">
+                <![CDATA[ AND create_time >= #{dto.startTime} ]]>
+            </if>
+            <if test="dto.endTime != null">
+                <![CDATA[ AND create_time <= #{dto.endTime} ]]>
+            </if>
+            <if test="dto.channelType != null">
+                AND channel_type = #{dto.channelType}
+            </if>
+        </where>
+        GROUP BY
+        channel_type,
+        symbol,
+        channel_no,
+        statisticsDate
+        order by statisticsDate desc
+    </select>
+
+
+    <select id="selectChannelWithdrawalReportCount" resultType="org.trade.payment.vo.ChannelWithdrawalReportPageVO">
+        SELECT
+        channel_type,
+        symbol,
+        <if test="dto.timeType != null and dto.timeType.type=='day'">
+            DATE(create_time) AS statisticsDate,
+        </if>
+        <if test="dto.timeType != null and dto.timeType.type=='month'">
+            DATE_FORMAT(create_time, '%Y-%m') AS statisticsDate,  -- 转换为年月格式
+        </if>
+        COUNT(*) AS orderQuantity,              -- 出金订单数
+        SUM(CASE WHEN status = 3 THEN 1 ELSE 0 END) AS successesQuantity,  -- 出金成功数
+        SUM(CASE WHEN status = 3 THEN base_handling_fee ELSE 0 END) AS baseHandlingFee,     -- 客户出金手续费
+        SUM(CASE WHEN status = 3 THEN receipt_amount ELSE 0 END) AS channelWithdrawAmount,  -- 渠道出金金额
+        SUM(CASE WHEN status = 3 THEN  receipt_amount+channel_handling_fee ELSE 0 END) AS channelWithdrawTotalAmount, -- 渠道出金金额合计
+        SUM(CASE WHEN status = 3 THEN channel_handling_fee ELSE 0 END) AS channelWithdrawFee, -- 渠道出金手续费
+        SUM(CASE WHEN status = 3 THEN order_amount ELSE 0 END) / NULLIF(SUM(CASE WHEN status = 3 THEN base_order_amount ELSE 0 END), 0) AS platformExchangeRate, -- 平台出金汇率
+        SUM(CASE WHEN status = 3 THEN base_order_amount ELSE 0 END) AS baseOrderAmount, -- 客户出金金额基准货币
+        SUM(CASE WHEN status = 3 THEN base_receipt_amount ELSE 0 END) AS customerReceiptAmount, -- 客户到账金额基准
+        COALESCE(SUM(CASE WHEN status = 3 THEN base_receipt_amount ELSE 0 END), 0) + COALESCE(SUM(CASE WHEN status = 3 THEN channel_handling_fee * channel_exchange_rate ELSE 0 END), 0) AS platformActualAmount,  -- 平台实际出金
+        SUM(CASE WHEN status = 3 THEN channel_handling_fee * channel_exchange_rate ELSE 0 END) AS platformWithdrawFee  -- 平台出金手续费
+        FROM
+        payment_withdrawal_order
+        <where>
+            <if test="dto.startTime != null">
+                <![CDATA[ AND create_time >= #{dto.startTime} ]]>
+            </if>
+            <if test="dto.endTime != null">
+                <![CDATA[ AND create_time <= #{dto.endTime} ]]>
+            </if>
+            <if test="dto.channelType != null">
+                AND channel_type = #{dto.channelType}
+            </if>
+        </where>
+    </select>
+
+
+    <select id="selectPlatformDwReportPage" resultType="org.trade.payment.vo.PlatformDwReportPageVO">
+        SELECT
+        statisticsDate,  -- 统计日期
+        symbol,          -- 币种
+        COALESCE(SUM(customerDepositAmount), 0) AS customerDepositAmount, -- 客户入金金额
+        COALESCE(SUM(customerWithdrawAmount), 0) AS customerWithdrawAmount, -- 客户出金金额
+        COALESCE(SUM(depositSuccessesQuantity), 0) AS depositSuccessesQuantity, -- 入金成功数
+        COALESCE(SUM(withdrawalSuccessesQuantity), 0) AS withdrawalSuccessesQuantity, -- 出金成功数
+        COALESCE(SUM(customerDepositFee), 0) AS customerDepositFee, -- 客户入金手续费
+        COALESCE(SUM(customerWithdrawFee), 0) AS customerWithdrawFee, -- 客户出金手续费
+        COALESCE(SUM(depositOrderQuantity), 0) + COALESCE(SUM(withdrawalOrderQuantity), 0) AS orderQuantity, -- 出入金订单数
+        COALESCE(SUM(platformDepositFee), 0) AS platformDepositFee,  -- 平台入金手续费
+        COALESCE(SUM(platformWithdrawFee), 0) AS platformWithdrawFee,  -- 平台出金手续费
+        COALESCE(SUM(platformDepositFee), 0) + COALESCE(SUM(platformWithdrawFee), 0) AS platformTotalFee, -- 平台手续费合计
+        COALESCE(SUM(baseReceiptAmount), 0) AS customrReceiptAmount -- 客户到账金额
+        FROM (
+        SELECT
+        <if test="dto.timeType != null and dto.timeType.type=='day'">
+            DATE(create_time) AS statisticsDate,
+        </if>
+        <if test="dto.timeType != null and dto.timeType.type=='month'">
+            DATE_FORMAT(create_time, '%Y-%m') AS statisticsDate,  -- 转换为年月格式
+        </if>
+        symbol,
+        SUM(CASE WHEN status = 2 THEN base_receipt_amount ELSE 0 END) AS customerDepositAmount, -- 客户入金金额
+        NULL AS customerWithdrawAmount,
+        COUNT(CASE WHEN status = 2 THEN 1 END) AS depositSuccessesQuantity, -- 入金成功数量
+        NULL AS withdrawalSuccessesQuantity,
+        SUM(CASE WHEN status = 2 THEN base_handling_fee ELSE 0 END) AS customerDepositFee,  -- 成功入金手续费
+        NULL AS customerWithdrawFee,
+        SUM(CASE WHEN status = 2 THEN channel_handling_fee ELSE 0 END) AS platformDepositFee,  -- 平台入金手续费
+        NULL AS platformWithdrawFee,
+        COUNT(*) AS depositOrderQuantity, -- 入金订单数量
+        NULL AS withdrawalOrderQuantity,
+        NULL AS baseReceiptAmount
+        FROM
+        payment_deposit_order
+        <where>
+            <if test="dto.startTime != null">
+                and receipt_time >= #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null">
+                and receipt_time &lt;= #{dto.endTime}
+            </if>
+        </where>
+        GROUP BY DATE(create_time), symbol
+        UNION ALL
+        SELECT
+        <if test="dto.timeType != null and dto.timeType.type=='day'">
+            DATE(create_time) AS statisticsDate,
+        </if>
+        <if test="dto.timeType != null and dto.timeType.type=='month'">
+            DATE_FORMAT(create_time, '%Y-%m') AS statisticsDate,  -- 转换为年月格式
+        </if>
+        symbol,
+        NULL AS customerDepositAmount,
+        SUM(CASE WHEN status = 3 THEN base_order_amount ELSE 0 END) AS customerWithdrawAmount, -- 客户出金金额
+        NULL AS depositSuccessesQuantity,
+        COUNT(CASE WHEN status = 3 THEN 1 END) AS withdrawalSuccessesQuantity, -- 出金成功数量
+        NULL AS customerDepositFee,
+        SUM(CASE WHEN status = 3 THEN base_handling_fee ELSE 0 END) AS customerWithdrawFee,  -- 成功出金手续费
+        NULL AS platformDepositFee,
+        SUM(CASE WHEN status = 3 THEN channel_handling_fee/channel_exchange_rate ELSE 0 END) AS platformWithdrawFee,  -- 平台出金手续费
+        NULL AS depositOrderQuantity,
+        COUNT(*) AS withdrawalOrderQuantity, -- 出金订单数量
+        SUM(CASE WHEN status = 3 THEN base_receipt_amount ELSE 0 END) AS baseReceiptAmount -- 到账金额
+        FROM
+        payment_withdrawal_order
+        <where>
+            <if test="dto.startTime != null">
+                <![CDATA[ AND create_time >= #{dto.startTime} ]]>
+            </if>
+            <if test="dto.endTime != null">
+                <![CDATA[ AND create_time <= #{dto.endTime} ]]>
+            </if>
+        </where>
+        GROUP BY
+        DATE(create_time),
+        symbol
+        ) AS combined
+        GROUP BY statisticsDate, symbol
+        ORDER BY statisticsDate DESC;
+    </select>
+
+    <select id="selectPlatformDwReportCount" resultType="org.trade.payment.vo.PlatformDwReportPageVO">
+        SELECT
+        statisticsDate,  -- 统计日期
+        symbol,          -- 币种
+        COALESCE(SUM(customerDepositAmount), 0) AS customerDepositAmount, -- 客户入金金额
+        COALESCE(SUM(customerWithdrawAmount), 0) AS customerWithdrawAmount, -- 客户出金金额
+        COALESCE(SUM(depositSuccessesQuantity), 0) AS depositSuccessesQuantity, -- 入金成功数
+        COALESCE(SUM(withdrawalSuccessesQuantity), 0) AS withdrawalSuccessesQuantity, -- 出金成功数
+        COALESCE(SUM(customerDepositFee), 0) AS customerDepositFee, -- 客户入金手续费
+        COALESCE(SUM(customerWithdrawFee), 0) AS customerWithdrawFee, -- 客户出金手续费
+        COALESCE(SUM(depositOrderQuantity), 0) + COALESCE(SUM(withdrawalOrderQuantity), 0) AS orderQuantity, -- 出入金订单数
+        COALESCE(SUM(platformDepositFee), 0) AS platformDepositFee,  -- 平台入金手续费
+        COALESCE(SUM(platformWithdrawFee), 0) AS platformWithdrawFee,  -- 平台出金手续费
+        COALESCE(SUM(platformDepositFee), 0) + COALESCE(SUM(platformWithdrawFee), 0) AS platformTotalFee, -- 平台手续费合计
+        COALESCE(SUM(baseReceiptAmount), 0) AS customrReceiptAmount -- 客户到账金额
+        FROM (
+        SELECT
+        <if test="dto.timeType != null and dto.timeType.type=='day'">
+            DATE(create_time) AS statisticsDate,
+        </if>
+        <if test="dto.timeType != null and dto.timeType.type=='month'">
+            DATE_FORMAT(create_time, '%Y-%m') AS statisticsDate,  -- 转换为年月格式
+        </if>
+        symbol,
+        SUM(CASE WHEN status = 2 THEN base_receipt_amount ELSE 0 END) AS customerDepositAmount, -- 客户入金金额
+        NULL AS customerWithdrawAmount,
+        COUNT(CASE WHEN status = 2 THEN 1 END) AS depositSuccessesQuantity, -- 入金成功数量
+        NULL AS withdrawalSuccessesQuantity,
+        SUM(CASE WHEN status = 2 THEN base_handling_fee ELSE 0 END) AS customerDepositFee,  -- 成功入金手续费
+        NULL AS customerWithdrawFee,
+        SUM(CASE WHEN status = 2 THEN channel_handling_fee ELSE 0 END) AS platformDepositFee,  -- 平台入金手续费
+        NULL AS platformWithdrawFee,
+        COUNT(*) AS depositOrderQuantity, -- 入金订单数量
+        NULL AS withdrawalOrderQuantity,
+        NULL AS baseReceiptAmount
+        FROM
+        payment_deposit_order
+        <where>
+            <if test="dto.startTime != null">
+                <![CDATA[ AND create_time >= #{dto.startTime} ]]>
+            </if>
+            <if test="dto.endTime != null">
+                <![CDATA[ AND create_time <= #{dto.endTime} ]]>
+            </if>
+        </where>
+        UNION ALL
+        SELECT
+        <if test="dto.timeType != null and dto.timeType.type=='day'">
+            DATE(create_time) AS statisticsDate,
+        </if>
+        <if test="dto.timeType != null and dto.timeType.type=='month'">
+            DATE_FORMAT(create_time, '%Y-%m') AS statisticsDate,  -- 转换为年月格式
+        </if>
+        symbol,
+        NULL AS customerDepositAmount,
+        SUM(CASE WHEN status = 3 THEN base_order_amount ELSE 0 END) AS customerWithdrawAmount, -- 出金成功金额
+        NULL AS depositSuccessesQuantity,
+        COUNT(CASE WHEN status = 3 THEN 1 END) AS withdrawalSuccessesQuantity, -- 出金成功数量
+        NULL AS customerDepositFee,
+        SUM(CASE WHEN status = 3 THEN base_handling_fee ELSE 0 END) AS customerWithdrawFee,  -- 成功出金手续费
+        NULL AS platformDepositFee,
+        SUM(CASE WHEN status = 3 THEN channel_handling_fee/channel_exchange_rate ELSE 0 END) AS platformWithdrawFee,  -- 平台出金手续费
+        NULL AS depositOrderQuantity,
+        COUNT(*) AS withdrawalOrderQuantity, -- 出金订单数量
+        SUM(CASE WHEN status = 3 THEN base_receipt_amount ELSE 0 END) AS baseReceiptAmount -- 到账金额
+        FROM
+        payment_withdrawal_order
+        <where>
+            <if test="dto.startTime != null">
+                <![CDATA[ AND create_time >= #{dto.startTime} ]]>
+            </if>
+            <if test="dto.endTime != null">
+                <![CDATA[ AND create_time <= #{dto.endTime} ]]>
+            </if>
+        </where>
+        ) AS combined
+    </select>
+</mapper>

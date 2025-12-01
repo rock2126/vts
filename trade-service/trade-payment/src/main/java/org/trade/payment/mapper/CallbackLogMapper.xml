@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.payment.mapper.CallbackLogMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="callbackLogResultMap" type="org.trade.payment.entity.CallbackLogEntity">
+        <result column="id" property="id"/>
+        <result column="callback_type" property="callbackType"/>
+        <result column="channel_no" property="channelNo"/>
+        <result column="order_no" property="orderNo"/>
+        <result column="symbol" property="symbol"/>
+        <result column="address" property="address"/>
+        <result column="amount" property="amount"/>
+        <result column="status" property="status"/>
+        <result column="txid" property="txid"/>
+        <result column="memo" property="memo"/>
+        <result column="block_height" property="blockHeight"/>
+        <result column="block_time" property="blockTime"/>
+        <result column="data_body" property="dataBody"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="is_deleted" property="isDeleted"/>
+    </resultMap>
+
+
+    <select id="selectCallbackLogPage" resultMap="callbackLogResultMap">
+        select * from payment_callback_log where is_deleted = 0
+    </select>
+
+
+    <select id="exportCallbackLog" resultType="org.trade.payment.excel.CallbackLogExcel">
+        SELECT * FROM payment_callback_log ${ew.customSqlSegment}
+    </select>
+
+</mapper>

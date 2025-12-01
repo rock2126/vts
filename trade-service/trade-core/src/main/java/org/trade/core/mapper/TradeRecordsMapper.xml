@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.core.mapper.TradeRecordsMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="tradeRecordsResultMap" type="org.trade.core.entity.TradeRecordsEntity">
+        <result column="id" property="id"/>
+        <result column="trade_account_id" property="tradeAccountId"/>
+        <result column="order_id" property="orderId"/>
+        <result column="bag_order_id" property="bagOrderId"/>
+        <result column="symbol" property="symbol"/>
+        <result column="buy_sell" property="buySell"/>
+        <result column="trading_volume" property="tradingVolume"/>
+        <result column="trade_amount" property="tradeAmount"/>
+        <result column="start_price" property="startPrice"/>
+        <result column="trade_price" property="tradePrice"/>
+        <result column="price_value_id" property="priceValueId"/>
+        <result column="in_out" property="inOut"/>
+        <result column="leverage_multiple" property="leverageMultiple"/>
+        <result column="profit" property="profit"/>
+        <result column="exchange_rate" property="exchangeRate"/>
+        <result column="handling_fees" property="handlingFees"/>
+        <result column="interest_fees" property="interestFees"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <select id="selectTradeRecordsPage" resultType="org.trade.core.vo.page.TradeRecordsPageVO">
+        select
+            distinct r.*, s.sub_symbol, s.symbol_decimal, s.img_url, s.alias,
+            a.id as account_id, a.name as account_name, u.account as user_account, u.name as user_name,
+            bo.margin_type
+        from trade_records r
+        left join trade_symbols s on r.symbol = s.symbol
+        left join trade_account a on r.trade_account_id = a.id
+        left join trade_account_group g on g.id=a.account_group_id
+        left join crm_client c on a.client_id = c.id
+        left join blade_user u on a.client_id = u.id
+        left join trade_bag_order bo on r.bag_order_id = bo.id
+        where 1 = 1
+        <if test="operationId != null and operationId != ''">
+            and (FIND_IN_SET(c.client_group_id, (select m.client_group from crm_manager m where m.id = #{operationId})) or c.id = #{operationId})
+        </if>
+        <if test="tradeRecordsSearch.userAccount != null and tradeRecordsSearch.userAccount != ''">
+            and u.account like '%${tradeRecordsSearch.userAccount}%'
+        </if>
+        <if test="tradeRecordsSearch.clientId != null and tradeRecordsSearch.clientId != ''">
+            and a.client_id = #{tradeRecordsSearch.clientId}
+        </if>
+        <if test="tradeRecordsSearch.accountId != null and tradeRecordsSearch.accountId != ''">
+            and a.id = #{tradeRecordsSearch.accountId}
+        </if>
+        <if test="tradeRecordsSearch.orderId != null and tradeRecordsSearch.orderId != ''">
+            and r.order_id = #{tradeRecordsSearch.orderId}
+        </if>
+        <if test="tradeRecordsSearch.bagOrderId != null and tradeRecordsSearch.bagOrderId != ''">
+            and r.bag_order_id = #{tradeRecordsSearch.bagOrderId}
+        </if>
+        <if test="tradeRecordsSearch.tradeRecordsId != null and tradeRecordsSearch.tradeRecordsId != ''">
+            and r.id = #{tradeRecordsSearch.tradeRecordsId}
+        </if>
+        <if test="tradeRecordsSearch.symbol != null and tradeRecordsSearch.symbol != ''">
+            and r.symbol like '%${tradeRecordsSearch.symbol}%'
+        </if>
+        <if test="tradeRecordsSearch.inOut != null">
+            and r.in_out = #{tradeRecordsSearch.inOut}
+        </if>
+        <if test="tradeRecordsSearch.startTime != null and tradeRecordsSearch.endTime != null">
+            and r.create_time between #{tradeRecordsSearch.startTime} and #{tradeRecordsSearch.endTime}
+        </if>
+        <if test="usableTime != null">
+            and r.create_time > #{usableTime}
+        </if>
+        <!-- 筛选真实模拟-->
+        <if test="tradeRecordsSearch.isSimulate != null">
+            and g.is_simulate = #{tradeRecordsSearch.isSimulate}
+        </if>
+        <if test="tradeRecordsSearch.emailOrPhone != null and tradeRecordsSearch.emailOrPhone != ''">
+            and (u.email like '%${tradeRecordsSearch.emailOrPhone}%' OR u.phone like '%${tradeRecordsSearch.emailOrPhone}%')
+        </if>
+
+        <!-- 排序 -->
+        <choose>
+            <when test="tradeRecordsSearch.orderByField != null and tradeRecordsSearch.orderByField != '' and tradeRecordsSearch.orderBy != null">
+                order by r.${tradeRecordsSearch.orderByField} ${tradeRecordsSearch.orderBy}
+            </when>
+            <otherwise>
+                order by r.create_time desc
+            </otherwise>
+        </choose>
+    </select>
+
+    <resultMap id="tradeRecordCountMap" type="org.trade.core.vo.TradeRecordCountVO">
+        <result column="order_id" property="orderId"/>
+        <result column="bag_order_id" property="bagOrderId"/>
+        <result column="trading_volume" property="tradingVolume"/>
+        <result column="profit" property="profit"/>
+        <result column="handling_fees" property="handlingFees"/>
+        <result column="interest_fees" property="interestFees"/>
+        <result column="trade_price" property="tradePrice"/>
+        <result column="start_price" property="startPrice"/>
+    </resultMap>
+
+    <select id="tradeRecordCount" resultMap="tradeRecordCountMap">
+        select
+            r.order_id, r.bag_order_id,
+            sum(r.trading_volume) as trading_volume,
+            sum(r.profit) as profit,
+            sum(r.interest_fees) as interest_fees,
+            sum(r.handling_fees) as handling_fees,
+            (select sum(r1.start_price*r1.trading_volume)/sum(r1.trading_volume) from trade_records r1 where
+            r1.in_out = '10'
+            <if test="orderId != null">
+                and r1.order_id = #{orderId}
+            </if>
+            <if test="bagOrderId != null">
+                and r1.bag_order_id = #{bagOrderId}
+            </if>
+            ) as start_price,
+            (select sum(r2.trade_price*r2.trading_volume)/sum(r2.trading_volume) from trade_records r2 where
+            r2.in_out = '20'
+            <if test="orderId != null">
+                and r2.order_id = #{orderId}
+            </if>
+            <if test="bagOrderId != null">
+                and r2.bag_order_id = #{bagOrderId}
+            </if>
+            ) as trade_price
+        from trade_records r
+        where 1 = 1
+        <if test="orderId != null">
+            and r.order_id = #{orderId}
+        </if>
+        <if test="bagOrderId != null">
+            and r.bag_order_id = #{bagOrderId}
+        </if>
+        <if test="inOut != null">
+            and r.in_out = #{inOut}
+        </if>
+        <!-- group by r.order_id, r.bag_order_id -->
+    </select>
+
+    <!-- 采集交易额 -->
+    <select id="collectTradeAmount" resultType="org.trade.core.vo.CollectTradeAmountVO">
+        select
+            count(r.id) as trade_count,
+            IFNULL(sum(r.trade_amount), 0) as trade_amount
+        from trade_records r
+        left join trade_account a on r.trade_account_id = a.id
+        left join trade_account_group ag on a.account_group_id = ag.id
+        where ag.is_simulate = 0 and r.create_time between #{startTime} and #{endTime}
+    </select>
+
+</mapper>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.springblade.plugin.email.mapper.EmailPlatAddressMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="receiverResultMap" type="org.springblade.plugin.email.entity.EmailPlatAddress">
+        <result column="id" property="id"/>
+        <result column="create_user" property="createUser"/>
+        <result column="create_dept" property="createDept"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="update_user" property="updateUser"/>
+        <result column="status" property="status"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="name" property="name"/>
+        <result column="group_desc" property="groupDesc"/>
+        <result column="group_element" property="groupElement"/>
+    </resultMap>
+
+
+    <select id="selectReceiverPage" resultMap="receiverResultMap">
+        select * from blade_email_plat_address where is_deleted = 0
+    </select>
+
+
+    <select id="getReceiverNames" resultType="java.lang.String">
+        SELECT
+        name
+        FROM
+        blade_email_plat_address
+        WHERE
+        id IN
+        <foreach collection="array" item="ids" index="index" open="(" close=")" separator=",">
+            #{ids}
+        </foreach>
+        and is_deleted = 0
+    </select>
+    <select id="getReceiverByIds" resultMap="receiverResultMap">
+        SELECT
+        *
+        FROM
+        blade_email_plat_address
+        WHERE
+        id IN
+        <foreach collection="array" item="ids" index="index" open="(" close=")" separator=",">
+            #{ids}
+        </foreach>
+        and is_deleted = 0
+    </select>
+
+
+</mapper>

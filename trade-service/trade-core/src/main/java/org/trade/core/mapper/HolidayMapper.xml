@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.core.mapper.HolidayMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="holidayResultMap" type="org.trade.core.entity.HolidayEntity">
+        <result column="id" property="id"/>
+        <result column="start_time" property="startTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="describe_info" property="describeInfo"/>
+        <result column="symbols" property="symbols"/>
+        <result column="status" property="status"/>
+        <result column="repeat_year" property="repeatYear"/>
+        <result column="is_deleted" property="isDeleted"/>
+    </resultMap>
+
+
+    <select id="selectHolidayPage" resultMap="holidayResultMap">
+        select * from trade_holiday where is_deleted = 0
+    </select>
+
+    <!-- 交易品种是否假期 -->
+    <select id="symbolIsHoliday" resultMap="holidayResultMap">
+        select h.* from (
+            SELECT th.*, substring_index(substring_index(th.symbols, ',', b.help_topic_id + 1), ',', -1) AS symbol_path_str
+            FROM trade_holiday th
+            JOIN mysql.help_topic b ON b.help_topic_id &lt; length(th.symbols) - length(REPLACE(th.symbols, ',', '')) + 1
+            where th.is_deleted = 0 and th.status = "1"
+        ) h
+        cross join view_symbol_path vsp on vsp.symbol_path like REPLACE(h.symbol_path_str, '*', '%') or vsp.symbol = h.symbols
+        where vsp.is_deleted = 0 and vsp.symbol = #{symbol}
+        and #{dateTime}
+        BETWEEN IF(h.repeat_year=1, STR_TO_DATE(CONCAT(#{dateTime.year}, DATE_FORMAT(h.start_time, '-%m-%d %H:%i:%s'), ' %H:%i:%s'), '%Y-%m-%d %H:%i:%s'), h.start_time)
+        AND IF(h.repeat_year=1, STR_TO_DATE(CONCAT(#{dateTime.year}, DATE_FORMAT(h.end_time, '-%m-%d %H:%i:%s'), ' %H:%i:%s'), '%Y-%m-%d %H:%i:%s'), h.end_time);
+    </select>
+
+    <!-- 交易品种假期 -->
+    <select id="symbolHoliday" resultType="org.trade.core.vo.SymbolHolidayVO">
+        select h.*, vsp.symbol, vsp.symbol_path
+        from (
+            SELECT th.*, substring_index(substring_index(th.symbols, ',', b.help_topic_id + 1), ',', -1) AS symbol_path_str
+            FROM trade_holiday th
+            JOIN mysql.help_topic b ON b.help_topic_id &lt; length(th.symbols) - length(REPLACE(th.symbols, ',', '')) + 1
+            where th.is_deleted = 0 and th.status = "1"
+        ) h
+        cross join view_symbol_path vsp on vsp.symbol_path like REPLACE(h.symbol_path_str, '*', '%') or vsp.symbol = h.symbols
+        where vsp.is_deleted = 0 and vsp.status = 1
+    </select>
+</mapper>

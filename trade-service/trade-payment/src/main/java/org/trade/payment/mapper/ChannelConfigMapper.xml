@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.payment.mapper.ChannelConfigMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="channelConfigResultMap" type="org.trade.payment.entity.ChannelConfigEntity">
+        <result column="id" property="id"/>
+        <result column="funds_type" property="fundsType"/>
+        <result column="channel_no_value" property="channelNoValue"/>
+        <result column="channel_reveal_name" property="channelRevealName"/>
+        <result column="exchange_rate_id" property="exchangeRateId"/>
+        <result column="channel_exchange_rate" property="channelExchangeRate"/>
+        <result column="channel_menchant_no" property="channelMenchantNo"/>
+        <result column="channel_api_key" property="channelApiKey"/>
+        <result column="channel_api_url" property="channelApiUrl"/>
+        <result column="channel_type" property="channelType"/>
+        <result column="collection_type" property="collectionType"/>
+        <result column="symbol" property="symbol"/>
+        <result column="channel_icon" property="channelIcon"/>
+        <result column="base_currency" property="baseCurrency"/>
+        <result column="channel_settlement_currency" property="channelSettlementCurrency"/>
+        <result column="channel_sort" property="channelSort"/>
+        <result column="channel_single_fixed_fee" property="channelSingleFixedFee"/>
+        <result column="channel_trade_percentage_fee" property="channelTradePercentageFee"/>
+        <result column="user_single_least_fee" property="userSingleLeastFee"/>
+        <result column="user_single_fixed_fee" property="userSingleFixedFee"/>
+        <result column="user_channel_trade_percentage_fee" property="userChannelTradePercentageFee"/>
+        <result column="channel_single_least_fee" property="channelSingleLeastFee"/>
+        <result column="single_amount_min" property="singleAmountMin"/>
+        <result column="single_amount_max" property="singleAmountMax"/>
+        <result column="status" property="status"/>
+        <result column="remark" property="remark"/>
+        <result column="notice" property="notice"/>
+        <result column="explanation" property="explanation"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="is_deleted" property="isDeleted"/>
+    </resultMap>
+
+
+    <select id="selectChannelConfigPage" resultType="org.trade.payment.vo.ChannelConfigPageVO">
+        select * from payment_channel_config
+        <where>
+            <if test="dto.channelName != null and dto.channelName!=''">
+                and channel_name= #{dto.channelName}
+            </if>
+            <if test="dto.symbol != null and dto.symbol!=''">
+                and symbol = #{dto.symbol}
+            </if>
+            <if test="dto.fundsType != null">
+                and funds_type = #{dto.fundsType}
+            </if>
+            AND is_deleted = 0
+        </where>
+        order by create_time desc
+
+    </select>
+
+
+    <select id="fundsMethodPageList" resultType="org.trade.payment.vo.PaymentMethodVO">
+        select c.*,e.exchange_ratio as exchangeRate,e.base_currency from payment_channel_config c left join payment_exchange_rate e on c.exchange_rate_id=e.id
+        <where>
+            <if test="dto.fundsType != null">
+                and c.funds_type= #{dto.fundsType}
+            </if>
+            AND c.is_deleted = 0 AND c.status=1
+        </where>
+        order by c.channel_sort desc
+
+    </select>
+
+
+
+
+</mapper>

@@ -1,0 +1,86 @@
+/*
+ *      Copyright (c) 2018-2028, Chill Zhuang All rights reserved.
+ *
+ *  Redistribution and use in source and binary forms, with or without
+ *  modification, are permitted provided that the following conditions are met:
+ *
+ *  Redistributions of source code must retain the above copyright notice,
+ *  this list of conditions and the following disclaimer.
+ *  Redistributions in binary form must reproduce the above copyright
+ *  notice, this list of conditions and the following disclaimer in the
+ *  documentation and/or other materials provided with the distribution.
+ *  Neither the name of the dreamlu.net developer nor the names of its
+ *  contributors may be used to endorse or promote products derived from
+ *  this software without specific prior written permission.
+ *  Author: Chill 庄骞 (smallchill@163.com)
+ */
+package org.trade.listener.service.impl;
+
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
+import io.jsonwebtoken.lang.Assert;
+import org.springblade.common.utils.I18nUtil;
+import org.springblade.core.redis.cache.BladeRedis;
+import org.springblade.core.tool.api.R;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springblade.common.constant.RedisKey;
+import org.trade.core.entity.SymbolsEntity;
+import org.trade.core.feign.ISymbolsClient;
+import org.trade.listener.service.IExchangeSettlementService;
+
+import java.math.BigDecimal;
+
+/**
+ * 结汇记录表 服务实现类
+ *
+ * @author trade
+ * @since 2024-08-08
+ */
+@Service
+public class ExchangeSettlementServiceImpl implements IExchangeSettlementService {
+
+	@Autowired
+	private BladeRedis bladeRedis;
+	@Autowired
+	private ISymbolsClient symbolsClient;
+
+	/**
+	 * 结汇
+	 * @param exchangeCurrency
+	 * @param exchangeMoney
+	 * @param settlementCurrency
+	 * @return
+	 */
+	@Override
+	public BigDecimal exchangeSettlement(String exchangeCurrency, BigDecimal exchangeMoney, String settlementCurrency) {
+		BigDecimal exchangeRate = BigDecimal.ZERO;
+
+		// 查询结汇产品
+		SymbolsEntity symbol = null;
+		R<SymbolsEntity> symbolR1 = symbolsClient.getSymbol(exchangeCurrency + settlementCurrency);
+		if (symbolR1.isSuccess()) symbol = symbolR1.getData();
+		if (symbol == null) {
+			R<SymbolsEntity> symbolR2 = symbolsClient.getSymbol(settlementCurrency + exchangeCurrency);
+			if (symbolR2.isSuccess()) symbol = symbolR2.getData();
+		}
+		Assert.notNull(symbol, I18nUtil.language("validate.not_null", "exchangeSymbols"));
+
+		// 获取产品行情 TODO 汇率查询交易品种的
+		Object priceObj = bladeRedis.getHashOps().get(RedisKey.MARKET_LATEST_PRICE, symbol.getSymbol());
+		Assert.notNull(priceObj, I18nUtil.language("validate.not_market_price_null"));
+		JSONObject priceJson = JSON.parseObject(priceObj.toString());
+		JSONObject priceData = priceJson.getJSONObject("priceData");
+		exchangeRate = priceData.getBigDecimal("sell");
+
+		// 计算结汇金额
+		BigDecimal settlementMoney = BigDecimal.ZERO;
+		if ((exchangeCurrency+settlementCurrency).equalsIgnoreCase(symbol.getSymbol()))
+			settlementMoney = exchangeMoney.multiply(exchangeRate);
+		else
+			settlementMoney = exchangeMoney.divide(exchangeRate, 8, BigDecimal.ROUND_DOWN);
+
+		return settlementMoney;
+	}
+
+}

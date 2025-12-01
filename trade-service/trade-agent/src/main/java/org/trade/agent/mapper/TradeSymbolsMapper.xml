@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.agent.mapper.TradeSymbolsMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="tradeSymbolsResultMap" type="org.trade.agent.entity.AgentTradeSymbolsEntity">
+        <result column="id" property="id"/>
+        <result column="symbol" property="symbol"/>
+        <result column="alias" property="alias"/>
+        <result column="symbol_group_id" property="symbolGroupId"/>
+        <result column="symbol_decimal" property="symbolDecimal"/>
+        <result column="classify" property="classify"/>
+        <result column="img_url" property="imgUrl"/>
+        <result column="status" property="status"/>
+        <result column="remark" property="remark"/>
+        <result column="is_deleted" property="isDeleted"/>
+    </resultMap>
+
+
+    <select id="selectTradeSymbolsPage" resultMap="tradeSymbolsResultMap">
+        select * from agent_trade_symbols where is_deleted = 0
+    </select>
+
+
+    <select id="exportTradeSymbols" resultType="org.trade.agent.excel.TradeSymbolsExcel">
+        SELECT * FROM agent_trade_symbols ${ew.customSqlSegment}
+    </select>
+
+    <select id="selectBySymbolGroupId" resultMap="tradeSymbolsResultMap">
+        SELECT * FROM agent_trade_symbols
+        WHERE symbol_group_id = #{symbolGroupId}
+    </select>
+
+</mapper>

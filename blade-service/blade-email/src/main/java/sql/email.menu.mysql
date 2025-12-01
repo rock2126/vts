@@ -1,0 +1,72 @@
+INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
+VALUES (1231504378051366903, 0, 'email', '邮件管理', 'menu', '/email', 'iconfont iconicon_cspace', 8, 1, 0, 1, '', 0);
+INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
+VALUES (1231504378051366904, 1231504378051366903, 'config', '邮箱配置', 'menu', '/plugin/email/config', NULL, 1, 1, 0, 1, NULL, 0);
+INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
+VALUES (1231504378051366905, 1231504378051366904, 'config_add', '新增', 'add', '/plugin/email/config/add', 'plus', 1, 2, 1, 1, NULL, 0);
+INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
+VALUES (1231504378051366906, 1231504378051366904, 'config_edit', '修改', 'edit', '/plugin/email/config/edit', 'form', 2, 2, 2, 1, NULL, 0);
+INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
+VALUES (1231504378051366907, 1231504378051366904, 'config_delete', '删除', 'delete', '/api/blade-email/config/remove', 'delete', 3, 2, 3, 1, NULL, 0);
+INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
+VALUES (1231504378051366908, 1231504378051366904, 'config_view', '查看', 'view', '/plugin/email/config/view', 'file-text', 4, 2, 2, 1, NULL, 0);
+INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
+VALUES (1231504378051366909, 1231504378051366903, 'inbox', '收件箱', 'menu', '/plugin/email/inbox', 'iconfont iconicon_work', 3, 1, 0, 1, '', 0);
+INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
+VALUES (1231504378051366910, 1231504378051366909, 'inbox_add', '新增', 'add', '/plugin/email/inbox/add', 'plus', 1, 2, 1, 1, NULL, 0);
+INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
+VALUES (1231504378051366911, 1231504378051366909, 'inbox_edit', '修改', 'edit', '/plugin/email/inbox/edit', 'form', 2, 2, 2, 1, NULL, 0);
+INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
+VALUES (1231504378051366912, 1231504378051366909, 'inbox_delete', '删除', 'delete', '/api/blade-email/inbox/remove', 'delete', 3, 2, 3, 1, NULL, 0);
+INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
+VALUES (1231504378051366913, 1231504378051366909, 'inbox_view', '查看', 'view', '/plugin/email/inbox/view', 'file-text', 4, 2, 2, 1, NULL, 0);
+INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
+VALUES (1231504378051366914, 1231504378051366903, 'outbox', '发件箱', 'menu', '/plugin/email/outbox', 'iconfont iconicon_send', 2, 1, 0, 1, '', 0);
+INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
+VALUES (1231504378051366915, 1231504378051366914, 'outbox_add', '新增', 'add', '/plugin/email/outbox/add', 'plus', 1, 2, 1, 1, NULL, 0);
+INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
+VALUES (1231504378051366916, 1231504378051366914, 'outbox_edit', '修改', 'edit', '/plugin/email/outbox/edit', 'form', 2, 2, 2, 1, NULL, 0);
+INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
+VALUES (1231504378051366917, 1231504378051366914, 'outbox_delete', '删除', 'delete', '/api/blade-email/outbox/remove', 'delete', 3, 2, 3, 1, NULL, 0);
+INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
+VALUES (1231504378051366918, 1231504378051366914, 'outbox_view', '查看', 'view', '/plugin/email/outbox/view', 'file-text', 4, 2, 2, 1, NULL, 0);
+INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
+VALUES (1231504378051366919, 1231504378051366903, 'platfrom', '平台发件人', 'menu', '/plugin/email/platfrom', 'iconfont iconicon_send', 4, 1, 0, 1, '', 0);
+INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
+VALUES (1231504378051366920, 1231504378051366919, 'platfrom_add', '新增', 'add', '/plugin/email/platfrom/add', 'plus', 1, 2, 1, 1, NULL, 0);
+INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
+VALUES (1231504378051366921, 1231504378051366919, 'platfrom_edit', '修改', 'edit', '/plugin/email/platfrom/edit', 'form', 2, 2, 2, 1, NULL, 0);
+INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
+VALUES (1231504378051366922, 1231504378051366919, 'platfrom_delete', '删除', 'delete', '/api/blade-email/platfrom/remove', 'delete', 3, 2, 3, 1, NULL, 0);
+INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
+VALUES (1231504378051366923, 1231504378051366919, 'platfrom_view', '查看', 'view', '/plugin/email/platfrom/view', 'file-text', 4, 2, 2, 1, NULL, 0);
+INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
+VALUES (1231590023688048647, 1231504378051366903, 'plataddress', '平台收件人', 'menu', '/plugin/email/plataddress', 'iconfont iconicon_principal', 5, 1, 0, 1, '', 0);
+INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
+VALUES (1231590023688048648, 1231590023688048647, 'plataddress_add', '新增', 'add', '/plugin/email/plataddress/add', 'plus', 1, 2, 1, 1, NULL, 0);
+INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
+VALUES (1231590023688048649, 1231590023688048647, 'plataddress_edit', '修改', 'edit', '/plugin/email/plataddress/edit', 'form', 2, 2, 2, 1, NULL, 0);
+INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
+VALUES (1231590023688048650, 1231590023688048647, 'plataddress_delete', '删除', 'delete', '/api/blade-email/plataddress/remove', 'delete', 3, 2, 3, 1, NULL, 0);
+INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
+VALUES (1231590023688048651, 1231590023688048647, 'plataddress_view', '查看', 'view', '/plugin/email/plataddress/view', 'file-text', 4, 2, 2, 1, NULL, 0);
+INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
+VALUES (1231879163285532673, 1231504378051366903, 'template', '邮件模版', 'menu', '/plugin/email/template', 'iconfont iconicon_doc', 6, 1, 0, 1, '', 0);
+INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
+VALUES (1231879163285532674, 1231879163285532673, 'template_add', '新增', 'add', '/plugin/email/template/add', 'plus', 1, 2, 1, 1, NULL, 0);
+INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
+VALUES (1231879163285532675, 1231879163285532673, 'template_edit', '修改', 'edit', '/plugin/email/template/edit', 'form', 2, 2, 2, 1, NULL, 0);
+INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
+VALUES (1231879163285532676, 1231879163285532673, 'template_delete', '删除', 'delete', '/api/blade-email/template/remove', 'delete', 3, 2, 3, 1, NULL, 0);
+INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
+VALUES (1231879163285532677, 1231879163285532673, 'template_view', '查看', 'view', '/plugin/email/template/view', 'file-text', 4, 2, 2, 1, NULL, 0);
+INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
+VALUES (1231879189009199110, 1231504378051366903, 'strategy', '发送策略', 'menu', '/plugin/email/strategy', 'iconfont iconicon_savememo', 7, 1, 0, 1, '', 0);
+INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
+VALUES (1231879189009199111, 1231879189009199110, 'strategy_add', '新增', 'add', '/plugin/email/strategy/add', 'plus', 1, 2, 1, 1, NULL, 0);
+INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
+VALUES (1231879189009199112, 1231879189009199110, 'strategy_edit', '修改', 'edit', '/plugin/email/strategy/edit', 'form', 2, 2, 2, 1, NULL, 0);
+INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
+VALUES (1231879189009199113, 1231879189009199110, 'strategy_delete', '删除', 'delete', '/api/blade-email/strategy/remove', 'delete', 3, 2, 3, 1, NULL, 0);
+INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
+VALUES (1231879189009199114, 1231879189009199110, 'strategy_view', '查看', 'view', '/plugin/email/strategy/view', 'file-text', 4, 2, 2, 1, NULL, 0);

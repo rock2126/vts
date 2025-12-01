@@ -1,0 +1,354 @@
+CREATE TRIGGER `after_trade_records_insert` AFTER INSERT ON `trade_records` FOR EACH ROW BEGIN
+    DECLARE v_open_time TIMESTAMP;
+    DECLARE v_is_simulate INT DEFAULT 1; -- 默认值为1（模拟账户）
+    DECLARE v_group_name VARCHAR(128);   -- 用于存储组名称
+    DECLARE v_group_id INT;               -- 用于存储 group_id
+
+    -- 获取 trade_bag_order 的 create_time、trade_account_group 的 is_simulate、group_name 和 id
+    SELECT
+        tbo.create_time,
+        tag.is_simulate,
+        tag.group_name,  -- 获取 group_name
+        tag.id           -- 获取 group_id
+    INTO
+        v_open_time,
+        v_is_simulate,
+        v_group_name,
+        v_group_id
+    FROM trade_account ta
+    INNER JOIN trade_account_group tag ON ta.account_group_id = tag.id
+    INNER JOIN trade_bag_order tbo ON tbo.id = NEW.bag_order_id
+    WHERE ta.id = NEW.trade_account_id;
+
+    -- 仅当 in_out='20' 且 is_simulate=0（真实交易）同步
+    IF NEW.in_out = '20' AND v_is_simulate = 0 THEN
+        INSERT INTO test_agent.agent_trade_records (
+            id,                          -- 新增同步 ID
+            user_id,
+            trade_account_id,
+            trade_direction,
+            trade_volume,
+            realized_profit_loss,
+            order_no,
+            symbol,
+            open_time,
+            create_time,
+            handling_fees,              -- 新增字段
+            trade_group_name,           -- 新增字段
+            trade_group_id                    -- 同步 group_id
+        )
+        VALUES (
+            NEW.id,                     -- 使用新插入的 ID
+            NEW.user_id,
+            NEW.trade_account_id,
+            CASE
+                WHEN NEW.buy_sell IN ('10', 'BUY', 'buy') THEN 2
+                WHEN NEW.buy_sell IN ('20', 'SELL', 'sell') THEN 1
+                ELSE 0
+            END,
+            NEW.trading_volume,
+            COALESCE(NEW.profit, 0.00000000),
+            CAST(NEW.order_id AS CHAR),
+            NEW.symbol,
+            v_open_time,
+            NEW.create_time,
+            COALESCE(NEW.handling_fees, 0.00000000), -- 新增字段的值
+            v_group_name,                 -- 同步 group_name
+            v_group_id                    -- 同步 group_id
+        );
+    END IF;
+END;
+
+CREATE TRIGGER `after_trade_records_update` AFTER UPDATE ON `trade_records` FOR EACH ROW BEGIN
+    DECLARE v_open_time TIMESTAMP;
+    DECLARE v_is_simulate INT DEFAULT 1; -- 默认值为1（模拟账户）
+    DECLARE v_group_name VARCHAR(128);   -- 用于存储组名称
+    DECLARE v_group_id INT;               -- 用于存储 group_id
+
+    -- 获取 trade_bag_order 的 create_time、trade_account_group 的 is_simulate、group_name 和 id
+    SELECT
+        tbo.create_time,
+        tag.is_simulate,
+        tag.group_name,  -- 获取 group_name
+        tag.id           -- 获取 group_id
+    INTO
+        v_open_time,
+        v_is_simulate,
+        v_group_name,
+        v_group_id
+    FROM trade_account ta
+    INNER JOIN trade_account_group tag ON ta.account_group_id = tag.id
+    INNER JOIN trade_bag_order tbo ON tbo.id = NEW.bag_order_id
+    WHERE ta.id = NEW.trade_account_id;
+
+    -- 仅当 in_out='20' 且 is_simulate=0（真实交易）同步
+    IF NEW.in_out = '20' AND v_is_simulate = 0 THEN
+        INSERT INTO hk_agent.agent_trade_records (
+            id,                          -- 新增同步 ID
+            user_id,
+            trade_account_id,
+            trade_direction,
+            trade_volume,
+            realized_profit_loss,
+            order_no,
+            symbol,
+            open_time,
+            create_time,
+            handling_fees,              -- 新增字段
+            trade_group_name,           -- 新增字段
+            trade_group_id                    -- 同步 group_id
+        )
+        VALUES (
+            NEW.id,                     -- 使用新插入的 ID
+            NEW.user_id,
+            NEW.trade_account_id,
+            CASE
+                WHEN NEW.buy_sell IN ('10', 'BUY', 'buy') THEN 2
+                WHEN NEW.buy_sell IN ('20', 'SELL', 'sell') THEN 1
+                ELSE 0
+            END,
+            NEW.trading_volume,
+            COALESCE(NEW.profit, 0.00000000),
+            CAST(NEW.order_id AS CHAR),
+            NEW.symbol,
+            v_open_time,
+            NEW.create_time,
+            COALESCE(NEW.handling_fees, 0.00000000), -- 新增字段的值
+            v_group_name,                 -- 同步 group_name
+            v_group_id                    -- 同步 group_id
+        );
+    END IF;
+END;
+
+
+CREATE TRIGGER `trade_symbol_group_after_insert` AFTER INSERT ON `trade_symbol_group` FOR EACH ROW BEGIN
+    INSERT INTO hk_agent.agent_trade_symbol_group (
+        id,                 -- 同步 ID
+        parent_id,
+        group_name,
+        remark
+    )
+    VALUES (
+        NEW.id,            -- 使用新插入的 ID
+        NEW.parent_id,
+        NEW.group_name,
+        NEW.remark
+    );
+END;
+
+CREATE TRIGGER `trade_symbol_group_after_update` AFTER UPDATE ON `trade_symbol_group` FOR EACH ROW BEGIN
+    UPDATE hk_agent.agent_trade_symbol_group
+    SET
+        parent_id = NEW.parent_id,
+        group_name = NEW.group_name,
+        remark = NEW.remark
+    WHERE id = NEW.id;  -- 根据 ID 更新
+END;
+
+
+
+CREATE TRIGGER `trade_symbols_after_insert` AFTER INSERT ON `trade_symbols` FOR EACH ROW BEGIN
+    INSERT INTO hk_agent.agent_trade_symbols (
+        id,                 -- 同步 ID
+        symbol,
+        alias,
+        symbol_group_id,
+        symbol_decimal,
+        classify,
+        img_url,
+        status,
+        remark,
+        is_deleted
+    )
+    VALUES (
+        NEW.id,            -- 使用新插入的 ID
+        NEW.symbol,
+        NEW.alias,
+        NEW.symbol_group_id,
+        NEW.symbol_decimal,
+        NEW.classify,
+        NEW.img_url,
+        NEW.status,
+        NEW.remark,
+        NEW.is_deleted
+    );
+END;
+
+CREATE TRIGGER `trade_symbols_after_update` AFTER UPDATE ON `trade_symbols` FOR EACH ROW BEGIN
+    UPDATE hk_agent.agent_trade_symbols
+    SET
+        symbol = NEW.symbol,
+        alias = NEW.alias,
+        symbol_group_id = NEW.symbol_group_id,
+        symbol_decimal = NEW.symbol_decimal,
+        classify = NEW.classify,
+        img_url = NEW.img_url,
+        status = NEW.status,
+        remark = NEW.remark,
+        is_deleted = NEW.is_deleted
+    WHERE id = NEW.id;  -- 根据 ID 更新
+END;
+
+
+
+
+CREATE TRIGGER `trade_account_group_after_insert` AFTER INSERT ON `trade_account_group` FOR EACH ROW BEGIN
+    INSERT INTO hk_agent.agent_account_group (
+        id,                 -- 同步 ID
+        group_code,
+        group_name,
+        remark,
+        is_deleted
+    )
+    VALUES (
+        NEW.id,           -- 使用新插入的 ID
+        NEW.group_code,
+        NEW.group_name,
+        NEW.remark,
+        NEW.is_deleted
+    );
+END;
+
+CREATE TRIGGER `trade_account_group_after_update` AFTER UPDATE ON `trade_account_group` FOR EACH ROW BEGIN
+    UPDATE hk_agent.agent_account_group
+    SET
+        group_code = NEW.group_code,
+        group_name = NEW.group_name,
+        remark = NEW.remark,
+        is_deleted = NEW.is_deleted
+    WHERE id = NEW.id;  -- 根据 ID 更新
+END;
+
+
+
+CREATE TRIGGER `trade_account_after_insert` AFTER INSERT ON `trade_account` FOR EACH ROW BEGIN
+    INSERT INTO hk_agent.agent_trade_account (
+        id,
+        user_id,
+        account_group_id,
+        name,
+        money,
+        currency_unit,
+        status,
+        remark,
+        create_time,
+        is_deleted
+    )
+    VALUES (
+        NEW.id,
+        NEW.client_id,  -- 假设 user_id 与 client_id 相同
+        NEW.account_group_id,
+        NEW.name,
+        NEW.money,
+        NEW.currency_unit,
+        NEW.status,
+        NEW.remark,
+        NEW.create_time,
+        NEW.is_deleted
+    );
+END;
+
+CREATE TRIGGER `trade_account_after_update` AFTER UPDATE ON `trade_account` FOR EACH ROW BEGIN
+    UPDATE hk_agent.agent_trade_account
+    SET
+        account_group_id = NEW.account_group_id,
+        name = NEW.name,
+        money = NEW.money,
+        currency_unit = NEW.currency_unit,
+        status = NEW.status,
+        remark = NEW.remark,
+        create_time = NEW.create_time,
+        is_deleted = NEW.is_deleted
+    WHERE id = NEW.id;
+END;
+
+
+
+
+CREATE TRIGGER `blade_user_after_insert` AFTER INSERT ON `blade_user` FOR EACH ROW BEGIN
+    -- 避免同步普通用户（角色 role_id=1792377441658871810）
+    IF NEW.role_id=1792377441658871810 THEN
+        INSERT INTO hk_agent.agent_users (
+            id,
+            user_type,
+            user_uid,
+            password,
+            user_name,
+            email,
+            phone_area_code,
+            phone,
+            create_time,
+            is_deleted
+        )
+        VALUES (
+            NEW.id,
+            NEW.user_type,
+            NEW.account,
+            NEW.password,
+            COALESCE(NEW.real_name, NEW.name), -- 优先取real_name，其次name
+            NEW.email,
+            NEW.phone_area_code,
+            NEW.phone,
+            COALESCE(NEW.create_time, NOW()),  -- 默认当前时间
+            COALESCE(NEW.is_deleted, 0)
+        )
+        ON DUPLICATE KEY UPDATE
+            user_type = NEW.user_type,
+            user_uid = NEW.account,
+            password = NEW.password,
+            user_name = COALESCE(NEW.real_name, NEW.name),
+            email = NEW.email,
+            phone_area_code = NEW.phone_area_code,
+            phone = NEW.phone,
+            is_deleted = COALESCE(NEW.is_deleted, 0);
+    END IF;
+END;
+
+CREATE TRIGGER `blade_user_after_update` AFTER UPDATE ON `blade_user` FOR EACH ROW BEGIN
+    -- 仅同步普通用户（role_id=1792377441658871810）
+    IF NEW.role_id=1792377441658871810 THEN
+        -- 先尝试更新
+        UPDATE agent_users
+        SET
+            user_type = NEW.user_type,
+            user_uid = NEW.account,
+            password = NEW.password,
+            user_name = COALESCE(NEW.real_name, NEW.name),
+            email = NEW.email,
+            phone_area_code = NEW.phone_area_code,
+            phone = NEW.phone,
+            is_deleted = COALESCE(NEW.is_deleted, 0)
+        WHERE id = OLD.id; -- 主键不可更新，用OLD.id定位
+
+        -- 若更新影响0行（如首次升级为代理商）
+        IF ROW_COUNT() = 0 THEN
+            INSERT INTO agent_users (
+                id,
+                user_type,
+                user_uid,
+                password,
+                user_name,
+                email,
+                phone_area_code,
+                phone,
+                create_time,
+                is_deleted
+            )
+            VALUES (
+                NEW.id,
+                NEW.user_type,
+                NEW.account,
+                NEW.password,
+                COALESCE(NEW.real_name, NEW.name),
+                NEW.email,
+                NEW.phone_area_code,
+                NEW.phone,
+                COALESCE(NEW.create_time, NOW()),
+                COALESCE(NEW.is_deleted, 0)
+            );
+        END IF;
+    ELSE
+        -- 若用户类型变为非代理商，删除同步数据
+        DELETE FROM agent_users WHERE id = OLD.id;
+    END IF;
+END;

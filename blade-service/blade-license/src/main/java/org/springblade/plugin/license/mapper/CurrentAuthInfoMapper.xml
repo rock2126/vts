@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.springblade.plugin.license.mapper.CurrentAuthInfoMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="currentAuthInfoResultMap" type="org.springblade.plugin.license.entity.CurrentAuthInfo">
+        <result column="id" property="id"/>
+        <result column="create_user" property="createUser"/>
+        <result column="create_dept" property="createDept"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_user" property="updateUser"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="status" property="status"/>
+        <result column="is_deleted" property="isDeleted"/>
+
+        <result column="license_id" property="licenseId"/>
+        <result column="public_key" property="publicKey"/>
+        <result column="secret_type" property="secretType"/>
+        <result column="encrypt_lic" property="encryptLic"/>
+        <result column="available" property="available"/>
+        <result column="last_export_id" property="lastExportId"/>
+        <result column="last_export_time" property="lastExportTime"/>
+        <result column="trade_count" property="tradeCount"/>
+        <result column="trade_amount" property="tradeAmount"/>
+    </resultMap>
+
+
+    <select id="selectLicensePage" resultMap="currentAuthInfoResultMap">
+        select * from blade_license_current_auth where is_deleted = 0
+    </select>
+
+</mapper>

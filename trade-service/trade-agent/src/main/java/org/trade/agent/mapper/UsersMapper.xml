@@ -1,0 +1,447 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.agent.mapper.UsersMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="usersResultMap" type="org.trade.agent.entity.UsersEntity">
+        <result column="id" property="id"/>
+        <result column="level_id" property="levelId"/>
+        <result column="user_type" property="userType"/>
+        <result column="agent_id" property="agentId"/>
+        <result column="user_uid" property="userUid"/>
+        <result column="password" property="password"/>
+        <result column="user_name" property="userName"/>
+        <result column="email" property="email"/>
+        <result column="phone_area_code" property="phoneAreaCode"/>
+        <result column="phone" property="phone"/>
+        <result column="money" property="money"/>
+        <result column="create_time" property="createTime"/>
+        <result column="is_deleted" property="isDeleted"/>
+    </resultMap>
+
+
+    <select id="selectUsersPage" resultType="org.trade.agent.vo.UsersVO">
+        select
+         (SELECT COUNT(1) FROM agent_users AS child WHERE
+        child.agent_id = u.id AND child.is_deleted = 0) > 0
+         AS hasChildren,
+        (SELECT topAgent.user_name
+        FROM agent_users AS topAgent
+        WHERE topAgent.id = u.agent_id AND topAgent.is_deleted = 0) AS topAgentName,
+        u.*
+        from agent_users u
+        <where>
+            and u.is_deleted = 0
+            <if test="dto.userType != null">
+                and u.user_type =#{dto.userType.status}
+            </if>
+            <if test="dto.agentId != null">
+              <!--运营后台-->
+            <if test="dto.platformType != null and dto.platformType.status==1">
+                and u.agent_id = #{dto.agentId}
+            </if>
+            </if>
+            <!--代理商后台-->
+            <if test="dto.platformType != null and dto.platformType.status==2 and dto.agentId!=null">
+                and u.id = #{dto.agentId}
+            </if>
+
+            <if test="dto.userName != null">
+                <if test="dto.userType == null">
+                    <!--如果是代理商列表，没有绑定的普通用户不查-->
+                    and u.user_name  LIKE CONCAT('%', #{dto.userName}, '%') and agent_id is not null
+                </if>
+                <if test="dto.userType != null and  dto.userType.status==1">
+                    and u.user_name LIKE CONCAT('%', #{dto.userName}, '%')
+                </if>
+            </if>
+            <if test="dto.phone != null">
+                <if test="dto.userType == null">
+                    <!--如果是代理商列表，没有绑定的普通用户不查-->
+                    and u.phone = #{dto.phone} and agent_id is not null
+                </if>
+                <if test="dto.userType != null and  dto.userType.status==1">
+                    and u.phone = #{dto.phone}
+                </if>
+
+            </if>
+            <if test="dto.email != null">
+                <if test="dto.userType == null">
+                    <!--如果是代理商列表，没有绑定的普通用户不查-->
+                    and u.email = #{dto.email} and agent_id is not null
+                </if>
+                <if test="dto.userType != null and  dto.userType.status==1">
+                    and u.email = #{dto.email}
+                </if>
+
+            </if>
+            <if test="dto.userUid != null">
+            <if test="dto.userType == null">
+                <!--如果是代理商列表，没有绑定的普通用户不查-->
+                and u.user_uid = #{dto.userUid} and agent_id is not null
+            </if>
+             <if test="dto.userType != null and  dto.userType.status==1">
+                    and u.user_uid = #{dto.userUid}
+             </if>
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectAllUsersPage" resultType="org.trade.agent.vo.UsersVO">
+        select
+        (SELECT topAgent.user_name
+        FROM agent_users AS topAgent
+        WHERE topAgent.id = u.agent_id AND topAgent.is_deleted = 0) AS topAgentName,
+        u.*
+        from agent_users u
+        <where>
+            and u.is_deleted = 0
+            <if test="dto.userType != null">
+                and u.user_type =#{dto.userType.status}
+            </if>
+            <if test="dto.regStartTime != null and dto.regStartTime != ''">
+               <![CDATA[ AND u.create_time >= STR_TO_DATE(#{dto.regStartTime}, '%Y-%m-%d %H:%i:%s') ]]>
+            </if>
+            <if test="dto.regEndTime != null and dto.regEndTime != ''">
+               <![CDATA[ AND u.create_time <= STR_TO_DATE(CONCAT(#{dto.regEndTime}, '23:59:59'), '%Y-%m-%d %H:%i:%s') ]]>
+            </if>
+            <if test="dto.userName != null">
+                and u.user_name LIKE CONCAT('%', #{dto.userName}, '%')
+            </if>
+            <if test="dto.phone != null">
+                and u.phone = #{dto.phone}
+            </if>
+            <if test="dto.email != null">
+                and u.email = #{dto.email}
+            </if>
+            <if test="dto.userUid != null">
+               and u.user_uid = #{dto.userUid}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+
+
+    <select id="selectUsersList" resultType="org.trade.agent.vo.UsersVO">
+        select
+        (SELECT COUNT(1) FROM agent_users AS child WHERE child.agent_id = u.id AND child.is_deleted = 0) > 0
+        AS hasChildren,
+        (SELECT topAgent.user_name
+        FROM agent_users AS topAgent
+        WHERE topAgent.id = u.agent_id AND topAgent.is_deleted = 0) AS topAgentName,
+        u.*
+        from agent_users u
+        <where>
+            and u.is_deleted = 0
+            <if test="dto.userType != null">
+                and u.user_type =#{dto.userType.status}
+            </if>
+            <if test="dto.agentId != null">
+                and u.agent_id = #{dto.agentId}
+            </if>
+
+            <if test="dto.userName != null">
+                <if test="dto.userType == null">
+                    <!--如果是代理商列表，没有绑定的普通用户不查-->
+                    and u.user_name  LIKE CONCAT('%', #{dto.userName}, '%') and agent_id is not null
+                </if>
+                <if test="dto.userType != null and  dto.userType.status==1">
+                    and u.user_name LIKE CONCAT('%', #{dto.userName}, '%')
+                </if>
+
+            </if>
+            <if test="dto.phone != null">
+                <if test="dto.userType == null">
+                    <!--如果是代理商列表，没有绑定的普通用户不查-->
+                    and u.phone = #{dto.phone} and agent_id is not null
+                </if>
+                <if test="dto.userType != null and  dto.userType.status==1">
+                    and u.phone = #{dto.phone}
+                </if>
+
+            </if>
+            <if test="dto.email != null">
+                <if test="dto.userType == null">
+                    <!--如果是代理商列表，没有绑定的普通用户不查-->
+                    and u.email = #{dto.email} and agent_id is not null
+                </if>
+                <if test="dto.userType != null and  dto.userType.status==1">
+                    and u.email = #{dto.email}
+                </if>
+
+            </if>
+            <if test="dto.userUid != null">
+                <if test="dto.userType == null">
+                    <!--如果是代理商列表，没有绑定的普通用户不查-->
+                    and u.user_uid = #{dto.userUid} and agent_id is not null
+                </if>
+                <if test="dto.userType != null and  dto.userType.status==1">
+                    and u.user_uid = #{dto.userUid}
+                </if>
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <!-- 批量查询用户信息 -->
+    <select id="selectUsersByIds" resultType="org.trade.agent.vo.UsersVO">
+        SELECT * FROM agent_users
+        WHERE id IN
+        <foreach item="id" collection="userIds" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="exportUsers" resultType="org.trade.agent.excel.UsersExcel">
+        SELECT * FROM agent_users ${ew.customSqlSegment}
+    </select>
+
+    <select id="findUserIdsByCondition" resultType="java.lang.Long">
+        SELECT id FROM agent_users
+        <where>
+            <if test="dto.userName != null and dto.userName != ''">
+                user_name =#{dto.userName}
+            </if>
+            <if test="dto.userUid != null">
+                OR user_uid = #{dto.userUid}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectUserAccount" resultType="org.trade.payment.LoginUserVO">
+        select u.user_uid as userUid,u.user_type as userType from agent_users u
+        where u.is_deleted = 0
+        and (
+        u.user_uid = #{accountEmailPhone}
+        or u.email = #{accountEmailPhone}
+        or u.phone = #{accountEmailPhone}
+        )
+        <if test="userId != null">
+            and u.id != #{userId}
+        </if>
+    </select>
+
+
+    <select id="getUserInfo" resultMap="usersResultMap">
+        SELECT
+        *
+        FROM
+        agent_users
+        WHERE
+        user_uid= #{userName} and is_deleted = 0 and user_type=2
+    </select>
+
+
+    <select id="selectDescendantsByTopAgentIds" resultType="org.trade.agent.vo.UsersVO">
+        select
+        u.*
+        from agent_users u
+        WHERE u.id IN (
+        SELECT descendant
+        FROM agent_users_closure
+        WHERE ancestor IN
+        <foreach item="agentId" collection="topAgentIds" open="(" separator="," close=")">
+            #{agentId}
+        </foreach>
+        AND depth >= 0
+        ORDER BY descendant
+        ) AND user_type=2
+    </select>
+
+    <!-- 根据用户ID列表批量查询顶级代理商ID -->
+    <select id="selectTopAgentIdsByUserIds" resultType="long">
+        SELECT ancestor
+        FROM agent_users_closure
+        WHERE descendant in
+        <foreach item="userId" collection="userIds" open="(" separator="," close=")">
+            #{userId}
+        </foreach>
+        ORDER BY depth desc
+        LIMIT 1
+    </select>
+    <select id="selectUserIdsByUserName" resultType="long">
+        SELECT DISTINCT id
+        FROM agent_users
+        WHERE user_name = #{userName}
+    </select>
+
+
+    <select id="getInvitesByTimeType" resultType="org.trade.agent.vo.InvitesVO">
+        SELECT DATE(create_time) AS date, COUNT(*) AS number
+        FROM agent_users
+        WHERE agent_id = #{dto.agentId}
+        AND create_time >=
+        <choose>
+            <when test="dto.countTimeType!=null and dto.countTimeType.status == 1">NOW() - INTERVAL 7 DAY</when>
+            <when test="dto.countTimeType!=null and dto.countTimeType.status == 2">NOW() - INTERVAL 15 DAY</when>
+            <when test="dto.countTimeType!=null and dto.countTimeType.status == 3">NOW() - INTERVAL 1 MONTH</when>
+            <when test="dto.countTimeType!=null and dto.countTimeType.status == 4">CURDATE()</when>
+        </choose>
+        AND is_deleted = 0
+        GROUP BY DATE(create_time)
+        ORDER BY create_time;
+    </select>
+
+    <select id="getInvitesMultiLevelByTimeType" resultType="org.trade.agent.vo.InvitesVO">
+        <choose>
+            <when test="dto.countTimeType != null and dto.countTimeType.status == 1">
+                -- 最近7天
+                SELECT
+                date_series.date,
+                COALESCE(COUNT(DISTINCT ac.descendant), 0) AS number
+                FROM (
+                SELECT CURDATE() - INTERVAL (a.a) DAY AS date
+                FROM (SELECT 0 AS a UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6) AS a
+                ) AS date_series
+                LEFT JOIN agent_users_closure ac ON DATE(date_series.date) = DATE(ac.create_time)
+                AND ac.ancestor = #{dto.agentId}
+                AND ac.descendant != #{dto.agentId}
+                WHERE date_series.date BETWEEN CURDATE() - INTERVAL 6 DAY AND CURDATE()
+                GROUP BY date_series.date
+                ORDER BY date_series.date;
+            </when>
+            <when test="dto.countTimeType != null and dto.countTimeType.status == 2">
+                -- 最近15天
+                SELECT
+                date_series.date,
+                COALESCE(COUNT(DISTINCT ac.descendant), 0) AS number
+                FROM (
+                SELECT CURDATE() - INTERVAL (a.a) DAY AS date
+                FROM (SELECT 0 AS a UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12 UNION ALL SELECT 13 UNION ALL SELECT 14) AS a
+                ) AS date_series
+                LEFT JOIN agent_users_closure ac ON DATE(date_series.date) = DATE(ac.create_time)
+                AND ac.ancestor = #{dto.agentId}
+                AND ac.descendant != #{dto.agentId}
+                WHERE date_series.date BETWEEN CURDATE() - INTERVAL 14 DAY AND CURDATE()
+                GROUP BY date_series.date
+                ORDER BY date_series.date;
+            </when>
+            <when test="dto.countTimeType != null and dto.countTimeType.status == 3">
+                -- 最近1个月 (30 days approximation)
+                SELECT
+                date_series.date,
+                COALESCE(COUNT(DISTINCT ac.descendant), 0) AS number
+                FROM (
+                SELECT CURDATE() - INTERVAL (a.a) DAY AS date
+                FROM (SELECT 0 AS a UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12 UNION ALL SELECT 13 UNION ALL SELECT 14 UNION ALL SELECT 15 UNION ALL SELECT 16 UNION ALL SELECT 17 UNION ALL SELECT 18 UNION ALL SELECT 19 UNION ALL SELECT 20 UNION ALL SELECT 21 UNION ALL SELECT 22 UNION ALL SELECT 23 UNION ALL SELECT 24 UNION ALL SELECT 25 UNION ALL SELECT 26 UNION ALL SELECT 27 UNION ALL SELECT 28 UNION ALL SELECT 29) AS a
+                ) AS date_series
+                LEFT JOIN agent_users_closure ac ON DATE(date_series.date) = DATE(ac.create_time)
+                AND ac.ancestor = #{dto.agentId}
+                AND ac.descendant != #{dto.agentId}
+                WHERE date_series.date BETWEEN CURDATE() - INTERVAL 29 DAY AND CURDATE()
+                GROUP BY date_series.date
+                ORDER BY date_series.date;
+            </when>
+            <when test="dto.countTimeType != null and dto.countTimeType.status == 4">
+                -- 今天
+                SELECT
+                CURDATE() AS date,
+                COALESCE(COUNT(DISTINCT ac.descendant), 0) AS number
+                FROM agent_users_closure ac
+                WHERE ac.ancestor = #{dto.agentId}
+                AND ac.descendant != #{dto.agentId}
+                AND DATE(ac.create_time) = CURDATE();
+            </when>
+        </choose>
+    </select>
+
+
+    <select id="invitationCount" resultType="org.trade.agent.vo.InvitationCountVO">
+        SELECT
+        COUNT(DISTINCT ac.descendant) AS totalSuccessfulInvitations,         -- 总邀请人数
+        COUNT(DISTINCT CASE WHEN ac.create_time >= CURDATE() THEN ac.descendant END) AS todaySuccessfulInvitations  -- 今日邀请人数
+        FROM
+        agent_users_closure ac
+      <where>
+       AND  ac.descendant != ac.ancestor  -- 排除自己
+        AND ac.ancestor= #{agentId}
+      </where>
+        GROUP BY
+        ac.ancestor
+        ORDER BY
+        ac.ancestor;
+    </select>
+
+    <select id="invitationSigleCount" resultType="org.trade.agent.vo.InvitationCountVO">
+        SELECT
+        COUNT(DISTINCT ac.descendant) AS totalSuccessfulInvitations,         -- 总邀请人数
+        COUNT(DISTINCT CASE WHEN ac.create_time >= CURDATE() THEN ac.descendant END) AS todaySuccessfulInvitations  -- 今日邀请人数
+        FROM
+        agent_users_closure ac
+        WHERE
+        ac.descendant != ac.ancestor  -- 排除自己
+        AND ac.ancestor = #{agentId}  -- 指定代理ID
+        AND ac.depth = 1  -- 仅选择直接下级
+        GROUP BY
+        ac.ancestor
+        ORDER BY
+        ac.ancestor;
+    </select>
+
+    <select id="getNextAgentCount" resultType="java.lang.Integer">
+        select count(*) from agent_users
+        <where>
+            <if test="dto.userId != null">
+                AND agent_id=#{dto.userId}
+            </if>
+            <if test="dto.phone != null">
+                AND agent_id=(select id from agent_users where phone=#{dto.phone})
+            </if>
+            <if test="dto.email != null">
+                AND agent_id=(select id from agent_users where email=#{dto.email})
+            </if>
+            <if test="dto.userUid != null">
+                AND agent_id=(select id from agent_users where user_uid=#{dto.userUid})
+            </if>
+            <if test="dto.userName != null">
+                AND agent_id in(select id from agent_users where user_name LIKE CONCAT('%', #{dto.userName}, '%'))
+            </if>
+            <if test="dto.startTime != null">
+                <![CDATA[ AND bind_time >=  STR_TO_DATE(#{dto.startTime}, '%Y-%m-%d %H:%i:%s') ]]>
+            </if>
+            <if test="dto.endTime != null">
+                <![CDATA[ AND bind_time <=  STR_TO_DATE(CONCAT(#{dto.endTime}, '23:59:59'), '%Y-%m-%d %H:%i:%s')]]>
+            </if>
+        </where>
+    </select>
+
+    <select id="getTotalCommissionByUserIds" resultType="org.trade.agent.count.AgentCommissionTotal">
+    SELECT
+    user_id AS userId,
+    COALESCE(SUM(money), 0) AS money
+    FROM agent_users
+    <where>
+        AND id IN
+        <foreach item="userId" collection="userIds" open="(" separator="," close=")">
+            #{userId}
+        </foreach>
+    </where>
+    GROUP BY user_id
+    </select>
+
+    <!--查找钱包余额-->
+    <select id="getTotalMoneyByUserIds" resultType="org.trade.agent.entity.UsersEntity">
+        SELECT
+        id,
+        COALESCE(SUM(money), 0) AS money
+        FROM agent_users
+        <where>
+            AND id IN
+            <foreach item="userId" collection="userIds" open="(" separator="," close=")">
+                #{userId}
+            </foreach>
+        </where>
+        GROUP BY id
+    </select>
+
+    <select id="getValidAgentIds" parameterType="java.util.List" resultType="long">
+        SELECT id
+        FROM agent_users
+        WHERE user_type = 2
+        AND id IN
+        <foreach item="agentId" collection="agentIds" open="(" separator="," close=")">
+            #{agentId}
+        </foreach>
+    </select>
+</mapper>

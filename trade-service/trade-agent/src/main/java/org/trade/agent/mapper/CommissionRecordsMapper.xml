@@ -1,0 +1,484 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.agent.mapper.CommissionRecordsMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="commissionRecordsResultMap" type="org.trade.agent.entity.CommissionRecordsEntity">
+        <result column="id" property="id"/>
+        <result column="agent_id" property="agentId"/>
+        <result column="user_name" property="userName"/>
+        <result column="user_uid" property="userUid"/>
+        <result column="order_no" property="orderNo"/>
+        <result column="trade_account_id" property="tradeAccountId"/>
+        <result column="symbol" property="symbol"/>
+        <result column="trade_direction" property="tradeDirection"/>
+        <result column="trade_volume" property="tradeVolume"/>
+        <result column="handling_fee" property="handlingFee"/>
+        <result column="realized_profit_loss" property="realizedProfitLoss"/>
+        <result column="rebate_customer" property="rebateCustomer"/>
+        <result column="rebate_commission" property="rebateCommission"/>
+        <result column="rebate_type" property="rebateType"/>
+        <result column="level_mode" property="levelMode"/>
+        <result column="open_time" property="openTime"/>
+        <result column="close_time" property="closeTime"/>
+        <result column="settlement_time" property="settlementTime"/>
+        <result column="settlement_status" property="settlementStatus"/>
+        <result column="account_group_name" property="accountGroupName"/>
+        <result column="rebate_value" property="rebateValue"/>
+    </resultMap>
+
+
+
+    <select id="selectCommissionRecordsPage" resultType="org.trade.agent.vo.CommissionRecordsVO">
+        select  t.id,
+        t.agent_id,
+        t.user_uid,
+        t.order_no,
+        t.trade_account_id,
+        t.symbol,
+        t.statistic_period,
+        t.trade_direction,
+        t.account_group_name,
+        t.order_time,
+        t.trade_volume,
+        t.create_time,
+        t.handling_fee,
+        t.realized_profit_loss,
+        t.rebate_commission,
+        t.rebate_type,
+        t.open_time,
+        t.close_time,
+        t.rebate_value,
+        t.level_mode,
+        t.settlement_time,
+        t.settlement_status,
+        (select user_name from agent_users where user_uid=t.user_uid) as user_name,
+        (select first_name from agent_users where user_uid=t.user_uid) as firstName,
+        (select last_name from agent_users where user_uid=t.user_uid) as lastName,
+        (select user_name from agent_users where id=t.agent_id) as rebate_customer
+        from agent_commission_records t
+        <where>
+            AND t.is_deleted = 0
+            <if test="dto.rebateType != null">
+                AND t.rebate_type = #{dto.rebateType.status}
+            </if>
+            <if test="dto.settlementStatus != null">
+                AND t.settlement_status = #{dto.settlementStatus.status}
+            </if>
+            <if test="dto.settlementStartTime != null and dto.settlementStartTime != ''">
+                <![CDATA[ AND t.close_time >= STR_TO_DATE(#{dto.settlementStartTime}, '%Y-%m-%d %H:%i:%s') ]]>
+            </if>
+            <if test="dto.settlementEndTime != null and dto.settlementEndTime != ''">
+                <![CDATA[ AND t.close_time <= STR_TO_DATE(CONCAT(#{dto.settlementEndTime}, '23:59:59'), '%Y-%m-%d %H:%i:%s') ]]>
+            </if>
+            <if test="dto.agentId != null">
+                AND t.agent_id= #{dto.agentId}
+            </if>
+            <if test="dto.tradeAccountId != null">
+                AND t.trade_account_id= #{dto.tradeAccountId}
+            </if>
+            <if test="dto.userUid != null and dto.userUid!=''">
+                AND t.user_uid= #{dto.userUid}
+            </if>
+            <if test="dto.userName != null and dto.userName!=''">
+                AND t.user_id in(select id from agent_users where user_name LIKE CONCAT('%', #{dto.userName}, '%'))
+            </if>
+            <if test="dto.levelMode != null">
+                AND t.level_mode= #{dto.levelMode.type}
+            </if>
+            <if test="dto.accountGroupName!=null">
+                AND t.account_group_name= #{dto.accountGroupName}
+            </if>
+            <if test="dto.symbol != null and dto.symbol!=''">
+                AND  t.symbol LIKE CONCAT('%', #{dto.symbol}, '%')
+            </if>
+            <if test="dto.userIds != null and dto.userIds.size() > 0">
+                and t.agent_id IN
+                <foreach item="agentId" collection="dto.userIds" open="(" separator="," close=")">
+                    #{agentId}
+                </foreach>
+            </if>
+            <!--代理商后台数据权限，个人产生佣金-->
+            <if test="dto.userIdList != null and dto.userIdList.size() > 0">
+                and t.agent_id IN
+                <foreach item="userId" collection="dto.userIdList" open="(" separator="," close=")">
+                    #{userId}
+                </foreach>
+                AND t.user_id=#{dto.userId}
+            </if>
+            <if test="dto.sourceType.status != null and dto.sourceType.status==0">
+               <if test="dto.userId != null">
+                   AND t.user_id=#{dto.userId}
+               </if>
+            </if>
+
+        </where>
+         order by t.close_time desc
+    </select>
+
+
+    <select id="commissionRecordsGroupCount" resultType="org.trade.agent.vo.CommissionRecordsCountVO">
+        SELECT
+        SUM(trade_volume) AS tradingVolume, -- 去重后的交易量
+        SUM(realized_profit_loss) AS profitLossAmount -- 去重后的盈亏
+        FROM (
+        SELECT
+        order_no,
+        trade_volume,
+        realized_profit_loss
+        FROM
+        agent_commission_records
+        <where>
+            AND is_deleted = 0
+            <if test="dto.settlementStatus != null">
+                AND settlement_status = #{dto.settlementStatus.status}
+            </if>
+            <if test="dto.accountGroupName != null">
+                AND account_group_name = #{dto.accountGroupName}
+            </if>
+            <if test="dto.settlementStartTime != null and dto.settlementStartTime != ''">
+                <![CDATA[ AND close_time >= STR_TO_DATE(#{dto.settlementStartTime}, '%Y-%m-%d %H:%i:%s') ]]>
+            </if>
+            <if test="dto.settlementEndTime != null and dto.settlementEndTime != ''">
+                <![CDATA[ AND close_time <= STR_TO_DATE(CONCAT(#{dto.settlementEndTime}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s') ]]>
+            </if>
+            <if test="dto.userUid != null">
+                AND user_uid = #{dto.userUid}
+            </if>
+            <if test="dto.userName != null and dto.userName != ''">
+                AND user_uid IN (SELECT user_uid FROM agent_users WHERE user_name LIKE CONCAT('%', #{dto.userName}, '%'))
+            </if>
+            <if test="dto.levelMode != null">
+                AND level_mode = #{dto.levelMode}
+            </if>
+            <if test="dto.rebateType != null">
+                AND rebate_type = #{dto.rebateType}
+            </if>
+            <if test="dto.symbol != null">
+                AND symbol LIKE CONCAT('%', #{dto.symbol}, '%')
+            </if>
+            <if test="dto.agentId != null">
+                AND agent_id = #{dto.agentId}
+            </if>
+            <if test="dto.tradeAccountId != null">
+                AND user_id in(select user_id from agent_trade_account where id=#{dto.tradeAccountId})
+            </if>
+
+            <if test="dto.userIds != null and dto.userIds.size() > 0">
+                AND agent_id IN
+                <foreach item="agentId" collection="dto.userIds" open="(" separator="," close=")">
+                    #{agentId}
+                </foreach>
+            </if>
+        </where>
+        GROUP BY order_no
+        ) AS distinct_records;
+    </select>
+
+
+    <select id="commissionRecordsCount" resultType="org.trade.agent.vo.CommissionRecordsCountVO">
+        SELECT
+        SUM(CASE WHEN settlement_status = 1 THEN rebate_commission ELSE 0 END) AS settledCommission, -- 已结算佣金
+        SUM(CASE WHEN settlement_status = 0 THEN rebate_commission ELSE 0 END) AS unsettledCommission, -- 未结算佣金
+        SUM(trade_volume) AS tradingVolume, -- 交易量
+        SUM(realized_profit_loss) AS profitLossAmount -- 盈亏
+        FROM
+        agent_commission_records
+        <where>
+            AND is_deleted = 0
+            <if test="dto.settlementStatus != null">
+                AND settlement_status = #{dto.settlementStatus.status}
+            </if>
+
+            <if test="dto.accountGroupName!=null">
+                AND account_group_name= #{dto.accountGroupName}
+            </if>
+            <if test="dto.settlementStartTime != null and dto.settlementStartTime != ''">
+                <![CDATA[ AND close_time >= STR_TO_DATE(#{dto.settlementStartTime}, '%Y-%m-%d %H:%i:%s') ]]>
+            </if>
+            <if test="dto.settlementEndTime != null and dto.settlementEndTime != ''">
+                <![CDATA[ AND close_time <= STR_TO_DATE(CONCAT(#{dto.settlementEndTime}, '23:59:59'), '%Y-%m-%d %H:%i:%s') ]]>
+            </if>
+            <if test="dto.tradeAccountId != null">
+                AND user_id in(select user_id from agent_trade_account where id=#{dto.tradeAccountId})
+            </if>
+            <if test="dto.userUid != null">
+                AND user_uid=#{dto.userUid}
+            </if>
+            <if test="dto.userName != null and dto.userName!=''">
+                AND user_uid in(select user_uid agent_users where user_name LIKE CONCAT('%', #{dto.userName}, '%'))
+            </if>
+
+            <if test="dto.levelMode != null">
+                AND level_mode=#{dto.levelMode}
+            </if>
+            <if test="dto.rebateType != null">
+                AND rebate_type=#{dto.rebateType}
+            </if>
+            <if test="dto.symbol != null">
+                AND  symbol LIKE CONCAT('%', #{dto.symbol}, '%')
+            </if>
+            <if test="dto.agentId != null">
+                AND agent_id=#{dto.agentId}
+            </if>
+            <if test="dto.userIds != null and dto.userIds.size() > 0">
+                and agent_id IN
+                <foreach item="agentId" collection="dto.userIds" open="(" separator="," close=")">
+                    #{agentId}
+                </foreach>
+            </if>
+        </where>
+    </select>
+
+
+    <select id="exportCommissionRecords" resultType="org.trade.agent.excel.CommissionRecordsExcel">
+        SELECT * FROM agent_commission_records ${ew.customSqlSegment}
+    </select>
+
+
+    <select id="commissionDetailsListPage" resultType="org.trade.agent.vo.AgentCommissionRecordsVO">
+        select * from agent_commission_records where agent_id=#{agentId} order by create_time desc
+    </select>
+
+    <!-- 总产生佣金（包含所有状态） -->
+    <select id="getTotalCommissionByUserIds" resultType="org.trade.agent.count.AgentCommissionTotal">
+        SELECT
+        agent_id AS userId,
+        COALESCE(SUM(rebate_commission), 0) AS totalCommission
+        FROM agent_commission_records
+        <where>
+            AND agent_id IN
+        <foreach item="agentId" collection="agentIds" open="(" separator="," close=")">
+            #{agentId}
+        </foreach>
+            <if test="dto.startTime != null">
+                <![CDATA[ AND create_time >=  STR_TO_DATE(#{dto.startTime}, '%Y-%m-%d %H:%i:%s') ]]>
+            </if>
+            <if test="dto.endTime != null">
+                <![CDATA[ AND create_time <= STR_TO_DATE(CONCAT(#{dto.endTime}, '23:59:59'), '%Y-%m-%d %H:%i:%s') ]]>
+            </if>
+            AND agent_id=user_id
+        </where>
+        GROUP BY agent_id
+    </select>
+
+    <select id="getTotalCommissionByTime" resultType="org.trade.agent.vo.AgentCommissionRecordsVO">
+        SELECT
+        COALESCE(SUM(rebate_commission), 0) AS rebateCommission
+        FROM agent_commission_records
+        <where>
+            <if test="dto.userIds != null and dto.userIds.size>0">
+                AND user_id IN
+                <foreach item="userId" collection="dto.userIds" open="(" separator="," close=")">
+                    #{userId}
+                </foreach>
+            </if>
+            <if test="dto.agentId != null">
+                AND agent_id=#{dto.agentId}
+            </if>
+            <if test="dto.startTime != null">
+                <![CDATA[ AND create_time >=STR_TO_DATE(#{dto.startTime}, '%Y-%m-%d %H:%i:%s') ]]>
+            </if>
+            <if test="dto.endTime != null">
+                <![CDATA[ AND create_time <= STR_TO_DATE(CONCAT(#{dto.endTime}, '23:59:59'), '%Y-%m-%d %H:%i:%s')]]>
+            </if>
+            <if test="dto.userUid != null and dto.userUid!=''">
+                AND user_id=(select id from agent_users where user_uid=#{dto.userUid})
+            </if>
+            <if test="dto.phone != null and dto.phone!=''">
+                AND user_id=(select id from agent_users where phone=#{dto.phone})
+            </if>
+            <if test="dto.email != null and dto.email!=''">
+                AND user_id=(select id from agent_users where email=#{dto.email})
+            </if>
+            <if test="dto.userName != null and dto.userName!=''">
+                AND user_id in (select id from agent_users where user_name LIKE CONCAT('%', #{dto.userName}, '%'))
+            </if>
+            <!--只查有邀请关系的-->
+            AND user_id IN (select id from agent_users where agent_id is not null)
+        </where>
+    </select>
+
+    <!-- 用户总产生佣金（包含所有状态） -->
+    <select id="getOneTotalCommissionByUserIds" resultType="org.trade.agent.count.AgentCommissionTotal">
+        SELECT
+        COALESCE(SUM(rebate_commission), 0) AS totalCommission
+        FROM agent_commission_records
+        <where>
+        AND agent_id IN
+        <foreach item="agentId" collection="agentIds" open="(" separator="," close=")">
+            #{agentId}
+        </foreach>
+         <if test="startDate != null">
+             AND create_time >= #{startDate}
+         </if>
+         <if test="endDate != null">
+             AND create_time <![CDATA[ <= ]]> #{endDate}
+         </if>
+        </where>
+    </select>
+
+    <!-- 批量查询未结算佣金 -->
+    <select id="getUnsettledCommissionsByAgentIds" resultType="org.trade.agent.count.AgentCommissionTotal">
+        SELECT
+        agent_id AS userId,
+        COALESCE(SUM(rebate_commission), 0) AS totalCommission
+        FROM agent_commission_records
+        <where>
+        AND agent_id IN
+        <foreach item="agentId" collection="agentIds" open="(" separator="," close=")">
+            #{agentId}
+        </foreach>
+        AND settlement_status = 0
+        <if test="dto.startTime != null">
+            <![CDATA[ AND create_time >=STR_TO_DATE(#{dto.startTime}, '%Y-%m-%d %H:%i:%s') ]]>
+        </if>
+        <if test="dto.endTime != null">
+            <![CDATA[ AND create_time <=STR_TO_DATE(CONCAT(#{dto.endTime}, '23:59:59'), '%Y-%m-%d %H:%i:%s') ]]>
+        </if>
+        </where>
+        GROUP BY agent_id
+    </select>
+
+
+
+    <select id="getSubUserCommissionsByAgentIds" resultType="org.trade.agent.count.AgentCommissionTotal">
+        SELECT
+        agent_id AS userId,
+        COALESCE(SUM(rebate_commission), 0) AS totalCommission
+        FROM agent_commission_records
+        <where>
+         AND user_id IN
+        <foreach item="agentId" collection="agentIds" open="(" separator="," close=")">
+            #{agentId}
+        </foreach>
+        <if test="dto.startTime != null">
+            <![CDATA[ AND create_time >= STR_TO_DATE(#{dto.startTime}, '%Y-%m-%d %H:%i:%s') ]]>
+        </if>
+        <if test="dto.endTime != null">
+            <![CDATA[ AND create_time <= STR_TO_DATE(CONCAT(#{dto.endTime}, '23:59:59'), '%Y-%m-%d %H:%i:%s') ]]>
+        </if>
+        </where>
+        GROUP BY agent_id
+    </select>
+
+    <select id="commissionCount" resultType="org.trade.agent.vo.CommissionDataVO">
+        <choose>
+            <when test="countTimeType != null and countTimeType.status == 1">
+                -- 最近7天
+                SELECT
+                date_series.date,
+                COALESCE(SUM(acr.rebate_commission), 0) AS amount
+                FROM (
+                SELECT CURDATE() - INTERVAL (a.a) DAY AS date
+                FROM (SELECT 0 AS a UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6) AS a
+                ) AS date_series
+                LEFT JOIN agent_commission_records acr ON DATE(date_series.date) = DATE(acr.order_time)
+                AND acr.agent_id = #{agentId}
+                AND acr.is_deleted = 0
+                WHERE date_series.date BETWEEN CURDATE() - INTERVAL 6 DAY AND CURDATE()
+                GROUP BY date_series.date
+                ORDER BY date_series.date;
+            </when>
+            <when test="countTimeType != null and countTimeType.status == 2">
+                -- 最近15天
+                SELECT
+                date_series.date,
+                COALESCE(SUM(acr.rebate_commission), 0) AS amount
+                FROM (
+                SELECT CURDATE() - INTERVAL (a.a) DAY AS date
+                FROM (SELECT 0 AS a UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12 UNION ALL SELECT 13 UNION ALL SELECT 14) AS a
+                ) AS date_series
+                LEFT JOIN agent_commission_records acr ON DATE(date_series.date) = DATE(acr.order_time)
+                AND acr.agent_id = #{agentId}
+                AND acr.is_deleted = 0
+                WHERE date_series.date BETWEEN CURDATE() - INTERVAL 14 DAY AND CURDATE()
+                GROUP BY date_series.date
+                ORDER BY date_series.date;
+            </when>
+            <when test="countTimeType != null and countTimeType.status == 3">
+                -- 最近1个月 (30 days approximation)
+                SELECT
+                date_series.date,
+                COALESCE(SUM(acr.rebate_commission), 0) AS amount
+                FROM (
+                SELECT CURDATE() - INTERVAL (a.a) DAY AS date
+                FROM (SELECT 0 AS a UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12 UNION ALL SELECT 13 UNION ALL SELECT 14 UNION ALL SELECT 15 UNION ALL SELECT 16 UNION ALL SELECT 17 UNION ALL SELECT 18 UNION ALL SELECT 19 UNION ALL SELECT 20 UNION ALL SELECT 21 UNION ALL SELECT 22 UNION ALL SELECT 23 UNION ALL SELECT 24 UNION ALL SELECT 25 UNION ALL SELECT 26 UNION ALL SELECT 27 UNION ALL SELECT 28 UNION ALL SELECT 29) AS a
+                ) AS date_series
+                LEFT JOIN agent_commission_records acr ON DATE(date_series.date) = DATE(acr.order_time)
+                AND acr.agent_id = #{agentId}
+                AND acr.is_deleted = 0
+                WHERE date_series.date BETWEEN CURDATE() - INTERVAL 29 DAY AND CURDATE()
+                GROUP BY date_series.date
+                ORDER BY date_series.date;
+            </when>
+            <when test="countTimeType != null and countTimeType.status == 4">
+                -- 今天
+                SELECT
+                CURDATE() AS date,
+                COALESCE(SUM(acr.rebate_commission), 0) AS amount
+                FROM agent_commission_records acr
+                WHERE acr.agent_id = #{agentId}
+                AND acr.is_deleted = 0
+                AND DATE(acr.order_time) = CURDATE();
+            </when>
+        </choose>
+    </select>
+
+
+    <select id="agnetCommissionCount" resultType="org.trade.agent.vo.InvitationCountVO">
+        SELECT
+        SUM(CASE
+        WHEN DATE(order_time) = CURDATE() THEN rebate_commission
+        ELSE 0
+        END) AS todayNewCommission,
+        SUM(rebate_commission) AS totalEarnedCommission
+        FROM
+        agent_commission_records
+        WHERE
+        agent_id = #{agentId}
+    </select>
+
+
+    <select id="invitationCount" resultType="org.trade.agent.vo.InvitationCountVO">
+        SELECT
+        SUM(CASE
+        WHEN DATE(order_time) = CURDATE() THEN rebate_commission
+        ELSE 0
+        END) AS todayNewCommission,
+        SUM(rebate_commission) AS totalEarnedCommission
+        FROM
+        agent_commission_records
+        WHERE
+        agent_id = #{agentId}
+    </select>
+
+   <!--用户产生的佣金-->
+    <select id="selectCommissionByUserIds" resultType="org.trade.agent.entity.CommissionRecordsEntity">
+        SELECT
+        user_uid AS userUid,
+        COALESCE(SUM(rebate_commission), 0) AS rebate_commission
+        FROM agent_commission_records
+        <where>
+            AND user_uid IN
+            <foreach item="userUid" collection="userIdList" open="(" separator="," close=")">
+                #{userUid}
+            </foreach>
+            <if test="dto.startTime != null">
+                <![CDATA[ AND create_time >=STR_TO_DATE(#{dto.startTime}, '%Y-%m-%d %H:%i:%s') ]]>
+            </if>
+            <if test="dto.endTime != null">
+                <![CDATA[ AND create_time <=STR_TO_DATE(CONCAT(#{dto.endTime}, '23:59:59'), '%Y-%m-%d %H:%i:%s') ]]>
+            </if>
+            <if test="agentIds != null and !agentIds.isEmpty()">
+                AND agent_id IN
+                <foreach item="agentId" collection="agentIds" open="(" separator="," close=")">
+                    #{agentId}
+                </foreach>
+            </if>
+
+        </where>
+        GROUP BY user_uid
+    </select>
+
+</mapper>

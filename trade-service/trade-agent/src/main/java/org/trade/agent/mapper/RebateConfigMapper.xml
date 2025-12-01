@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.agent.mapper.RebateConfigMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="rebateConfigResultMap" type="org.trade.agent.entity.RebateConfigEntity">
+        <result column="id" property="id"/>
+        <result column="level_id" property="levelId"/>
+        <result column="account_group_id" property="accountGroupId"/>
+        <result column="account_group_name" property="accountGroupName"/>
+        <result column="symbol" property="symbol"/>
+        <result column="rebate_type" property="rebateType"/>
+        <result column="statistic_period" property="statisticPeriod"/>
+        <result column="rebate_value" property="rebateValue"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="remark" property="remark"/>
+    </resultMap>
+
+
+    <select id="selectRebateConfigPage" resultMap="rebateConfigResultMap">
+        select * from agent_rebate_config where is_deleted = 0
+    </select>
+
+    <select id="exportRebateConfig" resultType="org.trade.agent.excel.RebateConfigExcel">
+        SELECT * FROM agent_rebate_config ${ew.customSqlSegment}
+    </select>
+
+    <select id="findBestMatch" resultMap="rebateConfigResultMap">
+        SELECT * FROM agent_rebate_config
+        WHERE level_id = #{levelId}
+        AND (
+        (account_group_name = #{accountGroupName} AND symbol = #{symbol}) OR
+        (account_group_name = #{accountGroupName} AND symbol = '*') OR
+        (account_group_name = '*' AND symbol = #{symbol} ) OR
+        (account_group_name = '*' AND symbol = '*')
+        )
+        ORDER BY
+        CASE
+        WHEN account_group_name = #{accountGroupName} AND symbol = #{symbol} THEN 0
+        WHEN account_group_name = #{accountGroupName} AND symbol = '*' THEN 1
+        WHEN account_group_name = '*' AND symbol = #{symbol} THEN 2
+        ELSE 3
+        END,
+        sort_index ASC
+        LIMIT 1
+    </select>
+
+</mapper>

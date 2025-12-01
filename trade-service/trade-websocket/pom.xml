@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <artifactId>trade-service</artifactId>
+        <groupId>org.trade</groupId>
+        <version>${revision}</version>
+    </parent>
+
+    <groupId>org.trade</groupId>
+    <version>${revision}</version>
+    <modelVersion>4.0.0</modelVersion>
+    <artifactId>trade-websocket</artifactId>
+    <name>${project.artifactId}</name>
+    <packaging>jar</packaging>
+
+    <properties>
+        <!-- websocket api -->
+        <blade.plugin.websocket.api.version>1.2.0.RELEASE</blade.plugin.websocket.api.version>
+        <!-- netty -->
+        <spring.reactor.netty.version>2.3.12.RELEASE</spring.reactor.netty.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.springblade</groupId>
+            <artifactId>blade-core-boot</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springblade</groupId>
+            <artifactId>blade-starter-metrics</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springblade</groupId>
+            <artifactId>blade-starter-tenant</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springblade</groupId>
+            <artifactId>blade-dict-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springblade</groupId>
+            <artifactId>blade-scope-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.trade</groupId>
+            <artifactId>trade-core-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <!-- netty -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-reactor-netty</artifactId>
+            <version>${spring.reactor.netty.version}</version>
+        </dependency>
+        <!-- 引入mqtt工具 -->
+        <dependency>
+            <groupId>org.springblade</groupId>
+            <artifactId>blade-plugin-mqtt</artifactId>
+            <version>${base.revision}</version>
+        </dependency>
+        <!-- 系统模块 -->
+        <dependency>
+            <groupId>org.springblade</groupId>
+            <artifactId>blade-system-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.trade</groupId>
+            <artifactId>trade-websocket-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>io.fabric8</groupId>
+                <artifactId>docker-maven-plugin</artifactId>
+                <configuration>
+                    <skip>${docker.fabric.skip}</skip>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-antrun-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

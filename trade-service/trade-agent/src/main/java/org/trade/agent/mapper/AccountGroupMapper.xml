@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.agent.mapper.AccountGroupMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="accountGroupResultMap" type="org.trade.agent.entity.AgentAccountGroupEntity">
+        <result column="id" property="id"/>
+        <result column="group_code" property="groupCode"/>
+        <result column="group_name" property="groupName"/>
+        <result column="remark" property="remark"/>
+        <result column="is_deleted" property="isDeleted"/>
+    </resultMap>
+
+
+    <select id="selectAccountGroupPage" resultMap="accountGroupResultMap">
+        select * from agent_account_group where is_deleted = 0
+    </select>
+
+
+    <select id="exportAccountGroup" resultType="org.trade.agent.excel.AccountGroupExcel">
+        SELECT * FROM agent_account_group ${ew.customSqlSegment}
+    </select>
+
+</mapper>

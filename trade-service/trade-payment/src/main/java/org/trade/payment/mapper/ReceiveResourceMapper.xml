@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.payment.mapper.ReceiveResourceMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="ReceiveResourceResultMap" type="org.trade.payment.entity.ReceiveResource">
+        <result column="id" property="id"/>
+        <result column="status" property="status"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="is_deleted" property="isDeleted"/>
+    </resultMap>
+
+    <select id="selectReceiveResourcePage" resultType="org.trade.payment.vo.ReceiveResourcePageVO">
+        select r.id,r.channel_id,r.channel_no,r.channel_no_value,r.symbol,r.weight,r.account,r.`name`,r.bank_name,
+        r.payment_code,r.total_limit_amount,r.day_limit_amount,r.`status`,r.remark,r.create_time,r.update_time,r.is_deleted,
+        (select SUM(t.receipt_amount) from payment_deposit_order t where t.channel_id=r.channel_id and t.address=r.account and t.`status`=2
+        <![CDATA[  and t.receipt_time>=#{dto.startTime} and t.receipt_time<=#{dto.endTime})as todayAmount,]]>
+        (select SUM(t.receipt_amount) from payment_deposit_order t where t.channel_id=r.channel_id and t.address=r.account and t.`status`=2)as totalAmount
+        from payment_receive_resource r
+        <where>
+            <if test="dto.channelNoValue!= null">
+                and r.channel_no_value = #{dto.channelNoValue}
+            </if>
+            <if test="dto.account!= null">
+                and r.account = #{dto.account}
+            </if>
+            AND r.is_deleted = 0
+        </where>
+        order by r.create_time desc
+    </select>
+
+
+    <select id="receiveResourceReportCount" resultType="org.trade.payment.vo.ResourceReportPageVO">
+        select sum(base_order_amount) as base_order_amount,sum(receipt_amount) as receipt_amount,
+        symbol,base_currency from payment_deposit_order
+        <where>
+            <if test="dto.tradeAccountId!= null">
+                and trade_account_id = #{dto.tradeAccountId}
+            </if>
+            <if test="dto.orderNo!= null and dto.orderNo!=''">
+                and order_no = #{dto.orderNo}
+            </if>
+            <if test="dto.channelNo!= null and dto.channelNo!=''">
+                and channel_no = #{dto.channelNo}
+            </if>
+            <if test="dto.channelNoValue!= null and dto.channelNoValue!=''">
+                and channel_no_value = #{dto.channelNoValue}
+            </if>
+            <if test="dto.resouceAccount!= null and dto.resouceAccount!=''">
+                and address = #{dto.resouceAccount}
+            </if>
+            <if test="dto.status != null">
+                and status = #{dto.status}
+            </if>
+            <if test="dto.createStartTime != null">
+                <![CDATA[ AND create_time >= #{dto.createStartTime} ]]>
+            </if>
+            <if test="dto.createEndTime != null">
+                <![CDATA[ AND create_time <= #{dto.createEndTime} ]]>
+            </if>
+            <if test="dto.receiptStartTime != null">
+                <![CDATA[ AND receipt_time >= #{dto.receiptStartTime} ]]>
+            </if>
+            <if test="dto.receiptEndTime != null">
+                <![CDATA[ AND receipt_time <= #{dto.receiptEndTime} ]]>
+            </if>
+            AND is_deleted = 0
+            AND payment_type = 1
+        </where>
+    </select>
+
+
+    <select id="depositOrderReviewListPage" resultType="org.trade.payment.vo.ResourceReportPageVO">
+        select * from payment_deposit_order
+        <where>
+            <if test="dto.tradeAccountId!= null">
+                and trade_account_id = #{dto.tradeAccountId}
+            </if>
+            <if test="dto.orderNo!= null and dto.orderNo!=''">
+                and order_no = #{dto.orderNo}
+            </if>
+            <if test="dto.channelNo!= null and dto.channelNo!=''">
+                and channel_no = #{dto.channelNo}
+            </if>
+            <if test="dto.channelNoValue!= null and dto.channelNoValue!=''">
+                and channel_no_value = #{dto.channelNoValue}
+            </if>
+            <if test="dto.resouceAccount!= null and dto.resouceAccount!=''">
+                and address = #{dto.resouceAccount}
+            </if>
+            <if test="dto.status != null">
+                and status = #{dto.status}
+            </if>
+            <if test="dto.createStartTime != null">
+                <![CDATA[ AND create_time >= #{dto.createStartTime} ]]>
+            </if>
+            <if test="dto.createEndTime != null">
+                <![CDATA[ AND create_time <= #{dto.createEndTime} ]]>
+            </if>
+            <if test="dto.receiptStartTime != null">
+                <![CDATA[ AND receipt_time >= #{dto.receiptStartTime} ]]>
+            </if>
+            <if test="dto.receiptEndTime != null">
+                <![CDATA[ AND receipt_time <= #{dto.receiptEndTime} ]]>
+            </if>
+            AND is_deleted = 0
+            AND payment_type = 1
+        </where>
+        order by create_time desc
+    </select>
+
+
+
+
+</mapper>

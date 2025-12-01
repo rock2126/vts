@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.springblade.system.mapper.CountryMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="countryResultMap" type="org.springblade.system.entity.CountryEntity">
+        <result column="id" property="id"/>
+        <result column="abbr" property="abbr"/>
+        <result column="name_en" property="nameEn"/>
+        <result column="name_cn" property="nameCn"/>
+        <result column="name_tw" property="nameTw"/>
+        <result column="area_code" property="areaCode"/>
+        <result column="sort" property="sort"/>
+        <result column="remark" property="remark"/>
+    </resultMap>
+
+
+    <select id="selectCountryPage" resultMap="countryResultMap">
+        select * from blade_country where is_deleted = 0
+    </select>
+
+
+    <select id="exportCountry" resultType="org.springblade.system.excel.CountryExcel">
+        SELECT * FROM blade_country ${ew.customSqlSegment}
+    </select>
+
+</mapper>

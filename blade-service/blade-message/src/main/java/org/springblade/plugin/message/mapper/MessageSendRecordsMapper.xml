@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.springblade.plugin.message.mapper.MessageSendRecordsMapper">
+
+    <resultMap id="messageSendRecordsResultMap" type="org.springblade.plugin.message.entity.MessageSendRecordsEntity">
+        <result column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+
+    <select id="findImmediateSendRecords" resultType="org.springblade.plugin.message.entity.MessageSendRecordsEntity">
+        SELECT * FROM blade_message_send_records
+        WHERE status = #{status} AND immediate_send = 1
+    </select>
+
+    <select id="findScheduledSendRecords" resultType="org.springblade.plugin.message.entity.MessageSendRecordsEntity">
+        SELECT * FROM blade_message_send_records
+        WHERE status = #{status} AND immediate_send = 0 AND
+        <![CDATA[
+        scheduled_time <= #{currentTime}
+         ]]>
+    </select>
+
+    <select id="selectMessageSendRecordsPage" resultType="org.springblade.plugin.message.vo.MessageSendRecordsVO">
+        select m.* from blade_message_send_records m
+        <where>
+            <if test="dto.startTime != null">
+                <![CDATA[ AND m.scheduled_time >= #{dto.startTime} ]]>
+            </if>
+            <if test="dto.endTime != null">
+                <![CDATA[ AND  m.scheduled_time <= #{dto.endTime} ]]>
+            </if>
+            <if test="dto.status != null">
+               AND m.status = #{dto.status.status}
+            </if>
+            <if test="dto.title != null">
+                AND m.title = #{dto.title}
+            </if>
+            AND m.is_deleted = 0
+        </where>
+        order by m.create_time desc
+    </select>
+</mapper>

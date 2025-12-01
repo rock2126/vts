@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.crm.mapper.ClientMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="clientResultMap" type="org.trade.crm.vo.page.ClientPageVO">
+        <result column="id" property="id"/>
+        <result column="client_group_id" property="clientGroupId"/>
+        <result column="country" property="country"/>
+        <result column="address" property="address"/>
+        <result column="identification_type" property="identificationType"/>
+        <result column="identification_code" property="identificationCode"/>
+        <result column="last_name" property="lastName"/>
+        <result column="first_name" property="firstName"/>
+        <result column="is_bankcard_bind" property="isBankcardBind"/>
+        <result column="is_base_auth" property="isBaseAuth"/>
+        <result column="is_kyc_auth" property="isKycAuth"/>
+        <result column="kyc_auth_id" property="kycAuthId"/>
+        <result column="group_name" property="groupName"/>
+        <result column="remark" property="remark"/>
+
+        <association property="userInfo" javaType="org.springblade.system.entity.User">
+            <result column="user_id" property="id"/>
+            <result column="tenant_id" property="tenantId"/>
+            <result column="create_user" property="createUser"/>
+            <result column="create_time" property="createTime"/>
+            <result column="update_user" property="updateUser"/>
+            <result column="update_time" property="updateTime"/>
+            <result column="status" property="status"/>
+            <result column="is_deleted" property="isDeleted"/>
+            <result column="code" property="code"/>
+            <result column="user_type" property="userType"/>
+            <result column="account" property="account"/>
+            <result column="name" property="name"/>
+            <result column="real_name" property="realName"/>
+            <result column="email" property="email"/>
+            <result column="phone" property="phone"/>
+            <result column="phone_area_code" property="phoneAreaCode"/>
+            <result column="birthday" property="birthday"/>
+            <result column="sex" property="sex"/>
+            <result column="role_id" property="roleId"/>
+            <result column="dept_id" property="deptId"/>
+            <result column="post_id" property="postId"/>
+            <result column="last_login_time" property="lastLoginTime"/>
+            <result column="last_login_ip" property="lastLoginIp"/>
+            <result column="last_login_address" property="lastLoginAddress"/>
+            <result column="language" property="language"/>
+        </association>
+
+        <!-- 国家信息映射结果 -->
+        <association property="countryInfo" javaType="org.springblade.system.entity.CountryEntity">
+            <result column="id" property="id"/>
+            <result column="abbr" property="abbr"/>
+            <result column="name_en" property="nameEn"/>
+            <result column="name_cn" property="nameCn"/>
+            <result column="name_tw" property="nameTw"/>
+            <result column="area_code" property="areaCode"/>
+        </association>
+
+        <!-- 交易账号子查询结果映射 -->
+        <collection property="accountList"
+                    ofType="org.trade.crm.vo.page.ClientAccountListVO"
+                    select="selectAccountListByClientId"
+                    column="id"/>
+
+        <!-- kyc认证子查询结果映射 -->
+        <collection property="kycAuth"
+                    ofType="org.trade.crm.vo.KycAuthVO"
+                    select="selectKycAuthByClientId"
+                    column="id"/>
+        <!-- 银行卡认证子查询结果映射 -->
+        <collection property="bankCardAuth"
+                    ofType="org.trade.crm.vo.BankCardVO"
+                    select="selectBankCardByClientId"
+                    column="id"/>
+    </resultMap>
+
+    <select id="selectAccountListByClientId" resultType="org.trade.crm.vo.page.ClientAccountListVO">
+        select
+            a.*,
+            ag.group_code, ag.group_name, ag.fund_transfer, ag.order_mode, ag.enable_isolated, ag.is_simulate,
+            ag.add_advance_charge, ag.compel_close_ratio, ag.enable_connect, ag.enable_trade, ag.currency_unit, ag.currency_decimal, ag.synopsis, ag.usable_advance_charge,
+            (select sum(r.profit) from trade_records r where r.trade_account_id = a.id and r.in_out = 20) as total_profit_loss
+        from trade_account a
+        left join trade_account_group ag on a.account_group_id = ag.id
+        where a.is_deleted = 0 and a.client_id = #{id}
+        order by ag.is_simulate, a.create_time desc
+    </select>
+
+    <select id="selectKycAuthByClientId" resultType="org.trade.crm.vo.KycAuthVO">
+        select * from crm_kyc_auth where client_id = #{id}
+        order by created_time desc limit 1
+    </select>
+    <select id="selectBankCardByClientId" resultType="org.trade.crm.vo.BankCardVO">
+        select * from crm_bank_card where client_id = #{id}
+        order by created_time desc limit 1
+    </select>
+
+    <select id="selectClientPage" resultMap="clientResultMap">
+        select
+        (select g.group_name  from crm_client_group g where c.client_group_id=g.id) as group_name,
+        k.status,
+        c.*, u.*, u.id as user_id, u.last_login_time, co.*
+        from crm_client as c
+        left join blade_user as u on c.id = u.id
+        left join blade_country as co on c.country = co.abbr
+        LEFT JOIN (
+        SELECT
+        k.client_id,
+        k.status
+        FROM
+        crm_kyc_auth AS k
+        WHERE
+        (k.created_time) = (
+        SELECT MAX(k2.created_time)
+        FROM crm_kyc_auth AS k2
+        WHERE k.client_id = k2.client_id
+        )
+        GROUP BY
+        k.client_id
+        ) AS k ON c.id = k.client_id
+        where u.is_deleted = 0
+        <if test="operationId != null and operationId != ''">
+            and (FIND_IN_SET(c.client_group_id, (select m.client_group from crm_manager m where m.id = #{operationId})) or c.id = #{operationId})
+        </if>
+        <if test="clientSearch.clientId != null">
+            and c.id = #{clientSearch.clientId}
+        </if>
+        <if test="clientSearch.userAccount != null and clientSearch.userAccount != ''">
+            and u.account like '%${clientSearch.userAccount}%'
+        </if>
+        <if test="clientSearch.account != null and clientSearch.account != ''">
+            and u.account like '%${clientSearch.account}%'
+        </if>
+        <if test="clientSearch.isBankcardBind != null">
+            and c.is_bankcard_bind = #{clientSearch.isBankcardBind}
+        </if>
+        <if test="clientSearch.isBaseAuth != null">
+            and c.is_base_auth = #{clientSearch.isBaseAuth}
+        </if>
+        <if test="clientSearch.isKycAuth != null">
+            and c.is_kyc_auth = #{clientSearch.isKycAuth}
+        </if>
+        <if test="clientSearch.name != null and clientSearch.name != ''">
+            and (k.first_name like '%${clientSearch.name}%' OR k.last_name like '%${clientSearch.name}%')
+        </if>
+        <if test="clientSearch.email != null and clientSearch.email != ''">
+            and u.email like '%${clientSearch.email}%'
+        </if>
+        <if test="clientSearch.phone != null and clientSearch.phone != ''">
+            and u.phone like '%${clientSearch.phone}%'
+        </if>
+        <if test="clientSearch.emailOrPhone != null and clientSearch.emailOrPhone != ''">
+            and (u.email like '%${clientSearch.emailOrPhone}%' OR u.phone like '%${clientSearch.emailOrPhone}%')
+        </if>
+        <if test="clientSearch.startTime != null and clientSearch.endTime != null">
+            and u.create_time between #{clientSearch.startTime} and #{clientSearch.endTime}
+        </if>
+        <if test="clientSearch.status != null">
+            AND k.status = #{clientSearch.status.code}
+        </if>
+        <if test="clientSearch.accountGroupIdList != null and clientSearch.accountGroupIdList.size() > 0">
+            AND u.id IN(
+            SELECT client_id
+            FROM trade_account
+            WHERE account_group_id IN
+            <foreach item="id" index="index" collection="clientSearch.accountGroupIdList" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+            )
+        </if>
+        <if test="clientSearch.tradeAccountId != null">
+            and u.id=(select client_id from trade_account where id=#{clientSearch.tradeAccountId})
+        </if>
+        <if test="clientSearch.groupName!=null and clientSearch.groupName!=''">
+            AND (SELECT g.group_name FROM crm_client_group g WHERE c.client_group_id = g.id) = #{clientSearch.groupName}
+        </if>
+        ORDER BY
+        CASE
+        WHEN k.status = 10 THEN 0
+        ELSE 1
+        END,
+        u.create_time DESC
+    </select>
+
+    <!--查找账户组-->
+    <select id="clientAccountGroup" resultType="org.trade.core.vo.AccountGroupVO">
+        select ag.* from crm_client c
+        left join crm_client_group cg on c.client_group_id = cg.id
+        inner join trade_account_group ag on FIND_IN_SET(ag.id, cg.account_group_id)
+        where ag.is_deleted = 0 and c.id = #{clientId}
+        <if test="isSimulate != null">
+            and ag.is_simulate = #{isSimulate}
+        </if>
+        order by ag.id asc
+    </select>
+
+    <select id="clientAccountGroupByUserType" resultType="org.trade.core.vo.AccountGroupVO">
+        select DISTINCT t2.* from trade_account t left join trade_account_group t2 on t.account_group_id=t2.id
+        <where>
+            AND t.client_id=#{clientId}
+            <if test="isSimulate != null">
+                and t2.is_simulate = #{isSimulate}
+            </if>
+        </where>
+    </select>
+
+</mapper>

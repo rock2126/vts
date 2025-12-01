@@ -1,0 +1,14 @@
+#数据源配置
+spring:
+  datasource:
+    url: ${blade.datasource.test.url}
+    username: ${blade.datasource.test.username}
+    password: ${blade.datasource.test.password}
+sms:
+  open : false
+cancel:
+  order:
+    time: 3
+    size: 3
+channel:
+  ipAddress: 18.143.53.174

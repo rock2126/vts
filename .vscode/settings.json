@@ -1,0 +1,51 @@
+{
+  // Java 配置
+  "java.configuration.updateBuildConfiguration": "automatic",
+  "java.import.maven.enabled": true,
+  "java.compile.nullAnalysis.mode": "automatic",
+  "java.configuration.runtimes": [
+    {
+      "name": "JavaSE-1.8",
+      "path": "$HOME/.sdkman/candidates/java/8.0.392-zulu",
+      "default": true
+    }
+  ],
+  "java.home": "$HOME/.sdkman/candidates/java/8.0.392-zulu",
+  
+  // Maven 配置
+  "maven.terminal.useJavaHome": true,
+  "maven.executable.path": "/opt/homebrew/bin/mvn",
+  
+  // 编辑器配置
+  "editor.formatOnSave": false,
+  "editor.tabSize": 4,
+  "editor.insertSpaces": true,
+  "editor.detectIndentation": true,
+  
+  // 文件配置
+  "files.encoding": "utf8",
+  "files.autoSave": "afterDelay",
+  "files.autoSaveDelay": 1000,
+  "files.exclude": {
+    "**/.git": true,
+    "**/.DS_Store": true,
+    "**/target": true,
+    "**/*.class": true,
+    "**/.idea": true,
+    "**/*.iml": true
+  },
+  
+  // Spring Boot 配置
+  "spring-boot.ls.java.home": "$HOME/.sdkman/candidates/java/8.0.392-zulu",
+  
+  // XML 格式化
+  "xml.format.enabled": true,
+  "xml.format.splitAttributes": false,
+  
+  // 搜索排除
+  "search.exclude": {
+    "**/target": true,
+    "**/node_modules": true,
+    "**/.git": true
+  }
+}

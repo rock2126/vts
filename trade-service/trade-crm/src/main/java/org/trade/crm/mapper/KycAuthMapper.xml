@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.crm.mapper.KycAuthMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="kycAuthResultMap" type="org.trade.crm.entity.KycAuthEntity">
+        <result column="id" property="id"/>
+        <result column="client_id" property="clientId"/>
+        <result column="country" property="country"/>
+        <result column="identification_type" property="identificationType"/>
+        <result column="last_name" property="lastName"/>
+        <result column="first_name" property="firstName"/>
+        <result column="identification_code" property="identificationCode"/>
+        <result column="auth_imgs_url" property="authImgsUrl"/>
+        <result column="status" property="status"/>
+        <result column="remark" property="remark"/>
+        <result column="created_time" property="createdTime"/>
+        <result column="audit_user_id" property="auditUserId"/>
+        <result column="audit_time" property="auditTime"/>
+        <result column="is_deleted" property="isDeleted"/>
+    </resultMap>
+
+
+    <select id="selectKycAuthPage" resultMap="kycAuthResultMap">
+        select * from crm_kyc_auth where is_deleted = 0
+    </select>
+
+</mapper>

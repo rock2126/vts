@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.springblade.plugin.email.mapper.EmailTemplateMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="templateResultMap" type="org.springblade.plugin.email.entity.EmailTemplate">
+        <result column="id" property="id"/>
+        <result column="create_user" property="createUser"/>
+        <result column="create_dept" property="createDept"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="update_user" property="updateUser"/>
+        <result column="status" property="status"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="name" property="name"/>
+        <result column="code" property="code"/>
+        <result column="title" property="title"/>
+        <result column="remark" property="remark"/>
+        <result column="content" property="content"/>
+        <result column="send_switch" property="sendSwitch"/>
+        <result column="language" property="language"/>
+    </resultMap>
+
+
+    <select id="selectTemplatePage" resultType="org.springblade.plugin.email.vo.EmailTemplateVO">
+        select * from blade_email_template
+        <where>
+            <if test="dto.code != null">
+                AND code = #{dto.code}
+            </if>
+            <if test="dto.title != null">
+               AND title =#{dto.title}
+            </if>
+            AND is_deleted = 0
+        </where>
+    </select>
+
+</mapper>

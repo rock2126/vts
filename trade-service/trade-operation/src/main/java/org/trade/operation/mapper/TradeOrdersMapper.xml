@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.operation.mapper.TradeOrdersMapper">
+
+    <select id="currentOrder" resultType="org.trade.operation.entity.TradeOrdersEntity">
+--         SELECT * FROM `trade_orders` WHERE `type`!='10' AND `status`=20 ORDER BY create_time DESC
+
+        SELECT t1.*,t2.client_id,t4.sub_symbol,t4.symbol_decimal,t2.`account_group_id`,t2.name,t3.group_name
+        FROM `trade_orders` t1
+         LEFT JOIN `trade_account` t2 ON t1.trade_account_id=t2.id
+         LEFT JOIN `trade_account_group` t3 ON t2.account_group_id=t3.id
+        LEFT JOIN `trade_symbols` t4 ON t1.symbol=t4.symbol
+        where t1.status = '20' AND t3.is_simulate = 0
+        <if test="map.startDate != null">
+            <![CDATA[ AND t1.create_time >= #{map.startDate} ]]>
+        </if>
+        <if test="map.endDate != null">
+            <![CDATA[ AND t1.create_time <= #{map.endDate} ]]>
+        </if>
+        <if test="map.tradeAccountId != null">
+            AND t1.trade_account_id=#{map.tradeAccountId}
+        </if>
+        <if test="map.accountGroupId != null">
+            AND t3.id=#{map.accountGroupId}
+        </if>
+        <if test="map.clientId != null"> AND t2.client_id = #{map.clientId}</if>
+        ORDER BY t1.create_time DESC
+    </select>
+
+    <select id="historyOrder" resultType="org.trade.operation.entity.TradeOrdersEntity">
+        SELECT t1.*,t2.client_id,t4.sub_symbol,t4.symbol_decimal,t2.`account_group_id`,t2.name,t3.group_name
+        FROM `trade_orders` t1
+        LEFT JOIN `trade_account` t2 ON t1.trade_account_id=t2.id
+        LEFT JOIN `trade_account_group` t3 ON t2.account_group_id=t3.id
+        LEFT JOIN `trade_symbols` t4 ON t1.symbol=t4.symbol
+        where t1.status != 20  AND t3.is_simulate = 0
+        <if test="map.startDate != null">
+            <![CDATA[ AND t1.create_time >= #{map.startDate} ]]>
+        </if>
+        <if test="map.endDate != null">
+            <![CDATA[ AND t1.create_time <= #{map.endDate} ]]>
+        </if>
+        <if test="map.tradeAccountId != null">
+            AND t1.trade_account_id=#{map.tradeAccountId}
+        </if>
+        <if test="map.accountGroupId != null">
+            AND t3.id=#{map.accountGroupId}
+        </if>
+        <if test="map.clientId != null"> AND t2.client_id = #{map.clientId}</if>
+        ORDER BY t1.create_time DESC
+    </select>
+
+    <select id="allOrder" resultType="org.trade.operation.entity.TradeOrdersEntity">
+        SELECT t1.*,t2.client_id,t4.sub_symbol,t4.symbol_decimal,t2.`account_group_id`,t2.name,t3.group_name
+        FROM `trade_orders` t1
+        LEFT JOIN `trade_account` t2 ON t1.trade_account_id=t2.id
+        LEFT JOIN `trade_account_group` t3 ON t2.account_group_id=t3.id
+        LEFT JOIN `trade_symbols` t4 ON t1.symbol=t4.symbol
+        WHERE t3.is_simulate = 0
+            <if test="map.startDate != null">
+                <![CDATA[ AND t1.create_time >= #{map.startDate} ]]>
+            </if>
+            <if test="map.endDate != null">
+                <![CDATA[ AND t1.create_time <= #{map.endDate} ]]>
+            </if>
+            <if test="map.tradeAccountId != null">
+                AND t1.trade_account_id=#{map.tradeAccountId}
+            </if>
+            <if test="map.accountGroupId != null">
+                AND t3.id=#{map.accountGroupId}
+            </if>
+            <if test="map.clientId != null"> AND t2.client_id = #{map.clientId}</if>
+            <if test="map.orderStatus != null"> AND t1.status = #{map.orderStatus}</if>
+        ORDER BY t1.create_time DESC
+    </select>
+
+    <!--活跃用户人数-->
+    <select id="getActiveUserCount" resultType="org.trade.operation.entity.OperationActiveUserReportMonthEntity">
+        <![CDATA[
+       select
+        channel_id,
+       (COUNT(DISTINCT user_id) / NULLIF((SELECT COUNT(*) FROM crm_client), 0))AS activeUserPercentage, -- 计算活跃用户百分比
+       statisticsDate,count(user_id)as activeUserCount,sum(trading_volume)as activeUserTotalSize,sum(activeUserDepositAmount)as activeUserDepositAmount,sum(activeUserWithdrawalAmount)as activeUserWithdrawalAmount from (
+        SELECT
+            t.statisticsDate,
+            t.user_id,
+            channel_id,
+            COALESCE(tr.trading_volume, 0) AS trading_volume,
+            COALESCE(tm.dAmount, 0) AS activeUserDepositAmount,
+            COALESCE(tm.wAmount, 0) AS activeUserWithdrawalAmount
+       FROM
+        (
+        SELECT
+        DATE_FORMAT(tor.create_time, '%Y-%m') AS statisticsDate, -- 按月格式化日期
+        tor.user_id,
+        (SELECT channel_id
+         FROM operation_channel_relayion
+         WHERE client_id = tor.user_id
+         LIMIT 1) AS channel_id
+        FROM
+        trade_records tor
+        where  DATE_FORMAT(tor.create_time, '%Y-%m')=#{currentMonth}
+            AND EXISTS (
+                SELECT 1
+                FROM trade_account ta
+                JOIN trade_account_group tag ON ta.account_group_id = tag.id
+                WHERE ta.id = tor.trade_account_id
+                AND tag.is_simulate = 0  -- 只选择真实账户
+            )
+
+        GROUP BY
+        statisticsDate,user_id,channel_id
+        UNION
+        SELECT
+        DATE_FORMAT(current_month.create_time, '%Y-%m') AS statisticsDate,
+        user_id,
+        (SELECT channel_id
+         FROM operation_channel_relayion
+         WHERE client_id = current_month.user_id
+         LIMIT 1) AS channel_id
+        FROM
+        trade_money_records AS current_month
+        WHERE
+        current_month.type = 10  -- 入金类型
+        and  DATE_FORMAT(current_month.create_time, '%Y-%m')=#{currentMonth}
+        AND NOT EXISTS (
+        SELECT 1
+        FROM trade_money_records AS previous_month
+        WHERE previous_month.user_id = current_month.user_id
+        AND previous_month.type = 10
+        AND previous_month.create_time < DATE_FORMAT(current_month.create_time, '%Y-%m-01')  -- 之前月份的记录
+        )
+         AND EXISTS (
+                SELECT 1
+                FROM trade_account ta
+                JOIN trade_account_group tag ON ta.account_group_id = tag.id
+                WHERE ta.id = current_month.account_id
+                AND tag.is_simulate = 0  -- 只选择真实账户
+            )
+        GROUP BY
+        statisticsDate,user_id,channel_id
+        ) t
+        LEFT JOIN
+        (select user_id,SUM(trading_volume) AS trading_volume,create_time from trade_records   where DATE_FORMAT(create_time, '%Y-%m') <= #{currentMonth} group by user_id)
+         AS tr ON t.user_id = tr.user_id
+        left join
+        (SELECT user_id,SUM(CASE WHEN type = 10 THEN money ELSE 0 END) AS dAmount,SUM(CASE WHEN type = 20 THEN money ELSE 0 END) AS wAmount FROM trade_money_records  WHERE
+        DATE_FORMAT(create_time, '%Y-%m') <= #{currentMonth} GROUP BY user_id)tm on t.user_id=tm.user_id
+        GROUP BY
+        t.statisticsDate, t.user_id,channel_id
+        ) t1  group by statisticsDate,channel_id
+       ]]>
+    </select>
+
+</mapper>

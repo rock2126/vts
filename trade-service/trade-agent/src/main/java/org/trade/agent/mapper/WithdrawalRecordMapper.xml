@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.agent.mapper.WithdrawalRecordMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="withdrawalRecordResultMap" type="org.trade.agent.entity.WithdrawalRecordEntity">
+        <result column="id" property="id"/>
+        <result column="user_uid" property="userUid"/>
+        <result column="agent_id" property="agentId"/>
+        <result column="user_name" property="userName"/>
+        <result column="trade_account_id" property="tradeAccountId"/>
+        <result column="amount" property="amount"/>
+        <result column="withdrawal_time" property="withdrawalTime"/>
+        <result column="remaining_balance" property="remainingBalance"/>
+        <result column="review_method" property="reviewMethod"/>
+        <result column="status" property="status"/>
+        <result column="remark" property="remark"/>
+    </resultMap>
+
+    <select id="selectWithdrawalRecordPage" resultType="org.trade.agent.vo.WithdrawalRecordVO">
+        select w.*,(select first_name from agent_users where user_uid=w.user_uid) as firstName,
+        (select last_name from agent_users where user_uid=w.user_uid) as lastName
+        from agent_withdrawal_record w
+        <where>
+           AND w.is_deleted = 0
+            <!--管理后台-->
+            <if test="dto.sourceType != null and dto.sourceType.status==0">
+                <if test="dto.status != null">
+                     AND w.status = #{dto.status.status}
+                </if>
+            </if>
+            <!--代理商后台-->
+            <if test="dto.sourceType != null and dto.sourceType.status==1">
+                <if test="dto.status != null">
+                    AND w.status = #{dto.status.status}
+                </if>
+            </if>
+           <!--搜索-->
+            <if test="dto.userUid != null">
+                AND w.user_uid = #{dto.userUid}
+            </if>
+            <if test="dto.userName != null">
+                AND w.agent_id IN (
+                SELECT id
+                FROM agent_users
+                WHERE user_name LIKE CONCAT('%', #{dto.userName}, '%')
+                )
+            </if>
+            <if test="dto.agentId != null">
+                AND w.agent_id = #{dto.agentId}
+            </if>
+
+            <if test="dto.startTime != null and dto.startTime != ''">
+                <![CDATA[ AND w.withdrawal_time >= STR_TO_DATE(#{dto.startTime}, '%Y-%m-%d %H:%i:%s') ]]>
+            </if>
+            <if test="dto.endTime != null and dto.endTime != ''">
+                <![CDATA[ AND w.withdrawal_time <= STR_TO_DATE(CONCAT(#{dto.endTime}, '23:59:59'), '%Y-%m-%d %H:%i:%s') ]]>
+            </if>
+
+            <!--管理后台只查提现类型-->
+            <if test="dto.transactionType != null and dto.sourceType.status==0">
+              AND w.transaction_type = #{dto.transactionType}
+            </if>
+            <if test="dto.transactionType != null and dto.sourceType.status==1">
+                AND w.transaction_type = #{dto.transactionType}
+            </if>
+
+        </where>
+        order by w.withdrawal_time desc
+    </select>
+
+
+    <select id="exportWithdrawalRecord" resultType="org.trade.agent.excel.WithdrawalRecordExcel">
+        SELECT * FROM agent_withdrawal_record ${ew.customSqlSegment}
+    </select>
+
+    <select id="withdrawalRecordCount" resultType="org.trade.agent.vo.WithdrawalRecordCountVO">
+        SELECT
+        SUM(CASE WHEN status = 1 and transaction_type=1 THEN amount ELSE 0 END) AS totalWithdrawnCommission,
+        SUM(CASE WHEN status = 1 and transaction_type=2 THEN amount ELSE 0 END) AS withdrawnCommission
+        FROM
+        agent_withdrawal_record
+        <where>
+            <if test="dto.startTime != null and dto.startTime != ''">
+                <![CDATA[ AND withdrawal_time >= STR_TO_DATE(#{dto.startTime}, '%Y-%m-%d %H:%i:%s') ]]>
+            </if>
+            <if test="dto.endTime != null and dto.endTime != ''">
+                <![CDATA[ AND withdrawal_time <= STR_TO_DATE(CONCAT(#{dto.endTime}, '23:59:59'), '%Y-%m-%d %H:%i:%s') ]]>
+            </if>
+            <if test="dto.userUid != null">
+               AND user_uid =#{dto.userUid}
+            </if>
+            <if test="dto.userName != null">
+                AND agent_id IN (
+                SELECT id
+                FROM agent_users
+                WHERE user_name LIKE CONCAT('%', #{dto.userName}, '%')
+                )
+            </if>
+        </where>
+    </select>
+
+    <select id="getTotalMoneyByUserIds" resultType="org.trade.agent.vo.WithdrawalRecordVO">
+        SELECT
+        agent_id,
+        COALESCE(SUM(amount), 0) AS amount
+        FROM agent_withdrawal_record
+        <where>
+            AND agent_id IN
+            <foreach item="agentId" collection="agentIds" open="(" separator="," close=")">
+                #{agentId}
+            </foreach>
+            <if test="dto.startTime != null">
+                <![CDATA[ AND create_time >=STR_TO_DATE(#{dto.startTime}, '%Y-%m-%d %H:%i:%s') ]]>
+            </if>
+            <if test="dto.endTime != null">
+                <![CDATA[ AND create_time <=STR_TO_DATE(CONCAT(#{dto.endTime}, '23:59:59'), '%Y-%m-%d %H:%i:%s') ]]>
+            </if>
+            AND transaction_type=1 and status=1
+        </where>
+        GROUP BY agent_id
+    </select>
+
+</mapper>
+
+

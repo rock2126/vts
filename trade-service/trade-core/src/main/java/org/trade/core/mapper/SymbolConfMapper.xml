@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.core.mapper.SymbolConfMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="symbolConfResultMap" type="org.trade.core.entity.SymbolConfEntity">
+        <result column="id" property="id"/>
+        <result column="depth_of_market" property="depthOfMarket"/>
+        <result column="spread_conf" property="spreadConf"/>
+        <result column="base_currency" property="baseCurrency"/>
+        <result column="base_currency_decimal" property="baseCurrencyDecimal"/>
+        <result column="profit_currency" property="profitCurrency"/>
+        <result column="profit_currency_decimal" property="profitCurrencyDecimal"/>
+        <result column="prepayment_currency" property="prepaymentCurrency"/>
+        <result column="prepayment_currency_decimal" property="prepaymentCurrencyDecimal"/>
+        <result column="contract_size" property="contractSize"/>
+        <result column="calculation_type" property="calculationType"/>
+        <result column="quotation_size" property="quotationSize"/>
+        <result column="trade_license" property="tradeLicense"/>
+        <result column="order_type" property="orderType"/>
+        <result column="gtc" property="gtc"/>
+        <result column="limit_stop_level" property="limitStopLevel"/>
+        <result column="quotation_delay" property="quotationDelay"/>
+        <result column="min_trade" property="minTrade"/>
+        <result column="max_trade" property="maxTrade"/>
+        <result column="trade_step" property="tradeStep"/>
+        <result column="trade_limit" property="tradeLimit"/>
+        <result column="nominal_value" property="nominalValue"/>
+        <result column="prepayment_conf" property="prepaymentConf"/>
+        <result column="enable_holding_cost" property="enableHoldingCost"/>
+        <result column="holding_cost_conf" property="holdingCostConf"/>
+        <result column="trade_time_conf" property="tradeTimeConf"/>
+        <result column="quotation_conf" property="quotationConf"/>
+        <result column="transaction_fee_conf" property="transactionFeeConf"/>
+    </resultMap>
+
+
+    <select id="selectSymbolConfPage" resultMap="symbolConfResultMap">
+        select * from trade_symbol_conf where is_deleted = 0
+    </select>
+
+</mapper>

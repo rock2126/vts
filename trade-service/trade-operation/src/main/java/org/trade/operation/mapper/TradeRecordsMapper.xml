@@ -1,0 +1,665 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.operation.mapper.TradeRecordsMapper">
+
+    <select id="findRecordsByPage" resultType="org.trade.operation.vo.TradeRecordsVO">
+        SELECT
+        t1.*,t2.`account_group_id`,t4.sub_symbol,t4.symbol_decimal,t2.`account_group_id`,t2.name,t3.group_name
+        FROM `trade_records` t1
+        LEFT JOIN `trade_account` t2 ON t1.trade_account_id=t2.id
+        LEFT JOIN `trade_account_group` t3 ON t2.account_group_id=t3.id
+        LEFT JOIN `trade_symbols` t4 ON t1.symbol=t4.symbol
+        WHERE t3.is_simulate = 0
+        <if test="map.accountGroupId != null">AND t3.id = #{map.accountGroupId}</if>
+        <if test="map.tradeAccountId != null">AND t1.trade_account_id = #{map.tradeAccountId}</if>
+        <if test="map.clientId != null">AND t2.client_id = #{map.clientId}</if>
+        <if test="map.startDate != null">
+            <![CDATA[ AND t1.create_time >= #{map.startDate} ]]>
+        </if>
+        <if test="map.endDate != null">
+            <![CDATA[ AND t1.create_time <= #{map.endDate} ]]>
+        </if>
+        ORDER BY t1.create_time DESC
+    </select>
+
+   <!--成交量-->
+    <select id="getTradingVolume" resultType="org.trade.operation.vo.RradingVolumeVO">
+        SELECT
+        DATE_FORMAT(create_time, '%Y-%m') AS statisticsDate, -- 按年月格式化
+        SUM(trading_volume) AS tradingVolume, -- 成交量
+        COUNT(DISTINCT user_id) AS tradingUserCount -- 成交用户数
+        FROM
+        trade_records
+        <where>
+            <if test="startTime != null">
+                <![CDATA[ AND create_time >= #{startTime} ]]>
+            </if>
+            <if test="endTime != null">
+                <![CDATA[ AND create_time <= #{endTime} ]]>
+            </if>
+        </where>
+        GROUP BY
+        month -- 按月份分组
+        ORDER BY
+        statisticsDate desc; -- 按月份排序
+    </select>
+
+
+    <!--活跃用户：当月有交易或者首次入金的用户。
+    首A用户：当月完成首次入金的用户。
+    正常用户：除了新A用户、回流用户之外的活跃用户。
+    回流用户：曾有交易记录，中断一个月或更长时间后，本月重新交易的用户。
+    流失首A用户：在上个月的新A用户中，当月没有交易的用户。
+    流失回流用户：在上个月的回流用户中，当月没有交易的用户。
+    流失正常用户：在上个月的正常用户中，当月没有交易的用户。-->
+    <!--查回流用户-->
+    <select id="getReturningUser" resultType="org.trade.operation.entity.OperationActiveUserReportMonthEntity">
+        <![CDATA[
+                SELECT
+                channel_id,
+                statisticsDate,
+                COUNT(user_id) AS returningUserCount,
+                SUM(trading_volume) AS returningUserTotalSize,
+                SUM(firstAUserDepositAmount) AS returningUserDepositAmount,
+                SUM(firstAUserWithdrawalAmount) AS returningUserWithdrawalAmount
+            FROM (
+                SELECT
+                    t.statisticsDate,
+                    t.user_id,
+                    channel_id,
+                    COALESCE(tr.trading_volume, 0) AS trading_volume,
+                    COALESCE(tm.dAmount, 0) AS firstAUserDepositAmount,
+                    COALESCE(tm.wAmount, 0) AS firstAUserWithdrawalAmount
+                FROM (
+                    SELECT
+                        DATE_FORMAT(t.create_time, '%Y-%m') AS statisticsDate,
+                        t.user_id,
+                        (
+                            SELECT channel_id
+                            FROM operation_channel_relayion
+                            WHERE client_id = t.user_id
+                            ORDER BY create_time DESC
+                            LIMIT 1
+                        ) AS channel_id
+                    FROM trade_records t
+                    WHERE
+                        t.create_time >= CONCAT(#{currentMonth}, '-01')
+                        AND t.create_time < DATE_ADD(CONCAT(#{currentMonth}, '-01'), INTERVAL 1 MONTH)
+                        AND EXISTS (
+                            SELECT 1
+                            FROM trade_records h
+                            WHERE
+                                h.user_id = t.user_id
+                                AND h.create_time < CONCAT(#{currentMonth}, '-01')
+                        )
+                        AND NOT EXISTS (
+                            SELECT 1
+                            FROM trade_records tmp
+                            WHERE
+                                tmp.user_id = t.user_id
+                                AND tmp.create_time >= DATE_SUB(CONCAT(#{currentMonth}, '-01'), INTERVAL 1 MONTH)
+                                AND tmp.create_time < CONCAT(#{currentMonth}, '-01')
+                        )
+                         AND EXISTS (
+                            SELECT 1
+                            FROM trade_account ta
+                            JOIN trade_account_group tag ON ta.account_group_id = tag.id
+                            WHERE ta.id = t.trade_account_id
+                            AND tag.is_simulate = 0  -- 只选择真实账户
+                        )
+                    GROUP BY t.user_id  -- 去重用户
+                ) t
+                LEFT JOIN (
+                    SELECT
+                        user_id,
+                        SUM(trading_volume) AS trading_volume
+                    FROM trade_records
+                    WHERE DATE_FORMAT(create_time, '%Y-%m') <= #{currentMonth}
+                    GROUP BY user_id
+                ) AS tr ON t.user_id = tr.user_id
+                LEFT JOIN (
+                    SELECT
+                        user_id,
+                        SUM(CASE WHEN type = 10 THEN money ELSE 0 END) AS dAmount,
+                        SUM(CASE WHEN type = 20 THEN money ELSE 0 END) AS wAmount
+                    FROM trade_money_records
+                    WHERE DATE_FORMAT(create_time, '%Y-%m') <= #{currentMonth}
+                    GROUP BY user_id
+                ) tm ON t.user_id = tm.user_id
+                GROUP BY
+                    t.statisticsDate, t.user_id, channel_id
+            ) t1
+            GROUP BY statisticsDate, channel_id;
+        ]]>
+    </select>
+
+    <!--正常用户：除了新A用户、回流用户之外的活跃用户。-->
+    <select id="getNormalUser" resultType="org.trade.operation.entity.OperationActiveUserReportMonthEntity">
+        <![CDATA[
+           SELECT
+            statisticsDate,
+            channel_id,  -- 确保外层 GROUP BY 包含此字段
+            COUNT(user_id) AS normalUser,
+            SUM(trading_volume) AS normalUserTotalSize,
+            SUM(firstAUserDepositAmount) AS normalUserDepositAmount,
+            SUM(firstAUserWithdrawalAmount) AS normalUserWithdrawalAmount
+        FROM (
+            SELECT
+                t.statisticsDate,
+                t.user_id,
+                t.channel_id,
+                COALESCE(tr.trading_volume, 0) AS trading_volume,
+                COALESCE(tm.dAmount, 0) AS firstAUserDepositAmount,
+                COALESCE(tm.wAmount, 0) AS firstAUserWithdrawalAmount
+            FROM (
+                -- UNION 查询部分
+                SELECT statisticsDate, user_id, channel_id
+                FROM (
+                    SELECT
+                        DATE_FORMAT(tor.create_time, '%Y-%m') AS statisticsDate,
+                        tor.user_id,
+                        (SELECT channel_id
+                         FROM operation_channel_relayion
+                         WHERE client_id = tor.user_id
+                         LIMIT 1) AS channel_id
+                    FROM trade_records tor
+                    WHERE DATE_FORMAT(tor.create_time, '%Y-%m') = #{currentMonth}
+                      AND EXISTS (
+                          SELECT 1
+                          FROM trade_account ta
+                          JOIN trade_account_group tag ON ta.account_group_id = tag.id
+                          WHERE ta.id = tor.trade_account_id
+                            AND tag.is_simulate = 0  -- 只选择真实账户
+                      )
+                    GROUP BY statisticsDate, tor.user_id
+
+                    UNION
+
+                    SELECT
+                        DATE_FORMAT(current_month.create_time, '%Y-%m') AS statisticsDate,
+                        current_month.user_id,
+                        (SELECT channel_id
+                         FROM operation_channel_relayion
+                         WHERE client_id = current_month.user_id
+                         LIMIT 1) AS channel_id
+                    FROM trade_money_records AS current_month
+                    WHERE current_month.type = 10
+                        AND DATE_FORMAT(current_month.create_time, '%Y-%m') = #{currentMonth}
+                        AND NOT EXISTS (
+                            SELECT 1
+                            FROM trade_money_records AS previous_month
+                            WHERE previous_month.user_id = current_month.user_id
+                                AND previous_month.type = 10
+                                AND previous_month.create_time < DATE_FORMAT(current_month.create_time, '%Y-%m-01')
+                        )
+                          AND EXISTS (
+                              SELECT 1
+                              FROM trade_account ta
+                              JOIN trade_account_group tag ON ta.account_group_id = tag.id
+                              WHERE ta.id = current_month.account_id
+                                AND tag.is_simulate = 0  -- 只选择真实账户
+                          )
+                    GROUP BY statisticsDate, current_month.user_id
+                ) union_data
+                WHERE NOT EXISTS (
+                    -- 排除已存在的用户逻辑
+                    SELECT 1
+                    FROM (
+                        SELECT user_id
+                        FROM (
+                            SELECT t.user_id
+                            FROM trade_records t
+                            WHERE t.create_time >= CONCAT(#{currentMonth}, '-01')
+                                AND t.create_time < DATE_ADD(CONCAT(#{currentMonth}, '-01'), INTERVAL 1 MONTH)
+                                AND EXISTS (
+                                    SELECT 1
+                                    FROM trade_records h
+                                    WHERE h.user_id = t.user_id
+                                        AND h.create_time < CONCAT(#{currentMonth}, '-01')
+                                )
+                                AND NOT EXISTS (
+                                    SELECT 1
+                                    FROM trade_records tmp
+                                    WHERE tmp.user_id = t.user_id
+                                        AND tmp.create_time >= DATE_SUB(CONCAT(#{currentMonth}, '-01'), INTERVAL 1 MONTH)
+                                        AND tmp.create_time < CONCAT(#{currentMonth}, '-01')
+                                )
+                            GROUP BY t.user_id
+
+                            UNION
+
+                            SELECT user_id
+                            FROM (
+                                SELECT current_month.user_id
+                                FROM trade_money_records AS current_month
+                                WHERE current_month.type = 10
+                                    AND NOT EXISTS (
+                                        SELECT 1
+                                        FROM trade_money_records AS previous_month
+                                        WHERE previous_month.user_id = current_month.user_id
+                                            AND previous_month.type = 10
+                                            AND previous_month.create_time < DATE_FORMAT(current_month.create_time, '%Y-%m-01')
+                                    )
+                                    AND DATE_FORMAT(current_month.create_time, '%Y-%m') = #{currentMonth}
+                                GROUP BY current_month.user_id
+                            ) firstT
+                        ) res
+                    ) exclusion
+                    WHERE exclusion.user_id = union_data.user_id
+                )
+            ) t
+            LEFT JOIN (
+                SELECT user_id, SUM(trading_volume) AS trading_volume
+                FROM trade_records
+                WHERE DATE_FORMAT(create_time, '%Y-%m') <= DATE_FORMAT(DATE_ADD(#{currentMonth}, INTERVAL 1 MONTH), '%Y-%m')
+                GROUP BY user_id
+            ) tr ON t.user_id = tr.user_id
+            LEFT JOIN (
+                SELECT
+                    user_id,
+                    SUM(CASE WHEN type = 10 THEN money ELSE 0 END) AS dAmount,
+                    SUM(CASE WHEN type = 20 THEN money ELSE 0 END) AS wAmount
+                FROM trade_money_records
+                WHERE DATE_FORMAT(create_time, '%Y-%m') <= DATE_FORMAT(DATE_ADD(#{currentMonth}, INTERVAL 1 MONTH), '%Y-%m')
+                GROUP BY user_id
+            ) tm ON t.user_id = tm.user_id
+            GROUP BY t.statisticsDate, t.user_id, t.channel_id  -- 确保子查询包含 channel_id
+        ) t1
+        GROUP BY statisticsDate, channel_id;  -- 外层正确引用字段
+      ]]>
+    </select>
+
+    <!--查首A用户对应月首次入金且有过交易记录-->
+    <select id="getFirstAUser" resultType="org.trade.operation.entity.OperationActiveUserReportMonthEntity">
+        <![CDATA[
+        select channel_id,statisticsDate,count(user_id)as firstAUserCount,sum(trading_volume)as firstAUserTotalSize,sum(firstAUserDepositAmount)as firstAUserDepositAmount,sum(firstAUserWithdrawalAmount)as firstAUserWithdrawalAmount from (
+        SELECT
+        t.statisticsDate,
+        t.user_id,channel_id,
+        COALESCE(tr.trading_volume, 0) AS trading_volume,
+        COALESCE(tm.dAmount, 0) AS firstAUserDepositAmount,
+        COALESCE(tm.wAmount, 0) AS firstAUserWithdrawalAmount
+        FROM
+        (
+        SELECT
+        DATE_FORMAT(current_month.create_time, '%Y-%m') AS statisticsDate,
+        user_id,
+        (SELECT channel_id
+        FROM operation_channel_relayion
+        WHERE client_id = current_month.user_id
+        LIMIT 1) AS channel_id
+        FROM
+        trade_money_records AS current_month
+        WHERE
+        current_month.type = 10  -- 入金类型
+        AND NOT EXISTS (
+        SELECT 1
+        FROM trade_money_records AS previous_month
+        WHERE previous_month.user_id = current_month.user_id
+        AND previous_month.type = 10
+        AND previous_month.create_time < DATE_FORMAT(current_month.create_time, '%Y-%m-01')  -- 之前月份的记录
+        )
+        AND DATE_FORMAT(current_month.create_time, '%Y-%m') = #{currentMonth}
+         AND EXISTS (
+                SELECT 1
+                FROM trade_account ta
+                JOIN trade_account_group tag ON ta.account_group_id = tag.id
+                WHERE ta.id = current_month.account_id
+                AND tag.is_simulate = 0  -- 只选择真实账户
+            )
+        GROUP BY
+        statisticsDate, user_id,channel_id
+        ) t
+        LEFT JOIN
+        (select user_id,SUM(trading_volume) AS trading_volume,create_time from trade_records   where DATE_FORMAT(create_time, '%Y-%m') <= #{currentMonth} group by user_id)
+        AS tr ON t.user_id = tr.user_id
+        left join
+        (SELECT user_id,SUM(CASE WHEN type = 10 THEN money ELSE 0 END) AS dAmount,SUM(CASE WHEN type = 20 THEN money ELSE 0 END) AS wAmount FROM trade_money_records  WHERE
+        DATE_FORMAT(create_time, '%Y-%m') <= #{currentMonth} GROUP BY user_id)tm on t.user_id=tm.user_id
+        GROUP BY
+        t.statisticsDate, t.user_id,channel_id
+        ) t1  group by statisticsDate,channel_id
+        ]]>
+    </select>
+
+
+    <!--流失首A用户数，在上个月的新A用户中，当月没有交易的用户。-->
+    <select id="getLossFirstAUserCount" resultType="org.trade.operation.entity.OperationActiveUserReportMonthEntity">
+        <![CDATA[
+                SELECT
+                channel_id,
+                statisticsDate,
+                COUNT(user_id) AS lossFirstAUserCount,
+                SUM(trading_volume) AS lossFirstAUserTotalSize,
+                SUM(firstAUserDepositAmount) AS lossFirstAUserDepositAmount,
+                SUM(firstAUserWithdrawalAmount) AS lossFirstAUserWithdrawalAmount
+            FROM (
+                SELECT
+                    t.statisticsDate,
+                    t.user_id,
+                    (SELECT channel_id
+                     FROM operation_channel_relayion
+                     WHERE client_id = t.user_id
+                     LIMIT 1) AS channel_id,
+                    COALESCE(tr.trading_volume, 0) AS trading_volume,
+                    COALESCE(tm.dAmount, 0) AS firstAUserDepositAmount,
+                    COALESCE(tm.wAmount, 0) AS firstAUserWithdrawalAmount
+                FROM (
+                    SELECT user_id,
+                        DATE_FORMAT(DATE_ADD(CONCAT(statisticsDate, '-01'), INTERVAL 1 MONTH), '%Y-%m') AS statisticsDate
+                    FROM (
+                        SELECT
+                            DATE_FORMAT(current_month.create_time, '%Y-%m') AS statisticsDate,
+                            current_month.user_id
+                        FROM
+                            trade_money_records AS current_month
+                        WHERE
+                            current_month.type = 10  -- 入金类型
+                            AND NOT EXISTS (
+                                SELECT 1
+                                FROM trade_money_records AS previous_month
+                                WHERE previous_month.user_id = current_month.user_id
+                                AND previous_month.type = 10
+                                AND previous_month.create_time < DATE_FORMAT(current_month.create_time, '%Y-%m-01')  -- 之前月份的记录
+                            )
+                            AND DATE_FORMAT(current_month.create_time, '%Y-%m') = #{currentMonth}
+                             AND DATE_FORMAT(current_month.create_time, '%Y-%m') = #{currentMonth}
+                             AND EXISTS (
+                                SELECT 1
+                                FROM trade_account ta
+                                JOIN trade_account_group tag ON ta.account_group_id = tag.id
+                                WHERE ta.id = current_month.account_id
+                                AND tag.is_simulate = 0  -- 只选择真实账户
+                            )
+                        GROUP BY
+                            statisticsDate, current_month.user_id
+                    ) AS dynamic_users
+                    WHERE NOT EXISTS (
+                        SELECT 1
+                        FROM trade_records
+                        WHERE user_id = dynamic_users.user_id
+                        AND DATE_FORMAT(create_time, '%Y-%m') = DATE_FORMAT(DATE_ADD(CONCAT(dynamic_users.statisticsDate, '-01'), INTERVAL 1 MONTH), '%Y-%m')  -- 下一个月份
+                    )
+                ) t
+                LEFT JOIN (
+                    SELECT user_id, SUM(trading_volume) AS trading_volume
+                    FROM trade_records
+                    WHERE DATE_FORMAT(create_time, '%Y-%m') <= DATE_FORMAT(DATE_ADD(#{currentMonth}, INTERVAL 1 MONTH), '%Y-%m')
+                    GROUP BY user_id
+                ) AS tr ON t.user_id = tr.user_id
+                LEFT JOIN (
+                    SELECT user_id,
+                        SUM(CASE WHEN type = 10 THEN money ELSE 0 END) AS dAmount,
+                        SUM(CASE WHEN type = 20 THEN money ELSE 0 END) AS wAmount
+                    FROM trade_money_records
+                    WHERE DATE_FORMAT(create_time, '%Y-%m') <= DATE_FORMAT(DATE_ADD(#{currentMonth}, INTERVAL 1 MONTH), '%Y-%m')
+                    GROUP BY user_id
+                ) tm ON t.user_id = tm.user_id
+                GROUP BY
+                    t.statisticsDate, t.user_id
+            ) t1
+            GROUP BY statisticsDate, channel_id;
+        ]]>
+    </select>
+
+    <!--流失回流用户数,在上个月的回流用户中，当月没有交易的用户-->
+    <select id="getLossReturningUserCcount" resultType="org.trade.operation.entity.OperationActiveUserReportMonthEntity">
+        <![CDATA[
+      SELECT
+        statisticsDate,
+        channel_id,
+        COUNT(user_id) AS lossReturningUserCount,
+        SUM(trading_volume) AS lossReturningUserTotalSize,
+        SUM(firstAUserDepositAmount) AS lossReturningUserDepositAmount,
+        SUM(firstAUserWithdrawalAmount) AS lossReturningUserWithdrawalAmount
+        FROM (
+        SELECT
+            DATE_FORMAT(DATE_ADD(CONCAT(statisticsDate, '-01'), INTERVAL 1 MONTH), '%Y-%m') AS statisticsDate,
+            t.user_id,
+            (SELECT channel_id
+         FROM operation_channel_relayion
+         WHERE client_id = t.user_id
+         LIMIT 1) AS channel_id,
+            COALESCE(tr.trading_volume, 0) AS trading_volume,
+            COALESCE(tm.dAmount, 0) AS firstAUserDepositAmount,
+            COALESCE(tm.wAmount, 0) AS firstAUserWithdrawalAmount
+        FROM (
+            SELECT * FROM (
+               -- 查询回流用户开始
+            SELECT
+                DATE_FORMAT(t.create_time, '%Y-%m') AS statisticsDate,
+                t.user_id,
+                (
+                    SELECT channel_id
+                    FROM operation_channel_relayion
+                    WHERE client_id = t.user_id
+                    ORDER BY create_time DESC  -- 获取最新渠道关系
+                    LIMIT 1
+                ) AS channel_id
+            FROM trade_records t
+            WHERE
+                -- 条件1：上个月有交易（明确时间范围）
+                t.create_time >=DATE_SUB(CONCAT(#{currentMonth}, '-01'), INTERVAL 1 MONTH)  -- 上个月的第一天
+                AND t.create_time < CONCAT(#{currentMonth}, '-01') -- 当前月的第一天
+                -- 条件2：历史有过交易（优化子查询）
+                AND EXISTS (
+                    SELECT 1
+                    FROM trade_records h
+                    WHERE
+                        h.user_id = t.user_id
+                        AND h.create_time < DATE_SUB(CONCAT(#{currentMonth}, '-01'), INTERVAL 1 MONTH)   -- 上上个月之前有过交易
+                )
+                -- 条件3：本月无交易（精确判断逻辑）
+                AND NOT EXISTS (
+                    SELECT 1
+                    FROM trade_records tmp
+                    WHERE
+                        tmp.user_id = t.user_id
+                        AND tmp.create_time >=  CONCAT(#{currentMonth}, '-01')   -- 本月的开始
+                        AND tmp.create_time < DATE_ADD(CONCAT(#{currentMonth}, '-01'), INTERVAL 1 MONTH)  -- 本月的结束
+                )
+                  -- 确保用户是来自真实账户
+                AND EXISTS (
+                    SELECT 1
+                    FROM trade_account ta
+                    JOIN trade_account_group tag ON ta.account_group_id = tag.id
+                    WHERE ta.id = t.trade_account_id
+                      AND tag.is_simulate = 0  -- 只选择真实账户
+                )
+            GROUP BY t.user_id  -- 去重用户
+            -- 查询回流用户结束
+            ) AS dynamic_users
+            WHERE dynamic_users.statisticsDate = #{currentMonth}
+            AND NOT EXISTS (
+                SELECT 1
+                FROM trade_records
+                WHERE user_id = dynamic_users.user_id
+                AND DATE_FORMAT(create_time, '%Y-%m') = DATE_FORMAT(DATE_ADD(CONCAT(dynamic_users.statisticsDate, '-01'), INTERVAL 1 MONTH), '%Y-%m')  -- 下一个月份
+            )
+        ) t
+        LEFT JOIN (
+            SELECT user_id, SUM(trading_volume) AS trading_volume
+            FROM trade_records
+            WHERE DATE_FORMAT(create_time, '%Y-%m') <= DATE_FORMAT(DATE_ADD(#{currentMonth}, INTERVAL 1 MONTH), '%Y-%m')
+            GROUP BY user_id
+        ) AS tr ON t.user_id = tr.user_id
+        LEFT JOIN (
+            SELECT
+                user_id,
+                SUM(CASE WHEN type = 10 THEN money ELSE 0 END) AS dAmount,
+                SUM(CASE WHEN type = 20 THEN money ELSE 0 END) AS wAmount
+            FROM trade_money_records
+            WHERE DATE_FORMAT(create_time, '%Y-%m') <= DATE_FORMAT(DATE_ADD(#{currentMonth}, INTERVAL 1 MONTH), '%Y-%m')
+            GROUP BY user_id
+        ) tm ON t.user_id = tm.user_id
+        GROUP BY
+            t.statisticsDate, t.user_id
+      ) t1
+       GROUP BY statisticsDate,channel_id;
+     ]]>
+    </select>
+
+    <!--流失正常用户数-->
+    <select id="getLossNormalUserCount" resultType="org.trade.operation.entity.OperationActiveUserReportMonthEntity">
+        <![CDATA[
+        SELECT
+            statisticsDate,
+            channel_id,
+            COUNT(user_id) AS lossNormalUserCount,
+            SUM(trading_volume) AS lossNormalUserTotalSize,
+            SUM(firstAUserDepositAmount) AS lossNormalUserDepositAmount,
+            SUM(firstAUserWithdrawalAmount) AS lossNormalUserWithdrawalAmount
+        FROM (
+            SELECT
+                  DATE_FORMAT(DATE_ADD(CONCAT(statisticsDate, '-01'), INTERVAL 1 MONTH), '%Y-%m') AS statisticsDate,
+                t.user_id,
+                 (SELECT channel_id
+         FROM operation_channel_relayion
+         WHERE client_id = t.user_id
+         LIMIT 1) AS channel_id,
+                COALESCE(tr.trading_volume, 0) AS trading_volume,
+                COALESCE(tm.dAmount, 0) AS firstAUserDepositAmount,
+                COALESCE(tm.wAmount, 0) AS firstAUserWithdrawalAmount
+            FROM (
+                -- 开始
+           select * from (
+         SELECT *
+                FROM (
+                    SELECT
+                        DATE_FORMAT(tor.create_time, '%Y-%m') AS statisticsDate, -- 按月格式化日期
+                        tor.user_id
+                    FROM
+                        trade_records tor
+                    WHERE
+                        DATE_FORMAT(tor.create_time, '%Y-%m') = #{currentMonth}
+                    GROUP BY
+                        statisticsDate, user_id
+
+                    UNION
+
+                    SELECT
+                        DATE_FORMAT(current_month.create_time, '%Y-%m') AS statisticsDate,
+                        current_month.user_id
+                    FROM
+                        trade_money_records AS current_month
+                    WHERE
+                        current_month.type = 10  -- 入金类型
+                        AND DATE_FORMAT(current_month.create_time, '%Y-%m') = #{currentMonth}
+                        AND NOT EXISTS (
+                            SELECT 1
+                            FROM trade_money_records AS previous_month
+                            WHERE
+                                previous_month.user_id = current_month.user_id
+                                AND previous_month.type = 10
+                                AND previous_month.create_time < DATE_FORMAT(current_month.create_time, '%Y-%m-01')  -- 之前月份的记录
+                        )
+                    GROUP BY
+                        statisticsDate, user_id
+                ) t
+                WHERE NOT EXISTS (
+                    SELECT 1
+                    FROM (
+                        SELECT user_id
+                        FROM (
+                                 -- 查询回流用户开始
+                                SELECT
+                                    DATE_FORMAT(t.create_time, '%Y-%m') AS statisticsDate,
+                                    t.user_id,
+                                    (
+                                        SELECT channel_id
+                                        FROM operation_channel_relayion
+                                        WHERE client_id = t.user_id
+                                        ORDER BY create_time DESC  -- 获取最新渠道关系
+                                        LIMIT 1
+                                    ) AS channel_id
+                                FROM trade_records t
+                                WHERE
+                                    -- 条件1：上个月有交易（明确时间范围）
+                                    t.create_time >=  DATE_SUB(CONCAT(#{currentMonth}, '-01'), INTERVAL 1 MONTH)  -- 上个月的第一天
+                                    AND t.create_time < CONCAT(#{currentMonth}, '-01')  -- 当前月的第一天
+                                    -- 条件2：历史有过交易（优化子查询）
+                                    AND EXISTS (
+                                        SELECT 1
+                                        FROM trade_records h
+                                        WHERE
+                                            h.user_id = t.user_id
+                                            AND h.create_time < DATE_SUB(CONCAT(#{currentMonth}, '-01'), INTERVAL 1 MONTH)  -- 上上个月之前有过交易
+                                    )
+                                    -- 条件3：本月无交易（精确判断逻辑）
+                                    AND NOT EXISTS (
+                                        SELECT 1
+                                        FROM trade_records tmp
+                                        WHERE
+                                            tmp.user_id = t.user_id
+                                            AND tmp.create_time >=  CONCAT(#{currentMonth}, '-01')  -- 本月的开始
+                                            AND tmp.create_time <  DATE_ADD(CONCAT(#{currentMonth}, '-01'), INTERVAL 1 MONTH)  -- 本月的结束
+                                    )
+                                      -- 确保用户是来自真实账户
+                                    AND EXISTS (
+                                        SELECT 1
+                                        FROM trade_account ta
+                                        JOIN trade_account_group tag ON ta.account_group_id = tag.id
+                                        WHERE ta.id = t.trade_account_id
+                                          AND tag.is_simulate = 0  -- 只选择真实账户
+                                    )
+                                GROUP BY t.user_id  -- 去重用户
+                                -- 查询回流用户结束
+                        ) sub
+                        WHERE sub.statisticsDate = #{currentMonth}
+                        UNION
+                        SELECT user_id
+                        FROM (
+                            SELECT
+                                DATE_FORMAT(current_month.create_time, '%Y-%m') AS statisticsDate,
+                                user_id
+                            FROM
+                                trade_money_records AS current_month
+                            WHERE
+                                current_month.type = 10  -- 入金类型
+                                AND NOT EXISTS (
+                                    SELECT 1
+                                    FROM trade_money_records AS previous_month
+                                    WHERE previous_month.user_id = current_month.user_id
+                                    AND previous_month.type = 10
+                                    AND previous_month.create_time < DATE_FORMAT(current_month.create_time, '%Y-%m-01')  -- 之前月份的记录
+                                )
+                                AND DATE_FORMAT(current_month.create_time, '%Y-%m') = #{currentMonth}
+                            GROUP BY
+                                statisticsDate, user_id
+                        ) firstT
+                    ) res
+                    WHERE res.user_id = t.user_id
+                )
+
+        )dynamic_users
+         WHERE NOT EXISTS (
+                SELECT 1
+                FROM trade_records
+                WHERE user_id = dynamic_users.user_id
+                AND DATE_FORMAT(create_time, '%Y-%m') = DATE_FORMAT(DATE_ADD(CONCAT(dynamic_users.statisticsDate, '-01'), INTERVAL 1 MONTH), '%Y-%m')  -- 下一个月份
+            )
+        -- 结束
+            ) t
+            LEFT JOIN (
+                SELECT user_id, SUM(trading_volume) AS trading_volume
+                FROM trade_records
+                WHERE DATE_FORMAT(create_time, '%Y-%m') <= DATE_FORMAT(DATE_ADD(#{currentMonth}, INTERVAL 1 MONTH), '%Y-%m')
+                GROUP BY user_id
+            ) AS tr ON t.user_id = tr.user_id
+            LEFT JOIN (
+                SELECT
+                    user_id,
+                    SUM(CASE WHEN type = 10 THEN money ELSE 0 END) AS dAmount,
+                    SUM(CASE WHEN type = 20 THEN money ELSE 0 END) AS wAmount
+                FROM trade_money_records
+                WHERE DATE_FORMAT(create_time, '%Y-%m') <= DATE_FORMAT(DATE_ADD(#{currentMonth}, INTERVAL 1 MONTH), '%Y-%m')
+                GROUP BY user_id
+            ) tm ON t.user_id = tm.user_id
+            GROUP BY
+            t.statisticsDate, t.user_id,channel_id
+        ) t1
+        GROUP BY statisticsDate,channel_id;
+        ]]>
+    </select>
+
+</mapper>

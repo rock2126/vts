@@ -1,0 +1,702 @@
+version: '3'
+services:
+
+  ####################################################################################################
+  ###=================================  以下为BladeX服务模块  =====================================###
+  ####################################################################################################
+
+  blade-gateway:
+    image: "${DOCKER_URI}/blade-gateway:${DOCKER_VERSION}"
+    container_name: "blade-gateway"
+    # hostname: "blade-gateway"
+    environment:
+      - TZ=${TZ}
+    privileged: true
+    restart: always
+    # entrypoint: [
+    #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
+    #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
+    #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
+    command:
+      -Xms256M -Xmx512M
+      --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - ./logs/blade-gateway:/logs
+    expose:
+      - "8000"
+    ports:
+      - 8000:8000
+    network_mode: "host"
+
+  blade-admin:
+    image: "${DOCKER_URI}/blade-admin:${DOCKER_VERSION}"
+    container_name: "blade-admin"
+    # hostname: "blade-admin"
+    environment:
+      - TZ=${TZ}
+    privileged: true
+    restart: always
+    # entrypoint: [
+    #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
+    #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
+    #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
+    command:
+      -Xms256M -Xmx512M
+      --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - ./logs/blade-admin:/logs
+    expose:
+      - "7002"
+    ports:
+      - 7002:7002
+    network_mode: "host"
+
+  blade-auth:
+    image: "${DOCKER_URI}/blade-auth:${DOCKER_VERSION}"
+    container_name: "blade-auth"
+    # hostname: "blade-auth"
+    environment:
+      - TZ=${TZ}
+    privileged: true
+    restart: always
+    # entrypoint: [
+    #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
+    #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
+    #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
+    command:
+      -Xms256M -Xmx512M
+      --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - ./logs/blade-auth:/logs
+    expose:
+      - "8100"
+    ports:
+      - 8100:8100
+    network_mode: "host"
+
+  blade-log:
+    image: "${DOCKER_URI}/blade-log:${DOCKER_VERSION}"
+    container_name: "blade-log"
+    # hostname: "blade-log"
+    environment:
+      - TZ=${TZ}
+    privileged: true
+    restart: always
+    # entrypoint: [
+    #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
+    #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
+    #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
+    command:
+      -Xms256M -Xmx512M
+      --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - ./logs/blade-log:/logs
+    expose:
+      - "8103"
+    ports:
+      - 8103:8103
+    network_mode: "host"
+
+  blade-resource:
+    image: "${DOCKER_URI}/blade-resource:${DOCKER_VERSION}"
+    container_name: "blade-resource"
+    # hostname: "blade-resource"
+    environment:
+      - TZ=${TZ}
+    privileged: true
+    restart: always
+    # entrypoint: [
+    #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
+    #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
+    #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
+    command:
+      -Xms256M -Xmx512M
+      --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - ./logs/blade-resource:/logs
+    expose:
+      - "8010"
+    ports:
+      - 8010:8010
+    network_mode: "host"
+
+  blade-system:
+    image: "${DOCKER_URI}/blade-system:${DOCKER_VERSION}"
+    container_name: "blade-system"
+    # hostname: "blade-system"
+    environment:
+      - TZ=${TZ}
+    privileged: true
+    restart: always
+    # entrypoint: [
+    #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
+    #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
+    #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
+    command:
+      -Xms256M -Xmx512M
+      --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - ./logs/blade-system:/logs
+    expose:
+      - "8106"
+    ports:
+      - 8106:8106
+    network_mode: "host"
+
+  blade-email:
+    image: "${DOCKER_URI}/blade-email:${DOCKER_VERSION}"
+    container_name: "blade-email"
+    # hostname: "blade-email"
+    environment:
+      - TZ=${TZ}
+    privileged: true
+    restart: always
+    # entrypoint: [
+    #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
+    #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
+    #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
+    command:
+      -Xms256M -Xmx512M
+      --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - ./logs/blade-email:/logs
+    expose:
+      - "8301"
+    ports:
+      - 8301:8301
+    network_mode: "host"
+
+  blade-message:
+    image: "${DOCKER_URI}/blade-message:${DOCKER_VERSION}"
+    container_name: "blade-message"
+    # hostname: "blade-message"
+    environment:
+      - TZ=${TZ}
+    privileged: true
+    restart: always
+    # entrypoint: [
+    #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
+    #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
+    #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
+    command:
+      -Xms256M -Xmx512M
+      --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - ./logs/blade-message:/logs
+    expose:
+      - "8167"
+    ports:
+      - 8167:8167
+    network_mode: "host"
+
+  blade-license:
+    image: "${DOCKER_URI}/blade-license:${LICENSE_VERSION}"
+    container_name: "blade-license"
+    # hostname: "blade-license"
+    environment:
+      - TZ=${TZ}
+    privileged: true
+    restart: always
+    # entrypoint: [
+    #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
+    #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
+    #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
+    command:
+      -Xms256M -Xmx512M
+      --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - ./logs/blade-license:/logs
+      - /usr/sbin/dmidecode:/usr/sbin/dmidecode
+      - /dev/mem:/dev/mem
+    expose:
+      - "19107"
+    ports:
+      - 19107:19107
+    network_mode: "host"
+
+  blade-license-admin:
+    image: "${DOCKER_URI}/blade-license-admin:${LICENSE_VERSION}"
+    container_name: "blade-license-admin"
+    # hostname: "blade-license-admin"
+    environment:
+      - TZ=${TZ}
+    privileged: true
+    restart: always
+    # entrypoint: [
+    #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
+    #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
+    #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
+    command:
+      -Xms256M -Xmx512M
+      --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - ./logs/blade-license-admin:/logs
+      - /usr/sbin/dmidecode:/usr/sbin/dmidecode
+      - /dev/mem:/dev/mem
+    expose:
+      - "19108"
+    ports:
+      - 19108:19108
+    network_mode: "host"
+
+  blade-swagger:
+    image: "${DOCKER_URI}/blade-swagger:${DOCKER_VERSION}"
+    container_name: "blade-swagger"
+    # hostname: "blade-swagger"
+    environment:
+      - TZ=${TZ}
+    privileged: true
+    restart: always
+    # entrypoint: [
+    #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
+    #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
+    #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
+    command:
+      -Xms256M -Xmx512M
+      --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - ./logs/blade-swagger:/logs
+    expose:
+      - "18000"
+    ports:
+      - 18000:18000
+    network_mode: "host"
+
+  ####################################################################################################
+  ###=================================  以下为交易平台服务模块  ===================================###
+  ####################################################################################################
+
+  # trade-core:
+  #   build: trade-core
+  #   hostname: "trade-core"
+  #   container_name: "trade-core"
+  #   environment:
+  #     - TZ=Asia/Shanghai
+  #   ports:
+  #     - 6001:6001
+  #     - 20010:20010
+  #   volumes:
+  #     - /etc/localtime:/etc/localtime
+  #     - ./trade-core:/data
+  #     - ./trade-core/logs:/logs
+  #     - ./trade-core/files:/files
+  #   command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201 --spring.cloud.nacos.discovery.port=6001
+  #   privileged: true
+  #   restart: always
+  #   network_mode: "host"
+
+  trade-core:
+    image: "${DOCKER_URI}/trade-core:${DOCKER_VERSION}"
+    container_name: "trade-core"
+    # hostname: "trade-core"
+    environment:
+      - TZ=${TZ}
+    privileged: true
+    restart: always
+    # entrypoint: [
+    #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
+    #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
+    #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
+    command:
+      -Xms256M -Xmx512M
+      --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - ./logs/trade-core:/logs
+    expose:
+      - "6001"
+      - "20010"
+    ports:
+      - 6001:6001
+      - 20010:20010
+    network_mode: "host"
+
+  trade-crm:
+    image: "${DOCKER_URI}/trade-crm:${DOCKER_VERSION}"
+    container_name: "trade-crm"
+    # hostname: "trade-crm"
+    environment:
+      - TZ=${TZ}
+    privileged: true
+    restart: always
+    # entrypoint: [
+    #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
+    #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
+    #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
+    command:
+      -Xms256M -Xmx512M
+      --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - ./logs/trade-crm:/logs
+    expose:
+      - "6002"
+    ports:
+      - 6002:6002
+    network_mode: "host"
+
+  trade-market:
+    image: "${DOCKER_URI}/trade-market:${DOCKER_VERSION}"
+    container_name: "trade-market"
+    # hostname: "trade-market"
+    environment:
+      - TZ=${TZ}
+    privileged: true
+    restart: always
+    # entrypoint: [
+    #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
+    #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
+    #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
+    command:
+      -Xms256M -Xmx512M
+      --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - ./logs/trade-market:/logs
+    expose:
+      - "6003"
+      - "20030"
+    ports:
+      - 6003:6003
+      - 20030:20030
+    network_mode: "host"
+
+  trade-websocket:
+    image: "${DOCKER_URI}/trade-websocket:${DOCKER_VERSION}"
+    container_name: "trade-websocket"
+    # hostname: "trade-websocket"
+    environment:
+      - TZ=${TZ}
+    privileged: true
+    restart: always
+    # entrypoint: [
+    #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
+    #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
+    #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
+    command:
+      -Xms256M -Xmx512M
+      --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - ./logs/trade-websocket:/logs
+    expose:
+      - "6004"
+      - "19109"
+    ports:
+      - 6004:6004
+      - 19109:19109
+    network_mode: "host"
+
+  # trade-follow:
+  #   image: "${DOCKER_URI}/trade-follow:${DOCKER_VERSION}"
+  #   container_name: "trade-follow"
+  #   # hostname: "trade-follow"
+  #   environment:
+  #     - TZ=${TZ}
+  #   privileged: true
+  #   restart: always
+  #   # entrypoint: [
+  #   #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
+  #   #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
+  #   #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
+  #   command:
+  #     -Xms256M -Xmx512M
+  #     --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+  #     --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+  #     --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+  #     --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+  #     --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+  #   volumes:
+  #     - ./logs/trade-follow:/logs
+  #   expose:
+  #     - "6006"
+  #     - "20060"
+  #   ports:
+  #     - 6006:6006
+  #     - 20060:20060
+  #   network_mode: "host"
+
+  trade-operation:
+    image: "${DOCKER_URI}/trade-operation:${DOCKER_VERSION}"
+    container_name: "trade-operation"
+    # hostname: "trade-operation"
+    environment:
+      - TZ=${TZ}
+    privileged: true
+    restart: always
+    # entrypoint: [
+    #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
+    #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
+    #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
+    command:
+      -Xms256M -Xmx512M
+      --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - ./logs/trade-operation:/logs
+    expose:
+      - "6007"
+      - "60071"
+    ports:
+      - 6007:6007
+      - 60071:60071
+    network_mode: "host"
+
+  trade-payment:
+    image: "${DOCKER_URI}/trade-payment:${DOCKER_VERSION}"
+    container_name: "trade-payment"
+    # hostname: "trade-payment"
+    environment:
+      - TZ=${TZ}
+    privileged: true
+    restart: always
+    # entrypoint: [
+    #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
+    #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
+    #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
+    command:
+      -Xms256M -Xmx512M
+      --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - ./logs/trade-payment:/logs
+    expose:
+      - "6008"
+      - "60081"
+    ports:
+      - 6008:6008
+      - 60081:60081
+    network_mode: "host"
+  trade-agent:
+    image: "${DOCKER_URI}/trade-agent:${DOCKER_VERSION}"
+    container_name: "trade-agent"
+    # hostname: "trade-agent"
+    environment:
+      - TZ=${TZ}
+    privileged: true
+    restart: always
+    # entrypoint: [
+    #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
+    #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
+    #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
+    command:
+      -Xms256M -Xmx512M
+      --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - ./logs/trade-agent:/logs
+    expose:
+      - "1001"
+      - "10011"
+    ports:
+      - 1001:1001
+      - 10011:10011
+    networkk_mode: "host"
+
+  trade-listener:
+    image: "${DOCKER_URI}/trade-listener:${DOCKER_VERSION}"
+    container_name: "trade-listener"
+    # hostname: "trade-listener"
+    environment:
+      - TZ=${TZ}
+    privileged: true
+    restart: always
+    # entrypoint: [
+    #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
+    #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
+    #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
+    command:
+      -Xms256M -Xmx512M
+      --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - ./logs/trade-listener:/logs
+    expose:
+      - "6005"
+      - "20050"
+    ports:
+      - 6005:6005
+      - 20050:20050
+    network_mode: "host"
+
+  ####################################################################################################
+  ###=================================  以下为数据源服务模块  =====================================###
+  ####################################################################################################
+
+  # ds-huobi:
+  #   image: "${DOCKER_URI}/ds-huobi:${DOCKER_VERSION}"
+  #   container_name: "ds-huobi"
+  #   # hostname: "ds-huobi"
+  #   environment:
+  #     - TZ=${TZ}
+  #   privileged: true
+  #   restart: always
+  #   # entrypoint: [
+  #   #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
+  #   #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
+  #   #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
+  #   command:
+  #     -Xms256M -Xmx512M
+  #     --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+  #     --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+  #     --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+  #     --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+  #     --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+  #   volumes:
+  #     - ./logs/ds-huobi:/logs
+  #   expose:
+  #     - "8203"
+  #   ports:
+  #     - 8203:8203
+  #   network_mode: "host"
+
+  # ds-binance:
+  #     image: "${DOCKER_URI}/ds-binance:${DOCKER_VERSION}"
+  #     container_name: "ds-binance"
+  #     # hostname: "ds-binance"
+  #     environment:
+  #       - TZ=${TZ}
+  #     privileged: true
+  #     restart: always
+  #     # entrypoint: [
+  #     #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
+  #     #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
+  #     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
+  #     command:
+  #      -Xms256M -Xmx512M
+  #      --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+  #      --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+  #      --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+  #      --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+  #      --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+  #     volumes:
+  #       - ./logs/ds-binance:/logs
+  #     expose:
+  #       - "8204"
+  #     ports:
+  #       - 8204:8204
+  #     network_mode: "host"
+
+  ds-mt5:
+    image: "${DOCKER_URI}/ds-mt5:${DOCKER_VERSION}"
+    container_name: "ds-mt5"
+    # hostname: "ds-mt5"
+    environment:
+      - TZ=${TZ}
+    privileged: true
+    restart: always
+    # entrypoint: [
+    #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
+    #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
+    #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
+    command:
+      -Xms256M -Xmx512M
+      --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - ./logs/ds-mt5:/logs
+    expose:
+      - "8205"
+    ports:
+      - 8205:8205
+    network_mode: "host"
+
+  ds-primexm:
+    image: "${DOCKER_URI}/ds-primexm:${DOCKER_VERSION}"
+    container_name: "ds-primexm"
+    # hostname: "ds-primexm"
+    environment:
+      - TZ=${TZ}
+    privileged: true
+    restart: always
+    # entrypoint: [
+    #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
+    #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
+    #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
+    command:
+      -Xms256M -Xmx512M
+      --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - ./logs/ds-primexm:/logs
+    expose:
+      - "8206"
+    ports:
+      - 8206:8206
+    network_mode: "host"
+
+

@@ -1,0 +1,550 @@
+version: '3'
+services:
+
+  ####################################################################################################
+  ###=================================  以下为BladeX服务模块  =====================================###
+  ####################################################################################################
+
+  blade-admin:
+    build: blade-admin
+    hostname: "blade-admin"
+    container_name: "blade-admin"
+    environment:
+      - TZ=Asia/Shanghai
+    ports:
+      - 7002:7002
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./blade-admin:/data
+      - ./blade-admin/logs:/logs
+      - ./blade-admin/files:/files
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    privileged: true
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "500m"
+        max-file: "3"
+    networks:
+      blade_net:
+        ipv4_address: 172.30.0.72
+
+  blade-swagger:
+    build: blade-swagger
+    hostname: "blade-swagger"
+    container_name: "blade-swagger"
+    environment:
+      - TZ=Asia/Shanghai
+    ports:
+      - 18000:18000
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./blade-swagger:/data
+      - ./blade-swagger/logs:/logs
+      - ./blade-swagger/files:/files
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    privileged: true
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "500m"
+        max-file: "3"
+    networks:
+      - blade_net
+
+  blade-gateway:
+    build: blade-gateway
+    hostname: "blade-gateway"
+    container_name: "blade-gateway"
+    environment:
+      - TZ=Asia/Shanghai
+    ports:
+      - 8000:8000
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./blade-gateway:/data
+      - ./blade-gateway/logs:/logs
+      - ./blade-gateway/files:/files
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    privileged: true
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "500m"
+        max-file: "3"
+    networks:
+      blade_net:
+        ipv4_address: 172.30.0.81
+
+  blade-auth:
+    build: blade-auth
+    hostname: "blade-auth"
+    container_name: "blade-auth"
+    environment:
+      - TZ=Asia/Shanghai
+    ports:
+      - 8100:8100
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./blade-auth:/data
+      - ./blade-auth/logs:/logs
+      - ./blade-auth/files:/files
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    privileged: true
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "500m"
+        max-file: "3"
+    networks:
+      blade_net:
+        ipv4_address: 172.30.0.91
+
+  blade-log:
+    build: blade-log
+    hostname: "blade-log"
+    container_name: "blade-log"
+    environment:
+      - TZ=Asia/Shanghai
+    ports:
+      - 8103:8103
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./blade-log:/data
+      - ./blade-log/logs:/logs
+      - ./blade-log/files:/files
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    privileged: true
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "500m"
+        max-file: "3"
+    networks:
+    - blade_net
+
+  blade-system:
+    build: blade-system
+    hostname: "blade-system"
+    container_name: "blade-system"
+    environment:
+      - TZ=Asia/Shanghai
+    ports:
+      - 8106:8106
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./blade-system:/data
+      - ./blade-system/logs:/logs
+      - ./blade-system/files:/files
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    privileged: true
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "500m"
+        max-file: "3"
+    networks:
+    - blade_net
+
+  blade-resource:
+    build: blade-resource
+    hostname: "blade-resource"
+    container_name: "blade-resource"
+    environment:
+      - TZ=Asia/Shanghai
+    ports:
+      - 8010:8010
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./blade-resource:/data
+      - ./blade-resource/logs:/logs
+      - ./blade-resource/files:/files
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    privileged: true
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "500m"
+        max-file: "3"
+    networks:
+      - blade_net
+
+  ####################################################################################################
+  ###=================================  以下为BladeX插件服务模块  =================================###
+  ####################################################################################################
+
+  blade-email:
+    build: blade-email
+    hostname: "blade-email"
+    container_name: "blade-email"
+    environment:
+      - TZ=Asia/Shanghai
+    ports:
+      - 8301:8301
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./blade-email:/data
+      - ./blade-email/logs:/logs
+      - ./blade-email/files:/files
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    privileged: true
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "500m"
+        max-file: "3"
+    networks:
+      - blade_net
+
+  blade-message:
+    build: blade-message
+    hostname: "blade-message"
+    container_name: "blade-message"
+    environment:
+      - TZ=Asia/Shanghai
+    ports:
+      - 8167:8167
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./blade-message:/data
+      - ./blade-message/logs:/logs
+      - ./blade-message/files:/files
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    privileged: true
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "500m"
+        max-file: "3"
+    networks:
+      - blade_net
+
+  blade-license:
+    build: blade-license
+    hostname: "blade-license"
+    container_name: "blade-license"
+    environment:
+      - TZ=Asia/Shanghai
+    ports:
+      - 19107:19107
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - /usr/sbin/dmidecode:/usr/sbin/dmidecode
+      - /dev/mem:/dev/mem
+      - ./blade-license:/data
+      - ./blade-license/logs:/logs
+      - ./blade-license/files:/files
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    privileged: true
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "500m"
+        max-file: "3"
+    networks:
+      - blade_net
+
+  ####################################################################################################
+  ###=================================  以下为交易平台服务模块  ===================================###
+  ####################################################################################################
+
+  trade-core:
+    build: trade-core
+    hostname: "trade-core"
+    container_name: "trade-core"
+    environment:
+      - TZ=Asia/Shanghai
+    ports:
+      - 6001:6001
+      - 20010:20010
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./trade-core:/data
+      - ./trade-core/logs:/logs
+      - ./trade-core/files:/files
+    command: --spring.profiles.active=prod --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-prod --spring.cloud.nacos.config.namespace=stellux-prod --spring.cloud.nacos.discovery.ip=192.168.5.201
+    privileged: true
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "500m"
+        max-file: "3"
+    networks:
+      blade_net:
+        ipv4_address: 172.30.0.201
+
+  trade-crm:
+    build: trade-crm
+    hostname: "trade-crm"
+    container_name: "trade-crm"
+    environment:
+      - TZ=Asia/Shanghai
+    ports:
+      - 6002:6002
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./trade-crm:/data
+      - ./trade-crm/logs:/logs
+      - ./trade-crm/files:/files
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    privileged: true
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "500m"
+        max-file: "3"
+    networks:
+      blade_net:
+        ipv4_address: 172.30.0.202
+
+  trade-payment:
+    build: trade-payment
+    hostname: "trade-payment"
+    container_name: "trade-payment"
+    environment:
+      - TZ=Asia/Shanghai
+    ports:
+      - 6008:6008
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./trade-payment:/data
+      - ./trade-payment/logs:/logs
+      - ./trade-payment/files:/files
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    privileged: true
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "500m"
+        max-file: "3"
+    networks:
+      blade_net:
+        ipv4_address: 172.30.0.209
+
+
+  trade-market:
+    build: trade-market
+    hostname: "trade-market"
+    container_name: "trade-market"
+    environment:
+      - TZ=Asia/Shanghai
+    ports:
+      - 6003:6003
+      - 20030:20030
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./trade-market:/data
+      - ./trade-market/logs:/logs
+      - ./trade-market/files:/files
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    privileged: true
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "500m"
+        max-file: "3"
+    networks:
+      blade_net:
+        ipv4_address: 172.30.0.203
+
+  trade-websocket:
+    build: trade-websocket
+    hostname: "trade-websocket"
+    container_name: "trade-websocket"
+    environment:
+      - TZ=Asia/Shanghai
+    ports:
+      - 19109:19109
+      - 6004:6004
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./trade-websocket:/data
+      - ./trade-websocket/logs:/logs
+      - ./trade-websocket/files:/files
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    privileged: true
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "500m"
+        max-file: "3"
+    networks:
+      blade_net:
+        ipv4_address: 172.30.0.204
+
+  trade-follow:
+    build: trade-follow
+    hostname: "trade-follow"
+    container_name: "trade-follow"
+    environment:
+      - TZ=Asia/Shanghai
+    ports:
+      - 6006:6006
+      - 20060:20060
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./trade-follow:/data
+      - ./trade-follow/logs:/logs
+      - ./trade-follow/files:/files
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    privileged: true
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "500m"
+        max-file: "3"
+    networks:
+      blade_net:
+        ipv4_address: 172.30.0.206
+
+  trade-operation:
+    build: trade-operation
+    hostname: "trade-operation"
+    container_name: "trade-operation"
+    environment:
+      - TZ=Asia/Shanghai
+    ports:
+      - 6007:6007
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./trade-operation:/data
+      - ./trade-operation/logs:/logs
+      - ./trade-operation/files:/files
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    privileged: true
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "500m"
+        max-file: "3"
+    networks:
+      blade_net:
+        ipv4_address: 172.30.0.207
+
+  ####################################################################################################
+  ###=================================  以下为订单监听服务模块  ===================================###
+  ####################################################################################################
+
+  trade-listener:
+    build: trade-listener
+    hostname: "trade-listener"
+    container_name: "trade-listener"
+    environment:
+      - TZ=Asia/Shanghai
+    ports:
+      - 6005:6005
+      - 20050:20050
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./trade-listener:/data
+      - ./trade-listener/logs:/logs
+      - ./trade-listener/files:/files
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    privileged: true
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "500m"
+        max-file: "3"
+    networks:
+      blade_net:
+        ipv4_address: 172.30.0.205
+
+  ####################################################################################################
+  ###=================================  以下为数据源服务模块  =====================================###
+  ####################################################################################################
+
+  ds-huobi:
+    build: ds-huobi
+    hostname: "ds-huobi"
+    container_name: "ds-huobi"
+    environment:
+      - TZ=Asia/Shanghai
+    ports:
+      - 8203:8203
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./ds-huobi:/data
+      - ./ds-huobi/logs:/logs
+      - ./ds-huobi/files:/files
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    privileged: true
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "500m"
+        max-file: "3"
+    networks:
+      - blade_net
+  ds-binance:
+    build: ds-binance
+    hostname: "ds-binance"
+    container_name: "ds-binance"
+    environment:
+      - TZ=Asia/Shanghai
+    ports:
+      - 8204:8204
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./ds-binance:/data
+      - ./ds-binance/logs:/logs
+      - ./ds-binance/files:/files
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    privileged: true
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "500m"
+        max-file: "3"
+    networks:
+      - blade_net
+  ds-mt5:
+    build: ds-mt5
+    hostname: "ds-mt5"
+    container_name: "ds-mt5"
+    environment:
+      - TZ=Asia/Shanghai
+    ports:
+      - 8205:8205
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./ds-mt5:/data
+      - ./ds-mt5/logs:/logs
+      - ./ds-mt5/files:/files
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    privileged: true
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "500m"
+        max-file: "3"
+    networks:
+      - blade_net
+
+networks:
+  blade_net:
+    driver: bridge
+    ipam:
+      config:
+      - subnet: 172.30.0.0/16

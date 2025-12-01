@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.core.mapper.OrdersMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="ordersResultMap" type="org.trade.core.entity.OrdersEntity">
+        <result column="id" property="id"/>
+        <result column="trade_account_id" property="tradeAccountId"/>
+        <result column="bag_order_ids" property="bagOrderIds"/>
+        <result column="symbol" property="symbol"/>
+        <result column="mode" property="mode"/>
+        <result column="buy_sell" property="buySell"/>
+        <result column="type" property="type"/>
+        <result column="margin_type" property="marginType"/>
+        <result column="order_margin" property="orderMargin"/>
+        <result column="order_volume" property="orderVolume"/>
+        <result column="trading_volume" property="tradingVolume"/>
+        <result column="trade_amount" property="tradeAmount"/>
+        <result column="trade_price" property="tradePrice"/>
+        <result column="limit_price" property="limitPrice"/>
+        <result column="handling_fees" property="handlingFees"/>
+        <result column="profit" property="profit"/>
+        <result column="take_profit" property="takeProfit"/>
+        <result column="stop_loss" property="stopLoss"/>
+        <result column="leverage_multiple" property="leverageMultiple"/>
+        <result column="status" property="status"/>
+        <result column="in_out" property="inOut"/>
+        <result column="expiration_time" property="expirationTime"/>
+        <result column="remark" property="remark"/>
+        <result column="conf" property="conf"/>
+        <result column="create_reason" property="createReason"/>
+        <result column="operator_id" property="operatorId"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="finish_time" property="finishTime"/>
+    </resultMap>
+
+
+    <select id="selectOrdersPage" resultType="org.trade.core.vo.page.OrdersPageVO">
+        select
+            distinct o.*, s.sub_symbol, s.symbol_decimal, s.img_url, s.alias,
+            a.id as account_id, a.name as account_name, u.account as user_account, u.name as user_name
+        from trade_orders o
+        left join trade_symbols s on o.symbol = s.symbol
+        left join trade_account a on o.trade_account_id = a.id
+        left join trade_account_group g on g.id=a.account_group_id
+        left join crm_client c on a.client_id = c.id
+        left join blade_user u on a.client_id = u.id
+        where 1 = 1
+        <if test="operationId != null and operationId != ''">
+            and (FIND_IN_SET(c.client_group_id, (select m.client_group from crm_manager m where m.id = #{operationId})) or c.id = #{operationId})
+        </if>
+        <if test="ordersSearch.userAccount != null and ordersSearch.userAccount != ''">
+            and u.account like '%${ordersSearch.userAccount}%'
+        </if>
+        <if test="ordersSearch.clientId != null and ordersSearch.clientId != ''">
+            and a.client_id = #{ordersSearch.clientId}
+        </if>
+        <if test="ordersSearch.accountId != null and ordersSearch.accountId != ''">
+            and a.id = #{ordersSearch.accountId}
+        </if>
+        <if test="ordersSearch.orderId != null and ordersSearch.orderId != ''">
+            and o.id = #{ordersSearch.orderId}
+        </if>
+        <if test="ordersSearch.symbol != null and ordersSearch.symbol != ''">
+            and o.symbol like '%${ordersSearch.symbol}%'
+        </if>
+        <if test="ordersSearch.mode != null">
+            and o.mode = #{ordersSearch.mode}
+        </if>
+        <if test="ordersSearch.buySell != null">
+            and o.buy_sell = #{ordersSearch.buySell}
+        </if>
+        <if test="ordersSearch.status != null and ordersSearch.status != ''">
+            and FIND_IN_SET(o.status, #{ordersSearch.status})
+        </if>
+        <if test="ordersSearch.type != null and ordersSearch.type != ''">
+            and FIND_IN_SET(o.type, #{ordersSearch.type})
+        </if>
+        <if test="ordersSearch.marginType != null">
+            and o.margin_type = #{ordersSearch.marginType}
+        </if>
+        <if test="ordersSearch.startTime != null and ordersSearch.endTime != null">
+            and o.create_time between #{ordersSearch.startTime} and #{ordersSearch.endTime}
+        </if>
+        <if test="usableTime != null">
+            and o.create_time > #{usableTime}
+        </if>
+        <!-- 筛选真实模拟-->
+        <if test="ordersSearch.isSimulate != null">
+            and g.is_simulate = #{ordersSearch.isSimulate}
+        </if>
+        <if test="ordersSearch.emailOrPhone != null and ordersSearch.emailOrPhone != ''">
+            and (u.email like '%${ordersSearch.emailOrPhone}%' OR u.phone like '%${ordersSearch.emailOrPhone}%')
+        </if>
+        <!-- 排序 -->
+        <choose>
+            <when test="ordersSearch.orderByField != null and ordersSearch.orderByField != '' and ordersSearch.orderBy != null">
+                order by o.${ordersSearch.orderByField} ${ordersSearch.orderBy}
+            </when>
+            <otherwise>
+                order by o.create_time desc
+            </otherwise>
+        </choose>
+    </select>
+
+</mapper>

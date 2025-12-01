@@ -1,0 +1,434 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.operation.mapper.TradeMoneyRecordsMapper">
+
+    <select id="findAllByMoneyByPage" resultType="org.trade.operation.entity.TradeMoneyRecordsEntity">
+        SELECT t1.*,t2.client_id,t2.account_group_id,t2.name,t3.group_name
+        FROM `trade_money_records` t1
+        LEFT JOIN `trade_account` t2 ON t1.account_id=t2.id
+        LEFT JOIN `trade_account_group` t3 ON t2.account_group_id=t3.id
+        WHERE t3.is_simulate = 0
+        <if test="map.startDate != null">
+            <![CDATA[ AND t1.create_time >= #{map.startDate} ]]>
+        </if>
+        <if test="map.endDate != null">
+            <![CDATA[ AND t1.create_time <= #{map.endDate} ]]>
+        </if>
+        <if test="map.tradeAccountId != null">
+            <![CDATA[ AND t2.id = #{map.tradeAccountId} ]]>
+        </if>
+        <if test="map.accountGroupId != null">
+            <![CDATA[ AND t3.id = #{map.accountGroupId} ]]>
+        </if>
+        <if test="map.statusInfo != null">
+            <![CDATA[ AND t1.type IN(40,41,42,50,60) ]]>
+        </if>
+        <if test="map.recordsType != null">
+            <![CDATA[ AND t1.type = #{map.recordsType} ]]>
+        </if>
+        <if test="map.clientId != null"> AND t2.client_id = #{map.clientId}</if>
+        ORDER BY t1.create_time DESC
+    </select>
+
+    <select id="findStatMoney" resultType="org.trade.operation.vo.StatMoneyVO" parameterType="map">
+        SELECT (SELECT COALESCE(SUM(money),0) FROM `trade_account` t1
+                                                       LEFT JOIN `trade_account_group` t3 ON t1.`account_group_id`=t3.`id`
+                                                        WHERE t3.`is_simulate`=0 AND t1.client_id=#{map.clientId}) net_balance,
+               (SELECT COALESCE(SUM(t1.money),0) FROM `trade_money_records` t1
+                                                      LEFT JOIN `trade_account` t2 ON t1.account_id = t2.id
+                                                      LEFT JOIN `trade_account_group` t3 ON t2.`account_group_id`=t3.`id`
+                                                    WHERE t2.client_id=#{map.clientId} AND t3.`is_simulate`=0 AND  t1.type='10') total_amount,
+               (SELECT COALESCE(SUM(ABS(t1.money)),0) FROM `trade_money_records` t1
+                                                  LEFT JOIN `trade_account` t2 ON t1.account_id = t2.id
+                                                  LEFT JOIN `trade_account_group` t3 ON t2.`account_group_id`=t3.`id`
+                                                    WHERE t2.client_id=#{map.clientId} AND t3.`is_simulate`=0 AND t1.type='20') total_withdraw,
+                (SELECT COALESCE(SUM(ABS(t1.money)),0) FROM `trade_money_records` t1
+                 LEFT JOIN `trade_account` t2 ON t1.account_id = t2.id
+                 LEFT JOIN `trade_account_group` t3 ON t2.`account_group_id`=t3.`id`
+                WHERE t2.client_id=#{map.clientId} AND t3.`is_simulate`=0 AND t1.type='80') total_withdraw_back,
+
+               (SELECT COALESCE(SUM(t1.money),0) FROM `trade_money_records` t1
+                                                  LEFT JOIN `trade_account` t2 ON t1.account_id = t2.id
+                                                  LEFT JOIN `trade_account_group` t3 ON t2.`account_group_id`=t3.`id`
+                                                    WHERE t2.client_id=#{map.clientId} AND t3.`is_simulate`=0 AND t1.type='50') total_give,
+               (SELECT COALESCE(SUM(t1.money),0) FROM `trade_money_records` t1
+                                                      LEFT JOIN `trade_account` t2 ON t1.account_id = t2.id
+                                                      LEFT JOIN `trade_account_group` t3 ON t2.`account_group_id`=t3.`id`
+                                                        WHERE t2.client_id=#{map.clientId} AND t3.`is_simulate`=0 AND t1.type='60') total_transfer
+    </select>
+
+    <select id="selectWithdrawalOrderDetailPage" resultType="org.trade.operation.vo.WithdrawalOrderDetailCPageVO">
+        select account,
+        channelName,
+        orderTime,
+        user_id,trade_account_id,sum(baseOrderAmount)baseOrderAmount,sum(base_handling_fee) base_handling_fee,sum(base_receipt_amount) base_receipt_amount,
+        sum(orderQuantity) orderQuantity,sum(successOrderQuantity)successOrderQuantity,sum(ABS(totalWithdrawalAmount))totalWithdrawalAmount,MIN(balance) balance
+        from (
+        SELECT
+        account,
+        channel_name AS channelName,
+        user_id,trade_account_id,
+        DATE_FORMAT(create_time, '%Y-%m-%d') AS orderTime,
+        SUM(CASE WHEN `status` = 3 THEN base_order_amount ELSE 0 END) AS baseOrderAmount,
+        SUM(CASE WHEN `status` = 3 THEN base_handling_fee ELSE 0 END) AS base_handling_fee,
+        SUM(CASE WHEN `status` = 3 THEN base_receipt_amount ELSE 0 END) AS base_receipt_amount,
+        MIN(balance) AS balance,
+        base_currency,
+        (SELECT COUNT(*)
+        FROM payment_withdrawal_order w
+        WHERE w.user_id = user_id AND w.is_deleted = 0) AS orderQuantity,  -- 用户所有天的累计订单数
+        (SELECT COUNT(*)
+        FROM payment_withdrawal_order w
+        WHERE w.user_id = user_id AND w.is_deleted = 0 AND w.status = 3) AS successOrderQuantity,
+        (SELECT sum(base_order_amount)
+        FROM payment_withdrawal_order w
+        WHERE w.user_id = user_id AND w.is_deleted = 0 AND w.status = 3) AS totalWithdrawalAmount,
+        address
+        FROM
+        payment_withdrawal_order
+        WHERE
+        is_deleted = 0
+        <if test="dto.tradeAccountId != null">
+            AND trade_account_id = #{dto.tradeAccountId}
+        </if>
+        <if test="dto.account != null and dto.account != ''">
+            AND account = #{dto.account}
+        </if>
+
+        <if test="dto.channelId != null">
+            AND channel_id = #{dto.channelId}
+        </if>
+        <if test="dto.startTime != null">
+            <![CDATA[ AND create_time >= #{dto.startTime} ]]>
+        </if>
+        <if test="dto.endTime != null">
+            <![CDATA[ AND create_time <= #{dto.endTime} ]]>
+        </if>
+        GROUP BY
+        account, DATE(create_time),trade_account_id
+        <if test="dto.channelType == null or dto.channelType == '' or dto.channelType == 'balance'">
+            UNION ALL
+            SELECT
+            (SELECT account FROM blade_user WHERE id = t1.user_id) AS account,
+            'balance' AS channel_name,
+            t1.user_id AS user_id,account_id as trade_account_id,
+            DATE(t1.create_time) AS orderTime,  -- 修改为 orderTime 与上面的字段名一致
+            ABS(SUM(t1.money)) AS base_order_amount,  -- 使用 SUM 聚合
+            0 AS base_handling_fee,
+            ABS(SUM(t1.money)) AS base_receipt_amount,
+            SUM(t1.new_balance) AS balance,  -- 使用 SUM 聚合
+            'USD' AS base_currency,
+            (SELECT COUNT(*)
+            FROM trade_money_records tm
+            WHERE tm.user_id = t1.user_id AND tm.type = 20  AND tm.order_no is null) AS orderQuantity,  -- 用户所有天的累计订单数
+            (SELECT COUNT(*)
+            FROM trade_money_records tm
+            WHERE tm.user_id = t1.user_id AND tm.type = 20  AND tm.order_no is null) AS successOrderQuantity,
+            (SELECT sum(money)
+            FROM trade_money_records w
+            WHERE w.user_id = t1.user_id and type=20  AND w.order_no is null) AS totalWithdrawalAmount,
+            '' AS address
+            FROM
+            trade_money_records AS t1
+            WHERE
+            t1.type = 20
+            AND t1.order_no is null
+            <if test="dto.tradeAccountId != null">
+                AND t1.account_id = #{dto.tradeAccountId}
+            </if>
+            <if test="dto.account != null and dto.account != ''">
+                AND t1.user_id = (select id from blade_user where account=#{dto.account})
+            </if>
+            <if test="dto.startTime != null">
+                <![CDATA[ AND t1.create_time >= #{dto.startTime} ]]>
+            </if>
+            <if test="dto.channelId != null">
+                AND t1.channel_id = #{dto.channelId}
+            </if>
+            <if test="dto.endTime != null">
+                <![CDATA[ AND t1.create_time <= #{dto.endTime} ]]>
+            </if>
+            GROUP BY
+            t1.user_id, DATE(t1.create_time),t1.account_id
+        </if>
+        )t
+        GROUP BY t.user_id, DATE(t.orderTime),t.trade_account_id
+        order by t.orderTime desc
+
+    </select>
+
+
+    <!--入金统计明细-->
+    <select id="selectDepositUerOrderPage" resultType="org.trade.operation.vo.DepositOrderCPageVO">
+        SELECT * FROM (
+        SELECT p.create_time,
+        CASE WHEN p.receipt_time = first_order.first_receipt_time THEN 1
+        ELSE 0 END AS isFirst,p.order_no,p.trade_account_id,p.account,p.user_id,
+        p.base_receipt_amount as baseOrderAmount,p.channel_name,p.channel_no,p.receipt_time,p.status
+        FROM payment_deposit_order p
+        LEFT JOIN ( SELECT
+        user_id,
+        MIN(receipt_time) AS first_receipt_time
+        FROM payment_deposit_order GROUP BY user_id
+        ) AS first_order
+        ON p.user_id = first_order.user_id
+        <where>
+            <if test="dto.userId!= null">
+                and p.user_id = #{dto.userId}
+            </if>
+            <if test="dto.orderNo!= null and dto.orderNo!=''">
+                and p.order_no = #{dto.orderNo}
+            </if>
+            <if test="dto.account!= null and dto.account!=''">
+                and p.account = #{dto.account}
+            </if>
+            <if test="dto.channelType!= null and dto.channelType!=''">
+                and p.channel_type = #{dto.channelType}
+            </if>
+            <if test="dto.channelNoValue!= null and dto.channelNoValue!=''">
+                and p.channel_no_value = #{dto.channelNoValue}
+            </if>
+            <if test="dto.tradeAccountId!= null">
+                and p.trade_account_id = #{dto.tradeAccountId}
+            </if>
+            <if test="dto.startTime != null">
+                <![CDATA[ AND p.create_time >=  DATE_FORMAT(#{dto.startTime}, '%Y-%m-%d 00:00:00') ]]>
+            </if>
+            <if test="dto.endTime != null">
+                <![CDATA[ AND p.create_time <= DATE_FORMAT(#{dto.endTime}, '%Y-%m-%d 23:59:59') ]]>
+            </if>
+            <if test="dto.isFirst != null">
+                AND (CASE
+                WHEN p.receipt_time = first_order.first_receipt_time THEN 1
+                ELSE 0
+                END) = #{dto.isFirst}
+            </if>
+            AND p.is_deleted = 0
+        </where>
+
+        <if test="dto.channelType == null or dto.channelType == '' or dto.channelType == 'balance'">
+            UNION ALL
+            SELECT m.create_time,
+            CASE WHEN m.create_time = first_order.first_receipt_time THEN 1
+            ELSE 0 END AS isFirst,
+            m.id as order_no,account_id as trade_account_id,(select account from blade_user where id=m.user_id limit 0,1) as account,m.user_id,
+            ABS(money) as base_order_amount,'balance'as channel_name,'balance' as channel_no,create_time as receipt_time,2 as status
+            FROM trade_money_records m
+            LEFT JOIN ( SELECT
+            user_id,
+            MIN(create_time) AS first_receipt_time
+            FROM trade_money_records GROUP BY user_id
+            ) AS first_order
+            ON m.user_id = first_order.user_id
+            <where>
+                AND m.type=10
+                AND m.order_no is null
+                <if test="dto.userId!= null">
+                    and m.user_id = #{dto.userId}
+                </if>
+                <if test="dto.orderNo!= null and dto.orderNo!=''">
+                    and m.id = #{dto.orderNo}
+                </if>
+                <if test="dto.account!= null and dto.account!=''">
+                    and m.user_id = (select id FROM blade_user where account=#{dto.account} limit 0,1)
+                </if>
+                <if test="dto.startTime != null">
+                    <![CDATA[ AND m.create_time >=  DATE_FORMAT(#{dto.startTime}, '%Y-%m-%d 00:00:00') ]]>
+                </if>
+                <if test="dto.endTime != null">
+                    <![CDATA[ AND m.create_time <= DATE_FORMAT(#{dto.endTime}, '%Y-%m-%d 23:59:59') ]]>
+                </if>
+
+                <if test="dto.tradeAccountId!= null">
+                    and m.account_id = #{dto.tradeAccountId}
+                </if>
+
+                <if test="dto.isFirst != null">
+                    AND (CASE
+                    WHEN m.create_time = first_order.first_receipt_time THEN 1
+                    ELSE 0
+                    END) = #{dto.isFirst}
+                </if>
+            </where>
+        </if>
+        ) as combined_results
+        ORDER BY create_time desc;
+    </select>
+
+    <!--CRM入金订单统计-->
+    <select id="selectDepositOrderUserDetailPage" resultType="org.trade.operation.vo.DepositOrderDetailCPageVO">
+       select
+        t.account,
+        t.user_id,
+        t.trade_account_id,
+        t.channel_name,
+        t.incomingType,
+        t.firstAMoney,
+        t.orderTime,
+        SUM(t.orderQuantity) AS orderQuantity,
+        SUM(t.successOrderQuantity) AS successOrderQuantity,
+        SUM(t.money) AS money from (
+        SELECT p.account, p.user_id,trade_account_id,channel_name,channel_no as incomingType,
+        p.base_order_amount AS firstAMoney,  -- 对应最小 receipt_time 的金额
+        DATE_FORMAT(p.create_time, '%Y-%m-%d') AS orderTime,
+        COUNT(*) AS orderQuantity,  -- 订单总数
+        SUM(CASE WHEN p.`status` = 2 THEN 1 ELSE 0 END) AS successOrderQuantity,  -- 成功订单数
+        SUM(CASE WHEN p.`status` = 2 THEN p.base_receipt_amount ELSE 0 END) AS money,base_currency
+        FROM payment_deposit_order p
+        LEFT JOIN (
+        SELECT account, DATE(create_time) AS order_date, MIN(receipt_time) AS min_receipt_time
+        FROM
+        payment_deposit_order
+        WHERE
+        status = 2  -- 成功的入金记录
+        GROUP BY
+        account,
+        DATE(create_time),trade_account_id
+        ) AS r ON p.account = r.account AND DATE(p.create_time) = r.order_date AND p.receipt_time = r.min_receipt_time
+        <where>
+            <if test="dto.tradeAccountId!= null">
+                and p.trade_account_id = #{dto.tradeAccountId}
+            </if>
+            <if test="dto.userId!= null">
+                and p.user_id = #{dto.userId}
+            </if>
+            <if test="dto.account!= null and dto.account!=''">
+                and p.account = #{dto.account}
+            </if>
+            <if test="dto.startTime != null">
+                <![CDATA[ AND p.create_time >=  DATE_FORMAT(#{dto.startTime}, '%Y-%m-%d 00:00:00') ]]>
+            </if>
+            <if test="dto.endTime != null">
+                <![CDATA[ AND p.create_time <= DATE_FORMAT(#{dto.endTime}, '%Y-%m-%d 23:59:59') ]]>
+            </if>
+            <if test="dto.channelId != null">
+            </if>
+            AND p.is_deleted = 0
+        </where>
+        GROUP BY p.account, DATE(p.create_time),p.trade_account_id
+        UNION ALL
+        SELECT
+        (select account from blade_user where id=t1.user_id)as account,
+        t1.user_id AS user_id,account_id as tradeAccountId,'balance' AS channel_name,'balance' AS incomingType,
+        (SELECT money
+        FROM trade_money_records AS t2
+        WHERE t2.user_id = t1.user_id
+        AND DATE(t2.create_time) = DATE(t1.create_time)
+        AND money > 0 AND type = 10 AND order_no is null
+        ORDER BY t2.create_time ASC
+        LIMIT 1) AS first_amount,
+        DATE(t1.create_time) AS order_time,
+        COUNT(*) AS order_quantity,
+        COUNT(*) AS  success_order_quantity,
+        SUM(money) AS money,
+        'USD' AS base_currency  -- 没有对应的货币类型
+        FROM
+        trade_money_records AS t1
+        <where>
+            AND t1.type=10
+            AND t1.order_no is null
+            AND t1.money > 0  -- 仅考虑入金记录
+            <if test="dto.tradeAccountId!= null">
+                and t1.account_id = #{dto.tradeAccountId}
+            </if>
+            <if test="dto.userId!= null">
+                and t1.user_id = #{dto.userId}
+            </if>
+            <if test="dto.account!= null and dto.account!=''">
+                and t1.user_id = (select id from blade_user where account = #{dto.account})
+            </if>
+            <if test="dto.startTime != null">
+                <![CDATA[ AND t1.create_time >=  DATE_FORMAT(#{dto.startTime}, '%Y-%m-%d 00:00:00') ]]>
+            </if>
+            <if test="dto.endTime != null">
+                <![CDATA[ AND t1.create_time <= DATE_FORMAT(#{dto.endTime}, '%Y-%m-%d 23:59:59') ]]>
+            </if>
+            <if test="dto.channelId != null">
+            </if>
+            GROUP BY
+            t1.user_id, DATE(t1.create_time),t1.account_id
+        </where>
+        )t
+        GROUP BY
+        t.user_id, DATE(t.orderTime),t.trade_account_id
+        order by orderTime desc
+
+    </select>
+
+
+    <select id="selectWithdrawalOrderCPage" resultType="org.trade.operation.vo.WithdrawalOrderCPageVO">
+        SELECT * FROM (
+        select channel_no,status,address,trade_account_id,account,w.channel_order_no,w.create_time,w.order_no,w.base_order_amount,w.channel_name,
+        base_handling_fee,base_receipt_amount as baseReceiptAmount,
+        (select first_name from crm_client where id=w.user_id) as first_name,
+        (select last_name from crm_client where id=w.user_id) as last_name,
+        w.receipt_time,w.order_amount/w.base_order_amount as exchangeRate
+        from payment_withdrawal_order w
+        <where>
+            <if test="dto.tradeAccountId != null">
+                AND w.trade_account_id = #{dto.tradeAccountId}
+            </if>
+            <if test="dto.account != null">
+                AND w.account = #{dto.account}
+            </if>
+            <if test="dto.userId != null">
+                AND w.user_id = #{dto.userId}
+            </if>
+            <if test="dto.channelOrderNo != null and dto.channelOrderNo!=''">
+                AND w.channel_order_no = #{dto.channelOrderNo}
+            </if>
+            <if test="dto.orderNo != null and dto.orderNo!=''">
+                AND w.order_no = #{dto.orderNo}
+            </if>
+            <if test="dto.channelType != null and dto.channelType!=''">
+                AND w.channel_type = #{dto.channelType}
+            </if>
+            <if test="dto.startTime != null">
+                <![CDATA[ AND w.create_time >=  DATE_FORMAT(#{dto.startTime}, '%Y-%m-%d 00:00:00') ]]>
+            </if>
+            <if test="dto.endTime != null">
+                <![CDATA[ AND w.create_time <= DATE_FORMAT(#{dto.endTime}, '%Y-%m-%d 23:59:59') ]]>
+            </if>
+            AND w.is_deleted = 0
+        </where>
+
+        <if test="dto.channelType == null or dto.channelType == '' and dto.channelType=='balance'">
+            UNION ALL
+            select 'balance' as channel_no,3 as stauts,'' as address,account_id as trade_account_id,(select account from blade_user where user_id=m.user_id limit 0,1) as account,
+            '' as channel_order_no,m.create_time,m.id as order_no,ABS(m.money) as base_order_amount,'balance' as channel_name,
+            0 as base_handling_fee,ABS(m.money) as baseReceiptAmount,
+            (select first_name from crm_client where id=m.user_id) as first_name,
+            (select last_name from crm_client where id=m.user_id) as last_name,
+            create_time as receipt_time,0 as exchangeRate
+            from trade_money_records m
+            <where>
+                AND m.type=20
+                AND m.order_no is null
+                <if test="dto.tradeAccountId != null">
+                    AND m.account_id = #{dto.tradeAccountId}
+                </if>
+                <if test="dto.account != null">
+                    AND m.user_id =(select id from blade_user where account= #{dto.account})
+                </if>
+                <if test="dto.userId != null">
+                    AND m.user_id = #{dto.userId}
+                </if>
+                <if test="dto.channelOrderNo != null and dto.channelOrderNo!=''">
+                    AND m.id = #{dto.channelOrderNo}
+                </if>
+                <if test="dto.orderNo != null and dto.orderNo!=''">
+                    AND m.id = #{dto.orderNo}
+                </if>
+                <if test="dto.startTime != null">
+                    <![CDATA[ AND m.create_time >=  DATE_FORMAT(#{dto.startTime}, '%Y-%m-%d 00:00:00') ]]>
+                </if>
+                <if test="dto.endTime != null">
+                    <![CDATA[ AND m.create_time <= DATE_FORMAT(#{dto.endTime}, '%Y-%m-%d 23:59:59') ]]>
+                </if>
+            </where>
+        </if>
+        ) as combined_results
+        ORDER BY create_time desc;
+
+    </select>
+</mapper>

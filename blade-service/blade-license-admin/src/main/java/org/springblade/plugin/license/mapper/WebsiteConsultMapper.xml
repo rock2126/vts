@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.springblade.plugin.license.mapper.WebsiteConsultMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="websiteConsultResultMap" type="org.springblade.plugin.license.entity.WebsiteConsultEntity">
+        <result column="id" property="id"/>
+        <result column="surname" property="surname"/>
+        <result column="name" property="name"/>
+        <result column="email" property="email"/>
+        <result column="phone" property="phone"/>
+        <result column="company" property="company"/>
+        <result column="consultation" property="consultation"/>
+        <result column="ip" property="ip"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+
+    <select id="selectWebsiteConsultPage" resultMap="websiteConsultResultMap">
+        select * from tb_website_consult where is_deleted = 0
+    </select>
+
+
+    <select id="exportWebsiteConsult" resultType="org.springblade.plugin.license.excel.WebsiteConsultExcel">
+        SELECT * FROM tb_website_consult ${ew.customSqlSegment}
+    </select>
+
+</mapper>

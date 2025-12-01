@@ -1,0 +1,57 @@
+/*
+ *      Copyright (c) 2018-2028, Chill Zhuang All rights reserved.
+ *
+ *  Redistribution and use in source and binary forms, with or without
+ *  modification, are permitted provided that the following conditions are met:
+ *
+ *  Redistributions of source code must retain the above copyright notice,
+ *  this list of conditions and the following disclaimer.
+ *  Redistributions in binary form must reproduce the above copyright
+ *  notice, this list of conditions and the following disclaimer in the
+ *  documentation and/or other materials provided with the distribution.
+ *  Neither the name of the dreamlu.net developer nor the names of its
+ *  contributors may be used to endorse or promote products derived from
+ *  this software without specific prior written permission.
+ *  Author: Chill 庄骞 (smallchill@163.com)
+ */
+package org.trade.crm.client;
+
+import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import lombok.AllArgsConstructor;
+import org.springblade.core.boot.ctrl.BladeController;
+import org.springblade.core.secure.annotation.PreAuth;
+import org.springblade.core.secure.utils.AuthUtil;
+import org.springblade.core.tool.api.R;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.trade.core.vo.AccountGroupVO;
+import org.trade.crm.service.IBankCardService;
+import org.trade.crm.service.IClientService;
+import org.trade.crm.service.IKycAuthService;
+
+import java.util.List;
+
+
+@RestController
+@AllArgsConstructor
+@RequestMapping("crmClient/client")
+@PreAuth("hasAnyRole('client')")
+@Api(value = "客户信息", tags = "客户信息")
+public class ClientInfoApiController extends BladeController {
+
+	private final IClientService clientService;
+
+	/**
+	 * 客户用户-交易账户组
+	 */
+	@GetMapping("/getUserKyc")
+	@ApiOperationSupport(order = 10)
+	@ApiOperation(value = "客户用户-kyc认证，true为认证，false", notes = "")
+	public R<Boolean> getUserKyc() {
+		return R.data(clientService.getClientInfo(AuthUtil.getUserId()).getIsKycAuth());
+	}
+
+}

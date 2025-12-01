@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.springblade.plugin.email.mapper.EmailSendRecordsMapper">
+
+    <resultMap id="emailSendRecordsResultMap" type="org.springblade.plugin.email.entity.EmailSendRecordsEntity">
+        <result column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <select id="selectEmailSendRecordsPage" resultType="org.springblade.plugin.email.vo.EmailSendRecordsVO">
+        select m.* from blade_email_send_records m
+        <where>
+            <if test="dto.startTime != null">
+                <![CDATA[ AND m.scheduled_time >= #{dto.startTime} ]]>
+            </if>
+            <if test="dto.endTime != null">
+                <![CDATA[ AND  m.scheduled_time <= #{dto.endTime} ]]>
+            </if>
+            <if test="dto.status != null">
+                AND m.status = #{dto.status.status}
+            </if>
+            <if test="dto.title != null">
+                AND m.title = #{dto.title}
+            </if>
+            AND m.is_deleted = 0
+        </where>
+        order by m.create_time desc
+    </select>
+
+
+    <select id="findImmediateSendRecords" resultType="org.springblade.plugin.email.entity.EmailSendRecordsEntity">
+        SELECT * FROM blade_email_send_records
+        WHERE status = #{status} AND immediate_send = 1
+    </select>
+
+    <select id="findScheduledSendRecords" resultType="org.springblade.plugin.email.entity.EmailSendRecordsEntity">
+        SELECT * FROM blade_email_send_records
+        WHERE status = #{status} AND immediate_send = 0 AND
+        <![CDATA[
+        scheduled_time <= #{currentTime}
+         ]]>
+    </select>
+
+</mapper>
