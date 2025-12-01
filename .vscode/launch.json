@@ -7,8 +7,7 @@
       "request": "launch",
       "mainClass": "org.springblade.gateway.GatewayApplication",
       "projectName": "blade-gateway",
-      "args": "",
-      "vmArgs": "-Dspring.profiles.active=dev"
+      "args": "--spring.profiles.active=dev --spring.cloud.sentinel.transport.dashboard=172.31.27.8:8858 --spring.cloud.nacos.config.server-addr=172.31.27.8:8848 --spring.cloud.nacos.discovery.server-addr=172.31.27.8:8848 --spring.cloud.nacos.discovery.namespace=mullet-dev --spring.cloud.nacos.config.namespace=mullet-dev --spring.cloud.nacos.discovery.ip=10.8.0.3 --spring.cloud.nacos.discovery.port=8000"
     },
     {
       "type": "java",
@@ -16,8 +15,7 @@
       "request": "launch",
       "mainClass": "org.springblade.system.SystemApplication",
       "projectName": "blade-system",
-      "args": "",
-      "vmArgs": "-Dspring.profiles.active=dev"
+      "args": "--spring.profiles.active=dev --spring.cloud.sentinel.transport.dashboard=172.31.27.8:8858 --spring.cloud.nacos.config.server-addr=172.31.27.8:8848 --spring.cloud.nacos.discovery.server-addr=172.31.27.8:8848 --spring.cloud.nacos.discovery.namespace=mullet-dev --spring.cloud.nacos.config.namespace=mullet-dev --spring.cloud.nacos.discovery.ip=10.8.0.3 --spring.cloud.nacos.discovery.port=8106"
     },
     {
       "type": "java",
@@ -25,8 +23,7 @@
       "request": "launch",
       "mainClass": "org.springblade.auth.AuthApplication",
       "projectName": "blade-auth",
-      "args": "",
-      "vmArgs": "-Dspring.profiles.active=dev"
+      "args": "--spring.profiles.active=dev --spring.cloud.sentinel.transport.dashboard=172.31.27.8:8858 --spring.cloud.nacos.config.server-addr=172.31.27.8:8848 --spring.cloud.nacos.discovery.server-addr=172.31.27.8:8848 --spring.cloud.nacos.discovery.namespace=mullet-dev --spring.cloud.nacos.config.namespace=mullet-dev --spring.cloud.nacos.discovery.ip=10.8.0.3 --spring.cloud.nacos.discovery.port=8100"
     },
     {
       "type": "java",
@@ -34,35 +31,31 @@
       "request": "launch",
       "mainClass": "org.springblade.admin.AdminApplication",
       "projectName": "blade-admin",
-      "args": "",
-      "vmArgs": "-Dspring.profiles.active=dev"
+      "args": "--spring.profiles.active=dev --spring.cloud.sentinel.transport.dashboard=172.31.27.8:8858 --spring.cloud.nacos.config.server-addr=172.31.27.8:8848 --spring.cloud.nacos.discovery.server-addr=172.31.27.8:8848 --spring.cloud.nacos.discovery.namespace=mullet-dev --spring.cloud.nacos.config.namespace=mullet-dev --spring.cloud.nacos.discovery.ip=10.8.0.3 --spring.cloud.nacos.discovery.port=7002"
     },
     {
       "type": "java",
       "name": "Debug Trade-Core",
       "request": "launch",
-      "mainClass": "org.trade.core.CoreApplication",
+      "mainClass": "org.trade.core.TradeApplication",
       "projectName": "trade-core",
-      "args": "",
-      "vmArgs": "-Dspring.profiles.active=dev"
+      "args": "--spring.profiles.active=dev --spring.cloud.sentinel.transport.dashboard=172.31.27.8:8858 --spring.cloud.nacos.config.server-addr=172.31.27.8:8848 --spring.cloud.nacos.discovery.server-addr=172.31.27.8:8848 --spring.cloud.nacos.discovery.namespace=mullet-dev --spring.cloud.nacos.config.namespace=mullet-dev --spring.cloud.nacos.discovery.ip=10.8.0.3 --spring.cloud.nacos.discovery.port=6100"
     },
     {
       "type": "java",
       "name": "Debug Trade-Market",
       "request": "launch",
-      "mainClass": "org.trade.market.MarketApplication",
+      "mainClass": "org.trade.market.TradeMarketApplication",
       "projectName": "trade-market",
-      "args": "",
-      "vmArgs": "-Dspring.profiles.active=dev"
+      "args": "--spring.profiles.active=dev --spring.cloud.sentinel.transport.dashboard=172.31.27.8:8858 --spring.cloud.nacos.config.server-addr=172.31.27.8:8848 --spring.cloud.nacos.discovery.server-addr=172.31.27.8:8848 --spring.cloud.nacos.discovery.namespace=mullet-dev --spring.cloud.nacos.config.namespace=mullet-dev --spring.cloud.nacos.discovery.ip=10.8.0.3 --spring.cloud.nacos.discovery.port=6200"
     },
     {
       "type": "java",
       "name": "Debug Trade-Websocket",
       "request": "launch",
-      "mainClass": "org.trade.websocket.WebsocketApplication",
+      "mainClass": "org.trade.websocket.TradeWebsocketApplication",
       "projectName": "trade-websocket",
-      "args": "",
-      "vmArgs": "-Dspring.profiles.active=dev"
+      "args": "--spring.profiles.active=dev --spring.cloud.sentinel.transport.dashboard=172.31.27.8:8858 --spring.cloud.nacos.config.server-addr=172.31.27.8:8848 --spring.cloud.nacos.discovery.server-addr=172.31.27.8:8848 --spring.cloud.nacos.discovery.namespace=mullet-dev --spring.cloud.nacos.config.namespace=mullet-dev --spring.cloud.nacos.discovery.ip=10.8.0.3 --spring.cloud.nacos.discovery.port=6300"
     },
     {
       "type": "java",

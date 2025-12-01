@@ -1,0 +1,28 @@
+server:
+  port: 6200
+
+spring:
+  profiles:
+    active: dev
+  application:
+    name: blade-trade-market
+  cloud:
+    sentinel:
+      transport:
+        dashboard: 172.31.27.8:8858
+        port: 8719
+    nacos:
+      config:
+        server-addr: 172.31.27.8:8848
+        namespace: mullet-dev
+        file-extension: yaml
+        shared-configs:
+          - data-id: blade.yaml
+            refresh: true
+          - data-id: blade-dev.yaml
+            refresh: true
+      discovery:
+        server-addr: 172.31.27.8:8848
+        namespace: mullet-dev
+        ip: 10.8.0.3
+        port: 6200

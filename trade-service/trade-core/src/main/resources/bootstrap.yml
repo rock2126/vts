@@ -1,0 +1,32 @@
+server:
+  port: 6100
+
+spring:
+  profiles:
+    active: dev
+  application:
+    name: blade-trade-core
+  cloud:
+    # Sentinel 配置
+    sentinel:
+      transport:
+        dashboard: 172.31.27.8:8858
+        port: 8719
+    # Nacos 配置
+    nacos:
+      # 配置中心
+      config:
+        server-addr: 172.31.27.8:8848
+        namespace: mullet-dev
+        file-extension: yaml
+        shared-configs:
+          - data-id: blade.yaml
+            refresh: true
+          - data-id: blade-dev.yaml
+            refresh: true
+      # 服务发现
+      discovery:
+        server-addr: 172.31.27.8:8848
+        namespace: mullet-dev
+        ip: 10.8.0.3
+        port: 6100
