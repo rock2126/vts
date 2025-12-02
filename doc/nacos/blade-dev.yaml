@@ -2,9 +2,9 @@
 spring:
   redis:
     ##redis 单机环境配置
-    host: 127.0.0.1
+    host: stellux-redis
     port: 6379
-    password:
+    password: blade
     database: 0
     ssl: false
     ##redis 集群环境配置
@@ -29,8 +29,9 @@ spring:
 blade:
   #分布式锁配置
   lock:
-    enabled: false
-    address: redis://127.0.0.1:6379
+    enabled: true
+    address: redis://stellux-redis:6379
+    password: blade
   #多团队协作服务配置
   loadbalancer:
     #开启配置
@@ -43,7 +44,7 @@ blade:
   datasource:
     dev:
       # MySql
-      url: jdbc:mysql://localhost:3306/bladex?useSSL=false&useUnicode=true&characterEncoding=utf-8&zeroDateTimeBehavior=convertToNull&transformedBitIsBoolean=true&tinyInt1isBit=false&allowMultiQueries=true&serverTimezone=GMT%2B8&allowPublicKeyRetrieval=true
+      url: jdbc:mysql://stellux-mysql:3306/bladex?useSSL=false&useUnicode=true&characterEncoding=utf-8&zeroDateTimeBehavior=convertToNull&transformedBitIsBoolean=true&tinyInt1isBit=false&allowMultiQueries=true&serverTimezone=GMT%2B8&allowPublicKeyRetrieval=true
       username: root
       password: root
       # PostgreSQL

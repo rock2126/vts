@@ -33,3 +33,5 @@ Thumbs.db
 # FIX
 */ds-primexm/Files/*
 .env
+script/docker-compose/data/
+script/docker-compose/logs/
