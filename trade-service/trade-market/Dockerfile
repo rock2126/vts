@@ -1,15 +1,15 @@
-FROM bladex/alpine-java:openjdk8-openj9_cn_slim
+FROM registry.cn-hangzhou.aliyuncs.com/zhengqing/openjdk:8-jre-alpine
 
-MAINTAINER trade@gmail.com
+MAINTAINER stellux@example.com
 
-RUN mkdir -p /trade/market
+RUN mkdir -p /blade/trade-market
 
-WORKDIR /trade/market
+WORKDIR /blade/trade-market
 
-EXPOSE 6003
+EXPOSE 8080
 
 ADD ./target/trade-market.jar ./app.jar
 
 ENTRYPOINT ["java", "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
 
-CMD ["--spring.profiles.active=test"]
+CMD ["--spring.profiles.active=prod"]

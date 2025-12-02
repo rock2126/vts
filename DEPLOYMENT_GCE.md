@@ -168,7 +168,7 @@ docker logs -f blade-gateway
 # 最近100行
 docker logs --tail 100 blade-gateway
 
-# 日志文件位置
+# 日志文件位置https://console.cloud.google.com/billing/linkedaccount?project=stellux-platform
 ls /opt/stellux/logs/
 ```
 
