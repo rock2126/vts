@@ -204,6 +204,118 @@ services:
     networks:
       - stellux-network
 
+  blade-log:
+    image: ${GAR_LOCATION}-docker.pkg.dev/${GCP_PROJECT_ID}/stellux/blade-log:${IMAGE_TAG:-latest}
+    container_name: blade-log
+    environment:
+      - TZ=Asia/Shanghai
+      - JAVA_OPTS=-Xms256m -Xmx512m
+    restart: always
+    command:
+      - --spring.cloud.nacos.config.server-addr=stellux-nacos:8848
+      - --spring.cloud.nacos.discovery.server-addr=stellux-nacos:8848
+      - --spring.cloud.nacos.config.namespace=stellux-prod
+      - --spring.cloud.nacos.discovery.namespace=stellux-prod
+      - --spring.profiles.active=prod
+    ports:
+      - "8103:8103"
+    volumes:
+      - /opt/stellux/logs/blade-log:/logs
+    depends_on:
+      - stellux-nacos
+      - stellux-mysql
+    networks:
+      - stellux-network
+
+  blade-resource:
+    image: ${GAR_LOCATION}-docker.pkg.dev/${GCP_PROJECT_ID}/stellux/blade-resource:${IMAGE_TAG:-latest}
+    container_name: blade-resource
+    environment:
+      - TZ=Asia/Shanghai
+      - JAVA_OPTS=-Xms512m -Xmx1024m
+    restart: always
+    command:
+      - --spring.cloud.nacos.config.server-addr=stellux-nacos:8848
+      - --spring.cloud.nacos.discovery.server-addr=stellux-nacos:8848
+      - --spring.cloud.nacos.config.namespace=stellux-prod
+      - --spring.cloud.nacos.discovery.namespace=stellux-prod
+      - --spring.profiles.active=prod
+    ports:
+      - "8010:8010"
+    volumes:
+      - /opt/stellux/logs/blade-resource:/logs
+    depends_on:
+      - stellux-nacos
+      - stellux-mysql
+    networks:
+      - stellux-network
+
+  blade-email:
+    image: ${GAR_LOCATION}-docker.pkg.dev/${GCP_PROJECT_ID}/stellux/blade-email:${IMAGE_TAG:-latest}
+    container_name: blade-email
+    environment:
+      - TZ=Asia/Shanghai
+      - JAVA_OPTS=-Xms256m -Xmx512m
+    restart: always
+    command:
+      - --spring.cloud.nacos.config.server-addr=stellux-nacos:8848
+      - --spring.cloud.nacos.discovery.server-addr=stellux-nacos:8848
+      - --spring.cloud.nacos.config.namespace=stellux-prod
+      - --spring.cloud.nacos.discovery.namespace=stellux-prod
+      - --spring.profiles.active=prod
+    ports:
+      - "8301:8301"
+    volumes:
+      - /opt/stellux/logs/blade-email:/logs
+    depends_on:
+      - stellux-nacos
+    networks:
+      - stellux-network
+
+  blade-message:
+    image: ${GAR_LOCATION}-docker.pkg.dev/${GCP_PROJECT_ID}/stellux/blade-message:${IMAGE_TAG:-latest}
+    container_name: blade-message
+    environment:
+      - TZ=Asia/Shanghai
+      - JAVA_OPTS=-Xms256m -Xmx512m
+    restart: always
+    command:
+      - --spring.cloud.nacos.config.server-addr=stellux-nacos:8848
+      - --spring.cloud.nacos.discovery.server-addr=stellux-nacos:8848
+      - --spring.cloud.nacos.config.namespace=stellux-prod
+      - --spring.cloud.nacos.discovery.namespace=stellux-prod
+      - --spring.profiles.active=prod
+    ports:
+      - "8167:8167"
+    volumes:
+      - /opt/stellux/logs/blade-message:/logs
+    depends_on:
+      - stellux-nacos
+    networks:
+      - stellux-network
+
+  blade-swagger:
+    image: ${GAR_LOCATION}-docker.pkg.dev/${GCP_PROJECT_ID}/stellux/blade-swagger:${IMAGE_TAG:-latest}
+    container_name: blade-swagger
+    environment:
+      - TZ=Asia/Shanghai
+      - JAVA_OPTS=-Xms256m -Xmx512m
+    restart: always
+    command:
+      - --spring.cloud.nacos.config.server-addr=stellux-nacos:8848
+      - --spring.cloud.nacos.discovery.server-addr=stellux-nacos:8848
+      - --spring.cloud.nacos.config.namespace=stellux-prod
+      - --spring.cloud.nacos.discovery.namespace=stellux-prod
+      - --spring.profiles.active=prod
+    ports:
+      - "18000:18000"
+    volumes:
+      - /opt/stellux/logs/blade-swagger:/logs
+    depends_on:
+      - stellux-nacos
+    networks:
+      - stellux-network
+
   trade-websocket:
     image: ${GAR_LOCATION}-docker.pkg.dev/${GCP_PROJECT_ID}/stellux/trade-websocket:${IMAGE_TAG:-latest}
     container_name: trade-websocket
@@ -224,6 +336,155 @@ services:
       - /opt/stellux/logs/trade-websocket:/logs
     depends_on:
       - stellux-nacos
+      - stellux-redis
+    networks:
+      - stellux-network
+
+  trade-crm:
+    image: ${GAR_LOCATION}-docker.pkg.dev/${GCP_PROJECT_ID}/stellux/trade-crm:${IMAGE_TAG:-latest}
+    container_name: trade-crm
+    environment:
+      - TZ=Asia/Shanghai
+      - JAVA_OPTS=-Xms1024m -Xmx2048m
+    restart: always
+    command:
+      - --spring.cloud.nacos.config.server-addr=stellux-nacos:8848
+      - --spring.cloud.nacos.discovery.server-addr=stellux-nacos:8848
+      - --spring.cloud.nacos.config.namespace=stellux-prod
+      - --spring.cloud.nacos.discovery.namespace=stellux-prod
+      - --spring.profiles.active=prod
+    ports:
+      - "6002:6002"
+    volumes:
+      - /opt/stellux/logs/trade-crm:/logs
+    depends_on:
+      - stellux-nacos
+      - stellux-mysql
+      - stellux-redis
+    networks:
+      - stellux-network
+
+  trade-market:
+    image: ${GAR_LOCATION}-docker.pkg.dev/${GCP_PROJECT_ID}/stellux/trade-market:${IMAGE_TAG:-latest}
+    container_name: trade-market
+    environment:
+      - TZ=Asia/Shanghai
+      - JAVA_OPTS=-Xms1024m -Xmx2048m
+    restart: always
+    command:
+      - --spring.cloud.nacos.config.server-addr=stellux-nacos:8848
+      - --spring.cloud.nacos.discovery.server-addr=stellux-nacos:8848
+      - --spring.cloud.nacos.config.namespace=stellux-prod
+      - --spring.cloud.nacos.discovery.namespace=stellux-prod
+      - --spring.profiles.active=prod
+    ports:
+      - "6003:6003"
+      - "20030:20030"
+    volumes:
+      - /opt/stellux/logs/trade-market:/logs
+    depends_on:
+      - stellux-nacos
+      - stellux-mysql
+      - stellux-redis
+    networks:
+      - stellux-network
+
+  trade-follow:
+    image: ${GAR_LOCATION}-docker.pkg.dev/${GCP_PROJECT_ID}/stellux/trade-follow:${IMAGE_TAG:-latest}
+    container_name: trade-follow
+    environment:
+      - TZ=Asia/Shanghai
+      - JAVA_OPTS=-Xms512m -Xmx1024m
+    restart: always
+    command:
+      - --spring.cloud.nacos.config.server-addr=stellux-nacos:8848
+      - --spring.cloud.nacos.discovery.server-addr=stellux-nacos:8848
+      - --spring.cloud.nacos.config.namespace=stellux-prod
+      - --spring.cloud.nacos.discovery.namespace=stellux-prod
+      - --spring.profiles.active=prod
+    ports:
+      - "6006:6006"
+      - "20060:20060"
+    volumes:
+      - /opt/stellux/logs/trade-follow:/logs
+    depends_on:
+      - stellux-nacos
+      - stellux-mysql
+      - stellux-redis
+    networks:
+      - stellux-network
+
+  trade-listener:
+    image: ${GAR_LOCATION}-docker.pkg.dev/${GCP_PROJECT_ID}/stellux/trade-listener:${IMAGE_TAG:-latest}
+    container_name: trade-listener
+    environment:
+      - TZ=Asia/Shanghai
+      - JAVA_OPTS=-Xms512m -Xmx1024m
+    restart: always
+    command:
+      - --spring.cloud.nacos.config.server-addr=stellux-nacos:8848
+      - --spring.cloud.nacos.discovery.server-addr=stellux-nacos:8848
+      - --spring.cloud.nacos.config.namespace=stellux-prod
+      - --spring.cloud.nacos.discovery.namespace=stellux-prod
+      - --spring.profiles.active=prod
+    ports:
+      - "6005:6005"
+      - "20050:20050"
+    volumes:
+      - /opt/stellux/logs/trade-listener:/logs
+    depends_on:
+      - stellux-nacos
+      - stellux-mysql
+      - stellux-redis
+    networks:
+      - stellux-network
+
+  trade-operation:
+    image: ${GAR_LOCATION}-docker.pkg.dev/${GCP_PROJECT_ID}/stellux/trade-operation:${IMAGE_TAG:-latest}
+    container_name: trade-operation
+    environment:
+      - TZ=Asia/Shanghai
+      - JAVA_OPTS=-Xms512m -Xmx1024m
+    restart: always
+    command:
+      - --spring.cloud.nacos.config.server-addr=stellux-nacos:8848
+      - --spring.cloud.nacos.discovery.server-addr=stellux-nacos:8848
+      - --spring.cloud.nacos.config.namespace=stellux-prod
+      - --spring.cloud.nacos.discovery.namespace=stellux-prod
+      - --spring.profiles.active=prod
+    ports:
+      - "6007:6007"
+      - "60071:60071"
+    volumes:
+      - /opt/stellux/logs/trade-operation:/logs
+    depends_on:
+      - stellux-nacos
+      - stellux-mysql
+      - stellux-redis
+    networks:
+      - stellux-network
+
+  trade-payment:
+    image: ${GAR_LOCATION}-docker.pkg.dev/${GCP_PROJECT_ID}/stellux/trade-payment:${IMAGE_TAG:-latest}
+    container_name: trade-payment
+    environment:
+      - TZ=Asia/Shanghai
+      - JAVA_OPTS=-Xms1024m -Xmx2048m
+    restart: always
+    command:
+      - --spring.cloud.nacos.config.server-addr=stellux-nacos:8848
+      - --spring.cloud.nacos.discovery.server-addr=stellux-nacos:8848
+      - --spring.cloud.nacos.config.namespace=stellux-prod
+      - --spring.cloud.nacos.discovery.namespace=stellux-prod
+      - --spring.profiles.active=prod
+    ports:
+      - "6008:6008"
+      - "60081:60081"
+    volumes:
+      - /opt/stellux/logs/trade-payment:/logs
+    depends_on:
+      - stellux-nacos
+      - stellux-mysql
       - stellux-redis
     networks:
       - stellux-network
