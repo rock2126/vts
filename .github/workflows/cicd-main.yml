@@ -208,27 +208,34 @@ jobs:
             --project=${{ env.GCP_PROJECT_ID }} \
             --tunnel-through-iap \
             --command="
-              # 配置 Docker 认证
-              gcloud auth configure-docker gcr.io
+              # 配置 Docker 认证 GCR
+              gcloud auth configure-docker gcr.io --quiet || echo 'Docker already configured'
               
-              # 停止旧容器
-              cd ~ && docker-compose down || true
+              # 进入工作目录
+              cd ~
+              
+              # 停止旧容器（如果存在）
+              docker-compose down 2>/dev/null || echo 'No existing containers to stop'
               
               # 拉取最新镜像
+              echo 'Pulling latest images from GCR...'
               docker-compose pull
               
-              # 启动服务
+              # 启动所有服务
+              echo 'Starting services...'
               docker-compose up -d
               
               # 等待服务启动
               echo 'Waiting for services to start...'
               sleep 30
               
-              # 显示状态
+              # 显示容器状态
+              echo '====== Container Status ======'
               docker-compose ps
               
-              # 检查健康状态
-              docker-compose ps | grep -i 'up' || echo 'Some services may need more time to start'
+              # 检查运行中的服务
+              echo '====== Running Services ======'
+              docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
             "
 
       - name: Display deployment info
