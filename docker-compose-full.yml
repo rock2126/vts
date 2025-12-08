@@ -4,7 +4,7 @@ services:
   # ==================== 基础服务 ====================
   
   nacos:
-    image: nacos/nacos-server:v2.2.3
+    image: nacos/nacos-server:v2.4.3
     container_name: stellux-nacos
     environment:
       - MODE=standalone
@@ -222,6 +222,87 @@ services:
     restart: always
     mem_limit: 1g
 
+  blade-develop:
+    image: gcr.io/stellux-dev-202512/blade-develop:latest
+    container_name: blade-develop
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - NACOS_SERVER_ADDR=nacos:8848
+      - NACOS_NAMESPACE=stellux-dev
+      - MYSQL_HOST=mysql
+      - REDIS_HOST=redis
+      - REDIS_PASSWORD=stellux123
+    ports:
+      - "8020:8020"
+    networks:
+      - stellux-network
+    depends_on:
+      - nacos
+      - mysql
+    restart: always
+    mem_limit: 1g
+
+  blade-swagger:
+    image: gcr.io/stellux-dev-202512/blade-swagger:latest
+    container_name: blade-swagger
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - NACOS_SERVER_ADDR=nacos:8848
+      - NACOS_NAMESPACE=stellux-dev
+      - REDIS_HOST=redis
+      - REDIS_PASSWORD=stellux123
+    ports:
+      - "8050:8050"
+    networks:
+      - stellux-network
+    depends_on:
+      - nacos
+      - redis
+    restart: always
+    mem_limit: 512m
+
+  blade-message:
+    image: gcr.io/stellux-dev-202512/blade-message:latest
+    container_name: blade-message
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - NACOS_SERVER_ADDR=nacos:8848
+      - NACOS_NAMESPACE=stellux-dev
+      - MYSQL_HOST=mysql
+      - REDIS_HOST=redis
+      - REDIS_PASSWORD=stellux123
+    ports:
+      - "8040:8040"
+    networks:
+      - stellux-network
+    depends_on:
+      - nacos
+      - mysql
+      - redis
+    restart: always
+    mem_limit: 1g
+
+  blade-email:
+    image: gcr.io/stellux-dev-202512/blade-email:latest
+    container_name: blade-email
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - NACOS_SERVER_ADDR=nacos:8848
+      - NACOS_NAMESPACE=stellux-dev
+      - MYSQL_HOST=mysql
+      - REDIS_HOST=redis
+      - REDIS_PASSWORD=stellux123
+    ports:
+      - "8060:8060"
+    networks:
+      - stellux-network
+    depends_on:
+      - nacos
+      - mysql
+      - redis
+    restart: always
+    mem_limit: 512m
+
   # ==================== Trade 服务集群 ====================
   
   trade-core:
@@ -342,6 +423,94 @@ services:
       - REDIS_PASSWORD=stellux123
     ports:
       - "9006:9006"
+    networks:
+      - stellux-network
+    depends_on:
+      - nacos
+      - mysql
+      - redis
+    restart: always
+    mem_limit: 1g
+
+  trade-listener:
+    image: gcr.io/stellux-dev-202512/trade-listener:latest
+    container_name: trade-listener
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - NACOS_SERVER_ADDR=nacos:8848
+      - NACOS_NAMESPACE=stellux-dev
+      - MYSQL_HOST=mysql
+      - REDIS_HOST=redis
+      - REDIS_PASSWORD=stellux123
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_USERNAME=stellux
+      - RABBITMQ_PASSWORD=stellux123
+    ports:
+      - "9007:9007"
+    networks:
+      - stellux-network
+    depends_on:
+      - nacos
+      - mysql
+      - redis
+      - rabbitmq
+    restart: always
+    mem_limit: 2g
+
+  trade-follow:
+    image: gcr.io/stellux-dev-202512/trade-follow:latest
+    container_name: trade-follow
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - NACOS_SERVER_ADDR=nacos:8848
+      - NACOS_NAMESPACE=stellux-dev
+      - MYSQL_HOST=mysql
+      - REDIS_HOST=redis
+      - REDIS_PASSWORD=stellux123
+    ports:
+      - "9008:9008"
+    networks:
+      - stellux-network
+    depends_on:
+      - nacos
+      - mysql
+      - redis
+    restart: always
+    mem_limit: 1g
+
+  trade-operation:
+    image: gcr.io/stellux-dev-202512/trade-operation:latest
+    container_name: trade-operation
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - NACOS_SERVER_ADDR=nacos:8848
+      - NACOS_NAMESPACE=stellux-dev
+      - MYSQL_HOST=mysql
+      - REDIS_HOST=redis
+      - REDIS_PASSWORD=stellux123
+    ports:
+      - "9009:9009"
+    networks:
+      - stellux-network
+    depends_on:
+      - nacos
+      - mysql
+      - redis
+    restart: always
+    mem_limit: 1g
+
+  trade-activity:
+    image: gcr.io/stellux-dev-202512/trade-activity:latest
+    container_name: trade-activity
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - NACOS_SERVER_ADDR=nacos:8848
+      - NACOS_NAMESPACE=stellux-dev
+      - MYSQL_HOST=mysql
+      - REDIS_HOST=redis
+      - REDIS_PASSWORD=stellux123
+    ports:
+      - "9010:9010"
     networks:
       - stellux-network
     depends_on:
