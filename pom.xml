@@ -305,6 +305,16 @@
             <url>http://192.168.5.200:6081/repository/trade-release/</url>
         </repository>
 
+        <!-- GitHub Packages for misc dependencies -->
+        <repository>
+            <id>github</id>
+            <name>GitHub Packages</name>
+            <url>https://maven.pkg.github.com/jong-un-1/stellux-projects</url>
+            <snapshots>
+                <enabled>true</enabled>
+            </snapshots>
+        </repository>
+
 <!--        <repository>-->
 <!--            <id>bladex</id>-->
 <!--            <name>BladeX Release Repository</name>-->

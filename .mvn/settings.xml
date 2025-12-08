@@ -169,6 +169,13 @@ under the License.
         <username>fywgithub</username>
         <password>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</password>
     </server>
+    
+    <!-- GitHub Packages for stellux-projects dependencies -->
+    <server>
+        <id>github</id>
+        <username>jong-un-1</username>
+        <password>${env.GITHUB_TOKEN}</password>
+    </server>
   </servers>
 
   <!-- mirrors

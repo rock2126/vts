@@ -1,9 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <settings xmlns="http://maven.apache.org/SETTINGS/1.0.0"
           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-          xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.0.0
+          xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.0.0 
           http://maven.apache.org/xsd/settings-1.0.0.xsd">
   
   <servers>
+    <!-- GitHub Packages 认证 -->
+    <server>
+      <id>github</id>
+      <username>jong-un-1</username>
+      <password>${env.GITHUB_TOKEN}</password>
+    </server>
+    
+    <!-- BladeX 仓库认证 -->
     <server>
       <id>bladex</id>
       <configuration>
@@ -18,18 +27,37 @@
   </servers>
 
   <mirrors>
-    <mirror>
-      <id>block-trade-repo</id>
-      <mirrorOf>trade</mirrorOf>
-      <name>Block Trade Internal Repo</name>
-      <url>https://maven.aliyun.com/repository/public</url>
-    </mirror>
-    
+    <!-- 阿里云镜像加速（但不镜像 bladex 和 github） -->
     <mirror>
       <id>aliyun-repos</id>
-      <name>Aliyun Public Repository</name>
+      <name>Aliyun Maven Mirror</name>
       <url>https://maven.aliyun.com/repository/public</url>
-      <mirrorOf>*,!bladex,!trade</mirrorOf>
+      <mirrorOf>*,!bladex,!github</mirrorOf>
     </mirror>
   </mirrors>
+
+  <profiles>
+    <profile>
+      <id>github-packages</id>
+      <repositories>
+        <repository>
+          <id>github</id>
+          <name>GitHub Packages</name>
+          <url>https://maven.pkg.github.com/jong-un-1/stellux-projects</url>
+          <snapshots>
+            <enabled>true</enabled>
+          </snapshots>
+        </repository>
+        <repository>
+          <id>bladex</id>
+          <name>BladeX Release Repository</name>
+          <url>https://center.javablade.com/api/packages/blade/maven</url>
+        </repository>
+      </repositories>
+    </profile>
+  </profiles>
+
+  <activeProfiles>
+    <activeProfile>github-packages</activeProfile>
+  </activeProfiles>
 </settings>
