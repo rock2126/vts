@@ -1,0 +1,12 @@
+{
+  "NAMESPACE": "mrgold",
+  "tradingViewUrl": "",
+  "CLIENT_ID": "trade-app-client",
+  "CLIENT_SECRET": "trade-app-client-secret",
+  "locationApi": "https://api.ipdatacloud.com/v2/query?key=4d6e45c57a5811ef9c5f00163e167ffb",
+  "baseURL": "https://client.qawfadwd.xyz",
+  "bakURL": "https://client.qawfadwd.xyz",
+  "ws": "wss://websocket.qawfadwd.xyz/websocketServer",
+  "imgDomain": "https://file.qawfadwd.xyz/trade/",
+  "websiteURL": "https://client.qawfadwd.xyz"
+}

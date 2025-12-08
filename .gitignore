@@ -26,6 +26,10 @@ Thumbs.db
 *.ear
 /target
 
+# 保留 misc 文件夹中的依赖文件
+!misc/*.jar
+!misc/*.pom
+
 # Flattened pom
 .flattened-pom.xml
 /**/.flattened-pom.xml

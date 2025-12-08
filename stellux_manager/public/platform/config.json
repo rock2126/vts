@@ -1,0 +1,9 @@
+{
+  "name": "Stellux",
+  "websiteUrl": "www.stellux.io",
+  "CLIENT_ID": "trade-pc-manager",
+  "CLIENT_SECRET": "trade-pc-manager-secret",
+  "ws": "wss://websocket.stellux.io/websocketServer",
+  "imgDomain": "https://file.stellux.io/trade/",
+  "HIDE_SWITCH_LANGUAGE": false
+}

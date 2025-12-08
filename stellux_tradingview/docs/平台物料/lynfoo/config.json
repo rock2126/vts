@@ -1,0 +1,4 @@
+{
+  "platform": "lyn",
+  "ws": "wss://websocket.lynfoocn.com:443/websocketServer"
+}

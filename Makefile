@@ -13,7 +13,7 @@ export PATH := $(JAVA_HOME)/bin:$(PATH)
 # Maven 配置
 MVN := mvn
 MVN_SETTINGS := -s .mvn/settings.xml
-MVN_OPTS := -DskipTests
+MVN_OPTS := -Dmaven.test.skip=true
 MVN_PARALLEL := -T 4C
 
 # 项目版本
@@ -38,7 +38,7 @@ help: ## 显示帮助信息
 	@echo ""
 
 # ==================== 完整编译 ====================
-all: check-env framework install ## 编译整个项目（推荐）
+all: check-env install-deps framework install ## 编译整个项目（推荐）
 	@echo "$(GREEN)✅ 所有模块编译完成！$(NC)"
 
 # ==================== 环境检查 ====================
@@ -47,6 +47,17 @@ check-env: ## 检查编译环境
 	@java -version
 	@echo ""
 	@$(MVN) -version
+	@echo ""
+
+# ==================== 安装前置依赖 ====================
+install-deps: ## 安装项目所需的第三方依赖到本地Maven仓库
+	@echo "$(YELLOW)>>> 安装前置依赖...$(NC)"
+	@cd misc && $(MVN) install:install-file -Dfile=taobao-sdk-20201116.jar -DgroupId=com.taobao -DartifactId=taobao-sdk -Dversion=20201116 -Dpackaging=jar -DpomFile=taobao-sdk-20201116.pom
+	@cd misc && $(MVN) install:install-file -Dfile=smsi-sdk-1.0.0.jar -DgroupId=org.smsi -DartifactId=smsi-sdk -Dversion=1.0.0 -Dpackaging=jar -DpomFile=smsi-sdk-1.0.0.pom
+	@cd misc && $(MVN) install:install-file -Dfile=cregis-java-sdk-3.0.0.pom -DgroupId=com.cregis -DartifactId=cregis-java-sdk -Dversion=3.0.0 -Dpackaging=pom
+	@cd misc && $(MVN) install:install-file -Dfile=cregis-sdk-core-3.0.0.jar -DgroupId=com.cregis -DartifactId=cregis-sdk-core -Dversion=3.0.0 -Dpackaging=jar -DpomFile=cregis-sdk-core-3.0.0.pom
+	@cd misc && $(MVN) install:install-file -Dfile=cregis-sdk-spring-boot-starter-3.0.0.jar -DgroupId=com.cregis -DartifactId=cregis-sdk-spring-boot-starter -Dversion=3.0.0 -Dpackaging=jar -DpomFile=cregis-sdk-spring-boot-starter-3.0.0.pom
+	@echo "$(GREEN)✅ 前置依赖安装完成$(NC)"
 	@echo ""
 
 # ==================== 框架编译 ====================

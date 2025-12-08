@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>明瑞</title>
+    <style>
+      body {
+        background-color: #fff;
+      }
+      .container {
+        display: flex;
+      }
+      .container-wrapper {
+        width: 375px;
+        margin: 0 auto;
+        overflow: hidden;
+        border: 1px solid #ededed;
+        border-radius: 16px;
+      }
+      /* 兼容pc */
+      @media (min-width: 1200px) {
+        .container {
+          width: 1300px;
+          margin-top: 0;
+        }
+        .container-wrapper {
+          width: 650px !important;
+        }
+        .container-wrapper .header-img-bg {
+          background: url(https://client.qawfadwd.xyz/platform/img/email-template/pc-header.png);
+        }
+      }
+      .container-wrapper .header-img-bg {
+        height: 164px;
+        width: 100%;
+        background-color: #f6f6f6;
+        background-image: url(https://client.qawfadwd.xyz/platform/img/email-template/mobile-header.png);
+        background-size: 100% 100%;
+        background-repeat: no-repeat;
+      }
+      .container-wrapper .content {
+        position: relative;
+        padding-right: 15px;
+        padding-bottom: 5px;
+        padding-left: 23px;
+        color: #222222;
+        font-size: 16px;
+        font-family: PingFang SC;
+        line-height: 1.5rem;
+        margin-top: 20px;
+      }
+      .container-wrapper .content a {
+        color: #222222;
+      }
+      .container-wrapper .content .title {
+        color: #222222;
+        font-weight: 400;
+        font-size: 16px;
+      }
+      .container-wrapper .content .title1 {
+        color: #222222;
+        font-weight: 400;
+        font-size: 16px;
+        margin-top: 15px;
+      }
+      .container-wrapper .content .code {
+        color: #222222;
+        font-weight: bold;
+        font-size: 34px;
+        line-height: 32px;
+        margin-top: 12px;
+      }
+      .container-wrapper .content .code-text {
+        font-size: 14px;
+        margin-bottom: 22px;
+      }
+      .container-wrapper .media-links {
+        margin: 15px 20px 15px;
+      }
+      .container-wrapper .media-links a {
+        display: inline-block;
+      }
+      .container-wrapper .media-links img {
+        padding: 0 3px;
+        cursor: pointer;
+      }
+      .divider {
+        height: 1px;
+        border-bottom: 1px dashed #EDEDED;
+        margin: 10px 20px;
+      }
+      .footer {
+        margin: 0 20px 34px;
+      }
+      .pc-footer-img {
+        float: right;
+        margin-bottom: 20px;
+        margin-top: -130px;
+      }
+      .pc-footer-img img {
+        cursor: pointer;
+      }
+      .mobile-footer-img {
+        margin: 20px 20px 10px;
+      }
+      .mobile-footer-img img {
+        cursor: pointer;
+      }
+      @media (max-width: 1200px) {
+        /* 移动端隐藏pc-footer-img */
+        .pc-footer-img {
+          display: none;
+        }
+      }
+      @media (min-width: 1200px) {
+        /* 移动端隐藏pc-footer-img */
+        .mobile-footer-img {
+          display: none;
+        }
+      }
+      p {
+        margin: 20px 0;
+      }
+      .mt-6 {
+        margin-top: 6px;
+      }
+      .mt-12 {
+        margin-top: 12px;
+      }
+      .mb-22 {
+        margin-bottom: 22px;
+      }
+      .text-xs {
+        font-size: 12px;
+      }
+      .text-sm {
+        font-size: 14px;
+      }
+      .font-blod {
+        font-weight: 700;
+      }
+      .text-gray {
+        color: #6A7073;
+      }
+      .text-gray-b1 {
+        color: #B1B1B1;
+      }
+      .block {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="container-wrapper">
+        <div class="header-img-bg"></div>
+        <div class="content">
+          <div class="title">尊敬的客户，您好！</div>
+          <div class="title1">您的注册验证码：</div>
+          <div class="code">$code$</div>
+          <p class="text-gray mb-22 text-sm">驗證碼<span class="text-block font-blod"> 10分鐘</span>內有效，請勿泄露。如非本人操作，請立即聯繋客服團隊</p>
+          <p class="text-xs text-gray">
+            如果您有任何疑问或需要进一步的帮助，请随时通过 support@mrjygold.com 与我们联系。我们随时为您提供支持，并确保您与我们合作的体验非同凡响。
+          </p>
+          <p class="mt-22 text-xs text-gray">
+            <span class="block">此致</span>
+            明瑞金业團隊
+          </p>
+        </div>
+        <div class="divider"></div>
+        <div class="mobile-footer-img">
+          <a href="https://x.com" target="_blank"><img src="https://client.qawfadwd.xyz/platform/img/email-template/appstore-icon.png" width="144px" height="44px" /></a>
+          <a href="http://www.qawfadwd.xyz/apk/mrgold.apk" target="_blank"><img src="https://client.qawfadwd.xyz/platform/img/email-template/android-icon.png" width="144px" height="44px" style="margin-left: 10px;" /></a>
+        </div>
+        <div class="media-links">
+          <a href="https://www.instagram.com" target="_blank">
+            <img width="34px" height="34px" src="https://client.qawfadwd.xyz/img/email-template/instagram.png" />
+          </a>
+          <a href="https://t.me" target="_blank">
+            <img width="34px" height="34px" src="https://client.qawfadwd.xyz/img/email-template/telegram.png" />
+          </a>
+          <a href="https://www.facebook.com" target="_blank">
+            <img width="34px" height="34px" src="https://client.qawfadwd.xyz/img/email-template/fb.png" />
+          </a>
+          <a href="https://x.com" target="_blank">
+            <img width="34px" height="34px" src="https://client.qawfadwd.xyz/img/email-template/twitter.png" />
+          </a>
+        </div>
+        <div class="footer">
+          <div class="text-gray-b1 text-xs" style="width: 440px;">
+            <p class="mb-22">免责声明：本邮件中的信息仅供一般参考，不构成个人理财建议。在做出任何财务决策之前，请评估此信息与您的财务目标和状况的相关性。</p>
+            <p>注意：我们的产品和服务在受限制的国家/地区不可用。</p>
+            <p>Copyright © 2025 MRJY all rights reserved. </p>
+          </div>
+          <div class="pc-footer-img">
+            <div><a href="https://x.com" target="_blank"><img src="https://client.qawfadwd.xyz/platform/img/email-template/appstore-icon.png" width="144px" height="44px" /></a></div>
+            <div><a href="http://www.qawfadwd.xyz/apk/mrgold.apk" target="_blank"><img src="https://client.qawfadwd.xyz/platform/img/email-template/android-icon.png" width="144px" height="44px" class="mt-6" /></a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
