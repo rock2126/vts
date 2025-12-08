@@ -3,8 +3,21 @@
           xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.0.0
           http://maven.apache.org/xsd/settings-1.0.0.xsd">
   
+  <servers>
+    <server>
+      <id>bladex</id>
+      <configuration>
+        <httpHeaders>
+          <property>
+            <name>Authorization</name>
+            <value>token 14afd20336a4680df97e79472233d73464c463f7</value>
+          </property>
+        </httpHeaders>
+      </configuration>
+    </server>
+  </servers>
+
   <mirrors>
-    <!-- 屏蔽内网仓库 -->
     <mirror>
       <id>block-trade-repo</id>
       <mirrorOf>trade</mirrorOf>
@@ -13,76 +26,10 @@
     </mirror>
     
     <mirror>
-      <id>aliyun-central</id>
-      <mirrorOf>central</mirrorOf>
-      <name>Aliyun Central</name>
-      <url>https://maven.aliyun.com/repository/central</url>
-    </mirror>
-    <mirror>
-      <id>aliyun-public</id>
-      <mirrorOf>public</mirrorOf>
-      <name>Aliyun Public</name>
+      <id>aliyun-repos</id>
+      <name>Aliyun Public Repository</name>
       <url>https://maven.aliyun.com/repository/public</url>
-    </mirror>
-    <mirror>
-      <id>aliyun-spring</id>
-      <mirrorOf>spring</mirrorOf>
-      <name>Aliyun Spring</name>
-      <url>https://maven.aliyun.com/repository/spring</url>
+      <mirrorOf>*,!bladex,!trade</mirrorOf>
     </mirror>
   </mirrors>
-
-  <profiles>
-    <profile>
-      <id>aliyun</id>
-      <repositories>
-        <repository>
-          <id>aliyun-central</id>
-          <url>https://maven.aliyun.com/repository/central</url>
-          <releases>
-            <enabled>true</enabled>
-          </releases>
-          <snapshots>
-            <enabled>false</enabled>
-          </snapshots>
-        </repository>
-        <repository>
-          <id>aliyun-public</id>
-          <url>https://maven.aliyun.com/repository/public</url>
-          <releases>
-            <enabled>true</enabled>
-          </releases>
-          <snapshots>
-            <enabled>false</enabled>
-          </snapshots>
-        </repository>
-        <repository>
-          <id>aliyun-spring</id>
-          <url>https://maven.aliyun.com/repository/spring</url>
-          <releases>
-            <enabled>true</enabled>
-          </releases>
-          <snapshots>
-            <enabled>false</enabled>
-          </snapshots>
-        </repository>
-      </repositories>
-      <pluginRepositories>
-        <pluginRepository>
-          <id>aliyun-plugin</id>
-          <url>https://maven.aliyun.com/repository/public</url>
-          <releases>
-            <enabled>true</enabled>
-          </releases>
-          <snapshots>
-            <enabled>false</enabled>
-          </snapshots>
-        </pluginRepository>
-      </pluginRepositories>
-    </profile>
-  </profiles>
-
-  <activeProfiles>
-    <activeProfile>aliyun</activeProfile>
-  </activeProfiles>
 </settings>
