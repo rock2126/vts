@@ -6,11 +6,11 @@ if [ $# -ne 1 ]; then
     exit 1
 fi
 
-docker login 192.168.5.205:8866 -u trade -p Trade1qazse4
+docker login 192.168.5.200:8866 -u trade -p Trade1qazse4
 
 version=$1
-original_addr="192.168.5.205:8866/trade-snapshot"
-new_addr="192.168.5.205:8866/trade"
+original_addr="192.168.5.200:8866/trade-snapshot"
+new_addr="192.168.5.200:8866/trade"
 
 name="web-trade-system"
 docker tag "$original_addr/$name:3.3.1.RELEASE" "$new_addr/$name:$version.RELEASE"

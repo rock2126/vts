@@ -22,19 +22,10 @@
     // Docker 支持
     "ms-azuretools.vscode-docker",
     
-    // GitLab 集成
-    "gitlab.gitlab-workflow",
-    
     // 代码格式化
     "esbenp.prettier-vscode",
     
-    // 数据库工具
-    "cweijan.vscode-mysql-client2",
-    
     // REST Client (API 测试)
-    "humao.rest-client",
-    
-    // 中文语言包
-    "ms-ceintl.vscode-language-pack-zh-hans"
+    "humao.rest-client"
   ]
 }

@@ -24,12 +24,12 @@
         <repository>
             <id>trade</id>
             <name>Trade Release Repository</name>
-            <url>http://192.168.5.205:6081/repository/trade-release/</url>
+            <url>http://192.168.5.200:6081/repository/trade-release/</url>
         </repository>
         <snapshotRepository>
             <id>trade</id>
             <name>Trade Snapshot Repository</name>
-            <url>http://192.168.5.205:6081/repository/trade-snapshot/</url>
+            <url>http://192.168.5.200:6081/repository/trade-snapshot/</url>
         </snapshotRepository>
     </distributionManagement>
 

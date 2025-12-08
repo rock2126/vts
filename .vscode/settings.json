@@ -6,11 +6,11 @@
   "java.configuration.runtimes": [
     {
       "name": "JavaSE-1.8",
-      "path": "$HOME/.sdkman/candidates/java/8.0.392-zulu",
+      "path": "/Users/jong-un/.sdkman/candidates/java/8.0.392-zulu",
       "default": true
     }
   ],
-  "java.home": "$HOME/.sdkman/candidates/java/8.0.392-zulu",
+  "java.home": "/Users/jong-un/.sdkman/candidates/java/8.0.392-zulu",
   
   // Maven 配置
   "maven.terminal.useJavaHome": true,
@@ -36,7 +36,7 @@
   },
   
   // Spring Boot 配置
-  "spring-boot.ls.java.home": "$HOME/.sdkman/candidates/java/8.0.392-zulu",
+  "spring-boot.ls.java.home": "/Users/jong-un/.sdkman/candidates/java/8.0.392-zulu",
   
   // XML 格式化
   "xml.format.enabled": true,

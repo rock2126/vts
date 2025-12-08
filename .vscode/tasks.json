@@ -1,56 +1,71 @@
 {
-  "version": "2.0.0",
-  "tasks": [
-    {
-      "label": "Maven: Clean",
-      "type": "shell",
-      "command": "mvn clean",
-      "group": "build",
-      "problemMatcher": []
-    },
-    {
-      "label": "Maven: Install",
-      "type": "shell",
-      "command": "mvn clean install -DskipTests",
-      "group": "build",
-      "problemMatcher": []
-    },
-    {
-      "label": "Maven: Package",
-      "type": "shell",
-      "command": "mvn clean package -DskipTests",
-      "group": {
-        "kind": "build",
-        "isDefault": true
-      },
-      "problemMatcher": []
-    },
-    {
-      "label": "Maven: Compile",
-      "type": "shell",
-      "command": "mvn compile",
-      "group": "build",
-      "problemMatcher": []
-    },
-    {
-      "label": "Maven: Test",
-      "type": "shell",
-      "command": "mvn test",
-      "group": "test",
-      "problemMatcher": []
-    },
-    {
-      "label": "Docker: Build Gateway",
-      "type": "shell",
-      "command": "cd blade-service/blade-gateway && docker build -t blade-gateway:latest .",
-      "group": "build",
-      "problemMatcher": []
-    },
-    {
-      "label": "Docker: Compose Up",
-      "type": "shell",
-      "command": "docker-compose -f script/docker-compose/docker-compose_dev.yml up -d",
-      "problemMatcher": []
-    }
-  ]
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Maven: Clean",
+			"type": "shell",
+			"command": "mvn clean",
+			"group": "build",
+			"problemMatcher": []
+		},
+		{
+			"label": "Maven: Install",
+			"type": "shell",
+			"command": "mvn clean install -DskipTests",
+			"group": "build",
+			"problemMatcher": []
+		},
+		{
+			"label": "Maven: Package",
+			"type": "shell",
+			"command": "mvn clean package -DskipTests",
+			"group": {
+				"kind": "build",
+				"isDefault": true
+			},
+			"problemMatcher": []
+		},
+		{
+			"label": "Maven: Compile",
+			"type": "shell",
+			"command": "mvn compile",
+			"group": "build",
+			"problemMatcher": []
+		},
+		{
+			"label": "Maven: Test",
+			"type": "shell",
+			"command": "mvn test",
+			"group": "test",
+			"problemMatcher": []
+		},
+		{
+			"label": "Docker: Build Gateway",
+			"type": "shell",
+			"command": "cd blade-service/blade-gateway && docker build -t blade-gateway:latest .",
+			"group": "build",
+			"problemMatcher": []
+		},
+		{
+			"label": "Docker: Compose Up",
+			"type": "shell",
+			"command": "docker-compose -f script/docker-compose/docker-compose_dev.yml up -d",
+			"problemMatcher": []
+		},
+		{
+			"label": "Find Java 8",
+			"type": "shell",
+			"command": "/usr/libexec/java_home -V 2>&1 || ls -la /Library/Java/JavaVirtualMachines/ 2>/dev/null || echo 'No Java found'"
+		},
+		{
+			"label": "Find Java installations",
+			"type": "shell",
+			"command": "ls -la /Library/Java/JavaVirtualMachines/ 2>/dev/null; echo '---'; ls -la /opt/homebrew/opt/ 2>/dev/null | grep -i java; echo '---'; ls -la /usr/local/opt/ 2>/dev/null | grep -i java; echo '---'; which java; echo '---'; echo $JAVA_HOME"
+		},
+		{
+			"label": "Check Java Version",
+			"type": "shell",
+			"command": "java -version"
+		}
+	]
 }

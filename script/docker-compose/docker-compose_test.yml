@@ -6,7 +6,7 @@ services:
   ####################################################################################################
 
   blade-gateway:
-    image: "192.168.5.205:8866/trade-snapshot/blade-gateway:3.3.1.RELEASE"
+    image: "192.168.5.200:8866/trade-snapshot/blade-gateway:3.3.1.RELEASE"
     container_name: "blade-gateway"
     hostname: "blade-gateway"
     environment:
@@ -35,7 +35,7 @@ services:
         ipv4_address: 172.36.0.61
 
   blade-admin:
-    image: "192.168.5.205:8866/trade-snapshot/blade-admin:3.3.1.RELEASE"
+    image: "192.168.5.200:8866/trade-snapshot/blade-admin:3.3.1.RELEASE"
     container_name: "blade-admin"
     hostname: "blade-admin"
     environment:
@@ -64,7 +64,7 @@ services:
         ipv4_address: 172.36.0.62
 
   blade-auth:
-    image: "192.168.5.205:8866/trade-snapshot/blade-auth:3.3.1.RELEASE"
+    image: "192.168.5.200:8866/trade-snapshot/blade-auth:3.3.1.RELEASE"
     container_name: "blade-auth"
     hostname: "blade-auth"
     environment:
@@ -93,7 +93,7 @@ services:
         ipv4_address: 172.36.0.63
 
   blade-log:
-    image: "192.168.5.205:8866/trade-snapshot/blade-log:3.3.1.RELEASE"
+    image: "192.168.5.200:8866/trade-snapshot/blade-log:3.3.1.RELEASE"
     container_name: "blade-log"
     hostname: "blade-log"
     environment:
@@ -122,7 +122,7 @@ services:
         ipv4_address: 172.36.0.64
 
   blade-resource:
-    image: "192.168.5.205:8866/trade-snapshot/blade-resource:3.3.1.RELEASE"
+    image: "192.168.5.200:8866/trade-snapshot/blade-resource:3.3.1.RELEASE"
     container_name: "blade-resource"
     hostname: "blade-resource"
     environment:
@@ -151,7 +151,7 @@ services:
         ipv4_address: 172.36.0.65
 
   blade-system:
-    image: "192.168.5.205:8866/trade-snapshot/blade-system:3.3.1.RELEASE"
+    image: "192.168.5.200:8866/trade-snapshot/blade-system:3.3.1.RELEASE"
     container_name: "blade-system"
     hostname: "blade-system"
     environment:
@@ -180,7 +180,7 @@ services:
         ipv4_address: 172.36.0.66
 
   blade-email:
-    image: "192.168.5.205:8866/trade-snapshot/blade-email:3.3.1.RELEASE"
+    image: "192.168.5.200:8866/trade-snapshot/blade-email:3.3.1.RELEASE"
     container_name: "blade-email"
     hostname: "blade-email"
     environment:
@@ -209,7 +209,7 @@ services:
         ipv4_address: 172.36.0.67
 
   blade-message:
-    image: "192.168.5.205:8866/trade-snapshot/blade-message:3.3.1.RELEASE"
+    image: "192.168.5.200:8866/trade-snapshot/blade-message:3.3.1.RELEASE"
     container_name: "blade-message"
     hostname: "blade-message"
     environment:
@@ -238,7 +238,7 @@ services:
         ipv4_address: 172.36.0.68
 
   blade-swagger:
-    image: "192.168.5.205:8866/trade-snapshot/blade-swagger:3.3.1.RELEASE"
+    image: "192.168.5.200:8866/trade-snapshot/blade-swagger:3.3.1.RELEASE"
     container_name: "blade-swagger"
     hostname: "blade-swagger"
     environment:
@@ -271,7 +271,7 @@ services:
   ####################################################################################################
 
   trade-core:
-    image: "192.168.5.205:8866/trade-snapshot/trade-core:3.3.1.RELEASE"
+    image: "192.168.5.200:8866/trade-snapshot/trade-core:3.3.1.RELEASE"
     container_name: "trade-core"
     hostname: "trade-core"
     environment:
@@ -302,7 +302,7 @@ services:
         ipv4_address: 172.36.0.80
 
   trade-crm:
-    image: "192.168.5.205:8866/trade-snapshot/trade-crm:3.3.1.RELEASE"
+    image: "192.168.5.200:8866/trade-snapshot/trade-crm:3.3.1.RELEASE"
     container_name: "trade-crm"
     hostname: "trade-crm"
     environment:
@@ -331,7 +331,7 @@ services:
         ipv4_address: 172.36.0.81
 
   trade-market:
-    image: "192.168.5.205:8866/trade-snapshot/trade-market:3.3.1.RELEASE"
+    image: "192.168.5.200:8866/trade-snapshot/trade-market:3.3.1.RELEASE"
     container_name: "trade-market"
     hostname: "trade-market"
     environment:
@@ -362,7 +362,7 @@ services:
         ipv4_address: 172.36.0.82
 
   trade-websocket:
-    image: "192.168.5.205:8866/trade-snapshot/trade-websocket:3.3.1.RELEASE"
+    image: "192.168.5.200:8866/trade-snapshot/trade-websocket:3.3.1.RELEASE"
     container_name: "trade-websocket"
     hostname: "trade-websocket"
     environment:
@@ -393,7 +393,7 @@ services:
         ipv4_address: 172.36.0.83
 
   trade-follow:
-    image: "192.168.5.205:8866/trade-snapshot/trade-follow:3.3.1.RELEASE"
+    image: "192.168.5.200:8866/trade-snapshot/trade-follow:3.3.1.RELEASE"
     container_name: "trade-follow"
     hostname: "trade-follow"
     environment:
@@ -424,7 +424,7 @@ services:
         ipv4_address: 172.36.0.84
 
   trade-operation:
-    image: "192.168.5.205:8866/trade-snapshot/trade-operation:3.3.1.RELEASE"
+    image: "192.168.5.200:8866/trade-snapshot/trade-operation:3.3.1.RELEASE"
     container_name: "trade-operation"
     hostname: "trade-operation"
     environment:
@@ -455,7 +455,7 @@ services:
         ipv4_address: 172.36.0.85
 
   trade-payment:
-    image: "192.168.5.205:8866/trade-snapshot/trade-payment:3.3.1.RELEASE"
+    image: "192.168.5.200:8866/trade-snapshot/trade-payment:3.3.1.RELEASE"
     container_name: "trade-payment"
     hostname: "trade-payment"
     environment:
@@ -486,7 +486,7 @@ services:
         ipv4_address: 172.36.0.86
 
   trade-listener:
-    image: "192.168.5.205:8866/trade-snapshot/trade-listener:3.3.1.RELEASE"
+    image: "192.168.5.200:8866/trade-snapshot/trade-listener:3.3.1.RELEASE"
     container_name: "trade-listener"
     hostname: "trade-listener"
     environment:
@@ -521,7 +521,7 @@ services:
   ####################################################################################################
 
 #  ds-huobi:
-#    image: "192.168.5.205:8866/trade-snapshot/ds-huobi:3.3.1.RELEASE"
+#    image: "192.168.5.200:8866/trade-snapshot/ds-huobi:3.3.1.RELEASE"
 #    container_name: "ds-huobi"
 #    hostname: "ds-huobi"
 #    environment:
@@ -550,7 +550,7 @@ services:
 #        ipv4_address: 172.36.0.203
 
 #  ds-binance:
-#    image: "192.168.5.205:8866/trade-snapshot/ds-binance:3.3.1.RELEASE"
+#    image: "192.168.5.200:8866/trade-snapshot/ds-binance:3.3.1.RELEASE"
 #    container_name: "ds-binance"
 #    hostname: "ds-binance"
 #    environment:
@@ -579,7 +579,7 @@ services:
 #        ipv4_address: 172.36.0.204
 
   ds-mt5:
-    image: "192.168.5.205:8866/trade-snapshot/ds-mt5:3.3.1.RELEASE"
+    image: "192.168.5.200:8866/trade-snapshot/ds-mt5:3.3.1.RELEASE"
     container_name: "ds-mt5"
     hostname: "ds-mt5"
     environment:
@@ -608,7 +608,7 @@ services:
         ipv4_address: 172.36.0.205
 
 #  ds-primexm:
-#    image: "192.168.5.205:8866/trade-snapshot/ds-primexm:3.3.1.RELEASE"
+#    image: "192.168.5.200:8866/trade-snapshot/ds-primexm:3.3.1.RELEASE"
 #    container_name: "ds-primexm"
 #    hostname: "ds-primexm"
 #    environment:
@@ -641,7 +641,7 @@ services:
   ####################################################################################################
 
   web-trade-system:
-    image: "192.168.5.205:8866/trade-snapshot/web-trade-system:3.3.1.RELEASE"
+    image: "192.168.5.200:8866/trade-snapshot/web-trade-system:3.3.1.RELEASE"
     container_name: web-trade-system
     hostname: "web-trade-system"
     environment:

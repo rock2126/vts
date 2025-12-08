@@ -590,7 +590,7 @@ services:
   ####################################################################################################
 
 #  ds-huobi:
-#    image: "192.168.5.205:8866/trade-snapshot/ds-huobi:3.3.1.RELEASE"
+#    image: "192.168.5.200:8866/trade-snapshot/ds-huobi:3.3.1.RELEASE"
 #    container_name: "ds-huobi"
 #    hostname: "ds-huobi"
 #    environment:
@@ -619,7 +619,7 @@ services:
 #        ipv4_address: 172.36.0.203
 
 #  ds-binance:
-#    image: "192.168.5.205:8866/trade-snapshot/ds-binance:3.3.1.RELEASE"
+#    image: "192.168.5.200:8866/trade-snapshot/ds-binance:3.3.1.RELEASE"
 #    container_name: "ds-binance"
 #    hostname: "ds-binance"
 #    environment:
@@ -677,7 +677,7 @@ services:
         ipv4_address: 172.36.0.205
 
 #  ds-primexm:
-#    image: "192.168.5.205:8866/trade-snapshot/ds-primexm:3.3.1.RELEASE"
+#    image: "192.168.5.200:8866/trade-snapshot/ds-primexm:3.3.1.RELEASE"
 #    container_name: "ds-primexm"
 #    hostname: "ds-primexm"
 #    environment:

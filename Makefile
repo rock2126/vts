@@ -6,6 +6,10 @@
 # 默认目标
 .DEFAULT_GOAL := help
 
+# Java 8 配置
+export JAVA_HOME := /Users/jong-un/.sdkman/candidates/java/8.0.392-zulu
+export PATH := $(JAVA_HOME)/bin:$(PATH)
+
 # Maven 配置
 MVN := mvn
 MVN_SETTINGS := -s .mvn/settings.xml
