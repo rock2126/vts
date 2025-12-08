@@ -8,9 +8,14 @@
       "name": "JavaSE-1.8",
       "path": "/Users/jong-un/.sdkman/candidates/java/8.0.392-zulu",
       "default": true
+    },
+    {
+      "name": "JavaSE-17",
+      "path": "/Users/jong-un/.sdkman/candidates/java/17.0.9-zulu"
     }
   ],
-  "java.home": "/Users/jong-un/.sdkman/candidates/java/8.0.392-zulu",
+  "java.jdt.ls.java.home": "/Users/jong-un/.sdkman/candidates/java/17.0.9-zulu",
+  "java.jdt.ls.vmargs": "-noverify -Xmx1G -XX:+UseG1GC -XX:+UseStringDeduplication",
   
   // Maven 配置
   "maven.terminal.useJavaHome": true,
@@ -36,7 +41,7 @@
   },
   
   // Spring Boot 配置
-  "spring-boot.ls.java.home": "/Users/jong-un/.sdkman/candidates/java/8.0.392-zulu",
+  "spring-boot.ls.java.home": "/Users/jong-un/.sdkman/candidates/java/17.0.9-zulu",
   
   // XML 格式化
   "xml.format.enabled": true,
