@@ -1,15 +1,21 @@
-FROM bladex/alpine-java:openjdk8-openj9_cn_slim
+FROM registry.cn-hangzhou.aliyuncs.com/zhengqing/openjdk:8-jre-alpine
+LABEL maintainer="stellux-team"
+LABEL service="trade-agent"
 
-MAINTAINER trade@gmail.com
+WORKDIR /app
 
-RUN mkdir -p /trade/agent
+# 复制 JAR 文件
+COPY target/trade-agent.jar /app/app.jar
 
-WORKDIR /trade/agent
+# 设置时区
+ENV TZ=Asia/Shanghai
+RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
 
-EXPOSE 1001
+# JVM 参数
+ENV JAVA_OPTS="-Xms512m -Xmx1024m -XX:+UseG1GC -XX:MaxGCPauseMillis=200"
 
-ADD ./target/trade-agent.jar ./app.jar
+# 暴露端口
+EXPOSE 9005
 
-ENTRYPOINT ["java", "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
-
-CMD ["--spring.profiles.active=test"]
+# 启动命令
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar /app/app.jar"]

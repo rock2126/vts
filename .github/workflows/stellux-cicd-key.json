@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "stellux-dev-202512",
+  "private_key_id": "a1f8882669bf54c328e9e732764c8a6cb4130f83",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQDQBh8QbImibPbf\nvX2fJw/Dxgd3zbCCbPPWxoijNDL+sJcsarVOzCErvFGrn7HiT7hn4892oB8qQQzh\nYOQB+xxejVn/o6RJOj50eN6bHj7jQ2mH2ITaexzMOU7d6TH5+vGLCGTRMZDrqJE2\nbeYgAkPkAmMLLeuGJQdpeMfM+1Mi9woLDeN1NB9+PQRYrTr+C7Gr31Hmwn0Pp/Vf\nq1KE0l0SWo48XC+68GGKbAz8szgbEBTlaTr9hW+ighzYakfm2h2QFb2+KDtTaiQw\nF14YsK0tLaI37wVzbux6cTbN5h9Nl9LA7UQ7dIckNO5voMyXAXvVK3usy4JhzPFQ\nwOJhFe+7AgMBAAECggEALkAeKf2nwDgvz2EHDBqYM7PUtztBMk5dDHSJrpeNevjy\nM4rqEsHp4hp1og3Yc/O7kUWiO8KwCyn5Xia3qwUUsqUEzISqoylS93xkKeLYopi7\nXtux9g2HQpS/RzFwzh6QE5RjLeuyR+Lrnkli79zxEUHCmZq1EdcrxbR338hFHLGf\nP5cD14PlUJM2cXmzo9FMHaIVoGpxqgZW0pSwGA2DKGK4wa6DiwEbOgxAYtzcX6v0\nhvIwLy7Ca7f4bJXzzG/k02jRrqBIJkVetbtVIHueqWUkhppB5JsXMnjE9GPFzq2O\nzSwqUjsm6Yv1YtVy2oW5IB5IUcLw252cpFkqVesc2QKBgQD8apUZ4RDkMCQBnZhC\nPyK1GPgPQIyvekQIA7Dh1SWvBCkcV5xWQjIlo+vvjUt4A3mgozas+ZFIybyMrW0j\nBb22tfArJBN1FEH1K75sKoGdkqkKVF1RlLdhwNETzHN++nuvIfHErigVU23s24v1\nAAsibqn7+dUUuUGQ5AQD5J0iRwKBgQDS+jFce4ch/0pzLcVPprNv4aCOu4Cy7EUL\nFnK96DyMyAGsAVRkhbcdSs/WDLuND9578CMS9GNxEWhkN7zIEoDShzEGsOLzxrYb\nh/CIusftcuunwiONjdiyxdqv7MqObmxr9TrcidjETtaXV2sGN/2uhpR3P17iM8oK\nkKcJQ/8s7QKBgBGf34lPDb7hHaJ/PoJhpiq+85MdDrWx884bc95Q47C0uaog8+mR\n9a5rI642T26xz2xH+Slaw6oxa9jmwxgO7pAzY/GfMzyZjYFw7Hrg/Ovjsanm+h0Y\nJTXOIMshG29iTgCMfjUdc+8JREOlkMAqoJxm3beaWiZ4SPu08BLVg6NBAoGAW/g2\n9mLfCKH6OXV1cwBvblFEJZR1SQoYGvpBMKoBYzl5CRtXR67GoV1QdrX8OET3rr2C\n/KtOgiadhDqL8Aeo4p2OcKVBehVgo2XCJEiQCOG0+t91kiqIkX4Qk+o8bpSSbQlt\nDGCG/ySDBVxVSlO0IZWHOOiGG0OKSsq+FhrvLQ0CgYA7KC66OiVieYMz7sYOtHOj\nVwteFJl0G/UnJCROXPxChCsgh/sCTpD65IbuWNpUyG4HuORzSzRcQoU99vQWUAJA\nF3MTsFM56LopsM6rfyeZPL4sMYZL9eV0gshmrYt22kCpwf43C+DHHQlp05MaGuX+\nnEheM5ghSxhvQe2lPHdRxw==\n-----END PRIVATE KEY-----\n",
+  "client_email": "stellux-cicd@stellux-dev-202512.iam.gserviceaccount.com",
+  "client_id": "104488807649301621466",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/stellux-cicd%40stellux-dev-202512.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}
