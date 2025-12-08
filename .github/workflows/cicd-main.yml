@@ -214,28 +214,28 @@ jobs:
               # 进入工作目录
               cd ~
               
-              # 停止旧容器（如果存在）
-              docker-compose down 2>/dev/null || echo 'No existing containers to stop'
+              # 停止旧容器（如果存在）- 使用 sudo
+              sudo docker-compose down 2>/dev/null || echo 'No existing containers to stop'
               
-              # 拉取最新镜像
+              # 拉取最新镜像 - 使用 sudo
               echo 'Pulling latest images from GCR...'
-              docker-compose pull
+              sudo docker-compose pull
               
-              # 启动所有服务
+              # 启动所有服务 - 使用 sudo
               echo 'Starting services...'
-              docker-compose up -d
+              sudo docker-compose up -d
               
               # 等待服务启动
               echo 'Waiting for services to start...'
               sleep 30
               
-              # 显示容器状态
+              # 显示容器状态 - 使用 sudo
               echo '====== Container Status ======'
-              docker-compose ps
+              sudo docker-compose ps
               
               # 检查运行中的服务
               echo '====== Running Services ======'
-              docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
+              sudo docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
             "
 
       - name: Display deployment info
