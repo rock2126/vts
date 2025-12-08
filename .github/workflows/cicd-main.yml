@@ -47,6 +47,18 @@ jobs:
           - name: blade-log
             path: blade-service/blade-log
             port: 8030
+          - name: blade-develop
+            path: blade-service/blade-develop
+            port: 8020
+          - name: blade-swagger
+            path: blade-service/blade-swagger
+            port: 8021
+          - name: blade-message
+            path: blade-service/blade-message
+            port: 8022
+          - name: blade-email
+            path: blade-service/blade-email
+            port: 8023
           # Trade 核心服务
           - name: trade-core
             path: trade-service/trade-core
@@ -66,6 +78,18 @@ jobs:
           - name: trade-crm
             path: trade-service/trade-crm
             port: 9006
+          - name: trade-listener
+            path: trade-service/trade-listener
+            port: 9009
+          - name: trade-follow
+            path: trade-service/trade-follow
+            port: 9007
+          - name: trade-operation
+            path: trade-service/trade-operation
+            port: 9008
+          - name: trade-activity
+            path: trade-service/trade-activity
+            port: 9010
       fail-fast: false
     
     steps:

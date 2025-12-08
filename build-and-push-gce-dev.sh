@@ -96,7 +96,7 @@ EOF
     IMAGE_NAME="$REGISTRY/$PROJECT_ID/$service_name"
     
     echo "Building image: $IMAGE_NAME:latest"
-    docker build -t "$IMAGE_NAME:latest" .
+    docker build --platform linux/amd64 -t "$IMAGE_NAME:latest" .
     
     # 推送镜像
     echo "Pushing image: $IMAGE_NAME:latest"
