@@ -203,25 +203,46 @@ jobs:
 
       - name: Deploy services
         run: |
+          # 将服务账号密钥传递到 GCE 实例
+          echo '${{ secrets.GCP_SA_KEY }}' > /tmp/gcp-key.json
+          
+          gcloud compute scp /tmp/gcp-key.json \
+            ${{ env.GCE_INSTANCE }}:/tmp/gcp-key.json \
+            --zone=${{ env.GCE_ZONE }} \
+            --project=${{ env.GCP_PROJECT_ID }} \
+            --tunnel-through-iap
+          
+          rm /tmp/gcp-key.json
+          
           gcloud compute ssh ${{ env.GCE_INSTANCE }} \
             --zone=${{ env.GCE_ZONE }} \
             --project=${{ env.GCP_PROJECT_ID }} \
             --tunnel-through-iap \
             --command="
+              # 使用服务账号认证
+              gcloud auth activate-service-account --key-file=/tmp/gcp-key.json
+              
               # 配置 Docker 认证 GCR
-              gcloud auth configure-docker gcr.io --quiet || echo 'Docker already configured'
+              gcloud auth configure-docker gcr.io --quiet
+              
+              # 为 root 用户也配置（使用服务账号）
+              sudo gcloud auth activate-service-account --key-file=/tmp/gcp-key.json
+              sudo gcloud auth configure-docker gcr.io --quiet
+              
+              # 清理密钥文件
+              rm -f /tmp/gcp-key.json
               
               # 进入工作目录
               cd ~
               
-              # 停止旧容器（如果存在）- 使用 sudo
+              # 停止旧容器（如果存在）
               sudo docker-compose down 2>/dev/null || echo 'No existing containers to stop'
               
-              # 拉取最新镜像 - 使用 sudo
+              # 拉取最新镜像
               echo 'Pulling latest images from GCR...'
               sudo docker-compose pull
               
-              # 启动所有服务 - 使用 sudo
+              # 启动所有服务
               echo 'Starting services...'
               sudo docker-compose up -d
               
@@ -229,7 +250,7 @@ jobs:
               echo 'Waiting for services to start...'
               sleep 30
               
-              # 显示容器状态 - 使用 sudo
+              # 显示容器状态
               echo '====== Container Status ======'
               sudo docker-compose ps
               
