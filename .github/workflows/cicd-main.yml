@@ -115,24 +115,24 @@ jobs:
           echo "Found JAR: $JAR_FILE"
           
           # 创建 Dockerfile
-          cat > Dockerfile <<'EOF'
-FROM registry.cn-hangzhou.aliyuncs.com/zhengqing/openjdk:8-jre-alpine
-LABEL maintainer="stellux-team"
-LABEL service="${{ matrix.service.name }}"
+          cat > Dockerfile <<EOF
+          FROM registry.cn-hangzhou.aliyuncs.com/zhengqing/openjdk:8-jre-alpine
+          LABEL maintainer="stellux-team"
+          LABEL service="${{ matrix.service.name }}"
 
-WORKDIR /app
+          WORKDIR /app
 
-COPY ${JAR_FILE} /app/app.jar
+          COPY \${JAR_FILE} /app/app.jar
 
-ENV TZ=Asia/Shanghai
-RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
+          ENV TZ=Asia/Shanghai
+          RUN ln -snf /usr/share/zoneinfo/\$TZ /etc/localtime && echo \$TZ > /etc/timezone
 
-ENV JAVA_OPTS="-Xms512m -Xmx1024m -XX:+UseG1GC -XX:MaxGCPauseMillis=200"
+          ENV JAVA_OPTS="-Xms512m -Xmx1024m -XX:+UseG1GC -XX:MaxGCPauseMillis=200"
 
-EXPOSE ${{ matrix.service.port }}
+          EXPOSE ${{ matrix.service.port }}
 
-ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar /app/app.jar"]
-EOF
+          ENTRYPOINT ["sh", "-c", "java \$JAVA_OPTS -jar /app/app.jar"]
+          EOF
 
           # 构建并推送
           IMAGE_NAME="${{ env.REGISTRY }}/${{ env.GCP_PROJECT_ID }}/${{ matrix.service.name }}"
