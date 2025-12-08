@@ -140,6 +140,7 @@ jobs:
           fi
           
           echo "Found JAR: $JAR_FILE"
+          JAR_BASENAME=$(basename $JAR_FILE)
           
           # 创建 Dockerfile
           cat > Dockerfile <<EOF
@@ -149,7 +150,7 @@ jobs:
 
           WORKDIR /app
 
-          COPY \${JAR_FILE} /app/app.jar
+          COPY $JAR_BASENAME /app/app.jar
 
           ENV TZ=Asia/Shanghai
           RUN ln -snf /usr/share/zoneinfo/\$TZ /etc/localtime && echo \$TZ > /etc/timezone
@@ -165,7 +166,6 @@ jobs:
           IMAGE_NAME="${{ env.REGISTRY }}/${{ env.GCP_PROJECT_ID }}/${{ matrix.service.name }}"
           
           docker build \
-            --build-arg JAR_FILE=$(basename $JAR_FILE) \
             -t $IMAGE_NAME:${{ github.sha }} \
             -t $IMAGE_NAME:latest \
             .
