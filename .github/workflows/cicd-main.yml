@@ -78,6 +78,11 @@ jobs:
           distribution: 'zulu'
           cache: 'maven'
 
+      - name: Configure Maven settings
+        run: |
+          mkdir -p ~/.m2
+          cp .github/maven-settings.xml ~/.m2/settings.xml
+
       - name: Install custom dependencies
         run: |
           cd misc
