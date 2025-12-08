@@ -1,0 +1,250 @@
+name: CI/CD - Build and Deploy
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'blade-service/**'
+      - 'trade-service/**'
+      - 'pom.xml'
+      - 'docker-compose-full.yml'
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+env:
+  GCP_PROJECT_ID: stellux-dev-202512
+  GCP_REGION: asia-east1
+  GCE_INSTANCE: stellux-main
+  GCE_ZONE: asia-east1-b
+  REGISTRY: gcr.io
+
+jobs:
+  build:
+    name: Build and Push Images
+    runs-on: ubuntu-latest
+    
+    strategy:
+      matrix:
+        service:
+          # Blade 核心服务
+          - name: blade-gateway
+            path: blade-service/blade-gateway
+            port: 8000
+          - name: blade-auth
+            path: blade-service/blade-auth
+            port: 8100
+          - name: blade-admin
+            path: blade-service/blade-admin
+            port: 7002
+          - name: blade-system
+            path: blade-service/blade-system
+            port: 8010
+          - name: blade-resource
+            path: blade-service/blade-resource
+            port: 8012
+          - name: blade-log
+            path: blade-service/blade-log
+            port: 8030
+          # Trade 核心服务
+          - name: trade-core
+            path: trade-service/trade-core
+            port: 9001
+          - name: trade-market
+            path: trade-service/trade-market
+            port: 9002
+          - name: trade-websocket
+            path: trade-service/trade-websocket
+            port: 9003
+          - name: trade-payment
+            path: trade-service/trade-payment
+            port: 9004
+          - name: trade-agent
+            path: trade-service/trade-agent
+            port: 9005
+          - name: trade-crm
+            path: trade-service/trade-crm
+            port: 9006
+      fail-fast: false
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 8
+        uses: actions/setup-java@v4
+        with:
+          java-version: '8'
+          distribution: 'zulu'
+          cache: 'maven'
+
+      - name: Install custom dependencies
+        run: |
+          cd misc
+          mvn install:install-file -Dfile=taobao-sdk-20201116.jar -DpomFile=taobao-sdk-20201116.pom
+          mvn install:install-file -Dfile=smsi-sdk-1.0.0.jar -DpomFile=smsi-sdk-1.0.0.pom
+          mvn install:install-file -Dfile=cregis-java-sdk-3.0.0.pom -DgroupId=com.cregis -DartifactId=cregis-java-sdk -Dversion=3.0.0 -Dpackaging=pom
+          mvn install:install-file -Dfile=cregis-sdk-core-3.0.0.jar -DpomFile=cregis-sdk-core-3.0.0.pom
+          mvn install:install-file -Dfile=cregis-sdk-spring-boot-starter-3.0.0.jar -DpomFile=cregis-sdk-spring-boot-starter-3.0.0.pom
+
+      - name: Build with Maven
+        run: mvn clean package -Dmaven.test.skip=true -pl ${{ matrix.service.path }} -am
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Configure Docker for GCR
+        run: gcloud auth configure-docker gcr.io
+
+      - name: Build Docker image
+        working-directory: ${{ matrix.service.path }}
+        run: |
+          # 查找 JAR 文件
+          JAR_FILE=$(find target -name "*.jar" -not -name "*-sources.jar" | head -n 1)
+          
+          if [ -z "$JAR_FILE" ]; then
+            echo "❌ JAR file not found, skipping..."
+            exit 1
+          fi
+          
+          echo "Found JAR: $JAR_FILE"
+          
+          # 创建 Dockerfile
+          cat > Dockerfile <<'EOF'
+FROM registry.cn-hangzhou.aliyuncs.com/zhengqing/openjdk:8-jre-alpine
+LABEL maintainer="stellux-team"
+LABEL service="${{ matrix.service.name }}"
+
+WORKDIR /app
+
+COPY ${JAR_FILE} /app/app.jar
+
+ENV TZ=Asia/Shanghai
+RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
+
+ENV JAVA_OPTS="-Xms512m -Xmx1024m -XX:+UseG1GC -XX:MaxGCPauseMillis=200"
+
+EXPOSE ${{ matrix.service.port }}
+
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar /app/app.jar"]
+EOF
+
+          # 构建并推送
+          IMAGE_NAME="${{ env.REGISTRY }}/${{ env.GCP_PROJECT_ID }}/${{ matrix.service.name }}"
+          
+          docker build \
+            --build-arg JAR_FILE=$(basename $JAR_FILE) \
+            -t $IMAGE_NAME:${{ github.sha }} \
+            -t $IMAGE_NAME:latest \
+            .
+          
+          docker push $IMAGE_NAME:${{ github.sha }}
+          docker push $IMAGE_NAME:latest
+          
+          echo "✅ ${{ matrix.service.name }} built and pushed"
+
+  deploy:
+    name: Deploy to GCE
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Upload docker-compose file
+        run: |
+          gcloud compute scp docker-compose-full.yml \
+            ${{ env.GCE_INSTANCE }}:~/docker-compose.yml \
+            --zone=${{ env.GCE_ZONE }} \
+            --project=${{ env.GCP_PROJECT_ID }} \
+            --tunnel-through-iap
+
+      - name: Deploy services
+        run: |
+          gcloud compute ssh ${{ env.GCE_INSTANCE }} \
+            --zone=${{ env.GCE_ZONE }} \
+            --project=${{ env.GCP_PROJECT_ID }} \
+            --tunnel-through-iap \
+            --command="
+              # 配置 Docker 认证
+              gcloud auth configure-docker gcr.io
+              
+              # 停止旧容器
+              cd ~ && docker-compose down || true
+              
+              # 拉取最新镜像
+              docker-compose pull
+              
+              # 启动服务
+              docker-compose up -d
+              
+              # 等待服务启动
+              echo 'Waiting for services to start...'
+              sleep 30
+              
+              # 显示状态
+              docker-compose ps
+              
+              # 检查健康状态
+              docker-compose ps | grep -i 'up' || echo 'Some services may need more time to start'
+            "
+
+      - name: Display deployment info
+        run: |
+          EXTERNAL_IP=$(gcloud compute instances describe ${{ env.GCE_INSTANCE }} \
+            --zone=${{ env.GCE_ZONE }} \
+            --project=${{ env.GCP_PROJECT_ID }} \
+            --format='get(networkInterfaces[0].accessConfigs[0].natIP)')
+          
+          echo "=========================================="
+          echo "🎉 Deployment Complete!"
+          echo "=========================================="
+          echo "📍 External IP: $EXTERNAL_IP"
+          echo ""
+          echo "🔗 Service URLs:"
+          echo "  Nacos:   http://$EXTERNAL_IP:8848/nacos"
+          echo "           Username: nacos"
+          echo "           Password: nacos"
+          echo ""
+          echo "  Gateway: http://$EXTERNAL_IP:8000"
+          echo "  MySQL:   $EXTERNAL_IP:3306 (root/stellux123)"
+          echo "  Redis:   $EXTERNAL_IP:6379 (stellux123)"
+          echo "=========================================="
+
+      - name: Verify services
+        run: |
+          EXTERNAL_IP=$(gcloud compute instances describe ${{ env.GCE_INSTANCE }} \
+            --zone=${{ env.GCE_ZONE }} \
+            --project=${{ env.GCP_PROJECT_ID }} \
+            --format='get(networkInterfaces[0].accessConfigs[0].natIP)')
+          
+          echo "Checking service health..."
+          
+          # 检查 Nacos
+          if curl -f -s http://$EXTERNAL_IP:8848/nacos >/dev/null; then
+            echo "✅ Nacos is running"
+          else
+            echo "⚠️  Nacos is not ready yet"
+          fi
+          
+          # 检查 Gateway
+          if curl -f -s http://$EXTERNAL_IP:8000/actuator/health >/dev/null; then
+            echo "✅ Gateway is running"
+          else
+            echo "⚠️  Gateway is not ready yet"
+          fi
