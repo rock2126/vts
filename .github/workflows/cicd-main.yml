@@ -92,6 +92,12 @@ jobs:
           mvn install:install-file -Dfile=cregis-sdk-core-3.0.0.jar -DpomFile=cregis-sdk-core-3.0.0.pom
           mvn install:install-file -Dfile=cregis-sdk-spring-boot-starter-3.0.0.jar -DpomFile=cregis-sdk-spring-boot-starter-3.0.0.pom
 
+      - name: Build bladex-framework
+        run: |
+          cd bladex-framework
+          mvn clean install -Dmaven.test.skip=true -Dmaven.javadoc.skip=true
+          cd ..
+
       - name: Build with Maven
         run: mvn clean package -Dmaven.test.skip=true -pl ${{ matrix.service.path }} -am
 

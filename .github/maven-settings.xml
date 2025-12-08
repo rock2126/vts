@@ -4,6 +4,14 @@
           http://maven.apache.org/xsd/settings-1.0.0.xsd">
   
   <mirrors>
+    <!-- 屏蔽内网仓库 -->
+    <mirror>
+      <id>block-trade-repo</id>
+      <mirrorOf>trade</mirrorOf>
+      <name>Block Trade Internal Repo</name>
+      <url>https://maven.aliyun.com/repository/public</url>
+    </mirror>
+    
     <mirror>
       <id>aliyun-central</id>
       <mirrorOf>central</mirrorOf>
