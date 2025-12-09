@@ -140,26 +140,22 @@ jobs:
           fi
           
           echo "Found JAR: $JAR_FILE"
-          JAR_BASENAME=$(basename $JAR_FILE)
           
           # 创建 Dockerfile
-          cat > Dockerfile <<EOF
+          cat > Dockerfile <<'EOF'
           FROM registry.cn-hangzhou.aliyuncs.com/zhengqing/openjdk:8-jre-alpine
           LABEL maintainer="stellux-team"
-          LABEL service="${{ matrix.service.name }}"
 
           WORKDIR /app
 
-          COPY $JAR_BASENAME /app/app.jar
+          COPY target/*.jar /app/app.jar
 
           ENV TZ=Asia/Shanghai
-          RUN ln -snf /usr/share/zoneinfo/\$TZ /etc/localtime && echo \$TZ > /etc/timezone
+          RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
 
           ENV JAVA_OPTS="-Xms512m -Xmx1024m -XX:+UseG1GC -XX:MaxGCPauseMillis=200"
 
-          EXPOSE ${{ matrix.service.port }}
-
-          ENTRYPOINT ["sh", "-c", "java \$JAVA_OPTS -jar /app/app.jar"]
+          ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar /app/app.jar"]
           EOF
 
           # 构建并推送
