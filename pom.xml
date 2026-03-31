@@ -224,9 +224,8 @@
                             </goals>
                             <configuration>
                                 <target>
-                                    <!--suppress UnresolvedMavenProperty -->
                                     <copy overwrite="true"
-                                          tofile="${session.executionRootDirectory}/target/${project.artifactId}.jar"
+                                          tofile="${maven.multiModuleProjectDirectory}/target/${project.artifactId}.jar"
                                           file="${project.build.directory}/${project.artifactId}.jar" />
                                 </target>
                             </configuration>
