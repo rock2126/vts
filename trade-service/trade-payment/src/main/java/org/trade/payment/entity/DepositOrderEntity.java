@@ -218,10 +218,10 @@ public class DepositOrderEntity {
 	private DOrdrderSatusEnum status;
 
 
-	@Schema("创建时间")
+	@Schema(description = "创建时间")
 	private Date createTime;
 
-	@Schema("更新时间")
+	@Schema(description = "更新时间")
 	private Date updateTime;
 	/**
 	 * 备注

@@ -45,16 +45,16 @@ public class WithdrawalOrderApprovalSearchDTO {
 	@Schema(description = "订单编号")
 	private String orderNo;
 
-	@Schema("创建开始时间")
+	@Schema(description = "创建开始时间")
 	private String createStartTime;
 
-	@Schema("创建结束时间")
+	@Schema(description = "创建结束时间")
 	private String createEndTime;
 
-	@Schema("到账开始时间")
+	@Schema(description = "到账开始时间")
 	private String receiptStartTime;
 
-	@Schema("到账结束时间")
+	@Schema(description = "到账结束时间")
 	private String receiptEndTime;
 
 

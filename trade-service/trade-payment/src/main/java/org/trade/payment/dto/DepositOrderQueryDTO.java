@@ -52,16 +52,16 @@ public class DepositOrderQueryDTO {
 	private Long userId;
 
 
-	@Schema("创建开始时间")
+	@Schema(description = "创建开始时间")
 	private String createStartTime;
 
-	@Schema("创建结束时间")
+	@Schema(description = "创建结束时间")
 	private String createEndTime;
 
-	@Schema("到账开始时间")
+	@Schema(description = "到账开始时间")
 	private String receiptStartTime;
 
-	@Schema("到账结束时间")
+	@Schema(description = "到账结束时间")
 	private String receiptEndTime;
 
 	@Schema(description = "创建开始时间",hidden = true)

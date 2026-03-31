@@ -25,31 +25,31 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = true)
 public class CurrentAuthInfo extends TenantEntity {
 
-	@Schema("License ID")
+	@Schema(description = "License ID")
 	private String licenseId;
 
-	@Schema("密钥类型")
+	@Schema(description = "密钥类型")
 	private Integer secretType;
 
-	@Schema("公钥信息")
+	@Schema(description = "公钥信息")
 	private String publicKey;
 
-	@Schema("授权信息")
+	@Schema(description = "授权信息")
 	private String encryptLic;
 
-	@Schema("可用状态")
+	@Schema(description = "可用状态")
 	private Integer available;
 
-	@Schema("上次导出ID")
+	@Schema(description = "上次导出ID")
 	private Long lastExportId;
 
-	@Schema("上次导出时间")
+	@Schema(description = "上次导出时间")
 	private LocalDateTime lastExportTime;
 
-	@Schema("交易次数")
+	@Schema(description = "交易次数")
 	private Integer tradeCount;
 
-	@Schema("交易额")
+	@Schema(description = "交易额")
 	private BigDecimal tradeAmount;
 
 }

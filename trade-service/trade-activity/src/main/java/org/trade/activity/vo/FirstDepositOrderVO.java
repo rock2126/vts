@@ -37,10 +37,10 @@ public class FirstDepositOrderVO {
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 
-	@Schema("创建时间")
+	@Schema(description = "创建时间")
 	private Date createTime;
 
-	@Schema("更新时间")
+	@Schema(description = "更新时间")
 	private Date updateTime;
 
 	@Schema(description = "活动订单号")
@@ -80,14 +80,14 @@ public class FirstDepositOrderVO {
 	@Schema(description = "累计领取金额")
 	private BigDecimal totalClaimedAmount;
 
-	@Schema("交易订单数")
+	@Schema(description = "交易订单数")
 	private Long tradeOrderNum;
 
 	@Schema(description = "累计交易手数")
 	private BigDecimal totalTradeVolume;
 
 
-	@Schema("剩余未发放交易量")
+	@Schema(description = "剩余未发放交易量")
 	private BigDecimal remainingTradeVolume;
 
 

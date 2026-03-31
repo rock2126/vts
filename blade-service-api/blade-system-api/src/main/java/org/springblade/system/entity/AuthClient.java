@@ -93,7 +93,7 @@ public class AuthClient extends BaseEntity {
 	@Schema(description = "自动授权")
 	private String autoapprove;
 
-	@Schema("是否已删除")
+	@Schema(description = "是否已删除")
 	private Integer isDeleted;
 
 }

@@ -13,7 +13,7 @@ import java.util.Date;
 public class EmailChannelAddDTO {
 
 
-	@Schema("主键id")
+	@Schema(description = "主键id")
 	private Long id;
 
 	@Schema(description = "配置信息")

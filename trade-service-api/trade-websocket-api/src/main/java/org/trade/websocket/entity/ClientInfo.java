@@ -21,13 +21,13 @@ public class ClientInfo extends TenantEntity {
 	private static final long serialVersionUID = 1L;
 
 
-	@Schema("用户ID")
+	@Schema(description = "用户ID")
 	private String userId;
 
-	@Schema("用户名称")
+	@Schema(description = "用户名称")
 	private String userName;
 
-	@Schema("会话数量")
+	@Schema(description = "会话数量")
 	private Integer sessionNum;
 
 }

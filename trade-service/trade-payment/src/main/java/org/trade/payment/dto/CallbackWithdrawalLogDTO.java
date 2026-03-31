@@ -28,54 +28,54 @@ import lombok.Data;
 @Data
 public class CallbackWithdrawalLogDTO {
 	private static final long serialVersionUID = 1L;
-	@Schema("签名")
+	@Schema(description = "签名")
 	private String sign;
 
-	@Schema("时间戳")
+	@Schema(description = "时间戳")
 	private String timestamp;
 
-	@Schema("随机数")
+	@Schema(description = "随机数")
 	private String nonce;
 
-	@Schema("memo、tag等上链信息，仅Ton、Xrp支持")
+	@Schema(description = "memo、tag等上链信息，仅Ton、Xrp支持")
 	private String memo;
 
-	@Schema("链编号")
+	@Schema(description = "链编号")
 	private String chain_id;
 
-	@Schema("项目ID")
+	@Schema(description = "项目ID")
 	private String pid;
 
-	@Schema("系统流水（订单号）")
+	@Schema(description = "系统流水（订单号）")
 	private String cid;
 
-	@Schema("代币编号")
+	@Schema(description = "代币编号")
 	private String token_id;
 
-	@Schema("币种")
+	@Schema(description = "币种")
 	private String currency;
 
-	@Schema("区块高度")
+	@Schema(description = "区块高度")
 	private String block_height;
 
-	@Schema("区块时间")
+	@Schema(description = "区块时间")
 	private String block_time;
 
-	@Schema("2签名驳回 4审批驳回 6交易成功 7交易失败")
+	@Schema(description = "2签名驳回 4审批驳回 6交易成功 7交易失败")
 	private Integer status;
 
-	@Schema("金额")
+	@Schema(description = "金额")
 	private String amount;
 
-	@Schema("地址")
+	@Schema(description = "地址")
 	private String address;
 
-	@Schema("交易hash")
+	@Schema(description = "交易hash")
 	private String txid;
 
-	@Schema("调用方业务编号ID")
+	@Schema(description = "调用方业务编号ID")
 	private String third_party_id;
 
-	@Schema("备注")
+	@Schema(description = "备注")
 	private String remark;
 }

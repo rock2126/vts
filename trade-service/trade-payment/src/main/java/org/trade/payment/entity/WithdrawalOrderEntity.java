@@ -170,7 +170,7 @@ public class WithdrawalOrderEntity {
 	@Schema(description = "汇差收费")
 	private BigDecimal exchangeDifferenceFee;
 
-	@Schema("交易hash")
+	@Schema(description = "交易hash")
 	private String txid;
 	/**
 	 * 兑换汇率

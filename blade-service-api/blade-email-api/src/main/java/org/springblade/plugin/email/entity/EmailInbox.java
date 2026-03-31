@@ -90,7 +90,7 @@ public class EmailInbox extends TenantEntity {
 
 	@DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss"	)
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss"	)
-	@Schema("更新时间")
+	@Schema(description = "更新时间")
 	private Date sendTime;
 
 }

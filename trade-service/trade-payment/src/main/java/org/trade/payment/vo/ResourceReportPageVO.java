@@ -69,7 +69,7 @@ public class ResourceReportPageVO extends DepositOrderEntity {
 	@Schema(description = "法币")
 	private String symbol;
 
-	@Schema("到账时间")
+	@Schema(description = "到账时间")
 	private Date receiptTime;
 
 	@Schema(description = "创建时间")

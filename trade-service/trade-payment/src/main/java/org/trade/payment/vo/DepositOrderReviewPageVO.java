@@ -66,7 +66,7 @@ public class DepositOrderReviewPageVO extends DepositOrderEntity {
 	@Schema(description = "法币")
 	private String symbol;
 
-	@Schema("更新时间")
+	@Schema(description = "更新时间")
 	private Date updateTime;
 
 	@Schema(description = "创建时间")

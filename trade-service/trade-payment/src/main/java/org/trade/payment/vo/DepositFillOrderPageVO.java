@@ -113,14 +113,14 @@ public class DepositFillOrderPageVO extends DepositFillOrderEntity{
 	private String remark;
 
 
-	@Schema("补单状态")
+	@Schema(description = "补单状态")
 	private DFOrdrderSatusEnum status;
 
 
-	@Schema("创建时间")
+	@Schema(description = "创建时间")
 	private Date createTime;
 
-	@Schema("更新时间")
+	@Schema(description = "更新时间")
 	private Date updateTime;
 
 

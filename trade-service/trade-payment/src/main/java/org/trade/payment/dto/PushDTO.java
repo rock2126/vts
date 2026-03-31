@@ -30,10 +30,10 @@ import org.trade.payment.enums.DOrdrderSatusEnum;
 public class PushDTO {
 	private static final long serialVersionUID = 1L;
 
-	@Schema("订单号")
+	@Schema(description = "订单号")
 	private String orderNo;
 
-	@Schema("订单状态")
+	@Schema(description = "订单状态")
 	private DOrdrderSatusEnum status;
 
 

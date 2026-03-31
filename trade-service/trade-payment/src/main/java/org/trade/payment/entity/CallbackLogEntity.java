@@ -50,13 +50,13 @@ public class CallbackLogEntity{
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 
-	@Schema("创建时间")
+	@Schema(description = "创建时间")
 	private Date createTime;
 
-	@Schema("更新时间")
+	@Schema(description = "更新时间")
 	private Date updateTime;
 
-	@Schema("业务状态1初始化状态2已处理，3处理失败")
+	@Schema(description = "业务状态1初始化状态2已处理，3处理失败")
 	private Integer status;
 
 	/**

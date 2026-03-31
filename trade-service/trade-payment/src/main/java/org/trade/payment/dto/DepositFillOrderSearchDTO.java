@@ -51,19 +51,19 @@ public class DepositFillOrderSearchDTO {
 	private Long tradeAccountId;
 
 
-	@Schema("补单状态")
+	@Schema(description = "补单状态")
 	private DFOrdrderSatusEnum status;
 
-	@Schema("创建开始时间")
+	@Schema(description = "创建开始时间")
 	private String createStartTime;
 
-	@Schema("创建结束时间")
+	@Schema(description = "创建结束时间")
 	private String createEndTime;
 
-	@Schema("到账开始时间")
+	@Schema(description = "到账开始时间")
 	private String receiptStartTime;
 
-	@Schema("到账结束时间")
+	@Schema(description = "到账结束时间")
 	private String receiptEndTime;
 
 }

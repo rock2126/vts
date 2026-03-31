@@ -28,12 +28,12 @@ public class PlatformLicense extends TenantEntity {
 	/**
 	 * licenseID
 	 */
-	@Schema("License ID")
+	@Schema(description = "License ID")
 	private String licenseId;
 	/**
 	 * 机器码
 	 */
-	@Schema("机器码")
+	@Schema(description = "机器码")
 	private String machineSn;
 	/**
 	 * 有效期
@@ -44,55 +44,55 @@ public class PlatformLicense extends TenantEntity {
 	@JsonFormat(
 			pattern = "yyyy-MM-dd HH:mm:ss"
 	)
-	@Schema("有效期")
+	@Schema(description = "有效期")
 	private Date validateDate;
 
 	/**
 	 * 宽限天数
 	 */
-	@Schema("宽限天数")
+	@Schema(description = "宽限天数")
 	private Integer gracePeriod;
 
 	/**
 	 * license类型
 	 */
-	@Schema("license类型")
+	@Schema(description = "license类型")
 	private String licenseType;
 	/**
 	 * License参数
 	 */
-	@Schema("License参数")
+	@Schema(description = "License参数")
 	@TableField(typeHandler = FastjsonTypeHandler.class)
 	private Object licenseParams;
 
-	@Schema("项目名称")
+	@Schema(description = "项目名称")
 	private String projectName;
 	/**
 	 * 备注
 	 */
-	@Schema("备注")
+	@Schema(description = "备注")
 	private String remark;
 
-	@Schema("密钥类型")
+	@Schema(description = "密钥类型")
 	private Integer secretType;
 
-	@Schema("公钥")
+	@Schema(description = "公钥")
 	private String publicKey;
 
-	@Schema("私钥")
+	@Schema(description = "私钥")
 	private String privateKey;
 
 	/**
 	 * 审核状态，1 待审核，2 审核通过， 3 驳回
 	 */
-	@Schema("审核状态")
+	@Schema(description = "审核状态")
 	private String auditStatus;
 
-	@Schema("审核意见")
+	@Schema(description = "审核意见")
 	private String auditComment;
 	/**
 	 * 远程授权，1否，2是
 	 */
-	@Schema("远程授权")
+	@Schema(description = "远程授权")
 	private String remoteCheckEnable;
 }

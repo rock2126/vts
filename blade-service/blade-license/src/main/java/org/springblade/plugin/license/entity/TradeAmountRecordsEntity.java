@@ -62,12 +62,12 @@ public class TradeAmountRecordsEntity implements Serializable {
 	/**
 	 * 交易次数
 	 */
-	@Schema("交易次数")
+	@Schema(description = "交易次数")
 	private Integer tradeCount;
 	/**
 	 * 交易额
 	 */
-	@Schema("交易额")
+	@Schema(description = "交易额")
 	private BigDecimal tradeAmount;
 	/**
 	 * Hash签名

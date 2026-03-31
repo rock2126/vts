@@ -31,13 +31,13 @@ public class TenantLicense extends TenantEntity {
 
 	private static final long serialVersionUID = 1L;
 
-	@Schema("授权租户ID")
+	@Schema(description = "授权租户ID")
 	private String limitTenantId;
 
 	/**
 	 * license类型
 	 */
-	@Schema("license类型")
+	@Schema(description = "license类型")
 	private String licenseType;
 
 	/**
@@ -49,26 +49,26 @@ public class TenantLicense extends TenantEntity {
 	@JsonFormat(
 			pattern = "yyyy-MM-dd HH:mm:ss"
 	)
-	@Schema("有效期")
+	@Schema(description = "有效期")
 	private Date validateDate;
 
 	/**
 	 * 机构限制
 	 */
-	@Schema("机构限制")
+	@Schema(description = "机构限制")
 	private String limitDept;
 
 	/**
 	 * License参数
 	 */
-	@Schema("License参数")
+	@Schema(description = "License参数")
 	@TableField(typeHandler = FastjsonTypeHandler.class)
 	private Object licenseParams;
 
 	/**
 	 * 备注
 	 */
-	@Schema("备注")
+	@Schema(description = "备注")
 	private String remark;
 
 

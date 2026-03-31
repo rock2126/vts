@@ -1,7 +1,9 @@
 # Stellux 项目 Makefile
 # 用于编译整个微服务项目
 
-.PHONY: all clean install compile test package help framework services datasource blade-services trade-services docker-build
+.PHONY: all clean install compile test package help framework services datasource blade-services trade-services docker-build \
+	gateway auth system license license-admin admin develop email log message resource swagger \
+	trade-core trade-market trade-payment trade-activity trade-agent trade-crm trade-follow trade-listener trade-operation trade-websocket
 
 # 默认目标
 .DEFAULT_GOAL := help
@@ -35,6 +37,12 @@ help: ## 显示帮助信息
 	@echo "$(YELLOW)编译顺序：$(NC)"
 	@echo "  1. make framework      # 编译框架模块"
 	@echo "  2. make all            # 编译所有模块"
+	@echo ""
+	@echo "$(YELLOW)blade-service 单服务：$(NC)"
+	@echo "  gateway / auth / system / license / license-admin / admin / develop / email / log / message / resource / swagger"
+	@echo ""
+	@echo "$(YELLOW)trade-service 单服务：$(NC)"
+	@echo "  trade-core / trade-market / trade-payment / trade-activity / trade-agent / trade-crm / trade-follow / trade-listener / trade-operation / trade-websocket"
 	@echo ""
 
 # ==================== 完整编译 ====================
@@ -160,26 +168,117 @@ incremental: ## 增量编译（不清理，仅编译变更）
 	@echo "$(GREEN)✅ 增量编译完成$(NC)"
 
 # ==================== 仅编译特定服务 ====================
+# --- blade-service 各服务 ---
 gateway: ## 编译 blade-gateway
+	@echo "$(YELLOW)>>> 编译 blade-gateway...$(NC)"
 	@cd blade-service/blade-gateway && $(MVN) clean package $(MVN_OPTS) -s ../../.mvn/settings.xml
+	@echo "$(GREEN)✅ blade-gateway 编译完成$(NC)"
 
 auth: ## 编译 blade-auth
+	@echo "$(YELLOW)>>> 编译 blade-auth...$(NC)"
 	@cd blade-service/blade-auth && $(MVN) clean package $(MVN_OPTS) -s ../../.mvn/settings.xml
+	@echo "$(GREEN)✅ blade-auth 编译完成$(NC)"
 
 system: ## 编译 blade-system
+	@echo "$(YELLOW)>>> 编译 blade-system...$(NC)"
 	@cd blade-service/blade-system && $(MVN) clean package $(MVN_OPTS) -s ../../.mvn/settings.xml
+	@echo "$(GREEN)✅ blade-system 编译完成$(NC)"
 
 license: ## 编译 blade-license
+	@echo "$(YELLOW)>>> 编译 blade-license...$(NC)"
 	@cd blade-service/blade-license && $(MVN) clean package $(MVN_OPTS) -s ../../.mvn/settings.xml
+	@echo "$(GREEN)✅ blade-license 编译完成$(NC)"
 
+license-admin: ## 编译 blade-license-admin
+	@echo "$(YELLOW)>>> 编译 blade-license-admin...$(NC)"
+	@cd blade-service/blade-license-admin && $(MVN) clean package $(MVN_OPTS) -s ../../.mvn/settings.xml
+	@echo "$(GREEN)✅ blade-license-admin 编译完成$(NC)"
+
+admin: ## 编译 blade-admin
+	@echo "$(YELLOW)>>> 编译 blade-admin...$(NC)"
+	@cd blade-service/blade-admin && $(MVN) clean package $(MVN_OPTS) -s ../../.mvn/settings.xml
+	@echo "$(GREEN)✅ blade-admin 编译完成$(NC)"
+
+develop: ## 编译 blade-develop
+	@echo "$(YELLOW)>>> 编译 blade-develop...$(NC)"
+	@cd blade-service/blade-develop && $(MVN) clean package $(MVN_OPTS) -s ../../.mvn/settings.xml
+	@echo "$(GREEN)✅ blade-develop 编译完成$(NC)"
+
+email: ## 编译 blade-email
+	@echo "$(YELLOW)>>> 编译 blade-email...$(NC)"
+	@cd blade-service/blade-email && $(MVN) clean package $(MVN_OPTS) -s ../../.mvn/settings.xml
+	@echo "$(GREEN)✅ blade-email 编译完成$(NC)"
+
+log: ## 编译 blade-log
+	@echo "$(YELLOW)>>> 编译 blade-log...$(NC)"
+	@cd blade-service/blade-log && $(MVN) clean package $(MVN_OPTS) -s ../../.mvn/settings.xml
+	@echo "$(GREEN)✅ blade-log 编译完成$(NC)"
+
+message: ## 编译 blade-message
+	@echo "$(YELLOW)>>> 编译 blade-message...$(NC)"
+	@cd blade-service/blade-message && $(MVN) clean package $(MVN_OPTS) -s ../../.mvn/settings.xml
+	@echo "$(GREEN)✅ blade-message 编译完成$(NC)"
+
+resource: ## 编译 blade-resource
+	@echo "$(YELLOW)>>> 编译 blade-resource...$(NC)"
+	@cd blade-service/blade-resource && $(MVN) clean package $(MVN_OPTS) -s ../../.mvn/settings.xml
+	@echo "$(GREEN)✅ blade-resource 编译完成$(NC)"
+
+swagger: ## 编译 blade-swagger
+	@echo "$(YELLOW)>>> 编译 blade-swagger...$(NC)"
+	@cd blade-service/blade-swagger && $(MVN) clean package $(MVN_OPTS) -s ../../.mvn/settings.xml
+	@echo "$(GREEN)✅ blade-swagger 编译完成$(NC)"
+
+# --- trade-service 各服务 ---
 trade-core: ## 编译 trade-core
+	@echo "$(YELLOW)>>> 编译 trade-core...$(NC)"
 	@cd trade-service/trade-core && $(MVN) clean package $(MVN_OPTS) -s ../../.mvn/settings.xml
+	@echo "$(GREEN)✅ trade-core 编译完成$(NC)"
 
 trade-market: ## 编译 trade-market
+	@echo "$(YELLOW)>>> 编译 trade-market...$(NC)"
 	@cd trade-service/trade-market && $(MVN) clean package $(MVN_OPTS) -s ../../.mvn/settings.xml
+	@echo "$(GREEN)✅ trade-market 编译完成$(NC)"
 
 trade-payment: ## 编译 trade-payment
+	@echo "$(YELLOW)>>> 编译 trade-payment...$(NC)"
 	@cd trade-service/trade-payment && $(MVN) clean package $(MVN_OPTS) -s ../../.mvn/settings.xml
+	@echo "$(GREEN)✅ trade-payment 编译完成$(NC)"
+
+trade-activity: ## 编译 trade-activity
+	@echo "$(YELLOW)>>> 编译 trade-activity...$(NC)"
+	@cd trade-service/trade-activity && $(MVN) clean package $(MVN_OPTS) -s ../../.mvn/settings.xml
+	@echo "$(GREEN)✅ trade-activity 编译完成$(NC)"
+
+trade-agent: ## 编译 trade-agent
+	@echo "$(YELLOW)>>> 编译 trade-agent...$(NC)"
+	@cd trade-service/trade-agent && $(MVN) clean package $(MVN_OPTS) -s ../../.mvn/settings.xml
+	@echo "$(GREEN)✅ trade-agent 编译完成$(NC)"
+
+trade-crm: ## 编译 trade-crm
+	@echo "$(YELLOW)>>> 编译 trade-crm...$(NC)"
+	@cd trade-service/trade-crm && $(MVN) clean package $(MVN_OPTS) -s ../../.mvn/settings.xml
+	@echo "$(GREEN)✅ trade-crm 编译完成$(NC)"
+
+trade-follow: ## 编译 trade-follow
+	@echo "$(YELLOW)>>> 编译 trade-follow...$(NC)"
+	@cd trade-service/trade-follow && $(MVN) clean package $(MVN_OPTS) -s ../../.mvn/settings.xml
+	@echo "$(GREEN)✅ trade-follow 编译完成$(NC)"
+
+trade-listener: ## 编译 trade-listener
+	@echo "$(YELLOW)>>> 编译 trade-listener...$(NC)"
+	@cd trade-service/trade-listener && $(MVN) clean package $(MVN_OPTS) -s ../../.mvn/settings.xml
+	@echo "$(GREEN)✅ trade-listener 编译完成$(NC)"
+
+trade-operation: ## 编译 trade-operation
+	@echo "$(YELLOW)>>> 编译 trade-operation...$(NC)"
+	@cd trade-service/trade-operation && $(MVN) clean package $(MVN_OPTS) -s ../../.mvn/settings.xml
+	@echo "$(GREEN)✅ trade-operation 编译完成$(NC)"
+
+trade-websocket: ## 编译 trade-websocket
+	@echo "$(YELLOW)>>> 编译 trade-websocket...$(NC)"
+	@cd trade-service/trade-websocket && $(MVN) clean package $(MVN_OPTS) -s ../../.mvn/settings.xml
+	@echo "$(GREEN)✅ trade-websocket 编译完成$(NC)"
 
 # ==================== 查看编译结果 ====================
 list-jars: ## 列出所有生成的 JAR 文件

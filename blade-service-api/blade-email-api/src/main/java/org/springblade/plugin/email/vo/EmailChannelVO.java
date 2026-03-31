@@ -14,7 +14,7 @@ import java.util.Date;
 @Data
 public class EmailChannelVO {
 
-	@Schema("主键id")
+	@Schema(description = "主键id")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long id;
 
@@ -27,10 +27,10 @@ public class EmailChannelVO {
 	@Schema(description = "配置信息")
 	private String configInfo;
 
-	@Schema("创建时间")
+	@Schema(description = "创建时间")
 	private Date createTime;
 
-	@Schema("ENABLE启用，DISABLE停用")
+	@Schema(description = "ENABLE启用，DISABLE停用")
 	private StatusTypeEnum status;
 
 }

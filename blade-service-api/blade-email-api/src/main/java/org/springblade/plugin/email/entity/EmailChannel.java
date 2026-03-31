@@ -15,7 +15,7 @@ import java.util.Date;
 @Schema(description = "EmailChannel对象")
 public class EmailChannel extends BaseEntity {
 
-	@Schema("主键id")
+	@Schema(description = "主键id")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 

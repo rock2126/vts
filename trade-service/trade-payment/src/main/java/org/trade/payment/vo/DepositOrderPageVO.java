@@ -83,7 +83,7 @@ public class DepositOrderPageVO extends DepositOrderEntity {
 	@Schema(description = "渠道结算汇率")
 	private BigDecimal channelExchangeRate;
 
-	@Schema("更新时间")
+	@Schema(description = "更新时间")
 	private Date updateTime;
 
 	@Schema(description = "到账时间")
