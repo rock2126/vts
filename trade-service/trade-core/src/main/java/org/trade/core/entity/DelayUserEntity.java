@@ -39,7 +39,7 @@ import java.io.Serializable;
 @NoArgsConstructor
 @AllArgsConstructor
 @TableName("trade_delay_user")
-@Schema(description = "DelayUser对象", description = "交易延迟用户记录")
+@Schema(description = "DelayUser对象")
 public class DelayUserEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;

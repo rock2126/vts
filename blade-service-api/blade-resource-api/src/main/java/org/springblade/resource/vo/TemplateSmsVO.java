@@ -17,7 +17,7 @@ import java.io.Serializable;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@Schema(description = "发送模版短信 对象", description = "发送模版短信")
+@Schema(description = "发送模版短信 对象")
 public class TemplateSmsVO implements Serializable {
     private static final long serialVersionUID = 1L;
 

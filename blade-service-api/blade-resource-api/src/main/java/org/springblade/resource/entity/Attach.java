@@ -30,7 +30,7 @@ import org.springblade.core.tenant.mp.TenantEntity;
 @Data
 @TableName("blade_attach")
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "Attach对象", description = "附件表")
+@Schema(description = "Attach对象")
 public class Attach extends TenantEntity {
 
 	private static final long serialVersionUID = 1L;

@@ -35,7 +35,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("follow_follower_config")
-@Schema(description = "FollowerConfig对象", description = "跟单用户配置")
+@Schema(description = "FollowerConfig对象")
 public class FollowerConfigEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;

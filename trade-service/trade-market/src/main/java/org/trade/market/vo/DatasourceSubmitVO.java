@@ -40,7 +40,7 @@ import java.util.List;
  * @since 2025-03-31
  */
 @Data
-@Schema(description = "行情源配置", description = "行情源配置")
+@Schema(description = "行情源配置")
 public class DatasourceSubmitVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 

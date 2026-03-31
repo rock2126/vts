@@ -33,7 +33,7 @@ import java.util.Date;
  * @since 2024-12-11
  */
 @Data
-@Schema(description = "ReceiveResourceAddDTO", description = "ReceiveResourceAddDTO")
+@Schema(description = "ReceiveResourceAddDTO")
 public class ReceiveResourceAddDTO extends ReceiveResource {
 
 	@Schema(description = "userId",hidden = true)

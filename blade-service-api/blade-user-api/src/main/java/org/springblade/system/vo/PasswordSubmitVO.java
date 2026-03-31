@@ -36,7 +36,7 @@ import java.io.Serializable;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@Schema(description = "密码提交", description = "密码提交")
+@Schema(description = "密码提交")
 public class PasswordSubmitVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 

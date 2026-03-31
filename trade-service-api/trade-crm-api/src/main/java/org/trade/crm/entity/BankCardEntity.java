@@ -38,7 +38,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("crm_bank_card")
-@Schema(description = "BankCard对象", description = "银行卡")
+@Schema(description = "BankCard对象")
 public class BankCardEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;

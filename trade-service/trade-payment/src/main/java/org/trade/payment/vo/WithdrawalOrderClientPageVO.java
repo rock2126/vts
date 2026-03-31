@@ -35,7 +35,7 @@ import java.util.Date;
  * @since 2024-12-11
  */
 @Data
-@Schema(description = "WithdrawalOrderPageVO对象", description = "入金订单表")
+@Schema(description = "WithdrawalOrderPageVO对象")
 public class WithdrawalOrderClientPageVO extends WithdrawalOrderEntity {
 
 	@Schema(description = "账户编号")

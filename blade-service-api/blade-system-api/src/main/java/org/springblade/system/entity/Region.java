@@ -33,7 +33,7 @@ import java.util.List;
  */
 @Data
 @TableName("blade_region")
-@Schema(description = "Region对象", description = "行政区划表")
+@Schema(description = "Region对象")
 public class Region implements Serializable {
 
 	private static final long serialVersionUID = 1L;

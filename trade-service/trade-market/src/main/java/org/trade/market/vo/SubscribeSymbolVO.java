@@ -6,7 +6,7 @@ import lombok.Data;
 import java.io.Serializable;
 
 @Data
-@Schema(description = "订阅交易品种", description = "订阅交易品种")
+@Schema(description = "订阅交易品种")
 public class SubscribeSymbolVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 

@@ -38,7 +38,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("trade_symbol_group")
-@Schema(description = "SymbolGroup对象", description = "交易品种组")
+@Schema(description = "SymbolGroup对象")
 public class SymbolGroupEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;

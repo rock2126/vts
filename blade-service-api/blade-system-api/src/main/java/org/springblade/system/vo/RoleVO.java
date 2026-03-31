@@ -35,7 +35,7 @@ import java.util.List;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "RoleVO对象", description = "RoleVO对象")
+@Schema(description = "RoleVO对象")
 public class RoleVO extends Role implements INode<RoleVO> {
 	private static final long serialVersionUID = 1L;
 

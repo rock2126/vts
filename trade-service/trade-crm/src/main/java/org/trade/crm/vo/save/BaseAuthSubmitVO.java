@@ -31,7 +31,7 @@ import java.io.Serializable;
  * @since 2024-05-11
  */
 @Data
-@Schema(description = "BaseAuthSubmitVO对象", description = "基础认证-提交审核")
+@Schema(description = "BaseAuthSubmitVO对象")
 public class BaseAuthSubmitVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 

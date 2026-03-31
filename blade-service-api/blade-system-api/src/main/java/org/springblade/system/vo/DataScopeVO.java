@@ -28,7 +28,7 @@ import org.springblade.system.entity.DataScope;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "DataScopeVO对象", description = "DataScopeVO对象")
+@Schema(description = "DataScopeVO对象")
 public class DataScopeVO extends DataScope {
 	private static final long serialVersionUID = 1L;
 

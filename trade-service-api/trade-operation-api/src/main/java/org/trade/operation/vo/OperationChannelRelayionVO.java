@@ -23,7 +23,7 @@ import java.io.Serializable;
 
 
 @Data
-@Schema(description = "OperationChannelRelayionVO", description = "OperationChannelRelayionVO")
+@Schema(description = "OperationChannelRelayionVO")
 public class OperationChannelRelayionVO implements Serializable {
 
 	private static final long serialVersionUID = 1L;

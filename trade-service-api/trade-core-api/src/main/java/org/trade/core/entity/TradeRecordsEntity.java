@@ -45,7 +45,7 @@ import java.io.Serializable;
 @AllArgsConstructor
 @NoArgsConstructor
 @TableName("trade_records")
-@Schema(description = "TradeRecords对象", description = "成交记录")
+@Schema(description = "TradeRecords对象")
 public class TradeRecordsEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;

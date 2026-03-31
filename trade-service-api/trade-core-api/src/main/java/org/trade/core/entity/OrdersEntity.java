@@ -39,7 +39,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("trade_orders")
-@Schema(description = "Orders对象", description = "订单")
+@Schema(description = "Orders对象")
 public class OrdersEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;

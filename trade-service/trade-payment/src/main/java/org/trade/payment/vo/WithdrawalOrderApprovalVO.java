@@ -32,7 +32,7 @@ import java.math.BigDecimal;
  * @since 2024-12-11
  */
 @Data
-@Schema(description = "WithdrawalOrder对象", description = "出金订单审批")
+@Schema(description = "WithdrawalOrder对象")
 public class WithdrawalOrderApprovalVO {
 
 	@Schema(description = "出金订单ID")

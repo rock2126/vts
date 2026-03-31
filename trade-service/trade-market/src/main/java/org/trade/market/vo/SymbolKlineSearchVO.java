@@ -30,7 +30,7 @@ import java.io.Serializable;
  * @since 2024-05-11
  */
 @Data
-@Schema(description = "产品K线数据搜索对象", description = "产品K线数据搜索对象")
+@Schema(description = "产品K线数据搜索对象")
 public class  SymbolKlineSearchVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 

@@ -37,7 +37,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("crm_client")
-@Schema(description = "Client对象", description = "客户")
+@Schema(description = "Client对象")
 public class ClientEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;

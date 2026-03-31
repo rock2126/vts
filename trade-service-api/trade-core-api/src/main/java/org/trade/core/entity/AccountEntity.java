@@ -42,7 +42,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("trade_account")
-@Schema(description = "Account对象", description = "交易账户")
+@Schema(description = "Account对象")
 public class AccountEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;

@@ -14,7 +14,7 @@ import java.util.Date;
  * Created by lwb on 2024/9/7.
  */
 @Data
-@Schema(description = "用户入金明细对象", description = "用户入金明细统计")
+@Schema(description = "用户入金明细对象")
 public class UserIncominInfo {
 
 	@JsonSerialize(using = ToStringSerializer.class)

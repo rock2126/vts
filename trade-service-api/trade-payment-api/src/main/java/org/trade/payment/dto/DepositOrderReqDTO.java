@@ -33,7 +33,7 @@ import java.util.Date;
 
 
 @Data
-@Schema(description = "DepositOrderReqDTO", description = "DepositOrderReqDTO")
+@Schema(description = "DepositOrderReqDTO")
 public class DepositOrderReqDTO extends Query implements Serializable {
 
 	private static final long serialVersionUID = 1L;

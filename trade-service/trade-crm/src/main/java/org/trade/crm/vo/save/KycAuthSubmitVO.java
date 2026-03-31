@@ -31,7 +31,7 @@ import java.io.Serializable;
  * @since 2024-05-11
  */
 @Data
-@Schema(description = "KycAuthSubmitVO对象", description = "KYC身份认证提交审核")
+@Schema(description = "KycAuthSubmitVO对象")
 public class KycAuthSubmitVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 

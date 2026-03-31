@@ -34,7 +34,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("stellux_website")
-@Schema(description = "Website对象", description = "StelluX网站内容")
+@Schema(description = "Website对象")
 public class WebsiteEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;

@@ -70,9 +70,9 @@ framework: ## 编译 bladex-framework 框架
 	@echo ""
 
 # ==================== 根项目编译 ====================
-install: ## 编译并安装所有模块到本地仓库
+install: ## 编译并安装所有模块到本地仓库（并行 -T 4C）
 	@echo "$(YELLOW)>>> 编译根项目（包含所有子模块）...$(NC)"
-	@$(MVN) clean install $(MVN_OPTS) $(MVN_SETTINGS)
+	@$(MVN) clean install $(MVN_OPTS) $(MVN_SETTINGS) $(MVN_PARALLEL)
 	@echo "$(GREEN)✅ 根项目编译完成$(NC)"
 	@echo ""
 

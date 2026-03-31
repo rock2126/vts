@@ -32,7 +32,7 @@ import org.springblade.core.mp.base.BaseEntity;
 @Data
 @TableName("blade_model_prototype")
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "ModelPrototype对象", description = "数据原型表")
+@Schema(description = "ModelPrototype对象")
 public class ModelPrototype extends BaseEntity {
 
 	private static final long serialVersionUID = 1L;

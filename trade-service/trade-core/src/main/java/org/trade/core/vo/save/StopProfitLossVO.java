@@ -11,7 +11,7 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 
 @Data
-@Schema(description = "修改持仓单止盈止损", description = "修改持仓单止盈止损 ")
+@Schema(description = "修改持仓单止盈止损")
 public class StopProfitLossVO implements Serializable {
 
 	private static final long serialVersionUID = 1L;

@@ -33,7 +33,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("blade_user_dept")
-@Schema(description = "UserDept对象", description = "UserDept对象")
+@Schema(description = "UserDept对象")
 public class UserDept implements Serializable {
 
 	private static final long serialVersionUID = 1L;

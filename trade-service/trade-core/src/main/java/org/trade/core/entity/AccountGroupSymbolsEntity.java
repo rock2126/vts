@@ -36,7 +36,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("trade_account_group_symbols")
-@Schema(description = "AccountGroupSymbols对象", description = "交易账户组关联产品")
+@Schema(description = "AccountGroupSymbols对象")
 public class AccountGroupSymbolsEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;

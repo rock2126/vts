@@ -30,7 +30,7 @@ import org.springblade.core.mp.base.BaseEntity;
 @Data
 @TableName("blade_scope_data")
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "DataScope对象", description = "DataScope对象")
+@Schema(description = "DataScope对象")
 public class DataScope extends BaseEntity {
 
 	private static final long serialVersionUID = 1L;

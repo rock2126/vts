@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 
 
 @Data
-@Schema(description = "活跃用户数统计", description = "活跃用户数统计")
+@Schema(description = "活跃用户数统计")
 public class ActiveUserCountVO {
 
 	@Schema(description = "活跃百分比")

@@ -14,7 +14,7 @@ import org.springblade.core.tenant.mp.TenantEntity;
  */
 @Data
 @TableName(value = "blade_email_plat_address", autoResultMap = true)
-@Schema(description = "EmailPlatAddress对象", description = "平台收件人")
+@Schema(description = "EmailPlatAddress对象")
 
 public class EmailPlatAddress extends TenantEntity {
 

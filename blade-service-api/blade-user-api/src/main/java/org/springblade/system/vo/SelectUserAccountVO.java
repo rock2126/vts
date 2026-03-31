@@ -19,7 +19,7 @@ import java.io.Serializable;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@Schema(description = "查询用户账号", description = "查询用户账号")
+@Schema(description = "查询用户账号")
 public class SelectUserAccountVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 

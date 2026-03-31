@@ -12,7 +12,7 @@ import java.util.Date;
 
 @Data
 @TableName("blade_email_channel")
-@Schema(description = "EmailChannel对象", description = "邮箱通道配置")
+@Schema(description = "EmailChannel对象")
 public class EmailChannel extends BaseEntity {
 
 	@Schema("主键id")

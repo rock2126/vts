@@ -37,7 +37,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("follow_profit_sharing_record")
-@Schema(description = "ProfitSharingRecord对象", description = "分润表")
+@Schema(description = "ProfitSharingRecord对象")
 public class ProfitSharingRecordEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;

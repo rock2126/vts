@@ -32,7 +32,7 @@ import java.util.List;
  * @author Chill
  */
 @Data
-@Schema(description = "Region对象", description = "行政区划表")
+@Schema(description = "Region对象")
 public class RegionListVO implements Serializable {
 
 	private static final long serialVersionUID = 1L;

@@ -12,7 +12,7 @@ import org.springblade.resource.entity.Oss;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "OssVO对象", description = "对象存储表")
+@Schema(description = "OssVO对象")
 public class OssVO extends Oss {
 	private static final long serialVersionUID = 1L;
 

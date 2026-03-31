@@ -24,7 +24,7 @@ import org.trade.agent.enums.LevelTypeEnum;
  */
 @Data
 @TableName("agent_level_config")
-@Schema(description = "LevelConfig对象", description = "代理商等级配置表")
+@Schema(description = "LevelConfig对象")
 public class LevelConfigEntity{
 
 	@JsonSerialize(using = ToStringSerializer.class)

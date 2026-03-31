@@ -33,7 +33,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("blade_role_menu")
-@Schema(description = "RoleMenu对象", description = "RoleMenu对象")
+@Schema(description = "RoleMenu对象")
 public class RoleMenu implements Serializable {
 
 	private static final long serialVersionUID = 1L;

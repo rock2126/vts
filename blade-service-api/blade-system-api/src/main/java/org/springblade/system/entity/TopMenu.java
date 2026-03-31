@@ -30,7 +30,7 @@ import org.springblade.core.tenant.mp.TenantEntity;
 @Data
 @TableName("blade_top_menu")
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "TopMenu对象", description = "顶部菜单表")
+@Schema(description = "TopMenu对象")
 public class TopMenu extends TenantEntity {
 
 	private static final long serialVersionUID = 1L;

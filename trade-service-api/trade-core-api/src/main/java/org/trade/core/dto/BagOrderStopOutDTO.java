@@ -21,7 +21,7 @@ import java.util.Date;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "持仓单爆仓", description = "持仓单爆仓 ")
+@Schema(description = "持仓单爆仓")
 public class BagOrderStopOutDTO implements Serializable {
 
 	private static final long serialVersionUID = 1L;

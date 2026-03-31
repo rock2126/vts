@@ -37,7 +37,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("license_trade_amount_records")
-@Schema(description = "TradeAmountRecords对象", description = "交易额记录表")
+@Schema(description = "TradeAmountRecords对象")
 public class TradeAmountRecordsEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;

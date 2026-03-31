@@ -28,7 +28,7 @@ import org.springblade.resource.entity.Attach;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "AttachVO对象", description = "附件表")
+@Schema(description = "AttachVO对象")
 public class AttachVO extends Attach {
 	private static final long serialVersionUID = 1L;
 

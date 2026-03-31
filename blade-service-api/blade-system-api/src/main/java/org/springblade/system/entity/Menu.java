@@ -36,7 +36,7 @@ import java.util.Objects;
  */
 @Data
 @TableName("blade_menu")
-@Schema(description = "Menu对象", description = "Menu对象")
+@Schema(description = "Menu对象")
 public class Menu implements Serializable {
 
 	private static final long serialVersionUID = 1L;

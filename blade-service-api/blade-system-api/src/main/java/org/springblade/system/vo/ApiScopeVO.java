@@ -28,7 +28,7 @@ import org.springblade.system.entity.ApiScope;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "ApiScopeVO对象", description = "ApiScopeVO对象")
+@Schema(description = "ApiScopeVO对象")
 public class ApiScopeVO extends ApiScope {
 	private static final long serialVersionUID = 1L;
 

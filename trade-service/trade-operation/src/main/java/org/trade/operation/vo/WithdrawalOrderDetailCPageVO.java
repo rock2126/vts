@@ -26,7 +26,7 @@ import java.math.BigDecimal;
 import java.util.Date;
 
 @Data
-@Schema(description = "出金订单明细VO", description = "出金订单明细VO")
+@Schema(description = "出金订单明细VO")
 public class WithdrawalOrderDetailCPageVO implements Serializable {
 
 	private static final long serialVersionUID = 1L;

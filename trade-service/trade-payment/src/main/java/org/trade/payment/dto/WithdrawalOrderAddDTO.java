@@ -31,7 +31,7 @@ import java.math.BigDecimal;
  * @since 2024-12-11
  */
 @Data
-@Schema(description = "WithdrawalOrderAddVO对象", description = "出金订单表")
+@Schema(description = "WithdrawalOrderAddVO对象")
 public class WithdrawalOrderAddDTO {
 
 

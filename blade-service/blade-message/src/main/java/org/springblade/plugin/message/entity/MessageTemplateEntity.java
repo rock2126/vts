@@ -38,7 +38,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("blade_message_template")
-@Schema(description = "MessageTemplate对象", description = "消息模版")
+@Schema(description = "MessageTemplate对象")
 public class MessageTemplateEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;

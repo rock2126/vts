@@ -24,7 +24,7 @@ import org.trade.agent.enums.WithdrawalRecordSatusEnum;
  */
 @Data
 @TableName("agent_withdrawal_record")
-@Schema(description = "WithdrawalRecord对象", description = "提现记录表")
+@Schema(description = "WithdrawalRecord对象")
 public class WithdrawalRecordEntity{
 
 	@JsonSerialize(using = ToStringSerializer.class)

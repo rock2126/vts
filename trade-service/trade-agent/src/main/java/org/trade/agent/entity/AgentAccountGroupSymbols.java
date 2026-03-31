@@ -17,7 +17,7 @@ import lombok.Data;
  */
 @Data
 @TableName("agent_account_group_symbols")
-@Schema(description = "AgentAccountGroupSymbols对象", description = "账户组交易对")
+@Schema(description = "AgentAccountGroupSymbols对象")
 public class AgentAccountGroupSymbols {
 
 	@JsonSerialize(using = ToStringSerializer.class)

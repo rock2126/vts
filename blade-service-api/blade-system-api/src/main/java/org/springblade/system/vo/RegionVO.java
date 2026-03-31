@@ -36,7 +36,7 @@ import java.util.List;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "RegionVO对象", description = "行政区划表")
+@Schema(description = "RegionVO对象")
 public class RegionVO extends Region implements INode<RegionVO> {
 	private static final long serialVersionUID = 1L;
 

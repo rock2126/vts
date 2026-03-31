@@ -24,7 +24,7 @@ import java.io.Serializable;
 
 
 @Data
-@Schema(description = "DwReportReqDTO", description = "DwReportReqDTO")
+@Schema(description = "DwReportReqDTO")
 public class DwReportReqDTO implements Serializable {
 
 	private static final long serialVersionUID = 1L;

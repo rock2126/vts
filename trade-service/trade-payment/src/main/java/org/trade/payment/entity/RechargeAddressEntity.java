@@ -37,7 +37,7 @@ import org.springblade.core.tenant.mp.TenantEntity;
  */
 @Data
 @TableName("payment_recharge_address")
-@Schema(description = "RechargeAddress对象", description = "用户充值地址表")
+@Schema(description = "RechargeAddress对象")
 public class RechargeAddressEntity {
 
 	@JsonSerialize(using = ToStringSerializer.class)

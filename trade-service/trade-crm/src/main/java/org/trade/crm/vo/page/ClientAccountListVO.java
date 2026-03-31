@@ -37,7 +37,7 @@ import java.math.BigDecimal;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "ClientAccountListVO对象", description = "客户交易账户")
+@Schema(description = "ClientAccountListVO对象")
 public class ClientAccountListVO extends AccountEntity {
 	private static final long serialVersionUID = 1L;
 

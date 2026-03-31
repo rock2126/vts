@@ -31,7 +31,7 @@ import java.math.BigDecimal;
  * @since 2024-05-11
  */
 @Data
-@Schema(description = "产品最新Ticker数据", description = "产品最新Ticker数据")
+@Schema(description = "产品最新Ticker数据")
 public class SymbolNewTickerVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 

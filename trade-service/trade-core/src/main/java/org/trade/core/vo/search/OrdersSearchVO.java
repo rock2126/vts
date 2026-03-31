@@ -37,7 +37,7 @@ import java.util.Date;
  * @since 2024-04-24
  */
 @Data
-@Schema(description = "Order搜索对象", description = "Order搜索对象")
+@Schema(description = "Order搜索对象")
 public class OrdersSearchVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 

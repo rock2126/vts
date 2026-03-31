@@ -31,7 +31,7 @@ import java.util.Date;
  * @since 2024-12-11
  */
 @Data
-@Schema(description = "WithdrawalOrderResultVO", description = "WithdrawalOrderResultVO")
+@Schema(description = "WithdrawalOrderResultVO")
 public class WithdrawalOrderResultVO {
 
 	@JsonSerialize(using = ToStringSerializer.class)

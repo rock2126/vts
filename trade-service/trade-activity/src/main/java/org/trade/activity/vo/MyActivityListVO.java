@@ -13,7 +13,7 @@ import java.util.Date;
 
 
 @Data
-@Schema(description = "MyActivityListVO", description = "MyActivityListVO")
+@Schema(description = "MyActivityListVO")
 public class MyActivityListVO {
 
 	@Schema(description = "活动订单号")

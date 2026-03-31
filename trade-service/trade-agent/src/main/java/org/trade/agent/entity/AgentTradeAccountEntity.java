@@ -21,7 +21,7 @@ import org.springblade.core.tenant.mp.TenantEntity;
  */
 @Data
 @TableName("agent_trade_account")
-@Schema(description = "TradeAccount对象", description = "交易账户")
+@Schema(description = "TradeAccount对象")
 public class AgentTradeAccountEntity {
 
 

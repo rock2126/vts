@@ -28,7 +28,7 @@ import org.springblade.system.entity.Param;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "ParamVO对象", description = "ParamVO对象")
+@Schema(description = "ParamVO对象")
 public class ParamVO extends Param {
 	private static final long serialVersionUID = 1L;
 

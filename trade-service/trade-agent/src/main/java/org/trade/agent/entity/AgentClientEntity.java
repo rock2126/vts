@@ -19,7 +19,7 @@ import org.springblade.core.tenant.mp.TenantEntity;
  */
 @Data
 @TableName("agent_client")
-@Schema(description = "Client对象", description = "客户端表")
+@Schema(description = "Client对象")
 public class AgentClientEntity{
 
 	@JsonSerialize(using = ToStringSerializer.class)

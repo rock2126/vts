@@ -10,7 +10,7 @@ import java.io.Serializable;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "更新static持仓单", description = "更新static持仓单 ")
+@Schema(description = "更新static持仓单")
 public class StaticUpdateBagOrderVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 

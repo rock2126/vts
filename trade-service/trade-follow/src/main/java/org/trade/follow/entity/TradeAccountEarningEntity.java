@@ -39,7 +39,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("follow_trade_account_earning")
-@Schema(description = "TradeAccountEarning对象", description = "交易账户收益率")
+@Schema(description = "TradeAccountEarning对象")
 public class TradeAccountEarningEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;

@@ -29,7 +29,7 @@ import org.springblade.plugin.email.entity.EmailConfig;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "EmailConfigVO对象", description = "我的邮箱配置")
+@Schema(description = "EmailConfigVO对象")
 public class EmailConfigVO extends EmailConfig {
 	private static final long serialVersionUID = 1L;
 

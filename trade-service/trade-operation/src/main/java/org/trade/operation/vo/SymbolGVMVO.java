@@ -11,7 +11,7 @@ import java.math.BigDecimal;
  * Created by lwb on 2024/10/25.
  */
 @Data
-@Schema(description = "平台交易额", description = "平台交易额")
+@Schema(description = "平台交易额")
 public class SymbolGVMVO {
 
 	@Schema(description = "交易品种")

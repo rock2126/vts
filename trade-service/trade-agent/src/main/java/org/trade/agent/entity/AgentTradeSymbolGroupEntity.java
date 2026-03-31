@@ -19,7 +19,7 @@ import org.springblade.core.tenant.mp.TenantEntity;
  */
 @Data
 @TableName("agent_trade_symbol_group")
-@Schema(description = "TradeSymbolGroup对象", description = "交易品种组")
+@Schema(description = "TradeSymbolGroup对象")
 public class AgentTradeSymbolGroupEntity{
 
 	@JsonSerialize(using = ToStringSerializer.class)

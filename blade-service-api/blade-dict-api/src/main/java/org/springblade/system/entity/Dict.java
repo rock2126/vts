@@ -34,7 +34,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("blade_dict")
-@Schema(description = "Dict对象", description = "Dict对象")
+@Schema(description = "Dict对象")
 public class Dict implements Serializable {
 
 	private static final long serialVersionUID = 1L;

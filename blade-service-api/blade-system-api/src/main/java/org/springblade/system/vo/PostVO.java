@@ -28,7 +28,7 @@ import org.springblade.system.entity.Post;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "PostVO对象", description = "岗位表")
+@Schema(description = "PostVO对象")
 public class PostVO extends Post {
 	private static final long serialVersionUID = 1L;
 

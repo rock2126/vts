@@ -14,7 +14,7 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 
 @Data
-@Schema(description = "账户组品种配置", description = "账户组品种配置 ")
+@Schema(description = "账户组品种配置")
 public class AccountGroupSymbolConfSaveVO implements Serializable {
 
 	private static final long serialVersionUID = 1L;

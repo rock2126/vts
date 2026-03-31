@@ -35,7 +35,7 @@ import java.util.Date;
 @Data
 @TableName("blade_email_inbox")
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "EmailInbox对象", description = "收件箱")
+@Schema(description = "EmailInbox对象")
 public class EmailInbox extends TenantEntity {
 
 	private static final long serialVersionUID = 1L;

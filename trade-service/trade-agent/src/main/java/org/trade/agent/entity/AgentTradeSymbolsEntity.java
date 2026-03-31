@@ -19,7 +19,7 @@ import org.springblade.core.tenant.mp.TenantEntity;
  */
 @Data
 @TableName("agent_trade_symbols")
-@Schema(description = "TradeSymbols对象", description = "交易品种")
+@Schema(description = "TradeSymbols对象")
 public class AgentTradeSymbolsEntity {
 
 

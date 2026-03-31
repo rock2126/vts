@@ -42,7 +42,7 @@ import java.util.Date;
  */
 @Data
 @TableName("payment_channel_language")
-@Schema(description = "渠道多语言", description = "渠道多语言")
+@Schema(description = "渠道多语言")
 public class ChannelLanguageEntity implements Serializable {
 
 	@JsonSerialize(using = ToStringSerializer.class)

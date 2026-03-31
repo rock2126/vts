@@ -30,7 +30,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 @Data
 @TableName("blade_datasource")
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "Datasource对象", description = "数据源配置表")
+@Schema(description = "Datasource对象")
 public class Datasource extends BaseEntity {
 
 	private static final long serialVersionUID = 1L;

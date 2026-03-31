@@ -42,7 +42,7 @@ import java.util.Date;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@Schema(description = "MoneyRecords对象", description = "资金变更记录")
+@Schema(description = "MoneyRecords对象")
 public class MoneyRecordsVO implements Serializable {
 
 	private static final long serialVersionUID = 1L;

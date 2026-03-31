@@ -31,7 +31,7 @@ import java.io.Serializable;
  * @since 2024-05-11
  */
 @Data
-@Schema(description = "BankCard对象", description = "银行卡提交审核")
+@Schema(description = "BankCard对象")
 public class BankCardSubmitVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 

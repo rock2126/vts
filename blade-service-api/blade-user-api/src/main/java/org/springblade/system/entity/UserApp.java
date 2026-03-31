@@ -34,7 +34,7 @@ import lombok.EqualsAndHashCode;
 @Data
 @TableName("blade_user_app")
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "UserApp对象", description = "UserApp对象")
+@Schema(description = "UserApp对象")
 public class UserApp extends Model<UserApp> {
 
 	private static final long serialVersionUID = 1L;

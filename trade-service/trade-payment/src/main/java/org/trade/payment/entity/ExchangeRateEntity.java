@@ -40,7 +40,7 @@ import org.springblade.core.tenant.mp.TenantEntity;
  */
 @Data
 @TableName("payment_exchange_rate")
-@Schema(description = "ExchangeRate对象", description = "汇率管理表")
+@Schema(description = "ExchangeRate对象")
 public class ExchangeRateEntity  implements Serializable {
 
 	@JsonSerialize(using = ToStringSerializer.class)

@@ -43,7 +43,7 @@ import java.util.Date;
  */
 @Data
 @TableName("payment_channel_config")
-@Schema(description = "ChannelConfig对象", description = "渠道管理配置表")
+@Schema(description = "ChannelConfig对象")
 public class ChannelConfigEntity implements Serializable {
 
 	@JsonSerialize(using = ToStringSerializer.class)

@@ -11,7 +11,7 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 
 @Data
-@Schema(description = "订单追加保证金", description = "订单追加保证金 ")
+@Schema(description = "订单追加保证金")
 public class OrderAddMarginSubmitVO implements Serializable {
 
 	private static final long serialVersionUID = 1L;

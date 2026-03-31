@@ -15,7 +15,7 @@ import java.util.List;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "TemplateVO 对象", description = "邮件内容模版")
+@Schema(description = "TemplateVO 对象")
 public class EmailTemplateVO extends EmailTemplate {
 	private static final long serialVersionUID = 1L;
 	@Schema(description = "多语言模板列表")

@@ -33,7 +33,7 @@ import java.util.Date;
  * @since 2024-12-11
  */
 @Data
-@Schema(description = "WithdrawalSearchVO对象", description = "出金订单查询")
+@Schema(description = "WithdrawalSearchVO对象")
 public class WithdrawalOrderSearchDTO {
 
 

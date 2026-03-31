@@ -25,7 +25,7 @@ import org.springblade.core.mp.support.Query;
 import java.io.Serializable;
 
 @Data
-@Schema(description = "DepositOrderDetailReqDTO", description = "DepositOrderDetailReqDTO")
+@Schema(description = "DepositOrderDetailReqDTO")
 public class DepositOrderDetailReqDTO extends Query implements Serializable {
 
 	private static final long serialVersionUID = 1L;

@@ -23,7 +23,7 @@ import java.io.Serializable;
 
 
 @Data
-@Schema(description = "WithdrawalOrderDetailReqDTO", description = "WithdrawalOrderDetailReqDTO")
+@Schema(description = "WithdrawalOrderDetailReqDTO")
 public class WithdrawalOrderDetailReqDTO implements Serializable {
 
 	private static final long serialVersionUID = 1L;

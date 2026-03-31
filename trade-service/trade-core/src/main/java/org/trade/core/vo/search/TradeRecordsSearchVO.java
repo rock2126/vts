@@ -35,7 +35,7 @@ import java.util.Date;
  * @since 2024-04-24
  */
 @Data
-@Schema(description = "TradeRecord搜索对象", description = "TradeRecord搜索对象")
+@Schema(description = "TradeRecord搜索对象")
 public class TradeRecordsSearchVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 

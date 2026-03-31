@@ -25,7 +25,7 @@ import org.trade.agent.enums.StatisticPeriodEnum;
  */
 @Data
 @TableName("agent_rebate_config")
-@Schema(description = "RebateConfig对象", description = "代理商返佣配置表")
+@Schema(description = "RebateConfig对象")
 public class RebateConfigEntity {
 
 

@@ -13,7 +13,7 @@ import org.springblade.plugin.email.entity.EmailStrategy;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "EmailStrategyVO 对象", description = "邮件发送策略")
+@Schema(description = "EmailStrategyVO 对象")
 public class EmailStrategyVO extends EmailStrategy {
 	private static final long serialVersionUID = 1L;
 	/**

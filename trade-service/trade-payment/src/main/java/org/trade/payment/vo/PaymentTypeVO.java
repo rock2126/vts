@@ -33,7 +33,7 @@ import java.math.BigDecimal;
  * @since 2024-12-10
  */
 @Data
-@Schema(description = "支付方式", description = "支付方式")
+@Schema(description = "支付方式")
 public class PaymentTypeVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 

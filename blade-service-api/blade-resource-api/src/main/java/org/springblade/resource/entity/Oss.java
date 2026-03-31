@@ -30,7 +30,7 @@ import org.springblade.core.tenant.mp.TenantEntity;
 @Data
 @TableName("blade_oss")
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "Oss对象", description = "Oss对象")
+@Schema(description = "Oss对象")
 public class Oss extends TenantEntity {
 
 	private static final long serialVersionUID = 1L;

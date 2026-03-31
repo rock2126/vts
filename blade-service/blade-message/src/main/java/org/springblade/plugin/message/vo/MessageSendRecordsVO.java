@@ -32,7 +32,7 @@ import java.util.Date;
 
 
 @Data
-@Schema(description = "MessageSendRecordsVO对象", description = "发送站内信")
+@Schema(description = "MessageSendRecordsVO对象")
 public class MessageSendRecordsVO extends MessageSendRecordsEntity {
 
 	private static final long serialVersionUID = 1L;

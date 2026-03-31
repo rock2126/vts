@@ -41,7 +41,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("follow_lead_orders")
-@Schema(description = "LeadOrders对象", description = "带单人订单")
+@Schema(description = "LeadOrders对象")
 public class LeadOrdersEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;

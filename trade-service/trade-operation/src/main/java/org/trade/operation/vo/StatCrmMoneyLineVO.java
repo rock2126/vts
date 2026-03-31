@@ -7,7 +7,7 @@ import lombok.Data;
  * Created by lwb on 2024/9/11.
  */
 @Data
-@Schema(description = "crm首页运营数据图表", description = "crm首页运营数据图表")
+@Schema(description = "crm首页运营数据图表")
 public class StatCrmMoneyLineVO {
 
 	@Schema(description = "日期时间")

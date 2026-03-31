@@ -8,7 +8,7 @@ import org.trade.core.entity.TradeRecordsEntity;
  * Created by lwb on 2024/11/19.
  */
 @Data
-@Schema(description = "成交记录", description = "成交记录VO")
+@Schema(description = "成交记录")
 public class TradeRecordsVO extends TradeRecordsEntity {
 
 	@Schema(description = "用户分组ID")

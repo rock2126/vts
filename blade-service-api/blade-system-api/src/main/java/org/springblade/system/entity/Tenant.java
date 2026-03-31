@@ -37,7 +37,7 @@ import java.util.Date;
 @Data
 @TableName("blade_tenant")
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "Tenant对象", description = "Tenant对象")
+@Schema(description = "Tenant对象")
 public class Tenant extends BaseEntity {
 
 	private static final long serialVersionUID = 1L;

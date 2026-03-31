@@ -29,7 +29,7 @@ import org.springblade.plugin.email.entity.EmailInbox;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "EmailInboxVO对象", description = "收件箱")
+@Schema(description = "EmailInboxVO对象")
 public class EmailInboxVO extends EmailInbox {
 	private static final long serialVersionUID = 1L;
 

@@ -32,7 +32,7 @@ import java.math.BigDecimal;
  */
 @Data
 @TableName("payment_deposit_fill_order")
-@Schema(description = "DepositFillOrder对象", description = "入金补单表")
+@Schema(description = "DepositFillOrder对象")
 public class DepositFillOrderAddDTO {
 
 	/**

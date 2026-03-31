@@ -17,7 +17,7 @@ import java.util.List;
 
 @Data
 @TableName("activity_first_deposit_config")
-@Schema(description = "first_deposit_config对象", description = "活动配置表")
+@Schema(description = "first_deposit_config对象")
 public class FirstDepositConfigEntity {
 
 	@JsonSerialize(using = ToStringSerializer.class)

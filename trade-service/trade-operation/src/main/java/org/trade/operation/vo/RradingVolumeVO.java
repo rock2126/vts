@@ -10,7 +10,7 @@ import java.math.BigDecimal;
  * Created by lwb on 2024/11/19.
  */
 @Data
-@Schema(description = "成交量", description = "成交量VO")
+@Schema(description = "成交量")
 public class RradingVolumeVO {
 
 	@Schema(description = "月份")

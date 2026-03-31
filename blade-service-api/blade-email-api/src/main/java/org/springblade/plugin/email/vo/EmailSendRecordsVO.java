@@ -5,7 +5,7 @@ import lombok.Data;
 import org.springblade.plugin.email.entity.EmailSendRecordsEntity;
 
 @Data
-@Schema(description = "EmailSendRecordsVO对象", description = "发送邮箱")
+@Schema(description = "EmailSendRecordsVO对象")
 public class EmailSendRecordsVO extends EmailSendRecordsEntity {
 	private static final long serialVersionUID = 1L;
 

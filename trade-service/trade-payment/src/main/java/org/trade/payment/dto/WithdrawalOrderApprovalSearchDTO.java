@@ -27,7 +27,7 @@ import org.trade.payment.enums.WOrdrderSatusEnum;
  * @since 2024-12-11
  */
 @Data
-@Schema(description = "WithdrawalOrderApprovalSearchVO对象", description = "出金审批列表查询")
+@Schema(description = "WithdrawalOrderApprovalSearchVO对象")
 public class WithdrawalOrderApprovalSearchDTO {
 
 	@Schema(description = "交易账户")

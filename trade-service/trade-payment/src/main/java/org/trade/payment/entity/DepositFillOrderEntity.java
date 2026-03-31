@@ -38,7 +38,7 @@ import org.trade.payment.enums.DFOrdrderSatusEnum;
  */
 @Data
 @TableName("payment_deposit_fill_order")
-@Schema(description = "DepositFillOrder对象", description = "入金补单表")
+@Schema(description = "DepositFillOrder对象")
 public class DepositFillOrderEntity {
 	@JsonSerialize(using = ToStringSerializer.class)
 	@Schema(description = "主键")

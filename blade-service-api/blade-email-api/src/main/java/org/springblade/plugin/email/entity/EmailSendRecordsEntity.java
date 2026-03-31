@@ -40,7 +40,7 @@ import java.util.Date;
  */
 @Data
 @TableName("blade_email_send_records")
-@Schema(description = "blade_email_send_records对象", description = "发送邮件")
+@Schema(description = "blade_email_send_records对象")
 public class EmailSendRecordsEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;

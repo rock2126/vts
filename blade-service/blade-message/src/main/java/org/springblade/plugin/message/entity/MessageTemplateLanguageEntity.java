@@ -38,7 +38,7 @@ import java.util.Date;
  */
 @Data
 @TableName("blade_message_template_language")
-@Schema(description = "MessageTemplateLanguage对象", description = "消息模版多语言")
+@Schema(description = "MessageTemplateLanguage对象")
 public class MessageTemplateLanguageEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;

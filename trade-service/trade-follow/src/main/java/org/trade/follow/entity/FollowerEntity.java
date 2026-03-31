@@ -42,7 +42,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("follow_follower")
-@Schema(description = "Follower对象", description = "跟单人")
+@Schema(description = "Follower对象")
 public class FollowerEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;

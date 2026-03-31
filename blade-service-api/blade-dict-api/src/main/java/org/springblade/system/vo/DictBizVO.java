@@ -35,7 +35,7 @@ import java.util.List;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "DictBizVO对象", description = "DictBizVO对象")
+@Schema(description = "DictBizVO对象")
 public class DictBizVO extends DictBiz implements INode<DictBizVO> {
 	private static final long serialVersionUID = 1L;
 	/**

@@ -37,7 +37,7 @@ import java.util.Date;
  */
 @Data
 @TableName("blade_message_send_records")
-@Schema(description = "blade_message_send_records对象", description = "发送站内信")
+@Schema(description = "blade_message_send_records对象")
 public class MessageSendRecordsEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;

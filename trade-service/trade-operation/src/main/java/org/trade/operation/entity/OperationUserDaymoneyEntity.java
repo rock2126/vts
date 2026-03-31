@@ -16,7 +16,7 @@ import java.util.Date;
  */
 @Data
 @TableName("operation_user_daymoney")
-@Schema(description = "每天账户余额记录对象", description = "每天账户余额记录表")
+@Schema(description = "每天账户余额记录对象")
 public class OperationUserDaymoneyEntity {
 
 	@Schema(description = "ID")

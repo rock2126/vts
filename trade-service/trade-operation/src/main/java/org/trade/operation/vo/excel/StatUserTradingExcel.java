@@ -17,7 +17,7 @@ import java.util.Date;
  * Created by lwb on 2024/11/26.
  */
 @Data
-@Schema(description = "用户交易排行Excel导出", description = "用户交易排行Excel导出")
+@Schema(description = "用户交易排行Excel导出")
 @ColumnWidth(25)
 @HeadRowHeight(20)
 @ContentRowHeight(18)

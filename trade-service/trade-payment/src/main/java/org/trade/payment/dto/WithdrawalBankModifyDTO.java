@@ -6,7 +6,7 @@ import lombok.Data;
 import jakarta.validation.constraints.NotNull;
 
 @Data
-@Schema(description = "WithdrawalAddressModifyDTO", description = "WithdrawalAddressModifyDTO")
+@Schema(description = "WithdrawalAddressModifyDTO")
 public class WithdrawalBankModifyDTO {
 
 	@Schema(description = "id")

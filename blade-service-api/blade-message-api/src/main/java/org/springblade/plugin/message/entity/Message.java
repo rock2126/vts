@@ -24,7 +24,7 @@ import java.time.LocalDateTime;
 @Data
 @TableName("blade_message")
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "消息详情表", description = "消息详情表")
+@Schema(description = "消息详情表")
 public class Message extends BaseEntity {
 
 	private static final long serialVersionUID = 1L;

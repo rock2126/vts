@@ -39,7 +39,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("follow_follower_record")
-@Schema(description = "Follower对象", description = "跟单人记录")
+@Schema(description = "Follower对象")
 public class FollowerRecordEntity implements Serializable {
 
     private static final long serialVersionUID = 1L;

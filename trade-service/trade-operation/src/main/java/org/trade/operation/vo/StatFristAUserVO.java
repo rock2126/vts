@@ -14,7 +14,7 @@ import java.util.Date;
  * Created by lwb on 2024/8/31.
  */
 @Data
-@Schema(description = "客户统计", description = "客户统计报表")
+@Schema(description = "客户统计")
 public class StatFristAUserVO {
 
 	@Schema(description = "账户ID")

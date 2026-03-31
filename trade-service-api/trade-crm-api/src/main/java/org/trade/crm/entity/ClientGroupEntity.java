@@ -35,7 +35,7 @@ import org.trade.crm.enums.RegisterWay;
  */
 @Data
 @TableName("crm_client_group")
-@Schema(description = "ClientGroup对象", description = "客户用户组")
+@Schema(description = "ClientGroup对象")
 @EqualsAndHashCode(callSuper = true)
 public class ClientGroupEntity extends TenantEntity {
 

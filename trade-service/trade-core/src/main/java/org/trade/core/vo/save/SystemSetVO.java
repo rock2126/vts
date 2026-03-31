@@ -11,7 +11,7 @@ import java.io.Serializable;
  * 系统设置
  */
 @Data
-@Schema(description = "系统设置", description = "系统设置")
+@Schema(description = "系统设置")
 public class SystemSetVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 

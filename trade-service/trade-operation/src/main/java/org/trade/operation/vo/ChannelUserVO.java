@@ -12,7 +12,7 @@ import java.util.Date;
  * Created by lwb on 2024/9/12.
  */
 @Data
-@Schema(description = "用户渠道VO", description = "用户渠道VO")
+@Schema(description = "用户渠道VO")
 public class ChannelUserVO {
 
 	@Schema(description = "用户ID")

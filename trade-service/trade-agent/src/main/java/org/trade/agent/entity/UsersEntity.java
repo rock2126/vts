@@ -26,7 +26,7 @@ import jakarta.validation.constraints.NotBlank;
  */
 @Data
 @TableName("agent_users")
-@Schema(description = "Users对象", description = "代理商用户")
+@Schema(description = "Users对象")
 public class UsersEntity{
 
 

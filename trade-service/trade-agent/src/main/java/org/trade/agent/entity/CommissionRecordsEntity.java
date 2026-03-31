@@ -27,7 +27,7 @@ import org.trade.agent.enums.TradeDirectionEnum;
  */
 @Data
 @TableName("agent_commission_records")
-@Schema(description = "CommissionRecords对象", description = "代理商返佣记录表")
+@Schema(description = "CommissionRecords对象")
 public class CommissionRecordsEntity{
 
 	@JsonSerialize(using = ToStringSerializer.class)

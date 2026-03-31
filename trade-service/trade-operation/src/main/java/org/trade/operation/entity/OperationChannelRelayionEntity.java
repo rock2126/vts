@@ -10,7 +10,7 @@ import java.util.Date;
 
 @Data
 @TableName("operation_channel_relayion")
-@Schema(description = "渠道关系表", description = "渠道关系表")
+@Schema(description = "渠道关系表")
 public class OperationChannelRelayionEntity {
 
 	@Schema(description = "用户ID")

@@ -39,7 +39,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("follow_lead")
-@Schema(description = "Lead对象", description = "带单人")
+@Schema(description = "Lead对象")
 public class LeadEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;

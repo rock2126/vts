@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("blade_mq_message")
-@Schema(description = "mq消息可靠记录表", description = "mq消息可靠记录表")
+@Schema(description = "mq消息可靠记录表")
 @Builder
 public class MqMessage{
 

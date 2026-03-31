@@ -31,7 +31,7 @@ import org.springblade.core.tenant.mp.TenantEntity;
 @Data
 @TableName("blade_email_outbox")
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "EmailOutbox对象", description = "发件箱")
+@Schema(description = "EmailOutbox对象")
 public class EmailOutbox extends TenantEntity {
 
 	private static final long serialVersionUID = 1L;

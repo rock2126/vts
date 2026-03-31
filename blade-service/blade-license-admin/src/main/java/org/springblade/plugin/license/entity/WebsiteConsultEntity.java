@@ -34,7 +34,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("tb_website_consult")
-@Schema(description = "WebsiteConsult对象", description = "官网留言咨询")
+@Schema(description = "WebsiteConsult对象")
 public class WebsiteConsultEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;

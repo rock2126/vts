@@ -34,7 +34,7 @@ import java.util.List;
  * @since 2024-12-10
  */
 @Data
-@Schema(description = "ChannelConfig对象", description = "渠道管理配置表")
+@Schema(description = "ChannelConfig对象")
 public class ChannelStatusUpdateDTO implements Serializable {
 
 	@NotNull(message = "{param.not_null}")

@@ -30,7 +30,7 @@ import org.springblade.core.mp.base.BaseEntity;
 @Data
 @TableName("blade_scope_api")
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "ApiScope对象", description = "ApiScope对象")
+@Schema(description = "ApiScope对象")
 public class ApiScope extends BaseEntity {
 
 	private static final long serialVersionUID = 1L;

@@ -41,7 +41,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("follow_follower_orders")
-@Schema(description = "FollowerOrders对象", description = "跟单人订单")
+@Schema(description = "FollowerOrders对象")
 public class FollowerOrdersEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;

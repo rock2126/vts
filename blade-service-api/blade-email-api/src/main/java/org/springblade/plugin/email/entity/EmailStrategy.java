@@ -17,7 +17,7 @@ import org.springblade.core.tenant.mp.TenantEntity;
 @Data
 @TableName("blade_email_strategy")
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "Strategy对象", description = "邮件发送策略")
+@Schema(description = "Strategy对象")
 public class EmailStrategy extends TenantEntity {
 
 	private static final long serialVersionUID = 1L;

@@ -27,7 +27,7 @@ import java.util.Date;
 
 
 @Data
-@Schema(description = "WithdrawalOrderReqDTO", description = "WithdrawalOrderReqDTO")
+@Schema(description = "WithdrawalOrderReqDTO")
 public class WithdrawalOrderReqDTO extends Query implements Serializable {
 
 	private static final long serialVersionUID = 1L;

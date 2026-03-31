@@ -34,7 +34,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("blade_code")
-@Schema(description = "Code对象", description = "Code对象")
+@Schema(description = "Code对象")
 public class Code implements Serializable {
 
 	private static final long serialVersionUID = 1L;

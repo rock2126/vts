@@ -19,7 +19,7 @@ import java.util.Date;
  * @since 2024-12-11
  */
 @Data
-@Schema(description = "DepositOrder对象", description = "入金订单表")
+@Schema(description = "DepositOrder对象")
 public class DepositOrderReviewPageVO extends DepositOrderEntity {
 
 	@Schema(description = "主键ID")

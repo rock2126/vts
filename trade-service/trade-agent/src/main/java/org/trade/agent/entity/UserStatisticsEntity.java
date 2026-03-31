@@ -21,7 +21,7 @@ import org.springblade.core.tenant.mp.TenantEntity;
  */
 @Data
 @TableName("agent_user_statistics")
-@Schema(description = "UserStatistics对象", description = "用户交易统计表")
+@Schema(description = "UserStatistics对象")
 public class UserStatisticsEntity{
 	@JsonSerialize(using = ToStringSerializer.class)
 	@Schema(description = "主键")

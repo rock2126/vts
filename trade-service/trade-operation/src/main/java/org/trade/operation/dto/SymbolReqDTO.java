@@ -27,7 +27,7 @@ import java.io.Serializable;
 
 
 @Data
-@Schema(description = "SymbolReqDTO", description = "SymbolReqDTO")
+@Schema(description = "SymbolReqDTO")
 public class SymbolReqDTO extends Query implements Serializable {
 
 	private static final long serialVersionUID = 1L;

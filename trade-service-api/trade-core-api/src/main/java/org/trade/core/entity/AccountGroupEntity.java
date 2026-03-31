@@ -41,7 +41,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("trade_account_group")
-@Schema(description = "AccountGroup对象", description = "交易账户组")
+@Schema(description = "AccountGroup对象")
 public class AccountGroupEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;

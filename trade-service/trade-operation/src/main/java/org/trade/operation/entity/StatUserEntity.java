@@ -21,7 +21,7 @@ import java.util.Date;
  */
 @Data
 @TableName("operation_stat_user")
-@Schema(description = "statUser对象", description = "统计平台报表数据")
+@Schema(description = "statUser对象")
 public class StatUserEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;

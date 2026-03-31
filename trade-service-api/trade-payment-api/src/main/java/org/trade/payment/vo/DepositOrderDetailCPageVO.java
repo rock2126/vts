@@ -31,7 +31,7 @@ import java.util.Date;
 
 
 @Data
-@Schema(description = "DepositOrderDetailCPageVO", description = "DepositOrderDetailCPageVO")
+@Schema(description = "DepositOrderDetailCPageVO")
 public class DepositOrderDetailCPageVO implements Serializable {
 
 	private static final long serialVersionUID = 1L;

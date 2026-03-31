@@ -31,7 +31,7 @@ import org.springblade.system.entity.User;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "UserVO对象", description = "UserVO对象")
+@Schema(description = "UserVO对象")
 public class UserVO extends User {
 	private static final long serialVersionUID = 1L;
 

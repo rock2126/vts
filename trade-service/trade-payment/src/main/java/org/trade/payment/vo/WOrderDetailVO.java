@@ -23,7 +23,7 @@ import org.trade.payment.entity.WithdrawalOrderEntity;
 
 
 @Data
-@Schema(description = "WOrderDetailVO", description = "WOrderDetailVO")
+@Schema(description = "WOrderDetailVO")
 public class WOrderDetailVO extends WithdrawalOrderEntity {
 
 

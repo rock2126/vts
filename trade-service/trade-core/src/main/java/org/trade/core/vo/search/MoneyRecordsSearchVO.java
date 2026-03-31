@@ -34,7 +34,7 @@ import java.util.Date;
  * @since 2024-04-24
  */
 @Data
-@Schema(description = "资金记录搜索对象", description = "资金记录搜索对象")
+@Schema(description = "资金记录搜索对象")
 public class MoneyRecordsSearchVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 

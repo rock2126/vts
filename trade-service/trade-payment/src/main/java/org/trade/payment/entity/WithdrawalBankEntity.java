@@ -37,7 +37,7 @@ import java.util.Date;
  */
 @Data
 @TableName("payment_withdrawal_bank")
-@Schema(description = "WithdrawalBankEntity", description = "WithdrawalBankEntity")
+@Schema(description = "WithdrawalBankEntity")
 public class WithdrawalBankEntity implements Serializable {
 
 	@JsonSerialize(using = ToStringSerializer.class)

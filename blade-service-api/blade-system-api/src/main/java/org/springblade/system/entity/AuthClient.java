@@ -31,7 +31,7 @@ import org.springblade.core.mp.base.BaseEntity;
 @Data
 @TableName("blade_client")
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "Client对象", description = "Client对象")
+@Schema(description = "Client对象")
 public class AuthClient extends BaseEntity {
 
 	private static final long serialVersionUID = 1L;

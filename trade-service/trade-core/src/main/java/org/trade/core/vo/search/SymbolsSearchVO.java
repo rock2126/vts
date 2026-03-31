@@ -32,7 +32,7 @@ import java.io.Serializable;
  * @since 2024-04-24
  */
 @Data
-@Schema(description = "Symbols搜索对象", description = "Symbols搜索对象")
+@Schema(description = "Symbols搜索对象")
 public class SymbolsSearchVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 

@@ -30,7 +30,7 @@ import org.springblade.core.tenant.mp.TenantEntity;
 @Data
 @TableName("blade_post")
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "Post对象", description = "岗位表")
+@Schema(description = "Post对象")
 public class Post extends TenantEntity {
 
 	private static final long serialVersionUID = 1L;

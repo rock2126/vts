@@ -36,7 +36,7 @@ import org.springblade.core.tenant.mp.TenantEntity;
  */
 @Data
 @TableName("payment_withdrawal_address")
-@Schema(description = "WithdrawalAddress对象", description = "用户出金地址管理表")
+@Schema(description = "WithdrawalAddress对象")
 public class WithdrawalAddressEntity  {
 
 

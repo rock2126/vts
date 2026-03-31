@@ -11,7 +11,7 @@ import java.io.Serializable;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "通用日志查询", description = "通用日志查询")
+@Schema(description = "通用日志查询")
 public class LogUsualSearchVO  extends LogSearchVO {
 	private static final long serialVersionUID = 1L;
 

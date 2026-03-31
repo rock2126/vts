@@ -22,7 +22,7 @@ import org.trade.agent.enums.TradeDirectionEnum;
  */
 @Data
 @TableName("agent_trade_records")
-@Schema(description = "TradeRecords对象", description = "交易记录表")
+@Schema(description = "TradeRecords对象")
 public class AgentTradeRecordsEntity extends BaseRecord {
 
 	@JsonSerialize(using = ToStringSerializer.class)

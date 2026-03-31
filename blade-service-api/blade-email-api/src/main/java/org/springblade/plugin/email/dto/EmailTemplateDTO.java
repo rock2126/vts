@@ -15,7 +15,7 @@ import java.util.List;
  * @since 2020-02-24
  */
 @Data
-@Schema(description = "Template对象", description = "邮件内容模版")
+@Schema(description = "Template对象")
 public class EmailTemplateDTO extends EmailTemplate {
 
     private static final long serialVersionUID = 1L;

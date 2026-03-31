@@ -30,7 +30,7 @@ import java.math.BigDecimal;
  * @since 2024-12-12
  */
 @Data
-@Schema(description = "DepositFillOrder对象", description = "入金补单表")
+@Schema(description = "DepositFillOrder对象")
 public class DepositFillOrderUpdateDTO {
 
 	@Schema(description = "ID")

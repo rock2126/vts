@@ -35,7 +35,7 @@ import java.util.Date;
  * @since 2024-04-24
  */
 @Data
-@Schema(description = "TradeRecord搜索对象", description = "TradeRecord搜索对象")
+@Schema(description = "TradeRecord搜索对象")
 public class SimulationTradeRecordsSearchVO extends  TradeRecordsSearchVO {
 	private static final long serialVersionUID = 1L;
 	@Schema(description = "订单类型0真实，1模拟", hidden = true)

@@ -11,7 +11,7 @@ import java.math.BigDecimal;
  * Created by lwb on 2024/8/25.
  */
 @Data
-@Schema(description = "渠道报表", description = "渠道报表")
+@Schema(description = "渠道报表")
 public class StatChannelVO {
 
 	@Schema(description = "日期")

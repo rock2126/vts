@@ -29,7 +29,7 @@ import org.trade.payment.entity.WithdrawalBankEntity;
  * @since 2024-12-11
  */
 @Data
-@Schema(description = "WithdrawalBankPageVO", description = "WithdrawalBankPageVO")
+@Schema(description = "WithdrawalBankPageVO")
 public class WithdrawalBankPageVO extends WithdrawalBankEntity {
 	private static final long serialVersionUID = 1L;
 	@Schema(description = "渠道图标URL地址", requiredMode = Schema.RequiredMode.REQUIRED)

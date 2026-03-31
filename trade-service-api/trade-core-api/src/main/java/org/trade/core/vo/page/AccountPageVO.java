@@ -41,7 +41,7 @@ import java.math.BigDecimal;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "AccountPage对象", description = "交易账户")
+@Schema(description = "AccountPage对象")
 public class AccountPageVO extends AccountEntity {
 	private static final long serialVersionUID = 1L;
 

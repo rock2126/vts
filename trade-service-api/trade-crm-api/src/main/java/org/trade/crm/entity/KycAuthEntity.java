@@ -38,7 +38,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("crm_kyc_auth")
-@Schema(description = "KycAuth对象", description = "KYC身份认证")
+@Schema(description = "KycAuth对象")
 public class KycAuthEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;

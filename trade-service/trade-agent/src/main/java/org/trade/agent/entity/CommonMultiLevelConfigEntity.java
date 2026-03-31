@@ -23,7 +23,7 @@ import org.trade.agent.enums.StatisticPeriodEnum;
  */
 @Data
 @TableName("agent_common_multi_level_config")
-@Schema(description = "CommonMultiLevelConfig对象", description = "代理商公共多层级配置表")
+@Schema(description = "CommonMultiLevelConfig对象")
 public class CommonMultiLevelConfigEntity{
 
 

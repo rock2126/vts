@@ -24,7 +24,7 @@ import org.trade.agent.enums.WithdrawFrequencyEnum;
  */
 @Data
 @TableName("agent_settings")
-@Schema(description = "Settings对象", description = "代理商设置表")
+@Schema(description = "Settings对象")
 public class SettingsEntity {
 
 

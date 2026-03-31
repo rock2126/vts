@@ -39,7 +39,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("market_datasource")
-@Schema(description = "Datasource对象", description = "行情源配置")
+@Schema(description = "Datasource对象")
 public class DatasourceEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;

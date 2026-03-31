@@ -14,7 +14,7 @@ import java.math.BigDecimal;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@Schema(description = "保存K线", description = "保存K线")
+@Schema(description = "保存K线")
 public class SaveKlineVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 

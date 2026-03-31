@@ -28,7 +28,7 @@ import org.springblade.system.entity.RoleMenu;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "RoleMenuVO对象", description = "RoleMenuVO对象")
+@Schema(description = "RoleMenuVO对象")
 public class RoleMenuVO extends RoleMenu {
 	private static final long serialVersionUID = 1L;
 

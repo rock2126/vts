@@ -10,7 +10,7 @@ import org.springblade.common.serialize.BigDecimalSerialize;
 import java.math.BigDecimal;
 
 @Data
-@Schema(description = "产品交易排行", description = "产品交易排行")
+@Schema(description = "产品交易排行")
 public class StatSymbolVO {
 
 	@Schema(description = "产品名称")

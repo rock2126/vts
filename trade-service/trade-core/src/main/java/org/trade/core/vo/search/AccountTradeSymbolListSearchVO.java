@@ -19,7 +19,7 @@ import java.io.Serializable;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@Schema(description = "账户交易品种搜索对象", description = "账户交易品种搜索对象")
+@Schema(description = "账户交易品种搜索对象")
 public class AccountTradeSymbolListSearchVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 

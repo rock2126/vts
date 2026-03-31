@@ -9,7 +9,7 @@ import lombok.Data;
  * Created by lwb on 2024/9/29.
  */
 @Data
-@Schema(description = "用户渠道OV", description = "用户渠道OV")
+@Schema(description = "用户渠道OV")
 public class StatCrmClientGroup {
 
 	@Schema(description = "id")

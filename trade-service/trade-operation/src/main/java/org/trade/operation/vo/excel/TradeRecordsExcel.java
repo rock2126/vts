@@ -23,7 +23,7 @@ import java.util.Date;
  * Created by lwb on 2024/11/27.
  */
 @Data
-@Schema(description = "成交历史Excel导出", description = "成交历史Excel导出")
+@Schema(description = "成交历史Excel导出")
 @ColumnWidth(25)
 @HeadRowHeight(20)
 @ContentRowHeight(18)

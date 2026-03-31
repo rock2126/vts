@@ -24,7 +24,7 @@ import java.util.Date;
  * Created by lwb on 2024/11/27.
  */
 @Data
-@Schema(description = "订单列表Excel导出", description = "订单列表Excel导出")
+@Schema(description = "订单列表Excel导出")
 @ColumnWidth(25)
 @HeadRowHeight(20)
 @ContentRowHeight(18)

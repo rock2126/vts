@@ -32,7 +32,7 @@ import java.util.Date;
  * @since 2024-12-11
  */
 @Data
-@Schema(description = "DepositOrder对象", description = "入金订单表")
+@Schema(description = "DepositOrder对象")
 public class ReceiveResourceQueryDTO extends ReceiveResource {
 
 	@Schema(description = "startTime",hidden = true)

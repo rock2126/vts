@@ -11,7 +11,7 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 
 @Data
-@Schema(description = "跟单分润", description = "跟单分润 ")
+@Schema(description = "跟单分润")
 public class FollowProfitVO implements Serializable {
 
 	private static final long serialVersionUID = 1L;

@@ -18,7 +18,7 @@ import org.springblade.plugin.email.enums.MessageTypeEnum;
 @Data
 @TableName("blade_email_template")
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "Template对象", description = "邮件内容模版")
+@Schema(description = "Template对象")
 public class EmailTemplate extends TenantEntity {
 
     private static final long serialVersionUID = 1L;

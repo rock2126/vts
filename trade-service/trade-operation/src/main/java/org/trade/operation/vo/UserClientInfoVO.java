@@ -17,7 +17,7 @@ import java.util.Date;
  * Created by lwb on 2024/9/6.
  */
 @Data
-@Schema(description = "用户详情", description = "用户详情")
+@Schema(description = "用户详情")
 public class UserClientInfoVO {
 
 	@JsonSerialize(using = ToStringSerializer.class)

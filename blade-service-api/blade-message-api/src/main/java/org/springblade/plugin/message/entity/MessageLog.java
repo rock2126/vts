@@ -25,7 +25,7 @@ import java.util.List;
 @Data
 @TableName("blade_message_log")
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "消息记录表", description = "消息记录表")
+@Schema(description = "消息记录表")
 public class MessageLog extends BaseEntity {
 
 	private static final long serialVersionUID = 1L;

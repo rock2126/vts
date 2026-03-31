@@ -9,7 +9,7 @@ import java.util.List;
  * Created by lwb on 2024/9/7.
  */
 @Data
-@Schema(description = "统计合约订单时长VO", description = "统计合约订单时长")
+@Schema(description = "统计合约订单时长VO")
 public class AccountCloseMinisVO {
 
 	@Schema(description = "时长")

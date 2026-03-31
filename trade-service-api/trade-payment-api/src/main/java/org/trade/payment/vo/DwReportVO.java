@@ -24,7 +24,7 @@ import java.math.BigDecimal;
 import java.util.Date;
 
 @Data
-@Schema(description = "活跃用户表", description = "活跃用户表")
+@Schema(description = "活跃用户表")
 public class DwReportVO implements Serializable {
 
 	private static final long serialVersionUID = 1L;

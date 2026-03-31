@@ -38,7 +38,7 @@ import java.util.Date;
  * @since 2024-12-10
  */
 @Data
-@Schema(description = "渠道多语言", description = "渠道多语言")
+@Schema(description = "渠道多语言")
 public class ChannelLanguageAddDTO implements Serializable {
 
 	@JsonSerialize(using = ToStringSerializer.class)

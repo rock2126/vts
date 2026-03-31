@@ -30,7 +30,7 @@ import java.util.Date;
 
 @Data
 @TableName("activity_first_deposit_order")
-@Schema(description = "FirstDepositOrderEntity", description = "FirstDepositOrderEntity")
+@Schema(description = "FirstDepositOrderEntity")
 public class FirstDepositOrderEntity {
 
 	@JsonSerialize(using = ToStringSerializer.class)

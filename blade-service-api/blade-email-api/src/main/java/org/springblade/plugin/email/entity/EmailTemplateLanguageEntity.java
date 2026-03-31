@@ -39,7 +39,7 @@ import java.util.Date;
  */
 @Data
 @TableName("blade_email_template_language")
-@Schema(description = "EmailTemplateLanguage对象", description = "邮箱模版多语言")
+@Schema(description = "EmailTemplateLanguage对象")
 public class EmailTemplateLanguageEntity extends BaseEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;

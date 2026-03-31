@@ -37,7 +37,7 @@ import org.springblade.core.tenant.mp.TenantEntity;
  */
 @Data
 @TableName("payment_exchange_rate_log")
-@Schema(description = "ExchangeRateLog对象", description = "汇率日志表")
+@Schema(description = "ExchangeRateLog对象")
 public class ExchangeRateLogEntity {
 
 	@JsonSerialize(using = ToStringSerializer.class)

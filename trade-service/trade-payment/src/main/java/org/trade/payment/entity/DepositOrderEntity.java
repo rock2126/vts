@@ -39,7 +39,7 @@ import java.util.Date;
  */
 @Data
 @TableName("payment_deposit_order")
-@Schema(description = "DepositOrder对象", description = "入金订单表")
+@Schema(description = "DepositOrder对象")
 public class DepositOrderEntity {
 
 

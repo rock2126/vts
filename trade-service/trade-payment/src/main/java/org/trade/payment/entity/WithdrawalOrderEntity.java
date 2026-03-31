@@ -39,7 +39,7 @@ import org.trade.payment.enums.WOrdrderSatusEnum;
  */
 @Data
 @TableName("payment_withdrawal_order")
-@Schema(description = "WithdrawalOrder对象", description = "出金订单管理表")
+@Schema(description = "WithdrawalOrder对象")
 public class WithdrawalOrderEntity {
 
 	@JsonSerialize(using = ToStringSerializer.class)

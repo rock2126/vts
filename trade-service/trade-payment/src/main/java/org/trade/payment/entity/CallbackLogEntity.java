@@ -41,7 +41,7 @@ import java.util.Date;
  */
 @Data
 @TableName("payment_callback_log")
-@Schema(description = "CallbackLog对象", description = "充提提币订单回调日志表")
+@Schema(description = "CallbackLog对象")
 public class CallbackLogEntity{
 
 

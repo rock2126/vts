@@ -17,7 +17,7 @@ import java.math.BigDecimal;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@Schema(description = "限价单监听完成DTO", description = "限价单监听完成DTO")
+@Schema(description = "限价单监听完成DTO")
 public class ListenerFinshDTO implements Serializable {
 	private static final long serialVersionUID = 1L;
 

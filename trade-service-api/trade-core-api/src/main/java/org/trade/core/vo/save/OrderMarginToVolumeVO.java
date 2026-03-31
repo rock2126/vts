@@ -16,7 +16,7 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 
 @Data
-@Schema(description = "根据基础保证金计算手数", description = "根据基础保证金计算手数")
+@Schema(description = "根据基础保证金计算手数")
 public class OrderMarginToVolumeVO implements Serializable {
 
 	private static final long serialVersionUID = 1L;

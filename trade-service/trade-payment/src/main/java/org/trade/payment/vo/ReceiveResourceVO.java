@@ -33,7 +33,7 @@ import java.util.Date;
  * @since 2024-12-11
  */
 @Data
-@Schema(description = "ReceiveResourceVO", description = "ReceiveResourceVO")
+@Schema(description = "ReceiveResourceVO")
 public class ReceiveResourceVO extends ReceiveResource {
 
 

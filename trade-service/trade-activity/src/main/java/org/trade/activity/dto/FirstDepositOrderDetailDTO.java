@@ -21,7 +21,7 @@ import lombok.Data;
 
 
 @Data
-@Schema(description = "FirstDepositOrderDetailDTO", description = "FirstDepositOrderDetailDTO")
+@Schema(description = "FirstDepositOrderDetailDTO")
 public class FirstDepositOrderDetailDTO {
 
 

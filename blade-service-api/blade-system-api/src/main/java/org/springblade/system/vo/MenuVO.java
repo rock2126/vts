@@ -35,7 +35,7 @@ import java.util.List;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "MenuVO对象", description = "MenuVO对象")
+@Schema(description = "MenuVO对象")
 public class MenuVO extends Menu implements INode<MenuVO> {
 	private static final long serialVersionUID = 1L;
 

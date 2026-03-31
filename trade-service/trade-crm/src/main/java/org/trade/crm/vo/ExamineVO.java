@@ -34,7 +34,7 @@ import java.util.Date;
  * @since 2024-05-11
  */
 @Data
-@Schema(description = "审核对象", description = "审核")
+@Schema(description = "审核对象")
 public class ExamineVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 

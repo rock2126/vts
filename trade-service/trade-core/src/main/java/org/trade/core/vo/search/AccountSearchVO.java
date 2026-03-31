@@ -31,7 +31,7 @@ import java.io.Serializable;
  * @since 2024-04-24
  */
 @Data
-@Schema(description = "Account搜索对象", description = "Account搜索对象")
+@Schema(description = "Account搜索对象")
 public class AccountSearchVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 

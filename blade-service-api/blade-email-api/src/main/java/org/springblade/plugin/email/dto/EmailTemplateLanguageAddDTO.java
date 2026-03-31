@@ -10,7 +10,7 @@ import lombok.Data;
  * @since 2020-02-24
  */
 @Data
-@Schema(description = "邮件多语言", description = "邮件多语言模板")
+@Schema(description = "邮件多语言")
 public class EmailTemplateLanguageAddDTO {
 
     private static final long serialVersionUID = 1L;

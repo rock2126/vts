@@ -13,7 +13,7 @@ import org.springblade.plugin.email.entity.EmailPlatAddress;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "EmailPlatAddressVO 对象", description = "邮件收件人组配置")
+@Schema(description = "EmailPlatAddressVO 对象")
 public class EmailPlatAddressVO extends EmailPlatAddress {
     private static final long serialVersionUID = 1L;
 

@@ -11,7 +11,7 @@ import java.math.BigDecimal;
  * Created by lwb on 2024/9/1.
  */
 @Data
-@Schema(description = "crm首页统计", description = "crm首页统计")
+@Schema(description = "crm首页统计")
 public class StatCrmMoneyVO {
 
 	@Schema(description = "注册人数")

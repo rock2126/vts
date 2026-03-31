@@ -34,7 +34,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("market_symbol_kline")
-@Schema(description = "SymbolKline对象", description = "产品K线数据")
+@Schema(description = "SymbolKline对象")
 public class SymbolKlineEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;

@@ -14,7 +14,7 @@ import java.util.Date;
 
 @Data
 @TableName("operation_active_user_report_month")
-@Schema(description = "活跃用户报表", description = "活跃用户报表")
+@Schema(description = "活跃用户报表")
 public class OperationActiveUserReportMonthEntity {
 
 	@JsonSerialize(using = ToStringSerializer.class)

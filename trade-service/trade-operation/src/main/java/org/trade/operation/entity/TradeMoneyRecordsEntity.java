@@ -16,7 +16,7 @@ import java.util.Date;
 
 @Data
 @TableName("trade_money_records")
-@Schema(description = "资金变更记录", description = "资金变更记录")
+@Schema(description = "资金变更记录")
 public class TradeMoneyRecordsEntity {
 
 	@JsonSerialize(using = ToStringSerializer.class)

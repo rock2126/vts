@@ -23,7 +23,7 @@ import org.trade.agent.enums.StatisticPeriodEnum;
  */
 @Data
 @TableName("agent_multi_level_config")
-@Schema(description = "MultiLevelConfig对象", description = "代理商多层级配置表")
+@Schema(description = "MultiLevelConfig对象")
 public class MultiLevelConfigEntity{
 	@JsonSerialize(using = ToStringSerializer.class)
 	@Schema(description = "主键")

@@ -27,7 +27,7 @@ import java.util.Date;
 
 
 @Data
-@Schema(description = "FirstDepositOrderStopDTO", description = "FirstDepositOrderStopDTO")
+@Schema(description = "FirstDepositOrderStopDTO")
 public class FirstDepositOrderStopDTO {
 
 	@JsonSerialize(using = ToStringSerializer.class)

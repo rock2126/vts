@@ -35,7 +35,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("market_datasource_sub_alias")
-@Schema(description = "DatasourceSubAlias对象", description = "行情源订阅别名")
+@Schema(description = "DatasourceSubAlias对象")
 public class DatasourceSubAliasEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;

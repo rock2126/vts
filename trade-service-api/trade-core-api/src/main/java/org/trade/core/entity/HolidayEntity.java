@@ -42,7 +42,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("trade_holiday")
-@Schema(description = "Holiday对象", description = "假期日历")
+@Schema(description = "Holiday对象")
 public class HolidayEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;

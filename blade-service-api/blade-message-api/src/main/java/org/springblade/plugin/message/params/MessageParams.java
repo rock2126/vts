@@ -15,7 +15,7 @@ import java.util.List;
  * @since 2021-05-08
  */
 @Data
-@Schema(description = "Message接收参数", description = "Message接收参数")
+@Schema(description = "Message接收参数")
 public class MessageParams {
 
 	private static final long serialVersionUID = 1L;

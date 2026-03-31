@@ -30,7 +30,7 @@ import org.springblade.core.tenant.mp.TenantEntity;
 @Data
 @TableName("blade_sms")
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "Sms对象", description = "短信配置表")
+@Schema(description = "Sms对象")
 public class Sms extends TenantEntity {
 
 	private static final long serialVersionUID = 1L;

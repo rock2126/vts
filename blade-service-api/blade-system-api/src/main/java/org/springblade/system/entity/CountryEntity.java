@@ -36,7 +36,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("blade_country")
-@Schema(description = "Country对象", description = "国家")
+@Schema(description = "Country对象")
 public class CountryEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;

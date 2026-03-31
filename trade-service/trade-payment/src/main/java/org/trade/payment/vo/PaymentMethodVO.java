@@ -31,7 +31,7 @@ import java.math.BigDecimal;
  * @since 2024-12-10
  */
 @Data
-@Schema(description = "出入金方式列表VO", description = "出入金方式列表VO")
+@Schema(description = "出入金方式列表VO")
 public class   PaymentMethodVO {
 	private static final long serialVersionUID = 1L;
 

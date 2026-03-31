@@ -34,7 +34,7 @@ import jakarta.validation.constraints.NotBlank;
  * @since 2024-12-11
  */
 @Data
-@Schema(description = "ReceiveResourceOperationDTO", description = "ReceiveResourceOperationDTO")
+@Schema(description = "ReceiveResourceOperationDTO")
 public class ReceiveResourceOperationDTO extends ReceiveResource {
 
 	@JsonSerialize(using = ToStringSerializer.class)

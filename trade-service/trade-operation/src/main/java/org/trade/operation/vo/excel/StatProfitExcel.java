@@ -15,7 +15,7 @@ import java.math.BigDecimal;
  * Created by lwb on 2024/11/26.
  */
 @Data
-@Schema(description = "盈利产品排行Excel导出", description = "盈利产品排行Excel导出")
+@Schema(description = "盈利产品排行Excel导出")
 @ColumnWidth(25)
 @HeadRowHeight(20)
 @ContentRowHeight(18)

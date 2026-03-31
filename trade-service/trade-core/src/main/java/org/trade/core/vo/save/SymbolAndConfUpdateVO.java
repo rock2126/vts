@@ -12,7 +12,7 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 
 @Data
-@Schema(description = "修改品种", description = "修改品种 ")
+@Schema(description = "修改品种")
 public class SymbolAndConfUpdateVO implements Serializable {
 
 	private static final long serialVersionUID = 1L;

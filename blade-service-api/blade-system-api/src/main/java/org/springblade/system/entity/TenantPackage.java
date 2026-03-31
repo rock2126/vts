@@ -30,7 +30,7 @@ import org.springblade.core.mp.base.BaseEntity;
 @Data
 @TableName("blade_tenant_package")
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "TenantPackage对象", description = "租户产品表")
+@Schema(description = "TenantPackage对象")
 public class TenantPackage extends BaseEntity {
 
 	private static final long serialVersionUID = 1L;

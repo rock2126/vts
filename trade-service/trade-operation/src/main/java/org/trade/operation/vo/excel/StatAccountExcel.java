@@ -15,7 +15,7 @@ import java.math.BigDecimal;
 import java.util.Date;
 
 @Data
-@Schema(description = "客户详情Excel导出", description = "客户详情Excel导出")
+@Schema(description = "客户详情Excel导出")
 @ColumnWidth(25)
 @HeadRowHeight(20)
 @ContentRowHeight(18)

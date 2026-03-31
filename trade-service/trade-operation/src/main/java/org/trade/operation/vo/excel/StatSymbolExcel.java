@@ -14,7 +14,7 @@ import org.springblade.common.serialize.BigDecimalSerialize;
 import java.math.BigDecimal;
 
 @Data
-@Schema(description = "产品交易排行Excel导出", description = "产品交易排行Excel导出")
+@Schema(description = "产品交易排行Excel导出")
 @ColumnWidth(25)
 @HeadRowHeight(20)
 @ContentRowHeight(18)

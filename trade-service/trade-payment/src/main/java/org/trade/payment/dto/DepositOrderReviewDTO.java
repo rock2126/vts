@@ -32,7 +32,7 @@ import java.math.BigDecimal;
  * @since 2024-12-12
  */
 @Data
-@Schema(description = "DepositOrderReviewDTO", description = "DepositOrderReviewDTO")
+@Schema(description = "DepositOrderReviewDTO")
 public class DepositOrderReviewDTO {
 
 	@Schema(description ="主键ID")

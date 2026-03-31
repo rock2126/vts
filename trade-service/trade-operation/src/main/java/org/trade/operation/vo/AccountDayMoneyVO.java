@@ -12,7 +12,7 @@ import java.util.List;
  * Created by lwb on 2024/9/7.
  */
 @Data
-@Schema(description = "客户资产变化对象", description = "客户资产变化")
+@Schema(description = "客户资产变化对象")
 public class AccountDayMoneyVO {
 
 	@Schema(description = "日期")

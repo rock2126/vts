@@ -33,7 +33,7 @@ import java.util.Date;
  * @since 2024-12-11
  */
 @Data
-@Schema(description = "DepositOrderPageVO对象", description = "DepositOrderPageVO")
+@Schema(description = "DepositOrderPageVO对象")
 public class DepositOrderPageVO extends DepositOrderEntity {
 
 	@Schema(description = "userId")

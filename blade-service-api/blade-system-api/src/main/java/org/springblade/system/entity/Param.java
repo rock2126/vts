@@ -30,7 +30,7 @@ import org.springblade.core.mp.base.BaseEntity;
 @Data
 @TableName("blade_param")
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "Param对象", description = "Param对象")
+@Schema(description = "Param对象")
 public class Param extends BaseEntity {
 
 	private static final long serialVersionUID = 1L;

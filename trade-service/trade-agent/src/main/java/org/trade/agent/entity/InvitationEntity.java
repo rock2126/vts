@@ -20,7 +20,7 @@ import java.util.Date;
  */
 @Data
 @TableName("agent_invitation")
-@Schema(description = "invitation对象", description = "代理商邀请")
+@Schema(description = "invitation对象")
 public class InvitationEntity {
 
 

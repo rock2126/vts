@@ -21,7 +21,7 @@ import java.util.Date;
  */
 @Data
 @TableName("agent_users_closure")
-@Schema(description = "UsersClosure对象", description = "代理商闭包表")
+@Schema(description = "UsersClosure对象")
 public class UsersClosureEntity {
 	@JsonSerialize(using = ToStringSerializer.class)
 	@Schema(description = "主键")

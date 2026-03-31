@@ -11,7 +11,7 @@ import java.math.BigDecimal;
  * Created by lwb on 2024/9/5.
  */
 @Data
-@Schema(description = "平台结算金额", description = "平台结算金额")
+@Schema(description = "平台结算金额")
 public class StatCloseMoneyVO {
 
 	@Schema(description = "日期时间")

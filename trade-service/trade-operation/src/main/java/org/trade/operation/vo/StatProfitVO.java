@@ -13,7 +13,7 @@ import java.math.BigDecimal;
  * Created by lwb on 2024/8/2.
  */
 @Data
-@Schema(description = "盈利产品排行", description = "盈利产品排行")
+@Schema(description = "盈利产品排行")
 public class StatProfitVO {
 
 	@Schema(description = "产品名称")

@@ -21,7 +21,7 @@ import org.trade.agent.context.BaseRecord;
  */
 @Data
 @TableName("agent_fund_records")
-@Schema(description = "FundRecords对象", description = "资金出入金记录表")
+@Schema(description = "FundRecords对象")
 public class FundRecordsEntity extends BaseRecord {
 
 	@JsonSerialize(using = ToStringSerializer.class)

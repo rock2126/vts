@@ -38,7 +38,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("trade_bag_order")
-@Schema(description = "BagOrder对象", description = "持仓订单")
+@Schema(description = "BagOrder对象")
 public class BagOrderEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;

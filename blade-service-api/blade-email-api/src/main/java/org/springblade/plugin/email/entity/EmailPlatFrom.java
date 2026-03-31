@@ -15,7 +15,7 @@ import org.springblade.core.tenant.mp.TenantEntity;
 @Data
 @TableName("blade_email_plat_from")
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "EmailPlatFrom对象", description = "平台发件人")
+@Schema(description = "EmailPlatFrom对象")
 public class EmailPlatFrom extends TenantEntity {
 
 	private static final long serialVersionUID = 1L;

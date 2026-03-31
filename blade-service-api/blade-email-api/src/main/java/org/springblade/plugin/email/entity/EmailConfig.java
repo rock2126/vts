@@ -31,7 +31,7 @@ import org.springblade.core.tenant.mp.TenantEntity;
 @Data
 @TableName("blade_email_config")
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "EmailConfig对象", description = "我的邮箱配置")
+@Schema(description = "EmailConfig对象")
 public class EmailConfig extends TenantEntity {
 
 	private static final long serialVersionUID = 1L;

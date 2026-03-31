@@ -33,7 +33,7 @@ import java.util.Date;
  * @since 2024-05-19
  */
 @Data
-@Schema(description = "WithdrawalOrderCPageVO", description = "WithdrawalOrderCPageVO")
+@Schema(description = "WithdrawalOrderCPageVO")
 public class WithdrawalOrderCPageVO implements Serializable {
 
 	private static final long serialVersionUID = 1L;

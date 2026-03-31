@@ -37,7 +37,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("trade_symbol_conf")
-@Schema(description = "SymbolConf对象", description = "交易品种配置")
+@Schema(description = "SymbolConf对象")
 public class SymbolConfEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;

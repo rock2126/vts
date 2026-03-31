@@ -28,7 +28,7 @@ import org.springblade.resource.entity.Sms;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "SmsVO对象", description = "短信配置表")
+@Schema(description = "SmsVO对象")
 public class SmsVO extends Sms {
 	private static final long serialVersionUID = 1L;
 

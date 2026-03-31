@@ -28,7 +28,7 @@ import lombok.Data;
  * @since 2024-12-11
  */
 @Data
-@Schema(description = "WithdrawalAddressPageVO对象", description = "提币地址")
+@Schema(description = "WithdrawalAddressPageVO对象")
 public class WithdrawalAddressPageVO {
 	private static final long serialVersionUID = 1L;
 

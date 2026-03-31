@@ -40,7 +40,7 @@ import java.util.Date;
  */
 @Data
 @TableName("payment_receive_resource")
-@Schema(description = "ReceiveResource", description = "收款资源表")
+@Schema(description = "ReceiveResource")
 public class ReceiveResource {
 
 	@JsonSerialize(using = ToStringSerializer.class)

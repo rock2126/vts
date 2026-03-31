@@ -8,7 +8,7 @@ import org.trade.payment.enums.LanguageEnum;
 import jakarta.validation.constraints.NotNull;
 
 @Data
-@Schema(description = "出入金方式", description = "出入金方式")
+@Schema(description = "出入金方式")
 public class PaymentMethodDTO {
 
 	@Schema(description = "资金类型")

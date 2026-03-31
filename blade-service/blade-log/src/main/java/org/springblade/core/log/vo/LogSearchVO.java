@@ -9,7 +9,7 @@ import java.io.Serializable;
  * Log日志查询
  */
 @Data
-@Schema(description = "Log日志查询", description = "Log日志查询")
+@Schema(description = "Log日志查询")
 public class LogSearchVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 

@@ -28,7 +28,7 @@ import lombok.Data;
  * @since 2024-12-11
  */
 @Data
-@Schema(description = "DepositOrder对象", description = "订单表")
+@Schema(description = "DepositOrder对象")
 public class OrderSearchDTO {
 
 	@Schema(description = "订单ID")

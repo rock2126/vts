@@ -19,7 +19,7 @@ import java.util.Date;
 import java.util.List;
 
 @Data
-@Schema(description = "ChannelConfig详情", description = "ChannelConfig详情")
+@Schema(description = "ChannelConfig详情")
 public class ChannelConfigDetailVO {
 	@JsonSerialize(using = ToStringSerializer.class)
 	@Schema(description = "主键")

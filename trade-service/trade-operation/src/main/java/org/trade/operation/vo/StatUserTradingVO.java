@@ -14,7 +14,7 @@ import java.util.Date;
  * Created by lwb on 2024/8/3.
  */
 @Data
-@Schema(description = "用户交易排行", description = "用户交易排行")
+@Schema(description = "用户交易排行")
 public class StatUserTradingVO {
 
 	@Schema(description = "用户排名")

@@ -19,7 +19,7 @@ import java.util.Date;
  */
 @Data
 @TableName("trade_bag_order")
-@Schema(description = "持仓订单", description = "持仓订单")
+@Schema(description = "持仓订单")
 public class TradeBagOrderEntity {
 
 	@JsonSerialize(using = ToStringSerializer.class)
