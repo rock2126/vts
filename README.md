@@ -121,8 +121,6 @@ make help             # 查看完整命令列表
 |------|------|
 | [DEVELOPMENT.md](DEVELOPMENT.md) | 开发环境配置、构建说明 |
 | [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) | 部署指南（Docker / JAR / systemd） |
-| [GCE_DEPLOYMENT_GUIDE.md](GCE_DEPLOYMENT_GUIDE.md) | GCE 云端部署方案 |
-| [ENV_SETUP.md](ENV_SETUP.md) | 环境变量配置指南 |
 
 ## 服务端口一览
 
