@@ -21,19 +21,57 @@
    - 版本: 3.8+
    - 端口: 5672, 15672
 
-## 二、部署方式
+## 二、部署前置步骤：编译所有项目
+
+> ⚠️ **无论选择哪种部署方式，必须先完整编译所有项目，才能构建镜像或运行 JAR 包。**
+
+### 编译顺序
+
+各模块存在依赖关系，必须按以下顺序编译：
+
+```
+1. bladex-framework      ← 基础框架
+2. blade-common          ← 通用工具
+3. blade-service-api     ← Blade 服务 API
+4. trade-service-api     ← 交易服务 API
+5. trade-datasource-jar  ← 数据源适配器
+6. blade-service         ← Blade 服务集群
+7. trade-service         ← 交易服务集群
+```
+
+### 执行编译
+
+```bash
+# 【推荐】在项目根目录一键完整编译
+make all
+
+# 或快速编译（并行，跳过测试和文档生成）
+make quick
+
+# 或按顺序逐步编译（排查问题用）
+make compile-ordered
+```
+
+编译完成后，所有 JAR 文件位于各模块的 `target/` 目录下：
+
+```bash
+# 查看所有生成的 JAR
+make list-jars
+```
+
+---
+
+## 三、部署方式
 
 ### 方式一：Docker Compose 部署（推荐）
 
-#### 1. 构建镜像
+#### 1. 编译并构建镜像
+
 ```bash
-# 在项目根目录执行完整编译
+# 第一步：完整编译所有模块（必须先执行）
 make all
 
-# 或使用 Maven 编译
-mvn clean package -DskipTests
-
-# 构建所有服务的 Docker 镜像
+# 第二步：构建所有服务的 Docker 镜像
 make docker-build
 ```
 
@@ -41,13 +79,13 @@ make docker-build
 
 **开发环境**:
 ```bash
-cd /Users/jong-un/stellux/script/docker-compose
+cd script/docker-compose
 docker-compose -f docker-compose_dev.yml up -d
 ```
 
 **测试环境**:
 ```bash
-cd /Users/jong-un/stellux/script/docker-compose
+cd script/docker-compose
 docker-compose -f docker-compose_test.yml up -d
 ```
 
@@ -73,6 +111,8 @@ docker-compose down -v
 ---
 
 ### 方式二：直接运行 JAR 包
+
+> ⚠️ 运行前请确保已执行 `make all` 完成全量编译。
 
 #### 1. 配置 Nacos
 
@@ -225,7 +265,7 @@ journalctl -u blade-gateway -f
 
 ---
 
-## 三、服务依赖关系
+## 四、服务依赖关系
 
 ```
 基础设施层:
@@ -254,7 +294,7 @@ journalctl -u blade-gateway -f
 
 ---
 
-## 四、健康检查
+## 五、健康检查
 
 ### 访问地址
 - **API 网关**: http://localhost:8000
@@ -272,7 +312,7 @@ curl http://192.168.5.200:8848/nacos/v1/ns/instance/list?serviceName=blade-gatew
 
 ---
 
-## 五、常见问题
+## 六、常见问题
 
 ### 1. 服务无法注册到 Nacos
 - 检查 Nacos 地址和端口
@@ -294,7 +334,7 @@ curl http://192.168.5.200:8848/nacos/v1/ns/instance/list?serviceName=blade-gatew
 
 ---
 
-## 六、监控与日志
+## 七、监控与日志
 
 ### 日志位置
 - Docker 部署: `./logs/{service-name}/`
@@ -311,7 +351,7 @@ tail -f logs/blade-gateway/blade.log
 
 ---
 
-## 七、更新部署
+## 八、更新部署
 
 ```bash
 # 1. 停止服务
@@ -334,7 +374,7 @@ systemctl start blade-gateway
 
 ---
 
-## 八、安全配置
+## 九、安全配置
 
 ### 生产环境建议
 1. 修改默认密码
