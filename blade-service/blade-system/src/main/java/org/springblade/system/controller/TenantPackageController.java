@@ -47,7 +47,7 @@ import static org.springblade.core.cache.constant.CacheConstant.SYS_CACHE;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/tenant-package")
-@Tag(name = "租户产品包", name = "租户产品包")
+@Tag(name = "租户产品包")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class TenantPackageController extends BladeController {
 

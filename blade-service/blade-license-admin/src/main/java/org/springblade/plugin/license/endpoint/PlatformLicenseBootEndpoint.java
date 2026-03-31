@@ -25,7 +25,7 @@ import static org.springblade.core.plugin.license.common.constant.UtilConstant.A
 @RestController
 @RequestMapping(APPLICATION_LICENSE_NAME + "/platform-license")
 @ApiIgnore
-@Tag(name = "License管理-平台授权管理", name = "License管理-平台授权管理接口")
+@Tag(name = "License管理-平台授权管理接口")
 public class PlatformLicenseBootEndpoint extends PlatformLicenseEndpoint {
 
 	public PlatformLicenseBootEndpoint(IPlatformLicenseService licenseService, BladeRedis bladeRedis, IPlatformTradeAmountService platformTradeAmountService) {

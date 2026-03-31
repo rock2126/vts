@@ -32,7 +32,7 @@ import static org.springblade.plugin.email.constant.EmailConstant.EMAIL_CACHE;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/strategy")
-@Tag(name = "邮件发送策略", name = "邮件发送策略接口")
+@Tag(name = "邮件发送策略接口")
 public class EmailStrategyController extends BladeController {
 
 	private IEmailStrategyService strategyService;

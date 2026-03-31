@@ -32,7 +32,7 @@ import org.trade.operation.job.OperationReportJobHandler;
 @RestController
 @AllArgsConstructor
 @RequestMapping("operationApi/job")
-@Tag(name = "job测试", name = "job测试")
+@Tag(name = "job测试")
 public class JobController extends BladeController {
 
 

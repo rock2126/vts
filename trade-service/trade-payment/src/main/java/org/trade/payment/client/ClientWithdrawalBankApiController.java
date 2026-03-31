@@ -45,7 +45,7 @@ import jakarta.validation.Valid;
 @RestController
 @AllArgsConstructor
 @RequestMapping("paymentClient/withdrawalBank")
-@Tag(name = "客户端出金银行卡管理", name = "客户端出金银行卡管理")
+@Tag(name = "客户端出金银行卡管理")
 public class ClientWithdrawalBankApiController extends BladeController {
 
 	private final IWithdrawalBankService withdrawalBankService;

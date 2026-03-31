@@ -64,7 +64,7 @@ import org.trade.payment.constant.PaymentLockConstant;
 @RestController
 @AllArgsConstructor
 @RequestMapping("paymentApi/callbackLog")
-@Tag(name = "充值提币回调日志", name = "充值提币回调日志")
+@Tag(name = "充值提币回调日志")
 @Slf4j
 public class CallbackLogApiController extends BladeController {
 

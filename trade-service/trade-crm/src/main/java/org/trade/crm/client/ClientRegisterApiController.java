@@ -54,7 +54,7 @@ import java.util.List;
 @AllArgsConstructor
 @Slf4j
 @RequestMapping("crmClient/register")
-@Tag(name = "客户用户注册", name = "客户用户注册接口")
+@Tag(name = "客户用户注册接口")
 public class ClientRegisterApiController extends BladeController {
 
 	private final IClientService clientService;

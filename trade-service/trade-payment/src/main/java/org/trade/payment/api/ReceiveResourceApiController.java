@@ -46,7 +46,7 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 @RequestMapping("paymentApi/receive")
-@Tag(name = "收款资源管理", name = "收款资源管理")
+@Tag(name = "收款资源管理")
 public class ReceiveResourceApiController extends BladeController {
 
 	private final IReceiveResourceService receiveResourceService;

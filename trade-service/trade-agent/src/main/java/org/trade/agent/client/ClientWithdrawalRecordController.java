@@ -51,7 +51,7 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 @RequestMapping("agent/withdrawalRecord")
-@Tag(name = "代理商后台提现记录", name = "代理商后台提现记录")
+@Tag(name = "代理商后台提现记录")
 public class ClientWithdrawalRecordController extends BladeController {
 
 	private final IWithdrawalRecordService withdrawalRecordService;

@@ -45,7 +45,7 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 @RequestMapping("agentApi/users")
-@Tag(name = "运营后台用户列表", name = "运营后台用户列表")
+@Tag(name = "运营后台用户列表")
 public class UsersController extends BladeController {
 
 	private final IUsersService usersService;

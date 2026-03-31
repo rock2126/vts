@@ -57,7 +57,7 @@ import jakarta.validation.constraints.NotBlank;
 @AllArgsConstructor
 @RequestMapping("crmClient/user")
 @PreAuth("hasAnyRole('client')")
-@Tag(name = "客户用户", name = "客户用户接口")
+@Tag(name = "客户用户接口")
 public class ClientUserApiController extends BladeController {
 
 	private final IBankCardService bankCardService;

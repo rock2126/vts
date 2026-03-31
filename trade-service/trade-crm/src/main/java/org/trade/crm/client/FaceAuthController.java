@@ -21,7 +21,7 @@ import jakarta.validation.Valid;
 @AllArgsConstructor
 @RequestMapping("crmClient/face")
 @PreAuth("hasAnyRole('client')")
-@Tag(name = "人脸核身", name = "人脸核身接口")
+@Tag(name = "人脸核身接口")
 public class FaceAuthController extends BladeController {
 
 	private final IKycAuthService kycAuthService;

@@ -58,7 +58,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("system/country")
-@Tag(name = "国家", name = "国家接口")
+@Tag(name = "国家接口")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class CountryController extends BladeController {
 

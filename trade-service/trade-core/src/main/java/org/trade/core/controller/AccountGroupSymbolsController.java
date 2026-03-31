@@ -48,7 +48,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("trade/accountGroupSymbols")
-@Tag(name = "交易账户组关联产品", name = "交易账户组关联产品接口")
+@Tag(name = "交易账户组关联产品接口")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class AccountGroupSymbolsController extends BladeController {
 

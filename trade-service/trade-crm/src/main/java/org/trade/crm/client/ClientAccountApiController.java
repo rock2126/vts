@@ -47,7 +47,7 @@ import java.util.List;
 @AllArgsConstructor
 @RequestMapping("crmClient/account")
 @PreAuth("hasAnyRole('client')")
-@Tag(name = "客户交易账户", name = "客户交易账户接口")
+@Tag(name = "客户交易账户接口")
 public class ClientAccountApiController extends BladeController {
 
 	private final IBankCardService bankCardService;

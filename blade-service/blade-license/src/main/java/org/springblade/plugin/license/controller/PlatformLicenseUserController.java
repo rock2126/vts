@@ -50,7 +50,7 @@ import java.util.stream.Collectors;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/platform-license-user")
-@Tag(name = "License管理-平台授权用户管理", name = "License管理-平台授权用户管理")
+@Tag(name = "License管理-平台授权用户管理")
 public class PlatformLicenseUserController {
 
 	private ITradeAmountRecordsService tradeAmountRecordsService;

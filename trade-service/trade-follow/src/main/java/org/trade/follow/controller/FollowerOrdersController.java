@@ -54,7 +54,7 @@ import jakarta.servlet.http.HttpServletResponse;
 @RestController
 @AllArgsConstructor
 @RequestMapping("follow/followerOrders")
-@Tag(name = "跟单人订单", name = "跟单人订单接口")
+@Tag(name = "跟单人订单接口")
 public class FollowerOrdersController extends BladeController {
 
 	private final IFollowerOrdersService followerOrdersService;

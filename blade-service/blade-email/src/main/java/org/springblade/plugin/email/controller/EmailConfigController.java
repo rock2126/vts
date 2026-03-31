@@ -48,7 +48,7 @@ import static org.springblade.plugin.email.constant.EmailConstant.EMAIL_CACHE;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/config")
-@Tag(name = "我的邮箱配置", name = "我的邮箱配置接口")
+@Tag(name = "我的邮箱配置接口")
 public class EmailConfigController extends BladeController {
 
 	private final IEmailConfigService emailConfigService;

@@ -44,7 +44,7 @@ import static org.springblade.plugin.email.constant.EmailConstant.EMAIL_CACHE;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/emailApi/template")
-@Tag(name = "邮件内容模版", name = "邮件内容模版接口")
+@Tag(name = "邮件内容模版接口")
 public class EmailTemplateApiController extends BladeController {
 
 	private final IEmailTemplateService templateService;

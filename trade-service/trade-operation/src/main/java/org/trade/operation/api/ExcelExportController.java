@@ -50,7 +50,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("operationApi/excelExport")
-@Tag(name = "导出excel", name = "导出excel")
+@Tag(name = "导出excel")
 public class ExcelExportController {
 
 	@Autowired

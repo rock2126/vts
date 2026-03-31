@@ -27,7 +27,7 @@ import jakarta.validation.constraints.NotNull;
 @RestController
 @AllArgsConstructor
 @RequestMapping("followApi/follower")
-@Tag(name = "跟单", name = "跟单人API接口")
+@Tag(name = "跟单人API接口")
 public class FollowerApiController {
 
 	@Autowired

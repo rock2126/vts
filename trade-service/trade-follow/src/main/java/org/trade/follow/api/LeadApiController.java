@@ -38,7 +38,7 @@ import java.util.stream.Collectors;
 @RestController
 @AllArgsConstructor
 @RequestMapping("followApi/lead")
-@Tag(name = "跟单系统模块", name = "带单人API接口")
+@Tag(name = "带单人API接口")
 public class LeadApiController {
 
     @Autowired

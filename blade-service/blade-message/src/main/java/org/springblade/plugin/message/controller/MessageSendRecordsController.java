@@ -42,7 +42,7 @@ import jakarta.validation.Valid;
 @RestController
 @AllArgsConstructor
 @RequestMapping("message/messageSend")
-@Tag(name = "发送站内信", name = "发送站内信")
+@Tag(name = "发送站内信")
 public class MessageSendRecordsController extends BladeController {
 
 	private final IMessageSendRecordsService messageSendRecordsService;

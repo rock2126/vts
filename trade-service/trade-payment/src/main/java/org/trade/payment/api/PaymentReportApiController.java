@@ -51,7 +51,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("paymentApi/report")
-@Tag(name = "报表管理", name = "报表管理")
+@Tag(name = "报表管理")
 public class PaymentReportApiController extends BladeController {
 
 	private final IPaymentReportService paymentReportService;

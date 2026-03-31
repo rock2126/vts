@@ -21,7 +21,7 @@ import org.trade.activity.vo.MyActivityListVO;
 @RestController
 @AllArgsConstructor
 @RequestMapping("activityClient/order")
-@Tag(name = "客户端活动", name = "客户端活动")
+@Tag(name = "客户端活动")
 public class ClientDepositOrderApiController extends BladeController {
 
 	private final IFirstDepositOrderService firstDepositOrderService;

@@ -54,7 +54,7 @@ import static org.springblade.core.cache.constant.CacheConstant.SYS_CACHE;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/post")
-@Tag(name = "岗位", name = "岗位")
+@Tag(name = "岗位")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class PostController extends BladeController {
 

@@ -34,7 +34,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/api/version")
-@Tag(name = "APP版本管理", name = "APP版本管理接口")
+@Tag(name = "APP版本管理接口")
 //@PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class AppVersionManagementController {
 

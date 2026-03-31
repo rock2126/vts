@@ -24,7 +24,7 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 @RequestMapping("agent/user")
-@Tag(name = "用户注册", name = "用户注册")
+@Tag(name = "用户注册")
 public class UserRegController extends BladeController {
 
 	private final IUsersService usersService;

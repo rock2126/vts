@@ -51,7 +51,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("agentApi/settings")
-@Tag(name = "运营后台代理商模式设置", name = "运营后台代理商模式设置")
+@Tag(name = "运营后台代理商模式设置")
 public class SettingsController extends BladeController {
 
 	private final ISettingsService settingsService;

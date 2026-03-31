@@ -50,7 +50,7 @@ import static org.springblade.core.cache.constant.CacheConstant.SYS_CACHE;
 @RestController
 @AllArgsConstructor
 @RequestMapping("api-scope")
-@Tag(name = "接口权限", name = "接口权限")
+@Tag(name = "接口权限")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class ApiScopeController extends BladeController {
 

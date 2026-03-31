@@ -47,7 +47,7 @@ import jakarta.validation.Valid;
 @RestController
 @AllArgsConstructor
 @RequestMapping("paymentApi/depositFillOrder")
-@Tag(name = "后台入金补单管理", name = "后台入金补单管理")
+@Tag(name = "后台入金补单管理")
 public class DepositFillOrderApiController extends BladeController {
 
 	private final IDepositFillOrderService depositFillOrderService;

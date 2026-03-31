@@ -61,7 +61,7 @@ import static org.springblade.system.cache.SysCache.TENANT_TENANT_ID;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/tenant")
-@Tag(name = "租户管理", name = "接口")
+@Tag(name = "接口")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class TenantController extends BladeController {
 

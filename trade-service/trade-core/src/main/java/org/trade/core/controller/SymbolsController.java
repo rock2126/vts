@@ -48,7 +48,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("trade/symbols")
-@Tag(name = "交易品种", name = "交易品种接口")
+@Tag(name = "交易品种接口")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class SymbolsController extends BladeController {
 

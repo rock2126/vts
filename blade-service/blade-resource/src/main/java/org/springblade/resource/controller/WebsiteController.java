@@ -52,7 +52,7 @@ import jakarta.servlet.http.HttpServletResponse;
 @RestController
 @AllArgsConstructor
 @RequestMapping("stellux/website")
-@Tag(name = "StelluX网站内容", name = "StelluX网站内容接口")
+@Tag(name = "StelluX网站内容接口")
 public class WebsiteController extends BladeController {
 
 	private final IWebsiteService websiteService;

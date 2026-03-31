@@ -47,7 +47,7 @@ import java.util.Map;
 @AllArgsConstructor
 @RequestMapping("/usual")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
-@Tag(name = "通用日志", name = "通用日志接口")
+@Tag(name = "通用日志接口")
 public class LogUsualController {
 
 	private final ILogUsualService logService;

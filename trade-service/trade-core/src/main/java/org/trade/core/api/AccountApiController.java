@@ -79,7 +79,7 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 @RequestMapping("coreApi/account")
-@Tag(name = "交易账户", name = "交易账户接口")
+@Tag(name = "交易账户接口")
 public class AccountApiController extends BladeController {
 
 	private final BladeRedis bladeRedis;

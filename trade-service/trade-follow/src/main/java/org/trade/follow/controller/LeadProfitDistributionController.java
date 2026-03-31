@@ -53,7 +53,7 @@ import jakarta.servlet.http.HttpServletResponse;
 @RestController
 @AllArgsConstructor
 @RequestMapping("follow/leadProfitDistribution")
-@Tag(name = "分润表", name = "分润表接口")
+@Tag(name = "分润表接口")
 public class LeadProfitDistributionController extends BladeController {
 
 	private final IProfitSharingRecordService leadProfitDistributionService;

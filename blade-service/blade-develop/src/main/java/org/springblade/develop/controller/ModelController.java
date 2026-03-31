@@ -56,7 +56,7 @@ import java.util.stream.Collectors;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/model")
-@Tag(name = "数据模型表", name = "数据模型表接口")
+@Tag(name = "数据模型表接口")
 public class ModelController extends BladeController {
 
 	private final IModelService modelService;

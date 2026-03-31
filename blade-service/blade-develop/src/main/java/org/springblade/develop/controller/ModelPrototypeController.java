@@ -44,7 +44,7 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/model-prototype")
-@Tag(name = "数据原型表", name = "数据原型表接口")
+@Tag(name = "数据原型表接口")
 public class ModelPrototypeController extends BladeController {
 
 	private final IModelPrototypeService modelPrototypeService;

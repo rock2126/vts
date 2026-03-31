@@ -57,7 +57,7 @@ import java.util.stream.Collectors;
 @RestController
 @AllArgsConstructor
 @RequestMapping("marketApi/kline")
-@Tag(name = "K线数据", name = "K线数据接口")
+@Tag(name = "K线数据接口")
 public class KlineApiController extends BladeController {
 
 	private final BladeRedis bladeRedis;

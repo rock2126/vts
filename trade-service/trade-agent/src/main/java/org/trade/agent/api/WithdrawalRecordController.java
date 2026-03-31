@@ -51,7 +51,7 @@ import jakarta.validation.Valid;
 @RestController
 @AllArgsConstructor
 @RequestMapping("agentApi/withdrawalRecord")
-@Tag(name = "运营后台提现记录", name = "运营后台提现记录")
+@Tag(name = "运营后台提现记录")
 public class WithdrawalRecordController extends BladeController {
 
 	private final IWithdrawalRecordService withdrawalRecordService;

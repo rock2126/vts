@@ -42,7 +42,7 @@ import jakarta.validation.Valid;
 @RestController
 @AllArgsConstructor
 @RequestMapping("emailApi/emailSend")
-@Tag(name = "发送邮件", name = "发送邮件")
+@Tag(name = "发送邮件")
 public class EmailSendRecordsApiController extends BladeController {
 
 	private final IEmailSendRecordsService emailSendRecordsService;

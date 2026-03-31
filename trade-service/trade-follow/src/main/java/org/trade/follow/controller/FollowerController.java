@@ -54,7 +54,7 @@ import jakarta.servlet.http.HttpServletResponse;
 @RestController
 @AllArgsConstructor
 @RequestMapping("follow/follower")
-@Tag(name = "跟单人", name = "跟单人接口")
+@Tag(name = "跟单人接口")
 public class FollowerController extends BladeController {
 
 	private final IFollowerService followerService;

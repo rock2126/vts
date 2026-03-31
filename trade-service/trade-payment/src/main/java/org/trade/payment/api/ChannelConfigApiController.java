@@ -53,7 +53,7 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 @RequestMapping("paymentApi/channelConfig")
-@Tag(name = "渠道管理", name = "渠道管理")
+@Tag(name = "渠道管理")
 public class ChannelConfigApiController extends BladeController {
 
 	private final IChannelConfigService channelConfigService;

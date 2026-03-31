@@ -54,7 +54,7 @@ import jakarta.servlet.http.HttpServletResponse;
 @RestController
 @AllArgsConstructor
 @RequestMapping("follow/lead")
-@Tag(name = "带单人", name = "带单人接口")
+@Tag(name = "带单人接口")
 public class LeadController extends BladeController {
 
 	private final ILeadService leadService;

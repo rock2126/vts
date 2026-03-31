@@ -50,7 +50,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("crm/manager")
-@Tag(name = "经理用户", name = "经理用户接口")
+@Tag(name = "经理用户接口")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class ManagerController extends BladeController {
 

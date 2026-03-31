@@ -62,7 +62,7 @@ import static org.springblade.core.cache.constant.CacheConstant.USER_CACHE;
 @NonDS
 @RestController
 @RequestMapping("/user")
-@Tag(name = "用户", name = "用户")
+@Tag(name = "用户")
 @AllArgsConstructor
 public class UserController {
 

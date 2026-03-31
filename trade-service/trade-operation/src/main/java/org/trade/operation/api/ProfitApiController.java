@@ -22,7 +22,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("operationApi/profit")
-@Tag(name = "盈亏统计API", name = "盈亏统计API")
+@Tag(name = "盈亏统计API")
 public class ProfitApiController {
 
 	private final IProfitService profitService;

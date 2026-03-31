@@ -35,7 +35,7 @@ import jakarta.validation.Valid;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/message")
-@Tag(name = "消息相关接口", name = "消息相关接口")
+@Tag(name = "消息相关接口")
 public class MessageController extends BladeController {
 
 	private final IMessageService messageService;

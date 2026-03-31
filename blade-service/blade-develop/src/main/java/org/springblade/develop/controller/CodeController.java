@@ -56,7 +56,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/code")
-@Tag(name = "代码生成", name = "代码生成")
+@Tag(name = "代码生成")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class CodeController extends BladeController {
 

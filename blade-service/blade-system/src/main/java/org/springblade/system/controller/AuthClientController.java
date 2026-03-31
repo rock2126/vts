@@ -47,7 +47,7 @@ import jakarta.validation.Valid;
 @AllArgsConstructor
 @RequestMapping("/client")
 @ApiIgnore
-@Tag(name = "应用管理", name = "接口")
+@Tag(name = "接口")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class AuthClientController extends BladeController {
 

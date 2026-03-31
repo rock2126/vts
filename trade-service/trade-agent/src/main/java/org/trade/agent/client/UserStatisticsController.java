@@ -34,7 +34,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("agent/count")
-@Tag(name = "代理商后台首页统计", name = "代理商后台首页统计")
+@Tag(name = "代理商后台首页统计")
 public class UserStatisticsController extends BladeController {
 
 	private final IUserStatisticsService userStatisticsService;

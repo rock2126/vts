@@ -48,7 +48,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("crm/kycAuth")
-@Tag(name = "KYC身份认证", name = "KYC身份认证接口")
+@Tag(name = "KYC身份认证接口")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class KycAuthController extends BladeController {
 

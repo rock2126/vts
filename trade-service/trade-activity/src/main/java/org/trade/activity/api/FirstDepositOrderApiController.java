@@ -24,7 +24,7 @@ import jakarta.validation.Valid;
 @RestController
 @AllArgsConstructor
 @RequestMapping("activityApi/order")
-@Tag(name = "首充活动订单", name = "首充活动订单")
+@Tag(name = "首充活动订单")
 public class FirstDepositOrderApiController extends BladeController {
 
 	private final IFirstDepositOrderService firstDepositOrderService;

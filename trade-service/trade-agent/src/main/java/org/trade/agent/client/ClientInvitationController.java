@@ -19,7 +19,7 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 @RequestMapping("agent/inviation")
-@Tag(name = "代理商后台邀请", name = "代理商后台邀请")
+@Tag(name = "代理商后台邀请")
 public class ClientInvitationController extends BladeController {
 
 	private final IInvitationService invitationService;

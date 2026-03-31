@@ -47,7 +47,7 @@ import java.util.UUID;
 @RestController
 @AllArgsConstructor
 @RequestMapping("paymentApi/deposit")
-@Tag(name = "后台入金管理", name = "后台入金管理")
+@Tag(name = "后台入金管理")
 public class DepositOrderApiController extends BladeController {
 
 

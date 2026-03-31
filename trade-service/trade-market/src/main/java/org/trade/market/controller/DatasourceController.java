@@ -55,7 +55,7 @@ import jakarta.servlet.http.HttpServletResponse;
 @RestController
 @AllArgsConstructor
 @RequestMapping("market/datasource")
-@Tag(name = "行情源配置", name = "行情源配置接口")
+@Tag(name = "行情源配置接口")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class DatasourceController extends BladeController {
 

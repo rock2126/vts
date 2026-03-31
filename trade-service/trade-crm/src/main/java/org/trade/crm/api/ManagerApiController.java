@@ -60,7 +60,7 @@ import java.util.Iterator;
 @RestController
 @AllArgsConstructor
 @RequestMapping("crmApi/manager")
-@Tag(name = "系统用户", name = "系统用户接口")
+@Tag(name = "系统用户接口")
 public class ManagerApiController extends BladeController {
 
 	private final IManagerService managerService;

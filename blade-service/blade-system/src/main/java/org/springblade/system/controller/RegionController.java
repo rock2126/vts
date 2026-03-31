@@ -55,7 +55,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/region")
-@Tag(name = "行政区划", name = "行政区划")
+@Tag(name = "行政区划")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class RegionController extends BladeController {
 

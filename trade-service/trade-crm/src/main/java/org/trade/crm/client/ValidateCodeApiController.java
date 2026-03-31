@@ -49,7 +49,7 @@ import jakarta.validation.constraints.NotNull;
 @RestController
 @AllArgsConstructor
 @RequestMapping("crmClient/validateCode")
-@Tag(name = "客户用户验证码", name = "客户用户验证码接口")
+@Tag(name = "客户用户验证码接口")
 public class ValidateCodeApiController extends BladeController {
 
 	private final IClientService clientService;

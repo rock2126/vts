@@ -34,7 +34,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("operationApi/client")
-@Tag(name = "客户统计API", name = "客户统计API")
+@Tag(name = "客户统计API")
 public class PaymentOrderApiController {
 
 	private final IClientService clientService;

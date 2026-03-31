@@ -49,7 +49,7 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 @RequestMapping("paymentClient/common")
-@Tag(name = "客户端支付公共API", name = "客户端支付公共API")
+@Tag(name = "客户端支付公共API")
 public class ClientPaymentCommonApiController extends BladeController {
 
 	private final IChannelConfigService channelConfigService;

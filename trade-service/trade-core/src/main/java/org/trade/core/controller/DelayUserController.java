@@ -61,7 +61,7 @@ import jakarta.servlet.http.HttpServletResponse;
 @AllArgsConstructor
 @RequestMapping("trade/delayUser")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
-@Tag(name = "交易延迟用户记录", name = "交易延迟用户记录接口")
+@Tag(name = "交易延迟用户记录接口")
 public class DelayUserController extends BladeController {
 
 	private final IDelayUserService delayUserService;

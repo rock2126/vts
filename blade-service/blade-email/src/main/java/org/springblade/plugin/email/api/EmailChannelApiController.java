@@ -42,7 +42,7 @@ import jakarta.validation.Valid;
 @RestController
 @AllArgsConstructor
 @RequestMapping("emailApi/emailChannel")
-@Tag(name = "邮箱通道", name = "邮箱通道")
+@Tag(name = "邮箱通道")
 public class EmailChannelApiController extends BladeController {
 
 	private final IEmailChannelService emailChannelService;

@@ -58,7 +58,7 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/search")
-@Tag(name = "信息查询", name = "信息查询")
+@Tag(name = "信息查询")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class SearchController {
 

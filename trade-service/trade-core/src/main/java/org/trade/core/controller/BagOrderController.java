@@ -48,7 +48,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("trade/bagOrder")
-@Tag(name = "持仓订单", name = "持仓订单接口")
+@Tag(name = "持仓订单接口")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class BagOrderController extends BladeController {
 

@@ -51,7 +51,7 @@ import jakarta.validation.constraints.NotNull;
 @RestController
 @AllArgsConstructor
 @RequestMapping("crmApi/client")
-@Tag(name = "客户", name = "客户接口")
+@Tag(name = "客户接口")
 public class ClientApiController extends BladeController {
 
 	private final IClientService clientService;

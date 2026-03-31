@@ -54,7 +54,7 @@ import jakarta.servlet.http.HttpServletResponse;
 @RestController
 @AllArgsConstructor
 @RequestMapping("market/symbolKline")
-@Tag(name = "产品K线数据", name = "产品K线数据接口")
+@Tag(name = "产品K线数据接口")
 public class SymbolKlineController extends BladeController {
 
 	private final ISymbolKlineService symbolKlineService;

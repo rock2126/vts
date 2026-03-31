@@ -50,7 +50,7 @@ import static org.springblade.resource.utils.SmsUtil.*;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/sms/endpoint")
-@Tag(name = "短信服务端点", name = "短信服务端点")
+@Tag(name = "短信服务端点")
 public class SmsEndpoint {
 
 	/**

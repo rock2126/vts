@@ -60,7 +60,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("agentApi/commissionRecords")
-@Tag(name = "运营后台返佣记录", name = "运营后台返佣记录")
+@Tag(name = "运营后台返佣记录")
 public class CommissionRecordsController extends BladeController {
 
 	private final ICommissionRecordsService commissionRecordsService;

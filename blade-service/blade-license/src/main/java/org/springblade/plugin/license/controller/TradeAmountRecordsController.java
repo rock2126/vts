@@ -47,7 +47,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/trade-amount-records")
-@Tag(name = "交易额记录表", name = "交易额记录表接口")
+@Tag(name = "交易额记录表接口")
 public class TradeAmountRecordsController extends BladeController {
 
 	private final ITradeAmountRecordsService tradeAmountRecordsService;

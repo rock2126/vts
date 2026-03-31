@@ -54,7 +54,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("crmApi/clientGroup")
-@Tag(name = "客户用户组", name = "客户用户组接口")
+@Tag(name = "客户用户组接口")
 public class ClientGroupApiController extends BladeController {
 
 	private final IClientGroupService clientGroupService;

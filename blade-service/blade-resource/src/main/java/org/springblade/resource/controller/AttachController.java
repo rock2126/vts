@@ -46,7 +46,7 @@ import jakarta.validation.Valid;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/attach")
-@Tag(name = "附件", name = "附件")
+@Tag(name = "附件")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class AttachController extends BladeController {
 

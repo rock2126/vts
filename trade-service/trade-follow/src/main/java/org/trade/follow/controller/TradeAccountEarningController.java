@@ -54,7 +54,7 @@ import jakarta.servlet.http.HttpServletResponse;
 @RestController
 @AllArgsConstructor
 @RequestMapping("follow/tradeAccountEarning")
-@Tag(name = "交易账户收益率", name = "交易账户收益率接口")
+@Tag(name = "交易账户收益率接口")
 public class TradeAccountEarningController extends BladeController {
 
 	private final ITradeAccountEarningService tradeAccountEarningService;

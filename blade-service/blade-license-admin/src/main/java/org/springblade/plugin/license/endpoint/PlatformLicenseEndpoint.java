@@ -57,7 +57,7 @@ import java.util.UUID;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/platform-license")
-@Tag(name = "License管理-平台授权管理", name = "License管理-平台授权管理接口")
+@Tag(name = "License管理-平台授权管理接口")
 public class PlatformLicenseEndpoint extends BladeController {
 
 	private final IPlatformLicenseService licenseService;

@@ -49,7 +49,7 @@ import java.util.stream.Collectors;
 @RestController
 @AllArgsConstructor
 @RequestMapping("crmClient/public")
-@Tag(name = "公开参数", name = "公开参数接口")
+@Tag(name = "公开参数接口")
 public class ParamPublicApiController {
 
 	private final IDictClient dictClient;

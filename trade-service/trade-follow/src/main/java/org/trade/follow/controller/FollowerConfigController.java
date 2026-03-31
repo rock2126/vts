@@ -54,7 +54,7 @@ import jakarta.servlet.http.HttpServletResponse;
 @RestController
 @AllArgsConstructor
 @RequestMapping("follow/followerConfig")
-@Tag(name = "跟单用户配置", name = "跟单用户配置接口")
+@Tag(name = "跟单用户配置接口")
 public class FollowerConfigController extends BladeController {
 
 	private final IFollowerConfigService followerConfigService;

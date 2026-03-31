@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/client/version")
-@Tag(name = "APP版本管理客户端", name = "APP版本管理客户端")
+@Tag(name = "APP版本管理客户端")
 public class ClientAppVersionManagementController {
 	@Autowired
 	private IAppVersionManagementService versionService;

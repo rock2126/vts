@@ -47,7 +47,7 @@ import java.util.Map;
 @AllArgsConstructor
 @RequestMapping("/error")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
-@Tag(name = "错误日志", name = "错误日志接口")
+@Tag(name = "错误日志接口")
 public class LogErrorController {
 
 	private final ILogErrorService errorLogService;

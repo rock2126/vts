@@ -44,7 +44,7 @@ import jakarta.validation.Valid;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/outbox")
-@Tag(name = "发件箱", name = "发件箱接口")
+@Tag(name = "发件箱接口")
 public class EmailOutboxController extends BladeController {
 
 	private final IEmailOutboxService emailOutboxService;

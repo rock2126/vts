@@ -69,7 +69,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("marketApi/dataSource")
-@Tag(name = "行情数据源", name = "行情数据源接口")
+@Tag(name = "行情数据源接口")
 public class DataSourceApiController extends BladeController {
 
 	private final ISysClient sysClient;

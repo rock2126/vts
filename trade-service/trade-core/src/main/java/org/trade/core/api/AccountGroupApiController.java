@@ -65,7 +65,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("coreApi/accountGroup")
-@Tag(name = "交易账户组", name = "交易账户组接口")
+@Tag(name = "交易账户组接口")
 public class AccountGroupApiController extends BladeController {
 
 	private final ICacheService cacheService;

@@ -50,7 +50,7 @@ import static org.springblade.core.cache.constant.CacheConstant.SYS_CACHE;
 @RestController
 @AllArgsConstructor
 @RequestMapping("data-scope")
-@Tag(name = "数据权限", name = "数据权限")
+@Tag(name = "数据权限")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class DataScopeController extends BladeController {
 

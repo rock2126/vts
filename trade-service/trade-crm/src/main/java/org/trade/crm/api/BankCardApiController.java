@@ -52,7 +52,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("crmApi/bankCard")
-@Tag(name = "银行卡绑定", name = "银行卡绑定接口")
+@Tag(name = "银行卡绑定接口")
 public class BankCardApiController extends BladeController {
 
 	private final IBankCardService bankCardService;

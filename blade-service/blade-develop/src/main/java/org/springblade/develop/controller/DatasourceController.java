@@ -45,7 +45,7 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/datasource")
-@Tag(name = "数据源配置表", name = "数据源配置表接口")
+@Tag(name = "数据源配置表接口")
 public class DatasourceController extends BladeController {
 
 	private final IDatasourceService datasourceService;

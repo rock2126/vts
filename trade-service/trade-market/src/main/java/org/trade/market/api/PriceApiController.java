@@ -50,7 +50,7 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 @RequestMapping("marketApi/price")
-@Tag(name = "报价数据", name = "报价数据接口")
+@Tag(name = "报价数据接口")
 public class PriceApiController extends BladeController {
 
 	/**

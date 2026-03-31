@@ -39,7 +39,7 @@ import java.util.List;
 @AllArgsConstructor
 @RequestMapping("crmClient/client")
 @PreAuth("hasAnyRole('client')")
-@Tag(name = "客户信息", name = "客户信息")
+@Tag(name = "客户信息")
 public class ClientInfoApiController extends BladeController {
 
 	private final IClientService clientService;

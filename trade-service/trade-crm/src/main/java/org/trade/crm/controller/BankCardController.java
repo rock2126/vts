@@ -48,7 +48,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("crm/bankCard")
-@Tag(name = "银行卡", name = "银行卡接口")
+@Tag(name = "银行卡接口")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class BankCardController extends BladeController {
 

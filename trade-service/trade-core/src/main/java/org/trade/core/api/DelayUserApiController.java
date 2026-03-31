@@ -52,7 +52,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("coreApi/delayUser")
-@Tag(name = "交易延迟用户记录", name = "交易延迟用户记录接口")
+@Tag(name = "交易延迟用户记录接口")
 public class DelayUserApiController extends BladeController {
 
 	private final IDelayUserService delayUserService;

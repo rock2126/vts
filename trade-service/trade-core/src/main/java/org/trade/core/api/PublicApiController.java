@@ -48,7 +48,7 @@ import jakarta.validation.constraints.NotNull;
 @RestController
 @AllArgsConstructor
 @RequestMapping("coreApi/public")
-@Tag(name = "公开接口", name = "公开接口接口")
+@Tag(name = "公开接口接口")
 public class PublicApiController extends BladeController {
 
 	private final IOrdersService ordersService;

@@ -58,7 +58,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("message/messageTemplate")
-@Tag(name = "消息模版", name = "消息模版接口")
+@Tag(name = "消息模版接口")
 public class MessageTemplateController extends BladeController {
 
 	private final IMessageTemplateService messageTemplateService;

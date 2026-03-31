@@ -49,7 +49,7 @@ import java.util.stream.Collectors;
 @RestController
 @AllArgsConstructor
 @RequestMapping("resource/public")
-@Tag(name = "公开接口", name = "公开接口接口")
+@Tag(name = "公开接口接口")
 public class PublicApiController {
 
 	private final IWebsiteService websiteService;

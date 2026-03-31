@@ -55,7 +55,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("coreApi/holiday")
-@Tag(name = "假期日历", name = "假期日历接口")
+@Tag(name = "假期日历接口")
 public class HolidayApiController extends BladeController {
 
 	private final IHolidayService holidayService;

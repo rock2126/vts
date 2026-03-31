@@ -52,7 +52,7 @@ import java.util.Set;
 @Slf4j
 @AllArgsConstructor
 @RequestMapping("/oss/endpoint")
-@Tag(name = "对象存储端点", name = "对象存储端点")
+@Tag(name = "对象存储端点")
 public class OssEndpoint {
 
 	private final ImageConfig imageConfig;

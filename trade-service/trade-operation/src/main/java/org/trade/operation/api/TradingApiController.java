@@ -41,7 +41,7 @@ import java.util.*;
 @RestController
 @AllArgsConstructor
 @RequestMapping("operationApi/trading")
-@Tag(name = "交易数据统计", name = "交易数据统计")
+@Tag(name = "交易数据统计")
 public class TradingApiController {
 
 	@Autowired

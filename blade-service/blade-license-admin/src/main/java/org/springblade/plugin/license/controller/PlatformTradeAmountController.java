@@ -76,7 +76,7 @@ import jakarta.servlet.http.HttpServletResponse;
 @RestController
 @AllArgsConstructor
 @RequestMapping("license/platformTradeAmount")
-@Tag(name = "平台交易额记录", name = "平台交易额记录接口")
+@Tag(name = "平台交易额记录接口")
 public class PlatformTradeAmountController extends BladeController {
 
 	private final IPlatformTradeAmountService platformTradeAmountService;

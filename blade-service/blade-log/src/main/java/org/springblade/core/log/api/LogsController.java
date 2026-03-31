@@ -54,7 +54,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/logs")
-@Tag(name = "日志", name = "日志接口")
+@Tag(name = "日志接口")
 public class LogsController {
 
 	private final ILogApiService logApiService;

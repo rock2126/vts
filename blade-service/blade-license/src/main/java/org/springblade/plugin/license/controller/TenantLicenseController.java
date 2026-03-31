@@ -42,7 +42,7 @@ import java.util.stream.Collectors;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/tenant-license")
-@Tag(name = "License管理-租户授权管理", name = "License管理-租户授权管理接口")
+@Tag(name = "License管理-租户授权管理接口")
 public class TenantLicenseController extends BladeController {
 
 	private final ITenantLicenseService licenseService;

@@ -53,7 +53,7 @@ import static org.springblade.core.cache.constant.CacheConstant.RESOURCE_CACHE;
 @AllArgsConstructor
 @RequestMapping("/oss")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
-@Tag(name = "对象存储接口", name = "对象存储接口")
+@Tag(name = "对象存储接口")
 public class OssController extends BladeController {
 
 	private final IOssService ossService;

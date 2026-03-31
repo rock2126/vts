@@ -36,7 +36,7 @@ import org.trade.agent.job.RebateJobService;
 @RestController
 @AllArgsConstructor
 @RequestMapping("agentApi/test")
-@Tag(name = "job测试返佣", name = "job测试返佣")
+@Tag(name = "job测试返佣")
 public class JobController extends BladeController {
 
 	private final RebateJobService rebateJobService;

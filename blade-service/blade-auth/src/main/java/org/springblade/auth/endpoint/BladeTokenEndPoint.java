@@ -59,7 +59,7 @@ import static org.springblade.core.cache.constant.CacheConstant.*;
 @Slf4j
 @RestController
 @AllArgsConstructor
-@Tag(name = "授权认证", name = "授权认证接口")
+@Tag(name = "授权认证接口")
 public class BladeTokenEndPoint {
 
 	private final BladeRedis bladeRedis;

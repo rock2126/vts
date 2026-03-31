@@ -53,7 +53,7 @@ import static org.springblade.core.cache.constant.CacheConstant.RESOURCE_CACHE;
 @AllArgsConstructor
 @RequestMapping("/sms")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
-@Tag(name = "短信配置表", name = "短信配置表接口")
+@Tag(name = "短信配置表接口")
 public class SmsController extends BladeController {
 
 	private final ISmsService smsService;

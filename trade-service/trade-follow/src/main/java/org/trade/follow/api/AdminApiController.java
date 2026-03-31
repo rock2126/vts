@@ -35,7 +35,7 @@ import java.util.stream.Collectors;
 @RestController
 @AllArgsConstructor
 @RequestMapping("followApi/admin")
-@Tag(name = "跟单模块", name = "后台跟单管理")
+@Tag(name = "后台跟单管理")
 public class AdminApiController {
 
     @Autowired

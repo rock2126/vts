@@ -47,7 +47,7 @@ import java.util.Map;
 @AllArgsConstructor
 @RequestMapping("/api")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
-@Tag(name = "API日志", name = "API日志接口")
+@Tag(name = "API日志接口")
 public class LogApiController {
 
 	private final ILogApiService logService;

@@ -18,7 +18,7 @@ import jakarta.validation.Valid;
 @RestController
 @AllArgsConstructor
 @RequestMapping("activityApi/config")
-@Tag(name = "首充活动配置", name = "首充活动配置")
+@Tag(name = "首充活动配置")
 public class FirstDepositConfigApiController extends BladeController {
 
 	private final IFirstDepositConfigService firstDepositConfigService;

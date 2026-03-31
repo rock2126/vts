@@ -52,7 +52,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("crmApi/kycAuth")
-@Tag(name = "KYC认证", name = "KYC认证接口")
+@Tag(name = "KYC认证接口")
 public class KycAuthApiController extends BladeController {
 
 	private final IKycAuthService kycAuthService;

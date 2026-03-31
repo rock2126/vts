@@ -47,7 +47,7 @@ import static org.springblade.core.cache.constant.CacheConstant.PARAM_CACHE;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/param")
-@Tag(name = "参数配置", name = "参数配置")
+@Tag(name = "参数配置")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class ParamController extends BladeController {
 

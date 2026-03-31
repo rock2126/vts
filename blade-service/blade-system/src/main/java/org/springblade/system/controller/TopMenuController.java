@@ -50,7 +50,7 @@ import static org.springblade.core.cache.constant.CacheConstant.SYS_CACHE;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/topmenu")
-@Tag(name = "顶部菜单表", name = "顶部菜单")
+@Tag(name = "顶部菜单")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class TopMenuController extends BladeController {
 

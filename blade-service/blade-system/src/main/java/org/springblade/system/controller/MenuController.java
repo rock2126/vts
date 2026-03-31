@@ -57,7 +57,7 @@ import static org.springblade.core.cache.constant.CacheConstant.MENU_CACHE;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/menu")
-@Tag(name = "菜单", name = "菜单")
+@Tag(name = "菜单")
 public class MenuController extends BladeController {
 
 	private final IMenuService menuService;

@@ -64,7 +64,7 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 @RequestMapping("coreApi/orders")
-@Tag(name = "订单", name = "订单接口")
+@Tag(name = "订单接口")
 public class OrdersApiController extends BladeController {
 
 	private final IBagOrderService bagOrderService;

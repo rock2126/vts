@@ -34,7 +34,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/client-info")
-@Tag(name = "客户端信息管理", name = "客户端信息")
+@Tag(name = "客户端信息")
 public class ClientInfoController extends BladeController {
 
 	private final IClientInfoService clientInfoService;

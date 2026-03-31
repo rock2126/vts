@@ -25,7 +25,7 @@ import jakarta.validation.Valid;
  */
 @RestController
 @AllArgsConstructor
-@Tag(name = "官网咨询", name = "官网咨询接口")
+@Tag(name = "官网咨询接口")
 @RequestMapping("licenseApi/public")
 public class WebsitePublicApiController {
 

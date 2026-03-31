@@ -54,7 +54,7 @@ import static org.springblade.core.cache.constant.CacheConstant.DICT_CACHE;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/dict")
-@Tag(name = "系统字典", name = "系统字典")
+@Tag(name = "系统字典")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class DictController extends BladeController {
 

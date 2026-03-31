@@ -55,7 +55,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("paymentApi/exchangeRateLog")
-@Tag(name = "汇率日志表", name = "汇率历史日志")
+@Tag(name = "汇率历史日志")
 public class ExchangeRateLogApiController extends BladeController {
 
 	private final IExchangeRateLogService exchangeRateLogService;

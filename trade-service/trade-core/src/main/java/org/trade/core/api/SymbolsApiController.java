@@ -63,7 +63,7 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 @RequestMapping("coreApi/symbols")
-@Tag(name = "交易品种", name = "交易品种接口")
+@Tag(name = "交易品种接口")
 public class SymbolsApiController extends BladeController {
 
 	private final ISymbolsService symbolsService;

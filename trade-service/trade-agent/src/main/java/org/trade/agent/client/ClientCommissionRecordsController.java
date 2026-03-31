@@ -45,7 +45,7 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 @RequestMapping("agent/commissionRecords")
-@Tag(name = "代理商后台返佣记录", name = "代理商后台返佣记录")
+@Tag(name = "代理商后台返佣记录")
 public class ClientCommissionRecordsController extends BladeController {
 
 	private final ICommissionRecordsService commissionRecordsService;

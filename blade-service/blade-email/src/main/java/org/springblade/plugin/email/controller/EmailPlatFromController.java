@@ -32,7 +32,7 @@ import static org.springblade.plugin.email.constant.EmailConstant.EMAIL_CACHE;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/plat-from")
-@Tag(name = "平台发件人配置", name = "平台发件人配置接口")
+@Tag(name = "平台发件人配置接口")
 public class EmailPlatFromController extends BladeController {
 
     private IEmailPlatFromService senderService;

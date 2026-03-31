@@ -54,7 +54,7 @@ import jakarta.servlet.http.HttpServletResponse;
 @RestController
 @AllArgsConstructor
 @RequestMapping("license/websiteConsult")
-@Tag(name = "官网留言咨询", name = "官网留言咨询接口")
+@Tag(name = "官网留言咨询接口")
 public class WebsiteConsultController extends BladeController {
 
 	private final IWebsiteConsultService websiteConsultService;

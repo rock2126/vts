@@ -44,7 +44,7 @@ import jakarta.validation.constraints.NotNull;
 @RestController
 @AllArgsConstructor
 @RequestMapping("coreApi/systemSet")
-@Tag(name = "系统参数设置", name = "系统参数设置接口")
+@Tag(name = "系统参数设置接口")
 public class SystemSetApiController extends BladeController {
 
 	private final ISymbolConfService symbolConfService;
