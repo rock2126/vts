@@ -2,7 +2,7 @@ package org.trade.core.feign;
 
 import com.alibaba.fastjson.JSON;
 import io.jsonwebtoken.lang.Assert;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.AllArgsConstructor;
 import org.springblade.common.utils.I18nUtil;
 import org.springblade.core.tool.api.R;
@@ -27,7 +27,7 @@ import org.trade.core.vo.save.OrderMarginToVolumeVO;
 import org.trade.core.vo.save.OrderVolumeToMarginVO;
 import org.trade.core.vo.search.AccountTradeSymbolListSearchVO;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -84,7 +84,7 @@ public class TradeClientImpl implements ITradeClient {
 	 */
 	@Override
 	@PostMapping(API_PREFIX + "/newOrderMargin")
-	@ApiOperation(value = "计算新订单保证金", notes = "传入")
+	@Operation(summary = "计算新订单保证金", description = "传入")
 	public R<String> newOrderMargin(@Valid @RequestBody OrderCreateVO orderCreate) {
 		BigDecimal newOrderMargin = ordersService.newOrderMargin(orderCreate);
 		return R.data(newOrderMargin==null ? null : newOrderMargin.stripTrailingZeros().toPlainString());
@@ -97,7 +97,7 @@ public class TradeClientImpl implements ITradeClient {
 	 */
 	@Override
 	@PostMapping(API_PREFIX + "/orderBaseMargin")
-	@ApiOperation(value = "计算单笔订单基础保证金", notes = "传入")
+	@Operation(summary = "计算单笔订单基础保证金", description = "传入")
 	public R<String> orderBaseMargin(@Valid @RequestBody OrderVolumeToMarginVO orderVolumeToMarginVO) {
 		// 配置信息
 		AccountEntity account = accountService.getAccount(orderVolumeToMarginVO.getTradeAccountId());
@@ -117,7 +117,7 @@ public class TradeClientImpl implements ITradeClient {
 	 */
 	@Override
 	@PostMapping(API_PREFIX + "/baseMarginComputeVolume")
-	@ApiOperation(value = "根据订单基础保证金计算下单手数", notes = "传入")
+	@Operation(summary = "根据订单基础保证金计算下单手数", description = "传入")
 	public R<String> baseMarginComputeVolume(@Valid @RequestBody OrderMarginToVolumeVO orderMarginToVolumeVO) {
 		BigDecimal orderVolume = getMarginToVolume(orderMarginToVolumeVO.getSymbol(), orderMarginToVolumeVO.getTradeAccountId(), orderMarginToVolumeVO.getBuySell(),
 												orderMarginToVolumeVO.getBaseMargin(), orderMarginToVolumeVO.getLeverageMultiple());

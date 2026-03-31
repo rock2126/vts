@@ -16,7 +16,7 @@
  */
 package org.trade.payment.vo;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.util.Date;
@@ -32,13 +32,13 @@ public class UserReportVO {
 	private static final long serialVersionUID = 1L;
 
 
-	@ApiModelProperty(value = "登录账号")
+	@Schema(description = "登录账号")
 	private String account;
 
-	@ApiModelProperty(value = "开始时间")
+	@Schema(description = "开始时间")
 	private String startTime;
 
-	@ApiModelProperty(value = "结束时间")
+	@Schema(description = "结束时间")
 	private String endTime;
 
 

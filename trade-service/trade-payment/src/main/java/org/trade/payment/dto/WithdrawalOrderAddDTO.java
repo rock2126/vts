@@ -18,11 +18,10 @@ package org.trade.payment.dto;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import javax.validation.constraints.*;
+import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
 
 /**
@@ -32,43 +31,43 @@ import java.math.BigDecimal;
  * @since 2024-12-11
  */
 @Data
-@ApiModel(value = "WithdrawalOrderAddVO对象", description = "出金订单表")
+@Schema(description = "WithdrawalOrderAddVO对象", description = "出金订单表")
 public class WithdrawalOrderAddDTO {
 
 
-	@ApiModelProperty(value = "支付渠道ID")
+	@Schema(description = "支付渠道ID")
 	@NotBlank(message = "{param.not_null}")
 	private String channelId;
 
-	@ApiModelProperty(value = "订单金额(基准单位)")
+	@Schema(description = "订单金额(基准单位)")
 	@NotNull(message = "{param.not_null}")
 	private BigDecimal baseOrderAmount;
 
-	@ApiModelProperty(value = "提币地址")
+	@Schema(description = "提币地址")
 	private String address;
 
-	@ApiModelProperty(value = "银行卡")
+	@Schema(description = "银行卡")
 	private String bankCard;
 
-	@ApiModelProperty(value = "银行名称")
+	@Schema(description = "银行名称")
 	private String bankName;
 
-	@ApiModelProperty(value = "交易账户ID")
+	@Schema(description = "交易账户ID")
 	@NotNull(message = "{param.not_null}")
 	private Long tradeAccountId;
 
-	@ApiModelProperty(value = "账户密码")
+	@Schema(description = "账户密码")
 	@NotBlank(message = "{param.not_null}")
 	private String password;
 
-	@ApiModelProperty(value = "手机验证码")
+	@Schema(description = "手机验证码")
 	@NotNull(message = "{param.not_null}")
 	@Pattern(regexp = "^[0-9]+$", message = "验证码必须是数字")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private String phoneCode;
 
 
-	@ApiModelProperty(value = "用户ID",hidden = true)
+	@Schema(description = "用户ID",hidden = true)
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long userId;
 }

@@ -18,8 +18,7 @@ package org.trade.core.vo.search;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.core.enums.SymbolCalculationType;
 import org.trade.core.enums.UsableStatus;
@@ -33,34 +32,34 @@ import java.io.Serializable;
  * @since 2024-04-24
  */
 @Data
-@ApiModel(value = "Symbols搜索对象", description = "Symbols搜索对象")
+@Schema(description = "Symbols搜索对象", description = "Symbols搜索对象")
 public class SymbolsSearchVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 
 	/**
 	 * 品种名称
 	 */
-	@ApiModelProperty(value = "品种名称")
+	@Schema(description = "品种名称")
 	private String symbol;
 	/**
 	 * 品种组ID
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "品种组ID")
+	@Schema(description = "品种组ID")
 	private Long symbolGroupId;
 	/**
 	 * 交易-计算类型
 	 */
-	@ApiModelProperty(value = "交易-计算类型")
+	@Schema(description = "交易-计算类型")
 	private SymbolCalculationType calculationType;
 	/**
 	 * 状态
 	 */
-	@ApiModelProperty(value = "状态")
+	@Schema(description = "状态")
 	private UsableStatus status;
 	/**
 	 * 备注
 	 */
-	@ApiModelProperty(value = "备注")
+	@Schema(description = "备注")
 	private String remark;
 }

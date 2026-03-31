@@ -20,7 +20,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.activity.vo.SymbolGroupVO;
 
@@ -34,26 +34,26 @@ public class FirstDepositConfigDTO {
 
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 
-	@ApiModelProperty(value = "活动开关")
+	@Schema(description = "活动开关")
 	private Boolean activitySwitch;
 
-	@ApiModelProperty(value = "活动名称")
+	@Schema(description = "活动名称")
 	private String activityName;
 
-	@ApiModelProperty(value = "活动时长(天)")
+	@Schema(description = "活动时长(天)")
 	private Integer activityDuration;
 
-	@ApiModelProperty(value = "充值最低触发金额")
+	@Schema(description = "充值最低触发金额")
 	private BigDecimal minRechargeAmount;
 
-	@ApiModelProperty(value = "赠送奖励额度百分比")
+	@Schema(description = "赠送奖励额度百分比")
 	private BigDecimal rewardPercentage;
 
-	@ApiModelProperty(value = "包含品种类别及每手赠送金额的JSON数据")
+	@Schema(description = "包含品种类别及每手赠送金额的JSON数据")
 	private List<SymbolGroupVO> varietyRewards;
 
 }

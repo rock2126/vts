@@ -17,9 +17,9 @@
 package org.trade.agent.client;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.mp.support.Condition;
@@ -34,7 +34,7 @@ import org.trade.agent.service.IUserStatisticsService;
 import org.trade.agent.service.IUsersService;
 import org.trade.agent.vo.*;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.List;
 
 /**
@@ -46,7 +46,7 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 @RequestMapping("agent/users")
-@Api(value = "代理商后台用户列表", tags = "代理商后台用户列表")
+@Tag(name = "代理商后台用户列表", name = "代理商后台用户列表")
 public class ClientUsersController extends BladeController {
 
 	private final IUsersService usersService;
@@ -54,7 +54,7 @@ public class ClientUsersController extends BladeController {
 	private final IUserStatisticsService userStatisticsService;
 
 	@GetMapping("/userPage")
-	@ApiOperation(value = "名下客户列表", notes = "传入users")
+	@Operation(summary = "名下客户列表", description = "传入users")
 	public R<IPage<UsersVO>> userPage(UsersDTO usersDTO, Query query) {
 		usersDTO.setPlatformType(UserTypeEnum.AGENT);
 		IPage<UsersVO> pages = usersService.selectUsersListPage(Condition.getPage(query), usersDTO);
@@ -62,7 +62,7 @@ public class ClientUsersController extends BladeController {
 	}
 
 	@GetMapping("/rebateStandardsQuery")
-	@ApiOperation(value = "返佣标准查询", notes = "传入users")
+	@Operation(summary = "返佣标准查询", description = "传入users")
 	public R<RebateInfoVO> rebateStandardsQuery(SubUsersDTO subUsersDTO) {
 		RebateInfoVO rebateInfoVO = usersService.rebateStandardsQuery(subUsersDTO);
 		return R.data(rebateInfoVO);
@@ -70,7 +70,7 @@ public class ClientUsersController extends BladeController {
 
 
 	@GetMapping("/subUserList")
-	@ApiOperation(value = "子用户列表查询", notes = "传入users")
+	@Operation(summary = "子用户列表查询", description = "传入users")
 	public R<List<UsersVO>> subUserList(SubUsersDTO subUsersDTO) {
 		subUsersDTO.setPlatformType(UserTypeEnum.AGENT);
 		List<UsersVO> usersVOList = usersService.subUserListQuery(subUsersDTO);
@@ -79,14 +79,14 @@ public class ClientUsersController extends BladeController {
 
 
 	@GetMapping("/agentDataCount")
-	@ApiOperation(value = "代理商统计", notes = "传入usersDTO")
+	@Operation(summary = "代理商统计", description = "传入usersDTO")
 	public R<AgentCountDataVO> agentCount(UsersDTO usersDTO) {
 		AgentCountDataVO agentCount = usersService.agentDataCount(usersDTO);
 		return R.data(agentCount);
 	}
 
 	@PostMapping("/addRemark")
-	@ApiOperation(value = "新增备注", notes = "传入usersDTO")
+	@Operation(summary = "新增备注", description = "传入usersDTO")
 	public R addRemark(@Valid @RequestBody UsersRemarkAddDTO usersRemarkAddDTO) {
 		UsersEntity usersEntity = usersService.getById(usersRemarkAddDTO.getId());
 		usersEntity.setRemark(usersRemarkAddDTO.getRemark());
@@ -95,22 +95,22 @@ public class ClientUsersController extends BladeController {
 
 
 	@PostMapping("/agentRebateConfigUpdate")
-	@ApiOperation(value = "返佣配置修改", notes = "传入users")
+	@Operation(summary = "返佣配置修改", description = "传入users")
 	public R agentRebateConfigUpdate(@Valid @RequestBody AgentRebateConfigUpdateDTO agentRebateConfigUpdateDTO) {
 		Boolean result = rebateConfigService.agentRebateConfigUpdate(agentRebateConfigUpdateDTO);
 		return R.status(result);
 	}
 
 	@GetMapping("/getUserInfo")
-	@ApiOperation(value = "查询用户信息", notes = "")
-	public R<UserInfoVO> getUserInfo(@ApiParam(value = "id", required = false) @RequestParam(required = false) Long id) {
+	@Operation(summary = "查询用户信息", description = "")
+	public R<UserInfoVO> getUserInfo(@Parameter(description = "id", required = false) @RequestParam(required = false) Long id) {
 		UserInfoVO userInfoVO = usersService.getUserInfo(id);
 		return R.data(userInfoVO);
 	}
 
 
 	@GetMapping("/getMyCountData")
-	@ApiOperation(value = "代理个人数据查看", notes = "传入usersDTO")
+	@Operation(summary = "代理个人数据查看", description = "传入usersDTO")
 	public R<AgentCountVO> userCount(MyDataCountDTO myDataCountDTO) {
 		UsersCountDTO usersDTO = new UsersCountDTO();
 		usersDTO.setUserId(myDataCountDTO.getUserId());

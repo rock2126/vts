@@ -35,10 +35,10 @@ public class DateUtil {
 	/**
 	 * java 8 时间格式化
 	 */
-	public static final DateTimeFormatter DATETIME_FORMATTER = DateTimeFormatter.ofPattern(DateUtil.PATTERN_DATETIME);
-	public static final DateTimeFormatter DATETIME_MINI_FORMATTER = DateTimeFormatter.ofPattern(DateUtil.PATTERN_DATETIME_MINI);
-	public static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern(DateUtil.PATTERN_DATE);
-	public static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern(DateUtil.PATTERN_TIME);
+	public static final DateTimeFormatter DATETIME_FORMATTER = DateTimeFormatter.ofPattern(PATTERN_DATETIME);
+	public static final DateTimeFormatter DATETIME_MINI_FORMATTER = DateTimeFormatter.ofPattern(PATTERN_DATETIME_MINI);
+	public static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern(PATTERN_DATE);
+	public static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern(PATTERN_TIME);
 
 	/**
 	 * 获取当前日期
@@ -610,7 +610,7 @@ public class DateUtil {
 	 * @return 时间
 	 */
 	public static String today() {
-		return format(new Date(), "yyyyMMdd");
+		return format(now(), "yyyyMMdd");
 	}
 
 	/**
@@ -619,7 +619,7 @@ public class DateUtil {
 	 * @return 时间
 	 */
 	public static String time() {
-		return format(new Date(), PATTERN_DATETIME_MINI);
+		return format(now(), PATTERN_DATETIME_MINI);
 	}
 
 	/**
@@ -628,7 +628,7 @@ public class DateUtil {
 	 * @return 时间
 	 */
 	public static Integer hour() {
-		return NumberUtil.toInt(format(new Date(), "HH"));
+		return NumberUtil.toInt(format(now(), "HH"));
 	}
 
 }

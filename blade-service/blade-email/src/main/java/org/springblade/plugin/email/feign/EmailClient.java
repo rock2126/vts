@@ -1,7 +1,7 @@
 package org.springblade.plugin.email.feign;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.AllArgsConstructor;
 import org.springblade.core.tool.api.R;
 import org.springblade.plugin.email.entity.EmailPlatAddress;
@@ -37,7 +37,7 @@ public class EmailClient implements IEmailClient {
 
 	@Override
 	@GetMapping(RECEIVE_NAMES)
-	@ApiOperation(value = "获接收人姓名", notes = "传入")
+	@Operation(summary = "获接收人姓名", description = "传入")
 	public R<List<String>> getReceiverNames(String receiveIds) {
 		return R.data(receiverService.getReceiverNames(receiveIds));
 	}
@@ -49,7 +49,7 @@ public class EmailClient implements IEmailClient {
 
 	@Override
 	@GetMapping(SENDER_BY_TENANT_ID)
-	@ApiOperation(value = "根据租户Id获取邮件配置", notes = "传入")
+	@Operation(summary = "根据租户Id获取邮件配置", description = "传入")
 	public R<EmailPlatFrom> getSenderConfig(String tenantId) {
 		return R.data(senderService.getOne(Wrappers.<EmailPlatFrom>query().lambda()
 			.eq(EmailPlatFrom::getTenantId, tenantId)
@@ -75,7 +75,7 @@ public class EmailClient implements IEmailClient {
 
 	@Override
 	@GetMapping(UID_BY_MAIL_COF_ID)
-	@ApiOperation(value = "根据配置邮箱获取Uid", notes = "传入")
+	@Operation(summary = "根据配置邮箱获取Uid", description = "传入")
 	public R<List<String>> getUidByMailCofId(Long mailCofId) {
 		return R.data(inboxService.getUidByMailCofId(mailCofId));
 	}

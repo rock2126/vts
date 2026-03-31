@@ -1,7 +1,7 @@
 package org.trade.follow.vo.detail;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.springblade.common.serialize.BigDecimalSerialize;
 
@@ -12,26 +12,26 @@ import java.math.BigDecimal;
 public class LeadStatisticsVO implements Serializable {
 
 
-	@ApiModelProperty(value = "胜率")
+	@Schema(description = "胜率")
 	@JsonSerialize(using = BigDecimalSerialize.class)
 	private BigDecimal winRate;
 
-	@ApiModelProperty(value = "总收益率")
+	@Schema(description = "总收益率")
 	@JsonSerialize(using = BigDecimalSerialize.class)
 	private BigDecimal earningRateTotal;
-	@ApiModelProperty(value = "带单盈亏")
+	@Schema(description = "带单盈亏")
 	@JsonSerialize(using = BigDecimalSerialize.class)
 	private BigDecimal leadProfit;
 
-	@ApiModelProperty(value = "跟单盈亏")
+	@Schema(description = "跟单盈亏")
 	@JsonSerialize(using = BigDecimalSerialize.class)
 	private BigDecimal followerProfit;
 
-	@ApiModelProperty(value = "回撤率")
+	@Schema(description = "回撤率")
 	@JsonSerialize(using = BigDecimalSerialize.class)
 	private BigDecimal retracementRate;
 
-	@ApiModelProperty(value = "平均每笔收益率")
+	@Schema(description = "平均每笔收益率")
 	@JsonSerialize(using = BigDecimalSerialize.class)
 	private BigDecimal averageProfitRate;
 

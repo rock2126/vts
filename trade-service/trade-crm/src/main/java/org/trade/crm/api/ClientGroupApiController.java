@@ -20,9 +20,9 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import io.jsonwebtoken.lang.Assert;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.common.utils.I18nUtil;
 import org.springblade.core.boot.ctrl.BladeController;
@@ -41,8 +41,8 @@ import org.trade.crm.vo.ClientGroupVO;
 import org.trade.crm.wrapper.ClientGroupWrapper;
 import springfox.documentation.annotations.ApiIgnore;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import java.util.Map;
 
 /**
@@ -54,7 +54,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("crmApi/clientGroup")
-@Api(value = "客户用户组", tags = "客户用户组接口")
+@Tag(name = "客户用户组", name = "客户用户组接口")
 public class ClientGroupApiController extends BladeController {
 
 	private final IClientGroupService clientGroupService;
@@ -65,8 +65,8 @@ public class ClientGroupApiController extends BladeController {
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
 	@PreAuth("hasPermission('crm:clientGroup:detail')")
-	@ApiOperation(value = "客户用户组-详情", notes = "传入clientGroup")
-	public R<ClientGroupVO> detail(@ApiParam(value = "主键id", required = true) @NotNull @RequestParam Long id) {
+	@Operation(summary = "客户用户组-详情", description = "传入clientGroup")
+	public R<ClientGroupVO> detail(@Parameter(description = "主键id", required = true) @NotNull @RequestParam Long id) {
 		ClientGroupEntity clientGroupDetail = clientGroupService.getById(id);
 		Assert.notNull(clientGroupDetail, I18nUtil.language("validate.not_null", "clientGroupDetail"));
 		return R.data(ClientGroupWrapper.build().entityVO(clientGroupDetail));
@@ -77,7 +77,7 @@ public class ClientGroupApiController extends BladeController {
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 2)
 	@PreAuth("hasPermission('crm:clientGroup:list')")
-	@ApiOperation(value = "客户用户组-分页", notes = "传入clientGroup")
+	@Operation(summary = "客户用户组-分页", description = "传入clientGroup")
 	public R<IPage<ClientGroupVO>> list(@ApiIgnore @RequestParam Map<String, Object> clientGroup, Query query) {
 		IPage<ClientGroupEntity> pages = clientGroupService.page(Condition.getPage(query), Condition.getQueryWrapper(clientGroup, ClientGroupEntity.class));
 		return R.data(ClientGroupWrapper.build().pageVO(pages));
@@ -89,7 +89,7 @@ public class ClientGroupApiController extends BladeController {
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 6)
 	@PreAuth("hasPermission('crm:clientGroup:submit')")
-	@ApiOperation(value = "客户用户组-新增或修改", notes = "传入clientGroup")
+	@Operation(summary = "客户用户组-新增或修改", description = "传入clientGroup")
 	public R submit(@Valid @RequestBody ClientGroupSaveVO clientGroupSaveVO) {
 		ClientGroupEntity clientGroup = new ClientGroupEntity();
 		BeanUtils.copyProperties(clientGroupSaveVO, clientGroup);
@@ -111,8 +111,8 @@ public class ClientGroupApiController extends BladeController {
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 7)
 	@PreAuth("hasPermission('crm:clientGroup:remove')")
-	@ApiOperation(value = "客户用户组-逻辑删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	@Operation(summary = "客户用户组-逻辑删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		return R.status(clientGroupService.deleteLogic(Func.toLongList(ids)));
 	}
 }

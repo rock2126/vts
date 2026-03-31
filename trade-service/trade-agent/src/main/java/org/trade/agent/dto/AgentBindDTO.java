@@ -18,10 +18,10 @@ package org.trade.agent.dto;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 /**
@@ -34,14 +34,14 @@ import java.util.List;
 public class AgentBindDTO {
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty(value = "用户Uid")
+	@Schema(description = "用户Uid")
 	@NotNull(message = "{param.not_null}")
 	private Long userUid;
 
-	@ApiModelProperty(value = "代理商客户UID")
+	@Schema(description = "代理商客户UID")
 	@NotNull(message = "{param.not_null}")
 	private Long agentUid;
 
-	@ApiModelProperty(value = "备注")
+	@Schema(description = "备注")
 	private String remark;
 }

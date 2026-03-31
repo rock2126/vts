@@ -18,7 +18,7 @@ package org.trade.core.vo;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.core.serialize.BigDecimalSerialize;
 
@@ -39,39 +39,39 @@ public class OrderHighVO implements Serializable {
 	 * 交易账户ID
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "交易账户ID")
+	@Schema(description = "交易账户ID")
 	private Long accountId;
 	/**
 	 * 客户id
 	 */
-	@ApiModelProperty(value = "客户id")
+	@Schema(description = "客户id")
 	private String clientId;
 	/**
 	 * 客户
 	 */
-	@ApiModelProperty(value = "客户")
+	@Schema(description = "客户")
 	private String client;
 	/**
 	 * 持仓单id
 	 */
-	@ApiModelProperty(value = "持仓单id")
+	@Schema(description = "持仓单id")
 	private String bagOrderId;
 	/**
 	 * 账户组别
 	 */
-	@ApiModelProperty(value = "账户组别")
+	@Schema(description = "账户组别")
 	private String accountGroup;
 	/**
 	 * 余额
 	 */
 	@JsonSerialize(using = BigDecimalSerialize.class)
-	@ApiModelProperty(value = "余额")
+	@Schema(description = "余额")
 	private BigDecimal money;
 	/**
 	 * 保证金比例
 	 */
 	@JsonSerialize(using = BigDecimalSerialize.class)
-	@ApiModelProperty(value = "保证金比例")
+	@Schema(description = "保证金比例")
 	private BigDecimal marginRatio;
 
 }

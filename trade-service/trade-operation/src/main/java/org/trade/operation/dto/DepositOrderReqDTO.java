@@ -18,8 +18,7 @@ package org.trade.operation.dto;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.springblade.core.mp.support.Query;
 import org.trade.payment.enums.DOrdrderSatusEnum;
@@ -29,45 +28,45 @@ import java.util.Date;
 
 
 @Data
-@ApiModel(value = "DepositOrderReqDTO", description = "DepositOrderReqDTO")
+@Schema(description = "DepositOrderReqDTO", description = "DepositOrderReqDTO")
 public class DepositOrderReqDTO extends Query implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty(value = "开始时间")
+	@Schema(description = "开始时间")
 	private String startTime;
 
-	@ApiModelProperty(value = "结束时间")
+	@Schema(description = "结束时间")
 	private String endTime;
 
-	@ApiModelProperty(value = "是否首入订单1是，0否")
+	@Schema(description = "是否首入订单1是，0否")
 	private Integer isFirst;
 
-	@ApiModelProperty(value = "支付通道")
+	@Schema(description = "支付通道")
 	private String channelType;
 
-	@ApiModelProperty(value = "订单状态")
+	@Schema(description = "订单状态")
 	private DOrdrderSatusEnum status;
 
-	@ApiModelProperty(value = "订单号")
+	@Schema(description = "订单号")
 	private String orderNo;
 
-	@ApiModelProperty(value = "账号")
+	@Schema(description = "账号")
 	private String account;
 
-	@ApiModelProperty(value = "入金方式")
+	@Schema(description = "入金方式")
 	private String channelNoValue;
 
-	@ApiModelProperty(value = "用户ID")
+	@Schema(description = "用户ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long userId;
 
-	@ApiModelProperty(value = "订单时间")
+	@Schema(description = "订单时间")
 	private String orderTime;
 
 	private String channelName;
 
-	@ApiModelProperty(value = "交易账户")
+	@Schema(description = "交易账户")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long tradeAccountId;
 }

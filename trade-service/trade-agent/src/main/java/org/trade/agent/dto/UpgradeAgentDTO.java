@@ -16,7 +16,7 @@
  */
 package org.trade.agent.dto;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.util.List;
@@ -31,13 +31,13 @@ import java.util.List;
 public class UpgradeAgentDTO {
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty(value = "用户ID",required = true)
+	@Schema(description = "用户ID",requiredMode = Schema.RequiredMode.REQUIRED)
 	private Long userId;
 
-	@ApiModelProperty(value = "代理等级ID")
+	@Schema(description = "代理等级ID")
 	private Long levelId;
 
-	@ApiModelProperty(value = "多层级模式列表")
+	@Schema(description = "多层级模式列表")
 	private List<MultiLevelConfigDTO> multiLevelConfigDTOList;
 
 

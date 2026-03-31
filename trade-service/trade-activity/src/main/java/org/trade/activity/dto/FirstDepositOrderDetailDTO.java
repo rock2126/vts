@@ -16,20 +16,19 @@
  */
 package org.trade.activity.dto;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 
 @Data
-@ApiModel(value = "FirstDepositOrderDetailDTO", description = "FirstDepositOrderDetailDTO")
+@Schema(description = "FirstDepositOrderDetailDTO", description = "FirstDepositOrderDetailDTO")
 public class FirstDepositOrderDetailDTO {
 
 
-	@ApiModelProperty(value = "活动订单号")
+	@Schema(description = "活动订单号")
 	private String activityOrderNo;
 
-	@ApiModelProperty(value = "交易订单号")
+	@Schema(description = "交易订单号")
 	private String tradeOrderNo;
 
 }

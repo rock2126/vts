@@ -18,8 +18,7 @@ package org.trade.market.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -35,7 +34,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("market_symbol_kline")
-@ApiModel(value = "SymbolKline对象", description = "产品K线数据")
+@Schema(description = "SymbolKline对象", description = "产品K线数据")
 public class SymbolKlineEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;
@@ -43,44 +42,44 @@ public class SymbolKlineEntity implements Serializable {
 	 * 主键
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.AUTO)
 	private Long id;
 
 	/**
 	 * 交易品种
 	 */
-	@ApiModelProperty(value = "交易品种")
+	@Schema(description = "交易品种")
 	private String symbol;
 	/**
 	 * K线时间
 	 */
-	@ApiModelProperty(value = "K线时间")
+	@Schema(description = "K线时间")
 	private Long klineTime;
 	/**
 	 * K线类型
 	 */
-	@ApiModelProperty(value = "K线类型")
+	@Schema(description = "K线类型")
 	private String klineType;
 	/**
 	 * 本阶段开盘价
 	 */
-	@ApiModelProperty(value = "本阶段开盘价")
+	@Schema(description = "本阶段开盘价")
 	private BigDecimal open;
 	/**
 	 * 本阶段最高价
 	 */
-	@ApiModelProperty(value = "本阶段最高价")
+	@Schema(description = "本阶段最高价")
 	private BigDecimal high;
 	/**
 	 * 本阶段最低价
 	 */
-	@ApiModelProperty(value = "本阶段最低价")
+	@Schema(description = "本阶段最低价")
 	private BigDecimal low;
 	/**
 	 * 本阶段收盘价
 	 */
-	@ApiModelProperty(value = "本阶段收盘价")
+	@Schema(description = "本阶段收盘价")
 	private BigDecimal close;
 
 }

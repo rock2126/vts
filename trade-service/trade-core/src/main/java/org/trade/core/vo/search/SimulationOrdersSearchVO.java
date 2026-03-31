@@ -18,8 +18,7 @@ package org.trade.core.vo.search;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.springblade.common.utils.OrderByUtil;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -27,7 +26,7 @@ import org.trade.core.enums.MarginType;
 import org.trade.core.enums.OrderMode;
 import org.trade.core.enums.TradeDirection;
 
-import javax.validation.constraints.Pattern;
+import jakarta.validation.constraints.Pattern;
 import java.io.Serializable;
 import java.util.Date;
 
@@ -38,9 +37,9 @@ import java.util.Date;
  * @since 2024-04-24
  */
 @Data
-@ApiModel(value = "Order搜索对象", description = "Order搜索对象")
+@Schema(description = "Order搜索对象", description = "Order搜索对象")
 public class SimulationOrdersSearchVO extends OrdersSearchVO {
 
-	@ApiModelProperty(value = "订单类型0真实，1模拟", hidden = true)
+	@Schema(description = "订单类型0真实，1模拟", hidden = true)
 	private Integer orderType = 1;
 }

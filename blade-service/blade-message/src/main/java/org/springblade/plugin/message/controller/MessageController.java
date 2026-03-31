@@ -3,9 +3,9 @@ package org.springblade.plugin.message.controller;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.mp.support.Condition;
@@ -23,7 +23,7 @@ import org.springblade.plugin.message.vo.TopMessageVO;
 import org.springblade.system.cache.UserCache;
 import org.springframework.web.bind.annotation.*;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 
 /**
@@ -35,7 +35,7 @@ import javax.validation.Valid;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/message")
-@Api(value = "消息相关接口", tags = "消息相关接口")
+@Tag(name = "消息相关接口", name = "消息相关接口")
 public class MessageController extends BladeController {
 
 	private final IMessageService messageService;
@@ -45,7 +45,7 @@ public class MessageController extends BladeController {
 	 */
 	@GetMapping("/my/topList")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "顶部我的消息,查询前十条", notes = "传入message")
+	@Operation(summary = "顶部我的消息,查询前十条", description = "传入message")
 	public R<TopMessageVO> topMessageList() {
 		return R.data(messageService.selectTopMessage());
 	}
@@ -54,7 +54,7 @@ public class MessageController extends BladeController {
 	 * 获取我接收的消息
 	 */
 	@GetMapping("/my/list")
-	@ApiOperation(value = "获取我接收的消息", notes = "传入message")
+	@Operation(summary = "获取我接收的消息", description = "传入message")
 	public R<IPage<Message>> myMessageList(Message message, Query query) {
 		message.setReceiveUser(SecureUtil.getUserId());
 		IPage<Message> pages = messageService.selectMessagePage(Condition.getPage(query), message);
@@ -66,7 +66,7 @@ public class MessageController extends BladeController {
 	 */
 	@GetMapping("/my/sendList")
 	@ApiOperationSupport(order = 3)
-	@ApiOperation(value = "获取我发送的消息", notes = "传入message")
+	@Operation(summary = "获取我发送的消息", description = "传入message")
 	public R<IPage<MessageLog>> myMessageSend(MessageLog message, Query query) {
 		message.setCreateUser(SecureUtil.getUserId());
 		IPage<MessageLog> pages = messageService.selectMessageSendPage(Condition.getPage(query), message);
@@ -78,7 +78,7 @@ public class MessageController extends BladeController {
 	 */
 	@GetMapping("/sendDetail")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "发送消息详情", notes = "传入messageLog")
+	@Operation(summary = "发送消息详情", description = "传入messageLog")
 	public R<MessageLog> sendDetail(Long id) {
 		MessageLog detail = messageService.getSendDetail(id);
 		return R.data(detail);
@@ -88,7 +88,7 @@ public class MessageController extends BladeController {
 	 * 接收消息详情
 	 */
 	@GetMapping("/detail")
-	@ApiOperation(value = "接收消息详情", notes = "传入message")
+	@Operation(summary = "接收消息详情", description = "传入message")
 	public R<Message> detail(Message message) {
 		Message detail = messageService.getOne(Condition.getQueryWrapper(message));
 		//查询过详情默认已读
@@ -105,7 +105,7 @@ public class MessageController extends BladeController {
 	 */
 	@PostMapping("/save")
 	@ApiOperationSupport(order = 6)
-	@ApiOperation(value = "发送消息", notes = "传入message")
+	@Operation(summary = "发送消息", description = "传入message")
 	public R save(@Valid @RequestBody MessageParams messageParams) {
 		messageParams.setGrade(MessageGradeEnum.ORDINARY);
 		boolean result = messageService.sendMessage(messageParams);
@@ -117,7 +117,7 @@ public class MessageController extends BladeController {
 	 */
 	@PostMapping("/readAll")
 	@ApiOperationSupport(order = 7)
-	@ApiOperation(value = "全部标记为已读")
+	@Operation(summary = "全部标记为已读")
 	public R messageRead() {
 		LambdaUpdateWrapper<Message> updateWrapper = new LambdaUpdateWrapper<Message>().set(Message::getIsRead, MessageReadEnum.READ)
 			.eq(Message::getReceiveUser, SecureUtil.getUserId())
@@ -131,7 +131,7 @@ public class MessageController extends BladeController {
 	 */
 	@PostMapping("/unReadSize")
 	@ApiOperationSupport(order = 8)
-	@ApiOperation(value = "获取未读消息数量")
+	@Operation(summary = "获取未读消息数量")
 	public R unReadSize() {
 		return R.data(messageService.unReadSize(SecureUtil.getUserId()));
 	}
@@ -141,8 +141,8 @@ public class MessageController extends BladeController {
 	 */
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 9)
-	@ApiOperation(value = "逻辑删除消息", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	@Operation(summary = "逻辑删除消息", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		return R.status(messageService.deleteLogic(Func.toLongList(ids)));
 	}
 }

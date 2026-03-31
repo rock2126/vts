@@ -16,7 +16,7 @@
  */
 package org.springblade.plugin.email.vo;
 
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.springblade.plugin.email.entity.EmailConfig;
@@ -29,7 +29,7 @@ import org.springblade.plugin.email.entity.EmailConfig;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@ApiModel(value = "EmailConfigVO对象", description = "我的邮箱配置")
+@Schema(description = "EmailConfigVO对象", description = "我的邮箱配置")
 public class EmailConfigVO extends EmailConfig {
 	private static final long serialVersionUID = 1L;
 

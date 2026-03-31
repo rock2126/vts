@@ -11,7 +11,7 @@ import org.trade.core.vo.save.OrderMarginCreateVO;
 import org.trade.core.vo.save.OrderMarginToVolumeVO;
 import org.trade.core.vo.save.OrderVolumeToMarginVO;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 /**
  * 交易 Feign接口类

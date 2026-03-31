@@ -18,8 +18,7 @@ package org.trade.payment.vo;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.payment.entity.DepositOrderEntity;
 import org.trade.payment.enums.DOrdrderSatusEnum;
@@ -34,39 +33,39 @@ import java.util.Date;
  * @since 2024-12-11
  */
 @Data
-@ApiModel(value = "DepositOrder对象", description = "入金订单表")
+@Schema(description = "DepositOrder对象", description = "入金订单表")
 public class DepositOrderClientPageVO extends DepositOrderEntity {
 
 
-	@ApiModelProperty(value = "创建时间")
+	@Schema(description = "创建时间")
 	private Date createTime;
 
-	@ApiModelProperty(value = "账户编号")
+	@Schema(description = "账户编号")
 	private String account;
 
-	@ApiModelProperty(value = "交易账户ID")
+	@Schema(description = "交易账户ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long tradeAccountId;
 
-	@ApiModelProperty(value = "账户组CODE")
+	@Schema(description = "账户组CODE")
 	private String groupCode;
 
-	@ApiModelProperty(value = "渠道展示名称")
+	@Schema(description = "渠道展示名称")
 	private String channelRevealName;
 
-	@ApiModelProperty(value = "订单状态")
+	@Schema(description = "订单状态")
 	private DOrdrderSatusEnum status;
 
-	@ApiModelProperty(value = "基准货币单位")
+	@Schema(description = "基准货币单位")
 	private String baseCurrency;
 
-	@ApiModelProperty(value = "入金金额")
+	@Schema(description = "入金金额")
 	private BigDecimal baseOrderAmount;
 
-	@ApiModelProperty(value = "订单编号")
+	@Schema(description = "订单编号")
 	private String orderNo;
 
-	@ApiModelProperty(value = "渠道图标URL地址")
+	@Schema(description = "渠道图标URL地址")
 	private String channelIcon;
 
 

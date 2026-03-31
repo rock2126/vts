@@ -17,11 +17,11 @@
 </template>
 <script lang="ts" setup>
     import { ref, computed, unref } from 'vue';
-    import { BasicModal, useModalInner } from '/@/components/Modal';
-    import { BasicForm, useForm } from '/@/components/Form/index';
+    import { BasicModal, useModalInner } from '@/components/Modal';
+    import { BasicForm, useForm } from '@/components/Form/index';
     import { formSchema, detailSchema } from './${modelCode!}.data';
-    import { getDetail, submitObj } from '/@/api/${serviceCode!}/${modelCode!}';
-    import { Description, useDescription } from '/@/components/Description/index';
+    import { getDetail, submitObj } from '@/api/${serviceCode!}/${modelCode!}';
+    import { Description, useDescription } from '@/components/Description/index';
 
     const emit = defineEmits(['success']);
     const isDetail = ref(true);

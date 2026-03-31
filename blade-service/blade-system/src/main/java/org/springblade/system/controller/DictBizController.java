@@ -19,7 +19,6 @@ package org.springblade.system.controller;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.*;
 import lombok.AllArgsConstructor;
 import org.springblade.common.constant.CommonConstant;
 import org.springblade.core.boot.ctrl.BladeController;
@@ -39,7 +38,7 @@ import org.springblade.system.wrapper.DictBizWrapper;
 import org.springframework.web.bind.annotation.*;
 import springfox.documentation.annotations.ApiIgnore;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Map;
 
@@ -54,7 +53,7 @@ import static org.springblade.core.cache.constant.CacheConstant.DICT_CACHE;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/dict-biz")
-@Api(value = "业务字典", tags = "业务字典")
+@Tag(name = "业务字典", name = "业务字典")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class DictBizController extends BladeController {
 
@@ -65,7 +64,7 @@ public class DictBizController extends BladeController {
 	 */
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "详情", notes = "传入dict")
+	@Operation(summary = "详情", description = "传入dict")
 	public R<DictBizVO> detail(DictBiz dict) {
 		DictBiz detail = dictService.getOne(Condition.getQueryWrapper(dict));
 		return R.data(DictBizWrapper.build().entityVO(detail));
@@ -75,12 +74,14 @@ public class DictBizController extends BladeController {
 	 * 列表
 	 */
 	@GetMapping("/list")
-	@ApiImplicitParams({
+	@Parameters({
 		@ApiImplicitParam(name = "code", value = "字典编号", paramType = "query", dataType = "string"),
 		@ApiImplicitParam(name = "dictValue", value = "字典名称", paramType = "query", dataType = "string")
+	})@Parameter,
+		@Parameter
 	})
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "列表", notes = "传入dict")
+	@Operation(summary = "列表", description = "传入dict")
 	public R<List<DictBizVO>> list(@ApiIgnore @RequestParam Map<String, Object> dict) {
 		List<DictBiz> list = dictService.list(Condition.getQueryWrapper(dict, DictBiz.class).lambda().orderByAsc(DictBiz::getSort));
 		return R.data(DictBizWrapper.build().listNodeVO(list));
@@ -90,12 +91,14 @@ public class DictBizController extends BladeController {
 	 * 顶级列表
 	 */
 	@GetMapping("/parent-list")
-	@ApiImplicitParams({
+	@Parameters({
 		@ApiImplicitParam(name = "code", value = "字典编号", paramType = "query", dataType = "string"),
 		@ApiImplicitParam(name = "dictValue", value = "字典名称", paramType = "query", dataType = "string")
+	})@Parameter,
+		@Parameter
 	})
 	@ApiOperationSupport(order = 3)
-	@ApiOperation(value = "列表", notes = "传入dict")
+	@Operation(summary = "列表", description = "传入dict")
 	public R<IPage<DictBizVO>> parentList(@ApiIgnore @RequestParam Map<String, Object> dict, Query query) {
 		return R.data(dictService.parentList(dict, query));
 	}
@@ -104,13 +107,16 @@ public class DictBizController extends BladeController {
 	 * 子列表
 	 */
 	@GetMapping("/child-list")
-	@ApiImplicitParams({
+	@Parameters({
 		@ApiImplicitParam(name = "code", value = "字典编号", paramType = "query", dataType = "string"),
 		@ApiImplicitParam(name = "dictValue", value = "字典名称", paramType = "query", dataType = "string"),
 		@ApiImplicitParam(name = "parentId", value = "字典名称", paramType = "query", dataType = "string")
+	})@Parameter,
+		@Parameter,
+		@Parameter
 	})
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "列表", notes = "传入dict")
+	@Operation(summary = "列表", description = "传入dict")
 	public R<List<DictBizVO>> childList(@ApiIgnore @RequestParam Map<String, Object> dict, @RequestParam(required = false, defaultValue = "-1") Long parentId) {
 		return R.data(dictService.childList(dict, parentId));
 	}
@@ -120,7 +126,7 @@ public class DictBizController extends BladeController {
 	 */
 	@GetMapping("/tree")
 	@ApiOperationSupport(order = 5)
-	@ApiOperation(value = "树形结构", notes = "树形结构")
+	@Operation(summary = "树形结构", description = "树形结构")
 	public R<List<DictBizVO>> tree() {
 		List<DictBizVO> tree = dictService.tree();
 		return R.data(tree);
@@ -131,7 +137,7 @@ public class DictBizController extends BladeController {
 	 */
 	@GetMapping("/parent-tree")
 	@ApiOperationSupport(order = 5)
-	@ApiOperation(value = "树形结构", notes = "树形结构")
+	@Operation(summary = "树形结构", description = "树形结构")
 	public R<List<DictBizVO>> parentTree() {
 		List<DictBizVO> tree = dictService.parentTree();
 		return R.data(tree);
@@ -142,7 +148,7 @@ public class DictBizController extends BladeController {
 	 */
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 6)
-	@ApiOperation(value = "新增或修改", notes = "传入dict")
+	@Operation(summary = "新增或修改", description = "传入dict")
 	public R submit(@Valid @RequestBody DictBiz dict) {
 		CacheUtil.clear(DICT_CACHE);
 		return R.status(dictService.submit(dict));
@@ -154,8 +160,8 @@ public class DictBizController extends BladeController {
 	 */
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 7)
-	@ApiOperation(value = "删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	@Operation(summary = "删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		CacheUtil.clear(DICT_CACHE);
 		return R.status(dictService.removeDict(ids));
 	}
@@ -165,7 +171,7 @@ public class DictBizController extends BladeController {
 	 */
 	@GetMapping("/dictionary")
 	@ApiOperationSupport(order = 8)
-	@ApiOperation(value = "获取字典", notes = "获取字典")
+	@Operation(summary = "获取字典", description = "获取字典")
 	public R<List<DictBiz>> dictionary(String code) {
 		List<DictBiz> tree = dictService.getList(code);
 		return R.data(tree);
@@ -176,7 +182,7 @@ public class DictBizController extends BladeController {
 	 */
 	@GetMapping("/dictionary-tree")
 	@ApiOperationSupport(order = 9)
-	@ApiOperation(value = "获取字典树", notes = "获取字典树")
+	@Operation(summary = "获取字典树", description = "获取字典树")
 	public R<List<DictBizVO>> dictionaryTree(String code) {
 		List<DictBiz> tree = dictService.getList(code);
 		return R.data(DictBizWrapper.build().listNodeVO(tree));
@@ -187,7 +193,7 @@ public class DictBizController extends BladeController {
 	 */
 	@GetMapping("/select")
 	@ApiOperationSupport(order = 10)
-	@ApiOperation(value = "字典键值列表", notes = "字典键值列表")
+	@Operation(summary = "字典键值列表", description = "字典键值列表")
 	public R<List<DictBiz>> select() {
 		List<DictBiz> list = dictService.list(Wrappers.<DictBiz>query().lambda().eq(DictBiz::getParentId, CommonConstant.TOP_PARENT_ID));
 		list.forEach(dict -> dict.setDictValue(dict.getCode() + StringPool.COLON + StringPool.SPACE + dict.getDictValue()));
@@ -199,7 +205,7 @@ public class DictBizController extends BladeController {
 	 */
 	@GetMapping("/select-all")
 	@ApiOperationSupport(order = 11)
-	@ApiOperation(value = "字典全列表", notes = "字典全列表")
+	@Operation(summary = "字典全列表", description = "字典全列表")
 	public R<List<DictBiz>> selectAll() {
 		List<DictBiz> list = dictService.list(Wrappers.<DictBiz>query().lambda().eq(DictBiz::getIsDeleted, BladeConstant.DB_NOT_DELETED));
 		return R.data(list);

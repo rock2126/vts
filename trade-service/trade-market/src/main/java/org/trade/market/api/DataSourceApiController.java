@@ -20,9 +20,9 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import io.jsonwebtoken.lang.Assert;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.common.utils.I18nUtil;
 import org.springblade.core.boot.ctrl.BladeController;
@@ -53,8 +53,8 @@ import org.trade.market.wrapper.DatasourceSubAliasWrapper;
 import org.trade.market.wrapper.DatasourceWrapper;
 import springfox.documentation.annotations.ApiIgnore;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
@@ -69,7 +69,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("marketApi/dataSource")
-@Api(value = "行情数据源", tags = "行情数据源接口")
+@Tag(name = "行情数据源", name = "行情数据源接口")
 public class DataSourceApiController extends BladeController {
 
 	private final ISysClient sysClient;
@@ -82,8 +82,8 @@ public class DataSourceApiController extends BladeController {
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
 	@PreAuth("hasPermission('market:dataSource:detail')")
-	@ApiOperation(value = "行情数据源-详情", notes = "传入null")
-	public R<DatasourceVO> detail(@ApiParam(value = "主键id", required = true) @NotNull @RequestParam Long id) {
+	@Operation(summary = "行情数据源-详情", description = "传入null")
+	public R<DatasourceVO> detail(@Parameter(description = "主键id", required = true) @NotNull @RequestParam Long id) {
 		DatasourceEntity datasourceEntity = datasourceService.getById(id);
 		DatasourceVO datasource = DatasourceWrapper.build().entityVO(datasourceEntity);
 
@@ -112,7 +112,7 @@ public class DataSourceApiController extends BladeController {
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 10)
 	@PreAuth("hasPermission('market:dataSource:list')")
-	@ApiOperation(value = "行情数据源-列表", notes = "传入null")
+	@Operation(summary = "行情数据源-列表", description = "传入null")
 	public R<List<DatasourceVO>> list(String code) {
 		QueryWrapper<DatasourceEntity> queryWrapper = new QueryWrapper<>();
 		if (code != null) queryWrapper.like("code", code);
@@ -136,7 +136,7 @@ public class DataSourceApiController extends BladeController {
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 20)
 	@PreAuth("hasPermission('market:dataSource:submit')")
-	@ApiOperation(value = "行情源配置-新增或修改", notes = "传入datasource")
+	@Operation(summary = "行情源配置-新增或修改", description = "传入datasource")
 	public R submit(@Valid @RequestBody DatasourceSubmitVO datasourceSubmit) {
 		return R.status(datasourceService.updateDsConf(datasourceSubmit));
 	}
@@ -148,8 +148,8 @@ public class DataSourceApiController extends BladeController {
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 25)
 	@PreAuth("hasPermission('market:dataSource:remove')")
-	@ApiOperation(value = "行情源配置-删除", notes = "传入datasource")
-	public R remove(@ApiParam(value = "主键ID", required = true) @RequestParam Long id) {
+	@Operation(summary = "行情源配置-删除", description = "传入datasource")
+	public R remove(@Parameter(description = "主键ID", required = true) @RequestParam Long id) {
 		return R.status(datasourceService.removeDs(id));
 	}
 
@@ -160,9 +160,9 @@ public class DataSourceApiController extends BladeController {
 	@PostMapping("/status")
 	@ApiOperationSupport(order = 30)
 	@PreAuth("hasPermission('market:dataSource:status')")
-	@ApiOperation(value = "行情数据源-启用/禁用", notes = "传入id,status")
-	public R status(@ApiParam(value = "主键id", required = true) @NotNull @RequestParam Long id,
-					@ApiParam(value = "状态", required = true) @NotNull @RequestParam UsableStatus status) {
+	@Operation(summary = "行情数据源-启用/禁用", description = "传入id,status")
+	public R status(@Parameter(description = "主键id", required = true) @NotNull @RequestParam Long id,
+					@Parameter(description = "状态", required = true) @NotNull @RequestParam UsableStatus status) {
 		return R.status(datasourceService.updateStatus(id, status));
 	}
 
@@ -173,8 +173,8 @@ public class DataSourceApiController extends BladeController {
 	@PostMapping("/sort")
 	@ApiOperationSupport(order = 40)
 	@PreAuth("hasPermission('market:dataSource:sort')")
-	@ApiOperation(value = "行情数据源-排序", notes = "传入id,status")
-	public R sort(@ApiParam(value = "主键id", required = true) @NotNull @RequestParam String ids) {
+	@Operation(summary = "行情数据源-排序", description = "传入id,status")
+	public R sort(@Parameter(description = "主键id", required = true) @NotNull @RequestParam String ids) {
 		return R.status(datasourceService.updateSort(ids));
 	}
 
@@ -184,7 +184,7 @@ public class DataSourceApiController extends BladeController {
 	@PostMapping("/getTimeout")
 	@ApiOperationSupport(order = 100)
 	@PreAuth("hasPermission('market:dataSource:getTimeout')")
-	@ApiOperation(value = "行情数据源-查询超时时间", notes = "传入null")
+	@Operation(summary = "行情数据源-查询超时时间", description = "传入null")
 	public R<Long> getTimeout() {
 		return R.data(datasourceService.getTimeout());
 	}
@@ -196,8 +196,8 @@ public class DataSourceApiController extends BladeController {
 	@PostMapping("/setTimeout")
 	@ApiOperationSupport(order = 110)
 	@PreAuth("hasPermission('market:dataSource:setTimeout')")
-	@ApiOperation(value = "行情数据源-设置超时时间", notes = "传入timeout")
-	public R setTimeout(@ApiParam(value = "超时时间", required = true) @NotNull @RequestParam Long timeout) {
+	@Operation(summary = "行情数据源-设置超时时间", description = "传入timeout")
+	public R setTimeout(@Parameter(description = "超时时间", required = true) @NotNull @RequestParam Long timeout) {
 		R<Boolean> setTimeoutR = sysClient.setParamValue("market.datasource.timeout", String.valueOf(timeout));
 		return R.status(setTimeoutR.isSuccess());
 	}
@@ -208,8 +208,8 @@ public class DataSourceApiController extends BladeController {
 	@GetMapping("/subAlias/list")
 	@ApiOperationSupport(order = 200)
 	@PreAuth("hasPermission('market:dataSource:subAlias:list')")
-	@ApiOperation(value = "行情数据源-订阅别名列表", notes = "传入dsId")
-	public R<List<DatasourceSubAliasVO>> list(@ApiParam(value = "行情源ID", required = true) @RequestParam Long dsId) {
+	@Operation(summary = "行情数据源-订阅别名列表", description = "传入dsId")
+	public R<List<DatasourceSubAliasVO>> list(@Parameter(description = "行情源ID", required = true) @RequestParam Long dsId) {
 		List<DatasourceSubAliasEntity> datasourceList = datasourceSubAliasService.list(new QueryWrapper<DatasourceSubAliasEntity>().eq("datasource_id", dsId));
 		return R.data(DatasourceSubAliasWrapper.build().listVO(datasourceList));
 	}
@@ -221,7 +221,7 @@ public class DataSourceApiController extends BladeController {
 	@PostMapping("/subAlias/submit")
 	@ApiOperationSupport(order = 210)
 	@PreAuth("hasPermission('market:dataSource:subAlias:submit')")
-	@ApiOperation(value = "行情数据源-订阅别名新增或修改", notes = "传入datasourceSubAlias")
+	@Operation(summary = "行情数据源-订阅别名新增或修改", description = "传入datasourceSubAlias")
 	public R submit(@Valid @RequestBody DatasourceSubAliasEntity datasourceSubAlias) {
 		QueryWrapper<DatasourceSubAliasEntity> queryWrapper = new QueryWrapper<>();
 		queryWrapper.eq("datasource_id", datasourceSubAlias.getDatasourceId());
@@ -240,8 +240,8 @@ public class DataSourceApiController extends BladeController {
 	@PostMapping("/subAlias/remove")
 	@ApiOperationSupport(order = 220)
 	@PreAuth("hasPermission('market:dataSource:subAlias:remove')")
-	@ApiOperation(value = "行情数据源-订阅别名删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	@Operation(summary = "行情数据源-订阅别名删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		return R.status(datasourceSubAliasService.removeByIds(Func.toLongList(ids)));
 	}
 }

@@ -16,7 +16,7 @@
  */
 package org.trade.core.vo;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.trade.core.entity.AccountGroupSymbolsEntity;
 import org.springblade.core.tool.node.INode;
 import lombok.Data;
@@ -38,7 +38,7 @@ public class AccountGroupSymbolsVO extends AccountGroupSymbolsEntity {
 	/**
 	 * 配置信息
 	 */
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	private SymbolConfEntity symbolConf;
 
 }

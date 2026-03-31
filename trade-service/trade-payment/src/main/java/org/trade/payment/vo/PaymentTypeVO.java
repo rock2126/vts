@@ -18,8 +18,7 @@ package org.trade.payment.vo;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.trade.payment.entity.ChannelConfigEntity;
@@ -34,35 +33,35 @@ import java.math.BigDecimal;
  * @since 2024-12-10
  */
 @Data
-@ApiModel(value = "支付方式", description = "支付方式")
+@Schema(description = "支付方式", description = "支付方式")
 public class PaymentTypeVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty(value = "出入金币种")
+	@Schema(description = "出入金币种")
 	private String symbol;
 
-	@ApiModelProperty(value = "渠道显示名称")
+	@Schema(description = "渠道显示名称")
 	private String channelName;
 
-	@ApiModelProperty(value = "渠道Id")
+	@Schema(description = "渠道Id")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long channelId;
 
-	@ApiModelProperty(value = "汇率")
+	@Schema(description = "汇率")
 	private BigDecimal exchangeRatio;
 
-	@ApiModelProperty(value = "基准货币单位")
+	@Schema(description = "基准货币单位")
 	private String baseCurrency;
 
-	@ApiModelProperty(value = "客户单笔固定费用")
+	@Schema(description = "客户单笔固定费用")
 	private BigDecimal userSingleFixedFee;
 
-	@ApiModelProperty(value = "客户交易百分比手续费")
+	@Schema(description = "客户交易百分比手续费")
 	private BigDecimal userTradePercentageFee;
 
-	@ApiModelProperty(value = "客户单笔最低手续费")
+	@Schema(description = "客户单笔最低手续费")
 	private BigDecimal userSingleLeastFee;
 
-	@ApiModelProperty(value = "汇差百分比")
+	@Schema(description = "汇差百分比")
 	private BigDecimal userExchangeDifferencePercentage;
 }

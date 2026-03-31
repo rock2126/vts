@@ -18,8 +18,7 @@ package org.trade.payment.vo;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.payment.entity.DepositOrderEntity;
 import org.trade.payment.enums.DOrdrderSatusEnum;
@@ -34,114 +33,114 @@ import java.util.Date;
  * @since 2024-12-11
  */
 @Data
-@ApiModel(value = "DepositOrder对象", description = "入金订单表")
+@Schema(description = "DepositOrder对象", description = "入金订单表")
 public class DepositOrderDetailVO extends DepositOrderEntity {
 
 	/**
 	 * 订单编号
 	 */
-	@ApiModelProperty(value = "订单编号")
+	@Schema(description = "订单编号")
 	private String orderNo;
 
-	@ApiModelProperty(value = "币种")
+	@Schema(description = "币种")
 	private String symbol;
 	/**
 	 * 渠头订单编号
 	 */
-	@ApiModelProperty(value = "渠道回调订单编号")
+	@Schema(description = "渠道回调订单编号")
 	private String channelOrderNo;
 	/**
 	 * 客户账户
 	 */
-	@ApiModelProperty(value = "客户账户")
+	@Schema(description = "客户账户")
 	private String account;
 
-	@ApiModelProperty(value = "用户ID")
+	@Schema(description = "用户ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long userId;
 
-	@ApiModelProperty(value = "手续费")
+	@Schema(description = "手续费")
 	private BigDecimal handlingFee;
 
-	@ApiModelProperty(value = "基准货币手续费")
+	@Schema(description = "基准货币手续费")
 	private BigDecimal baseHandlingFee;
 	/**
 	 * 交易账户ID
 	 */
-	@ApiModelProperty(value = "交易账户ID")
+	@Schema(description = "交易账户ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long tradeAccountId;
 	/**
 	 * 账户组ID
 	 */
-	@ApiModelProperty(value = "账户组组CODE")
+	@Schema(description = "账户组组CODE")
 	private String groupCode;
 
-	@ApiModelProperty(value = "账户组名称")
+	@Schema(description = "账户组名称")
 	private String groupName;
 
 
-	@ApiModelProperty(value = "支付渠道类型")
+	@Schema(description = "支付渠道类型")
 	private String channelType;
 
-	@ApiModelProperty(value = "支付渠道名称")
+	@Schema(description = "支付渠道名称")
 	private String channelName;
 	/**
 	 * 订单金额
 	 */
-	@ApiModelProperty(value = "订单金额")
+	@Schema(description = "订单金额")
 	private BigDecimal orderAmount;
 
-	@ApiModelProperty(value = "基准货币订单金额")
+	@Schema(description = "基准货币订单金额")
 	private BigDecimal baseOrderAmount;
 
-	@ApiModelProperty(value = "渠道ID")
+	@Schema(description = "渠道ID")
 	private Long channelId;
 
-	@ApiModelProperty(value = "支付（到账）金额")
+	@Schema(description = "支付（到账）金额")
 	private BigDecimal receiptAmount;
 
-	@ApiModelProperty(value = "到账时间")
+	@Schema(description = "到账时间")
 	private Date receiptTime;
 	/**
 	 * 汇率
 	 */
-	@ApiModelProperty(value = "汇率")
+	@Schema(description = "汇率")
 	private BigDecimal exchangeRate;
 
-	@ApiModelProperty(value = "汇差收取百分比")
+	@Schema(description = "汇差收取百分比")
 	private BigDecimal exchangeDifferencePercentage;
 	/**
 	 *
 	 */
-	@ApiModelProperty(value = "渠道入账金额")
+	@Schema(description = "渠道入账金额")
 	private BigDecimal channelAccountAmount;
 	/**
 	 *
 	 */
-	@ApiModelProperty(value = "渠道结算汇率")
+	@Schema(description = "渠道结算汇率")
 	private BigDecimal channelExchangeRate;
 
-	@ApiModelProperty(value = "渠道结算货币基准")
+	@Schema(description = "渠道结算货币基准")
 	private String channelSettlementCurrency;
 
-	@ApiModelProperty(value = "充值地址")
+	@Schema(description = "充值地址")
 	private String address;
 
 
-	@ApiModelProperty(value = "订单状态")
+	@Schema(description = "订单状态")
 	private DOrdrderSatusEnum status;
 
 
-	@ApiModelProperty("创建时间")
+	@Schema("创建时间")
 	private Date createTime;
 
-	@ApiModelProperty("更新时间")
+	@Schema("更新时间")
 	private Date updateTime;
 	/**
 	 * 备注
 	 */
-	@ApiModelProperty(value = "备注")
+	@Schema(description = "备注")
 	private String remark;
 
 

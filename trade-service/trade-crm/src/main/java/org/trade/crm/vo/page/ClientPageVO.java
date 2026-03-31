@@ -16,7 +16,7 @@
  */
 package org.trade.crm.vo.page;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.springblade.system.entity.CountryEntity;
@@ -42,36 +42,36 @@ public class ClientPageVO extends ClientEntity {
 	/**
 	 * 用户信息
 	 */
-	@ApiModelProperty(value = "用户信息")
+	@Schema(description = "用户信息")
 	private User userInfo;
 
 	/**
 	 * 国家信息
 	 */
-	@ApiModelProperty(value = "国家信息")
+	@Schema(description = "国家信息")
 	private CountryEntity countryInfo;
 
 	/**
 	 * 客户交易账户
 	 */
-	@ApiModelProperty(value = "客户交易账户")
+	@Schema(description = "客户交易账户")
 	private List<ClientAccountListVO> accountList;
 
 	/**
 	 * KYC认证信息
 	 */
-	@ApiModelProperty(value = "KYC认证信息")
+	@Schema(description = "KYC认证信息")
 	private List<KycAuthVO> kycAuth;
 
-	@ApiModelProperty(value = "PASS认证通过，WAIT待审核")
+	@Schema(description = "PASS认证通过，WAIT待审核")
 	private ClientStatusEnum status;
 
 	/**
 	 * 银行卡认证信息
 	 */
-	@ApiModelProperty(value = "银行卡认证信息")
+	@Schema(description = "银行卡认证信息")
 	private List<BankCardVO> bankCardAuth;
 
-	@ApiModelProperty(value = "业务线名称")
+	@Schema(description = "业务线名称")
 	private String groupName;
 }

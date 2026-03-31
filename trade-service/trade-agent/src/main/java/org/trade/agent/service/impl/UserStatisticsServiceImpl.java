@@ -53,7 +53,7 @@ import org.trade.agent.util.DateTimeUtils;
 import org.trade.agent.util.EvaluationPeriodCalculator;
 import org.trade.agent.vo.*;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;

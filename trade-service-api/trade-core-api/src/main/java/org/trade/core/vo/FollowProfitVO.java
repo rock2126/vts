@@ -2,17 +2,16 @@ package org.trade.core.vo;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
 @Data
-@ApiModel(value = "跟单分润", description = "跟单分润 ")
+@Schema(description = "跟单分润", description = "跟单分润 ")
 public class FollowProfitVO implements Serializable {
 
 	private static final long serialVersionUID = 1L;
@@ -22,7 +21,7 @@ public class FollowProfitVO implements Serializable {
 	 */
 	@NotNull
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "带单账号ID", required = true)
+	@Schema(description = "带单账号ID", requiredMode = Schema.RequiredMode.REQUIRED)
 	private Long leadAccountId;
 
 	/**
@@ -30,19 +29,19 @@ public class FollowProfitVO implements Serializable {
 	 */
 	@NotNull
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "跟单账号ID", required = true)
+	@Schema(description = "跟单账号ID", requiredMode = Schema.RequiredMode.REQUIRED)
 	private Long followAccountId;
 
 	/**
 	 * 跟单分润金额
 	 */
 	@NotNull
-	@ApiModelProperty(value = "跟单分润金额", required = true)
+	@Schema(description = "跟单分润金额", requiredMode = Schema.RequiredMode.REQUIRED)
 	private BigDecimal profitMoney;
 
 	/**
 	 * 备注
 	 */
-	@ApiModelProperty(value = "备注")
+	@Schema(description = "备注")
 	private String remark;
 }

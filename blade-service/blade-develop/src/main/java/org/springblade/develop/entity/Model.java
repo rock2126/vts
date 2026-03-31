@@ -19,8 +19,7 @@ package org.springblade.develop.entity;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.springblade.core.mp.base.BaseEntity;
@@ -33,7 +32,7 @@ import org.springblade.core.mp.base.BaseEntity;
 @Data
 @TableName("blade_model")
 @EqualsAndHashCode(callSuper = true)
-@ApiModel(value = "Model对象", description = "数据模型表")
+@Schema(description = "Model对象", description = "数据模型表")
 public class Model extends BaseEntity {
 
 	private static final long serialVersionUID = 1L;
@@ -41,33 +40,33 @@ public class Model extends BaseEntity {
 	/**
 	 * 数据源主键
 	 */
-	@ApiModelProperty(value = "数据源主键")
+	@Schema(description = "数据源主键")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long datasourceId;
 	/**
 	 * 模型名称
 	 */
-	@ApiModelProperty(value = "模型名称")
+	@Schema(description = "模型名称")
 	private String modelName;
 	/**
 	 * 模型编号
 	 */
-	@ApiModelProperty(value = "模型编号")
+	@Schema(description = "模型编号")
 	private String modelCode;
 	/**
 	 * 物理表名
 	 */
-	@ApiModelProperty(value = "物理表名")
+	@Schema(description = "物理表名")
 	private String modelTable;
 	/**
 	 * 模型类名
 	 */
-	@ApiModelProperty(value = "模型类名")
+	@Schema(description = "模型类名")
 	private String modelClass;
 	/**
 	 * 模型备注
 	 */
-	@ApiModelProperty(value = "模型备注")
+	@Schema(description = "模型备注")
 	private String modelRemark;
 
 

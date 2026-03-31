@@ -16,7 +16,7 @@
  */
 package org.trade.core.vo;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.trade.core.entity.DelayUserEntity;
 import org.springblade.core.tool.node.INode;
 import lombok.Data;

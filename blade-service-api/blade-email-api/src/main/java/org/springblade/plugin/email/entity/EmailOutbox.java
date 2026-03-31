@@ -17,8 +17,7 @@
 package org.springblade.plugin.email.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.springblade.core.tenant.mp.TenantEntity;
@@ -32,50 +31,50 @@ import org.springblade.core.tenant.mp.TenantEntity;
 @Data
 @TableName("blade_email_outbox")
 @EqualsAndHashCode(callSuper = true)
-@ApiModel(value = "EmailOutbox对象", description = "发件箱")
+@Schema(description = "EmailOutbox对象", description = "发件箱")
 public class EmailOutbox extends TenantEntity {
 
 	private static final long serialVersionUID = 1L;
 	/**
 	 * 所属邮箱标识ID
 	 */
-	@ApiModelProperty(value = "所属邮箱标识ID")
+	@Schema(description = "所属邮箱标识ID")
 	private Long cofMailId;
 	/**
 	* 主题
 	*/
-	@ApiModelProperty(value = "主题")
+	@Schema(description = "主题")
 	private String subject;
 	/**
 	 * 发件人
 	 */
-	@ApiModelProperty(value = "发件人")
+	@Schema(description = "发件人")
 	private String fromUser;
 	/**
 	* 收件人
 	*/
-	@ApiModelProperty(value = "收件人")
+	@Schema(description = "收件人")
 	private String toUser;
 	/**
 	* 抄送人
 	*/
-	@ApiModelProperty(value = "抄送人")
+	@Schema(description = "抄送人")
 	private String ccUser;
 	/**
 	* 密送人
 	*/
-	@ApiModelProperty(value = "密送人")
+	@Schema(description = "密送人")
 	private String bccUser;
 	/**
 	* 邮件内容
 	*/
-	@ApiModelProperty(value = "邮件内容")
+	@Schema(description = "邮件内容")
 	private String content;
 
 	/**
 	 * 附件信息
 	 */
-	@ApiModelProperty(value = "附件信息")
+	@Schema(description = "附件信息")
 	private String attachInfo;
 
 }

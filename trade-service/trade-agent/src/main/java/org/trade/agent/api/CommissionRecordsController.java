@@ -19,9 +19,9 @@ package org.trade.agent.api;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.excel.util.ExcelUtil;
@@ -46,8 +46,8 @@ import org.trade.agent.vo.SubUserListVO;
 import org.trade.agent.wrapper.CommissionRecordsWrapper;
 import springfox.documentation.annotations.ApiIgnore;
 
-import javax.servlet.http.HttpServletResponse;
-import javax.validation.Valid;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Map;
 
@@ -60,14 +60,14 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("agentApi/commissionRecords")
-@Api(value = "运营后台返佣记录", tags = "运营后台返佣记录")
+@Tag(name = "运营后台返佣记录", name = "运营后台返佣记录")
 public class CommissionRecordsController extends BladeController {
 
 	private final ICommissionRecordsService commissionRecordsService;
 
 
 	@GetMapping("/page")
-	@ApiOperation(value = "返佣记录分页", notes = "传入commissionRecords")
+	@Operation(summary = "返佣记录分页", description = "传入commissionRecords")
 	public R<IPage<CommissionRecordsVO>> page(CommissionRecordsDTO commissionRecordsDTO, Query query) {
 		commissionRecordsDTO.setSourceType(SourceEnum.MANAGER);
 		IPage<CommissionRecordsVO> pages = commissionRecordsService.selectCommissionRecordsPage(Condition.getPage(query), commissionRecordsDTO);
@@ -75,7 +75,7 @@ public class CommissionRecordsController extends BladeController {
 	}
 
 	@GetMapping("/commissionRecordsCount")
-	@ApiOperation(value = "代理商返佣统计", notes = "传入commissionRecords")
+	@Operation(summary = "代理商返佣统计", description = "传入commissionRecords")
 	public R<CommissionRecordsCountVO> commissionRecordsCount(CommissionRecordsDTO commissionRecordsDTO, Query query) {
 		commissionRecordsDTO.setSourceType(SourceEnum.MANAGER);
 		CommissionRecordsCountVO commissionRecordsCountVO = commissionRecordsService.commissionRecordsCount(commissionRecordsDTO);

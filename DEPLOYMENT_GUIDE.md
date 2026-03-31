@@ -30,7 +30,7 @@
 各模块存在依赖关系，必须按以下顺序编译：
 
 ```
-1. bladex-framework      ← 基础框架
+1. bladex-framework  ← 基础框架
 2. blade-common          ← 通用工具
 3. blade-service-api     ← Blade 服务 API
 4. trade-service-api     ← 交易服务 API

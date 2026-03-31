@@ -18,12 +18,12 @@ package org.trade.crm.vo.save;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.crm.enums.UsableStatus;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.util.Date;
 
@@ -41,47 +41,47 @@ public class ClientRegusterSubmitVO implements Serializable {
 	 * 密码
 	 */
 	@NotBlank(message = "{param.not_null}")
-	@ApiModelProperty(value = "密码【加密】", required = true)
+	@Schema(description = "密码【加密】", requiredMode = Schema.RequiredMode.REQUIRED)
 	private String password;
 	/**
 	 * 手机号码区域代码
 	 */
-	@ApiModelProperty(value = "手机号码区域代码")
+	@Schema(description = "手机号码区域代码")
 	private String phoneAreaCode;
 	/**
 	 * 邮箱或者手机
 	 */
 	@NotBlank(message = "{param.not_null}")
-	@ApiModelProperty(value = "邮箱或者手机", required = true)
+	@Schema(description = "邮箱或者手机", requiredMode = Schema.RequiredMode.REQUIRED)
 	private String emailOrPhone;
 	/**
 	 * 验证码
 	 */
 	@NotNull(message = "{param.not_null}")
-	@ApiModelProperty(value = "验证码", required = true)
+	@Schema(description = "验证码", requiredMode = Schema.RequiredMode.REQUIRED)
 	private Integer validateCode;
 	/**
 	 * 国家
 	 */
-	@ApiModelProperty(value = "国家")
+	@Schema(description = "国家")
 	private String country;
 	/**
 	 * 识别码
 	 */
 	@NotBlank(message = "{param.not_null}")
-	@ApiModelProperty(value = "识别码", required = true)
+	@Schema(description = "识别码", requiredMode = Schema.RequiredMode.REQUIRED)
 	private String code;
 
-	@ApiModelProperty(value = "注册邀请码")
+	@Schema(description = "注册邀请码")
 	private String invitationCode;
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "账户组ID")
+	@Schema(description = "账户组ID")
 	private Long accountGroupId;
 
-	@ApiModelProperty(value = "渠道名称")
+	@Schema(description = "渠道名称")
 	private String channelName;
 
-	@ApiModelProperty(value = "渠道Id")
+	@Schema(description = "渠道Id")
 	private Long channelId;
 }

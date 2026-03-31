@@ -22,9 +22,9 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import io.jsonwebtoken.lang.Assert;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.common.utils.I18nUtil;
 import org.springblade.core.boot.ctrl.BladeController;
@@ -62,8 +62,8 @@ import org.trade.core.wrapper.MoneyRecordsWrapper;
 import org.trade.listener.feign.IOrderListenerClient;
 import org.trade.market.vo.SymbolNewTickerVO;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -79,7 +79,7 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 @RequestMapping("coreApi/account")
-@Api(value = "交易账户", tags = "交易账户接口")
+@Tag(name = "交易账户", name = "交易账户接口")
 public class AccountApiController extends BladeController {
 
 	private final BladeRedis bladeRedis;
@@ -97,8 +97,8 @@ public class AccountApiController extends BladeController {
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 10)
 	@PreAuth("hasPermission('core:account:detail')")
-	@ApiOperation(value = "交易账户-详情", notes = "传入id")
-	public R<AccountPageVO> detail(@ApiParam(value = "主键id", required = true) @NotNull(message = "{param.not_null}") @RequestParam Long id) {
+	@Operation(summary = "交易账户-详情", description = "传入id")
+	public R<AccountPageVO> detail(@Parameter(description = "主键id", required = true) @NotNull(message = "{param.not_null}") @RequestParam Long id) {
 		AccountPageVO accountDetail = accountService.getAccountDetail(id);
 		AccountGroupEntity accountGroup = accountGroupService.getAccountGroup(accountDetail.getAccountGroupId());
 		Assert.notNull(accountGroup, I18nUtil.language("validate.not_null", "accountGroup"));
@@ -114,7 +114,7 @@ public class AccountApiController extends BladeController {
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 20)
 	@PreAuth("hasPermission('core:account:list')")
-	@ApiOperation(value = "交易账户-分页", notes = "传入account")
+	@Operation(summary = "交易账户-分页", description = "传入account")
 	public R<IPage<AccountPageVO>> list(AccountSearchVO accountSearch, Query query) {
 		IPage<AccountPageVO> pages = accountService.selectAccountPage(Condition.getPage(query), accountSearch);
 		return R.data(pages);
@@ -127,7 +127,7 @@ public class AccountApiController extends BladeController {
 	@PostMapping("/save")
 	@ApiOperationSupport(order = 30)
 	@PreAuth("hasPermission('core:account:save')")
-	@ApiOperation(value = "交易账户-新增", notes = "传入account")
+	@Operation(summary = "交易账户-新增", description = "传入account")
 	public R save(@Valid @RequestBody AccountCreateVO accountCreate) {
 		Assert.isTrue(commonService.operateClientAuth(accountCreate.getClientId()), I18nUtil.language("validate.no_data_permission"));
 		return R.status(accountService.addAccount(accountCreate) != null);
@@ -140,7 +140,7 @@ public class AccountApiController extends BladeController {
 	@PostMapping("/update")
 	@ApiOperationSupport(order = 40)
 	@PreAuth("hasPermission('core:account:update')")
-	@ApiOperation(value = "交易账户-修改", notes = "传入account")
+	@Operation(summary = "交易账户-修改", description = "传入account")
 	public R update(@Valid @RequestBody AccountUpdateVO accountUpdate) {
 		AccountEntity accountVerify = accountService.getById(accountUpdate.getId());
 		Assert.isTrue(commonService.operateClientAuth(accountVerify.getClientId()), I18nUtil.language("validate.no_data_permission"));
@@ -161,8 +161,8 @@ public class AccountApiController extends BladeController {
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 50)
 	@PreAuth("hasPermission('core:account:remove')")
-	@ApiOperation(value = "交易账户-删除", notes = "传入id")
-	public R remove(@ApiParam(value = "主键ID", required = true) @NotNull(message = "{param.not_null}") @RequestParam String id) {
+	@Operation(summary = "交易账户-删除", description = "传入id")
+	public R remove(@Parameter(description = "主键ID", required = true) @NotNull(message = "{param.not_null}") @RequestParam String id) {
 		AccountEntity accountVerify = accountService.getById(id);
 		Assert.isTrue(commonService.operateClientAuth(accountVerify.getClientId()), I18nUtil.language("validate.no_data_permission"));
 		Assert.notNull(accountVerify, I18nUtil.language("validate.not_null", "account"));
@@ -181,7 +181,7 @@ public class AccountApiController extends BladeController {
 	@PostMapping("/recharge")
 	@ApiOperationSupport(order = 60)
 	@PreAuth("hasPermission('core:account:recharge')")
-	@ApiOperation(value = "交易账户-充值", notes = "传入id")
+	@Operation(summary = "交易账户-充值", description = "传入id")
 	public R recharge(@Valid @RequestBody HandRechargeVO handRechargeVO) {
 		AccountEntity account = accountService.getAccount(handRechargeVO.getAccountId());
 		Assert.isTrue(commonService.operateClientAuth(account.getClientId()), I18nUtil.language("validate.no_data_permission"));
@@ -197,7 +197,7 @@ public class AccountApiController extends BladeController {
 	@PostMapping("/rechargeSimulate")
 	@ApiOperationSupport(order = 61)
 	@PreAuth("hasPermission('core:account:rechargeSimulate')")
-	@ApiOperation(value = "交易账户-模拟入金", notes = "传入id")
+	@Operation(summary = "交易账户-模拟入金", description = "传入id")
 	public R rechargeSimulate(@Valid @RequestBody HandRechargeVO handRechargeVO) {
 		Assert.isTrue(handRechargeVO.getType() == MoneyRecordsType.DEPOSIT_SIMULATE, I18nUtil.language("core.only_simulation_recharge"));
 		// 查看当天是否已模拟入金
@@ -223,8 +223,8 @@ public class AccountApiController extends BladeController {
 	@GetMapping("/count")
 	@ApiOperationSupport(order = 70)
 	@PreAuth("hasPermission('core:account:count')")
-	@ApiOperation(value = "交易账户-统计", notes = "传入id")
-	public R<List<AccountCountVO>> count(@ApiParam(value = "主键id", required = true) @NotNull(message = "{param.not_null}") @RequestParam Long accountId) {
+	@Operation(summary = "交易账户-统计", description = "传入id")
+	public R<List<AccountCountVO>> count(@Parameter(description = "主键id", required = true) @NotNull(message = "{param.not_null}") @RequestParam Long accountId) {
 		AccountEntity account = accountService.getAccount(accountId);
 		Assert.isTrue(commonService.operateClientAuth(account.getClientId()), I18nUtil.language("validate.no_data_permission"));
 		List<AccountCountVO> accountCountList = accountService.accountCount(accountId, null);
@@ -237,7 +237,7 @@ public class AccountApiController extends BladeController {
 	@GetMapping("/tradeSymbolList")
 	@ApiOperationSupport(order = 80)
 	@PreAuth("hasPermission('core:account:tradeSymbolList')")
-	@ApiOperation(value = "交易账户-品种及配置List", notes = "传入")
+	@Operation(summary = "交易账户-品种及配置List", description = "传入")
 	public R<List<SymbolsPageVO>> tradeSymbolList(@Valid AccountTradeSymbolListSearchVO accountTradeSymbolListSearch) {
 		List<SymbolsPageVO> symbolsPage = accountService.accountTradeSymbolList(accountTradeSymbolListSearch.getAccountId(), accountTradeSymbolListSearch.getSymbol(),
 			accountTradeSymbolListSearch.getSymbolPath(), accountTradeSymbolListSearch.getClassify());
@@ -262,7 +262,7 @@ public class AccountApiController extends BladeController {
 	@PostMapping("/transfer")
 	@ApiOperationSupport(order = 90)
 	@PreAuth("hasPermission('core:account:transfer')")
-	@ApiOperation(value = "交易账户-资金划转", notes = "传入id")
+	@Operation(summary = "交易账户-资金划转", description = "传入id")
 	public R transfer(@Valid @RequestBody AccountMoneyTransferVO accountMoneyTransferVO) {
 		Assert.isTrue(!accountMoneyTransferVO.getToAccountId().equals(accountMoneyTransferVO.getFromAccountId()), I18nUtil.language("core.in_out_account_cannot_identical"));
 		// 查询交易账户
@@ -288,7 +288,7 @@ public class AccountApiController extends BladeController {
 	@GetMapping("/moneyRecords")
 	@ApiOperationSupport(order = 100)
 	@PreAuth("hasPermission('core:account:moneyRecords')")
-	@ApiOperation(value = "资金变更记录-分页", notes = "传入moneyRecords")
+	@Operation(summary = "资金变更记录-分页", description = "传入moneyRecords")
 	public R<IPage<MoneyRecordsVO>> list(@Valid MoneyRecordsSearchVO moneyRecordsSearchVO, Query query) {
 		Assert.isTrue(commonService.operateAccountAuth(moneyRecordsSearchVO.getAccountId()), I18nUtil.language("validate.no_data_permission"));
 
@@ -315,8 +315,8 @@ public class AccountApiController extends BladeController {
 	 */
 	@ApiOperationSupport(order = 110)
 	@GetMapping("/count/accountProfit")
-	@ApiOperation(value = "交易账户-盈亏")
-	public R<BigDecimal> accountProfit(@ApiParam(value = "账户ID", required = true) @RequestParam(name = "accountId",required = true) Long accountId){
+	@Operation(summary = "交易账户-盈亏")
+	public R<BigDecimal> accountProfit(@Parameter(description = "账户ID", required = true) @RequestParam(name = "accountId",required = true) Long accountId){
 		// 查询交易账号盈亏
 		R<BigDecimal> accountProfitR = orderListenerClient.accountProfit(accountId);
 		BigDecimal profit = BigDecimal.ZERO;

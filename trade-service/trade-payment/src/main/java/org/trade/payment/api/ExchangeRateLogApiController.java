@@ -19,9 +19,9 @@ package org.trade.payment.api;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.excel.util.ExcelUtil;
@@ -40,8 +40,8 @@ import org.trade.payment.vo.ExchangeRateLogVO;
 import org.trade.payment.wrapper.ExchangeRateLogWrapper;
 import springfox.documentation.annotations.ApiIgnore;
 
-import javax.servlet.http.HttpServletResponse;
-import javax.validation.Valid;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -55,7 +55,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("paymentApi/exchangeRateLog")
-@Api(value = "汇率日志表", tags = "汇率历史日志")
+@Tag(name = "汇率日志表", name = "汇率历史日志")
 public class ExchangeRateLogApiController extends BladeController {
 
 	private final IExchangeRateLogService exchangeRateLogService;
@@ -66,8 +66,8 @@ public class ExchangeRateLogApiController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "汇率修改历史记录分页", notes = "传入exchangeRateLog")
-	public R<IPage<ExchangeRateLogVO>> list(@ApiParam(value = "汇率ID", required = true) @RequestParam Long id, Query query) {
+	@Operation(summary = "汇率修改历史记录分页", description = "传入exchangeRateLog")
+	public R<IPage<ExchangeRateLogVO>> list(@Parameter(description = "汇率ID", required = true) @RequestParam Long id, Query query) {
 		Map<String, Object> exchangeRateLog = new HashMap<>();
 		exchangeRateLog.put("exchangeRateId", id);
 		IPage<ExchangeRateLogEntity> pages = exchangeRateLogService.page(Condition.getPage(query),

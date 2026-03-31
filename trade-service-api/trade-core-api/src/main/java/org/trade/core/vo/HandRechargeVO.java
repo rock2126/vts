@@ -18,12 +18,12 @@ package org.trade.core.vo;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.core.enums.MoneyRecordsType;
 import org.trade.core.serialize.BigDecimalSerialize;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
@@ -42,25 +42,25 @@ public class HandRechargeVO implements Serializable {
 	 */
 	@NotNull(message = "{param.not_null}")
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "交易账户ID", required = true)
+	@Schema(description = "交易账户ID", requiredMode = Schema.RequiredMode.REQUIRED)
 	private Long accountId;
 	/**
 	 * 类型
 	 */
 	@NotNull(message = "{param.not_null}")
-	@ApiModelProperty(value = "类型", required = true)
+	@Schema(description = "类型", requiredMode = Schema.RequiredMode.REQUIRED)
 	private MoneyRecordsType type;
 	/**
 	 * 金额
 	 */
 	@NotNull(message = "{param.not_null}")
-	@ApiModelProperty(value = "金额")
+	@Schema(description = "金额")
 	@JsonSerialize(using = BigDecimalSerialize.class)
 	private BigDecimal money;
 	/**
 	 * 备注
 	 */
-	@ApiModelProperty(value = "备注")
+	@Schema(description = "备注")
 	private String remark;
 
 }

@@ -16,7 +16,7 @@
  */
 package org.trade.market.vo;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.trade.market.entity.DatasourceEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -35,7 +35,7 @@ public class DatasourceVO extends DatasourceEntity {
 	private static final long serialVersionUID = 1L;
 
 	/** 行情源订阅品种 */
-	@ApiModelProperty(value = "行情源订阅品种")
+	@Schema(description = "行情源订阅品种")
 	private List<String> subSymbols;
 
 }

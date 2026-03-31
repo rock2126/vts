@@ -16,8 +16,8 @@
  */
 package org.trade.agent.api;
 
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.tool.api.R;
@@ -36,21 +36,21 @@ import org.trade.agent.job.RebateJobService;
 @RestController
 @AllArgsConstructor
 @RequestMapping("agentApi/test")
-@Api(value = "job测试返佣", tags = "job测试返佣")
+@Tag(name = "job测试返佣", name = "job测试返佣")
 public class JobController extends BladeController {
 
 	private final RebateJobService rebateJobService;
 
 
 	@GetMapping("/test1")
-	@ApiOperation(value = "根据订单生成未结算数据")
+	@Operation(summary = "根据订单生成未结算数据")
 	public R test1() {
 		rebateJobService.processOrderJob();
 		return R.status(true);
 	}
 
 	@GetMapping("/test2")
-	@ApiOperation(value = "生成已结算数据")
+	@Operation(summary = "生成已结算数据")
 	public R test2(String param) {
 		rebateJobService.processRebateJob(param);
 		return R.status(true);

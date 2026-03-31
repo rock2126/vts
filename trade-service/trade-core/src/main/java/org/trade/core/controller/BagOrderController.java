@@ -18,9 +18,9 @@ package org.trade.core.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.mp.support.Condition;
@@ -36,7 +36,7 @@ import org.trade.core.vo.BagOrderVO;
 import org.trade.core.wrapper.BagOrderWrapper;
 import springfox.documentation.annotations.ApiIgnore;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.Map;
 
 /**
@@ -48,7 +48,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("trade/bagOrder")
-@Api(value = "持仓订单", tags = "持仓订单接口")
+@Tag(name = "持仓订单", name = "持仓订单接口")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class BagOrderController extends BladeController {
 
@@ -59,7 +59,7 @@ public class BagOrderController extends BladeController {
 	 */
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "详情", notes = "传入bagOrder")
+	@Operation(summary = "详情", description = "传入bagOrder")
 	public R<BagOrderVO> detail(BagOrderEntity bagOrder) {
 		BagOrderEntity detail = bagOrderService.getOne(Condition.getQueryWrapper(bagOrder));
 		return R.data(BagOrderWrapper.build().entityVO(detail));
@@ -69,7 +69,7 @@ public class BagOrderController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "分页", notes = "传入bagOrder")
+	@Operation(summary = "分页", description = "传入bagOrder")
 	public R<IPage<BagOrderVO>> list(@ApiIgnore @RequestParam Map<String, Object> bagOrder, Query query) {
 		IPage<BagOrderEntity> pages = bagOrderService.page(Condition.getPage(query), Condition.getQueryWrapper(bagOrder, BagOrderEntity.class));
 		return R.data(BagOrderWrapper.build().pageVO(pages));
@@ -80,7 +80,7 @@ public class BagOrderController extends BladeController {
 	 */
 //	@GetMapping("/page")
 //	@ApiOperationSupport(order = 3)
-//	@ApiOperation(value = "分页", notes = "传入bagOrder")
+//	@Operation(summary = "分页", description = "传入bagOrder")
 //	public R<IPage<BagOrderVO>> page(BagOrderVO bagOrder, Query query) {
 //		IPage<BagOrderVO> pages = bagOrderService.selectBagOrderPage(Condition.getPage(query), bagOrder);
 //		return R.data(pages);
@@ -91,7 +91,7 @@ public class BagOrderController extends BladeController {
 	 */
 	@PostMapping("/save")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "新增", notes = "传入bagOrder")
+	@Operation(summary = "新增", description = "传入bagOrder")
 	public R save(@Valid @RequestBody BagOrderEntity bagOrder) {
 		return R.status(bagOrderService.save(bagOrder));
 	}
@@ -101,7 +101,7 @@ public class BagOrderController extends BladeController {
 	 */
 	@PostMapping("/update")
 	@ApiOperationSupport(order = 5)
-	@ApiOperation(value = "修改", notes = "传入bagOrder")
+	@Operation(summary = "修改", description = "传入bagOrder")
 	public R update(@Valid @RequestBody BagOrderEntity bagOrder) {
 		return R.status(bagOrderService.updateById(bagOrder));
 	}
@@ -111,7 +111,7 @@ public class BagOrderController extends BladeController {
 	 */
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 6)
-	@ApiOperation(value = "新增或修改", notes = "传入bagOrder")
+	@Operation(summary = "新增或修改", description = "传入bagOrder")
 	public R submit(@Valid @RequestBody BagOrderEntity bagOrder) {
 		return R.status(bagOrderService.saveOrUpdate(bagOrder));
 	}
@@ -121,8 +121,8 @@ public class BagOrderController extends BladeController {
 	 */
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 7)
-	@ApiOperation(value = "删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	@Operation(summary = "删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		return R.status(bagOrderService.removeByIds(Func.toLongList(ids)));
 	}
 

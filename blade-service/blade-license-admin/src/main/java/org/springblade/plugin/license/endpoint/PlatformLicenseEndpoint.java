@@ -2,9 +2,9 @@ package org.springblade.plugin.license.endpoint;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springblade.core.boot.ctrl.BladeController;
@@ -31,9 +31,9 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.web.bind.annotation.*;
 import springfox.documentation.annotations.ApiIgnore;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.validation.Valid;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
 import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -57,7 +57,7 @@ import java.util.UUID;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/platform-license")
-@Api(value = "License管理-平台授权管理", tags = "License管理-平台授权管理接口")
+@Tag(name = "License管理-平台授权管理", name = "License管理-平台授权管理接口")
 public class PlatformLicenseEndpoint extends BladeController {
 
 	private final IPlatformLicenseService licenseService;
@@ -69,7 +69,7 @@ public class PlatformLicenseEndpoint extends BladeController {
 	 */
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "详情", notes = "传入license")
+	@Operation(summary = "详情", description = "传入license")
 	public R<PlatformLicenseVO> detail(PlatformLicense license) {
 		// 查询授权信息
 		PlatformLicense detail = licenseService.getOne(Condition.getQueryWrapper(license));
@@ -91,7 +91,7 @@ public class PlatformLicenseEndpoint extends BladeController {
 	 */
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "分页", notes = "传入license")
+	@Operation(summary = "分页", description = "传入license")
 	public R<IPage<PlatformLicense>> list(@ApiIgnore @RequestParam Map<String, Object> license, Query query) {
 		IPage<PlatformLicense> pages = licenseService.page(Condition.getPage(query),
 				Condition.getQueryWrapper(license, PlatformLicense.class).orderByDesc("create_time"));
@@ -103,7 +103,7 @@ public class PlatformLicenseEndpoint extends BladeController {
 	 */
 	@GetMapping("/page")
 	@ApiOperationSupport(order = 3)
-	@ApiOperation(value = "分页", notes = "传入license")
+	@Operation(summary = "分页", description = "传入license")
 	public R<IPage<PlatformLicenseVO>> page(PlatformLicenseVO license, Query query) {
 		IPage<PlatformLicenseVO> pages = licenseService.selectLicensePage(Condition.getPage(query), license);
 		return R.data(pages);
@@ -115,7 +115,7 @@ public class PlatformLicenseEndpoint extends BladeController {
 	@ApiLog(value = "License平台授权管理-新增或修改")
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 6)
-	@ApiOperation(value = "新增或修改", notes = "传入license")
+	@Operation(summary = "新增或修改", description = "传入license")
 	public R submit(@Valid @RequestBody Map<String, Object> licenseMap) {
 		PlatformLicense license = JsonUtil.toPojo(licenseMap, PlatformLicense.class);
 		return R.status(licenseService.saveOrUpdate(license));
@@ -127,8 +127,8 @@ public class PlatformLicenseEndpoint extends BladeController {
 	@ApiLog(value = "License平台授权管理-删除")
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 7)
-	@ApiOperation(value = "逻辑删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	@Operation(summary = "逻辑删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		return R.status(licenseService.deleteLogic(Func.toLongList(ids)));
 	}
 
@@ -139,7 +139,7 @@ public class PlatformLicenseEndpoint extends BladeController {
 	 * @param response
 	 */
 	@ApiOperationSupport(order = 8)
-	@ApiOperation(value = "License下载", notes = "传入id")
+	@Operation(summary = "License下载", description = "传入id")
 	@GetMapping("/download/file")
 	public void downloadRepository(String id, HttpServletResponse response) {
 		PlatformLicense license = licenseService.getById(id);
@@ -193,7 +193,7 @@ public class PlatformLicenseEndpoint extends BladeController {
 	 */
 	@GetMapping("/secret-type-select")
 	@ApiOperationSupport(order = 9)
-	@ApiOperation(value = "加密类型 字典", notes = "")
+	@Operation(summary = "加密类型 字典", description = "")
 	public R secretTypeSelect() {
 		return R.data(SecretType.getDict());
 	}
@@ -205,7 +205,7 @@ public class PlatformLicenseEndpoint extends BladeController {
 	 */
 	@GetMapping("/audit-status-select")
 	@ApiOperationSupport(order = 10)
-	@ApiOperation(value = "审核状态 字典", notes = "")
+	@Operation(summary = "审核状态 字典", description = "")
 	public R auditStatusSelect() {
 		return R.data(AuditStatusType.getDict());
 	}
@@ -220,7 +220,7 @@ public class PlatformLicenseEndpoint extends BladeController {
 //	@ApiLog(value = "License平台授权管理-审核") // TODO 加上 @ApiLog 报错 java.io.IOException: UT010029: Stream is closed
 	@PostMapping("/audit")
 	@ApiOperationSupport(order = 11)
-	@ApiOperation(value = "审核", notes = "传入审核状态和审核意见")
+	@Operation(summary = "审核", description = "传入审核状态和审核意见")
 	public R submit(Long id, String auditStatus, String auditComment) {
 		return R.status(licenseService.auditLicense(id, auditStatus, auditComment));
 	}
@@ -235,7 +235,7 @@ public class PlatformLicenseEndpoint extends BladeController {
 	@ApiLog(value = "License平台授权管理-远程校验")
 	@PostMapping("/remote-check")
 	@ApiOperationSupport(order = 11)
-	@ApiOperation(value = "远程授权", notes = "")
+	@Operation(summary = "远程授权", description = "")
 	public R checkRemoteLicense(String licenseId, String encryptLic, String clientPublicKey, String sign, String encryptSymmetryKey) {
 		HttpServletRequest request = this.getRequest();
 		String nonce = request.getHeader("nonce");

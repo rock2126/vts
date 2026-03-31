@@ -23,7 +23,7 @@ import org.trade.listener.param.MarginListenerParams;
 import org.trade.listener.service.ISendMessageService;
 import org.trade.listener.constant.KeyConstant;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;

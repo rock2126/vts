@@ -18,8 +18,7 @@ package org.trade.payment.vo;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.payment.entity.ReceiveResource;
 import org.trade.payment.enums.DOrdrderSatusEnum;
@@ -34,14 +33,14 @@ import java.util.Date;
  * @since 2024-12-11
  */
 @Data
-@ApiModel(value = "DepositOrder对象", description = "入金订单表")
+@Schema(description = "DepositOrder对象", description = "入金订单表")
 public class ReceiveResourcePageVO extends ReceiveResource {
 
-	@ApiModelProperty(value = "今日收入")
+	@Schema(description = "今日收入")
 	private BigDecimal todayAmount;
 
 
-	@ApiModelProperty(value = "累计收入")
+	@Schema(description = "累计收入")
 	private BigDecimal totalAmount;
 
 }

@@ -18,8 +18,7 @@ package org.trade.crm.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.math.BigDecimal;
 import java.util.Date;
@@ -36,69 +35,69 @@ import org.trade.crm.enums.RegisterWay;
  */
 @Data
 @TableName("crm_client_group")
-@ApiModel(value = "ClientGroup对象", description = "客户用户组")
+@Schema(description = "ClientGroup对象", description = "客户用户组")
 @EqualsAndHashCode(callSuper = true)
 public class ClientGroupEntity extends TenantEntity {
 
 	/**
 	 * 组名称
 	 */
-	@ApiModelProperty(value = "组名称")
+	@Schema(description = "组名称")
 	private String groupName;
 	/**
 	 * 识别码
 	 */
-	@ApiModelProperty(value = "识别码")
+	@Schema(description = "识别码")
 	private String code;
 	/**
 	 * 账户组ID
 	 */
-	@ApiModelProperty(value = "账户组ID")
+	@Schema(description = "账户组ID")
 	private String accountGroupId;
 	/**
 	 * 是否KYC认证
 	 */
-	@ApiModelProperty(value = "是否KYC认证")
+	@Schema(description = "是否KYC认证")
 	private KycAuthEnum kycAuth;
 	/**
 	 * 注册方式
 	 */
-	@ApiModelProperty(value = "注册方式")
+	@Schema(description = "注册方式")
 	private RegisterWay registerWay;
 	/**
 	 * 支付方式
 	 */
-	@ApiModelProperty(value = "支付方式")
+	@Schema(description = "支付方式")
 	private String payWay;
 	/**
 	 * 出金方式
 	 */
-	@ApiModelProperty(value = "出金方式")
+	@Schema(description = "出金方式")
 	private String withdrawalWay;
 	/**
 	 * 出金申请次数
 	 */
-	@ApiModelProperty(value = "出金申请次数")
+	@Schema(description = "出金申请次数")
 	private Integer withdrawalLimitCount;
 	/**
 	 * 出金金额（累计）
 	 */
-	@ApiModelProperty(value = "出金金额（累计）")
+	@Schema(description = "出金金额（累计）")
 	private BigDecimal withdrawalLimitMoney;
 	/**
 	 * 出金判断周期
 	 */
-	@ApiModelProperty(value = "出金判断周期")
+	@Schema(description = "出金判断周期")
 	private Integer withdrawalLimitCycle;
 	/**
 	 * 状态
 	 */
-	@ApiModelProperty(value = "状态")
+	@Schema(description = "状态")
 	private Integer status;
 	/**
 	 * 备注
 	 */
-	@ApiModelProperty(value = "备注")
+	@Schema(description = "备注")
 	private String remark;
 
 }

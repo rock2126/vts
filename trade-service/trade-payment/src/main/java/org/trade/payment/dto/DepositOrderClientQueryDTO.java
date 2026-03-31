@@ -20,8 +20,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.util.Date;
@@ -33,20 +32,20 @@ import java.util.Date;
  * @since 2024-12-11
  */
 @Data
-@ApiModel(value = "DepositOrder对象", description = "入金订单表")
+@Schema(description = "DepositOrder对象", description = "入金订单表")
 public class DepositOrderClientQueryDTO {
 
-	@ApiModelProperty(value = "交易账户ID")
+	@Schema(description = "交易账户ID")
 	private String tradeAccountId;
 
-	@ApiModelProperty(value = "用户ID",hidden = true)
+	@Schema(description = "用户ID",hidden = true)
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long userId;
 
-	@ApiModelProperty(value = "开始时间")
+	@Schema(description = "开始时间")
 	private String startTime;
 
-	@ApiModelProperty(value = "结束时间")
+	@Schema(description = "结束时间")
 	private String endTime;
 
 

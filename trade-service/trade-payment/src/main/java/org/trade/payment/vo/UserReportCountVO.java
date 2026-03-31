@@ -18,7 +18,7 @@ package org.trade.payment.vo;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -34,50 +34,50 @@ public class UserReportCountVO{
 
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty(value = "交易账户号")
+	@Schema(description = "交易账户号")
 	private String account;
 
-	@ApiModelProperty(value = "交易账户ID")
+	@Schema(description = "交易账户ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private String tradeAccountId;
 
-	@ApiModelProperty(value = "货币类型")
+	@Schema(description = "货币类型")
 	private String baseCurrency;
 
-	@ApiModelProperty(value = "订单数量")
+	@Schema(description = "订单数量")
 	private Long orderQuantity;
 
-	@ApiModelProperty(value = "入金订单数量")
+	@Schema(description = "入金订单数量")
 	private Long depositOrderQuantity;
 
-	@ApiModelProperty(value = "出金订单数量")
+	@Schema(description = "出金订单数量")
 	private Long withdrawOrderQuantity;
 
-	@ApiModelProperty(value = "入金成功数量")
+	@Schema(description = "入金成功数量")
 	private Long depositSuccessQuantity;
 
-	@ApiModelProperty(value = "出金成功数量")
+	@Schema(description = "出金成功数量")
 	private Long withdrawSuccessQuantity;
 
-	@ApiModelProperty(value = "入金金额")
+	@Schema(description = "入金金额")
 	private BigDecimal customerDepositAmount;
 
-	@ApiModelProperty(value = "入金手续费")
+	@Schema(description = "入金手续费")
 	private BigDecimal depositHandlingFee;
 
-	@ApiModelProperty(value = "出金金额")
+	@Schema(description = "出金金额")
 	private BigDecimal customerWithdrawAmount;
 
-	@ApiModelProperty(value = "出金手续费")
+	@Schema(description = "出金手续费")
 	private BigDecimal withdrawHandlingFee;
 
-	@ApiModelProperty(value = "出金到账金额")
+	@Schema(description = "出金到账金额")
 	private BigDecimal withdrawalReceiptAmount;
 
-	@ApiModelProperty(value = "手续费合计")
+	@Schema(description = "手续费合计")
 	private BigDecimal totalHandlingFee;
 
-	@ApiModelProperty(value = "出入金合计")
+	@Schema(description = "出入金合计")
 	private BigDecimal totalDwAmount;
 
 

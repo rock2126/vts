@@ -2,9 +2,9 @@ package org.trade.operation.api;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springblade.common.utils.I18nUtil;
@@ -40,7 +40,7 @@ import java.util.stream.Collectors;
 @RestController
 @AllArgsConstructor
 @RequestMapping("operationApi/trading")
-@Api(value = "交易数据统计", tags = "交易数据统计")
+@Tag(name = "交易数据统计", name = "交易数据统计")
 public class TradeDataCountApiController {
 
 	@Autowired
@@ -51,7 +51,7 @@ public class TradeDataCountApiController {
 
 	@GetMapping("/getActiveUsersTable")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "活跃用户表数据统计")
+	@Operation(summary = "活跃用户表数据统计")
 	public R<List<ActiveUsersTableVO>> getActiveUsersTable(DwReportReqDTO dwReportReqDTO) {
 		List<ActiveUsersTableVO> activeUsersTableVOList = tradeOrdersService.getActiveUsersTable(dwReportReqDTO);
 		if (!CollectionUtils.isEmpty(activeUsersTableVOList) && dwReportReqDTO.getChannelId() == null) {
@@ -118,18 +118,18 @@ public class TradeDataCountApiController {
 
 	@GetMapping("/statAccount")
 	@ApiOperationSupport(order = 8)
-	@ApiOperation(value = "客户管理数据统计")
-	public R<IPage<StatAccountVO>> statAccount(@ApiParam(value = "注册开始时间:yyyy-MM-dd", required = false) String startTime,
-											   @ApiParam(value = "注册结束时间:yyyy-MM-dd", required = false) String endTime,
-											   @ApiParam(value = "最后登录开始时间:yyyy-MM-dd", required = false) String lastLoginStartTime,
-											   @ApiParam(value = "最后登录结束时间:yyyy-MM-dd", required = false) String lastLoginEndTime,
-											   @ApiParam(value = "首入开始时间:yyyy-MM-dd", required = false) String fastAStartTime,
-											   @ApiParam(value = "首入结束时间:yyyy-MM-dd", required = false) String fastAEndTime,
-											   @ApiParam(value = "最后交易开始时间:yyyy-MM-dd", required = false) String lastTradeStartTime,
-											   @ApiParam(value = "最后交易结束时间:yyyy-MM-dd", required = false) String lastTradeEndTime,
-											   @ApiParam(value = "渠道ID", required = false) String channelId,
-											   @ApiParam(value = "用户UID", required = false) String userUid,
-											   @ApiParam(value = "用户ID", required = false) String clientId,
+	@Operation(summary = "客户管理数据统计")
+	public R<IPage<StatAccountVO>> statAccount(@Parameter(description = "注册开始时间:yyyy-MM-dd", required = false) String startTime,
+											   @Parameter(description = "注册结束时间:yyyy-MM-dd", required = false) String endTime,
+											   @Parameter(description = "最后登录开始时间:yyyy-MM-dd", required = false) String lastLoginStartTime,
+											   @Parameter(description = "最后登录结束时间:yyyy-MM-dd", required = false) String lastLoginEndTime,
+											   @Parameter(description = "首入开始时间:yyyy-MM-dd", required = false) String fastAStartTime,
+											   @Parameter(description = "首入结束时间:yyyy-MM-dd", required = false) String fastAEndTime,
+											   @Parameter(description = "最后交易开始时间:yyyy-MM-dd", required = false) String lastTradeStartTime,
+											   @Parameter(description = "最后交易结束时间:yyyy-MM-dd", required = false) String lastTradeEndTime,
+											   @Parameter(description = "渠道ID", required = false) String channelId,
+											   @Parameter(description = "用户UID", required = false) String userUid,
+											   @Parameter(description = "用户ID", required = false) String clientId,
 											   Query query) {
 		Map map = new HashMap();
 		DateUtil.formatDate(startTime, endTime, map);
@@ -166,18 +166,18 @@ public class TradeDataCountApiController {
 
 	@GetMapping("/user")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "用户交易排名")
-	public R<IPage<StatUserTradingVO>> user(@ApiParam(value = "开户开始时间:yyyy-MM-dd", required = false) String regStartTime,
-											@ApiParam(value = "开户结束时间:yyyy-MM-dd", required = false) String regEndTime,
-											@ApiParam(value = "首入开始时间:yyyy-MM-dd", required = false) String fastAStartTime,
-											@ApiParam(value = "首入结束时间:yyyy-MM-dd", required = false) String fastAEndTime,
-											@ApiParam(value = "最后交易开始时间:yyyy-MM-dd", required = false) String lastTradeStartTime,
-											@ApiParam(value = "最后交易结束时间:yyyy-MM-dd", required = false) String lastTradeEndTime,
-											@ApiParam(value = "开户渠道ID", required = false) Long channelId,
-											@ApiParam(value = "用户ID", required = false) Long clientId,
-											@ApiParam(value = "用户Uid", required = false) String userUid,
-											@ApiParam(value = "排序字段", required = false) String orderByField,
-											@ApiParam(value = "排序方式", required = false) String orderBy,
+	@Operation(summary = "用户交易排名")
+	public R<IPage<StatUserTradingVO>> user(@Parameter(description = "开户开始时间:yyyy-MM-dd", required = false) String regStartTime,
+											@Parameter(description = "开户结束时间:yyyy-MM-dd", required = false) String regEndTime,
+											@Parameter(description = "首入开始时间:yyyy-MM-dd", required = false) String fastAStartTime,
+											@Parameter(description = "首入结束时间:yyyy-MM-dd", required = false) String fastAEndTime,
+											@Parameter(description = "最后交易开始时间:yyyy-MM-dd", required = false) String lastTradeStartTime,
+											@Parameter(description = "最后交易结束时间:yyyy-MM-dd", required = false) String lastTradeEndTime,
+											@Parameter(description = "开户渠道ID", required = false) Long channelId,
+											@Parameter(description = "用户ID", required = false) Long clientId,
+											@Parameter(description = "用户Uid", required = false) String userUid,
+											@Parameter(description = "排序字段", required = false) String orderByField,
+											@Parameter(description = "排序方式", required = false) String orderBy,
 
 											Query query) {
 
@@ -224,10 +224,10 @@ public class TradeDataCountApiController {
 
 	@GetMapping("/channel")
 	@ApiOperationSupport(order = 8)
-	@ApiOperation(value = "统计渠道报表")
-	public R<IPage<StatChannelVO>> channel(@ApiParam(value = "开始时间:yyyy-MM-dd", required = false) String startTime,
-										   @ApiParam(value = "结束时间:yyyy-MM-dd", required = false) String endTime,
-										   @ApiParam(value = "渠道ID", required = false) String channelId,
+	@Operation(summary = "统计渠道报表")
+	public R<IPage<StatChannelVO>> channel(@Parameter(description = "开始时间:yyyy-MM-dd", required = false) String startTime,
+										   @Parameter(description = "结束时间:yyyy-MM-dd", required = false) String endTime,
+										   @Parameter(description = "渠道ID", required = false) String channelId,
 										   Query query) {
 		Map map = new HashMap();
 		if (StringUtils.isNotEmpty(startTime)) map.put("startDate", startTime);

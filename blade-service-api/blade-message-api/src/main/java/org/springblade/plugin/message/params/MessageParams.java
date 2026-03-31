@@ -1,8 +1,7 @@
 package org.springblade.plugin.message.params;
 
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.springblade.plugin.message.enums.MessageGradeEnum;
 import org.springblade.plugin.message.enums.MessageTypeEnum;
@@ -16,7 +15,7 @@ import java.util.List;
  * @since 2021-05-08
  */
 @Data
-@ApiModel(value = "Message接收参数", description = "Message接收参数")
+@Schema(description = "Message接收参数", description = "Message接收参数")
 public class MessageParams {
 
 	private static final long serialVersionUID = 1L;
@@ -24,37 +23,37 @@ public class MessageParams {
 	/**
 	 * 标题
 	 */
-	@ApiModelProperty(value = "标题")
+	@Schema(description = "标题")
 	private String title;
 
 	/**
 	 * 内容
 	 */
-	@ApiModelProperty(value = "内容")
+	@Schema(description = "内容")
 	private String content;
 
 	/**
 	 * 类型
 	 */
-	@ApiModelProperty(value = "类型")
+	@Schema(description = "类型")
 	private MessageTypeEnum type;
 
 	/**
 	 * 消息等级
 	 */
-	@ApiModelProperty(value = "消息等级")
+	@Schema(description = "消息等级")
 	private MessageGradeEnum grade;
 
 	/**
 	 * 接收人id
 	 */
-	@ApiModelProperty(value = "接收人id")
+	@Schema(description = "接收人id")
 	private Long receiveUser;
 
 	/**
 	 * 接收群id列表
 	 */
-	@ApiModelProperty(value = "接收群id列表")
+	@Schema(description = "接收群id列表")
 	private List<Long> receiveGroupList;
 
 	public MessageParams(){}

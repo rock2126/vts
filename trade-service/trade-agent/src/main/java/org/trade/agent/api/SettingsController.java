@@ -18,9 +18,9 @@ package org.trade.agent.api;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.mp.support.Condition;
@@ -38,7 +38,7 @@ import org.trade.agent.service.ISettingsService;
 import org.trade.agent.service.ITradeSymbolGroupService;
 import org.trade.agent.vo.*;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Map;
 
@@ -51,7 +51,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("agentApi/settings")
-@Api(value = "运营后台代理商模式设置", tags = "运营后台代理商模式设置")
+@Tag(name = "运营后台代理商模式设置", name = "运营后台代理商模式设置")
 public class SettingsController extends BladeController {
 
 	private final ISettingsService settingsService;
@@ -59,28 +59,28 @@ public class SettingsController extends BladeController {
 	private final ITradeSymbolGroupService tradeSymbolGroupService;
 
 	@GetMapping("/settingsQuery")
-	@ApiOperation(value = "代理模式设置查询", notes = "传入settings")
+	@Operation(summary = "代理模式设置查询", description = "传入settings")
 	public R<SettingsVO> settingsQuery() {
 		SettingsVO settingsVO = settingsService.settingsQuery();
 		return R.data(settingsVO);
 	}
 
 	@PostMapping("/saveOrUpdate")
-	@ApiOperation(value = "代理模式设置保存/更新", notes = "传入settings")
+	@Operation(summary = "代理模式设置保存/更新", description = "传入settings")
 	public R saveOrUpdate(@Valid @RequestBody SettingsDTO settingsDTO) {
 		return R.status(settingsService.saveOrUpdateSettings(settingsDTO));
 	}
 
 	@GetMapping("/accountGroupList")
-	@ApiOperation(value = "账户组列表", notes = "传入dto")
+	@Operation(summary = "账户组列表", description = "传入dto")
 	public R<List<AgentAccountGroupVO>> accountGroupList() {
 		return R.data(settingsService.accountGroupList());
 	}
 
 
 	@GetMapping("/tradeSymbolsTree")
-	@ApiOperation(value = "交易组品种树", notes = "传入账户组ID")
-	public R<List<AgentTradeSymbolGroupVO>> tradeSymbolsTree(@ApiParam(value = "accountGroupId", required = false) @RequestParam(required = false) Long accountGroupId) {
+	@Operation(summary = "交易组品种树", description = "传入账户组ID")
+	public R<List<AgentTradeSymbolGroupVO>> tradeSymbolsTree(@Parameter(description = "accountGroupId", required = false) @RequestParam(required = false) Long accountGroupId) {
 		return R.data(tradeSymbolGroupService.getSymbolGroupsWithSymbols(accountGroupId));
 	}
 

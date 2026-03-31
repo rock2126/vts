@@ -18,9 +18,9 @@ package org.trade.core.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.mp.support.Condition;
@@ -36,7 +36,7 @@ import org.trade.core.vo.AccountVO;
 import org.trade.core.wrapper.AccountWrapper;
 import springfox.documentation.annotations.ApiIgnore;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.Map;
 
 /**
@@ -48,7 +48,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("trade/account")
-@Api(value = "交易账户", tags = "交易账户接口")
+@Tag(name = "交易账户", name = "交易账户接口")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class AccountController extends BladeController {
 
@@ -59,7 +59,7 @@ public class AccountController extends BladeController {
 	 */
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "详情", notes = "传入account")
+	@Operation(summary = "详情", description = "传入account")
 	public R<AccountVO> detail(AccountEntity account) {
 		AccountEntity detail = accountService.getOne(Condition.getQueryWrapper(account));
 		return R.data(AccountWrapper.build().entityVO(detail));
@@ -69,7 +69,7 @@ public class AccountController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "分页", notes = "传入account")
+	@Operation(summary = "分页", description = "传入account")
 	public R<IPage<AccountVO>> list(@ApiIgnore @RequestParam Map<String, Object> account, Query query) {
 		IPage<AccountEntity> pages = accountService.page(Condition.getPage(query), Condition.getQueryWrapper(account, AccountEntity.class));
 		return R.data(AccountWrapper.build().pageVO(pages));
@@ -80,7 +80,7 @@ public class AccountController extends BladeController {
 	 */
 //	@GetMapping("/page")
 //	@ApiOperationSupport(order = 3)
-//	@ApiOperation(value = "分页", notes = "传入account")
+//	@Operation(summary = "分页", description = "传入account")
 //	public R<IPage<AccountVO>> page(AccountSearchVO accountSearch, Query query) {
 //		IPage<AccountVO> pages = accountService.selectAccountPage(Condition.getPage(query), accountSearch);
 //		return R.data(pages);
@@ -91,7 +91,7 @@ public class AccountController extends BladeController {
 	 */
 	@PostMapping("/save")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "新增", notes = "传入account")
+	@Operation(summary = "新增", description = "传入account")
 	public R save(@Valid @RequestBody AccountEntity account) {
 		return R.status(accountService.save(account));
 	}
@@ -101,7 +101,7 @@ public class AccountController extends BladeController {
 	 */
 	@PostMapping("/update")
 	@ApiOperationSupport(order = 5)
-	@ApiOperation(value = "修改", notes = "传入account")
+	@Operation(summary = "修改", description = "传入account")
 	public R update(@Valid @RequestBody AccountEntity account) {
 		return R.status(accountService.updateById(account));
 	}
@@ -111,7 +111,7 @@ public class AccountController extends BladeController {
 	 */
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 6)
-	@ApiOperation(value = "新增或修改", notes = "传入account")
+	@Operation(summary = "新增或修改", description = "传入account")
 	public R submit(@Valid @RequestBody AccountEntity account) {
 		return R.status(accountService.saveOrUpdate(account));
 	}
@@ -121,8 +121,8 @@ public class AccountController extends BladeController {
 	 */
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 7)
-	@ApiOperation(value = "删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	@Operation(summary = "删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		return R.status(accountService.removeByIds(Func.toLongList(ids)));
 	}
 

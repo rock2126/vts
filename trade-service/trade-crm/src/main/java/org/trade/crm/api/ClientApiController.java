@@ -19,9 +19,9 @@ package org.trade.crm.api;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import io.jsonwebtoken.lang.Assert;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.common.utils.I18nUtil;
 import org.springblade.core.boot.ctrl.BladeController;
@@ -39,8 +39,8 @@ import org.trade.crm.vo.page.ClientPageVO;
 import org.trade.crm.vo.save.ClientUpdateVO;
 import org.trade.crm.vo.search.ClientSearchVO;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * 客户 控制器
@@ -51,7 +51,7 @@ import javax.validation.constraints.NotNull;
 @RestController
 @AllArgsConstructor
 @RequestMapping("crmApi/client")
-@Api(value = "客户", tags = "客户接口")
+@Tag(name = "客户", name = "客户接口")
 public class ClientApiController extends BladeController {
 
 	private final IClientService clientService;
@@ -63,8 +63,8 @@ public class ClientApiController extends BladeController {
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 10)
 	@PreAuth("hasPermission('crm:client:detail')")
-	@ApiOperation(value = "客户用户-详情", notes = "传入manager")
-	public R<ClientDetailVO> detail(@ApiParam(value = "主键id", required = true) @NotNull @RequestParam Long id) {
+	@Operation(summary = "客户用户-详情", description = "传入manager")
+	public R<ClientDetailVO> detail(@Parameter(description = "主键id", required = true) @NotNull @RequestParam Long id) {
 		return R.data(clientService.detail(id));
 	}
 
@@ -74,7 +74,7 @@ public class ClientApiController extends BladeController {
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 20)
 	@PreAuth("hasPermission('crm:client:list')")
-	@ApiOperation(value = "客户用户-分页", notes = "传入manager")
+	@Operation(summary = "客户用户-分页", description = "传入manager")
 	public R<IPage<ClientPageVO>> page(ClientSearchVO clientSearch, Query query) {
 		IPage<ClientPageVO> pages = clientService.selectClientPage(Condition.getPage(query), clientSearch);
 		return R.data(pages);
@@ -87,7 +87,7 @@ public class ClientApiController extends BladeController {
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 30)
 	@PreAuth("hasPermission('crm:client:submit')")
-	@ApiOperation(value = "客户用户-新增", notes = "传入manager")
+	@Operation(summary = "客户用户-新增", description = "传入manager")
 	public R submit(@Valid @RequestBody ClientSaveVO clientSaveVO) {
 		String uid = clientService.clientSave(clientSaveVO);
 		return R.status(uid != null);
@@ -100,7 +100,7 @@ public class ClientApiController extends BladeController {
 	@PostMapping("/update")
 	@ApiOperationSupport(order = 40)
 	@PreAuth("hasPermission('crm:client:update')")
-	@ApiOperation(value = "客户用户-修改", notes = "传入manager")
+	@Operation(summary = "客户用户-修改", description = "传入manager")
 	public R update(@Valid @RequestBody ClientUpdateVO clientUpdateVO) {
 		Assert.notNull(clientUpdateVO.getId(), I18nUtil.language("validate.not_null", "id"));
 		return R.status(clientService.clientUpdate(clientUpdateVO));
@@ -113,8 +113,8 @@ public class ClientApiController extends BladeController {
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 50)
 	@PreAuth("hasPermission('crm:client:remove')")
-	@ApiOperation(value = "客户用户-逻辑删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @NotNull @RequestParam String ids) {
+	@Operation(summary = "客户用户-逻辑删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @NotNull @RequestParam String ids) {
 		return R.status(clientService.clientDelete(ids));
 	}
 

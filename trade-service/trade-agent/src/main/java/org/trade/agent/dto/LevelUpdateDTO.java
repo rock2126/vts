@@ -18,7 +18,7 @@ package org.trade.agent.dto;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
@@ -31,11 +31,11 @@ import lombok.Data;
 public class LevelUpdateDTO {
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty(value = "用户ID",required = true)
+	@Schema(description = "用户ID",requiredMode = Schema.RequiredMode.REQUIRED)
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long userId;
 
-	@ApiModelProperty(value = "等级ID",required = true)
+	@Schema(description = "等级ID",requiredMode = Schema.RequiredMode.REQUIRED)
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long levelId;
 

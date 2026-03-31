@@ -2,7 +2,7 @@ package org.trade.operation.vo;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -12,122 +12,122 @@ public class ActiveUsersTableVO {
 
 
 
-	@ApiModelProperty(value = "统计日期")
+	@Schema(description = "统计日期")
 	private String statisticsDate;
 
-	@ApiModelProperty(value = "活跃用户人数")
+	@Schema(description = "活跃用户人数")
 	private Long activeUserCount;
 
-	@ApiModelProperty(value = "活跃用户人数百分比")
+	@Schema(description = "活跃用户人数百分比")
 	private BigDecimal activeUserPercentage;
 
-	@ApiModelProperty(value = "首A用户人数统计")
+	@Schema(description = "首A用户人数统计")
 	private Long firstAUserCount;
 
-	@ApiModelProperty(value = "回流用户")
+	@Schema(description = "回流用户")
 	private Long returningUserCount;
 
 
-	@ApiModelProperty(value = "正常用户")
+	@Schema(description = "正常用户")
 	private Long normalUserCount;
 
-	@ApiModelProperty(value = "流失首A用户")
+	@Schema(description = "流失首A用户")
 	private Long lossFirstAUserCount;
 
-	@ApiModelProperty(value = "流失首A用户总入金")
+	@Schema(description = "流失首A用户总入金")
 	private BigDecimal lossFirstAUserDepositAmount;
 
-	@ApiModelProperty(value = "正常用户总入金")
+	@Schema(description = "正常用户总入金")
 	private BigDecimal normalUserDepositAmount;
 
-	@ApiModelProperty(value = "流失回流用户总入金")
+	@Schema(description = "流失回流用户总入金")
 	private BigDecimal lossReturningUserDepositAmount;
 
-	@ApiModelProperty(value = "流失正常用户总入金")
+	@Schema(description = "流失正常用户总入金")
 	private BigDecimal lossNormalUserDepositAmount;
 
-	@ApiModelProperty(value = "回流用户总入金")
+	@Schema(description = "回流用户总入金")
 	private BigDecimal returningUserDepositAmount;
 
-	@ApiModelProperty(value = "活跃用户总入金")
+	@Schema(description = "活跃用户总入金")
 	private BigDecimal activeUserDepositAmount;
 
-	@ApiModelProperty(value = "首A用户总入金")
+	@Schema(description = "首A用户总入金")
 	private BigDecimal firstAUserDepositAmount;
 
 
-	@ApiModelProperty(value = "流失首A用户总出金")
+	@Schema(description = "流失首A用户总出金")
 	private BigDecimal lossFirstAUserWithdrawalAmount;
 
-	@ApiModelProperty(value = "正常用户总出金")
+	@Schema(description = "正常用户总出金")
 	private BigDecimal normalUserWithdrawalAmount;
 
-	@ApiModelProperty(value = "流失回流用户总出金")
+	@Schema(description = "流失回流用户总出金")
 	private BigDecimal lossReturningUserWithdrawalAmount;
 
-	@ApiModelProperty(value = "流失正常用户总出金")
+	@Schema(description = "流失正常用户总出金")
 	private BigDecimal lossNormalUserWithdrawalAmount;
 
-	@ApiModelProperty(value = "回流用户总出金")
+	@Schema(description = "回流用户总出金")
 	private BigDecimal returningUserWithdrawalAmount;
 
-	@ApiModelProperty(value = "活跃用户总出金")
+	@Schema(description = "活跃用户总出金")
 	private BigDecimal activeUserWithdrawalAmount;
 
-	@ApiModelProperty(value = "首A用户总出金")
+	@Schema(description = "首A用户总出金")
 	private BigDecimal firstAUserWithdrawalAmount;
 
 
-	@ApiModelProperty(value = "流失首A用户净入金")
+	@Schema(description = "流失首A用户净入金")
 	private BigDecimal lossFirstAUserNetDepositAmount;
 
-	@ApiModelProperty(value = "正常用户净入金")
+	@Schema(description = "正常用户净入金")
 	private BigDecimal normalUserNetDepositAmount;
 
-	@ApiModelProperty(value = "流失回流用户净入金")
+	@Schema(description = "流失回流用户净入金")
 	private BigDecimal lossReturningUserNetDepositAmount;
 
-	@ApiModelProperty(value = "流失正常用户净入金")
+	@Schema(description = "流失正常用户净入金")
 	private BigDecimal lossNormalUserNetDepositAmount;
 
-	@ApiModelProperty(value = "回流用户净入金")
+	@Schema(description = "回流用户净入金")
 	private BigDecimal returningUserNetDepositAmount;
 
-	@ApiModelProperty(value = "活跃用户净入金")
+	@Schema(description = "活跃用户净入金")
 	private BigDecimal activeUserNetDepositAmount;
 
-	@ApiModelProperty(value = "首A用户净入金")
+	@Schema(description = "首A用户净入金")
 	private BigDecimal firstAUserNetDepositAmount;
 
 
-	@ApiModelProperty(value = "流失首A用户总手数")
+	@Schema(description = "流失首A用户总手数")
 	private BigDecimal lossFirstAUserTotalSize;
 
-	@ApiModelProperty(value = "正常用户总手数")
+	@Schema(description = "正常用户总手数")
 	private BigDecimal normalUserTotalSize;
 
-	@ApiModelProperty(value = "流失回流用户总手数")
+	@Schema(description = "流失回流用户总手数")
 	private BigDecimal lossReturningUserTotalSize;
 
-	@ApiModelProperty(value = "流失正常用户总手数")
+	@Schema(description = "流失正常用户总手数")
 	private BigDecimal lossNormalUserTotalSize;
 
-	@ApiModelProperty(value = "回流用户总手数")
+	@Schema(description = "回流用户总手数")
 	private BigDecimal returningUserTotalSize;
 
-	@ApiModelProperty(value = "活跃用户总手数")
+	@Schema(description = "活跃用户总手数")
 	private BigDecimal activeUserTotalSize;
 
 
-	@ApiModelProperty(value = "首A用户总手数")
+	@Schema(description = "首A用户总手数")
 	private BigDecimal firstAUserTotalSize;
 
 
-	@ApiModelProperty(value = "流失正常用户数")
+	@Schema(description = "流失正常用户数")
 	private Long lossNormalUserCount;
 
 
-	@ApiModelProperty(value = "流失回流用户")
+	@Schema(description = "流失回流用户")
 	private Long lossReturningUserCount;
 
 	public ActiveUsersTableVO() {

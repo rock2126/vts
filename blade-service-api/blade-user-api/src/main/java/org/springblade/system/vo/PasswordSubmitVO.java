@@ -18,14 +18,13 @@ package org.springblade.system.vo;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 
 /**
@@ -37,7 +36,7 @@ import java.io.Serializable;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@ApiModel(value = "密码提交", description = "密码提交")
+@Schema(description = "密码提交", description = "密码提交")
 public class PasswordSubmitVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 
@@ -46,14 +45,14 @@ public class PasswordSubmitVO implements Serializable {
 	 */
 	@NotNull
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "用户id", required = true)
+	@Schema(description = "用户id", requiredMode = Schema.RequiredMode.REQUIRED)
 	private Long userId;
 
 	/**
 	 * 密码
 	 */
 	@NotBlank
-	@ApiModelProperty(value = "密码", required = true)
+	@Schema(description = "密码", requiredMode = Schema.RequiredMode.REQUIRED)
 	private String password;
 
 }

@@ -3,7 +3,7 @@ package org.trade.agent.context;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.agent.enums.StatisticPeriodEnum;
 import org.trade.agent.enums.TradeDirectionEnum;
@@ -67,7 +67,7 @@ public abstract class BaseRecord {
 	private String symbolGroupName;
 
 	@TableField(exist = false)
-	@ApiModelProperty(value = "上级设置的返佣值")
+	@Schema(description = "上级设置的返佣值")
 	private BigDecimal rebateValue;
 
 

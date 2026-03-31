@@ -2,7 +2,7 @@ package org.trade.core.vo.ws;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.trade.core.entity.AccountEntity;
@@ -24,12 +24,12 @@ public class WsOrderSyncVO extends WsInfoSyncVO {
 	/**
 	 * 全部持仓单信息
 	 */
-	@ApiModelProperty(value = "全部持仓单信息")
+	@Schema(description = "全部持仓单信息")
 	private List<BagOrderPageVO> bagOrderList;
 
 	/**
 	 * 全部限价单信息
 	 */
-	@ApiModelProperty(value = "全部限价单信息")
+	@Schema(description = "全部限价单信息")
 	private List<OrdersPageVO> limiteOrderList;
 }

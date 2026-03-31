@@ -16,12 +16,12 @@
  */
 package org.trade.follow.controller;
 
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import lombok.AllArgsConstructor;
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 import org.springblade.core.secure.BladeUser;
 import org.springblade.core.mp.support.Condition;
@@ -43,7 +43,7 @@ import org.springblade.core.tool.constant.BladeConstant;
 import springfox.documentation.annotations.ApiIgnore;
 import java.util.Map;
 import java.util.List;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * 交易账户收益率 控制器
@@ -54,7 +54,7 @@ import javax.servlet.http.HttpServletResponse;
 @RestController
 @AllArgsConstructor
 @RequestMapping("follow/tradeAccountEarning")
-@Api(value = "交易账户收益率", tags = "交易账户收益率接口")
+@Tag(name = "交易账户收益率", name = "交易账户收益率接口")
 public class TradeAccountEarningController extends BladeController {
 
 	private final ITradeAccountEarningService tradeAccountEarningService;
@@ -64,7 +64,7 @@ public class TradeAccountEarningController extends BladeController {
 	 */
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "详情", notes = "传入tradeAccountEarning")
+	@Operation(summary = "详情", description = "传入tradeAccountEarning")
 	public R<TradeAccountEarningVO> detail(TradeAccountEarningEntity tradeAccountEarning) {
 		TradeAccountEarningEntity detail = tradeAccountEarningService.getOne(Condition.getQueryWrapper(tradeAccountEarning));
 		return R.data(TradeAccountEarningWrapper.build().entityVO(detail));
@@ -74,7 +74,7 @@ public class TradeAccountEarningController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "分页", notes = "传入tradeAccountEarning")
+	@Operation(summary = "分页", description = "传入tradeAccountEarning")
 	public R<IPage<TradeAccountEarningVO>> list(@ApiIgnore @RequestParam Map<String, Object> tradeAccountEarning, Query query) {
 		IPage<TradeAccountEarningEntity> pages = tradeAccountEarningService.page(Condition.getPage(query), Condition.getQueryWrapper(tradeAccountEarning, TradeAccountEarningEntity.class));
 		return R.data(TradeAccountEarningWrapper.build().pageVO(pages));
@@ -85,7 +85,7 @@ public class TradeAccountEarningController extends BladeController {
 	 */
 	@GetMapping("/page")
 	@ApiOperationSupport(order = 3)
-	@ApiOperation(value = "分页", notes = "传入tradeAccountEarning")
+	@Operation(summary = "分页", description = "传入tradeAccountEarning")
 	public R<IPage<TradeAccountEarningVO>> page(TradeAccountEarningVO tradeAccountEarning, Query query) {
 		IPage<TradeAccountEarningVO> pages = tradeAccountEarningService.selectTradeAccountEarningPage(Condition.getPage(query), tradeAccountEarning);
 		return R.data(pages);
@@ -96,7 +96,7 @@ public class TradeAccountEarningController extends BladeController {
 	 */
 	@PostMapping("/save")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "新增", notes = "传入tradeAccountEarning")
+	@Operation(summary = "新增", description = "传入tradeAccountEarning")
 	public R save(@Valid @RequestBody TradeAccountEarningEntity tradeAccountEarning) {
 		return R.status(tradeAccountEarningService.save(tradeAccountEarning));
 	}
@@ -106,7 +106,7 @@ public class TradeAccountEarningController extends BladeController {
 	 */
 	@PostMapping("/update")
 	@ApiOperationSupport(order = 5)
-	@ApiOperation(value = "修改", notes = "传入tradeAccountEarning")
+	@Operation(summary = "修改", description = "传入tradeAccountEarning")
 	public R update(@Valid @RequestBody TradeAccountEarningEntity tradeAccountEarning) {
 		return R.status(tradeAccountEarningService.updateById(tradeAccountEarning));
 	}
@@ -116,7 +116,7 @@ public class TradeAccountEarningController extends BladeController {
 	 */
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 6)
-	@ApiOperation(value = "新增或修改", notes = "传入tradeAccountEarning")
+	@Operation(summary = "新增或修改", description = "传入tradeAccountEarning")
 	public R submit(@Valid @RequestBody TradeAccountEarningEntity tradeAccountEarning) {
 		return R.status(tradeAccountEarningService.saveOrUpdate(tradeAccountEarning));
 	}
@@ -126,8 +126,8 @@ public class TradeAccountEarningController extends BladeController {
 	 */
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 7)
-	@ApiOperation(value = "删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	@Operation(summary = "删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		return R.status(tradeAccountEarningService.removeByIds(Func.toLongList(ids)));
 	}
 
@@ -137,7 +137,7 @@ public class TradeAccountEarningController extends BladeController {
 	 */
 	@GetMapping("/export-tradeAccountEarning")
 	@ApiOperationSupport(order = 9)
-	@ApiOperation(value = "导出数据", notes = "传入tradeAccountEarning")
+	@Operation(summary = "导出数据", description = "传入tradeAccountEarning")
 	public void exportTradeAccountEarning(@ApiIgnore @RequestParam Map<String, Object> tradeAccountEarning, BladeUser bladeUser, HttpServletResponse response) {
 		QueryWrapper<TradeAccountEarningEntity> queryWrapper = Condition.getQueryWrapper(tradeAccountEarning, TradeAccountEarningEntity.class);
 		//if (!AuthUtil.isAdministrator()) {

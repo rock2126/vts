@@ -16,7 +16,7 @@
  */
 package org.trade.agent.dto;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.trade.agent.entity.CommissionRecordsEntity;
@@ -30,7 +30,7 @@ import org.trade.agent.entity.CommissionRecordsEntity;
 @Data
 public class SubCommissionRecordsDTO{
 	private static final long serialVersionUID = 1L;
-	@ApiModelProperty(value = "用户ID")
+	@Schema(description = "用户ID")
 	private Long userId;
 
 

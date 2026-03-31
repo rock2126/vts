@@ -5,8 +5,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -14,31 +13,31 @@ import java.util.Date;
 
 
 @Data
-@ApiModel(value = "MyActivityListVO", description = "MyActivityListVO")
+@Schema(description = "MyActivityListVO", description = "MyActivityListVO")
 public class MyActivityListVO {
 
-	@ApiModelProperty(value = "活动订单号")
+	@Schema(description = "活动订单号")
 	private String activityOrderNo;
 
-	@ApiModelProperty(value = "活动名称")
+	@Schema(description = "活动名称")
 	private String activityName;
 
-	@ApiModelProperty(value = "报名时间")
+	@Schema(description = "报名时间")
 	private Date signupTime;
 
-	@ApiModelProperty(value = "结束时间")
+	@Schema(description = "结束时间")
 	private Date endTime;
 
-	@ApiModelProperty(value = "活动状态")
+	@Schema(description = "活动状态")
 	private Boolean status;
 
-	@ApiModelProperty(value = "累计充值金额")
+	@Schema(description = "累计充值金额")
 	private BigDecimal totalRechargeAmount;
 
-	@ApiModelProperty(value = "可享赠金")
+	@Schema(description = "可享赠金")
 	private BigDecimal remainingRewardAmount;
 
-	@ApiModelProperty(value = "已释放金额")
+	@Schema(description = "已释放金额")
 	private BigDecimal totalClaimedAmount;
 
 

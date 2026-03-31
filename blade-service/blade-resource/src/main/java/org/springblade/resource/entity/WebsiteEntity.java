@@ -18,8 +18,7 @@ package org.springblade.resource.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.Date;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -35,7 +34,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("stellux_website")
-@ApiModel(value = "Website对象", description = "StelluX网站内容")
+@Schema(description = "Website对象", description = "StelluX网站内容")
 public class WebsiteEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;
@@ -43,44 +42,44 @@ public class WebsiteEntity implements Serializable {
 	 * 主键
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 
 	/**
 	 * 类型
 	 */
-	@ApiModelProperty(value = "类型")
+	@Schema(description = "类型")
 	private String blogType;
 	/**
 	 * 标题(中文)
 	 */
-	@ApiModelProperty(value = "标题(中文)")
+	@Schema(description = "标题(中文)")
 	private String titleCn;
 	/**
 	 * 内容(中文)
 	 */
-	@ApiModelProperty(value = "内容(中文)")
+	@Schema(description = "内容(中文)")
 	private String contentCn;
 	/**
 	 * 标题(英文)
 	 */
-	@ApiModelProperty(value = "标题(英文)")
+	@Schema(description = "标题(英文)")
 	private String titleEn;
 	/**
 	 * 内容(英文)
 	 */
-	@ApiModelProperty(value = "内容(英文)")
+	@Schema(description = "内容(英文)")
 	private String contentEn;
 	/**
 	 * 发送时间
 	 */
-	@ApiModelProperty(value = "发送时间")
+	@Schema(description = "发送时间")
 	private Date sendTime;
 	/**
 	 * 创建时间
 	 */
-	@ApiModelProperty(value = "创建时间")
+	@Schema(description = "创建时间")
 	private Date createTime;
 
 }

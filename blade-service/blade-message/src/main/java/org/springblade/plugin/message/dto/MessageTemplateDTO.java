@@ -3,7 +3,7 @@ package org.springblade.plugin.message.dto;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.springblade.plugin.message.enums.MessageTypeEnum;
 
@@ -22,26 +22,26 @@ public class MessageTemplateDTO {
 	private static final long serialVersionUID = 1L;
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "消息模板ID")
+	@Schema(description = "消息模板ID")
 	private Long id;
 
 
-	@ApiModelProperty(value = "消息触发code,字典的key,字典请求参数message_type")
+	@Schema(description = "消息触发code,字典的key,字典请求参数message_type")
 	private String code;
 
 
-	@ApiModelProperty(value = "发送方式(SINGLE单发,ONCEADAY每天一次,ORDER_ONCEADAY相同订单每天一次)")
+	@Schema(description = "发送方式(SINGLE单发,ONCEADAY每天一次,ORDER_ONCEADAY相同订单每天一次)")
 	private MessageTypeEnum type;
 
 
-	@ApiModelProperty(value = "发送开关")
+	@Schema(description = "发送开关")
 	private Boolean sendSwitch;
 
 
-	@ApiModelProperty(value = "备注")
+	@Schema(description = "备注")
 	private String remark;
 
 
-	@ApiModelProperty(value = "模板多语言列表")
+	@Schema(description = "模板多语言列表")
 	private List<MessageTemplateLanguageDTO> messageTemplateLanguageDTOList;
 }

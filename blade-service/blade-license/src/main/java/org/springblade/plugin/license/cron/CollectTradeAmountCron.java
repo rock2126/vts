@@ -26,7 +26,7 @@ import org.trade.core.feign.IOrdersClient;
 import org.trade.core.vo.CollectTradeAmountParamVO;
 import org.trade.core.vo.CollectTradeAmountVO;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;

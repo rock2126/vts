@@ -2,8 +2,8 @@ package org.trade.websocket.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springblade.core.boot.ctrl.BladeController;
@@ -34,7 +34,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/client-info")
-@Api(value = "客户端信息管理", tags = "客户端信息")
+@Tag(name = "客户端信息管理", name = "客户端信息")
 public class ClientInfoController extends BladeController {
 
 	private final IClientInfoService clientInfoService;
@@ -47,7 +47,7 @@ public class ClientInfoController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "分页", notes = "")
+	@Operation(summary = "分页", description = "")
 	public R<IPage<ClientInfoVO>> list(ClientInfo clientInfo, Query query) {
 		// 只查看在线的
 		clientInfo.setStatus(OnlineStatus.ONLINE.getCode());
@@ -62,7 +62,7 @@ public class ClientInfoController extends BladeController {
 	 */
 	@GetMapping("/dict/online")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "多终端 字典", notes = "")
+	@Operation(summary = "多终端 字典", description = "")
 	public R selectMoreClient() {
 		return R.data(OnlineStatus.getDict());
 	}
@@ -70,14 +70,14 @@ public class ClientInfoController extends BladeController {
 
 	@GetMapping("/dict/p2p/type")
 	@ApiOperationSupport(order = 3)
-	@ApiOperation(value = "P2P消息类型 字典", notes = "")
+	@Operation(summary = "P2P消息类型 字典", description = "")
 	public R selectP2PMessageType() {
 		return R.data(P2PContentType.getDict());
 	}
 
 	@PostMapping("send/p2p/force-logout")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "强制下线", notes = "")
+	@Operation(summary = "强制下线", description = "")
 	public R forceLogoutMessage(String ids) {
 		if (Func.isEmpty(ids)) {
 			return R.fail("非法请求参数！");
@@ -87,7 +87,7 @@ public class ClientInfoController extends BladeController {
 
 	@PostMapping("send/p2p/param-setting")
 	@ApiOperationSupport(order = 5)
-	@ApiOperation(value = "参数设置", notes = "")
+	@Operation(summary = "参数设置", description = "")
 	public R paramSettingMessage(String ids, String content) {
 		if (Func.isAnyBlank(ids, content)) {
 			return R.fail("非法请求参数！");
@@ -97,7 +97,7 @@ public class ClientInfoController extends BladeController {
 
 	@PostMapping("send/p2p/chat")
 	@ApiOperationSupport(order = 5)
-	@ApiOperation(value = "聊天消息", notes = "用户ID、消息内容")
+	@Operation(summary = "聊天消息", description = "用户ID、消息内容")
 	public R sendChatMessage(String id, String content) {
 		if (Func.isAnyBlank(id, content)) {
 			return R.fail("非法请求参数！");
@@ -107,14 +107,14 @@ public class ClientInfoController extends BladeController {
 
 	@PostMapping("/send/market")
 	@ApiOperationSupport(order = 6)
-	@ApiOperation(value = "发送行情数据", notes = "")
+	@Operation(summary = "发送行情数据", description = "")
 	public R sendMarketMessage(String msgId, String msgBody) {
 		return R.status(clientInfoService.sendMarketMessage(msgId, msgBody));
 	}
 
 	@PostMapping("/test/send/big-screen")
 	@ApiOperationSupport(order = 6)
-	@ApiOperation(value = "测试-大屏消息", notes = "")
+	@Operation(summary = "测试-大屏消息", description = "")
 	public R testSendChatMessage() {
 		Map<String, Object> onlineUserNum = new HashMap<>();
 		onlineUserNum.put("num", StringUtil.random(3, RandomType.INT));
@@ -124,7 +124,7 @@ public class ClientInfoController extends BladeController {
 
 	@PostMapping("/send/sendPaymentOrderStatus")
 	@ApiOperationSupport(order = 7)
-	@ApiOperation(value = "发送支付订单状态", notes = "")
+	@Operation(summary = "发送支付订单状态", description = "")
 	public R sendPaymentOrderStatus(String msgId, String msgBody) {
 		return R.status(clientInfoService.sendPaymentOrderStatus(msgId, msgBody));
 	}

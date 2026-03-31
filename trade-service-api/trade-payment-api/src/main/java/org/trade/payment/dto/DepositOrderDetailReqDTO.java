@@ -21,35 +21,34 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.springblade.core.mp.support.Query;
 
 import java.io.Serializable;
 
 @Data
-@ApiModel(value = "DepositOrderDetailReqDTO", description = "DepositOrderDetailReqDTO")
+@Schema(description = "DepositOrderDetailReqDTO", description = "DepositOrderDetailReqDTO")
 public class DepositOrderDetailReqDTO extends Query implements Serializable {
 
 	private static final long serialVersionUID = 1L;
-	@ApiModelProperty(value = "结束时间")
+	@Schema(description = "结束时间")
 	private String startTime;
 
-	@ApiModelProperty(value = "结束时间")
+	@Schema(description = "结束时间")
 	private String endTime;
 
-	@ApiModelProperty(value = "交易账号ID")
+	@Schema(description = "交易账号ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long tradeAccountId;
 
-	@ApiModelProperty(value = "渠道ID")
+	@Schema(description = "渠道ID")
 	private String channelId;
 
-	@ApiModelProperty(value = "交易账号")
+	@Schema(description = "交易账号")
 	private String account;
 
-	@ApiModelProperty(value = "userId",hidden = true)
+	@Schema(description = "userId",hidden = true)
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long userId;
 

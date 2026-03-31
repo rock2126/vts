@@ -16,8 +16,7 @@
  */
 package org.trade.payment.dto;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
@@ -27,10 +26,10 @@ import lombok.Data;
  * @since 2024-12-11
  */
 @Data
-@ApiModel(value = "DepositOrder对象", description = "入金订单表")
+@Schema(description = "DepositOrder对象", description = "入金订单表")
 public class DepositOrderSearchDTO {
 
-	@ApiModelProperty(value = "订单号")
+	@Schema(description = "订单号")
 	private String orderNo;
 
 

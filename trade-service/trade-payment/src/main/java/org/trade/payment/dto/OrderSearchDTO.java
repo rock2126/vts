@@ -18,8 +18,7 @@ package org.trade.payment.dto;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
@@ -29,14 +28,14 @@ import lombok.Data;
  * @since 2024-12-11
  */
 @Data
-@ApiModel(value = "DepositOrder对象", description = "订单表")
+@Schema(description = "DepositOrder对象", description = "订单表")
 public class OrderSearchDTO {
 
-	@ApiModelProperty(value = "订单ID")
+	@Schema(description = "订单ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long id;
 
-	@ApiModelProperty(value = "渠道ID")
+	@Schema(description = "渠道ID")
 	private Long channelId;
 
 

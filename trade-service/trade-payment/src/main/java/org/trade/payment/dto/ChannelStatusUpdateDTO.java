@@ -16,14 +16,13 @@
  */
 package org.trade.payment.dto;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.payment.enums.ChannelStatusEnum;
 import org.trade.payment.enums.FundsTypeTypeEnum;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.List;
@@ -35,23 +34,23 @@ import java.util.List;
  * @since 2024-12-10
  */
 @Data
-@ApiModel(value = "ChannelConfig对象", description = "渠道管理配置表")
+@Schema(description = "ChannelConfig对象", description = "渠道管理配置表")
 public class ChannelStatusUpdateDTO implements Serializable {
 
 	@NotNull(message = "{param.not_null}")
-	@ApiModelProperty(value = "渠道ID")
+	@Schema(description = "渠道ID")
 	private Long id;
 
 
 	@NotNull(message = "{param.not_null}")
-	@ApiModelProperty(value = "资金类型")
+	@Schema(description = "资金类型")
 	private FundsTypeTypeEnum fundsType;
 
 
 
 
 	@NotNull(message = "{param.not_null}")
-	@ApiModelProperty(value = "开关状态，1打开，0关闭")
+	@Schema(description = "开关状态，1打开，0关闭")
 	private ChannelStatusEnum status;
 
 

@@ -17,8 +17,7 @@
 package org.trade.market.vo;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.market.serialize.BigDecimalSerialize;
 
@@ -32,45 +31,45 @@ import java.math.BigDecimal;
  * @since 2024-05-11
  */
 @Data
-@ApiModel(value = "产品最新Ticker数据", description = "产品最新Ticker数据")
+@Schema(description = "产品最新Ticker数据", description = "产品最新Ticker数据")
 public class SymbolNewTickerVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 
 	/**
 	 * 交易品种
 	 */
-	@ApiModelProperty(value = "交易品种")
+	@Schema(description = "交易品种")
 	private String symbol;
 
 	/**
 	 * 响应生成时间点
 	 */
-	@ApiModelProperty(value = "响应生成时间点")
+	@Schema(description = "响应生成时间点")
 	private Long time;
 
 	/**
 	 * 开盘价
 	 */
 	@JsonSerialize(using = BigDecimalSerialize.class)
-	@ApiModelProperty(value = "开盘价")
+	@Schema(description = "开盘价")
 	private BigDecimal open;
 	/**
 	 * 最新价
 	 */
 	@JsonSerialize(using = BigDecimalSerialize.class)
-	@ApiModelProperty(value = "最新价")
+	@Schema(description = "最新价")
 	private BigDecimal close;
 	/**
 	 * 最低价
 	 */
 	@JsonSerialize(using = BigDecimalSerialize.class)
-	@ApiModelProperty(value = "最低价")
+	@Schema(description = "最低价")
 	private BigDecimal low;
 	/**
 	 * 最高价
 	 */
 	@JsonSerialize(using = BigDecimalSerialize.class)
-	@ApiModelProperty(value = "最高价")
+	@Schema(description = "最高价")
 	private BigDecimal high;
 
 }

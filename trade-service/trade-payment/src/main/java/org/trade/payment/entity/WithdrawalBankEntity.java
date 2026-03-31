@@ -22,8 +22,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -38,54 +37,54 @@ import java.util.Date;
  */
 @Data
 @TableName("payment_withdrawal_bank")
-@ApiModel(value = "WithdrawalBankEntity", description = "WithdrawalBankEntity")
+@Schema(description = "WithdrawalBankEntity", description = "WithdrawalBankEntity")
 public class WithdrawalBankEntity implements Serializable {
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 
 
-	@ApiModelProperty(value = "姓名")
+	@Schema(description = "姓名")
 	private String userName;
 
 
-	@ApiModelProperty(value = "银行卡号")
+	@Schema(description = "银行卡号")
 	private String bankCard;
 	/**
 	 * 基准货币
 	 */
-	@ApiModelProperty(value = "银行名称")
+	@Schema(description = "银行名称")
 	private String bankName;
 
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "用户ID")
+	@Schema(description = "用户ID")
 	private Long userId;
 
 	/**
 	 * 备注
 	 */
-	@ApiModelProperty(value = "备注")
+	@Schema(description = "备注")
 	private String remark;
 	/**
 	 * 更新时间
 	 */
-	@ApiModelProperty(value = "更新时间")
+	@Schema(description = "更新时间")
 	private Date updateTime;
 
 	/**
 	 * 创建时间
 	 */
-	@ApiModelProperty(value = "创建时间")
+	@Schema(description = "创建时间")
 	private Date createTime;
 
 	/**
 	 * 是否删除
 	 */
 	@JsonIgnore
-	@ApiModelProperty(value = "是否删除", hidden = true)
+	@Schema(description = "是否删除", hidden = true)
 	private Boolean isDeleted;
 
 }

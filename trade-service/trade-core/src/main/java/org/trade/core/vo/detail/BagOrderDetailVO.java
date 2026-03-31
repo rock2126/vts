@@ -16,7 +16,7 @@
  */
 package org.trade.core.vo.detail;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.trade.core.entity.AccountGroupEntity;
@@ -40,18 +40,18 @@ public class BagOrderDetailVO extends BagOrderEntity {
 	/**
 	 * 订阅Symbol
 	 */
-	@ApiModelProperty(value = "订阅Symbol")
+	@Schema(description = "订阅Symbol")
 	private String subSymbol;
 
 	/**
 	 * 用户信息
 	 */
-	@ApiModelProperty(value = "用户信息")
+	@Schema(description = "用户信息")
 	private AccountPageVO accountDetail;
 
 	/**
 	 * 订单集合
 	 */
-	@ApiModelProperty(value = "订单集合")
+	@Schema(description = "订单集合")
 	private List<OrdersDetailVO> ordersInfo = new ArrayList<>();
 }

@@ -1,18 +1,27 @@
-/*
- *      Copyright (c) 2018-2028, DreamLu All rights reserved.
- *
- *  Redistribution and use in source and binary forms, with or without
- *  modification, are permitted provided that the following conditions are met:
- *
- *  Redistributions of source code must retain the above copyright notice,
- *  this list of conditions and the following disclaimer.
- *  Redistributions in binary form must reproduce the above copyright
- *  notice, this list of conditions and the following disclaimer in the
- *  documentation and/or other materials provided with the distribution.
- *  Neither the name of the dreamlu.net developer nor the names of its
- *  contributors may be used to endorse or promote products derived from
- *  this software without specific prior written permission.
- *  Author: DreamLu 卢春梦 (596392912@qq.com)
+/**
+ * BladeX Commercial License Agreement
+ * Copyright (c) 2018-2099, https://bladex.cn. All rights reserved.
+ * <p>
+ * Use of this software is governed by the Commercial License Agreement
+ * obtained after purchasing a license from BladeX.
+ * <p>
+ * 1. This software is for development use only under a valid license
+ * from BladeX.
+ * <p>
+ * 2. Redistribution of this software's source code to any third party
+ * without a commercial license is strictly prohibited.
+ * <p>
+ * 3. Licensees may copyright their own code but cannot use segments
+ * from this software for such purposes. Copyright of this software
+ * remains with BladeX.
+ * <p>
+ * Using this software signifies agreement to this License, and the software
+ * must not be used for illegal purposes.
+ * <p>
+ * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY. The author is
+ * not liable for any claims arising from secondary or illegal development.
+ * <p>
+ * Author: DreamLu (596392912@qq.com)
  */
 package org.springblade.core.mp.plugins;
 
@@ -48,7 +57,7 @@ public class SqlLogInterceptor extends FilterEventAdapter {
 
 	public SqlLogInterceptor(MybatisPlusProperties properties) {
 		this.properties = properties;
-		if (properties.getSqlLogExclude().size() > 0) {
+		if (!properties.getSqlLogExclude().isEmpty()) {
 			SQL_LOG_EXCLUDE.addAll(properties.getSqlLogExclude());
 		}
 	}
@@ -96,38 +105,34 @@ public class SqlLogInterceptor extends FilterEventAdapter {
 	@Override
 	@SneakyThrows
 	public void statement_close(FilterChain chain, StatementProxy statement) {
+		// 先调用父类关闭 statement
+		super.statement_close(chain, statement);
 		// 是否开启日志
 		if (!properties.getSqlLog()) {
-			chain.statement_close(statement);
 			return;
 		}
 		// 是否开启调试
 		if (!log.isInfoEnabled()) {
-			chain.statement_close(statement);
 			return;
 		}
 		// 打印可执行的 sql
 		String sql = statement.getBatchSql();
 		// sql 为空直接返回
-		if (StringUtil.isEmpty(sql)) {
-			chain.statement_close(statement);
+		if (StringUtil.isBlank(sql)) {
 			return;
 		}
 		// sql 包含排除的关键字直接返回
 		if (excludeSql(sql)) {
-			chain.statement_close(statement);
 			return;
 		}
 		int parametersSize = statement.getParametersSize();
 		List<Object> parameters = new ArrayList<>(parametersSize);
 		for (int i = 0; i < parametersSize; ++i) {
-			// 转换参数，处理 java8 时间
 			parameters.add(getJdbcParameter(statement.getParameter(i)));
 		}
 		String dbType = statement.getConnectionProxy().getDirectDataSource().getDbType();
 		String formattedSql = SQLUtils.format(sql, DbType.of(dbType), parameters, FORMAT_OPTION);
 		printSql(formattedSql, statement);
-		chain.statement_close(statement);
 	}
 
 	private static Object getJdbcParameter(JdbcParameter jdbcParam) {

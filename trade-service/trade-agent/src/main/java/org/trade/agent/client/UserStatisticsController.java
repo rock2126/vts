@@ -2,9 +2,9 @@ package org.trade.agent.client;
 
 import com.alibaba.nacos.plugin.auth.constant.Constants;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiModelProperty;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.mp.support.Condition;
@@ -34,28 +34,28 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("agent/count")
-@Api(value = "代理商后台首页统计", tags = "代理商后台首页统计")
+@Tag(name = "代理商后台首页统计", name = "代理商后台首页统计")
 public class UserStatisticsController extends BladeController {
 
 	private final IUserStatisticsService userStatisticsService;
 
 
 	@GetMapping("/countData")
-	@ApiOperation(value = "合作伙伴等级/新增佣金折线图统计/钱包余额统计", notes = "")
+	@Operation(summary = "合作伙伴等级/新增佣金折线图统计/钱包余额统计", description = "")
 	public R<UserStatisticsVO> countData() {
 		UserStatisticsVO userStatisticsVO = userStatisticsService.countData();
 		return R.data(userStatisticsVO);
 	}
 
 	@GetMapping("/invitesCount")
-	@ApiOperation(value = "邀请折线图统计", notes = "")
+	@Operation(summary = "邀请折线图统计", description = "")
 	public R<List<InvitesVO>> invitesCount(InvitesCountDTO invitesCountDTO) {
 		List<InvitesVO> invitesVOS = userStatisticsService.invitesCount(invitesCountDTO);
 		return R.data(invitesVOS);
 	}
 
 	@GetMapping("/commissionCount")
-	@ApiOperation(value = "佣金折线图统计", notes = "")
+	@Operation(summary = "佣金折线图统计", description = "")
 	public R<List<CommissionDataVO>> commissionCount(InvitesCountDTO invitesCountDTO) {
 		List<CommissionDataVO> commissionDataVOList = userStatisticsService.commissionLineCount(invitesCountDTO);
 		if (!CollectionUtils.isEmpty(commissionDataVOList)) {
@@ -68,7 +68,7 @@ public class UserStatisticsController extends BladeController {
 
 
 	@GetMapping("/agentCommissionDetailsPage")
-	@ApiOperation(value = "返佣明细", notes = "")
+	@Operation(summary = "返佣明细", description = "")
 	public R<IPage<AgentCommissionRecordsVO>> agentCommissionDetailsPage(Query query) {
 		IPage<AgentCommissionRecordsVO> pages = userStatisticsService.commissionDetailsListPage(Condition.getPage(query));
 		return R.data(pages);

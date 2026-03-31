@@ -17,9 +17,9 @@
 package org.trade.core.api;
 
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springblade.common.utils.I18nUtil;
@@ -36,7 +36,7 @@ import org.trade.core.entity.BagOrderEntity;
 import org.trade.core.entity.MoneyRecordsEntity;
 import org.trade.core.service.*;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * 公开接口 控制器
@@ -48,7 +48,7 @@ import javax.validation.constraints.NotNull;
 @RestController
 @AllArgsConstructor
 @RequestMapping("coreApi/public")
-@Api(value = "公开接口", tags = "公开接口接口")
+@Tag(name = "公开接口", name = "公开接口接口")
 public class PublicApiController extends BladeController {
 
 	private final IOrdersService ordersService;
@@ -63,8 +63,8 @@ public class PublicApiController extends BladeController {
 	 */
 	@GetMapping("/symbol/holiday")
 	@ApiOperationSupport(order = 20)
-	@ApiOperation(value = "判断品种是否是假期", notes = "传入")
-	public R<Boolean> holiday(@ApiParam(value = "symbol", required = true) @NotNull(message = "{param.not_null}") @RequestParam String symbol) {
+	@Operation(summary = "判断品种是否是假期", description = "传入")
+	public R<Boolean> holiday(@Parameter(description = "symbol", required = true) @NotNull(message = "{param.not_null}") @RequestParam String symbol) {
 		return R.data(holidayService.symbolIsHoliday(symbol));
 	}
 
@@ -73,8 +73,8 @@ public class PublicApiController extends BladeController {
 	 */
 	@GetMapping("/test/i18n")
 	@ApiOperationSupport(order = 30)
-	@ApiOperation(value = "测试国际化", notes = "传入null")
-	public R<String> i18n(@ApiParam(value = "key", required = true) @NotNull(message = "{param.not_null}") @RequestParam String key) {
+	@Operation(summary = "测试国际化", description = "传入null")
+	public R<String> i18n(@Parameter(description = "key", required = true) @NotNull(message = "{param.not_null}") @RequestParam String key) {
 		return R.data(I18nUtil.language(key));
 	}
 
@@ -83,8 +83,8 @@ public class PublicApiController extends BladeController {
 	 */
 	@GetMapping("/test/timeConvert")
 	@ApiOperationSupport(order = 40)
-	@ApiOperation(value = "测试时间转换", notes = "传入null")
-	public R<MoneyRecordsEntity> timeConvert(@ApiParam(value = "moneyRecordsId", required = true) @NotNull(message = "{param.not_null}") @RequestParam Long moneyRecordsId) {
+	@Operation(summary = "测试时间转换", description = "传入null")
+	public R<MoneyRecordsEntity> timeConvert(@Parameter(description = "moneyRecordsId", required = true) @NotNull(message = "{param.not_null}") @RequestParam Long moneyRecordsId) {
 		MoneyRecordsEntity moneyRecords = moneyRecordsService.getById(moneyRecordsId);
 		return R.data(moneyRecords);
 	}
@@ -94,9 +94,9 @@ public class PublicApiController extends BladeController {
 	 */
 //	@GetMapping("/test/cacheAdd")
 //	@ApiOperationSupport(order = 50)
-//	@ApiOperation(value = "测试缓存添加", notes = "传入null")
+//	@Operation(summary = "测试缓存添加", description = "传入null")
 //	@Cacheable(cacheNames = "test:cache", key = "#key")
-//	public R<String> cacheAdd(@ApiParam(value = "key", required = true) @NotNull(message = "{param.not_null}") @RequestParam String key) {
+//	public R<String> cacheAdd(@Parameter(description = "key", required = true) @NotNull(message = "{param.not_null}") @RequestParam String key) {
 //		return R.data(key + System.currentTimeMillis());
 //	}
 
@@ -105,8 +105,8 @@ public class PublicApiController extends BladeController {
 	 */
 //	@GetMapping("/test/cacheRemove")
 //	@ApiOperationSupport(order = 60)
-//	@ApiOperation(value = "测试缓存移除", notes = "传入null")
-//	public R<String> cacheRemove(@ApiParam(value = "key", required = true) @NotNull(message = "{param.not_null}") @RequestParam String key) {
+//	@Operation(summary = "测试缓存移除", description = "传入null")
+//	public R<String> cacheRemove(@Parameter(description = "key", required = true) @NotNull(message = "{param.not_null}") @RequestParam String key) {
 //		bladeRedis.del("test:cache" + "::" + key);
 //		return R.success("移除成功！");
 //	}
@@ -116,8 +116,8 @@ public class PublicApiController extends BladeController {
 	 */
 	@GetMapping("/test/orderBy")
 	@ApiOperationSupport(order = 70)
-	@ApiOperation(value = "测试排序", notes = "传入null")
-	public R<String> orderBy(@ApiParam(value = "field", required = true) @NotNull(message = "{param.not_null}") @RequestParam String field) {
+	@Operation(summary = "测试排序", description = "传入null")
+	public R<String> orderBy(@Parameter(description = "field", required = true) @NotNull(message = "{param.not_null}") @RequestParam String field) {
 		return R.data(OrderByUtil.verifyField(BagOrderEntity.class, field) + " " + OrderByUtil.OrderBy.DESC);
 	}
 
@@ -126,7 +126,7 @@ public class PublicApiController extends BladeController {
 	 */
 	@GetMapping("/test/getIp")
 	@ApiOperationSupport(order = 80)
-	@ApiOperation(value = "测试获取IP", notes = "传入null")
+	@Operation(summary = "测试获取IP", description = "传入null")
 	public R<String> getIp() {
 		return R.data(WebUtil.getIP());
 	}
@@ -136,7 +136,7 @@ public class PublicApiController extends BladeController {
 	 */
 //	@GetMapping("/test/clearBagOrder")
 //	@ApiOperationSupport(order = 90)
-//	@ApiOperation(value = "测试获取IP", notes = "传入null")
+//	@Operation(summary = "测试获取IP", description = "传入null")
 //	public R clearBagOrder() {
 //		QueryWrapper<BagOrderEntity> queryWrapper = new QueryWrapper<>();
 //		queryWrapper.eq("status", BagOrderStatus.BAG.getCode());
@@ -167,7 +167,7 @@ public class PublicApiController extends BladeController {
 //	 */
 //	@GetMapping("/test/groupTree")
 //	@ApiOperationSupport(order = 201)
-//	@ApiOperation(value = "交易账户组树", notes = "传入null")
+//	@Operation(summary = "交易账户组树", description = "传入null")
 //	public R<List<TreeNode>> groupTree() {
 //		List<TreeNode> treeNodes = mt5ApiService.groupTree();
 //		return R.data(treeNodes);
@@ -177,7 +177,7 @@ public class PublicApiController extends BladeController {
 //	 */
 //	@GetMapping("/test/symbolTree")
 //	@ApiOperationSupport(order = 202)
-//	@ApiOperation(value = "交易账户组树", notes = "传入null")
+//	@Operation(summary = "交易账户组树", description = "传入null")
 //	public R<TreeNode> symbolTree() {
 //		TreeNode treeNode = mt5ApiService.symbolTree("real\\MCMarkets\\Retail\\USD\\Spread\\T0");
 //		return R.data(treeNode);
@@ -187,7 +187,7 @@ public class PublicApiController extends BladeController {
 //	 */
 //	@GetMapping("/test/tradeAccountList")
 //	@ApiOperationSupport(order = 203)
-//	@ApiOperation(value = "交易账户列表", notes = "传入null")
+//	@Operation(summary = "交易账户列表", description = "传入null")
 //	public R<List<String>> tradeAccountList() {
 //		List<String> accountList = mt5ApiService.tradeAccountList();
 //		return R.data(accountList);
@@ -197,7 +197,7 @@ public class PublicApiController extends BladeController {
 //	 */
 //	@GetMapping("/test/getTradeAccount")
 //	@ApiOperationSupport(order = 204)
-//	@ApiOperation(value = "查询交易账户(缓存中获取)", notes = "传入null")
+//	@Operation(summary = "查询交易账户(缓存中获取)", description = "传入null")
 //	public R<TradeAccount> getTradeAccount() {
 //		TradeAccount tradeAccount = mt5ApiService.getTradeAccount("1030");
 //		return R.data(tradeAccount);
@@ -207,7 +207,7 @@ public class PublicApiController extends BladeController {
 //	 */
 //	@GetMapping("/test/syncTradeAccount")
 //	@ApiOperationSupport(order = 205)
-//	@ApiOperation(value = "同步查询交易账户", notes = "传入null")
+//	@Operation(summary = "同步查询交易账户", description = "传入null")
 //	public R<TradeAccount> syncTradeAccount() {
 //		TradeAccount tradeAccount = mt5ApiService.syncTradeAccount("1030");
 //		return R.data(tradeAccount);
@@ -217,7 +217,7 @@ public class PublicApiController extends BladeController {
 //	 */
 //	@GetMapping("/test/tradeRecords")
 //	@ApiOperationSupport(order = 206)
-//	@ApiOperation(value = "根据时间段查询交易记录", notes = "传入null")
+//	@Operation(summary = "根据时间段查询交易记录", description = "传入null")
 //	public R<List<TradeRecord>> tradeRecords() {
 //		List<TradeRecord> tradeRecordList = mt5ApiService.tradeRecords("60316650", 1745840399L, 1745840399L);
 //		return R.data(tradeRecordList);

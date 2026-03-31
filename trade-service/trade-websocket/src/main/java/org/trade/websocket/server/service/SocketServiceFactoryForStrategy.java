@@ -3,7 +3,7 @@ package org.trade.websocket.server.service;
 import org.trade.websocket.constant.SocketServiceConst;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 

@@ -1,14 +1,14 @@
 # Stellux
 
-基于 **BladeX 3.3.1** 框架构建的金融交易平台，采用 Spring Cloud 微服务架构。
+基于 **BladeX-Tool 4.7.0** 框架构建的金融交易平台，采用 Spring Cloud 微服务架构。
 
 ## 技术栈
 
 | 技术 | 版本 |
 |------|------|
-| 框架 | BladeX 3.3.1 (Spring Cloud) |
-| Java | JDK 1.8 |
-| Spring Boot | 2.7.18 |
+| 框架 | BladeX-Tool 4.7.0 (Spring Cloud) |
+| Java | JDK 17 |
+| Spring Boot | 3.5.6 |
 | 构建工具 | Maven 3.8.1+ |
 | 数据库 | MySQL 8.0+ |
 | 缓存 | Redis 7.0+ |
@@ -20,7 +20,7 @@
 
 ```
 stellux-projects/
-├── bladex-framework/        # 基础框架（42个模块）
+├── bladex-framework/        # 基础框架（4.7.0.RELEASE）
 ├── blade-common/            # 通用工具和基础组件
 ├── blade-service/           # Blade 平台服务集群
 │   ├── blade-gateway        # API 网关（8000）
@@ -57,7 +57,7 @@ stellux-projects/
 
 ### 环境要求
 
-- JDK 1.8
+- JDK 17
 - Maven 3.8.1+
 - Docker（可选，用于容器化部署）
 

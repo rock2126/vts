@@ -19,8 +19,7 @@ package org.springblade.plugin.message.entity;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.Date;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -39,7 +38,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("blade_message_template")
-@ApiModel(value = "MessageTemplate对象", description = "消息模版")
+@Schema(description = "MessageTemplate对象", description = "消息模版")
 public class MessageTemplateEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;
@@ -47,59 +46,59 @@ public class MessageTemplateEntity implements Serializable {
 	 * 主键
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 
 	/**
 	 * 消息Code
 	 */
-	@ApiModelProperty(value = "消息Code")
+	@Schema(description = "消息Code")
 	private String code;
 	/**
 	 * 消息类型
 	 */
-	@ApiModelProperty(value = "发送方式")
+	@Schema(description = "发送方式")
 	private MessageTypeEnum type;
 	/**
 	 * 标题
 	 */
-	@ApiModelProperty(value = "标题")
+	@Schema(description = "标题")
 	private String title;
 	/**
 	 * 内容
 	 */
-	@ApiModelProperty(value = "内容")
+	@Schema(description = "内容")
 	private String content;
 	/**
 	 * 消息等级
 	 */
-	@ApiModelProperty(value = "消息等级",hidden = true)
+	@Schema(description = "消息等级",hidden = true)
 	private MessageGradeEnum grade;
 	/**
 	 * 语言
 	 */
-	@ApiModelProperty(value = "语言")
+	@Schema(description = "语言")
 	private String language;
 	/**
 	 * 发送开关
 	 */
-	@ApiModelProperty(value = "发送开关")
+	@Schema(description = "发送开关")
 	private Boolean sendSwitch;
 	/**
 	 * 是否保存
 	 */
-	@ApiModelProperty(value = "是否保存",hidden = true)
+	@Schema(description = "是否保存",hidden = true)
 	private Boolean isSave;
 	/**
 	 * 备注
 	 */
-	@ApiModelProperty(value = "备注")
+	@Schema(description = "备注")
 	private String remark;
 	/**
 	 * 创建时间
 	 */
-	@ApiModelProperty(value = "创建时间")
+	@Schema(description = "创建时间")
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
 	private Date createTime;
 

@@ -16,7 +16,7 @@
  */
 package org.trade.agent.vo;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.trade.agent.entity.SettingsEntity;
 import org.springblade.core.tool.node.INode;
 import lombok.Data;
@@ -34,10 +34,10 @@ import java.util.List;
 @EqualsAndHashCode(callSuper = true)
 public class SettingsVO extends SettingsEntity {
 	private static final long serialVersionUID = 1L;
-	@ApiModelProperty(value = "代理商等级模式列表")
+	@Schema(description = "代理商等级模式列表")
 	private List<LevelConfigQueryVO> levelConfigVoList;
 
-	@ApiModelProperty(value = "多层级模式列表")
+	@Schema(description = "多层级模式列表")
 	private List<CommonMultiLevelConfigVO> commonMultiLevelConfigVOList;
 
 }

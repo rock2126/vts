@@ -18,9 +18,9 @@ package org.trade.crm.client;
 
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import io.jsonwebtoken.lang.Assert;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.common.utils.I18nUtil;
 import org.springblade.core.tool.api.R;
@@ -36,7 +36,7 @@ import org.trade.crm.service.IClientGroupService;
 import org.trade.crm.vo.KeyValueVO;
 import org.trade.crm.vo.detail.ClientGroupDetailVO;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -49,7 +49,7 @@ import java.util.stream.Collectors;
 @RestController
 @AllArgsConstructor
 @RequestMapping("crmClient/public")
-@Api(value = "公开参数", tags = "公开参数接口")
+@Tag(name = "公开参数", name = "公开参数接口")
 public class ParamPublicApiController {
 
 	private final IDictClient dictClient;
@@ -63,7 +63,7 @@ public class ParamPublicApiController {
 	 */
 	@GetMapping("/dict/{code}")
 	@ApiOperationSupport(order = 10)
-	@ApiOperation(value = "获取系统字典", notes = "传入")
+	@Operation(summary = "获取系统字典", description = "传入")
 	public R<List<KeyValueVO>> dict(@PathVariable("code") String code) {
 		R<List<Dict>> dictListR = dictClient.getList(code);
 		Assert.isTrue(dictListR.isSuccess() && dictListR.getData()!=null, I18nUtil.language("validate.not_null", "dictListR"));
@@ -77,7 +77,7 @@ public class ParamPublicApiController {
 	 */
 	@GetMapping("/dictBiz/{code}")
 	@ApiOperationSupport(order = 20)
-	@ApiOperation(value = "获取业务字典", notes = "传入")
+	@Operation(summary = "获取业务字典", description = "传入")
 	public R<List<KeyValueVO>> dictBiz(@PathVariable("code") String code) {
 		R<List<DictBiz>> dictBizListR = dictBizClient.getList(code);
 		Assert.isTrue(dictBizListR.isSuccess() && dictBizListR.getData()!=null, I18nUtil.language("validate.not_null", "dictBizListR"));
@@ -93,7 +93,7 @@ public class ParamPublicApiController {
 	 */
 	@GetMapping("/dictionaryTree/{code}")
 	@ApiOperationSupport(order = 9)
-	@ApiOperation(value = "获取业务字典树", notes = "获取业务字典树")
+	@Operation(summary = "获取业务字典树", description = "获取业务字典树")
 	public R<List<DictBizVO>> dictionaryTree(@PathVariable("code") String code) {
 		return dictBizClient.dictionaryTree(code);
 	}
@@ -103,7 +103,7 @@ public class ParamPublicApiController {
 	 */
 	@GetMapping("/param/{code}")
 	@ApiOperationSupport(order = 30)
-	@ApiOperation(value = "获取参数配置", notes = "传入")
+	@Operation(summary = "获取参数配置", description = "传入")
 	public R<String> param(@PathVariable("code") String code) {
 		Assert.isTrue(code.substring(0, 5).equals("trade"), I18nUtil.language("param.not_null"));
 		R<String> paramValue = sysClient.getParamValue(code);
@@ -115,7 +115,7 @@ public class ParamPublicApiController {
 	 */
 	@GetMapping("/countryList")
 	@ApiOperationSupport(order = 40)
-	@ApiOperation(value = "获取国家信息", notes = "传入")
+	@Operation(summary = "获取国家信息", description = "传入")
 	public R<List<CountryEntity>> countryList() {
 		R<List<CountryEntity>> paramValue = sysClient.getCountryList();
 		return paramValue;
@@ -126,7 +126,7 @@ public class ParamPublicApiController {
 	 */
 	@GetMapping("/clientGroup/{code}")
 	@ApiOperationSupport(order = 40)
-	@ApiOperation(value = "获取客户组信息", notes = "传入识别码")
+	@Operation(summary = "获取客户组信息", description = "传入识别码")
 	public R<ClientGroupDetailVO> clientGroup(@PathVariable("code") String code) {
 		return R.data(clientGroupService.getByCode(code));
 	}
@@ -136,8 +136,8 @@ public class ParamPublicApiController {
 //	 */
 //	@GetMapping("/test/i18n")
 //	@ApiOperationSupport(order = 30)
-//	@ApiOperation(value = "测试国际化", notes = "传入null")
-//	public R<String> i18n(@ApiParam(value = "key", required = true) @NotNull(message = "{param.not_null}") @RequestParam String key) {
+//	@Operation(summary = "测试国际化", description = "传入null")
+//	public R<String> i18n(@Parameter(description = "key", required = true) @NotNull(message = "{param.not_null}") @RequestParam String key) {
 //		return R.data(I18nUtil.language(key));
 //	}
 }

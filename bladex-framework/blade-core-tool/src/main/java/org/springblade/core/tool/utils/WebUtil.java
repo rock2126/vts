@@ -1,21 +1,34 @@
-/*
- *      Copyright (c) 2018-2028, DreamLu All rights reserved.
- *
- *  Redistribution and use in source and binary forms, with or without
- *  modification, are permitted provided that the following conditions are met:
- *
- *  Redistributions of source code must retain the above copyright notice,
- *  this list of conditions and the following disclaimer.
- *  Redistributions in binary form must reproduce the above copyright
- *  notice, this list of conditions and the following disclaimer in the
- *  documentation and/or other materials provided with the distribution.
- *  Neither the name of the dreamlu.net developer nor the names of its
- *  contributors may be used to endorse or promote products derived from
- *  this software without specific prior written permission.
- *  Author: DreamLu 卢春梦 (596392912@qq.com)
+/**
+ * BladeX Commercial License Agreement
+ * Copyright (c) 2018-2099, https://bladex.cn. All rights reserved.
+ * <p>
+ * Use of this software is governed by the Commercial License Agreement
+ * obtained after purchasing a license from BladeX.
+ * <p>
+ * 1. This software is for development use only under a valid license
+ * from BladeX.
+ * <p>
+ * 2. Redistribution of this software's source code to any third party
+ * without a commercial license is strictly prohibited.
+ * <p>
+ * 3. Licensees may copyright their own code but cannot use segments
+ * from this software for such purposes. Copyright of this software
+ * remains with BladeX.
+ * <p>
+ * Using this software signifies agreement to this License, and the software
+ * must not be used for illegal purposes.
+ * <p>
+ * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY. The author is
+ * not liable for any claims arising from secondary or illegal development.
+ * <p>
+ * Author: DreamLu (596392912@qq.com)
  */
 package org.springblade.core.tool.utils;
 
+import jakarta.servlet.ServletInputStream;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springblade.core.tool.jackson.JsonUtil;
 import org.springframework.http.MediaType;
@@ -27,14 +40,12 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.method.HandlerMethod;
 
-import javax.servlet.ServletInputStream;
-import javax.servlet.http.Cookie;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
+import java.net.URLDecoder;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Enumeration;
 import java.util.Objects;
@@ -123,6 +134,29 @@ public class WebUtil extends org.springframework.web.util.WebUtils {
 	public static HttpServletRequest getRequest() {
 		RequestAttributes requestAttributes = RequestContextHolder.getRequestAttributes();
 		return (requestAttributes == null) ? null : ((ServletRequestAttributes) requestAttributes).getRequest();
+	}
+
+	/**
+	 * 获取 RequestUri
+	 *
+	 * @return {RequestUri}
+	 */
+	public static String getRequestURI() {
+		HttpServletRequest request = getRequest();
+		return getRequestURI(request);
+	}
+
+	/**
+	 * 获取 RequestUri
+	 *
+	 * @param request HttpServletRequest
+	 * @return {RequestUri}
+	 */
+	public static String getRequestURI(HttpServletRequest request) {
+		if (request == null) {
+			return StringPool.EMPTY;
+		}
+		return request.getRequestURI();
 	}
 
 	/**
@@ -246,30 +280,15 @@ public class WebUtil extends org.springframework.web.util.WebUtils {
 	 */
 	public static String getRequestBody(ServletInputStream servletInputStream) {
 		StringBuilder sb = new StringBuilder();
-		BufferedReader reader = null;
-		try {
-			reader = new BufferedReader(new InputStreamReader(servletInputStream, StandardCharsets.UTF_8));
+		// 使用 try-with-resources 自动管理资源
+		try (BufferedReader reader = new BufferedReader(new InputStreamReader(servletInputStream, StandardCharsets.UTF_8))) {
 			String line;
 			while ((line = reader.readLine()) != null) {
 				sb.append(line);
 			}
 		} catch (IOException e) {
-			e.printStackTrace();
-		} finally {
-			if (servletInputStream != null) {
-				try {
-					servletInputStream.close();
-				} catch (IOException e) {
-					e.printStackTrace();
-				}
-			}
-			if (reader != null) {
-				try {
-					reader.close();
-				} catch (IOException e) {
-					e.printStackTrace();
-				}
-			}
+			// 记录日志或者重新抛出异常
+			log.warn("WebUtil获取RequestBody失败：", e);
 		}
 		return sb.toString();
 	}
@@ -277,38 +296,41 @@ public class WebUtil extends org.springframework.web.util.WebUtils {
 	/**
 	 * 获取 request 请求内容
 	 *
-	 * @param request request
-	 * @return {String}
+	 * @param request HttpServletRequest对象
+	 * @return 请求内容字符串
 	 */
 	public static String getRequestContent(HttpServletRequest request) {
 		try {
+			// 处理查询字符串
 			String queryString = request.getQueryString();
 			if (StringUtil.isNotBlank(queryString)) {
-				return new String(queryString.getBytes(Charsets.ISO_8859_1), Charsets.UTF_8).replaceAll("&amp;", "&").replaceAll("%22", "\"");
+				return URLDecoder.decode(queryString, StandardCharsets.UTF_8).replaceAll("&amp;", "&").replaceAll("%22", "\"");
 			}
-			String charEncoding = request.getCharacterEncoding();
-			if (charEncoding == null) {
-				charEncoding = StringPool.UTF_8;
+			// 获取请求体
+			String requestBody = getRequestBody(request.getInputStream());
+			if (StringUtil.isNotBlank(requestBody)) {
+				return requestBody;
 			}
-			byte[] buffer = getRequestBody(request.getInputStream()).getBytes();
-			String str = new String(buffer, charEncoding).trim();
-			if (StringUtil.isBlank(str)) {
-				StringBuilder sb = new StringBuilder();
-				Enumeration<String> parameterNames = request.getParameterNames();
-				while (parameterNames.hasMoreElements()) {
-					String key = parameterNames.nextElement();
-					String value = request.getParameter(key);
-					StringUtil.appendBuilder(sb, key, "=", value, "&");
+			// 当请求体为空时，构建来自参数的字符串
+			StringBuilder sb = new StringBuilder();
+			Enumeration<String> parameterNames = request.getParameterNames();
+			while (parameterNames.hasMoreElements()) {
+				String key = parameterNames.nextElement();
+				String value = request.getParameter(key);
+				if (!sb.isEmpty()) {
+					sb.append('&');
 				}
-				str = StringUtil.removeSuffix(sb.toString(), "&");
+				sb.append(URLEncoder.encode(key, StandardCharsets.UTF_8))
+					.append('=')
+					.append(URLEncoder.encode(value, StandardCharsets.UTF_8));
 			}
-			return str.replaceAll("&amp;", "&");
-		} catch (Exception ex) {
-			ex.printStackTrace();
+			return sb.toString();
+		} catch (IOException e) {
+			// 记录日志或者重新抛出异常
+			log.warn("WebUtil获取RequestContent失败：", e);
 			return StringPool.EMPTY;
 		}
 	}
-
 
 }
 

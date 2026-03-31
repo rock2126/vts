@@ -1,18 +1,27 @@
-/*
- *      Copyright (c) 2018-2028, Chill Zhuang All rights reserved.
- *
- *  Redistribution and use in source and binary forms, with or without
- *  modification, are permitted provided that the following conditions are met:
- *
- *  Redistributions of source code must retain the above copyright notice,
- *  this list of conditions and the following disclaimer.
- *  Redistributions in binary form must reproduce the above copyright
- *  notice, this list of conditions and the following disclaimer in the
- *  documentation and/or other materials provided with the distribution.
- *  Neither the name of the dreamlu.net developer nor the names of its
- *  contributors may be used to endorse or promote products derived from
- *  this software without specific prior written permission.
- *  Author: Chill 庄骞 (smallchill@163.com)
+/**
+ * BladeX Commercial License Agreement
+ * Copyright (c) 2018-2099, https://bladex.cn. All rights reserved.
+ * <p>
+ * Use of this software is governed by the Commercial License Agreement
+ * obtained after purchasing a license from BladeX.
+ * <p>
+ * 1. This software is for development use only under a valid license
+ * from BladeX.
+ * <p>
+ * 2. Redistribution of this software's source code to any third party
+ * without a commercial license is strictly prohibited.
+ * <p>
+ * 3. Licensees may copyright their own code but cannot use segments
+ * from this software for such purposes. Copyright of this software
+ * remains with BladeX.
+ * <p>
+ * Using this software signifies agreement to this License, and the software
+ * must not be used for illegal purposes.
+ * <p>
+ * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY. The author is
+ * not liable for any claims arising from secondary or illegal development.
+ * <p>
+ * Author: Chill Zhuang (bladejava@qq.com)
  */
 package org.springblade.core.sms;
 
@@ -22,6 +31,7 @@ import com.aliyuncs.IAcsClient;
 import com.aliyuncs.exceptions.ClientException;
 import com.aliyuncs.http.MethodType;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springblade.core.redis.cache.BladeRedis;
 import org.springblade.core.sms.model.SmsCode;
 import org.springblade.core.sms.model.SmsData;
@@ -40,6 +50,7 @@ import java.util.Map;
  *
  * @author Chill
  */
+@Slf4j
 @AllArgsConstructor
 public class AliSmsTemplate implements SmsTemplate {
 
@@ -56,11 +67,6 @@ public class AliSmsTemplate implements SmsTemplate {
 
 	@Override
 	public SmsResponse sendMessage(SmsData smsData, Collection<String> phones) {
-		return sendMessage(null, smsData, phones);
-	}
-
-	@Override
-	public SmsResponse sendMessage(String nationCode, SmsData smsData, Collection<String> phones) {
 		CommonRequest request = new CommonRequest();
 		request.setSysMethod(MethodType.POST);
 		request.setSysDomain(DOMAIN);
@@ -77,7 +83,12 @@ public class AliSmsTemplate implements SmsTemplate {
 			if (data != null) {
 				code = String.valueOf(data.get("Code"));
 			}
-			return new SmsResponse(response.getHttpStatus() == SUCCESS && code.equalsIgnoreCase(OK), response.getHttpStatus(), response.getData());
+			if (response.getHttpStatus() == SUCCESS && code.equalsIgnoreCase(OK)) {
+				return new SmsResponse(Boolean.TRUE, response.getHttpStatus(), response.getData());
+			} else {
+				log.warn("短信发送失败，phones:{}，code:{}, response:{}", phones, code, response.getData());
+				return new SmsResponse(Boolean.FALSE, response.getHttpStatus(), response.getData());
+			}
 		} catch (ClientException e) {
 			e.printStackTrace();
 			return new SmsResponse(Boolean.FALSE, HttpStatus.INTERNAL_SERVER_ERROR.value(), e.getMessage());

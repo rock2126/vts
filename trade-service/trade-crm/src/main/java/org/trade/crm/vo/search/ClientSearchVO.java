@@ -18,7 +18,7 @@ package org.trade.crm.vo.search;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -47,82 +47,82 @@ public class ClientSearchVO implements Serializable {
 	 * 客户ID
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "客户ID")
+	@Schema(description = "客户ID")
 	private Long clientId;
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "交易账户ID")
+	@Schema(description = "交易账户ID")
 	private Long tradeAccountId;
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "交易账户组ID")
+	@Schema(description = "交易账户组ID")
 	private String accountGroupId;
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "交易账户组ID列表",hidden = true)
+	@Schema(description = "交易账户组ID列表",hidden = true)
 	private List<Long> accountGroupIdList;
 
 	/**
 	 * 客户登录账号
 	 */
-	@ApiModelProperty(value = "客户登录账号")
+	@Schema(description = "客户登录账号")
 	private String userAccount;
 
 	/**
 	 * 是否绑定银行卡
 	 */
-	@ApiModelProperty(value = "是否绑定银行卡")
+	@Schema(description = "是否绑定银行卡")
 	private Boolean isBankcardBind;
 	/**
 	 * 是否基础认证
 	 */
-	@ApiModelProperty(value = "是否基础认证")
+	@Schema(description = "是否基础认证")
 	private Boolean isBaseAuth;
 	/**
 	 * 是否KYC认证
 	 */
-	@ApiModelProperty(value = "是否KYC认证")
+	@Schema(description = "是否KYC认证")
 	private Boolean isKycAuth;
 
 	/**
 	 * 姓名
 	 */
-	@ApiModelProperty(value = "姓名")
+	@Schema(description = "姓名")
 	private String name;
 
 	/**
 	 * 邮箱
 	 */
-	@ApiModelProperty(value = "邮箱")
+	@Schema(description = "邮箱")
 	private String email;
 
-	@ApiModelProperty(value = "用户UID")
+	@Schema(description = "用户UID")
 	private String account;
 
 
-	@ApiModelProperty(value = "手机")
+	@Schema(description = "手机")
 	private String phone;
 
-	@ApiModelProperty(value = "邮箱或手机")
+	@Schema(description = "邮箱或手机")
 	private String emailOrPhone;
 
-	@ApiModelProperty(value = "状态")
+	@Schema(description = "状态")
 	private ExamineStatus status;
 
-	@ApiModelProperty(value = "业务线")
+	@Schema(description = "业务线")
 	private String groupName;
 
 
 	/**
 	 * 开始时间
 	 */
-	@ApiModelProperty(value = "注册开始时间")
+	@Schema(description = "注册开始时间")
 	@DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private Date startTime;
 	/**
 	 * 结束时间
 	 */
-	@ApiModelProperty(value = "注册结束时间")
+	@Schema(description = "注册结束时间")
 	@DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private Date endTime;
 }

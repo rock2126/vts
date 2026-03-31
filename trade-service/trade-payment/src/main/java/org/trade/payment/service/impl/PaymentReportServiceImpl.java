@@ -30,7 +30,7 @@ import org.trade.payment.service.IPaymentReportService;
 import org.trade.payment.vo.*;
 import org.trade.payment.vo.excel.*;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;

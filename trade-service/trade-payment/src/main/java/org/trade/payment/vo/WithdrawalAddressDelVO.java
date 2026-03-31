@@ -18,7 +18,7 @@ package org.trade.payment.vo;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
@@ -30,7 +30,7 @@ import lombok.Data;
 @Data
 public class WithdrawalAddressDelVO {
 	private static final long serialVersionUID = 1L;
-	@ApiModelProperty(value = "提币地址ID")
+	@Schema(description = "提币地址ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long id;
 

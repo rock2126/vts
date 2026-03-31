@@ -18,8 +18,7 @@ package org.springblade.plugin.license.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.Date;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -35,7 +34,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("tb_website_consult")
-@ApiModel(value = "WebsiteConsult对象", description = "官网留言咨询")
+@Schema(description = "WebsiteConsult对象", description = "官网留言咨询")
 public class WebsiteConsultEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;
@@ -43,49 +42,49 @@ public class WebsiteConsultEntity implements Serializable {
 	 * 主键
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.AUTO)
 	private Long id;
 
 	/**
 	 * 姓
 	 */
-	@ApiModelProperty(value = "姓")
+	@Schema(description = "姓")
 	private String surname;
 	/**
 	 * 名
 	 */
-	@ApiModelProperty(value = "名")
+	@Schema(description = "名")
 	private String name;
 	/**
 	 * 邮箱
 	 */
-	@ApiModelProperty(value = "邮箱")
+	@Schema(description = "邮箱")
 	private String email;
 	/**
 	 * 手机
 	 */
-	@ApiModelProperty(value = "手机")
+	@Schema(description = "手机")
 	private String phone;
 	/**
 	 * 公司
 	 */
-	@ApiModelProperty(value = "公司")
+	@Schema(description = "公司")
 	private String company;
 	/**
 	 * 咨询内容
 	 */
-	@ApiModelProperty(value = "咨询内容")
+	@Schema(description = "咨询内容")
 	private String consultation;
 	/**
 	 * 请求IP
 	 */
-	@ApiModelProperty(value = "请求IP")
+	@Schema(description = "请求IP")
 	private String ip;
 	/**
 	 * 创建时间
 	 */
-	@ApiModelProperty(value = "创建时间")
+	@Schema(description = "创建时间")
 	private Date createTime;
 
 }

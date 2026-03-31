@@ -18,9 +18,9 @@ package org.trade.crm.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.mp.support.Condition;
@@ -36,7 +36,7 @@ import org.trade.crm.vo.ClientGroupVO;
 import org.trade.crm.wrapper.ClientGroupWrapper;
 import springfox.documentation.annotations.ApiIgnore;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.Map;
 
 /**
@@ -48,7 +48,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("crm/clientGroup")
-@Api(value = "客户用户组", tags = "客户用户组接口")
+@Tag(name = "客户用户组", name = "客户用户组接口")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class ClientGroupController extends BladeController {
 
@@ -59,7 +59,7 @@ public class ClientGroupController extends BladeController {
 	 */
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "详情", notes = "传入clientGroup")
+	@Operation(summary = "详情", description = "传入clientGroup")
 	public R<ClientGroupVO> detail(ClientGroupEntity clientGroup) {
 		ClientGroupEntity detail = clientGroupService.getOne(Condition.getQueryWrapper(clientGroup));
 		return R.data(ClientGroupWrapper.build().entityVO(detail));
@@ -69,7 +69,7 @@ public class ClientGroupController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "分页", notes = "传入clientGroup")
+	@Operation(summary = "分页", description = "传入clientGroup")
 	public R<IPage<ClientGroupVO>> list(@ApiIgnore @RequestParam Map<String, Object> clientGroup, Query query) {
 		IPage<ClientGroupEntity> pages = clientGroupService.page(Condition.getPage(query), Condition.getQueryWrapper(clientGroup, ClientGroupEntity.class));
 		return R.data(ClientGroupWrapper.build().pageVO(pages));
@@ -80,7 +80,7 @@ public class ClientGroupController extends BladeController {
 	 */
 	@GetMapping("/page")
 	@ApiOperationSupport(order = 3)
-	@ApiOperation(value = "分页", notes = "传入clientGroup")
+	@Operation(summary = "分页", description = "传入clientGroup")
 	public R<IPage<ClientGroupVO>> page(ClientGroupVO clientGroup, Query query) {
 		IPage<ClientGroupVO> pages = clientGroupService.selectClientGroupPage(Condition.getPage(query), clientGroup);
 		return R.data(pages);
@@ -91,7 +91,7 @@ public class ClientGroupController extends BladeController {
 	 */
 	@PostMapping("/save")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "新增", notes = "传入clientGroup")
+	@Operation(summary = "新增", description = "传入clientGroup")
 	public R save(@Valid @RequestBody ClientGroupEntity clientGroup) {
 		return R.status(clientGroupService.save(clientGroup));
 	}
@@ -101,7 +101,7 @@ public class ClientGroupController extends BladeController {
 	 */
 	@PostMapping("/update")
 	@ApiOperationSupport(order = 5)
-	@ApiOperation(value = "修改", notes = "传入clientGroup")
+	@Operation(summary = "修改", description = "传入clientGroup")
 	public R update(@Valid @RequestBody ClientGroupEntity clientGroup) {
 		return R.status(clientGroupService.updateById(clientGroup));
 	}
@@ -111,7 +111,7 @@ public class ClientGroupController extends BladeController {
 	 */
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 6)
-	@ApiOperation(value = "新增或修改", notes = "传入clientGroup")
+	@Operation(summary = "新增或修改", description = "传入clientGroup")
 	public R submit(@Valid @RequestBody ClientGroupEntity clientGroup) {
 		return R.status(clientGroupService.saveOrUpdate(clientGroup));
 	}
@@ -121,8 +121,8 @@ public class ClientGroupController extends BladeController {
 	 */
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 7)
-	@ApiOperation(value = "逻辑删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	@Operation(summary = "逻辑删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		return R.status(clientGroupService.deleteLogic(Func.toLongList(ids)));
 	}
 

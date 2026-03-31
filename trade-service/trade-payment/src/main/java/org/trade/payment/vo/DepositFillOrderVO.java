@@ -16,7 +16,7 @@
  */
 package org.trade.payment.vo;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.trade.payment.entity.DepositFillOrderEntity;
 import org.springblade.core.tool.node.INode;
 import lombok.Data;
@@ -34,7 +34,7 @@ import java.math.BigDecimal;
 @EqualsAndHashCode(callSuper = true)
 public class DepositFillOrderVO extends DepositFillOrderEntity {
 	private static final long serialVersionUID = 1L;
-	@ApiModelProperty(value = "汇率")
+	@Schema(description = "汇率")
 	private BigDecimal exchangeRate;
 
 

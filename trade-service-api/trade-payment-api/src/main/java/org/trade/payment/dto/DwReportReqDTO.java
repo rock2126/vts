@@ -16,8 +16,7 @@
  */
 package org.trade.payment.dto;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.payment.enums.UserReportEnum;
 
@@ -25,21 +24,21 @@ import java.io.Serializable;
 
 
 @Data
-@ApiModel(value = "DwReportReqDTO", description = "DwReportReqDTO")
+@Schema(description = "DwReportReqDTO", description = "DwReportReqDTO")
 public class DwReportReqDTO implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty(value = "开始月份")
+	@Schema(description = "开始月份")
 	private String startTime;
 
-	@ApiModelProperty(value = "结束月份")
+	@Schema(description = "结束月份")
 	private String endTime;
 
-	@ApiModelProperty(value = "统计项目类型")
+	@Schema(description = "统计项目类型")
 	private UserReportEnum countType;
 
-	@ApiModelProperty(value = "渠道ID,全部渠道为空")
+	@Schema(description = "渠道ID,全部渠道为空")
 	private Long channelId;
 
 

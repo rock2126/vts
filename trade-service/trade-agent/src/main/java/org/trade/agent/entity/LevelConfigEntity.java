@@ -7,8 +7,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import lombok.Data;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 import java.util.Date;
 import lombok.EqualsAndHashCode;
@@ -25,34 +24,34 @@ import org.trade.agent.enums.LevelTypeEnum;
  */
 @Data
 @TableName("agent_level_config")
-@ApiModel(value = "LevelConfig对象", description = "代理商等级配置表")
+@Schema(description = "LevelConfig对象", description = "代理商等级配置表")
 public class LevelConfigEntity{
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 	/**
 	 * 等级名称
 	 */
-	@ApiModelProperty(value = "等级名称")
+	@Schema(description = "等级名称")
 	private String levelName;
 
-	@ApiModelProperty(value = "交易手数值")
+	@Schema(description = "交易手数值")
 	private BigDecimal tradeVolume;
 
 
-	@ApiModelProperty(value = "交易人数")
+	@Schema(description = "交易人数")
 	private Integer userCount;
 
-	@ApiModelProperty(value = "净入金值")
+	@Schema(description = "净入金值")
 	private BigDecimal netDeposit;
 
 
-	@ApiModelProperty(value = "净值")
+	@Schema(description = "净值")
 	private BigDecimal netValue;
 
-	@ApiModelProperty(value = "序号")
+	@Schema(description = "序号")
 	private Integer levelIndex;
 
 
@@ -60,7 +59,7 @@ public class LevelConfigEntity{
 	/**
 	 * 等级评估周期（0-每月；1-每半年；2-每季度；3-累计）
 	 */
-	@ApiModelProperty(value = "等级评估周期（MONTHLY-每月；SEMIANNUALLY-每半年；QUARTERLY-每季度；CUMULATIVE-累计）")
+	@Schema(description = "等级评估周期（MONTHLY-每月；SEMIANNUALLY-每半年；QUARTERLY-每季度；CUMULATIVE-累计）")
 	private EvaluationPeriodEnum evaluationPeriod;
 
 }

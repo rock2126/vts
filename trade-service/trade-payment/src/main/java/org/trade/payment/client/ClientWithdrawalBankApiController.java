@@ -18,9 +18,9 @@ package org.trade.payment.client;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.core.api.crypto.annotation.crypto.ApiCrypto;
 import org.springblade.core.api.crypto.annotation.decrypt.ApiDecryptAes;
@@ -34,7 +34,7 @@ import org.trade.payment.dto.WithdrawalBankModifyDTO;
 import org.trade.payment.service.IWithdrawalBankService;
 import org.trade.payment.vo.WithdrawalBankPageVO;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 /**
  * 用户出金地址管理表 控制器
@@ -45,7 +45,7 @@ import javax.validation.Valid;
 @RestController
 @AllArgsConstructor
 @RequestMapping("paymentClient/withdrawalBank")
-@Api(value = "客户端出金银行卡管理", tags = "客户端出金银行卡管理")
+@Tag(name = "客户端出金银行卡管理", name = "客户端出金银行卡管理")
 public class ClientWithdrawalBankApiController extends BladeController {
 
 	private final IWithdrawalBankService withdrawalBankService;
@@ -53,7 +53,7 @@ public class ClientWithdrawalBankApiController extends BladeController {
 
 	@GetMapping("/pageList")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "出金银行卡分页列表", notes = "")
+	@Operation(summary = "出金银行卡分页列表", description = "")
 	@ApiCrypto
 	public R<IPage<WithdrawalBankPageVO>> bankPageList(@ApiDecryptAes Query query) {
 		IPage<WithdrawalBankPageVO> pages = withdrawalBankService.selectWithdrawalBankPage(Condition.getPage(query));
@@ -63,7 +63,7 @@ public class ClientWithdrawalBankApiController extends BladeController {
 
 	@PostMapping("/modify")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "银行卡信息修改", notes = "")
+	@Operation(summary = "银行卡信息修改", description = "")
 	@ApiLog(value = "支付银行卡信息修改")
 	public R modifyWithdrawalBank(@Valid @RequestBody WithdrawalBankModifyDTO withdrawalBankModifyDTO) {
 		boolean result = withdrawalBankService.modifyWithdrawalBank(withdrawalBankModifyDTO);
@@ -73,9 +73,9 @@ public class ClientWithdrawalBankApiController extends BladeController {
 
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 3)
-	@ApiOperation(value = "银行卡信息删除", notes = "传入id")
+	@Operation(summary = "银行卡信息删除", description = "传入id")
 	@ApiLog(value = "支付银行卡信息删除")
-	public R remove(@ApiParam(value = "主键ID", required = true) @RequestParam Long id) {
+	public R remove(@Parameter(description = "主键ID", required = true) @RequestParam Long id) {
 		return R.status(withdrawalBankService.deleteLogic(id));
 	}
 

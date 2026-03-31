@@ -19,9 +19,9 @@ package org.trade.payment.api;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.log.annotation.ApiLog;
@@ -40,7 +40,7 @@ import org.trade.payment.service.IChannelConfigService;
 import org.trade.payment.vo.ChannelConfigDetailVO;
 import org.trade.payment.vo.ChannelConfigPageVO;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -53,7 +53,7 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 @RequestMapping("paymentApi/channelConfig")
-@Api(value = "渠道管理", tags = "渠道管理")
+@Tag(name = "渠道管理", name = "渠道管理")
 public class ChannelConfigApiController extends BladeController {
 
 	private final IChannelConfigService channelConfigService;
@@ -65,7 +65,7 @@ public class ChannelConfigApiController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "出入金渠道管理列表-分页", notes = "传入channelConfig")
+	@Operation(summary = "出入金渠道管理列表-分页", description = "传入channelConfig")
 	public R<IPage<ChannelConfigPageVO>> page(@Valid ChannelConfigSearchDTO channelConfigSearchDTO, Query query) {
 		IPage<ChannelConfigPageVO> pages = channelConfigService.selectChannelConfigPage(Condition.getPage(query), channelConfigSearchDTO);
 		return R.data(pages);
@@ -77,8 +77,8 @@ public class ChannelConfigApiController extends BladeController {
 	 */
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "渠道配置详情", notes = "传入渠道ID")
-	public R<ChannelConfigDetailVO> detail(@ApiParam(value = "渠道ID", required = true) @RequestParam Long id) {
+	@Operation(summary = "渠道配置详情", description = "传入渠道ID")
+	public R<ChannelConfigDetailVO> detail(@Parameter(description = "渠道ID", required = true) @RequestParam Long id) {
 		QueryWrapper<ChannelConfigEntity> queryOneWrapper = new QueryWrapper<>();
 		queryOneWrapper.eq("id", id);
 		ChannelConfigEntity detail = channelConfigService.getOne(queryOneWrapper);
@@ -107,7 +107,7 @@ public class ChannelConfigApiController extends BladeController {
 	@PostMapping("/save")
 	@ApiOperationSupport(order = 3)
 	@ApiLog(value = "支付渠道-新增")
-	@ApiOperation(value = "新增", notes = "channelConfigAddVO")
+	@Operation(summary = "新增", description = "channelConfigAddVO")
 	public R save(@Valid @RequestBody ChannelConfigAddDTO channelConfigAddDTO) {
 		return R.status(channelConfigService.saveChannelConfig(channelConfigAddDTO));
 	}
@@ -118,7 +118,7 @@ public class ChannelConfigApiController extends BladeController {
 	@PostMapping("/update")
 	@ApiOperationSupport(order = 4)
 	@ApiLog(value = "支付渠道-修改")
-	@ApiOperation(value = "修改", notes = "传入channelConfig")
+	@Operation(summary = "修改", description = "传入channelConfig")
 	public R update(@Valid @RequestBody ChannelConfigUpdateDTO channelConfigUpdateDTO) {
 		return R.status(channelConfigService.updateChannelConfig(channelConfigUpdateDTO));
 	}
@@ -126,7 +126,7 @@ public class ChannelConfigApiController extends BladeController {
 	@PostMapping("/updateStatus")
 	@ApiOperationSupport(order = 5)
 	@ApiLog(value = "支付渠道-开关")
-	@ApiOperation(value = "渠道开关", notes = "传入channelConfig")
+	@Operation(summary = "渠道开关", description = "传入channelConfig")
 	public R updateStatus(@Valid @RequestBody ChannelStatusUpdateDTO channelStatusUpdateDTO) {
 		return R.status(channelConfigService.updateStatus(channelStatusUpdateDTO));
 	}

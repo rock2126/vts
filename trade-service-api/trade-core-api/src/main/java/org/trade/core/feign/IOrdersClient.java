@@ -15,7 +15,7 @@ import org.trade.core.vo.CollectTradeAmountParamVO;
 import org.trade.core.vo.CollectTradeAmountVO;
 import org.trade.core.vo.save.OrderCreateVO;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.time.LocalDateTime;
 
 /**

@@ -1,7 +1,6 @@
 package org.springblade.plugin.message.params;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.util.List;
@@ -13,7 +12,7 @@ import java.util.List;
  * @since 2021-05-08
  */
 @Data
-@ApiModel(value = "Message接收参数", description = "Message接收参数")
+@Schema(description = "Message接收参数", description = "Message接收参数")
 public class ServeMessageParams {
 
 	private static final long serialVersionUID = 1L;
@@ -21,14 +20,14 @@ public class ServeMessageParams {
 	/**
 	 * 内容
 	 */
-	@ApiModelProperty(value = "内容")
+	@Schema(description = "内容")
 	private String content;
 
 
 	/**
 	 * 路由键
 	 */
-	@ApiModelProperty(value = "路由键")
+	@Schema(description = "路由键")
 	private String routingKey;
 
 

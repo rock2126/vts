@@ -16,7 +16,7 @@
  */
 package org.springblade.system.vo;
 
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.springblade.system.entity.ApiScope;
@@ -28,7 +28,7 @@ import org.springblade.system.entity.ApiScope;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@ApiModel(value = "ApiScopeVO对象", description = "ApiScopeVO对象")
+@Schema(description = "ApiScopeVO对象", description = "ApiScopeVO对象")
 public class ApiScopeVO extends ApiScope {
 	private static final long serialVersionUID = 1L;
 

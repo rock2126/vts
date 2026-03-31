@@ -16,15 +16,14 @@
  */
 package org.trade.payment.vo;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.payment.entity.DepositOrderEntity;
 import org.trade.payment.entity.WithdrawalOrderEntity;
 
 
 @Data
-@ApiModel(value = "WOrderDetailVO", description = "WOrderDetailVO")
+@Schema(description = "WOrderDetailVO", description = "WOrderDetailVO")
 public class WOrderDetailVO extends WithdrawalOrderEntity {
 
 

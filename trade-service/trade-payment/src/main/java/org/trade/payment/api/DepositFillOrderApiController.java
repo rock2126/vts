@@ -18,8 +18,8 @@ package org.trade.payment.api;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.log.annotation.ApiLog;
@@ -36,7 +36,7 @@ import org.trade.payment.vo.DepositFillOrderPageVO;
 import org.trade.payment.vo.DepositFillOrderVO;
 import org.trade.payment.wrapper.DepositFillOrderWrapper;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 /**
  * 入金补单表 控制器
@@ -47,7 +47,7 @@ import javax.validation.Valid;
 @RestController
 @AllArgsConstructor
 @RequestMapping("paymentApi/depositFillOrder")
-@Api(value = "后台入金补单管理", tags = "后台入金补单管理")
+@Tag(name = "后台入金补单管理", name = "后台入金补单管理")
 public class DepositFillOrderApiController extends BladeController {
 
 	private final IDepositFillOrderService depositFillOrderService;
@@ -57,7 +57,7 @@ public class DepositFillOrderApiController extends BladeController {
 	 */
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "详情", notes = "传入depositFillOrder")
+	@Operation(summary = "详情", description = "传入depositFillOrder")
 	public R<DepositFillOrderVO> detail(DepositFillOrderEntity depositFillOrder) {
 		DepositFillOrderEntity detail = depositFillOrderService.getOne(Condition.getQueryWrapper(depositFillOrder));
 		return R.data(DepositFillOrderWrapper.build().entityVO(detail));
@@ -69,7 +69,7 @@ public class DepositFillOrderApiController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "入金补单查询-分页", notes = "传入depositFillOrder")
+	@Operation(summary = "入金补单查询-分页", description = "传入depositFillOrder")
 	public R<IPage<DepositFillOrderPageVO>> page(DepositFillOrderSearchDTO depositFillOrderSearchDTO, Query query) {
 		IPage<DepositFillOrderPageVO> pages = depositFillOrderService.selectDepositFillOrderPage(Condition.getPage(query), depositFillOrderSearchDTO);
 		return R.data(pages);
@@ -81,7 +81,7 @@ public class DepositFillOrderApiController extends BladeController {
 	@PostMapping("/save")
 	@ApiOperationSupport(order = 3)
 	@ApiLog(value = "支付提交补单")
-	@ApiOperation(value = "提交补单", notes = "传入depositFillOrderAddVO")
+	@Operation(summary = "提交补单", description = "传入depositFillOrderAddVO")
 	public R save(@Valid @RequestBody DepositFillOrderAddDTO depositFillOrderAddDTO) {
 		return R.status(depositFillOrderService.saveDepositFillOrder(depositFillOrderAddDTO));
 	}
@@ -91,7 +91,7 @@ public class DepositFillOrderApiController extends BladeController {
 	 */
 	@PostMapping("/update")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "修改补单（暂时不用)", notes = "传入depositFillOrder")
+	@Operation(summary = "修改补单（暂时不用)", notes = "传入depositFillOrder")
 	public R update(@Valid @RequestBody DepositFillOrderUpdateDTO depositFillOrderUpdateDTO) {
 		return R.status(depositFillOrderService.updateDepositFillOrder(depositFillOrderUpdateDTO));
 	}

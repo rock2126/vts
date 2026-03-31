@@ -17,12 +17,12 @@
 package org.trade.core.controller;
 
 import io.jsonwebtoken.lang.Assert;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import lombok.AllArgsConstructor;
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 import org.springblade.core.secure.BladeUser;
 import org.springblade.core.mp.support.Condition;
@@ -49,7 +49,7 @@ import org.springblade.core.tool.constant.BladeConstant;
 import springfox.documentation.annotations.ApiIgnore;
 import java.util.Map;
 import java.util.List;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * 交易延迟用户记录 控制器
@@ -61,7 +61,7 @@ import javax.servlet.http.HttpServletResponse;
 @AllArgsConstructor
 @RequestMapping("trade/delayUser")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
-@Api(value = "交易延迟用户记录", tags = "交易延迟用户记录接口")
+@Tag(name = "交易延迟用户记录", name = "交易延迟用户记录接口")
 public class DelayUserController extends BladeController {
 
 	private final IDelayUserService delayUserService;
@@ -71,7 +71,7 @@ public class DelayUserController extends BladeController {
 	 */
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "详情", notes = "传入delayUser")
+	@Operation(summary = "详情", description = "传入delayUser")
 	public R<DelayUserVO> detail(DelayUserEntity delayUser) {
 		DelayUserEntity detail = delayUserService.getOne(Condition.getQueryWrapper(delayUser));
 		return R.data(DelayUserWrapper.build().entityVO(detail));
@@ -81,7 +81,7 @@ public class DelayUserController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "分页", notes = "传入delayUser")
+	@Operation(summary = "分页", description = "传入delayUser")
 	public R<IPage<DelayUserVO>> list(@ApiIgnore @RequestParam Map<String, Object> delayUser, Query query) {
 		IPage<DelayUserEntity> pages = delayUserService.page(Condition.getPage(query), Condition.getQueryWrapper(delayUser, DelayUserEntity.class));
 		return R.data(DelayUserWrapper.build().pageVO(pages));
@@ -92,7 +92,7 @@ public class DelayUserController extends BladeController {
 	 */
 	@GetMapping("/page")
 	@ApiOperationSupport(order = 3)
-	@ApiOperation(value = "分页", notes = "传入delayUser")
+	@Operation(summary = "分页", description = "传入delayUser")
 	public R<IPage<DelayUserInfoVO>> page(String accountEmailPhone, Query query) {
 		IPage<DelayUserInfoVO> pages = delayUserService.selectDelayUserPage(Condition.getPage(query), accountEmailPhone);
 		return R.data(pages);
@@ -103,8 +103,8 @@ public class DelayUserController extends BladeController {
 	 */
 	@PostMapping("/save")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "新增", notes = "传入delayUser")
-	public R save(@ApiParam(value = "用户名/手机/邮箱", required = true) @RequestParam String accountEmailPhone) {
+	@Operation(summary = "新增", description = "传入delayUser")
+	public R save(@Parameter(description = "用户名/手机/邮箱", required = true) @RequestParam String accountEmailPhone) {
 		return R.status(delayUserService.addDelayUser(accountEmailPhone));
 	}
 
@@ -113,8 +113,8 @@ public class DelayUserController extends BladeController {
 	 */
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 7)
-	@ApiOperation(value = "删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	@Operation(summary = "删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		return R.status(delayUserService.removeDelayUser(ids));
 	}
 
@@ -123,7 +123,7 @@ public class DelayUserController extends BladeController {
 	 */
 //	@PostMapping("/update")
 //	@ApiOperationSupport(order = 5)
-//	@ApiOperation(value = "修改", notes = "传入delayUser")
+//	@Operation(summary = "修改", description = "传入delayUser")
 //	public R update(@Valid @RequestBody DelayUserEntity delayUser) {
 //		return R.status(delayUserService.updateById(delayUser));
 //	}
@@ -133,7 +133,7 @@ public class DelayUserController extends BladeController {
 	 */
 //	@PostMapping("/submit")
 //	@ApiOperationSupport(order = 6)
-//	@ApiOperation(value = "新增或修改", notes = "传入delayUser")
+//	@Operation(summary = "新增或修改", description = "传入delayUser")
 //	public R submit(@Valid @RequestBody DelayUserEntity delayUser) {
 //		return R.status(delayUserService.saveOrUpdate(delayUser));
 //	}
@@ -143,7 +143,7 @@ public class DelayUserController extends BladeController {
 	 */
 //	@GetMapping("/export-delayUser")
 //	@ApiOperationSupport(order = 9)
-//	@ApiOperation(value = "导出数据", notes = "传入delayUser")
+//	@Operation(summary = "导出数据", description = "传入delayUser")
 //	public void exportDelayUser(@ApiIgnore @RequestParam Map<String, Object> delayUser, BladeUser bladeUser, HttpServletResponse response) {
 //		QueryWrapper<DelayUserEntity> queryWrapper = Condition.getQueryWrapper(delayUser, DelayUserEntity.class);
 //		//if (!AuthUtil.isAdministrator()) {

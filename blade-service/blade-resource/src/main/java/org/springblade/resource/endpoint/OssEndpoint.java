@@ -17,8 +17,8 @@
 package org.springblade.resource.endpoint;
 
 import io.jsonwebtoken.lang.Assert;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.AllArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -52,7 +52,7 @@ import java.util.Set;
 @Slf4j
 @AllArgsConstructor
 @RequestMapping("/oss/endpoint")
-@Api(value = "对象存储端点", tags = "对象存储端点")
+@Tag(name = "对象存储端点", name = "对象存储端点")
 public class OssEndpoint {
 
 	private final ImageConfig imageConfig;
@@ -79,7 +79,7 @@ public class OssEndpoint {
 	@SneakyThrows
 	@PostMapping("/make-bucket")
 	@PreAuth(RoleConstant.HAS_ROLE_ADMIN)
-	@ApiOperation(value = "创建存储桶【管理员】", notes = "传入")
+	@Operation(summary = "创建存储桶【管理员】", description = "传入")
 	public R makeBucket(@RequestParam String bucketName) {
 		ossBuilder.template().makeBucket(bucketName);
 		return R.success("创建成功");
@@ -94,7 +94,7 @@ public class OssEndpoint {
 	@SneakyThrows
 	@PostMapping("/remove-bucket")
 	@PreAuth(RoleConstant.HAS_ROLE_ADMIN)
-	@ApiOperation(value = "删除存储桶【管理员】", notes = "传入")
+	@Operation(summary = "删除存储桶【管理员】", description = "传入")
 	public R removeBucket(@RequestParam String bucketName) {
 		ossBuilder.template().removeBucket(bucketName);
 		return R.success("删除成功");
@@ -110,7 +110,7 @@ public class OssEndpoint {
 	 */
 	@SneakyThrows
 	@PostMapping("/copy-file")
-	@ApiOperation(value = "拷贝文件", notes = "传入")
+	@Operation(summary = "拷贝文件", description = "传入")
 	public R copyFile(@RequestParam String fileName, @RequestParam String destBucketName, String destFileName) {
 		ossBuilder.template().copyFile(fileName, destBucketName, destFileName);
 		return R.success("操作成功");
@@ -124,7 +124,7 @@ public class OssEndpoint {
 	 */
 	@SneakyThrows
 	@GetMapping("/stat-file")
-	@ApiOperation(value = "获取文件信息", notes = "传入")
+	@Operation(summary = "获取文件信息", description = "传入")
 	public R<OssFile> statFile(@RequestParam String fileName) {
 		return R.data(ossBuilder.template().statFile(fileName));
 	}
@@ -137,7 +137,7 @@ public class OssEndpoint {
 	 */
 	@SneakyThrows
 	@GetMapping("/file-path")
-	@ApiOperation(value = "获取文件相对路径", notes = "传入")
+	@Operation(summary = "获取文件相对路径", description = "传入")
 	public R<String> filePath(@RequestParam String fileName) {
 		return R.data(ossBuilder.template().filePath(fileName));
 	}
@@ -151,7 +151,7 @@ public class OssEndpoint {
 	 */
 	@SneakyThrows
 	@GetMapping("/file-link")
-	@ApiOperation(value = "获取文件外链", notes = "传入")
+	@Operation(summary = "获取文件外链", description = "传入")
 	public R<String> fileLink(@RequestParam String fileName) {
 		return R.data(ossBuilder.template().fileLink(fileName));
 	}
@@ -164,7 +164,7 @@ public class OssEndpoint {
 	 */
 	@SneakyThrows
 	@PostMapping("/put-file")
-	@ApiOperation(value = "上传文件", notes = "传入")
+	@Operation(summary = "上传文件", description = "传入")
 	public R<BladeFile> putFile(@RequestParam MultipartFile file) {
 		try {
 			checkFile(file);
@@ -194,7 +194,7 @@ public class OssEndpoint {
 	 */
 	@SneakyThrows
 	@PostMapping("/put-file-by-name")
-	@ApiOperation(value = "上传文件", notes = "传入")
+	@Operation(summary = "上传文件", description = "传入")
 	public R<BladeFile> putFile(@RequestParam String fileName, @RequestParam MultipartFile file) {
 		BladeFile bladeFile = ossBuilder.template().putFile(fileName, file.getInputStream());
 		return R.data(bladeFile);
@@ -208,7 +208,7 @@ public class OssEndpoint {
 	 */
 	@SneakyThrows
 	@PostMapping("/put-file-attach")
-	@ApiOperation(value = "上传文件并保存至附件表", notes = "传入")
+	@Operation(summary = "上传文件并保存至附件表", description = "传入")
 	public R<BladeFile> putFileAttach(@RequestParam MultipartFile file) {
 		String fileName = file.getOriginalFilename();
 		BladeFile bladeFile = ossBuilder.template().putFile(fileName, file.getInputStream());
@@ -226,7 +226,7 @@ public class OssEndpoint {
 	 */
 	@SneakyThrows
 	@PostMapping("/put-file-attach-by-name")
-	@ApiOperation(value = "上传文件并保存至附件表", notes = "传入")
+	@Operation(summary = "上传文件并保存至附件表", description = "传入")
 	public R<BladeFile> putFileAttach(@RequestParam String fileName, @RequestParam MultipartFile file) {
 		BladeFile bladeFile = ossBuilder.template().putFile(fileName, file.getInputStream());
 		Long attachId = buildAttach(fileName, file.getSize(), bladeFile);
@@ -264,7 +264,7 @@ public class OssEndpoint {
 	@SneakyThrows
 	@PostMapping("/remove-file")
 	@PreAuth(RoleConstant.HAS_ROLE_ADMIN)
-	@ApiOperation(value = "删除文件【管理员】", notes = "传入")
+	@Operation(summary = "删除文件【管理员】", description = "传入")
 	public R removeFile(@RequestParam String fileName) {
 		ossBuilder.template().removeFile(fileName);
 		return R.success("操作成功");
@@ -279,7 +279,7 @@ public class OssEndpoint {
 	@SneakyThrows
 	@PostMapping("/remove-files")
 	@PreAuth(RoleConstant.HAS_ROLE_ADMIN)
-	@ApiOperation(value = "批量删除文件【管理员】", notes = "传入")
+	@Operation(summary = "批量删除文件【管理员】", description = "传入")
 	public R removeFiles(@RequestParam String fileNames) {
 		ossBuilder.template().removeFiles(Func.toStrList(fileNames));
 		return R.success("操作成功");

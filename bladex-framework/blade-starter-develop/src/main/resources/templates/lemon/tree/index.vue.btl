@@ -51,13 +51,13 @@
 <script lang="ts" setup name="${modelClass!}">
     import { ref } from 'vue';
     import ${modelClass!}Modal from './${modelCode!}Modal.vue';
-    import { BasicTable, useTable, TableAction } from '/@/components/Table';
-    import { getList, remove } from '/@/api/${serviceCode!}/${modelCode!}';
-    import { useModal } from '/@/components/Modal';
+    import { BasicTable, useTable, TableAction } from '@/components/Table';
+    import { getList, remove } from '@/api/${serviceCode!}/${modelCode!}';
+    import { useModal } from '@/components/Modal';
     import { columns, searchFormSchema } from './${modelCode!}.data';
-    import { useMessage } from '/@/hooks/web/useMessage';
-    import { formatDictValue } from '/@/utils';
-    import { getDictList } from '/@/api/system/system';
+    import { useMessage } from '@/hooks/web/useMessage';
+    import { formatDictValue } from '@/utils';
+    import { getDictList } from '@/api/system/system';
     //初始化字典
     let options = ref({});
     async function fetch() {

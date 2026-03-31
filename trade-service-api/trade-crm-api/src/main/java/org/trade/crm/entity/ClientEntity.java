@@ -18,16 +18,15 @@ package org.trade.crm.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import org.trade.crm.enums.IdentificationType;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 
 /**
@@ -38,7 +37,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("crm_client")
-@ApiModel(value = "Client对象", description = "客户")
+@Schema(description = "Client对象", description = "客户")
 public class ClientEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;
@@ -46,7 +45,7 @@ public class ClientEntity implements Serializable {
 	 * 主键
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 
@@ -54,66 +53,66 @@ public class ClientEntity implements Serializable {
 	 * 客户组ID
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "客户组ID")
+	@Schema(description = "客户组ID")
 	private Long clientGroupId;
 	/**
 	 * 国家
 	 */
-	@ApiModelProperty(value = "国家")
+	@Schema(description = "国家")
 	private String country;
 	/**
 	 * 地址
 	 */
-	@ApiModelProperty(value = "地址")
+	@Schema(description = "地址")
 	private String address;
 	/**
 	 * 证件类型
 	 */
-	@ApiModelProperty(value = "证件类型", required = true)
+	@Schema(description = "证件类型", requiredMode = Schema.RequiredMode.REQUIRED)
 	private IdentificationType identificationType;
 	/**
 	 * 姓(姓氏)
 	 */
-	@ApiModelProperty(value = "姓(姓氏)", required = true)
+	@Schema(description = "姓(姓氏)", requiredMode = Schema.RequiredMode.REQUIRED)
 	private String lastName;
 	/**
 	 * 名(名字)
 	 */
-	@ApiModelProperty(value = "名(名字)", required = true)
+	@Schema(description = "名(名字)", requiredMode = Schema.RequiredMode.REQUIRED)
 	private String firstName;
 	/**
 	 * 证件号
 	 */
-	@ApiModelProperty(value = "证件号", required = true)
+	@Schema(description = "证件号", requiredMode = Schema.RequiredMode.REQUIRED)
 	private String identificationCode;
 	/**
 	 * 是否绑定银行卡
 	 */
-	@ApiModelProperty(value = "是否绑定银行卡")
+	@Schema(description = "是否绑定银行卡")
 	private Boolean isBankcardBind;
 	/**
 	 * 是否基础认证
 	 */
-	@ApiModelProperty(value = "是否基础认证")
+	@Schema(description = "是否基础认证")
 	private Boolean isBaseAuth;
 	/**
 	 * 是否KYC认证
 	 */
-	@ApiModelProperty(value = "是否KYC认证")
+	@Schema(description = "是否KYC认证")
 	private Boolean isKycAuth;
 	/**
 	 * KYC身份认证ID
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "KYC身份认证ID")
+	@Schema(description = "KYC身份认证ID")
 	private Long kycAuthId;
 	/**
 	 * 备注
 	 */
-	@ApiModelProperty(value = "备注")
+	@Schema(description = "备注")
 	private String remark;
 
-	@ApiModelProperty(value = "bizToken")
+	@Schema(description = "bizToken")
 	private String bizToken;
 
 }

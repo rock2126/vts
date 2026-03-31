@@ -18,8 +18,8 @@ package org.trade.payment.client;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.AllArgsConstructor;
 import org.springblade.core.api.crypto.annotation.crypto.ApiCrypto;
 import org.springblade.core.api.crypto.annotation.decrypt.ApiDecryptAes;
@@ -36,7 +36,7 @@ import org.trade.payment.service.IChannelConfigService;
 import org.trade.payment.service.IWithdrawalOrderService;
 import org.trade.payment.vo.*;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 /**
  * 入金 控制器
@@ -47,7 +47,7 @@ import javax.validation.Valid;
 @RestController
 @AllArgsConstructor
 @RequestMapping("paymentClient/withdrawl")
-@Api(value = "客户端出金管理", tags = "客户端出金管理")
+@Tag(name = "客户端出金管理", name = "客户端出金管理")
 public class ClientWithdrawalOrderApiController extends BladeController {
 
 
@@ -59,7 +59,7 @@ public class ClientWithdrawalOrderApiController extends BladeController {
 	@PostMapping("/create")
 	@ApiOperationSupport(order = 1)
 	@ApiLog(value = "支付生成出金提币订单")
-	@ApiOperation(value = "生成出金提币订单", notes = "")
+	@Operation(summary = "生成出金提币订单", description = "")
 	public R<WithdrawalOrderResultVO> createWithdrawalOrder(@Valid @RequestBody WithdrawalOrderAddDTO withdrawalOrderAddDTO) {
 		withdrawalOrderAddDTO.setUserId(AuthUtil.getUserId());
 		WithdrawalOrderResultVO withdrawalOrderResultVO = withdrawalOrderService.createWithdrawalOrder(withdrawalOrderAddDTO);
@@ -69,7 +69,7 @@ public class ClientWithdrawalOrderApiController extends BladeController {
 
 	@GetMapping("/withdrawalOrderList")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "客户端出金记录", notes = "")
+	@Operation(summary = "客户端出金记录", description = "")
 	@ApiCrypto
 	public R<IPage<WithdrawalOrderClientPageVO>> withdrawalOrderList(@ApiDecryptAes @Valid WithdrawalClientSearchVO withdrawalClientSearchVO, Query query) {
 		withdrawalClientSearchVO.setUserId(AuthUtil.getUserId());
@@ -80,7 +80,7 @@ public class ClientWithdrawalOrderApiController extends BladeController {
 
 	@GetMapping("/getOrderDetail")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "查询订单明细", notes = "")
+	@Operation(summary = "查询订单明细", description = "")
 	public R<WOrderDetailVO> getOrderDetail(@Valid OrderSearchDTO orderSearchDTO) {
 		WOrderDetailVO wOrderDetailVO = withdrawalOrderService.getOrderDetail(orderSearchDTO.getId());
 		return R.data(wOrderDetailVO);

@@ -18,12 +18,11 @@ package org.trade.payment.dto;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.payment.enums.DOrdrderSatusEnum;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import java.util.Date;
 
 /**
@@ -33,42 +32,42 @@ import java.util.Date;
  * @since 2024-12-11
  */
 @Data
-@ApiModel(value = "DepositOrder对象", description = "入金订单表")
+@Schema(description = "DepositOrder对象", description = "入金订单表")
 public class DepositOrderQueryDTO {
 
-	@ApiModelProperty(value = "交易账户ID")
+	@Schema(description = "交易账户ID")
 	private String tradeAccountId;
 
-	@ApiModelProperty(value = "账号")
+	@Schema(description = "账号")
 	private String account;
 
-	@ApiModelProperty(value = "订单状态")
+	@Schema(description = "订单状态")
 	private DOrdrderSatusEnum status;
 
-	@ApiModelProperty(value = "订单号")
+	@Schema(description = "订单号")
 	private String orderNo;
 
-	@ApiModelProperty(value = "用户ID",hidden = true)
+	@Schema(description = "用户ID",hidden = true)
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long userId;
 
 
-	@ApiModelProperty("创建开始时间")
+	@Schema("创建开始时间")
 	private String createStartTime;
 
-	@ApiModelProperty("创建结束时间")
+	@Schema("创建结束时间")
 	private String createEndTime;
 
-	@ApiModelProperty("到账开始时间")
+	@Schema("到账开始时间")
 	private String receiptStartTime;
 
-	@ApiModelProperty("到账结束时间")
+	@Schema("到账结束时间")
 	private String receiptEndTime;
 
-	@ApiModelProperty(value = "创建开始时间",hidden = true)
+	@Schema(description = "创建开始时间",hidden = true)
 	private String startTime;
 
-	@ApiModelProperty(value = "创建结束时间",hidden = true)
+	@Schema(description = "创建结束时间",hidden = true)
 	private String endTime;
 
 

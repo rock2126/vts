@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 import org.trade.activity.service.IFirstDepositOrderService;
 import org.trade.activity.vo.DepositParamVO;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.io.IOException;
 
 

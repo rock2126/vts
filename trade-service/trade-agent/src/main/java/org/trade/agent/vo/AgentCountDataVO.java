@@ -16,7 +16,7 @@
  */
 package org.trade.agent.vo;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -34,31 +34,31 @@ public class AgentCountDataVO {
 	/**
 	 * 总入金
 	 */
-	@ApiModelProperty(value = "总入金")
+	@Schema(description = "总入金")
 	private BigDecimal totalDeposit;
 	/**
 	 * 总出金
 	 */
-	@ApiModelProperty(value = "总出金")
+	@Schema(description = "总出金")
 	private BigDecimal totalWithdrawal;
 	/**
 	 * 净入金
 	 */
-	@ApiModelProperty(value = "净入金")
+	@Schema(description = "净入金")
 	private BigDecimal netDeposit;
 
 
-	@ApiModelProperty(value = "名下用户产生佣金")
+	@Schema(description = "名下用户产生佣金")
 	private BigDecimal accumulatedCommission;
 
 
-	@ApiModelProperty(value = "名下下客户数")
+	@Schema(description = "名下下客户数")
 	private Integer numberOfCustomers;
 
-	@ApiModelProperty(value = "邀请客户数")
+	@Schema(description = "邀请客户数")
 	private Integer numberOfInvited ;
 
-	@ApiModelProperty(value = "交易量")
+	@Schema(description = "交易量")
     private BigDecimal tradeVolume;
 
 

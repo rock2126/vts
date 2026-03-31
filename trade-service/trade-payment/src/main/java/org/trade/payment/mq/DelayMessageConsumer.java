@@ -24,7 +24,7 @@ import org.trade.payment.service.IDepositOrderService;
 import org.trade.payment.service.IReceiveResourceService;
 import org.trade.payment.service.IRechargeAddressService;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.io.IOException;
 
 @Component

@@ -4,7 +4,7 @@ package org.trade.crm.serviceUtils.impl;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import io.jsonwebtoken.lang.Assert;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.extern.slf4j.Slf4j;
 import org.springblade.common.cache.CacheKeys;
 import org.springblade.common.constant.RabbitMqConstant;
@@ -42,7 +42,7 @@ import org.trade.crm.util.DataUtil;
 import org.trade.crm.vo.detail.ClientUserVO;
 import org.trade.crm.vo.save.ClientSaveVO;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.math.RoundingMode;
 import java.util.List;
 import java.util.concurrent.TimeUnit;

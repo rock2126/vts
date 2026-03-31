@@ -1,29 +1,41 @@
-/*
- *      Copyright (c) 2018-2028, Chill Zhuang All rights reserved.
- *
- *  Redistribution and use in source and binary forms, with or without
- *  modification, are permitted provided that the following conditions are met:
- *
- *  Redistributions of source code must retain the above copyright notice,
- *  this list of conditions and the following disclaimer.
- *  Redistributions in binary form must reproduce the above copyright
- *  notice, this list of conditions and the following disclaimer in the
- *  documentation and/or other materials provided with the distribution.
- *  Neither the name of the dreamlu.net developer nor the names of its
- *  contributors may be used to endorse or promote products derived from
- *  this software without specific prior written permission.
- *  Author: Chill 庄骞 (smallchill@163.com)
+/**
+ * BladeX Commercial License Agreement
+ * Copyright (c) 2018-2099, https://bladex.cn. All rights reserved.
+ * <p>
+ * Use of this software is governed by the Commercial License Agreement
+ * obtained after purchasing a license from BladeX.
+ * <p>
+ * 1. This software is for development use only under a valid license
+ * from BladeX.
+ * <p>
+ * 2. Redistribution of this software's source code to any third party
+ * without a commercial license is strictly prohibited.
+ * <p>
+ * 3. Licensees may copyright their own code but cannot use segments
+ * from this software for such purposes. Copyright of this software
+ * remains with BladeX.
+ * <p>
+ * Using this software signifies agreement to this License, and the software
+ * must not be used for illegal purposes.
+ * <p>
+ * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY. The author is
+ * not liable for any claims arising from secondary or illegal development.
+ * <p>
+ * Author: Chill Zhuang (bladejava@qq.com)
  */
 package org.springblade.core.tool.api;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
-import lombok.*;
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 import org.springblade.core.tool.constant.BladeConstant;
 import org.springblade.core.tool.utils.ObjectUtil;
 import org.springframework.lang.Nullable;
 
-import javax.servlet.http.HttpServletResponse;
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.Optional;
 
@@ -35,19 +47,20 @@ import java.util.Optional;
 @Getter
 @Setter
 @ToString
-@ApiModel(description = "返回信息")
+@Schema(description = "返回信息")
 @NoArgsConstructor
 public class R<T> implements Serializable {
 
+	@Serial
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty(value = "状态码", required = true)
+	@Schema(description = "状态码", requiredMode = Schema.RequiredMode.REQUIRED)
 	private int code;
-	@ApiModelProperty(value = "是否成功", required = true)
+	@Schema(description = "是否成功", requiredMode = Schema.RequiredMode.REQUIRED)
 	private boolean success;
-	@ApiModelProperty(value = "承载数据")
+	@Schema(description = "承载数据")
 	private T data;
-	@ApiModelProperty(value = "返回消息", required = true)
+	@Schema(description = "返回消息", requiredMode = Schema.RequiredMode.REQUIRED)
 	private String msg;
 
 	private R(IResultCode resultCode) {
@@ -129,6 +142,16 @@ public class R<T> implements Serializable {
 	 */
 	public static <T> R<T> data(int code, T data, String msg) {
 		return new R<>(code, data, data == null ? BladeConstant.DEFAULT_NULL_MESSAGE : msg);
+	}
+
+	/**
+	 * 返回成功
+	 *
+	 * @param <T> 泛型标记
+	 * @return Result
+	 */
+	public static <T> R<T> success() {
+		return new R<>(ResultCode.SUCCESS);
 	}
 
 	/**
@@ -220,6 +243,18 @@ public class R<T> implements Serializable {
 	 */
 	public static <T> R<T> status(boolean flag) {
 		return flag ? success(BladeConstant.DEFAULT_SUCCESS_MESSAGE) : fail(BladeConstant.DEFAULT_FAILURE_MESSAGE);
+	}
+
+	/**
+	 * 根据状态返回成功或者失败
+	 *
+	 * @param status 状态
+	 * @param msg    异常msg
+	 * @param <T>    泛型标记
+	 * @return Result
+	 */
+	public static <T> R<T> status(boolean status, String msg) {
+		return status ? R.success(BladeConstant.DEFAULT_SUCCESS_MESSAGE) : R.fail(msg);
 	}
 
 }

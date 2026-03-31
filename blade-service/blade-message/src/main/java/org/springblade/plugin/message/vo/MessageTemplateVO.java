@@ -20,7 +20,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.springblade.plugin.message.entity.MessageTemplateEntity;
 import org.springblade.core.tool.node.INode;
 import lombok.Data;
@@ -45,53 +45,53 @@ public class MessageTemplateVO {
 	 * 主键
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "消息模板ID")
+	@Schema(description = "消息模板ID")
 	private Long id;
 
 	/**
 	 * 消息Code
 	 */
-	@ApiModelProperty(value = "触发事件字典key")
+	@Schema(description = "触发事件字典key")
 	private String code;
 	/**
 	 * 消息类型
 	 */
-	@ApiModelProperty(value = "发送方式")
+	@Schema(description = "发送方式")
 	private MessageTypeEnum type;
 	/**
 	 * 标题
 	 */
-	@ApiModelProperty(value = "默认标题")
+	@Schema(description = "默认标题")
 	private String title;
 	/**
 	 * 内容
 	 */
-	@ApiModelProperty(value = "默认内容")
+	@Schema(description = "默认内容")
 	private String content;
 
 	/**
 	 * 语言
 	 */
-	@ApiModelProperty(value = "默认语言")
+	@Schema(description = "默认语言")
 	private String language;
 	/**
 	 * 发送开关
 	 */
-	@ApiModelProperty(value = "发送开关")
+	@Schema(description = "发送开关")
 	private Boolean sendSwitch;
 
 	/**
 	 * 备注
 	 */
-	@ApiModelProperty(value = "备注")
+	@Schema(description = "备注")
 	private String remark;
 	/**
 	 * 创建时间
 	 */
-	@ApiModelProperty(value = "创建时间")
+	@Schema(description = "创建时间")
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
 	private Date createTime;
 
-	@ApiModelProperty(value = "消息多语言模板列表")
+	@Schema(description = "消息多语言模板列表")
 	private List<MessageTemplateLanguageVO> messageTemplateLanguageVOList;
 }

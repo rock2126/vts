@@ -13,7 +13,7 @@ import org.trade.activity.mapper.FirstDepositOrderMapper;
 import org.trade.activity.service.IFirstDepositOrderDetailService;
 import org.trade.activity.vo.FirstDepositOrderDetailVO;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 
 @Service

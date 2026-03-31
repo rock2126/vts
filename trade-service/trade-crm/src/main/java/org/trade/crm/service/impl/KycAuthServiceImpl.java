@@ -56,7 +56,7 @@ import org.trade.crm.serviceUtils.ISendSmsService;
 import org.trade.crm.vo.ExamineVO;
 import org.trade.crm.vo.KycAuthVO;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.*;

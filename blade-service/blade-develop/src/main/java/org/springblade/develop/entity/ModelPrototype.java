@@ -19,8 +19,7 @@ package org.springblade.develop.entity;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.springblade.core.mp.base.BaseEntity;
@@ -33,7 +32,7 @@ import org.springblade.core.mp.base.BaseEntity;
 @Data
 @TableName("blade_model_prototype")
 @EqualsAndHashCode(callSuper = true)
-@ApiModel(value = "ModelPrototype对象", description = "数据原型表")
+@Schema(description = "ModelPrototype对象", description = "数据原型表")
 public class ModelPrototype extends BaseEntity {
 
 	private static final long serialVersionUID = 1L;
@@ -41,78 +40,78 @@ public class ModelPrototype extends BaseEntity {
 	/**
 	 * 模型主键
 	 */
-	@ApiModelProperty(value = "模型主键")
+	@Schema(description = "模型主键")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long modelId;
 	/**
 	 * 物理列名
 	 */
-	@ApiModelProperty(value = "物理列名")
+	@Schema(description = "物理列名")
 	private String jdbcName;
 	/**
 	 * 物理类型
 	 */
-	@ApiModelProperty(value = "物理类型")
+	@Schema(description = "物理类型")
 	private String jdbcType;
 	/**
 	 * 注释说明
 	 */
-	@ApiModelProperty(value = "注释说明")
+	@Schema(description = "注释说明")
 	private String jdbcComment;
 	/**
 	 * 实体列名
 	 */
-	@ApiModelProperty(value = "实体列名")
+	@Schema(description = "实体列名")
 	private String propertyName;
 	/**
 	 * 实体类型
 	 */
-	@ApiModelProperty(value = "实体类型")
+	@Schema(description = "实体类型")
 	private String propertyType;
 	/**
 	 * 实体类型引用
 	 */
-	@ApiModelProperty(value = "实体类型引用")
+	@Schema(description = "实体类型引用")
 	private String propertyEntity;
 	/**
 	 * 列表显示
 	 */
-	@ApiModelProperty(value = "列表显示")
+	@Schema(description = "列表显示")
 	private Integer isList;
 	/**
 	 * 表单显示
 	 */
-	@ApiModelProperty(value = "表单显示")
+	@Schema(description = "表单显示")
 	private Integer isForm;
 	/**
 	 * 独占一行
 	 */
-	@ApiModelProperty(value = "独占一行")
+	@Schema(description = "独占一行")
 	private Integer isRow;
 	/**
 	 * 组件类型
 	 */
-	@ApiModelProperty(value = "组件类型")
+	@Schema(description = "组件类型")
 	private String componentType;
 	/**
 	 * 字典编码
 	 */
-	@ApiModelProperty(value = "字典编码")
+	@Schema(description = "字典编码")
 	private String dictCode;
 	/**
 	 * 是否必填
 	 */
-	@ApiModelProperty(value = "是否必填")
+	@Schema(description = "是否必填")
 	private Integer isRequired;
 	/**
 	 * 查询配置
 	 */
-	@ApiModelProperty(value = "查询配置")
+	@Schema(description = "查询配置")
 	private Integer isQuery;
 	/**
 	 * 查询类型
 	 */
-	@ApiModelProperty(value = "查询类型")
+	@Schema(description = "查询类型")
 	private String queryType;
 
 

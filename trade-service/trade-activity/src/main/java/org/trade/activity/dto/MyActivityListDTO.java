@@ -1,6 +1,6 @@
 package org.trade.activity.dto;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.util.Date;
@@ -8,12 +8,12 @@ import java.util.Date;
 @Data
 public class MyActivityListDTO {
 
-	@ApiModelProperty(value = "true进行中，false已结束,空为全部")
+	@Schema(description = "true进行中，false已结束,空为全部")
 	private Boolean status;
 
-	@ApiModelProperty(value = "用户ID",hidden = true)
+	@Schema(description = "用户ID",hidden = true)
 	private Long userId;
 
-	@ApiModelProperty(value = "结束时间",hidden = true)
+	@Schema(description = "结束时间",hidden = true)
 	private Date endTime;
 }

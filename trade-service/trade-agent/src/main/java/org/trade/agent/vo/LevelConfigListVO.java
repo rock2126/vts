@@ -16,7 +16,7 @@
  */
 package org.trade.agent.vo;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.trade.agent.entity.LevelConfigEntity;

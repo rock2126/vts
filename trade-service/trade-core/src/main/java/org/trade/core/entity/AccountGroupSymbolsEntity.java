@@ -19,8 +19,7 @@ package org.trade.core.entity;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
@@ -37,7 +36,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("trade_account_group_symbols")
-@ApiModel(value = "AccountGroupSymbols对象", description = "交易账户组关联产品")
+@Schema(description = "AccountGroupSymbols对象", description = "交易账户组关联产品")
 public class AccountGroupSymbolsEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;
@@ -45,7 +44,7 @@ public class AccountGroupSymbolsEntity implements Serializable {
 	 * 主键
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 
@@ -53,39 +52,39 @@ public class AccountGroupSymbolsEntity implements Serializable {
 	 * 关联交易账户组
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "关联交易账户组")
+	@Schema(description = "关联交易账户组")
 	private Long accountGroupId;
 	/**
 	 * 交易品种
 	 */
-	@ApiModelProperty(value = "交易品种")
+	@Schema(description = "交易品种")
 	private String symbols;
 	/**
 	 * 关联交易品种配置
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "关联交易品种配置")
+	@Schema(description = "关联交易品种配置")
 	private Long symbolConfId;
 	/**
 	 * 是否默认配置
 	 */
-	@ApiModelProperty(value = "是否默认配置")
+	@Schema(description = "是否默认配置")
 	private Boolean isDefault;
 	/**
 	 * 排序
 	 */
-	@ApiModelProperty(value = "排序")
+	@Schema(description = "排序")
 	private Integer sort;
 	/**
 	 * 状态
 	 */
-	@ApiModelProperty(value = "状态")
+	@Schema(description = "状态")
 	private UsableStatus status;
 	/**
 	 * 是否删除
 	 */
 	@JsonIgnore
-	@ApiModelProperty(value = "是否删除", hidden = true)
+	@Schema(description = "是否删除", hidden = true)
 	private Boolean isDeleted;
 
 }

@@ -18,8 +18,7 @@ package org.trade.payment.vo;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -32,11 +31,11 @@ import java.util.Date;
  * @since 2024-12-11
  */
 @Data
-@ApiModel(value = "WithdrawalOrderResultVO", description = "WithdrawalOrderResultVO")
+@Schema(description = "WithdrawalOrderResultVO", description = "WithdrawalOrderResultVO")
 public class WithdrawalOrderResultVO {
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "订单ID")
+	@Schema(description = "订单ID")
 	private Long id;
 
 

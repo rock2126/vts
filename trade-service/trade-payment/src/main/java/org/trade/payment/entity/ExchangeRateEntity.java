@@ -23,8 +23,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import lombok.Data;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -41,62 +40,62 @@ import org.springblade.core.tenant.mp.TenantEntity;
  */
 @Data
 @TableName("payment_exchange_rate")
-@ApiModel(value = "ExchangeRate对象", description = "汇率管理表")
+@Schema(description = "ExchangeRate对象", description = "汇率管理表")
 public class ExchangeRateEntity  implements Serializable {
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 
 	/**
 	 * 货币名称
 	 */
-	@ApiModelProperty(value = "货币名称")
+	@Schema(description = "货币名称")
 	private String currencyName;
 
 	/**
 	 * 货币简称
 	 */
-	@ApiModelProperty(value = "货币编号")
+	@Schema(description = "货币编号")
 	private String currencyCode;
 	/**
 	 * 基准货币
 	 */
-	@ApiModelProperty(value = "基准货币")
+	@Schema(description = "基准货币")
 	private String baseCurrency;
 	/**
 	 * 兑换比例
 	 */
-	@ApiModelProperty(value = "兑换比例")
+	@Schema(description = "兑换比例")
 	private BigDecimal exchangeRatio;
 	/**
 	 * 货币符号
 	 */
-	@ApiModelProperty(value = "货币符号")
+	@Schema(description = "货币符号")
 	private String currencySymbol;
 	/**
 	 * 备注
 	 */
-	@ApiModelProperty(value = "备注")
+	@Schema(description = "备注")
 	private String remark;
 	/**
 	 * 更新时间
 	 */
-	@ApiModelProperty(value = "更新时间")
+	@Schema(description = "更新时间")
 	private Date updateTime;
 
 	/**
 	 * 创建时间
 	 */
-	@ApiModelProperty(value = "创建时间")
+	@Schema(description = "创建时间")
 	private Date createTime;
 
 	/**
 	 * 是否删除
 	 */
 	@JsonIgnore
-	@ApiModelProperty(value = "是否删除", hidden = true)
+	@Schema(description = "是否删除", hidden = true)
 	private Boolean isDeleted;
 
 }

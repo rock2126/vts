@@ -16,7 +16,7 @@
  */
 package org.trade.agent.vo;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -32,16 +32,16 @@ public class InvitationCountVO {
 	private static final long serialVersionUID = 1L;
 
 
-	@ApiModelProperty(value = "今日新增佣金")
+	@Schema(description = "今日新增佣金")
 	private BigDecimal todayNewCommission;
 
-	@ApiModelProperty(value = "总获得佣金")
+	@Schema(description = "总获得佣金")
 	private BigDecimal totalEarnedCommission;
 
-	@ApiModelProperty(value = "今日邀请成功人数")
+	@Schema(description = "今日邀请成功人数")
 	private Integer todaySuccessfulInvitations;
 
-	@ApiModelProperty(value = "总邀请成功人数")
+	@Schema(description = "总邀请成功人数")
 	private Integer totalSuccessfulInvitations;
 
 	public InvitationCountVO() {

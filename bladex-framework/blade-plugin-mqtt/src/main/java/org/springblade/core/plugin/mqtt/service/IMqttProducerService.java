@@ -21,10 +21,28 @@ public interface IMqttProducerService {
 	/**
 	 * 指定topic进行消息发送
 	 *
+	 * @param topic   主题
+	 * @param content 内容
+	 * @return
+	 */
+	boolean sendToMqtt(String topic, String content);
+
+	/**
+	 * 指定topic进行消息发送
+	 *
 	 * @param topic   真实主题
 	 * @param qos
 	 * @param message
 	 */
 	boolean sendToMqtt(String currentTenantId, String topic, int qos, TopicPackageData message);
+
+	/**
+	 * 指定topic进行消息发送
+	 *
+	 * @param topic   真实主题
+	 * @param qos
+	 * @param content
+	 */
+	boolean sendToMqtt(String topic, int qos, String content);
 
 }

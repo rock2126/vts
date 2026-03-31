@@ -2,8 +2,7 @@ package org.trade.crm.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.util.Date;
@@ -11,19 +10,19 @@ import java.util.Date;
 
 @Data
 @TableName("operation_channel_relayion")
-@ApiModel(value = "渠道关系表", description = "渠道关系表")
+@Schema(description = "渠道关系表", description = "渠道关系表")
 public class OperationChannelRelayion {
 
-	@ApiModelProperty(value = "用户ID")
+	@Schema(description = "用户ID")
 	private Long clientId;
 
-	@ApiModelProperty(value = "渠道ID")
+	@Schema(description = "渠道ID")
 	private Long channelId;
 
-	@ApiModelProperty(value = "渠道名称")
+	@Schema(description = "渠道名称")
 	private String channelName;
 
-	@ApiModelProperty(value = "创建时间")
+	@Schema(description = "创建时间")
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
 	private Date createTime;
 

@@ -4,8 +4,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;
 import lombok.Data;
 
@@ -19,14 +18,14 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("blade_mq_message")
-@ApiModel(value = "mq消息可靠记录表", description = "mq消息可靠记录表")
+@Schema(description = "mq消息可靠记录表", description = "mq消息可靠记录表")
 @Builder
 public class MqMessage{
 
 	private static final long serialVersionUID = 1L;
 
 
-	@ApiModelProperty(value = "主键id")
+	@Schema(description = "主键id")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 

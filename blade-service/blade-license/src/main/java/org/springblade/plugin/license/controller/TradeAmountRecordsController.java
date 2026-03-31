@@ -17,12 +17,12 @@
 package org.springblade.plugin.license.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import lombok.AllArgsConstructor;
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 import org.springblade.core.mp.support.Condition;
 import org.springblade.core.mp.support.Query;
@@ -47,7 +47,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/trade-amount-records")
-@Api(value = "交易额记录表", tags = "交易额记录表接口")
+@Tag(name = "交易额记录表", name = "交易额记录表接口")
 public class TradeAmountRecordsController extends BladeController {
 
 	private final ITradeAmountRecordsService tradeAmountRecordsService;
@@ -57,7 +57,7 @@ public class TradeAmountRecordsController extends BladeController {
 	 */
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "详情", notes = "传入tradeAmountRecords")
+	@Operation(summary = "详情", description = "传入tradeAmountRecords")
 	public R<TradeAmountRecordsVO> detail(TradeAmountRecordsEntity tradeAmountRecords) {
 		TradeAmountRecordsEntity detail = tradeAmountRecordsService.getOne(Condition.getQueryWrapper(tradeAmountRecords));
 		return R.data(TradeAmountRecordsWrapper.build().entityVO(detail));
@@ -67,7 +67,7 @@ public class TradeAmountRecordsController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "分页", notes = "传入tradeAmountRecords")
+	@Operation(summary = "分页", description = "传入tradeAmountRecords")
 	public R<IPage<TradeAmountRecordsVO>> list(@ApiIgnore @RequestParam Map<String, Object> tradeAmountRecords, Query query) {
 		QueryWrapper<TradeAmountRecordsEntity> queryWrapper = Condition.getQueryWrapper(tradeAmountRecords, TradeAmountRecordsEntity.class);
 		queryWrapper.orderByAsc("id");
@@ -80,7 +80,7 @@ public class TradeAmountRecordsController extends BladeController {
 	 */
 	@GetMapping("/page")
 	@ApiOperationSupport(order = 3)
-	@ApiOperation(value = "分页", notes = "传入tradeAmountRecords")
+	@Operation(summary = "分页", description = "传入tradeAmountRecords")
 	public R<IPage<TradeAmountRecordsVO>> page(TradeAmountRecordsVO tradeAmountRecords, Query query) {
 		IPage<TradeAmountRecordsVO> pages = tradeAmountRecordsService.selectTradeAmountRecordsPage(Condition.getPage(query), tradeAmountRecords);
 		return R.data(pages);
@@ -91,7 +91,7 @@ public class TradeAmountRecordsController extends BladeController {
 	 */
 	@PostMapping("/save")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "新增", notes = "传入tradeAmountRecords")
+	@Operation(summary = "新增", description = "传入tradeAmountRecords")
 	public R save(@Valid @RequestBody TradeAmountRecordsEntity tradeAmountRecords) {
 		return R.status(tradeAmountRecordsService.save(tradeAmountRecords));
 	}
@@ -101,7 +101,7 @@ public class TradeAmountRecordsController extends BladeController {
 	 */
 	@PostMapping("/update")
 	@ApiOperationSupport(order = 5)
-	@ApiOperation(value = "修改", notes = "传入tradeAmountRecords")
+	@Operation(summary = "修改", description = "传入tradeAmountRecords")
 	public R update(@Valid @RequestBody TradeAmountRecordsEntity tradeAmountRecords) {
 		return R.status(tradeAmountRecordsService.updateById(tradeAmountRecords));
 	}
@@ -111,7 +111,7 @@ public class TradeAmountRecordsController extends BladeController {
 	 */
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 6)
-	@ApiOperation(value = "新增或修改", notes = "传入tradeAmountRecords")
+	@Operation(summary = "新增或修改", description = "传入tradeAmountRecords")
 	public R submit(@Valid @RequestBody TradeAmountRecordsEntity tradeAmountRecords) {
 		return R.status(tradeAmountRecordsService.saveOrUpdate(tradeAmountRecords));
 	}
@@ -121,8 +121,8 @@ public class TradeAmountRecordsController extends BladeController {
 	 */
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 7)
-	@ApiOperation(value = "删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	@Operation(summary = "删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		return R.status(tradeAmountRecordsService.removeByIds(Func.toLongList(ids)));
 	}
 

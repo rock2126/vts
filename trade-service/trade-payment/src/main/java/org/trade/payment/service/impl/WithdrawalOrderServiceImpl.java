@@ -79,7 +79,7 @@ import org.trade.payment.service.*;
 import org.trade.payment.util.NumbersUtils;
 import org.trade.payment.vo.*;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;

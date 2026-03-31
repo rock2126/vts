@@ -22,9 +22,9 @@ import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import io.jsonwebtoken.lang.Assert;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.common.constant.RedisLockConstant;
 import org.springblade.common.utils.I18nUtil;
@@ -47,8 +47,8 @@ import org.trade.crm.vo.ResetGoogleDTO;
 import org.trade.crm.vo.save.ManagerSaveVO;
 import org.trade.crm.vo.search.ManagerSearchVO;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import java.util.Iterator;
 
 /**
@@ -60,7 +60,7 @@ import java.util.Iterator;
 @RestController
 @AllArgsConstructor
 @RequestMapping("crmApi/manager")
-@Api(value = "系统用户", tags = "系统用户接口")
+@Tag(name = "系统用户", name = "系统用户接口")
 public class ManagerApiController extends BladeController {
 
 	private final IManagerService managerService;
@@ -72,8 +72,8 @@ public class ManagerApiController extends BladeController {
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 10)
 	@PreAuth("hasPermission('crm:manager:detail')")
-	@ApiOperation(value = "系统用户-详情", notes = "传入manager")
-	public R<ManagerDTO> detail(@ApiParam(value = "主键id", required = true) @NotNull @RequestParam Long id) {
+	@Operation(summary = "系统用户-详情", description = "传入manager")
+	public R<ManagerDTO> detail(@Parameter(description = "主键id", required = true) @NotNull @RequestParam Long id) {
 		ManagerSearchVO managerSearch = new ManagerSearchVO();
 		managerSearch.setManagerId(id);
 		Query query = new Query();
@@ -90,7 +90,7 @@ public class ManagerApiController extends BladeController {
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 20)
 	@PreAuth("hasPermission('crm:manager:list')")
-	@ApiOperation(value = "系统用户-分页", notes = "传入manager")
+	@Operation(summary = "系统用户-分页", description = "传入manager")
 	public R<IPage<ManagerDTO>> page(ManagerSearchVO managerSearch, Query query) {
 		IPage<ManagerDTO> pages = managerService.selectManagerPage(Condition.getPage(query), managerSearch);
 		return R.data(pages);
@@ -103,7 +103,7 @@ public class ManagerApiController extends BladeController {
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 30)
 	@PreAuth("hasPermission('crm:manager:submit')")
-	@ApiOperation(value = "系统用户-新增", notes = "传入manager")
+	@Operation(summary = "系统用户-新增", description = "传入manager")
 	public R submit(@Valid @RequestBody ManagerSaveVO managerSaveVO) {
 		return R.status(managerService.managerSave(managerSaveVO));
 	}
@@ -115,7 +115,7 @@ public class ManagerApiController extends BladeController {
 	@PostMapping("/update")
 	@ApiOperationSupport(order = 40)
 	@PreAuth("hasPermission('crm:manager:update')")
-	@ApiOperation(value = "系统用户-修改", notes = "传入manager")
+	@Operation(summary = "系统用户-修改", description = "传入manager")
 	public R update(@Valid @RequestBody ManagerSaveVO managerSaveVO) {
 		Assert.notNull(managerSaveVO.getId(), I18nUtil.language("validate.not_null", "id"));
 		return R.status(managerService.managerUpdate(managerSaveVO));
@@ -128,8 +128,8 @@ public class ManagerApiController extends BladeController {
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 50)
 	@PreAuth("hasPermission('crm:manager:remove')")
-	@ApiOperation(value = "系统用户-逻辑删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @NotNull @RequestParam String ids) {
+	@Operation(summary = "系统用户-逻辑删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @NotNull @RequestParam String ids) {
 		R<Boolean> returnR = managerService.managerDelete(ids);
 		return R.status(returnR.isSuccess() && returnR.getData());
 	}
@@ -140,7 +140,7 @@ public class ManagerApiController extends BladeController {
 	@GetMapping("/role-function")
 	@ApiOperationSupport(order = 60)
 	@PreAuth("hasPermission('crm:manager:role-function')")
-	@ApiOperation(value = "获取角色树", notes = "获取角色树")
+	@Operation(summary = "获取角色树", description = "获取角色树")
 	public R<JSONArray> roleFunction() {
 		R<String> roleFunctionR = roleClient.getRoleFunction();
 		if (JSON.isValidArray(roleFunctionR.getData())) {
@@ -175,9 +175,9 @@ public class ManagerApiController extends BladeController {
 	@PostMapping("/createGoogleScret")
 	@ApiOperationSupport(order = 70)
 	//@PreAuth("hasPermission('crm:manager:create-googlescret')")
-	@ApiOperation(value = "创建/获取谷歌验证秘钥", notes = "用户ID")
+	@Operation(summary = "创建/获取谷歌验证秘钥", description = "用户ID")
 	//@RedisLock(value = RedisLockConstant.GOOGLE_BIND_CREATE, param = "#userId")
-	public R<GoogleSecretVo> createGoogleScret(@ApiParam(value = "用户ID", required = true) @NotNull @RequestParam Long userId) {
+	public R<GoogleSecretVo> createGoogleScret(@Parameter(description = "用户ID", required = true) @NotNull @RequestParam Long userId) {
 		R<GoogleSecretVo> googleSecretVoR = managerService.createGoogleScret(userId);
 		return googleSecretVoR;
 	}
@@ -185,7 +185,7 @@ public class ManagerApiController extends BladeController {
 	@ApiLog(value = "绑定谷歌验证码")
 	@PostMapping("/verifyGoogleScret")
 	@ApiOperationSupport(order = 80)
-	@ApiOperation(value = "绑定谷歌验证码", notes = "")
+	@Operation(summary = "绑定谷歌验证码", description = "")
 	//@PreAuth("hasPermission('crm:manager:verify-googlescret')")
 	public R verifyGoogleScret(@Valid @RequestBody VerifySecretDTO verifySecretDTO) {
 		return R.data(managerService.verifyGoogleScret(verifySecretDTO));
@@ -195,7 +195,7 @@ public class ManagerApiController extends BladeController {
 	@ApiLog(value = "重置谷歌验证码")
 	@PostMapping("/resetMchGoogle")
 	@ApiOperationSupport(order = 90)
-	@ApiOperation(value = "重置谷歌验证码", notes = "")
+	@Operation(summary = "重置谷歌验证码", description = "")
 	//@PreAuth("hasPermission('crm:manager:resetgoogle')")
 	public R<Boolean> resetMchGoogle(@Valid @RequestBody ResetGoogleDTO resetGoogleDTO){
 		return  R.data(managerService.resetGoogle(resetGoogleDTO));
@@ -206,7 +206,7 @@ public class ManagerApiController extends BladeController {
 	@GetMapping("/checkGoogleCode")
 	@ApiOperationSupport(order = 90)
 	//@PreAuth("hasPermission('crm:manager:check')")
-	@ApiOperation(value = "登录成功验证谷歌验证码", notes = "")
+	@Operation(summary = "登录成功验证谷歌验证码", description = "")
 	public R<Boolean> checkGoogleCode(VerifyGoogleCodeDTO resetGoogleDTO){
 		return  R.data(managerService.checkGoogleCode(resetGoogleDTO));
 	}
@@ -216,8 +216,8 @@ public class ManagerApiController extends BladeController {
 	@GetMapping("/isBind")
 	@ApiOperationSupport(order = 90)
 	//@PreAuth("hasPermission('crm:manager:isbind')")
-	@ApiOperation(value = "是否已绑定谷歌验证码", notes = "")
-	public R<Boolean> isBind(@ApiParam(value = "用户ID", required = true) @NotNull @RequestParam Long userId){
+	@Operation(summary = "是否已绑定谷歌验证码", description = "")
+	public R<Boolean> isBind(@Parameter(description = "用户ID", required = true) @NotNull @RequestParam Long userId){
 		return  R.data(managerService.userId(userId));
 	}
 

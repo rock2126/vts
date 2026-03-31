@@ -18,8 +18,7 @@ package org.trade.payment.vo;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.payment.enums.WOrdrderSatusEnum;
 
@@ -34,78 +33,78 @@ import java.util.Date;
  * @since 2024-05-19
  */
 @Data
-@ApiModel(value = "WithdrawalOrderCPageVO", description = "WithdrawalOrderCPageVO")
+@Schema(description = "WithdrawalOrderCPageVO", description = "WithdrawalOrderCPageVO")
 public class WithdrawalOrderCPageVO implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty(value = "用户ID",hidden = true)
+	@Schema(description = "用户ID",hidden = true)
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long userId;
 
-	@ApiModelProperty(value = "用户渠道")
+	@Schema(description = "用户渠道")
 	private Long channelId;
 
-	@ApiModelProperty(value = "姓")
+	@Schema(description = "姓")
 	private String lastName;
 
-	@ApiModelProperty(value = "名字")
+	@Schema(description = "名字")
 	private String firstName;
 
-	@ApiModelProperty(value = "账号")
+	@Schema(description = "账号")
 	private String account;
 
 
-	@ApiModelProperty(value = "订单号")
+	@Schema(description = "订单号")
 	private String orderNo;
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "交易账号ID")
+	@Schema(description = "交易账号ID")
 	private Long tradeAccountId;
 
-	@ApiModelProperty(value = "提币订单时间")
+	@Schema(description = "提币订单时间")
 	private Date createTime;
 
-	@ApiModelProperty(value = "出金金额基准单位")
+	@Schema(description = "出金金额基准单位")
 	private BigDecimal baseOrderAmount;
 
-	@ApiModelProperty(value = "基准货币单位")
+	@Schema(description = "基准货币单位")
 	private String baseCurrency;
 
-	@ApiModelProperty(value = "出金手续费（基准单位）")
+	@Schema(description = "出金手续费（基准单位）")
 	private BigDecimal baseHandlingFee;
 
-	@ApiModelProperty(value = "渠道汇率")
+	@Schema(description = "渠道汇率")
 	private BigDecimal channelExchangeRate;
 
-	@ApiModelProperty(value = "渠道收取手续费")
+	@Schema(description = "渠道收取手续费")
 	private BigDecimal channelBaseFandlingFee;
 
-	@ApiModelProperty(value = "到账金额")
+	@Schema(description = "到账金额")
 	private BigDecimal baseReceiptAmount;
 
 
-	@ApiModelProperty(value = "渠道订单号")
+	@Schema(description = "渠道订单号")
 	private String channelOrderNo;
 
-	@ApiModelProperty(value = "平台汇率")
+	@Schema(description = "平台汇率")
 	private BigDecimal exchangeRate;
 
-	@ApiModelProperty(value = "（0待审核，1转账中 2拒绝 3已到账 4拒绝 5失败）")
+	@Schema(description = "（0待审核，1转账中 2拒绝 3已到账 4拒绝 5失败）")
 	private WOrdrderSatusEnum status;
 
 
-	@ApiModelProperty(value = "支付渠道")
+	@Schema(description = "支付渠道")
 	private String channelName;
 
-	@ApiModelProperty(value = "钱包地址")
+	@Schema(description = "钱包地址")
 	private String address;
 
-	@ApiModelProperty(value = "到账时间")
+	@Schema(description = "到账时间")
 	private Date receiptTime;
 
 
-	@ApiModelProperty(value = "出金方式")
+	@Schema(description = "出金方式")
 	private String channelNo;
 
 

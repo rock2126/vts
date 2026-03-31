@@ -16,7 +16,7 @@
  */
 package org.springblade.resource.feign;
 
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.AllArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -64,7 +64,7 @@ public class SmsClient implements ISmsClient {
 
 	@Override
 	@PostMapping(SEND_MESSAGE)
-	@ApiOperation(value = "通用短信发送", notes = "传入")
+	@Operation(summary = "通用短信发送", description = "传入")
 	public R<SmsResponse> sendMessage(String code, String params, String phones) {
 		SmsData smsData = new SmsData(JsonUtil.readMap(params, String.class, String.class));
 		SmsResponse response = smsBuilder.template(code).sendMessage(smsData, Func.toStrList(phones));
@@ -73,7 +73,7 @@ public class SmsClient implements ISmsClient {
 
 	@Override
 	@PostMapping(SEND_VALIDATE)
-	@ApiOperation(value = "短信验证码发送", notes = "传入")
+	@Operation(summary = "短信验证码发送", description = "传入")
 	public R sendValidate(String code, String phone) {
 		Map<String, String> params = getValidateParams();
 		SmsCode smsCode = smsBuilder.template(code).sendValidate(new SmsData(params).setKey(PARAM_KEY), phone);
@@ -82,7 +82,7 @@ public class SmsClient implements ISmsClient {
 
 	@Override
 	@PostMapping(VALIDATE_MESSAGE)
-	@ApiOperation(value = "校验短信", notes = "传入")
+	@Operation(summary = "校验短信", description = "传入")
 	public R validateMessage(String code, String id, String value, String phone) {
 		SmsCode smsCode = new SmsCode().setId(id).setValue(value).setPhone(phone);
 		boolean validate = smsBuilder.template(code).validateMessage(smsCode);

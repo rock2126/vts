@@ -19,9 +19,9 @@ package org.springblade.develop.controller;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.mp.support.Condition;
@@ -33,7 +33,7 @@ import org.springblade.develop.entity.ModelPrototype;
 import org.springblade.develop.service.IModelPrototypeService;
 import org.springframework.web.bind.annotation.*;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.List;
 
 /**
@@ -44,7 +44,7 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/model-prototype")
-@Api(value = "数据原型表", tags = "数据原型表接口")
+@Tag(name = "数据原型表", name = "数据原型表接口")
 public class ModelPrototypeController extends BladeController {
 
 	private final IModelPrototypeService modelPrototypeService;
@@ -54,7 +54,7 @@ public class ModelPrototypeController extends BladeController {
 	 */
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "详情", notes = "传入modelPrototype")
+	@Operation(summary = "详情", description = "传入modelPrototype")
 	public R<ModelPrototype> detail(ModelPrototype modelPrototype) {
 		ModelPrototype detail = modelPrototypeService.getOne(Condition.getQueryWrapper(modelPrototype));
 		return R.data(detail);
@@ -65,7 +65,7 @@ public class ModelPrototypeController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "分页", notes = "传入modelPrototype")
+	@Operation(summary = "分页", description = "传入modelPrototype")
 	public R<IPage<ModelPrototype>> list(ModelPrototype modelPrototype, Query query) {
 		IPage<ModelPrototype> pages = modelPrototypeService.page(Condition.getPage(query), Condition.getQueryWrapper(modelPrototype));
 		return R.data(pages);
@@ -76,7 +76,7 @@ public class ModelPrototypeController extends BladeController {
 	 */
 	@PostMapping("/save")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "新增", notes = "传入modelPrototype")
+	@Operation(summary = "新增", description = "传入modelPrototype")
 	public R save(@Valid @RequestBody ModelPrototype modelPrototype) {
 		return R.status(modelPrototypeService.save(modelPrototype));
 	}
@@ -86,7 +86,7 @@ public class ModelPrototypeController extends BladeController {
 	 */
 	@PostMapping("/update")
 	@ApiOperationSupport(order = 5)
-	@ApiOperation(value = "修改", notes = "传入modelPrototype")
+	@Operation(summary = "修改", description = "传入modelPrototype")
 	public R update(@Valid @RequestBody ModelPrototype modelPrototype) {
 		return R.status(modelPrototypeService.updateById(modelPrototype));
 	}
@@ -96,7 +96,7 @@ public class ModelPrototypeController extends BladeController {
 	 */
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 6)
-	@ApiOperation(value = "新增或修改", notes = "传入modelPrototype")
+	@Operation(summary = "新增或修改", description = "传入modelPrototype")
 	public R submit(@Valid @RequestBody ModelPrototype modelPrototype) {
 		return R.status(modelPrototypeService.saveOrUpdate(modelPrototype));
 	}
@@ -106,7 +106,7 @@ public class ModelPrototypeController extends BladeController {
 	 */
 	@PostMapping("/submit-list")
 	@ApiOperationSupport(order = 7)
-	@ApiOperation(value = "批量新增或修改", notes = "传入modelPrototype集合")
+	@Operation(summary = "批量新增或修改", description = "传入modelPrototype集合")
 	public R submitList(@Valid @RequestBody List<ModelPrototype> modelPrototypes) {
 		return R.status(modelPrototypeService.submitList(modelPrototypes));
 	}
@@ -116,8 +116,8 @@ public class ModelPrototypeController extends BladeController {
 	 */
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 8)
-	@ApiOperation(value = "逻辑删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	@Operation(summary = "逻辑删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		return R.status(modelPrototypeService.deleteLogic(Func.toLongList(ids)));
 	}
 
@@ -126,8 +126,8 @@ public class ModelPrototypeController extends BladeController {
 	 */
 	@GetMapping("/select")
 	@ApiOperationSupport(order = 9)
-	@ApiOperation(value = "数据原型列表", notes = "数据原型列表")
-	public R<List<ModelPrototype>> select(@ApiParam(value = "数据模型Id", required = true) @RequestParam Long modelId) {
+	@Operation(summary = "数据原型列表", description = "数据原型列表")
+	public R<List<ModelPrototype>> select(@Parameter(description = "数据模型Id", required = true) @RequestParam Long modelId) {
 		List<ModelPrototype> list = modelPrototypeService.list(Wrappers.<ModelPrototype>query().lambda().eq(ModelPrototype::getModelId, modelId));
 		list.forEach(prototype -> prototype.setJdbcComment(prototype.getJdbcName() + StringPool.COLON + StringPool.SPACE + prototype.getJdbcComment()));
 		return R.data(list);

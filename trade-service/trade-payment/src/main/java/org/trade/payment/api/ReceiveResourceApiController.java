@@ -18,8 +18,8 @@ package org.trade.payment.api;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.log.annotation.ApiLog;
@@ -39,14 +39,14 @@ import org.trade.payment.vo.ReceiveResourcePageVO;
 import org.trade.payment.vo.ReceiveResourceVO;
 import org.trade.payment.wrapper.ReceiveResourceWrapper;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.List;
 
 
 @RestController
 @AllArgsConstructor
 @RequestMapping("paymentApi/receive")
-@Api(value = "收款资源管理", tags = "收款资源管理")
+@Tag(name = "收款资源管理", name = "收款资源管理")
 public class ReceiveResourceApiController extends BladeController {
 
 	private final IReceiveResourceService receiveResourceService;
@@ -55,14 +55,14 @@ public class ReceiveResourceApiController extends BladeController {
 
 	@GetMapping("/paymentTypeList")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "支付类型列表", notes = "")
+	@Operation(summary = "支付类型列表", description = "")
 	public R<List<PaymentVO>> paymentTypeList() {
 		return R.data(receiveResourceService.paymentTypeList());
 	}
 
 	@GetMapping("/receiveResourceListPage")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "收款资源分页列表", notes = "")
+	@Operation(summary = "收款资源分页列表", description = "")
 	public R<IPage<ReceiveResourcePageVO>> receiveResourceListPage(@Valid ReceiveResourceQueryDTO receiveResourceQueryDTO, Query query) {
 		IPage<ReceiveResourcePageVO> pages = receiveResourceService.receiveResourceListPage(Condition.getPage(query), receiveResourceQueryDTO);
 		return R.data(pages);
@@ -71,7 +71,7 @@ public class ReceiveResourceApiController extends BladeController {
 	@PostMapping("/save")
 	@ApiOperationSupport(order = 2)
 	@ApiLog(value = "支付收款资源新增")
-	@ApiOperation(value = "新增", notes = "")
+	@Operation(summary = "新增", description = "")
 	public R save(@Valid @RequestBody ReceiveResourceAddDTO receiveResourceAddDTO) {
 		receiveResourceAddDTO.setUserId(AuthUtil.getUserId());
 		Boolean result = receiveResourceService.saveReceiveResource(receiveResourceAddDTO);
@@ -81,7 +81,7 @@ public class ReceiveResourceApiController extends BladeController {
 	@PostMapping("/update")
 	@ApiOperationSupport(order = 3)
 	@ApiLog(value = "支付收款资源修改")
-	@ApiOperation(value = "修改", notes = "")
+	@Operation(summary = "修改", description = "")
 	public R update(@Valid @RequestBody ReceiveResourceUpdateDTO receiveResourceUpdateDTO) {
 		Boolean result = receiveResourceService.updateReceiveResource(receiveResourceUpdateDTO);
 		return R.status(result);
@@ -90,7 +90,7 @@ public class ReceiveResourceApiController extends BladeController {
 	@PostMapping("/operation")
 	@ApiOperationSupport(order = 4)
 	@ApiLog(value = "支付收款资源禁启用")
-	@ApiOperation(value = "禁启用", notes = "")
+	@Operation(summary = "禁启用", description = "")
 	public R operation(@Valid @RequestBody ReceiveResourceOperationDTO receiveResourceOperationDTO) {
 		Boolean result = receiveResourceService.operation(receiveResourceOperationDTO);
 		return R.status(result);
@@ -98,7 +98,7 @@ public class ReceiveResourceApiController extends BladeController {
 
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 5)
-	@ApiOperation(value = "详情", notes = "")
+	@Operation(summary = "详情", description = "")
 	public R<ReceiveResourceVO> detail(ReceiveResource receiveResource) {
 		ReceiveResource detail = receiveResourceService.getById(receiveResource.getId());
 		return R.data(ReceiveResourceWrapper.build().entityVO(detail));

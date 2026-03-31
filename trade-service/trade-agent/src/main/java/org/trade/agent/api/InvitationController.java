@@ -1,7 +1,7 @@
 package org.trade.agent.api;
 
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.tool.api.R;
@@ -12,21 +12,21 @@ import org.trade.agent.vo.AgentAccountGroupVO;
 import org.trade.agent.vo.InvitationAddVO;
 import org.trade.agent.vo.InvitationVO;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.List;
 
 
 @RestController
 @AllArgsConstructor
 @RequestMapping("agentApi/inviation")
-@Api(value = "运营后台邀请链接", tags = "运营后台邀请链接")
+@Tag(name = "运营后台邀请链接", name = "运营后台邀请链接")
 public class InvitationController extends BladeController {
 
 	private final IInvitationService invitationService;
 
 
 	@GetMapping("/getAgentInviationLink")
-	@ApiOperation(value = "代理商邀请链接", notes = "传入dto")
+	@Operation(summary = "代理商邀请链接", description = "传入dto")
 	public R<InvitationVO> getAgentInviationLink() {
 		return R.data(invitationService.getAgentInviationLink());
 	}

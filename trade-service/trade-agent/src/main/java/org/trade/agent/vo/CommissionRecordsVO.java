@@ -18,7 +18,7 @@ package org.trade.agent.vo;
 
 import com.alibaba.excel.annotation.ExcelProperty;
 import com.baomidou.mybatisplus.annotation.TableField;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.trade.agent.entity.CommissionRecordsEntity;
 import org.springblade.core.tool.node.INode;
 import lombok.Data;
@@ -37,12 +37,12 @@ import java.util.List;
 @EqualsAndHashCode(callSuper = true)
 public class CommissionRecordsVO extends CommissionRecordsEntity {
 	private static final long serialVersionUID = 1L;
-	@ApiModelProperty(value = "预计结算时间")
+	@Schema(description = "预计结算时间")
 	private Date estimatedSettlementTime;
 
-	@ApiModelProperty(value = "名(名字)")
+	@Schema(description = "名(名字)")
 	private String firstName;
 
-	@ApiModelProperty(value = "姓")
+	@Schema(description = "姓")
 	private String lastName;
 }

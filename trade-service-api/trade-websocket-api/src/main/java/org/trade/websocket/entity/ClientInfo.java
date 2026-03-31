@@ -3,7 +3,7 @@ package org.trade.websocket.entity;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.handlers.FastjsonTypeHandler;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.springblade.core.tenant.mp.TenantEntity;
@@ -21,13 +21,13 @@ public class ClientInfo extends TenantEntity {
 	private static final long serialVersionUID = 1L;
 
 
-	@ApiModelProperty("用户ID")
+	@Schema("用户ID")
 	private String userId;
 
-	@ApiModelProperty("用户名称")
+	@Schema("用户名称")
 	private String userName;
 
-	@ApiModelProperty("会话数量")
+	@Schema("会话数量")
 	private Integer sessionNum;
 
 }

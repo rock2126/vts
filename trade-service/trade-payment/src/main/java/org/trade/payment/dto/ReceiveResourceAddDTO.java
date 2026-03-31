@@ -18,13 +18,12 @@ package org.trade.payment.dto;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.payment.entity.ReceiveResource;
 import org.trade.payment.enums.DOrdrderSatusEnum;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import java.util.Date;
 
 /**
@@ -34,13 +33,13 @@ import java.util.Date;
  * @since 2024-12-11
  */
 @Data
-@ApiModel(value = "ReceiveResourceAddDTO", description = "ReceiveResourceAddDTO")
+@Schema(description = "ReceiveResourceAddDTO", description = "ReceiveResourceAddDTO")
 public class ReceiveResourceAddDTO extends ReceiveResource {
 
-	@ApiModelProperty(value = "userId",hidden = true)
+	@Schema(description = "userId",hidden = true)
 	private Long userId;
 
-	@ApiModelProperty(value = "资源账号")
+	@Schema(description = "资源账号")
 	@NotNull(message = "{param.not_null}")
 	private String account;
 

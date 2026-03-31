@@ -18,8 +18,7 @@ package org.trade.payment.vo;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.payment.entity.WithdrawalBankEntity;
 
@@ -30,10 +29,10 @@ import org.trade.payment.entity.WithdrawalBankEntity;
  * @since 2024-12-11
  */
 @Data
-@ApiModel(value = "WithdrawalBankPageVO", description = "WithdrawalBankPageVO")
+@Schema(description = "WithdrawalBankPageVO", description = "WithdrawalBankPageVO")
 public class WithdrawalBankPageVO extends WithdrawalBankEntity {
 	private static final long serialVersionUID = 1L;
-	@ApiModelProperty(value = "渠道图标URL地址", required = true)
+	@Schema(description = "渠道图标URL地址", requiredMode = Schema.RequiredMode.REQUIRED)
 	private String channelIcon;
 
 

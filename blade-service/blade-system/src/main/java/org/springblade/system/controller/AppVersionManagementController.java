@@ -3,10 +3,10 @@ package org.springblade.system.controller;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.AllArgsConstructor;
 import org.springblade.core.mp.support.Condition;
 import org.springblade.core.mp.support.Query;
@@ -34,7 +34,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/api/version")
-@Api(value = "APP版本管理", tags = "APP版本管理接口")
+@Tag(name = "APP版本管理", name = "APP版本管理接口")
 //@PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class AppVersionManagementController {
 
@@ -44,50 +44,50 @@ public class AppVersionManagementController {
 	private IAppVersionManagementService versionService;
 
 	@GetMapping("/list")
-	@ApiOperation(value = "列表分页", notes = "")
+	@Operation(summary = "列表分页", description = "")
 	public R<IPage<AppVersionManagementVO>> list(AppVersionManagementSearchDTO appVersionManagementSearchDTO, Query query) {
 		IPage<AppVersionManagementVO> pages = versionService.selectPage(Condition.getPage(query), appVersionManagementSearchDTO);
 		return R.data(pages);
 	}
 
 	@GetMapping("/{id}")
-	@ApiOperation(value = "详情", notes = "")
+	@Operation(summary = "详情", description = "")
 	public R<AppVersionManagementVO> detail(@PathVariable Long id) {
 		return R.data(versionService.getVersionById(id));
 	}
 
 	@PostMapping("/add")
-	@ApiOperation(value = "新增", notes = "")
+	@Operation(summary = "新增", description = "")
 	public R addVersion(@RequestBody AppVersionManagementDTO version) {
 		return R.status(versionService.addVersion(version));
 	}
 
 	@PostMapping("/update")
-	@ApiOperation(value = "更新", notes = "")
+	@Operation(summary = "更新", description = "")
 	public R updateVersion(@RequestBody AppVersionManagementDTO version) {
 		return R.status(versionService.updateVersion(version));
 	}
 
 	@PostMapping("/delete/{id}")
-	@ApiOperation(value = "删除", notes = "")
+	@Operation(summary = "删除", description = "")
 	public R deleteVersion(@PathVariable Long id) {
 		return R.status(versionService.deleteVersion(id));
 	}
 
 	@PostMapping("/remark/{id}")
-	@ApiOperation(value = "添加备注", notes = "")
+	@Operation(summary = "添加备注", description = "")
 	public boolean addRemark(@PathVariable Long id, @RequestParam String remark) {
 		return versionService.addRemark(id, remark);
 	}
 
 	@PostMapping("/setAbControl/{id}")
-	@ApiOperation(value = "开关", notes = "")
+	@Operation(summary = "开关", description = "")
 	public R setAbControl(@PathVariable Long id, @RequestParam Boolean abControl) {
 		return R.status(versionService.setAbControl(id, abControl));
 	}
 
 	@GetMapping("/getRegionListTree")
-	@ApiOperation(value = "区域列表", notes = "")
+	@Operation(summary = "区域列表", description = "")
 	public R<List<RegionListVO>> getRegionList() {
 		List<RegionListVO> regionList=regionService.getProvincesAndCities();
 		return R.data(regionList);

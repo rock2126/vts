@@ -18,7 +18,7 @@ package org.trade.payment.vo;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.payment.entity.DepositOrderEntity;
 
@@ -35,44 +35,44 @@ import java.util.Date;
 public class ResourceReportPageVO extends DepositOrderEntity {
 
 	private static final long serialVersionUID = 1L;
-	@ApiModelProperty(value = "渠道类型")
+	@Schema(description = "渠道类型")
 	private String channelNo;
 
-	@ApiModelProperty(value = "客户账号")
+	@Schema(description = "客户账号")
 	private String account;
 
-	@ApiModelProperty(value = "交易账户ID")
+	@Schema(description = "交易账户ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long tradeAccountId;
 
-	@ApiModelProperty(value = "基准货币单位")
+	@Schema(description = "基准货币单位")
 	private String baseCurrency;
 
-	@ApiModelProperty(value = "资源账号")
+	@Schema(description = "资源账号")
 	private String resouceAccount;
 
-	@ApiModelProperty(value = "地址",hidden = true)
+	@Schema(description = "地址",hidden = true)
 	private String address;
 
-	@ApiModelProperty(value = "订单金额")
+	@Schema(description = "订单金额")
 	private BigDecimal baseOrderAmount;
 
-	@ApiModelProperty(value = "支付金额")
+	@Schema(description = "支付金额")
 	private BigDecimal receiptAmount;
 
-	@ApiModelProperty(value = "汇率")
+	@Schema(description = "汇率")
 	private BigDecimal exchangeRate;
 
-	@ApiModelProperty(value = "订单编号")
+	@Schema(description = "订单编号")
 	private String orderNo;
 
-	@ApiModelProperty(value = "法币")
+	@Schema(description = "法币")
 	private String symbol;
 
-	@ApiModelProperty("到账时间")
+	@Schema("到账时间")
 	private Date receiptTime;
 
-	@ApiModelProperty(value = "创建时间")
+	@Schema(description = "创建时间")
 	private Date createTime;
 
 

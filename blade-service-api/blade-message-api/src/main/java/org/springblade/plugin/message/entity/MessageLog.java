@@ -3,8 +3,7 @@ package org.springblade.plugin.message.entity;
 import com.baomidou.mybatisplus.annotation.*;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.springblade.core.mp.base.BaseEntity;
@@ -26,51 +25,51 @@ import java.util.List;
 @Data
 @TableName("blade_message_log")
 @EqualsAndHashCode(callSuper = true)
-@ApiModel(value = "消息记录表", description = "消息记录表")
+@Schema(description = "消息记录表", description = "消息记录表")
 public class MessageLog extends BaseEntity {
 
 	private static final long serialVersionUID = 1L;
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value =  "主键id")
+	@Schema(description =  "主键id")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 
 	/**
 	 * 标题
 	 */
-	@ApiModelProperty(value = "标题")
+	@Schema(description = "标题")
 	private String title;
 
 	/**
 	 * 内容
 	 */
-	@ApiModelProperty(value = "内容")
+	@Schema(description = "内容")
 	private String content;
 
 	/**
 	 * 类型
 	 */
-	@ApiModelProperty(value = "类型")
+	@Schema(description = "类型")
 	private MessageTypeEnum type;
 
 	/**
 	 * 消息等级
 	 */
-	@ApiModelProperty(value = "消息等级")
+	@Schema(description = "消息等级")
 	private MessageGradeEnum grade;
 
 	/**
 	 * 接收人id
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "接收人id")
+	@Schema(description = "接收人id")
 	private Long receiveUser;
 
 	/**
 	 * 接收群id
 	 */
-	@ApiModelProperty(value = "接收群id 逗号分隔数组")
+	@Schema(description = "接收群id 逗号分隔数组")
 	private String receiveGroup;
 
 
@@ -78,14 +77,14 @@ public class MessageLog extends BaseEntity {
 	 * 接收人名称
 	 */
 	@TableField(exist = false)
-	@ApiModelProperty(value = "接收人名称")
+	@Schema(description = "接收人名称")
 	private String receiveUserName;
 
 	/**
 	 * 接收部门名称
 	 */
 	@TableField(exist = false)
-	@ApiModelProperty(value = "接收部门/角色 名称")
+	@Schema(description = "接收部门/角色 名称")
 	private List<String> receiveGroupName;
 
 
@@ -93,7 +92,7 @@ public class MessageLog extends BaseEntity {
 	 * 接收部门id集合
 	 */
 	@TableField(exist = false)
-	@ApiModelProperty(value = "接收部门/角色 id集合")
+	@Schema(description = "接收部门/角色 id集合")
 	private List<Long> receiveGroupList;
 
 	public MessageLog(){}

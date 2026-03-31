@@ -16,7 +16,7 @@
  */
 package org.trade.agent.dto;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.trade.agent.entity.WithdrawalRecordEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -34,15 +34,15 @@ import org.trade.agent.enums.WithdrawalRecordSatusEnum;
 public class WithdrawalRecordDTO extends WithdrawalRecordEntity {
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty(value = "开始时间")
+	@Schema(description = "开始时间")
 	private String startTime;
 
-	@ApiModelProperty(value = "结束时间")
+	@Schema(description = "结束时间")
 	private String endTime;
 
-	@ApiModelProperty(value = "来源",hidden = true)
+	@Schema(description = "来源",hidden = true)
 	private SourceEnum sourceType;
 
-	@ApiModelProperty(value = "订单状态(待处理,完成，拒绝)")
+	@Schema(description = "订单状态(待处理,完成，拒绝)")
 	private WithdrawalRecordSatusEnum status;
 }

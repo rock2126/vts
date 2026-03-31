@@ -1,16 +1,16 @@
 package org.springblade.plugin.email.dto;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.springblade.plugin.email.enums.StatusTypeEnum;
 
 @Data
 public class EmailTemplateUpdateDTO {
 
-	@ApiModelProperty(value = "主键ID")
+	@Schema(description = "主键ID")
 	private Long id;
 
-	@ApiModelProperty(value = "发送开关")
+	@Schema(description = "发送开关")
 	private Boolean sendSwitch;
 
 

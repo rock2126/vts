@@ -13,7 +13,7 @@ import org.springblade.core.tool.utils.SpringUtil;
 import org.springframework.stereotype.Service;
 import org.trade.payment.common.IWsMsgTypeService;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * Websocket 消息类型 服务类

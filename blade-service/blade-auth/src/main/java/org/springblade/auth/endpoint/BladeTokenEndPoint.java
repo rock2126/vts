@@ -17,8 +17,8 @@
 package org.springblade.auth.endpoint;
 
 import com.wf.captcha.SpecCaptcha;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springblade.common.cache.CacheNames;
@@ -45,7 +45,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.ModelAndView;
 
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpSession;
 import java.time.Duration;
 
 import static org.springblade.core.cache.constant.CacheConstant.*;
@@ -59,7 +59,7 @@ import static org.springblade.core.cache.constant.CacheConstant.*;
 @Slf4j
 @RestController
 @AllArgsConstructor
-@Api(value = "授权认证", tags = "授权认证接口")
+@Tag(name = "授权认证", name = "授权认证接口")
 public class BladeTokenEndPoint {
 
 	private final BladeRedis bladeRedis;
@@ -95,7 +95,7 @@ public class BladeTokenEndPoint {
 	 * 用户信息
 	 */
 	@GetMapping("/oauth/user-info")
-	@ApiOperation(value = "用户信息", notes = "传入authentication")
+	@Operation(summary = "用户信息", description = "传入authentication")
 	public R<Authentication> currentUser(Authentication authentication) {
 		return R.data(authentication);
 	}
@@ -104,7 +104,7 @@ public class BladeTokenEndPoint {
 	 * 验证码
 	 */
 	@GetMapping("/oauth/captcha")
-	@ApiOperation(value = "验证码", notes = "传入null")
+	@Operation(summary = "验证码", description = "传入null")
 	public Kv captcha() {
 		SpecCaptcha specCaptcha = new SpecCaptcha(130, 48, 5);
 		String verCode = specCaptcha.text().toLowerCase();
@@ -119,7 +119,7 @@ public class BladeTokenEndPoint {
 	 * 退出登录
 	 */
 	@GetMapping("/oauth/logout")
-	@ApiOperation(value = "退出登录", notes = "传入null")
+	@Operation(summary = "退出登录", description = "传入null")
 	public Kv logout() {
 		BladeUser user = AuthUtil.getUser();
 		String token = JwtUtil.getToken(WebUtil.getRequest().getHeader(TokenConstant.HEADER));
@@ -144,7 +144,7 @@ public class BladeTokenEndPoint {
 	 * 缓存清空
 	 */
 	@GetMapping("/oauth/clear-cache")
-	@ApiOperation(value = "缓存清空", notes = "传入null")
+	@Operation(summary = "缓存清空", description = "传入null")
 	public Kv clearCache() {
 		CacheUtil.clear(BIZ_CACHE);
 		CacheUtil.clear(USER_CACHE);

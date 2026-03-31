@@ -62,8 +62,8 @@ import org.trade.payment.dto.UserInfoReqDTO;
 import org.trade.payment.feign.IUserInfoClient;
 import org.trade.payment.vo.UserInfoVO;
 
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
 import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.List;

@@ -20,8 +20,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.LocalDateTime;
 import java.util.Date;
@@ -31,8 +30,8 @@ import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import org.trade.core.enums.UsableStatus;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 
 /**
@@ -43,7 +42,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("trade_holiday")
-@ApiModel(value = "Holiday对象", description = "假期日历")
+@Schema(description = "Holiday对象", description = "假期日历")
 public class HolidayEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;
@@ -51,7 +50,7 @@ public class HolidayEntity implements Serializable {
 	 * 主键
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.AUTO)
 	private Long id;
 
@@ -59,44 +58,44 @@ public class HolidayEntity implements Serializable {
 	 * 开始时间
 	 */
 	@NotNull(message = "{param.not_null}")
-	@ApiModelProperty(value = "开始时间", required = true)
+	@Schema(description = "开始时间", requiredMode = Schema.RequiredMode.REQUIRED)
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
 	private LocalDateTime startTime;
 	/**
 	 * 结束时间
 	 */
 	@NotNull(message = "{param.not_null}")
-	@ApiModelProperty(value = "结束时间", required = true)
+	@Schema(description = "结束时间", requiredMode = Schema.RequiredMode.REQUIRED)
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
 	private LocalDateTime endTime;
 	/**
 	 * 描述
 	 */
-	@ApiModelProperty(value = "描述")
+	@Schema(description = "描述")
 	private String describeInfo;
 	/**
 	 * 交易品种
 	 */
 	@NotBlank(message = "{param.not_null}")
-	@ApiModelProperty(value = "交易品种", required = true)
+	@Schema(description = "交易品种", requiredMode = Schema.RequiredMode.REQUIRED)
 	private String symbols;
 	/**
 	 * 状态
 	 */
 	@NotNull(message = "{param.not_null}")
-	@ApiModelProperty(value = "状态", required = true)
+	@Schema(description = "状态", requiredMode = Schema.RequiredMode.REQUIRED)
 	private UsableStatus status;
 	/**
 	 * 每年重复
 	 */
 	@NotNull(message = "{param.not_null}")
-	@ApiModelProperty(value = "每年重复", required = true)
+	@Schema(description = "每年重复", requiredMode = Schema.RequiredMode.REQUIRED)
 	private Boolean repeatYear;
 	/**
 	 * 是否删除
 	 */
 	@JsonIgnore
-	@ApiModelProperty(value = "是否删除", hidden = true)
+	@Schema(description = "是否删除", hidden = true)
 	private Boolean isDeleted;
 
 }

@@ -1,6 +1,6 @@
 package org.springblade.plugin.email.props;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -106,7 +106,7 @@ public class EmailProperties {
 	/**
 	 * 超时时间
 	 */
-	@ApiModelProperty(value = "超时时间")
+	@Schema(description = "超时时间")
 	private String timeout;
 
 	private Map<String, String> properties;

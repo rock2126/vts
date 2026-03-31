@@ -47,7 +47,7 @@ import org.trade.agent.vo.*;
 import org.trade.crm.feign.IClient;
 import org.trade.crm.vo.ClientSaveReqVO;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.math.BigDecimal;
 import java.util.*;
 import java.util.concurrent.TimeUnit;

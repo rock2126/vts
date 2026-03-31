@@ -18,11 +18,11 @@ package org.trade.crm.vo;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.crm.enums.UsableStatus;
 
-import javax.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotBlank;
 import java.io.Serializable;
 import java.util.Date;
 
@@ -42,64 +42,64 @@ public class ClientSaveReqVO implements Serializable {
 	 * 主健ID
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主健ID")
+	@Schema(description = "主健ID")
 	private Long id;
 	/**
 	 * 账号
 	 */
 //	@NotBlank(message = "{param.not_null}")
-//	@ApiModelProperty(value = "账号", required = true)
+//	@Schema(description = "账号", requiredMode = Schema.RequiredMode.REQUIRED)
 //	private String account;
 	/**
 	 * 密码
 	 */
 	@NotBlank(message = "{param.not_null}")
-	@ApiModelProperty(value = "密码")
+	@Schema(description = "密码")
 	private String password;
 	/**
 	 * 昵称
 	 */
-	@ApiModelProperty(value = "昵称")
+	@Schema(description = "昵称")
 	private String name;
 	/**
 	 * 真名
 	 */
-	@ApiModelProperty(value = "真名")
+	@Schema(description = "真名")
 	private String realName;
 	/**
 	 * 头像
 	 */
-	@ApiModelProperty(value = "头像")
+	@Schema(description = "头像")
 	private String avatar;
 	/**
 	 * 邮箱
 	 */
-	@ApiModelProperty(value = "邮箱")
+	@Schema(description = "邮箱")
 	private String email;
 	/**
 	 * 手机号码区域代码
 	 */
-	@ApiModelProperty(value = "手机号码区域代码")
+	@Schema(description = "手机号码区域代码")
 	private String phoneAreaCode;
 	/**
 	 * 手机
 	 */
-	@ApiModelProperty(value = "手机")
+	@Schema(description = "手机")
 	private String phone;
 	/**
 	 * 生日
 	 */
-	@ApiModelProperty(value = "生日")
+	@Schema(description = "生日")
 	private Date birthday;
 	/**
 	 * 性别
 	 */
-	@ApiModelProperty(value = "性别")
+	@Schema(description = "性别")
 	private Integer sex;
 	/**
 	 * 状态
 	 */
-	@ApiModelProperty(value = "状态")
+	@Schema(description = "状态")
 	private UsableStatus status;
 
 	// ------------------------------- 客户信息 -------------------------------
@@ -108,32 +108,32 @@ public class ClientSaveReqVO implements Serializable {
 	 * 客户组ID
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "客户组ID")
+	@Schema(description = "客户组ID")
 	private Long clientGroupId;
 	/**
 	 * 国家
 	 */
-	@ApiModelProperty(value = "国家")
+	@Schema(description = "国家")
 	private String country;
 	/**
 	 * 地址
 	 */
-	@ApiModelProperty(value = "地址")
+	@Schema(description = "地址")
 	private String address;
 	/**
 	 * 备注
 	 */
-	@ApiModelProperty(value = "备注")
+	@Schema(description = "备注")
 	private String remark;
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "账户组ID")
+	@Schema(description = "账户组ID")
 	private Long accountGroupId;
 
-	@ApiModelProperty(value = "用户类型")
+	@Schema(description = "用户类型")
 	private Integer userType;
 
-	@ApiModelProperty(value = "业务线码123456")
+	@Schema(description = "业务线码123456")
 	private String code;
 
 }

@@ -19,9 +19,9 @@ package org.springblade.plugin.message.controller;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.mp.support.Condition;
@@ -36,13 +36,13 @@ import org.springblade.plugin.message.vo.MessageSendRecordsVO;
 import org.springframework.beans.BeanUtils;
 import org.springframework.web.bind.annotation.*;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 
 @RestController
 @AllArgsConstructor
 @RequestMapping("message/messageSend")
-@Api(value = "发送站内信", tags = "发送站内信")
+@Tag(name = "发送站内信", name = "发送站内信")
 public class MessageSendRecordsController extends BladeController {
 
 	private final IMessageSendRecordsService messageSendRecordsService;
@@ -50,8 +50,8 @@ public class MessageSendRecordsController extends BladeController {
 
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "站内信发送记录详情", notes = "传入ID")
-	public R<MessageSendRecordsVO> detail(@ApiParam(value = "发送站内信ID", required = true) @RequestParam Long id) {
+	@Operation(summary = "站内信发送记录详情", description = "传入ID")
+	public R<MessageSendRecordsVO> detail(@Parameter(description = "发送站内信ID", required = true) @RequestParam Long id) {
 		QueryWrapper<MessageSendRecordsEntity> queryOneWrapper = new QueryWrapper<>();
 		queryOneWrapper.eq("id", id);
 		MessageSendRecordsEntity detail = messageSendRecordsService.getOne(queryOneWrapper);
@@ -63,7 +63,7 @@ public class MessageSendRecordsController extends BladeController {
 
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "发送站内信-分页", notes = "传入站内信对象")
+	@Operation(summary = "发送站内信-分页", description = "传入站内信对象")
 	public R<IPage<MessageSendRecordsVO>> page(MessageSendRecordDTO messageSendRecordDTO, Query query) {
 		IPage<MessageSendRecordsVO> pages = messageSendRecordsService.selectMessageSendRecordsPage(Condition.getPage(query), messageSendRecordDTO);
 		return R.data(pages);
@@ -73,7 +73,7 @@ public class MessageSendRecordsController extends BladeController {
 
 	@PostMapping("/save")
 	@ApiOperationSupport(order = 6)
-	@ApiOperation(value = "新建站内信-新增", notes = "传入messageSendRecordAddDTO")
+	@Operation(summary = "新建站内信-新增", description = "传入messageSendRecordAddDTO")
 	public R save(@Valid @RequestBody MessageSendRecordAddDTO messageSendRecordAddDTO) {
 		return R.status(messageSendRecordsService.saveOrUpdate(messageSendRecordAddDTO));
 	}
@@ -83,8 +83,8 @@ public class MessageSendRecordsController extends BladeController {
 	 */
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 7)
-	@ApiOperation(value = "站内信发送记录-删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	@Operation(summary = "站内信发送记录-删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		return R.status(messageSendRecordsService.removeByIds(Func.toLongList(ids)));
 	}
 

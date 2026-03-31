@@ -16,7 +16,7 @@
  */
 package org.trade.agent.vo;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.trade.agent.entity.UsersEntity;
@@ -40,77 +40,77 @@ public class UsersVO extends UsersEntity {
 	/**
 	 * 交易手数
 	 */
-	@ApiModelProperty(value = "交易手数")
+	@Schema(description = "交易手数")
 	private BigDecimal tradeVolume;
 	/**
 	 * 总入金
 	 */
-	@ApiModelProperty(value = "总入金")
+	@Schema(description = "总入金")
 	private BigDecimal totalDeposit;
 	/**
 	 * 总出金
 	 */
-	@ApiModelProperty(value = "总出金")
+	@Schema(description = "总出金")
 	private BigDecimal totalWithdrawal;
 	/**
 	 * 净入金
 	 */
-	@ApiModelProperty(value = "净入金")
+	@Schema(description = "净入金")
 	private BigDecimal netDeposit;
 
-	@ApiModelProperty(value = "入金")
+	@Schema(description = "入金")
 	private BigDecimal deposit;
 
-	@ApiModelProperty(value = "出金")
+	@Schema(description = "出金")
 	private BigDecimal withdrawal;
 
-	@ApiModelProperty(value = "产生佣金")
+	@Schema(description = "产生佣金")
 	private BigDecimal generateCommission;
 
-	@ApiModelProperty(value = "获得佣金")
+	@Schema(description = "获得佣金")
 	private BigDecimal earnCommission;
 
-	@ApiModelProperty(value = "名下客户累计产生佣金")
+	@Schema(description = "名下客户累计产生佣金")
 	private BigDecimal accumulatedCommission;
 
-	@ApiModelProperty(value = "交易手续费")
+	@Schema(description = "交易手续费")
 	private BigDecimal handlingFee;
 
-	@ApiModelProperty(value = "返佣钱包余额")
+	@Schema(description = "返佣钱包余额")
 	private BigDecimal walletBalance;
 
-	@ApiModelProperty(value = "未结算返佣余额")
+	@Schema(description = "未结算返佣余额")
 	private BigDecimal unsettledRebateBalance;
 
-	@ApiModelProperty(value = "客户数量")
+	@Schema(description = "客户数量")
 	private Integer numberOfCustomers;
 
-	@ApiModelProperty(value = "搜索的用户列表（无用)",hidden = true)
+	@Schema(description = "搜索的用户列表（无用)",hidden = true)
 	private List<UsersVO> children;
 
-	@ApiModelProperty(value = "是否有子级,true有,false没有")
+	@Schema(description = "是否有子级,true有,false没有")
 	private Boolean hasChildren;
 
-	@ApiModelProperty(value = "代理等级")
+	@Schema(description = "代理等级")
 	private String levelName;
 
 
-	@ApiModelProperty(value = "邮箱")
+	@Schema(description = "邮箱")
 	private String email;
 
-	@ApiModelProperty(value = "手机")
+	@Schema(description = "手机")
 	private String phone;
 
-	@ApiModelProperty(value = "已实现盈亏")
+	@Schema(description = "已实现盈亏")
 	private BigDecimal realizedProfitLoss;
 
-	@ApiModelProperty(value = "绑定时间")
+	@Schema(description = "绑定时间")
 	private Date bindTime;
 
-	@ApiModelProperty(value = "上级代理")
+	@Schema(description = "上级代理")
 	private String topAgentName;
 
-	@ApiModelProperty(value = "用户类型")
+	@Schema(description = "用户类型")
 	private UserTypeEnum userTypeEnum;
 
 

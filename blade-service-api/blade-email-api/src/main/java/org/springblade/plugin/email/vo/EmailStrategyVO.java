@@ -1,6 +1,6 @@
 package org.springblade.plugin.email.vo;
 
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.springblade.plugin.email.entity.EmailStrategy;
@@ -13,7 +13,7 @@ import org.springblade.plugin.email.entity.EmailStrategy;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@ApiModel(value = "EmailStrategyVO 对象", description = "邮件发送策略")
+@Schema(description = "EmailStrategyVO 对象", description = "邮件发送策略")
 public class EmailStrategyVO extends EmailStrategy {
 	private static final long serialVersionUID = 1L;
 	/**

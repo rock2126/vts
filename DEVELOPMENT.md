@@ -2,13 +2,13 @@
 
 ## 项目概述
 
-**Stellux** 是一个基于 **BladeX 3.3.1** 框架的金融交易平台，采用微服务架构。
+**Stellux** 是一个基于 **BladeX-Tool 4.7.0** 框架的金融交易平台，采用微服务架构。
 
 ### 技术栈
-- **框架**: BladeX 3.3.1 (基于 Spring Cloud)
-- **Java 版本**: JDK 1.8
+- **框架**: BladeX-Tool 4.7.0 (基于 Spring Cloud)
+- **Java 版本**: JDK 17
 - **构建工具**: Maven 3.8.1+
-- **Spring Boot**: 2.7.18
+- **Spring Boot**: 3.5.6
 - **数据库**: MySQL (支持 Oracle/PostgreSQL/DM/SqlServer)
 - **容器化**: Docker
 
@@ -56,14 +56,14 @@
 ## 环境配置要求
 
 ### 必需环境
-1. **JDK 1.8**
+1. **JDK 17**
    ```bash
    # 检查 Java 版本
    java -version
    
    # macOS 安装 (推荐使用 SDKMAN)
    curl -s "https://get.sdkman.io" | bash
-   sdk install java 8.0.392-zulu
+   sdk install java 17.0.9-zulu
    ```
 
 2. **Maven 3.8.1+**
@@ -119,12 +119,12 @@
 {
   "java.configuration.runtimes": [
     {
-      "name": "JavaSE-1.8",
-      "path": "/Library/Java/JavaVirtualMachines/zulu-8.jdk/Contents/Home",
+      "name": "JavaSE-17",
+      "path": "/Users/jong-un/.sdkman/candidates/java/17.0.9-zulu",
       "default": true
     }
   ],
-  "spring-boot.ls.java.home": "/Library/Java/JavaVirtualMachines/zulu-8.jdk/Contents/Home"
+  "spring-boot.ls.java.home": "/Users/jong-un/.sdkman/candidates/java/17.0.9-zulu"
 }
 ```
 
@@ -154,7 +154,7 @@ which mvn
 
 模块间依赖顺序如下：
 ```
-1. bladex-framework      ← 基础框架，最先编译
+1. bladex-framework  ← 基础框架，最先编译
 2. blade-common          ← 通用工具
 3. blade-service-api     ← Blade 服务 API 定义
 4. trade-service-api     ← 交易服务 API 定义
@@ -347,7 +347,7 @@ mysql -u root -p < doc/sql/mysql/bladex.sql
 
 ### 1. 编译错误: 找不到符号
 - 确保已执行 `mvn clean install` 安装所有依赖
-- 检查 Java 版本是否为 1.8
+- 检查 Java 版本是否为 17
 
 ### 2. 启动失败: 端口已被占用
 - 修改配置文件中的端口号

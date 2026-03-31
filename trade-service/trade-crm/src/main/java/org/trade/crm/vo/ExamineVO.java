@@ -18,13 +18,12 @@ package org.trade.crm.vo;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.crm.enums.ExamineStatus;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.util.Date;
 
@@ -35,7 +34,7 @@ import java.util.Date;
  * @since 2024-05-11
  */
 @Data
-@ApiModel(value = "审核对象", description = "审核")
+@Schema(description = "审核对象", description = "审核")
 public class ExamineVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 
@@ -44,18 +43,18 @@ public class ExamineVO implements Serializable {
 	 */
 	@NotNull(message = "{param.not_null}")
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "审核ID", required = true)
+	@Schema(description = "审核ID", requiredMode = Schema.RequiredMode.REQUIRED)
 	private Long id;
 	/**
 	 * 状态
 	 */
 	@NotNull(message = "{param.not_null}")
-	@ApiModelProperty(value = "状态", required = true)
+	@Schema(description = "状态", requiredMode = Schema.RequiredMode.REQUIRED)
 	private ExamineStatus status;
 	/**
 	 * 备注
 	 */
-	@ApiModelProperty(value = "备注")
+	@Schema(description = "备注")
 	private String remark;
 
 }

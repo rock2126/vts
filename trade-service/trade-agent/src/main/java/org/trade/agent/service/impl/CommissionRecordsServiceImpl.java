@@ -58,7 +58,7 @@ import org.trade.agent.util.TimePeriod;
 import org.trade.agent.util.TimePeriodHelper;
 import org.trade.agent.vo.*;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 import java.time.temporal.TemporalAdjusters;

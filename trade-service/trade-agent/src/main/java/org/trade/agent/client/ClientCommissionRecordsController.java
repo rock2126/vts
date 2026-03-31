@@ -17,8 +17,8 @@
 package org.trade.agent.client;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.mp.support.Condition;
@@ -45,7 +45,7 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 @RequestMapping("agent/commissionRecords")
-@Api(value = "代理商后台返佣记录", tags = "代理商后台返佣记录")
+@Tag(name = "代理商后台返佣记录", name = "代理商后台返佣记录")
 public class ClientCommissionRecordsController extends BladeController {
 
 	private final ICommissionRecordsService commissionRecordsService;
@@ -55,7 +55,7 @@ public class ClientCommissionRecordsController extends BladeController {
 	 * 代理商返佣记录表 自定义分页
 	 */
 	@GetMapping("/commissionRecordsPage")
-	@ApiOperation(value = "代理商返佣记录", notes = "传入commissionRecords")
+	@Operation(summary = "代理商返佣记录", description = "传入commissionRecords")
 	public R<IPage<CommissionRecordsVO>> page(CommissionRecordsDTO commissionRecordsDTO, Query query) {
 		commissionRecordsDTO.setSourceType(SourceEnum.AGENT);
 		IPage<CommissionRecordsVO> pages = commissionRecordsService.selectCommissionRecordsPage(Condition.getPage(query), commissionRecordsDTO);
@@ -64,7 +64,7 @@ public class ClientCommissionRecordsController extends BladeController {
 
 
 	@GetMapping("/commissionRecordsCount")
-	@ApiOperation(value = "返佣统计", notes = "传入commissionRecords")
+	@Operation(summary = "返佣统计", description = "传入commissionRecords")
 	public R<CommissionRecordsCountVO> commissionRecordsCount(CommissionRecordsDTO commissionRecordsDTO, Query query) {
 		commissionRecordsDTO.setSourceType(SourceEnum.AGENT);
 		CommissionRecordsCountVO commissionRecordsCountVO = commissionRecordsService.commissionRecordsCount(commissionRecordsDTO);

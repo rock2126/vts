@@ -18,8 +18,8 @@ package org.springblade.core.log.controller;
 
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.AllArgsConstructor;
 import org.springblade.core.log.model.LogApi;
 import org.springblade.core.log.service.ILogApiService;
@@ -47,7 +47,7 @@ import java.util.Map;
 @AllArgsConstructor
 @RequestMapping("/api")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
-@Api(value = "API日志", tags = "API日志接口")
+@Tag(name = "API日志", name = "API日志接口")
 public class LogApiController {
 
 	private final ILogApiService logService;
@@ -56,7 +56,7 @@ public class LogApiController {
 	 * API日志-查询单条
 	 */
 	@GetMapping("/detail")
-	@ApiOperation(value = "API日志-查询单条", notes = "传入LogApi")
+	@Operation(summary = "API日志-查询单条", description = "传入LogApi")
 	public R<LogApi> detail(LogApi log) {
 		return R.data(logService.getOne(Condition.getQueryWrapper(log)));
 	}
@@ -66,7 +66,7 @@ public class LogApiController {
 	 */
 	@GetMapping("/list")
 	@PreAuth(RoleConstant.HAS_ROLE_ADMIN)
-	@ApiOperation(value = "API日志-查询多条(分页)", notes = "传入参数")
+	@Operation(summary = "API日志-查询多条(分页)", description = "传入参数")
 	public R<IPage<LogApi>> list(@ApiIgnore @RequestParam Map<String, Object> log, Query query) {
 		IPage<LogApi> pages = logService.page(Condition.getPage(query.setDescs("create_time")), Condition.getQueryWrapper(log, LogApi.class));
 		return R.data(pages);

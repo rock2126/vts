@@ -18,9 +18,9 @@ package org.springblade.plugin.email.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.mp.support.Condition;
@@ -33,7 +33,7 @@ import org.springblade.plugin.email.vo.EmailOutboxVO;
 import org.springblade.plugin.email.wrapper.EmailOutboxWrapper;
 import org.springframework.web.bind.annotation.*;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 /**
  * 发件箱 控制器
@@ -44,7 +44,7 @@ import javax.validation.Valid;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/outbox")
-@Api(value = "发件箱", tags = "发件箱接口")
+@Tag(name = "发件箱", name = "发件箱接口")
 public class EmailOutboxController extends BladeController {
 
 	private final IEmailOutboxService emailOutboxService;
@@ -54,7 +54,7 @@ public class EmailOutboxController extends BladeController {
 	 */
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "详情", notes = "传入emailOutbox")
+	@Operation(summary = "详情", description = "传入emailOutbox")
 	public R<EmailOutboxVO> detail(EmailOutbox emailOutbox) {
 		EmailOutbox detail = emailOutboxService.getOne(Condition.getQueryWrapper(emailOutbox));
 		return R.data(EmailOutboxWrapper.build().entityVO(detail));
@@ -65,7 +65,7 @@ public class EmailOutboxController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "分页", notes = "传入emailOutbox")
+	@Operation(summary = "分页", description = "传入emailOutbox")
 	public R<IPage<EmailOutboxVO>> list(EmailOutbox emailOutbox, Query query) {
 		IPage<EmailOutbox> pages = emailOutboxService.getEmailOutboxPage(query, emailOutbox);
 		return R.data(EmailOutboxWrapper.build().pageVO(pages));
@@ -77,7 +77,7 @@ public class EmailOutboxController extends BladeController {
 	 */
 	@GetMapping("/page")
 	@ApiOperationSupport(order = 3)
-	@ApiOperation(value = "分页", notes = "传入emailOutbox")
+	@Operation(summary = "分页", description = "传入emailOutbox")
 	public R<IPage<EmailOutboxVO>> page(EmailOutboxVO emailOutbox, Query query) {
 		IPage<EmailOutboxVO> pages = emailOutboxService.selectEmailOutboxPage(Condition.getPage(query), emailOutbox);
 		return R.data(pages);
@@ -89,7 +89,7 @@ public class EmailOutboxController extends BladeController {
 	 */
 	@PostMapping("/submitAndSend")
 	@ApiOperationSupport(order = 6)
-	@ApiOperation(value = "新增或修改", notes = "传入emailOutbox")
+	@Operation(summary = "新增或修改", description = "传入emailOutbox")
 	public R submit(@Valid @RequestBody EmailOutbox emailOutbox) {
 		return R.status(emailOutboxService.submitAndSend(emailOutbox));
 	}
@@ -100,8 +100,8 @@ public class EmailOutboxController extends BladeController {
 	 */
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 7)
-	@ApiOperation(value = "逻辑删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	@Operation(summary = "逻辑删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		return R.status(emailOutboxService.deleteLogic(Func.toLongList(ids)));
 	}
 
@@ -111,8 +111,8 @@ public class EmailOutboxController extends BladeController {
 	 */
 	@PostMapping("/sendMsg")
 	@ApiOperationSupport(order = 8)
-	@ApiOperation(value = "调试发送邮件", notes = "传入id")
-	public R sendMsg(@ApiParam(value = "邮箱配置Id", required = true) @RequestParam Long id, @ApiParam(value = "收件人", required = true) @RequestParam String toUser) {
+	@Operation(summary = "调试发送邮件", description = "传入id")
+	public R sendMsg(@Parameter(description = "邮箱配置Id", required = true) @RequestParam Long id, @Parameter(description = "收件人", required = true) @RequestParam String toUser) {
 		return R.status(emailOutboxService.sendMsg(id, toUser));
 	}
 }

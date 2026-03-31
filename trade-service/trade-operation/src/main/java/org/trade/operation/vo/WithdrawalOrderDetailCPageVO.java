@@ -18,8 +18,7 @@ package org.trade.operation.vo;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -27,73 +26,73 @@ import java.math.BigDecimal;
 import java.util.Date;
 
 @Data
-@ApiModel(value = "出金订单明细VO", description = "出金订单明细VO")
+@Schema(description = "出金订单明细VO", description = "出金订单明细VO")
 public class WithdrawalOrderDetailCPageVO implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty(value = "用户渠道")
+	@Schema(description = "用户渠道")
 	private Long channelId;
 
-	@ApiModelProperty(value = "支付渠道")
+	@Schema(description = "支付渠道")
 	private String channelName;
 
 
-	@ApiModelProperty(value = "姓")
+	@Schema(description = "姓")
 	private String lastName;
 
-	@ApiModelProperty(value = "名字")
+	@Schema(description = "名字")
 	private String firstName;
 
-	@ApiModelProperty(value = "用户UID")
+	@Schema(description = "用户UID")
 	private String account;
 
-	@ApiModelProperty(value = "交易账户")
+	@Schema(description = "交易账户")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long tradeAccountId;
 
-	@ApiModelProperty(value = "手机号")
+	@Schema(description = "手机号")
 	private String phone;
 
-	@ApiModelProperty(value = "邮箱")
+	@Schema(description = "邮箱")
 	private String email;
 
-	@ApiModelProperty(value = "订单时间")
+	@Schema(description = "订单时间")
 	private String orderTime;
 
-	@ApiModelProperty(value = "累计订单数")
+	@Schema(description = "累计订单数")
 	private Long orderQuantity;
 
-	@ApiModelProperty(value = "成功订单数")
+	@Schema(description = "成功订单数")
 	private Long successOrderQuantity;
 
-	@ApiModelProperty(value = "累计出金")
+	@Schema(description = "累计出金")
 	private BigDecimal totalWithdrawalAmount;
 
-	@ApiModelProperty(value = "出金金额")
+	@Schema(description = "出金金额")
 	private BigDecimal baseOrderAmount;
 
-	@ApiModelProperty(value = "实际出金")
+	@Schema(description = "实际出金")
 	private BigDecimal baseReceiptAmount;
 
-	@ApiModelProperty(value = "基准货币单位")
+	@Schema(description = "基准货币单位")
 	private String baseCurrency;
 
-	@ApiModelProperty(value = "出金手续费")
+	@Schema(description = "出金手续费")
 	private BigDecimal baseHandlingFee;
 
-	@ApiModelProperty(value = "出金后结余")
+	@Schema(description = "出金后结余")
 	private BigDecimal balance;
 
 
-	@ApiModelProperty(value = "地址")
+	@Schema(description = "地址")
 	private String address;
 
-	@ApiModelProperty(value = "用户ID")
+	@Schema(description = "用户ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long userId;
 
-	@ApiModelProperty(value = "注册时间")
+	@Schema(description = "注册时间")
 	private Date regTime;
 
 

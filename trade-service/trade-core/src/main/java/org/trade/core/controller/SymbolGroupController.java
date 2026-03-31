@@ -19,9 +19,9 @@ package org.trade.core.controller;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.mp.support.Condition;
@@ -38,7 +38,7 @@ import org.trade.core.vo.SymbolGroupVO;
 import org.trade.core.wrapper.SymbolGroupWrapper;
 import springfox.documentation.annotations.ApiIgnore;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Map;
 
@@ -51,7 +51,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("trade/symbolGroup")
-@Api(value = "交易品种组", tags = "交易品种组接口")
+@Tag(name = "交易品种组", name = "交易品种组接口")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class SymbolGroupController extends BladeController {
 
@@ -62,7 +62,7 @@ public class SymbolGroupController extends BladeController {
 	 */
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "详情", notes = "传入symbolGroup")
+	@Operation(summary = "详情", description = "传入symbolGroup")
 	public R<SymbolGroupVO> detail(SymbolGroupEntity symbolGroup) {
 		SymbolGroupEntity detail = symbolGroupService.getOne(Condition.getQueryWrapper(symbolGroup));
 		return R.data(SymbolGroupWrapper.build().entityVO(detail));
@@ -72,7 +72,7 @@ public class SymbolGroupController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "分页", notes = "传入symbolGroup")
+	@Operation(summary = "分页", description = "传入symbolGroup")
 	public R<List<SymbolGroupVO>> list(@ApiIgnore @RequestParam Map<String, Object> symbolGroup, BladeUser bladeUser) {
 		QueryWrapper<SymbolGroupEntity> queryWrapper = Condition.getQueryWrapper(symbolGroup, SymbolGroupEntity.class);
 		List<SymbolGroupEntity> list = symbolGroupService.list(queryWrapper);
@@ -84,7 +84,7 @@ public class SymbolGroupController extends BladeController {
 	 */
 	@GetMapping("/page")
 	@ApiOperationSupport(order = 3)
-	@ApiOperation(value = "分页", notes = "传入symbolGroup")
+	@Operation(summary = "分页", description = "传入symbolGroup")
 	public R<IPage<SymbolGroupVO>> page(SymbolGroupVO symbolGroup, Query query) {
 		IPage<SymbolGroupVO> pages = symbolGroupService.selectSymbolGroupPage(Condition.getPage(query), symbolGroup);
 		return R.data(pages);
@@ -95,7 +95,7 @@ public class SymbolGroupController extends BladeController {
 	 */
 	@PostMapping("/save")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "新增", notes = "传入symbolGroup")
+	@Operation(summary = "新增", description = "传入symbolGroup")
 	public R save(@Valid @RequestBody SymbolGroupEntity symbolGroup) {
 		return R.status(symbolGroupService.save(symbolGroup));
 	}
@@ -105,7 +105,7 @@ public class SymbolGroupController extends BladeController {
 	 */
 	@PostMapping("/update")
 	@ApiOperationSupport(order = 5)
-	@ApiOperation(value = "修改", notes = "传入symbolGroup")
+	@Operation(summary = "修改", description = "传入symbolGroup")
 	public R update(@Valid @RequestBody SymbolGroupEntity symbolGroup) {
 		return R.status(symbolGroupService.updateById(symbolGroup));
 	}
@@ -115,7 +115,7 @@ public class SymbolGroupController extends BladeController {
 	 */
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 6)
-	@ApiOperation(value = "新增或修改", notes = "传入symbolGroup")
+	@Operation(summary = "新增或修改", description = "传入symbolGroup")
 	public R submit(@Valid @RequestBody SymbolGroupEntity symbolGroup) {
 		return R.status(symbolGroupService.saveOrUpdate(symbolGroup));
 	}
@@ -125,8 +125,8 @@ public class SymbolGroupController extends BladeController {
 	 */
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 7)
-	@ApiOperation(value = "删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	@Operation(summary = "删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		return R.status(symbolGroupService.removeByIds(Func.toLongList(ids)));
 	}
 
@@ -135,7 +135,7 @@ public class SymbolGroupController extends BladeController {
 	 */
 	@GetMapping("/tree")
 	@ApiOperationSupport(order = 8)
-	@ApiOperation(value = "树形结构", notes = "树形结构")
+	@Operation(summary = "树形结构", description = "树形结构")
 	public R<List<SymbolGroupVO>> tree(String tenantId, BladeUser bladeUser) {
 		List<SymbolGroupVO> tree = symbolGroupService.tree();
 		return R.data(tree);

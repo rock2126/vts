@@ -16,7 +16,7 @@
  */
 package org.trade.payment.dto;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.payment.enums.DFOrdrderSatusEnum;
 
@@ -32,38 +32,38 @@ public class DepositFillOrderSearchDTO {
 	/**
 	 * 补单订单号
 	 */
-	@ApiModelProperty(value = "补单订单号")
+	@Schema(description = "补单订单号")
 	private String fillOrderNo;
 
 
-	@ApiModelProperty(value = "客户订单号")
+	@Schema(description = "客户订单号")
 	private String userOrderNo;
 
 	/**
 	 * 客户账户
 	 */
-	@ApiModelProperty(value = "客户账户")
+	@Schema(description = "客户账户")
 	private String account;
 	/**
 	 * 交易账户ID
 	 */
-	@ApiModelProperty(value = "交易账户ID")
+	@Schema(description = "交易账户ID")
 	private Long tradeAccountId;
 
 
-	@ApiModelProperty("补单状态")
+	@Schema("补单状态")
 	private DFOrdrderSatusEnum status;
 
-	@ApiModelProperty("创建开始时间")
+	@Schema("创建开始时间")
 	private String createStartTime;
 
-	@ApiModelProperty("创建结束时间")
+	@Schema("创建结束时间")
 	private String createEndTime;
 
-	@ApiModelProperty("到账开始时间")
+	@Schema("到账开始时间")
 	private String receiptStartTime;
 
-	@ApiModelProperty("到账结束时间")
+	@Schema("到账结束时间")
 	private String receiptEndTime;
 
 }

@@ -11,7 +11,7 @@ import com.baomidou.mybatisplus.extension.handlers.FastjsonTypeHandler;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.springblade.core.mp.base.BaseEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -31,13 +31,13 @@ public class TenantLicense extends TenantEntity {
 
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty("授权租户ID")
+	@Schema("授权租户ID")
 	private String limitTenantId;
 
 	/**
 	 * license类型
 	 */
-	@ApiModelProperty("license类型")
+	@Schema("license类型")
 	private String licenseType;
 
 	/**
@@ -49,26 +49,26 @@ public class TenantLicense extends TenantEntity {
 	@JsonFormat(
 			pattern = "yyyy-MM-dd HH:mm:ss"
 	)
-	@ApiModelProperty("有效期")
+	@Schema("有效期")
 	private Date validateDate;
 
 	/**
 	 * 机构限制
 	 */
-	@ApiModelProperty("机构限制")
+	@Schema("机构限制")
 	private String limitDept;
 
 	/**
 	 * License参数
 	 */
-	@ApiModelProperty("License参数")
+	@Schema("License参数")
 	@TableField(typeHandler = FastjsonTypeHandler.class)
 	private Object licenseParams;
 
 	/**
 	 * 备注
 	 */
-	@ApiModelProperty("备注")
+	@Schema("备注")
 	private String remark;
 
 

@@ -20,7 +20,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.trade.agent.entity.AgentTradeSymbolGroupEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -40,32 +40,32 @@ import java.util.List;
 public class AgentTradeSymbolGroupVO extends AgentTradeSymbolGroupEntity {
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 
 	/**
 	 * 父级ID
 	 */
-	@ApiModelProperty(value = "父级ID")
+	@Schema(description = "父级ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long parentId;
 	/**
 	 * 组名称
 	 */
-	@ApiModelProperty(value = "组名称")
+	@Schema(description = "组名称")
 	private String groupName;
 	/**
 	 * 备注
 	 */
-	@ApiModelProperty(value = "备注")
+	@Schema(description = "备注")
 	private String remark;
 
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty(value = "交易品种列表")
+	@Schema(description = "交易品种列表")
 	private List<AgentTradeSymbolsEntity> symbolList;
 
-	@ApiModelProperty(value = "子级交易品种组列表")
+	@Schema(description = "子级交易品种组列表")
 	private List<AgentTradeSymbolGroupVO> children=new ArrayList<>();
 }

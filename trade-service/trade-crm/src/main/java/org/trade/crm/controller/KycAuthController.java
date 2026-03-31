@@ -18,9 +18,9 @@ package org.trade.crm.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.mp.support.Condition;
@@ -36,7 +36,7 @@ import org.trade.crm.vo.KycAuthVO;
 import org.trade.crm.wrapper.KycAuthWrapper;
 import springfox.documentation.annotations.ApiIgnore;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.Map;
 
 /**
@@ -48,7 +48,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("crm/kycAuth")
-@Api(value = "KYC身份认证", tags = "KYC身份认证接口")
+@Tag(name = "KYC身份认证", name = "KYC身份认证接口")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class KycAuthController extends BladeController {
 
@@ -59,7 +59,7 @@ public class KycAuthController extends BladeController {
 	 */
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "详情", notes = "传入kycAuth")
+	@Operation(summary = "详情", description = "传入kycAuth")
 	public R<KycAuthVO> detail(KycAuthEntity kycAuth) {
 		KycAuthEntity detail = kycAuthService.getOne(Condition.getQueryWrapper(kycAuth));
 		return R.data(KycAuthWrapper.build().entityVO(detail));
@@ -69,7 +69,7 @@ public class KycAuthController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "分页", notes = "传入kycAuth")
+	@Operation(summary = "分页", description = "传入kycAuth")
 	public R<IPage<KycAuthVO>> list(@ApiIgnore @RequestParam Map<String, Object> kycAuth, Query query) {
 		IPage<KycAuthEntity> pages = kycAuthService.page(Condition.getPage(query), Condition.getQueryWrapper(kycAuth, KycAuthEntity.class));
 		return R.data(KycAuthWrapper.build().pageVO(pages));
@@ -80,7 +80,7 @@ public class KycAuthController extends BladeController {
 	 */
 	@GetMapping("/page")
 	@ApiOperationSupport(order = 3)
-	@ApiOperation(value = "分页", notes = "传入kycAuth")
+	@Operation(summary = "分页", description = "传入kycAuth")
 	public R<IPage<KycAuthVO>> page(KycAuthVO kycAuth, Query query) {
 		IPage<KycAuthVO> pages = kycAuthService.selectKycAuthPage(Condition.getPage(query), kycAuth);
 		return R.data(pages);
@@ -91,7 +91,7 @@ public class KycAuthController extends BladeController {
 	 */
 	@PostMapping("/save")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "新增", notes = "传入kycAuth")
+	@Operation(summary = "新增", description = "传入kycAuth")
 	public R save(@Valid @RequestBody KycAuthEntity kycAuth) {
 		return R.status(kycAuthService.save(kycAuth));
 	}
@@ -101,7 +101,7 @@ public class KycAuthController extends BladeController {
 	 */
 	@PostMapping("/update")
 	@ApiOperationSupport(order = 5)
-	@ApiOperation(value = "修改", notes = "传入kycAuth")
+	@Operation(summary = "修改", description = "传入kycAuth")
 	public R update(@Valid @RequestBody KycAuthEntity kycAuth) {
 		return R.status(kycAuthService.updateById(kycAuth));
 	}
@@ -111,7 +111,7 @@ public class KycAuthController extends BladeController {
 	 */
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 6)
-	@ApiOperation(value = "新增或修改", notes = "传入kycAuth")
+	@Operation(summary = "新增或修改", description = "传入kycAuth")
 	public R submit(@Valid @RequestBody KycAuthEntity kycAuth) {
 		return R.status(kycAuthService.saveOrUpdate(kycAuth));
 	}
@@ -121,8 +121,8 @@ public class KycAuthController extends BladeController {
 	 */
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 7)
-	@ApiOperation(value = "删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	@Operation(summary = "删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		return R.status(kycAuthService.removeByIds(Func.toLongList(ids)));
 	}
 

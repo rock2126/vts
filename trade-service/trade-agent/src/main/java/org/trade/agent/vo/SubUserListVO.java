@@ -16,7 +16,7 @@
  */
 package org.trade.agent.vo;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.trade.agent.entity.UsersEntity;
@@ -37,43 +37,43 @@ public class SubUserListVO extends UsersEntity {
 	/**
 	 * 交易手数
 	 */
-	@ApiModelProperty(value = "交易手数")
+	@Schema(description = "交易手数")
 	private Integer tradeVolume;
 	/**
 	 * 总入金
 	 */
-	@ApiModelProperty(value = "总入金")
+	@Schema(description = "总入金")
 	private BigDecimal totalDeposit;
 	/**
 	 * 总出金
 	 */
-	@ApiModelProperty(value = "总出金")
+	@Schema(description = "总出金")
 	private BigDecimal totalWithdrawal;
 	/**
 	 * 净入金
 	 */
-	@ApiModelProperty(value = "净入金")
+	@Schema(description = "净入金")
 	private BigDecimal netDeposit;
 
-	@ApiModelProperty(value = "产生佣金")
+	@Schema(description = "产生佣金")
 	private BigDecimal generateCommission;
 
-	@ApiModelProperty(value = "名下客户累计产生佣金")
+	@Schema(description = "名下客户累计产生佣金")
 	private BigDecimal accumulatedCommission;
 
-	@ApiModelProperty(value = "交易手续费")
+	@Schema(description = "交易手续费")
 	private BigDecimal handlingFee;
 
-	@ApiModelProperty(value = "钱包余额")
+	@Schema(description = "钱包余额")
 	private BigDecimal walletBalance;
 
-	@ApiModelProperty(value = "未返佣余额")
+	@Schema(description = "未返佣余额")
 	private BigDecimal unsettledRebateBalance;
 
-	@ApiModelProperty(value = "客户数量")
+	@Schema(description = "客户数量")
 	private Long numberOfCustomers;
 
-	@ApiModelProperty(value = "是否有子级,true有,false没有")
+	@Schema(description = "是否有子级,true有,false没有")
 	private Boolean hasChildren;
 
 }

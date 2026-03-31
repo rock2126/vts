@@ -1,18 +1,27 @@
-/*
- *      Copyright (c) 2018-2028, Chill Zhuang All rights reserved.
- *
- *  Redistribution and use in source and binary forms, with or without
- *  modification, are permitted provided that the following conditions are met:
- *
- *  Redistributions of source code must retain the above copyright notice,
- *  this list of conditions and the following disclaimer.
- *  Redistributions in binary form must reproduce the above copyright
- *  notice, this list of conditions and the following disclaimer in the
- *  documentation and/or other materials provided with the distribution.
- *  Neither the name of the dreamlu.net developer nor the names of its
- *  contributors may be used to endorse or promote products derived from
- *  this software without specific prior written permission.
- *  Author: Chill 庄骞 (smallchill@163.com)
+/**
+ * BladeX Commercial License Agreement
+ * Copyright (c) 2018-2099, https://bladex.cn. All rights reserved.
+ * <p>
+ * Use of this software is governed by the Commercial License Agreement
+ * obtained after purchasing a license from BladeX.
+ * <p>
+ * 1. This software is for development use only under a valid license
+ * from BladeX.
+ * <p>
+ * 2. Redistribution of this software's source code to any third party
+ * without a commercial license is strictly prohibited.
+ * <p>
+ * 3. Licensees may copyright their own code but cannot use segments
+ * from this software for such purposes. Copyright of this software
+ * remains with BladeX.
+ * <p>
+ * Using this software signifies agreement to this License, and the software
+ * must not be used for illegal purposes.
+ * <p>
+ * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY. The author is
+ * not liable for any claims arising from secondary or illegal development.
+ * <p>
+ * Author: Chill Zhuang (bladejava@qq.com)
  */
 package org.springblade.core.tool.jackson;
 
@@ -30,6 +39,8 @@ import org.springframework.lang.Nullable;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.Reader;
+import java.io.Serial;
 import java.text.SimpleDateFormat;
 import java.time.ZoneId;
 import java.util.*;
@@ -380,6 +391,106 @@ public class JsonUtil {
 	}
 
 	/**
+	 * 将json反序列化成对象
+	 *
+	 * @param content  bytes
+	 * @param javaType JavaType
+	 * @param <T>      T 泛型标记
+	 * @return Bean
+	 */
+	@Nullable
+	public static <T> T readValue(@Nullable byte[] content, JavaType javaType) {
+		if (content == null || content.length == 0) {
+			return null;
+		}
+		try {
+			return getInstance().readValue(content, javaType);
+		} catch (IOException e) {
+			throw Exceptions.unchecked(e);
+		}
+	}
+
+	/**
+	 * 将json反序列化成对象
+	 *
+	 * @param jsonString jsonString
+	 * @param javaType   JavaType
+	 * @param <T>        T 泛型标记
+	 * @return Bean
+	 */
+	@Nullable
+	public static <T> T readValue(@Nullable String jsonString, JavaType javaType) {
+		if (StringUtil.isBlank(jsonString)) {
+			return null;
+		}
+		try {
+			return getInstance().readValue(jsonString, javaType);
+		} catch (IOException e) {
+			throw Exceptions.unchecked(e);
+		}
+	}
+
+	/**
+	 * 将json反序列化成对象
+	 *
+	 * @param in       InputStream
+	 * @param javaType JavaType
+	 * @param <T>      T 泛型标记
+	 * @return Bean
+	 */
+	@Nullable
+	public static <T> T readValue(@Nullable InputStream in, JavaType javaType) {
+		if (in == null) {
+			return null;
+		}
+		try {
+			return getInstance().readValue(in, javaType);
+		} catch (IOException e) {
+			throw Exceptions.unchecked(e);
+		}
+	}
+
+	/**
+	 * 将java.io.Reader反序列化成对象
+	 *
+	 * @param reader   java.io.Reader
+	 * @param javaType JavaType
+	 * @param <T>      T 泛型标记
+	 * @return Bean
+	 */
+	@Nullable
+	public static <T> T readValue(@Nullable Reader reader, JavaType javaType) {
+		if (reader == null) {
+			return null;
+		}
+		try {
+			return getInstance().readValue(reader, javaType);
+		} catch (IOException e) {
+			throw Exceptions.unchecked(e);
+		}
+	}
+
+	/**
+	 * clazz 获取 JavaType
+	 *
+	 * @param clazz Class
+	 * @return MapType
+	 */
+	public static JavaType getType(Class<?> clazz) {
+		return getInstance().getTypeFactory().constructType(clazz);
+	}
+
+	/**
+	 * 封装 map type，keyClass String
+	 *
+	 * @param valueClass value 类型
+	 * @return MapType
+	 */
+	public static MapType getMapType(Class<?> valueClass) {
+		return getMapType(String.class, valueClass);
+	}
+
+	/**
 	 * 封装 map type
 	 *
 	 * @param keyClass   key 类型
@@ -460,6 +571,42 @@ public class JsonUtil {
 	/**
 	 * 读取集合
 	 *
+	 * @param content    InputStream
+	 * @param valueClass 值类型
+	 * @param <V>        泛型
+	 * @return 集合
+	 */
+	public static <V> Map<String, V> readMap(@Nullable InputStream content, Class<?> valueClass) {
+		return readMap(content, String.class, valueClass);
+	}
+
+	/**
+	 * 读取集合
+	 *
+	 * @param reader     java.io.Reader
+	 * @param valueClass 值类型
+	 * @param <V>        泛型
+	 * @return 集合
+	 */
+	public static <V> Map<String, V> readMap(@Nullable Reader reader, Class<?> valueClass) {
+		return readMap(reader, String.class, valueClass);
+	}
+
+	/**
+	 * 读取集合
+	 *
+	 * @param content    bytes
+	 * @param valueClass 值类型
+	 * @param <V>        泛型
+	 * @return 集合
+	 */
+	public static <V> Map<String, V> readMap(@Nullable String content, Class<?> valueClass) {
+		return readMap(content, String.class, valueClass);
+	}
+
+	/**
+	 * 读取集合
+	 *
 	 * @param content    bytes
 	 * @param keyClass   key类型
 	 * @param valueClass 值类型
@@ -502,6 +649,27 @@ public class JsonUtil {
 	/**
 	 * 读取集合
 	 *
+	 * @param reader     java.io.Reader
+	 * @param keyClass   key类型
+	 * @param valueClass 值类型
+	 * @param <K>        泛型
+	 * @param <V>        泛型
+	 * @return 集合
+	 */
+	public static <K, V> Map<K, V> readMap(@Nullable Reader reader, Class<?> keyClass, Class<?> valueClass) {
+		if (reader == null) {
+			return Collections.emptyMap();
+		}
+		try {
+			return getInstance().readValue(reader, getMapType(keyClass, valueClass));
+		} catch (IOException e) {
+			throw Exceptions.unchecked(e);
+		}
+	}
+
+	/**
+	 * 读取集合
+	 *
 	 * @param content    bytes
 	 * @param keyClass   key类型
 	 * @param valueClass 值类型
@@ -526,8 +694,50 @@ public class JsonUtil {
 	 * @param content bytes
 	 * @return 集合
 	 */
+	public static Map<String, Object> readMap(@Nullable byte[] content) {
+		return readMap(content, Object.class);
+	}
+
+	/**
+	 * 读取集合
+	 *
+	 * @param content bytes
+	 * @return 集合
+	 */
 	public static Map<String, Object> readMap(@Nullable String content) {
 		return readMap(content, String.class, Object.class);
+	}
+
+	/**
+	 * 读取集合
+	 *
+	 * @param content InputStream
+	 * @return 集合
+	 */
+	public static Map<String, Object> readMap(@Nullable InputStream content) {
+		return readMap(content, Object.class);
+	}
+
+	/**
+	 * 读取集合
+	 *
+	 * @param reader java.io.Reader
+	 * @return 集合
+	 */
+	public static Map<String, Object> readMap(@Nullable Reader reader) {
+		return readMap(reader, Object.class);
+	}
+
+	/**
+	 * 读取集合
+	 *
+	 * @param content    bytes
+	 * @param valueClass 值类型
+	 * @param <V>        泛型
+	 * @return 集合
+	 */
+	public static <V> Map<String, V> readMap(@Nullable byte[] content, Class<?> valueClass) {
+		return readMap(content, String.class, valueClass);
 	}
 
 	/**
@@ -541,11 +751,40 @@ public class JsonUtil {
 			return Collections.emptyList();
 		}
 		try {
-			return getInstance().readValue(content, new TypeReference<List<Map<String, Object>>>() {
-			});
+			return getInstance().readValue(content, getListType(Map.class));
 		} catch (IOException e) {
 			throw Exceptions.unchecked(e);
 		}
+	}
+
+	/**
+	 * 封装参数化类型
+	 *
+	 * <p>
+	 * 例如： Map.class, String.class, String.class 对应 Map[String, String]
+	 * </p>
+	 *
+	 * @param parametrized     泛型参数化
+	 * @param parameterClasses 泛型参数类型
+	 * @return JavaType
+	 */
+	public static JavaType getParametricType(Class<?> parametrized, Class<?>... parameterClasses) {
+		return getInstance().getTypeFactory().constructParametricType(parametrized, parameterClasses);
+	}
+
+	/**
+	 * 封装参数化类型，用来构造复杂的泛型
+	 *
+	 * <p>
+	 * 例如： Map.class, String.class, String.class 对应 Map[String, String]
+	 * </p>
+	 *
+	 * @param parametrized   泛型参数化
+	 * @param parameterTypes 泛型参数类型
+	 * @return JavaType
+	 */
+	public static JavaType getParametricType(Class<?> parametrized, JavaType... parameterTypes) {
+		return getInstance().getTypeFactory().constructParametricType(parametrized, parameterTypes);
 	}
 
 	/**
@@ -623,6 +862,13 @@ public class JsonUtil {
 		return getInstance().canSerialize(value.getClass());
 	}
 
+	/**
+	 * 将对象转成map形式
+	 *
+	 * @param content json字符串
+	 * @return {Map}
+	 */
+	@SuppressWarnings("unchecked")
 	public static Map<String, Object> toMap(String content) {
 		try {
 			return getInstance().readValue(content, Map.class);
@@ -632,6 +878,24 @@ public class JsonUtil {
 		return null;
 	}
 
+	/**
+	 * 将对象转成map形式
+	 *
+	 * @param bean 源对象
+	 * @return {Map}
+	 */
+	public static Map<String, Object> toMap(Object bean) {
+		return JsonUtil.convertValue(bean, JsonUtil.getMapType(Object.class));
+	}
+
+	/**
+	 * 将对象转成map形式
+	 *
+	 * @param content      json字符串
+	 * @param valueTypeRef 泛型类型
+	 * @param <T>          泛型
+	 * @return {Map}
+	 */
 	public static <T> Map<String, T> toMap(String content, Class<T> valueTypeRef) {
 		try {
 			Map<String, Map<String, Object>> map = getInstance().readValue(content, new TypeReference<Map<String, Map<String, Object>>>() {
@@ -651,15 +915,42 @@ public class JsonUtil {
 		return getInstance().convertValue(fromValue, toValueType);
 	}
 
+	// --------------------------------- objectMapper method start -----------------------------------------
 	public static ObjectMapper getInstance() {
 		return JacksonHolder.INSTANCE;
+	}
+
+	public static ObjectMapper getInstance(BladeJacksonProperties properties) {
+		return JacksonPropertyHolder.INSTANCE(properties);
 	}
 
 	private static class JacksonHolder {
 		private static final ObjectMapper INSTANCE = new JacksonObjectMapper();
 	}
 
+	private static class JacksonPropertyHolder {
+		private static ObjectMapper INSTANCE(BladeJacksonProperties properties) {
+			ObjectMapper objectMapper = new JacksonObjectMapper();
+			if (properties != null) {
+				//大数字 转 字符串
+				if (Boolean.TRUE.equals(properties.getBigNumToString())) {
+					objectMapper.registerModules(BladeNumberModule.INSTANCE);
+				}
+				//null 处理
+				if (Boolean.TRUE.equals(properties.getNullToEmpty())) {
+					objectMapper.setSerializerFactory(objectMapper.getSerializerFactory().withSerializerModifier(new BladeBeanSerializerModifier()));
+					objectMapper.getSerializerProvider().setNullValueSerializer(BladeBeanSerializerModifier.NullJsonSerializers.STRING_JSON_SERIALIZER);
+				}
+				// 敏感词处理
+				objectMapper.registerModule(BladeSensitiveModule.INSTANCE);
+			}
+			objectMapper.findAndRegisterModules();
+			return objectMapper;
+		}
+	}
+
 	private static class JacksonObjectMapper extends ObjectMapper {
+		@Serial
 		private static final long serialVersionUID = 4288193147502386170L;
 
 		private static final Locale CHINA = Locale.CHINA;
@@ -678,12 +969,9 @@ public class JsonUtil {
 			super.setTimeZone(TimeZone.getTimeZone(ZoneId.systemDefault()));
 			//序列化时，日期的统一格式
 			super.setDateFormat(new SimpleDateFormat(DateUtil.PATTERN_DATETIME, Locale.CHINA));
-			// 单引号
-			super.configure(JsonParser.Feature.ALLOW_SINGLE_QUOTES, true);
-			// 允许JSON字符串包含非引号控制字符（值小于32的ASCII字符，包含制表符和换行符）
+			//允许JSON字符串包含非引号控制字符（值小于32的ASCII字符，包含制表符和换行符）
 			super.configure(JsonReadFeature.ALLOW_UNESCAPED_CONTROL_CHARS.mappedFeature(), true);
 			super.configure(JsonReadFeature.ALLOW_BACKSLASH_ESCAPING_ANY_CHARACTER.mappedFeature(), true);
-			super.findAndRegisterModules();
 			//失败处理
 			super.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
 			super.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
@@ -692,7 +980,10 @@ public class JsonUtil {
 			//反序列化时，属性不存在的兼容处理s
 			super.getDeserializationConfig().withoutFeatures(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 			//日期格式化
-			super.registerModule(new BladeJavaTimeModule());
+			super.registerModule(BladeJavaTimeModule.INSTANCE);
+			//允许空字符串序列化为null对象
+			super.enable(DeserializationFeature.ACCEPT_EMPTY_STRING_AS_NULL_OBJECT);
+			//注册模块
 			super.findAndRegisterModules();
 		}
 
@@ -701,5 +992,6 @@ public class JsonUtil {
 			return new JacksonObjectMapper(this);
 		}
 	}
+	// --------------------------------- objectMapper method end -----------------------------------------
 
 }

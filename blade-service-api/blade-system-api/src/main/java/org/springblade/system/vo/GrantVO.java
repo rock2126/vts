@@ -16,7 +16,7 @@
  */
 package org.springblade.system.vo;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -31,19 +31,19 @@ import java.util.List;
 public class GrantVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty(value = "roleIds集合")
+	@Schema(description = "roleIds集合")
 	private List<Long> roleIds;
 
-	@ApiModelProperty(value = "menuIds集合")
+	@Schema(description = "menuIds集合")
 	private List<Long> menuIds;
 
-	@ApiModelProperty(value = "topMenuIds集合")
+	@Schema(description = "topMenuIds集合")
 	private List<Long> topMenuIds;
 
-	@ApiModelProperty(value = "dataScopeIds集合")
+	@Schema(description = "dataScopeIds集合")
 	private List<Long> dataScopeIds;
 
-	@ApiModelProperty(value = "apiScopeIds集合")
+	@Schema(description = "apiScopeIds集合")
 	private List<Long> apiScopeIds;
 
 }

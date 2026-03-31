@@ -20,10 +20,10 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.AllArgsConstructor;
 import org.springblade.core.mp.support.Condition;
 import org.springblade.core.mp.support.Query;
@@ -58,7 +58,7 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/search")
-@Api(value = "信息查询", tags = "信息查询")
+@Tag(name = "信息查询", name = "信息查询")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class SearchController {
 
@@ -75,7 +75,7 @@ public class SearchController {
 	 */
 	@GetMapping("/role")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "角色信息查询", notes = "传入roleName或者parentId")
+	@Operation(summary = "角色信息查询", description = "传入roleName或者parentId")
 	public R<List<RoleVO>> roleSearch(String roleName, Long parentId) {
 		return R.data(roleService.search(roleName, parentId));
 	}
@@ -85,7 +85,7 @@ public class SearchController {
 	 */
 	@GetMapping("/dept")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "部门信息查询", notes = "传入deptName或者parentId")
+	@Operation(summary = "部门信息查询", description = "传入deptName或者parentId")
 	public R<List<DeptVO>> deptSearch(String deptName, Long parentId) {
 		return R.data(deptService.search(deptName, parentId));
 	}
@@ -95,7 +95,7 @@ public class SearchController {
 	 */
 	@GetMapping("/post")
 	@ApiOperationSupport(order = 3)
-	@ApiOperation(value = "岗位信息查询", notes = "传入postName")
+	@Operation(summary = "岗位信息查询", description = "传入postName")
 	public R<IPage<PostVO>> postSearch(String postName, Query query) {
 		LambdaQueryWrapper<Post> queryWrapper = Wrappers.<Post>query().lambda();
 		if (Func.isNotBlank(postName)) {
@@ -108,15 +108,20 @@ public class SearchController {
 	/**
 	 * 用户列表查询
 	 */
-	@ApiImplicitParams({
+	@Parameters({
 		@ApiImplicitParam(name = "name", value = "人员姓名", paramType = "query", dataType = "string"),
 		@ApiImplicitParam(name = "deptName", value = "部门名称", paramType = "query", dataType = "string"),
 		@ApiImplicitParam(name = "postName", value = "职位名称", paramType = "query", dataType = "string"),
 		@ApiImplicitParam(name = "current", value = "当前页数", paramType = "query", dataType = "int"),
 		@ApiImplicitParam(name = "size", value = "每页数量", paramType = "query", dataType = "int")
+	})@Parameter,
+		@Parameter,
+		@Parameter,
+		@Parameter,
+		@Parameter
 	})
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "用户列表查询", notes = "用户列表查询")
+	@Operation(summary = "用户列表查询", description = "用户列表查询")
 	@GetMapping("/user")
 	public R<IPage<UserVO>> userSearch(@ApiIgnore UserVO user, @ApiIgnore Query query) {
 		return R.data(userService.selectUserSearch(user, query));

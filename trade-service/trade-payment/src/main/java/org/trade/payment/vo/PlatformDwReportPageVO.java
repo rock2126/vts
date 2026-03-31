@@ -16,7 +16,7 @@
  */
 package org.trade.payment.vo;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -34,72 +34,72 @@ public class PlatformDwReportPageVO{
 	/**
 	 * 入金币种
 	 */
-	@ApiModelProperty(value = "Statistics currency")
+	@Schema(description = "Statistics currency")
 	private String symbol;
 	/**
 	 * 统计日期
 	 */
-	@ApiModelProperty(value = "Statistics date")
+	@Schema(description = "Statistics date")
 	private String statisticsDate;
 
-	@ApiModelProperty(value = "Total number of orders")
+	@Schema(description = "Total number of orders")
 	private Long orderQuantity;
 
-	@ApiModelProperty(value = "Number of successful deposits")
+	@Schema(description = "Number of successful deposits")
 	private Long depositSuccessesQuantity;
 
 
-	@ApiModelProperty(value = "Number of successful withdrawals")
+	@Schema(description = "Number of successful withdrawals")
 	private Long withdrawalSuccessesQuantity;
 
 
-	@ApiModelProperty(value = "客户入金金额")
+	@Schema(description = "客户入金金额")
 	private BigDecimal customerDepositAmount;
 
 
 	/**
 	 * 客户入金手续费
 	 */
-	@ApiModelProperty(value = "客户入金手续费")
+	@Schema(description = "客户入金手续费")
 	private BigDecimal customerDepositFee;
 
 
 
 
-	@ApiModelProperty(value = "Customer withdrawal amount")
+	@Schema(description = "Customer withdrawal amount")
 	private BigDecimal customerWithdrawAmount;
 
 
 	/**
 	 * 客户出金手续费
 	 */
-	@ApiModelProperty(value = "Customer withdrawal fees")
+	@Schema(description = "Customer withdrawal fees")
 	private BigDecimal customerWithdrawFee;
 
 
 	/**
 	 * 客户到账金额
 	 */
-	@ApiModelProperty(value = "客户到账金额")
+	@Schema(description = "客户到账金额")
 	private BigDecimal customrReceiptAmount;
 
 	/**
 	 * 平台出金手续费
 	 */
-	@ApiModelProperty(value = "平台出金手续费")
+	@Schema(description = "平台出金手续费")
 	private BigDecimal platformWithdrawFee;
 
 
 
-	@ApiModelProperty(value = "平台入金手续费")
+	@Schema(description = "平台入金手续费")
 	private BigDecimal platformDepositFee;
 
 
-	@ApiModelProperty(value = "平台手续费合计")
+	@Schema(description = "平台手续费合计")
 	private BigDecimal platformTotalFee;
 
 
-	@ApiModelProperty(value = "平台结余")
+	@Schema(description = "平台结余")
 	private BigDecimal platformBalance;
 
 

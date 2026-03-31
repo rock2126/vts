@@ -20,7 +20,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.trade.agent.entity.AgentTradeAccountEntity;
@@ -37,11 +37,11 @@ public class AccountListVO {
 	private static final long serialVersionUID = 1L;
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "交易账户ID")
+	@Schema(description = "交易账户ID")
 	private Long tradeAccountId;
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "交易账户名称")
+	@Schema(description = "交易账户名称")
 	private String name;
 
 }

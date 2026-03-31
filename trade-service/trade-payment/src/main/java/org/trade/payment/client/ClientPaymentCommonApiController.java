@@ -19,9 +19,9 @@ package org.trade.payment.client;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.cregis.core.client.CregisClient;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.core.api.crypto.annotation.crypto.ApiCrypto;
 import org.springblade.core.api.crypto.annotation.decrypt.ApiDecryptAes;
@@ -49,7 +49,7 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 @RequestMapping("paymentClient/common")
-@Api(value = "客户端支付公共API", tags = "客户端支付公共API")
+@Tag(name = "客户端支付公共API", name = "客户端支付公共API")
 public class ClientPaymentCommonApiController extends BladeController {
 
 	private final IChannelConfigService channelConfigService;
@@ -58,7 +58,7 @@ public class ClientPaymentCommonApiController extends BladeController {
 
 	@GetMapping("/fundsMethodPageList")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "出金入金方式列表", notes = "列表分页")
+	@Operation(summary = "出金入金方式列表", description = "列表分页")
 	@ApiCrypto
 	public R<IPage<PaymentMethodVO>> depositMethodList(@ApiDecryptAes Query query, PaymentMethodDTO paymentMethodDTO) {
 		IPage<PaymentMethodVO> pages = channelConfigService.fundsMethodPageList(Condition.getPage(query), paymentMethodDTO);
@@ -69,9 +69,9 @@ public class ClientPaymentCommonApiController extends BladeController {
 	@Deprecated
 	@GetMapping("/paymentMethodList")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "出入金方式列表", notes = "")
+	@Operation(summary = "出入金方式列表", description = "")
 	@ApiCrypto
-	public R<List<PaymentTypeVO>> paymentTypeList(@ApiDecryptAes @ApiParam(value = "资金类型(1入金，2出金)", required = true) @RequestParam Integer fundsType) {
+	public R<List<PaymentTypeVO>> paymentTypeList(@ApiDecryptAes @Parameter(description = "资金类型(1入金，2出金)", required = true) @RequestParam Integer fundsType) {
 		return R.data(channelConfigService.paymentTypeList(fundsType));
 	}
 

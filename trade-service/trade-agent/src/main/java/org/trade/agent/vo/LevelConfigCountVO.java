@@ -20,7 +20,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.trade.agent.entity.LevelConfigEntity;
@@ -41,40 +41,40 @@ public class LevelConfigCountVO {
 	private static final long serialVersionUID = 1L;
 
 
-	@ApiModelProperty(value = "等级名称")
+	@Schema(description = "等级名称")
 	private String levelName;
 
-	@ApiModelProperty(value = "交易手数")
+	@Schema(description = "交易手数")
 	private BigDecimal tradeVolume;
 
-	@ApiModelProperty(value = "交易人数")
+	@Schema(description = "交易人数")
 	private Integer userCount;
 
-	@ApiModelProperty(value = "净入金")
+	@Schema(description = "净入金")
 	private BigDecimal netDeposit;
 
-	@ApiModelProperty(value = "净值")
+	@Schema(description = "净值")
 	private BigDecimal netValue;
 
-	@ApiModelProperty(value = "已实现交易手数")
+	@Schema(description = "已实现交易手数")
 	private BigDecimal achievedTradeVolume;
 
-	@ApiModelProperty(value = "已实现交易人数")
+	@Schema(description = "已实现交易人数")
 	private Integer achievedUserCount;
 
-	@ApiModelProperty(value = "已实现净入金")
+	@Schema(description = "已实现净入金")
 	private BigDecimal achievedNetDeposit;
 
-	@ApiModelProperty(value = "已实现净值")
+	@Schema(description = "已实现净值")
 	private BigDecimal achievedNetValue;
 
-	@ApiModelProperty(value = "统计周期剩余天数")
+	@Schema(description = "统计周期剩余天数")
 	private Long remainingDays;
 
-	@ApiModelProperty(value = "总数")
+	@Schema(description = "总数")
 	private Integer totalAchievements;
 
-	@ApiModelProperty(value = "已实现总数")
+	@Schema(description = "已实现总数")
 	private Integer achievedAchievements;
 
 	// 构造函数

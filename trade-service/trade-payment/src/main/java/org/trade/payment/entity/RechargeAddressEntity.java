@@ -24,8 +24,7 @@ import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import lombok.Builder;
 import lombok.Data;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.Date;
 import lombok.EqualsAndHashCode;
 import org.springblade.core.tenant.mp.TenantEntity;
@@ -38,60 +37,60 @@ import org.springblade.core.tenant.mp.TenantEntity;
  */
 @Data
 @TableName("payment_recharge_address")
-@ApiModel(value = "RechargeAddress对象", description = "用户充值地址表")
+@Schema(description = "RechargeAddress对象", description = "用户充值地址表")
 public class RechargeAddressEntity {
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 
 
-	@ApiModelProperty(value = "钱包唯一ID")
+	@Schema(description = "钱包唯一ID")
 	private String walletId;
 
-	@ApiModelProperty(value = "支付通道编号")
+	@Schema(description = "支付通道编号")
 	private String channelNo;
 
 	/**
 	 * 币种标识
 	 */
-	@ApiModelProperty(value = "币种标识")
+	@Schema(description = "币种标识")
 	private String symbol;
 	/**
 	 * 充值二维码地址
 	 */
-	@ApiModelProperty(value = "充值二维码地址")
+	@Schema(description = "充值二维码地址")
 	private String qrCode;
 	/**
 	 * 钱包充值地址
 	 */
-	@ApiModelProperty(value = "钱包充值地址")
+	@Schema(description = "钱包充值地址")
 	private String address;
 
 
 	/**
 	 * 创建时间
 	 */
-	@ApiModelProperty(value = "创建时间")
+	@Schema(description = "创建时间")
 	private Date createTime;
 
 
-	@ApiModelProperty(value = "状态1表示已占用，0表示未使用'")
+	@Schema(description = "状态1表示已占用，0表示未使用'")
 	private Integer status;
 
 
 	/**
 	 * 更新时间
 	 */
-	@ApiModelProperty(value = "更新时间")
+	@Schema(description = "更新时间")
 	private Date updateTime;
 
 	/**
 	 * 是否删除
 	 */
 	@JsonIgnore
-	@ApiModelProperty(value = "是否删除", hidden = true)
+	@Schema(description = "是否删除", hidden = true)
 	private Boolean isDeleted;
 
 }

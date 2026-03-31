@@ -20,7 +20,6 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.*;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.cache.utils.CacheUtil;
@@ -41,7 +40,7 @@ import org.springblade.system.service.ITenantService;
 import org.springframework.web.bind.annotation.*;
 import springfox.documentation.annotations.ApiIgnore;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -62,7 +61,7 @@ import static org.springblade.system.cache.SysCache.TENANT_TENANT_ID;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/tenant")
-@Api(value = "租户管理", tags = "接口")
+@Tag(name = "租户管理", name = "接口")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class TenantController extends BladeController {
 
@@ -75,7 +74,7 @@ public class TenantController extends BladeController {
 	 */
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "详情", notes = "传入tenant")
+	@Operation(summary = "详情", description = "传入tenant")
 	@PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 	public R<Tenant> detail(Tenant tenant) {
 		Tenant detail = tenantService.getOne(Condition.getQueryWrapper(tenant));
@@ -86,13 +85,16 @@ public class TenantController extends BladeController {
 	 * 分页
 	 */
 	@GetMapping("/list")
-	@ApiImplicitParams({
+	@Parameters({
 		@ApiImplicitParam(name = "tenantId", value = "参数名称", paramType = "query", dataType = "string"),
 		@ApiImplicitParam(name = "tenantName", value = "角色别名", paramType = "query", dataType = "string"),
 		@ApiImplicitParam(name = "contactNumber", value = "联系电话", paramType = "query", dataType = "string")
+	})@Parameter,
+		@Parameter,
+		@Parameter
 	})
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "分页", notes = "传入tenant")
+	@Operation(summary = "分页", description = "传入tenant")
 	@PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 	public R<IPage<Tenant>> list(@ApiIgnore @RequestParam Map<String, Object> tenant, Query query, BladeUser bladeUser) {
 		QueryWrapper<Tenant> queryWrapper = Condition.getQueryWrapper(tenant, Tenant.class);
@@ -105,7 +107,7 @@ public class TenantController extends BladeController {
 	 */
 	@GetMapping("/select")
 	@ApiOperationSupport(order = 3)
-	@ApiOperation(value = "下拉数据源", notes = "传入tenant")
+	@Operation(summary = "下拉数据源", description = "传入tenant")
 	@PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 	public R<List<Tenant>> select(Tenant tenant, BladeUser bladeUser) {
 		QueryWrapper<Tenant> queryWrapper = Condition.getQueryWrapper(tenant);
@@ -118,7 +120,7 @@ public class TenantController extends BladeController {
 	 */
 	@GetMapping("/page")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "分页", notes = "传入tenant")
+	@Operation(summary = "分页", description = "传入tenant")
 	@PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 	public R<IPage<Tenant>> page(Tenant tenant, Query query) {
 		IPage<Tenant> pages = tenantService.selectTenantPage(Condition.getPage(query), tenant);
@@ -130,7 +132,7 @@ public class TenantController extends BladeController {
 	 */
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 5)
-	@ApiOperation(value = "新增或修改", notes = "传入tenant")
+	@Operation(summary = "新增或修改", description = "传入tenant")
 	@PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 	public R submit(@Valid @RequestBody Tenant tenant) {
 		return R.status(tenantService.submitTenant(tenant));
@@ -142,9 +144,9 @@ public class TenantController extends BladeController {
 	 */
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 6)
-	@ApiOperation(value = "逻辑删除", notes = "传入ids")
+	@Operation(summary = "逻辑删除", description = "传入ids")
 	@PreAuth(RoleConstant.HAS_ROLE_ADMIN)
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		return R.status(tenantService.removeTenant(Func.toLongList(ids)));
 	}
 
@@ -153,9 +155,9 @@ public class TenantController extends BladeController {
 	 */
 	@PostMapping("/setting")
 	@ApiOperationSupport(order = 7)
-	@ApiOperation(value = "授权配置", notes = "传入ids,accountNumber,expireTime")
+	@Operation(summary = "授权配置", description = "传入ids,accountNumber,expireTime")
 	@PreAuth(RoleConstant.HAS_ROLE_ADMIN)
-	public R setting(@ApiParam(value = "主键集合", required = true) @RequestParam String ids, @ApiParam(value = "账号额度") Integer accountNumber, @ApiParam(value = "过期时间") Date expireTime) {
+	public R setting(@Parameter(description = "主键集合", required = true) @RequestParam String ids, @Parameter(description = "账号额度") Integer accountNumber, @Parameter(description = "过期时间") Date expireTime) {
 		return R.status(tenantService.setting(accountNumber, expireTime, ids));
 	}
 
@@ -165,8 +167,8 @@ public class TenantController extends BladeController {
 	@PostMapping("datasource")
 	@ApiOperationSupport(order = 8)
 	@PreAuth(RoleConstant.HAS_ROLE_ADMIN)
-	@ApiOperation(value = "数据源配置", notes = "传入datasource_id")
-	public R datasource(@ApiParam(value = "租户ID", required = true) @RequestParam String tenantId, @ApiParam(value = "数据源ID", required = true) @RequestParam Long datasourceId){
+	@Operation(summary = "数据源配置", description = "传入datasource_id")
+	public R datasource(@Parameter(description = "租户ID", required = true) @RequestParam String tenantId, @Parameter(description = "数据源ID", required = true) @RequestParam Long datasourceId){
 		CacheUtil.evict(TENANT_DATASOURCE_CACHE, TENANT_DATASOURCE_EXIST_KEY, tenantId, Boolean.FALSE);
 		return R.status(tenantService.update(Wrappers.<Tenant>update().lambda().set(Tenant::getDatasourceId, datasourceId).eq(Tenant::getTenantId, tenantId)));
 	}
@@ -178,7 +180,7 @@ public class TenantController extends BladeController {
 	 */
 	@GetMapping("/find-by-name")
 	@ApiOperationSupport(order = 9)
-	@ApiOperation(value = "详情", notes = "传入tenant")
+	@Operation(summary = "详情", description = "传入tenant")
 	@PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 	public R<List<Tenant>> findByName(String name) {
 		List<Tenant> list = tenantService.list(Wrappers.<Tenant>query().lambda().like(Tenant::getTenantName, name));
@@ -192,7 +194,7 @@ public class TenantController extends BladeController {
 	 */
 	@GetMapping("/info")
 	@ApiOperationSupport(order = 10)
-	@ApiOperation(value = "配置信息", notes = "传入domain")
+	@Operation(summary = "配置信息", description = "传入domain")
 	public R<Kv> info(String domain) {
 		Tenant tenant = tenantService.getOne(Wrappers.<Tenant>query().lambda().eq(Tenant::getDomainUrl, domain));
 		Kv kv = Kv.create();
@@ -211,7 +213,7 @@ public class TenantController extends BladeController {
 	 */
 	@GetMapping("/package-detail")
 	@ApiOperationSupport(order = 11)
-	@ApiOperation(value = "产品包详情", notes = "传入tenantId")
+	@Operation(summary = "产品包详情", description = "传入tenantId")
 	@PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 	public R<TenantPackage> packageDetail(Long tenantId) {
 		Tenant tenant = tenantService.getById(tenantId);
@@ -224,8 +226,8 @@ public class TenantController extends BladeController {
 	@PostMapping("/package-setting")
 	@ApiOperationSupport(order = 12)
 	@PreAuth(RoleConstant.HAS_ROLE_ADMIN)
-	@ApiOperation(value = "产品包配置", notes = "传入packageId")
-	public R packageSetting(@ApiParam(value = "租户ID", required = true) @RequestParam String tenantId, @ApiParam(value = "产品包ID") Long packageId) {
+	@Operation(summary = "产品包配置", description = "传入packageId")
+	public R packageSetting(@Parameter(description = "租户ID", required = true) @RequestParam String tenantId, @Parameter(description = "产品包ID") Long packageId) {
 		CacheUtil.evict(SYS_CACHE, TENANT_TENANT_ID, tenantId, Boolean.FALSE);
 		CacheUtil.evict(SYS_CACHE, TENANT_PACKAGE_ID, tenantId, Boolean.FALSE);
 		return R.status(tenantService.update(Wrappers.<Tenant>update().lambda().set(Tenant::getPackageId, packageId).eq(Tenant::getTenantId, tenantId)));

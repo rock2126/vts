@@ -16,12 +16,12 @@
  */
 package org.trade.payment.dto;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.payment.enums.CertificateSatusEnum;
 import org.trade.payment.enums.TimeTypeEnum;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * 渠道出金结算报表 视图实体类
@@ -32,39 +32,39 @@ import javax.validation.constraints.NotNull;
 @Data
 public class ResourceReportDTO {
 	private static final long serialVersionUID = 1L;
-	@ApiModelProperty(value = "交易账户ID")
+	@Schema(description = "交易账户ID")
 	private String tradeAccountId;
 
-	@ApiModelProperty(value = "客户账号")
+	@Schema(description = "客户账号")
 	private String account;
 
-	@ApiModelProperty(value = "支付凭证状态")
+	@Schema(description = "支付凭证状态")
 	private CertificateSatusEnum certificateStatus;
 
-	@ApiModelProperty(value = "订单号")
+	@Schema(description = "订单号")
 	private String orderNo;
 
-	@ApiModelProperty(value = "渠道类型")
+	@Schema(description = "渠道类型")
 	private String channelNo;
 
-	@ApiModelProperty(value = "渠道类型值")
+	@Schema(description = "渠道类型值")
 	private String channelNoValue;
 
-	@ApiModelProperty(value = "资源账号")
+	@Schema(description = "资源账号")
 	private String resouceAccount;
 
-	@ApiModelProperty(value = "创建开始时间")
+	@Schema(description = "创建开始时间")
 	private String createStartTime;
 
-	@ApiModelProperty(value = "创建结束时间")
+	@Schema(description = "创建结束时间")
 	private String createEndTime;
 
-	@ApiModelProperty(value = "到账开始时间")
+	@Schema(description = "到账开始时间")
 	private String receiptStartTime;
 
-	@ApiModelProperty(value = "到账结束时间")
+	@Schema(description = "到账结束时间")
 	private String receiptEndTime;
 
-	@ApiModelProperty(value = "状态",hidden = true)
+	@Schema(description = "状态",hidden = true)
 	private Integer status;
 }

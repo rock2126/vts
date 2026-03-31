@@ -19,8 +19,7 @@ package org.trade.crm.entity;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.Date;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -39,7 +38,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("crm_bank_card")
-@ApiModel(value = "BankCard对象", description = "银行卡")
+@Schema(description = "BankCard对象", description = "银行卡")
 public class BankCardEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;
@@ -47,7 +46,7 @@ public class BankCardEntity implements Serializable {
 	 * 主键
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 
@@ -55,69 +54,69 @@ public class BankCardEntity implements Serializable {
 	 * 客户ID
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "客户ID")
+	@Schema(description = "客户ID")
 	private Long clientId;
 	/**
 	 * 银行卡类型
 	 */
-	@ApiModelProperty(value = "银行卡类型")
+	@Schema(description = "银行卡类型")
 	private BankCardType bankCardType;
 	/**
 	 * 银行名称
 	 */
-	@ApiModelProperty(value = "银行名称")
+	@Schema(description = "银行名称")
 	private String bankName;
 	/**
 	 * 银行卡号
 	 */
-	@ApiModelProperty(value = "银行卡号")
+	@Schema(description = "银行卡号")
 	private String bankCardCode;
 	/**
 	 * 开户行
 	 */
-	@ApiModelProperty(value = "开户行")
+	@Schema(description = "开户行")
 	private String createBank;
 	/**
 	 * 持卡人
 	 */
-	@ApiModelProperty(value = "持卡人")
+	@Schema(description = "持卡人")
 	private String holder;
 	/**
 	 * 认证图片
 	 */
-	@ApiModelProperty(value = "认证图片")
+	@Schema(description = "认证图片")
 	private String authImgsUrl;
 	/**
 	 * 状态
 	 */
-	@ApiModelProperty(value = "状态")
+	@Schema(description = "状态")
 	private ExamineStatus status;
 	/**
 	 * 备注
 	 */
-	@ApiModelProperty(value = "备注")
+	@Schema(description = "备注")
 	private String remark;
 	/**
 	 * 创建时间
 	 */
-	@ApiModelProperty(value = "创建时间")
+	@Schema(description = "创建时间")
 	private Date createdTime;
 	/**
 	 * 审核人ID
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "审核人ID")
+	@Schema(description = "审核人ID")
 	private Long auditUserId;
 	/**
 	 * 审核时间
 	 */
-	@ApiModelProperty(value = "审核时间")
+	@Schema(description = "审核时间")
 	private Date auditTime;
 	/**
 	 * 是否删除
 	 */
 	@JsonIgnore
-	@ApiModelProperty(value = "是否删除")
+	@Schema(description = "是否删除")
 	private Boolean isDeleted;
 
 }

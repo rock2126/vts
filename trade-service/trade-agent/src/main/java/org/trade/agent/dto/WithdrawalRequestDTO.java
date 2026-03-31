@@ -16,7 +16,7 @@
  */
 package org.trade.agent.dto;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.trade.agent.entity.SettingsEntity;
@@ -24,8 +24,8 @@ import org.trade.agent.enums.SettlementAccountEnum;
 import org.trade.agent.enums.WithdrawAuditModeEnum;
 import org.trade.agent.enums.WithdrawFrequencyEnum;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -39,11 +39,11 @@ import java.util.List;
 public class WithdrawalRequestDTO{
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty(value = "交易账户ID")
+	@Schema(description = "交易账户ID")
 	@NotNull(message = "{param.not_null}")
 	private Long tradeAccountId;
 
-	@ApiModelProperty(value = "用户ID",hidden = true)
+	@Schema(description = "用户ID",hidden = true)
 	private Long userId;
 
 

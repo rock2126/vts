@@ -14,11 +14,19 @@
     <version>${project.parent.version}</version>
     <packaging>jar</packaging>
 
+    <properties>
+        <module.name>org.springblade.blade.starter.mybatis</module.name>
+    </properties>
+
     <dependencies>
         <!--Mybatis-->
         <dependency>
             <groupId>com.baomidou</groupId>
             <artifactId>mybatis-plus</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-jsqlparser</artifactId>
         </dependency>
         <dependency>
             <groupId>org.mybatis</groupId>
@@ -31,6 +39,10 @@
         <dependency>
             <groupId>org.mybatis</groupId>
             <artifactId>mybatis-typehandlers-jsr310</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-spring-boot-autoconfigure</artifactId>
         </dependency>
         <!--Jdbc-->
         <dependency>

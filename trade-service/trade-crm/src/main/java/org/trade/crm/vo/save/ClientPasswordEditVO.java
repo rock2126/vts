@@ -16,11 +16,11 @@
  */
 package org.trade.crm.vo.save;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 
 /**
@@ -37,13 +37,13 @@ public class ClientPasswordEditVO implements Serializable {
 	 * 验证码
 	 */
 	@NotNull(message = "{param.not_null}")
-	@ApiModelProperty(value = "验证码", required = true)
+	@Schema(description = "验证码", requiredMode = Schema.RequiredMode.REQUIRED)
 	private Integer validateCode;
 
 	/**
 	 * 新密码
 	 */
 	@NotBlank(message = "{param.not_null}")
-	@ApiModelProperty(value = "新密码", required = true)
+	@Schema(description = "新密码", requiredMode = Schema.RequiredMode.REQUIRED)
 	private String newPassword;
 }

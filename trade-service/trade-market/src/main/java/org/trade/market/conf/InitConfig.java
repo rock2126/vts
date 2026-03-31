@@ -11,7 +11,7 @@ import org.trade.market.service.IDatasourceService;
 import org.trade.market.service.ISymbolKlineService;
 import org.trade.market.vo.SymbolNewTickerVO;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import java.util.Enumeration;
 import java.util.List;
 

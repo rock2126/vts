@@ -18,9 +18,9 @@ package org.springblade.resource.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.mp.support.Condition;
@@ -35,7 +35,7 @@ import org.springblade.resource.service.IAttachService;
 import org.springblade.resource.vo.AttachVO;
 import org.springframework.web.bind.annotation.*;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 /**
  * 附件表 控制器
@@ -46,7 +46,7 @@ import javax.validation.Valid;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/attach")
-@Api(value = "附件", tags = "附件")
+@Tag(name = "附件", name = "附件")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class AttachController extends BladeController {
 
@@ -57,7 +57,7 @@ public class AttachController extends BladeController {
 	 */
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "详情", notes = "传入attach")
+	@Operation(summary = "详情", description = "传入attach")
 	public R<Attach> detail(Attach attach) {
 		Attach detail = attachService.getOne(Condition.getQueryWrapper(attach));
 		return R.data(detail);
@@ -68,7 +68,7 @@ public class AttachController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "分页", notes = "传入attach")
+	@Operation(summary = "分页", description = "传入attach")
 	public R<IPage<Attach>> list(Attach attach, Query query) {
 		IPage<Attach> pages = attachService.page(Condition.getPage(query), Condition.getQueryWrapper(attach));
 		return R.data(pages);
@@ -79,7 +79,7 @@ public class AttachController extends BladeController {
 	 */
 	@GetMapping("/page")
 	@ApiOperationSupport(order = 3)
-	@ApiOperation(value = "分页", notes = "传入attach")
+	@Operation(summary = "分页", description = "传入attach")
 	public R<IPage<AttachVO>> page(AttachVO attach, Query query) {
 		IPage<AttachVO> pages = attachService.selectAttachPage(Condition.getPage(query), attach);
 		return R.data(pages);
@@ -90,7 +90,7 @@ public class AttachController extends BladeController {
 	 */
 	@PostMapping("/save")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "新增", notes = "传入attach")
+	@Operation(summary = "新增", description = "传入attach")
 	public R save(@Valid @RequestBody Attach attach) {
 		return R.status(attachService.save(attach));
 	}
@@ -100,7 +100,7 @@ public class AttachController extends BladeController {
 	 */
 	@PostMapping("/update")
 	@ApiOperationSupport(order = 5)
-	@ApiOperation(value = "修改", notes = "传入attach")
+	@Operation(summary = "修改", description = "传入attach")
 	public R update(@Valid @RequestBody Attach attach) {
 		return R.status(attachService.updateById(attach));
 	}
@@ -110,7 +110,7 @@ public class AttachController extends BladeController {
 	 */
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 6)
-	@ApiOperation(value = "新增或修改", notes = "传入attach")
+	@Operation(summary = "新增或修改", description = "传入attach")
 	public R submit(@Valid @RequestBody Attach attach) {
 		return R.status(attachService.saveOrUpdate(attach));
 	}
@@ -121,8 +121,8 @@ public class AttachController extends BladeController {
 	 */
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 7)
-	@ApiOperation(value = "逻辑删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	@Operation(summary = "逻辑删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		return R.status(attachService.deleteLogic(Func.toLongList(ids)));
 	}
 

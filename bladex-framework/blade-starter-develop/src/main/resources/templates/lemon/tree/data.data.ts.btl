@@ -1,7 +1,7 @@
-import { BasicColumn } from '/@/components/Table';
-import { FormSchema } from '/@/components/Table';
-import { DescItem } from '/@/components/Description/index';
-import { getDictList } from '/@/api/system/system';
+import { BasicColumn } from '@/components/Table';
+import { FormSchema } from '@/components/Table';
+import { DescItem } from '@/components/Description/index';
+import { getDictList } from '@/api/system/system';
 
 
 export const columns: BasicColumn[] = [

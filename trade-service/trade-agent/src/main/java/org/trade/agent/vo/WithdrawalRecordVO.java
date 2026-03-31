@@ -16,7 +16,7 @@
  */
 package org.trade.agent.vo;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.trade.agent.entity.WithdrawalRecordEntity;
 import org.springblade.core.tool.node.INode;
 import lombok.Data;
@@ -32,9 +32,9 @@ import lombok.EqualsAndHashCode;
 @EqualsAndHashCode(callSuper = true)
 public class WithdrawalRecordVO extends WithdrawalRecordEntity {
 	private static final long serialVersionUID = 1L;
-	@ApiModelProperty(value = "名(名字)")
+	@Schema(description = "名(名字)")
 	private String firstName;
 
-	@ApiModelProperty(value = "姓")
+	@Schema(description = "姓")
 	private String lastName;
 }

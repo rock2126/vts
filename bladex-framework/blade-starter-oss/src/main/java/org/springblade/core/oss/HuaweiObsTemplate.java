@@ -259,6 +259,6 @@ public class HuaweiObsTemplate implements OssTemplate {
 		if (StringUtil.isBlank(ossProperties.getTransformEndpoint())) {
 			return ossProperties.getEndpoint();
 		}
-		return ossProperties.getTransformEndpoint();
+		return StringUtil.removeSuffix(ossProperties.getTransformEndpoint(), StringPool.SLASH);
 	}
 }

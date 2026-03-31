@@ -18,12 +18,11 @@ package org.trade.payment.vo;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.payment.enums.ApprovalEnum;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 
 /**
@@ -33,22 +32,22 @@ import java.math.BigDecimal;
  * @since 2024-12-11
  */
 @Data
-@ApiModel(value = "WithdrawalOrder对象", description = "出金订单审批")
+@Schema(description = "WithdrawalOrder对象", description = "出金订单审批")
 public class WithdrawalOrderApprovalVO {
 
-	@ApiModelProperty(value = "出金订单ID")
+	@Schema(description = "出金订单ID")
 	@NotNull(message = "{param.not_null}")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long id;
 
-	@ApiModelProperty(value = "审批状态")
+	@Schema(description = "审批状态")
 	@NotNull(message = "{param.not_null}")
 	private ApprovalEnum approvalType;
 
-	@ApiModelProperty(value = "拒绝原因")
+	@Schema(description = "拒绝原因")
 	private String remark;
 
-	@ApiModelProperty(value = "用户ID",hidden = true)
+	@Schema(description = "用户ID",hidden = true)
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long userId;
 

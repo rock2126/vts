@@ -20,7 +20,7 @@ import org.trade.agent.mapper.UsersClosureMapper;
 import org.trade.agent.service.*;
 import org.trade.agent.service.strategy.RebateStrategy;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.math.BigDecimal;
 import java.util.*;
 import java.util.concurrent.TimeUnit;

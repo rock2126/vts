@@ -5,7 +5,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.trade.crm.service.IKycAuthService;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 @Component
 @Slf4j

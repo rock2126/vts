@@ -28,7 +28,7 @@ import org.trade.operation.vo.DepositOrderDetailCPageVO;
 import org.trade.operation.vo.WithdrawalOrderCPageVO;
 import org.trade.operation.vo.WithdrawalOrderDetailCPageVO;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;

@@ -18,7 +18,7 @@ package org.springblade.plugin.message.dto;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.springblade.plugin.message.entity.MessageTemplateEntity;
@@ -30,25 +30,25 @@ import java.util.List;
 @Data
 public class MessageTemplateLanguageDTO{
 
-	@ApiModelProperty(value = "模板ID")
+	@Schema(description = "模板ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long templateId;
 
 	/**
 	 * 标题
 	 */
-	@ApiModelProperty(value = "标题")
+	@Schema(description = "标题")
 	private String title;
 	/**
 	 * 内容
 	 */
-	@ApiModelProperty(value = "内容")
+	@Schema(description = "内容")
 	private String content;
 
 	/**
 	 * 语言
 	 */
-	@ApiModelProperty(value = "语言")
+	@Schema(description = "语言")
 	private String language;
 
 }

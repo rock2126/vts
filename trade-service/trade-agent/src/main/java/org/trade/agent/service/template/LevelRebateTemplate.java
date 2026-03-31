@@ -12,7 +12,7 @@ import org.trade.agent.service.IAccountGroupService;
 import org.trade.agent.service.IRebateConfigService;
 import org.trade.agent.service.ITradeAccountService;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.List;
 
 @Component

@@ -21,8 +21,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -42,7 +41,7 @@ import java.util.Date;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@ApiModel(value = "MoneyRecords对象", description = "资金变更记录")
+@Schema(description = "MoneyRecords对象", description = "资金变更记录")
 public class MoneyRecordsDTO implements Serializable {
 
 	private static final long serialVersionUID = 1L;
@@ -64,7 +63,7 @@ public class MoneyRecordsDTO implements Serializable {
 	 * 主键
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 
@@ -72,52 +71,52 @@ public class MoneyRecordsDTO implements Serializable {
 	 * 账户ID
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "账户ID")
+	@Schema(description = "账户ID")
 	private Long accountId;
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "用户ID")
+	@Schema(description = "用户ID")
 	private Long userId;
 	/**
 	 * 类型
 	 */
-	@ApiModelProperty(value = "类型")
+	@Schema(description = "类型")
 	private MoneyRecordsType type;
 	/**
 	 * 金额
 	 */
-	@ApiModelProperty(value = "金额")
+	@Schema(description = "金额")
 	@JsonSerialize(using = BigDecimalSerialize.class)
 	private BigDecimal money;
 	/**
 	 * 新余额
 	 */
-	@ApiModelProperty(value = "新余额")
+	@Schema(description = "新余额")
 	@JsonSerialize(using = BigDecimalSerialize.class)
 	private BigDecimal newBalance;
 
-	@ApiModelProperty(value = "订单号")
+	@Schema(description = "订单号")
 	private String orderNo;
 	/**
 	 * 旧余额
 	 */
-	@ApiModelProperty(value = "旧余额")
+	@Schema(description = "旧余额")
 	@JsonSerialize(using = BigDecimalSerialize.class)
 	private BigDecimal oldBalance;
 	/**
 	 * 备注
 	 */
-	@ApiModelProperty(value = "备注")
+	@Schema(description = "备注")
 	private String remark;
 	/**
 	 * 操作人
 	 */
-	@ApiModelProperty(value = "操作人")
+	@Schema(description = "操作人")
 	private String operationUser;
 	/**
 	 * 创建时间
 	 */
-	@ApiModelProperty(value = "创建时间")
+	@Schema(description = "创建时间")
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 //	@JsonFormat(shape = JsonFormat.Shape.NATURAL)
 	private Date createTime;

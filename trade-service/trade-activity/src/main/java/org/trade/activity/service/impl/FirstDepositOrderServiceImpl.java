@@ -36,7 +36,7 @@ import org.trade.core.feign.ITradeMoneyRecordsClient;
 import org.trade.core.vo.HandRechargeVO;
 import org.trade.core.vo.MoneyRecordsVO;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;

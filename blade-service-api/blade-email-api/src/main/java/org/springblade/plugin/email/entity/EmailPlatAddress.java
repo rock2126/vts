@@ -2,8 +2,7 @@ package org.springblade.plugin.email.entity;
 
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.springblade.core.tenant.mp.TenantEntity;
 
@@ -15,7 +14,7 @@ import org.springblade.core.tenant.mp.TenantEntity;
  */
 @Data
 @TableName(value = "blade_email_plat_address", autoResultMap = true)
-@ApiModel(value = "EmailPlatAddress对象", description = "平台收件人")
+@Schema(description = "EmailPlatAddress对象", description = "平台收件人")
 
 public class EmailPlatAddress extends TenantEntity {
 
@@ -24,24 +23,24 @@ public class EmailPlatAddress extends TenantEntity {
 	/**
 	 * 名称
 	 */
-	@ApiModelProperty(value = "名称")
+	@Schema(description = "名称")
 	private String name;
 	/**
 	 * 描述
 	 */
-	@ApiModelProperty(value = "描述")
+	@Schema(description = "描述")
 	private String groupDesc;
 
 	/**
 	 * 成员
 	 */
-	@ApiModelProperty(value = "成员")
+	@Schema(description = "成员")
 	private String groupElement;
 
 	/**
 	 * 成员
 	 */
-	@ApiModelProperty(value = "成员")
+	@Schema(description = "成员")
 	@TableField(exist = false)
 	private String[] groupElements;
 }

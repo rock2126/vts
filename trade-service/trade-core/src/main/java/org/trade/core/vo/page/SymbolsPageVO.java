@@ -19,7 +19,7 @@ package org.trade.core.vo.page;
 import com.alibaba.fastjson.JSONObject;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.trade.core.entity.SymbolConfEntity;
@@ -40,15 +40,15 @@ public class SymbolsPageVO extends SymbolsEntity {
 	private static final long serialVersionUID = 1L;
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "账户组ID")
+	@Schema(description = "账户组ID")
 	private Long accountGroupId;
 
-	@ApiModelProperty(value = "品种配置")
+	@Schema(description = "品种配置")
 	private SymbolConfEntity symbolConf;
 
-	@ApiModelProperty(value = "最新Ticker")
+	@Schema(description = "最新Ticker")
 	private SymbolNewTickerVO symbolNewTicker;
 
-	@ApiModelProperty(value = "最新行情")
+	@Schema(description = "最新行情")
 	private JSONObject symbolNewPrice;
 }

@@ -31,7 +31,7 @@ import org.trade.payment.mapper.CallbackLogMapper;
 import org.trade.payment.service.IDepositOrderService;
 import org.trade.payment.service.IWithdrawalOrderService;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * 充提提币订单回调日志表 服务实现类

@@ -2,8 +2,8 @@ package org.springblade.plugin.license.api;
 
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import io.jsonwebtoken.lang.Assert;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.AllArgsConstructor;
 import org.springblade.core.cache.utils.CacheUtil;
 import org.springblade.core.redis.cache.BladeRedis;
@@ -15,7 +15,7 @@ import org.springblade.plugin.license.vo.WebsiteConsultSubmitVO;
 import org.springframework.beans.BeanUtils;
 import org.springframework.web.bind.annotation.*;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 /**
  * 官网咨询 控制器
@@ -25,7 +25,7 @@ import javax.validation.Valid;
  */
 @RestController
 @AllArgsConstructor
-@Api(value = "官网咨询", tags = "官网咨询接口")
+@Tag(name = "官网咨询", name = "官网咨询接口")
 @RequestMapping("licenseApi/public")
 public class WebsitePublicApiController {
 
@@ -39,7 +39,7 @@ public class WebsitePublicApiController {
 	 */
 	@PostMapping("/websiteConsult")
 	@ApiOperationSupport(order = 20)
-	@ApiOperation(value = "官网咨询", notes = "传入")
+	@Operation(summary = "官网咨询", description = "传入")
 	public R consult(@Valid @RequestBody WebsiteConsultSubmitVO websiteConsultSubmit) {
 		// IP 过滤 [同IP 3分钟内不能重复发送]
 		String ip = WebUtil.getIP();

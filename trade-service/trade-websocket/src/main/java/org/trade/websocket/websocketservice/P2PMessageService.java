@@ -17,7 +17,7 @@ import org.trade.websocket.server.service.ISocketService;
 import org.trade.websocket.server.utils.SocketUtil;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * P2P消息（消息方向： websocket>mqtt）

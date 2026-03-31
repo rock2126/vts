@@ -16,7 +16,7 @@
  */
 package org.trade.agent.vo;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.trade.agent.entity.UserStatisticsEntity;
 import org.springblade.core.tool.node.INode;
 import lombok.Data;
@@ -35,21 +35,21 @@ import java.util.List;
 public class UserStatisticsVO{
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty(value = "佣金折线列表")
+	@Schema(description = "佣金折线列表")
 	private List<CommissionDataVO> commissionDataVOList;
 
-	@ApiModelProperty(value = "钱包余额")
+	@Schema(description = "钱包余额")
 	private BigDecimal walletBalance;
 
-	@ApiModelProperty(value = "合作伙伴等级")
+	@Schema(description = "合作伙伴等级")
 	private AgentLevelConfigVO agentLevelConfigVO;
 
-	@ApiModelProperty(value = "合作伙伴信息统计（多层级才有)")
+	@Schema(description = "合作伙伴信息统计（多层级才有)")
 	private AgentMultiLevelVO agentMultiLevelVO;
 
-	@ApiModelProperty(value = "合作伙伴等级统计")
+	@Schema(description = "合作伙伴等级统计")
 	private LevelConfigCountVO levelConfigCountVO;
 
-	@ApiModelProperty(value = "邀请统计")
+	@Schema(description = "邀请统计")
 	private InvitationCountVO invitationCountVO;
 }

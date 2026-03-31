@@ -21,8 +21,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.core.entity.OrdersEntity;
 import org.trade.core.enums.TradeDirection;
@@ -42,7 +41,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("follow_follower_orders")
-@ApiModel(value = "FollowerOrders对象", description = "跟单人订单")
+@Schema(description = "FollowerOrders对象", description = "跟单人订单")
 public class FollowerOrdersEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;
@@ -50,74 +49,74 @@ public class FollowerOrdersEntity implements Serializable {
 	 * 主键
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 
 	/**
 	 * 带单人订单Id
 	 */
-	@ApiModelProperty(value = "带单人订单Id")
+	@Schema(description = "带单人订单Id")
 	private Long leadOrderId;
 	/**
 	 * 跟单人Id
 	 */
-	@ApiModelProperty(value = "跟单人Id")
+	@Schema(description = "跟单人Id")
 	private Long followerId;
 
-	@ApiModelProperty(value = "跟单人交易账户Id")
+	@Schema(description = "跟单人交易账户Id")
 	private Long tradeAccountId;
 
 	/**
 	 * 带单人Id
 	 */
-	@ApiModelProperty(value = "带单人Id")
+	@Schema(description = "带单人Id")
 	private Long leadId;
 	/**
 	 * 交易订单Id
 	 */
-	@ApiModelProperty(value = "交易订单Id")
+	@Schema(description = "交易订单Id")
 	private Long tradeOrdersId;
 
 	/**
 	 * 订单方向
 	 */
-	@ApiModelProperty(value = "订单方向")
+	@Schema(description = "订单方向")
 	private String buySell;
 	/**
 	 * 成交量
 	 */
-	@ApiModelProperty(value = "成交量")
+	@Schema(description = "成交量")
 	private BigDecimal tradingVolume;
 	/**
 	 * 持仓单id
 	 */
-	@ApiModelProperty(value = "持仓单id")
+	@Schema(description = "持仓单id")
 	private Long bagOrderId;
 	/**
 	 * 分润金额
 	 */
-	@ApiModelProperty(value = "分润金额")
+	@Schema(description = "分润金额")
 	private BigDecimal profitSharingAmount;
 	/**
 	 * 分润时间
 	 */
-	@ApiModelProperty(value = "分润时间")
+	@Schema(description = "分润时间")
 	private LocalDateTime profitSharingTime;
 	/**
 	 * 盈亏
 	 */
-	@ApiModelProperty(value = "盈亏")
+	@Schema(description = "盈亏")
 	private BigDecimal profit;
-	@ApiModelProperty(value = "创建时间")
+	@Schema(description = "创建时间")
 	private LocalDateTime createTime;
-	@ApiModelProperty(value = "更新时间")
+	@Schema(description = "更新时间")
 	private LocalDateTime updateTime;
-	@ApiModelProperty(value = "订单保证金")
+	@Schema(description = "订单保证金")
 	private BigDecimal orderMargin;
-	@ApiModelProperty(value = "成交方向")
+	@Schema(description = "成交方向")
 	private String inOut;
-	@ApiModelProperty(value = "跟单状态")
+	@Schema(description = "跟单状态")
 	private String status;
 
 

@@ -18,7 +18,7 @@ package org.trade.core.dto;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -48,49 +48,49 @@ public class BagOrderCreateDTO implements Serializable {
 	 * 账户组ID
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "账户组ID")
+	@Schema(description = "账户组ID")
 	private Long accountGroupId;
 	/**
 	 * 订单模式
 	 */
-	@ApiModelProperty(value = "订单模式")
+	@Schema(description = "订单模式")
 	private OrderMode mode;
 	/**
 	 * 保证金类型
 	 */
-	@ApiModelProperty(value = "保证金类型")
+	@Schema(description = "保证金类型")
 	private MarginType marginType;
 	/**
 	 * 订单保证金
 	 */
-	@ApiModelProperty(value = "订单保证金")
+	@Schema(description = "订单保证金")
 	@JsonSerialize(using = BigDecimalSerialize.class)
 	private BigDecimal orderMargin;
 	/**
 	 * 汇率
 	 */
-	@ApiModelProperty(value = "汇率")
+	@Schema(description = "汇率")
 	private String exchangeRate;
 	/**
 	 * 止盈
 	 */
-	@ApiModelProperty(value = "止盈")
+	@Schema(description = "止盈")
 	@JsonSerialize(using = BigDecimalSerialize.class)
 	private BigDecimal takeProfit;
 	/**
 	 * 止损
 	 */
-	@ApiModelProperty(value = "止损")
+	@Schema(description = "止损")
 	@JsonSerialize(using = BigDecimalSerialize.class)
 	private BigDecimal stopLoss;
 	/**
 	 * 杠杆倍数
 	 */
-	@ApiModelProperty(value = "杠杆倍数")
+	@Schema(description = "杠杆倍数")
 	private Integer leverageMultiple;
 	/**
 	 * 配置
 	 */
-	@ApiModelProperty(value = "配置")
+	@Schema(description = "配置")
 	private String conf;
 }

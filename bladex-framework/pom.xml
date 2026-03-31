@@ -10,62 +10,72 @@
 
     <properties>
         <!-- BladeX-Tool Version -->
-        <revision>3.3.1.RELEASE</revision>
-        <java.version>1.8</java.version>
-        <maven.plugin.version>3.8.1</maven.plugin.version>
-        <maven-flatten.version>1.3.0</maven-flatten.version>
+        <revision>4.7.0.RELEASE</revision>
+
+        <java.version>17</java.version>
+        <maven.plugin.version>3.14.1</maven.plugin.version>
+        <maven.flatten.version>1.7.3</maven.flatten.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <module.name>org.springblade.blade.tool</module.name>
 
-        <knife4j.version>4.3.0</knife4j.version>
-        <jackson.version>2.16.0</jackson.version>
-        <okhttp.version>4.9.3</okhttp.version>
+        <jjwt.version>0.13.0</jjwt.version>
+        <knife4j.version>4.5.0</knife4j.version>
+        <jackson.version>2.18.0</jackson.version>
+        <okhttp.version>4.12.0</okhttp.version>
         <log4j2.version>2.22.0</log4j2.version>
-        <logback.version>1.2.13</logback.version>
-        <snakeyaml.version>1.33</snakeyaml.version>
+        <logback.version>1.5.18</logback.version>
+        <snakeyaml.version>2.2</snakeyaml.version>
         <liteflow.version>2.11.3</liteflow.version>
         <skywalking.version>9.0.0</skywalking.version>
+        <powerjob.version>4.3.9</powerjob.version>
+        <beetl.version>3.19.2.RELEASE</beetl.version>
 
-        <mybatis.version>3.5.13</mybatis.version>
-        <mybatis.spring.version>2.1.1</mybatis.spring.version>
-        <mybatis.plus.version>3.5.4.1</mybatis.plus.version>
-        <mybatis.plus.generator.version>3.5.4.1</mybatis.plus.generator.version>
-        <mybatis.plus.dynamic.version>3.3.6</mybatis.plus.dynamic.version>
+        <mybatis.version>3.5.19</mybatis.version>
+        <mybatis.spring.version>3.0.5</mybatis.spring.version>
+        <mybatis.plus.version>3.5.14</mybatis.plus.version>
+        <mybatis.plus.generator.version>3.5.14</mybatis.plus.generator.version>
+        <mybatis.plus.dynamic.version>4.3.1</mybatis.plus.dynamic.version>
 
         <shardingsphere.version>5.2.1</shardingsphere.version>
 
-        <minio.version>8.5.2</minio.version>
+        <fastexcel.version>1.3.0</fastexcel.version>
+        <poi.version>5.4.1</poi.version>
+        <poi.ooxl.version>1.4</poi.ooxl.version>
+
+        <minio.version>8.5.7</minio.version>
         <aliyun.oss.version>3.16.1</aliyun.oss.version>
         <qiniu.oss.version>7.12.1</qiniu.oss.version>
-        <tencent.oss.version>5.6.147</tencent.oss.version>
+        <tencent.oss.version>5.6.255</tencent.oss.version>
         <esdk.obs.version>3.22.12</esdk.obs.version>
         <aws.sdk.version>1.12.253</aws.sdk.version>
 
-        <aliyun.sms.version>4.5.30</aliyun.sms.version>
+        <aliyun.sms.version>4.7.6</aliyun.sms.version>
         <yunpian.sms.version>1.2.7</yunpian.sms.version>
-        <tencent.sms.version>1.0.8</tencent.sms.version>
+        <tencent.sms.version>3.1.1281</tencent.sms.version>
 
-        <mysql.connector.version>8.0.33</mysql.connector.version>
-        <oracle.connector.version>12.2.0.1</oracle.connector.version>
-        <postgresql.connector.version>42.2.22</postgresql.connector.version>
-        <sqlserver.connector.version>8.4.1.jre8</sqlserver.connector.version>
-        <dameng.connector.version>8.1.2.141</dameng.connector.version>
+        <mysql.connector.version>9.4.0</mysql.connector.version>
+        <oracle7.connector.version>12.2.0.1</oracle7.connector.version>
+        <oracle17.connector.version>23.8.0.25.04</oracle17.connector.version>
+        <postgresql.connector.version>42.6.2</postgresql.connector.version>
+        <sqlserver.connector.version>10.2.3.jre17</sqlserver.connector.version>
+        <dameng.connector.version>8.1.3.62</dameng.connector.version>
         <yashandb.connector.version>21.1.0.4.8</yashandb.connector.version>
-        <druid.version>1.2.20</druid.version>
+        <kingbase.connector.version>9.0.1.jre7</kingbase.connector.version>
+        <druid.version>1.2.27</druid.version>
 
-        <spring.version>5.3.31</spring.version>
-        <spring.boot.version>2.7.18</spring.boot.version>
-        <spring.boot.admin.version>2.7.14</spring.boot.admin.version>
-        <spring.cloud.version>2021.0.8</spring.cloud.version>
+        <spring.version>6.2.11</spring.version>
+        <spring.boot.version>3.5.6</spring.boot.version>
+        <spring.boot.admin.version>3.5.5</spring.boot.admin.version>
+        <spring.cloud.version>2025.0.0</spring.cloud.version>
 
-        <alibaba.cloud.version>2021.0.5.0</alibaba.cloud.version>
-        <alibaba.nacos.version>2.3.0</alibaba.nacos.version>
+        <alibaba.cloud.version>2023.0.3.3</alibaba.cloud.version>
+        <alibaba.nacos.version>3.1.0</alibaba.nacos.version>
     </properties>
 
     <modules>
-        <module>qcloudsms-java</module>
-
         <module>blade-bom</module>
+        <module>blade-core-auth</module>
         <module>blade-core-auto</module>
         <module>blade-core-boot</module>
         <module>blade-core-cloud</module>
@@ -73,45 +83,57 @@
         <module>blade-core-db</module>
         <module>blade-core-launch</module>
         <module>blade-core-log4j2</module>
-        <module>blade-core-secure</module>
         <module>blade-core-test</module>
         <module>blade-core-tool</module>
-        <module>blade-plugin-license-util</module>
-        <module>blade-plugin-mqtt</module>
         <module>blade-starter-actuate</module>
         <module>blade-starter-api-crypto</module>
-        <module>blade-starter-interface-crypto</module>
-        <module>blade-starter-auth</module>
         <module>blade-starter-cache</module>
-        <module>blade-starter-datascope</module>
+        <module>blade-starter-data-record</module>
+        <module>blade-starter-data-scope</module>
+        <module>blade-starter-db-dynamic</module>
         <module>blade-starter-develop</module>
         <module>blade-starter-ehcache</module>
         <module>blade-starter-excel</module>
         <module>blade-starter-flowable</module>
+        <module>blade-starter-holidays</module>
         <module>blade-starter-http</module>
-        <module>blade-starter-jwt</module>
+        <module>blade-starter-i18n</module>
         <module>blade-starter-liteflow</module>
+        <module>blade-starter-literule</module>
         <module>blade-starter-loadbalancer</module>
         <module>blade-starter-log</module>
         <module>blade-starter-metrics</module>
         <module>blade-starter-mongo</module>
         <module>blade-starter-mybatis</module>
+        <module>blade-starter-mybatis-encrypt</module>
         <module>blade-starter-oss</module>
+        <module>blade-starter-powerjob</module>
         <module>blade-starter-prometheus</module>
         <module>blade-starter-redis</module>
         <module>blade-starter-report</module>
         <module>blade-starter-sharding</module>
         <module>blade-starter-sms</module>
-        <module>blade-starter-social</module>
         <module>blade-starter-swagger</module>
         <module>blade-starter-tenant</module>
+        <module>blade-starter-tenant-dynamic</module>
         <module>blade-starter-trace</module>
         <module>blade-starter-transaction</module>
+        <module>blade-starter-xss</module>
 
+        <!-- bladeX 插件 -->
+        <module>blade-plugin-mqtt</module>
+        <module>blade-plugin-license-util</module>
     </modules>
 
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-framework-bom</artifactId>
+                <version>${spring.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <dependency>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-dependencies</artifactId>
@@ -134,13 +156,6 @@
                 <scope>import</scope>
             </dependency>
             <dependency>
-                <groupId>org.springframework</groupId>
-                <artifactId>spring-framework-bom</artifactId>
-                <version>${spring.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-            <dependency>
                 <groupId>com.github.xiaoymin</groupId>
                 <artifactId>knife4j-dependencies</artifactId>
                 <version>${knife4j.version}</version>
@@ -153,6 +168,31 @@
                 <version>${aws.sdk.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.springblade</groupId>
+                <artifactId>blade-core-auth</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springblade</groupId>
+                <artifactId>blade-core-oauth2</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springblade</groupId>
+                <artifactId>blade-core-secure</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springblade</groupId>
+                <artifactId>blade-starter-auth</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springblade</groupId>
+                <artifactId>blade-starter-jwt</artifactId>
+                <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>org.springblade</groupId>
@@ -192,11 +232,6 @@
             </dependency>
             <dependency>
                 <groupId>org.springblade</groupId>
-                <artifactId>blade-core-secure</artifactId>
-                <version>${revision}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.springblade</groupId>
                 <artifactId>blade-core-test</artifactId>
                 <version>${revision}</version>
             </dependency>
@@ -217,22 +252,22 @@
             </dependency>
             <dependency>
                 <groupId>org.springblade</groupId>
-                <artifactId>blade-starter-interface-crypto</artifactId>
-                <version>${revision}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.springblade</groupId>
-                <artifactId>blade-starter-auth</artifactId>
-                <version>${revision}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.springblade</groupId>
                 <artifactId>blade-starter-cache</artifactId>
                 <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>org.springblade</groupId>
-                <artifactId>blade-starter-datascope</artifactId>
+                <artifactId>blade-starter-data-record</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springblade</groupId>
+                <artifactId>blade-starter-data-scope</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springblade</groupId>
+                <artifactId>blade-starter-db-dynamic</artifactId>
                 <version>${revision}</version>
             </dependency>
             <dependency>
@@ -257,17 +292,27 @@
             </dependency>
             <dependency>
                 <groupId>org.springblade</groupId>
+                <artifactId>blade-starter-holidays</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springblade</groupId>
                 <artifactId>blade-starter-http</artifactId>
                 <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>org.springblade</groupId>
-                <artifactId>blade-starter-jwt</artifactId>
+                <artifactId>blade-starter-i18n</artifactId>
                 <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>org.springblade</groupId>
                 <artifactId>blade-starter-liteflow</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springblade</groupId>
+                <artifactId>blade-starter-literule</artifactId>
                 <version>${revision}</version>
             </dependency>
             <dependency>
@@ -292,7 +337,17 @@
             </dependency>
             <dependency>
                 <groupId>org.springblade</groupId>
+                <artifactId>blade-starter-mybatis-encrypt</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springblade</groupId>
                 <artifactId>blade-starter-oss</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springblade</groupId>
+                <artifactId>blade-starter-powerjob</artifactId>
                 <version>${revision}</version>
             </dependency>
             <dependency>
@@ -342,12 +397,22 @@
             </dependency>
             <dependency>
                 <groupId>org.springblade</groupId>
+                <artifactId>blade-starter-tenant-dynamic</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springblade</groupId>
                 <artifactId>blade-starter-trace</artifactId>
                 <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>org.springblade</groupId>
                 <artifactId>blade-starter-transaction</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springblade</groupId>
+                <artifactId>blade-starter-xss</artifactId>
                 <version>${revision}</version>
             </dependency>
             <!-- NacosClient -->
@@ -374,7 +439,22 @@
             </dependency>
             <dependency>
                 <groupId>com.baomidou</groupId>
-                <artifactId>mybatis-plus-boot-starter</artifactId>
+                <artifactId>mybatis-plus-jsqlparser</artifactId>
+                <version>${mybatis.plus.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
+                <version>${mybatis.plus.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-core</artifactId>
+                <version>${mybatis.plus.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-annotation</artifactId>
                 <version>${mybatis.plus.version}</version>
             </dependency>
             <dependency>
@@ -389,8 +469,13 @@
             </dependency>
             <dependency>
                 <groupId>com.baomidou</groupId>
-                <artifactId>dynamic-datasource-spring-boot-starter</artifactId>
+                <artifactId>dynamic-datasource-spring-boot3-starter</artifactId>
                 <version>${mybatis.plus.dynamic.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-spring-boot-autoconfigure</artifactId>
+                <version>${mybatis.plus.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.mybatis</groupId>
@@ -406,18 +491,44 @@
             <!-- JWT -->
             <dependency>
                 <groupId>io.jsonwebtoken</groupId>
+                <artifactId>jjwt</artifactId>
+                <version>${jjwt.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.jsonwebtoken</groupId>
+                <artifactId>jjwt-api</artifactId>
+                <version>${jjwt.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.jsonwebtoken</groupId>
                 <artifactId>jjwt-impl</artifactId>
-                <version>0.11.5</version>
+                <version>${jjwt.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.jsonwebtoken</groupId>
                 <artifactId>jjwt-jackson</artifactId>
-                <version>0.11.5</version>
+                <version>${jjwt.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.springframework.security</groupId>
                 <artifactId>spring-security-jwt</artifactId>
-                <version>1.0.11.RELEASE</version>
+                <version>1.1.1.RELEASE</version>
+            </dependency>
+            <!--Swagger-->
+            <dependency>
+                <groupId>io.swagger.core.v3</groupId>
+                <artifactId>swagger-annotations-jakarta</artifactId>
+                <version>2.2.37</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-starter-webflux-ui</artifactId>
+                <version>2.8.13</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+                <version>2.8.13</version>
             </dependency>
             <!-- Admin -->
             <dependency>
@@ -438,7 +549,7 @@
             </dependency>
             <dependency>
                 <groupId>com.alibaba</groupId>
-                <artifactId>druid-spring-boot-starter</artifactId>
+                <artifactId>druid-spring-boot-3-starter</artifactId>
                 <version>${druid.version}</version>
             </dependency>
             <!-- MySql -->
@@ -451,7 +562,12 @@
             <dependency>
                 <groupId>com.oracle</groupId>
                 <artifactId>ojdbc7</artifactId>
-                <version>${oracle.connector.version}</version>
+                <version>${oracle7.connector.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.oracle.database.jdbc</groupId>
+                <artifactId>ojdbc17</artifactId>
+                <version>${oracle17.connector.version}</version>
             </dependency>
             <!-- PostgreSql -->
             <dependency>
@@ -477,22 +593,28 @@
                 <artifactId>yasdb-jdbc</artifactId>
                 <version>${yashandb.connector.version}</version>
             </dependency>
+            <!--KingbaseES-->
+            <dependency>
+                <groupId>cn.com.kingbase</groupId>
+                <artifactId>kingbase8</artifactId>
+                <version>${kingbase.connector.version}</version>
+            </dependency>
             <!-- protostuff -->
             <dependency>
                 <groupId>io.protostuff</groupId>
                 <artifactId>protostuff-core</artifactId>
-                <version>1.6.0</version>
+                <version>1.8.0</version>
             </dependency>
             <dependency>
                 <groupId>io.protostuff</groupId>
                 <artifactId>protostuff-runtime</artifactId>
-                <version>1.6.0</version>
+                <version>1.8.0</version>
             </dependency>
             <!-- http -->
             <dependency>
                 <groupId>org.jsoup</groupId>
                 <artifactId>jsoup</artifactId>
-                <version>1.12.1</version>
+                <version>1.18.1</version>
             </dependency>
             <dependency>
                 <groupId>com.squareup.okhttp3</groupId>
@@ -527,6 +649,12 @@
                 <artifactId>janino</artifactId>
                 <version>3.0.15</version>
             </dependency>
+            <!-- validator -->
+            <dependency>
+                <artifactId>hibernate-validator</artifactId>
+                <groupId>org.hibernate.validator</groupId>
+                <version>9.0.1.Final</version>
+            </dependency>
             <!-- xxljob -->
             <dependency>
                 <groupId>com.xuxueli</groupId>
@@ -541,44 +669,88 @@
             </dependency>
             <!-- jackson -->
             <dependency>
+                <groupId>com.fasterxml.jackson.core</groupId>
+                <artifactId>jackson-annotations</artifactId>
+                <version>${jackson.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.fasterxml.jackson.core</groupId>
+                <artifactId>jackson-core</artifactId>
+                <version>${jackson.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.fasterxml.jackson.core</groupId>
+                <artifactId>jackson-databind</artifactId>
+                <version>${jackson.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.fasterxml.jackson.dataformat</groupId>
+                <artifactId>jackson-dataformat-cbor</artifactId>
+                <version>${jackson.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.fasterxml.jackson.dataformat</groupId>
+                <artifactId>jackson-dataformat-yaml</artifactId>
+                <version>${jackson.version}</version>
+            </dependency>
+            <dependency>
                 <groupId>com.fasterxml.jackson.module</groupId>
                 <artifactId>jackson-module-jaxb-annotations</artifactId>
+                <version>${jackson.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.fasterxml.jackson.module</groupId>
+                <artifactId>jackson-module-parameter-names</artifactId>
                 <version>${jackson.version}</version>
             </dependency>
             <!-- fastjson -->
             <dependency>
                 <groupId>com.alibaba</groupId>
                 <artifactId>fastjson</artifactId>
-                <version>2.0.43</version>
+                <version>2.0.59</version>
             </dependency>
-            <!-- easyexcel -->
+            <!-- fastexcel -->
             <dependency>
-                <groupId>com.alibaba</groupId>
-                <artifactId>easyexcel</artifactId>
-                <version>3.3.3</version>
+                <groupId>cn.idev.excel</groupId>
+                <artifactId>fastexcel</artifactId>
+                <version>${fastexcel.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.poi</groupId>
+                <artifactId>poi</artifactId>
+                <version>${poi.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.poi</groupId>
+                <artifactId>poi-ooxml</artifactId>
+                <version>${poi.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.poi</groupId>
+                <artifactId>poi-ooxml-full</artifactId>
+                <version>${poi.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.poi</groupId>
+                <artifactId>poi-scratchpad</artifactId>
+                <version>${poi.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.poi</groupId>
+                <artifactId>ooxml-schemas</artifactId>
+                <version>${poi.ooxl.version}</version>
             </dependency>
             <!-- JustAuth -->
             <dependency>
                 <groupId>me.zhyd.oauth</groupId>
                 <artifactId>JustAuth</artifactId>
-                <version>1.16.6</version>
+                <version>1.16.7</version>
             </dependency>
             <!-- Guava -->
             <dependency>
                 <groupId>com.google.guava</groupId>
                 <artifactId>guava</artifactId>
-                <version>31.1-jre</version>
-            </dependency>
-            <!-- Prometheus -->
-            <dependency>
-                <groupId>io.micrometer</groupId>
-                <artifactId>micrometer-core</artifactId>
-                <version>1.9.9</version>
-            </dependency>
-            <dependency>
-                <groupId>io.micrometer</groupId>
-                <artifactId>micrometer-registry-prometheus</artifactId>
-                <version>1.9.9</version>
+                <version>33.5.0-jre</version>
             </dependency>
             <!--AliOss-->
             <dependency>
@@ -624,15 +796,9 @@
             </dependency>
             <!--腾讯SMS-->
             <dependency>
-                <groupId>com.github.qcloudsms</groupId>
-                <artifactId>qcloudsms-java</artifactId>
+                <groupId>com.tencentcloudapi</groupId>
+                <artifactId>tencentcloud-sdk-java-sms</artifactId>
                 <version>${tencent.sms.version}</version>
-            </dependency>
-            <!-- oauth2 -->
-            <dependency>
-                <groupId>org.springframework.security.oauth</groupId>
-                <artifactId>spring-security-oauth2</artifactId>
-                <version>2.3.8.RELEASE</version>
             </dependency>
             <!-- findbugs -->
             <dependency>
@@ -640,10 +806,11 @@
                 <artifactId>jsr305</artifactId>
                 <version>3.0.2</version>
             </dependency>
+            <!-- lombok -->
             <dependency>
                 <groupId>org.projectlombok</groupId>
                 <artifactId>lombok</artifactId>
-                <version>1.18.26</version>
+                <version>1.18.42</version>
             </dependency>
             <!-- log4j2 -->
             <dependency>
@@ -705,11 +872,61 @@
                 <artifactId>apm-toolkit-logback-1.x</artifactId>
                 <version>${skywalking.version}</version>
             </dependency>
+            <!-- PowJob -->
+            <dependency>
+                <groupId>tech.powerjob</groupId>
+                <artifactId>powerjob-worker-spring-boot-starter</artifactId>
+                <version>${powerjob.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>tech.powerjob</groupId>
+                <artifactId>powerjob-client</artifactId>
+                <version>${powerjob.version}</version>
+            </dependency>
+            <!-- beetl -->
+            <dependency>
+                <groupId>com.ibeetl</groupId>
+                <artifactId>beetl</artifactId>
+                <version>${beetl.version}</version>
+            </dependency>
             <!-- antlr4 -->
             <dependency>
                 <groupId>org.antlr</groupId>
                 <artifactId>antlr4-runtime</artifactId>
-                <version>4.9.2</version>
+                <version>4.9.3</version>
+            </dependency>
+            <!-- jakarta -->
+            <dependency>
+                <groupId>jakarta.servlet</groupId>
+                <artifactId>jakarta.servlet-api</artifactId>
+                <version>6.1.0</version>
+            </dependency>
+            <!-- javax -->
+            <dependency>
+                <groupId>javax.xml.bind</groupId>
+                <artifactId>jaxb-api</artifactId>
+                <version>2.3.1</version>
+            </dependency>
+            <dependency>
+                <groupId>com.sun.xml.bind</groupId>
+                <artifactId>jaxb-core</artifactId>
+                <version>4.0.5</version>
+            </dependency>
+            <dependency>
+                <groupId>com.sun.xml.bind</groupId>
+                <artifactId>jaxb-impl</artifactId>
+                <version>4.0.5</version>
+            </dependency>
+            <dependency>
+                <groupId>javax.activation</groupId>
+                <artifactId>activation</artifactId>
+                <version>1.1.1</version>
+            </dependency>
+            <!-- sm2 -->
+            <dependency>
+                <groupId>org.bouncycastle</groupId>
+                <artifactId>bcprov-jdk18on</artifactId>
+                <version>1.82</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
@@ -771,12 +988,30 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>
-                <version>3.1.0</version>
+                <version>3.3.0</version>
+                <configuration>
+                    <archive>
+                        <!-- 生成 INDEX.LIST -->
+                        <index>true</index>
+                        <!-- MANIFEST.MF 多生成一些描述信息 -->
+                        <manifest>
+                            <addBuildEnvironmentEntries>true</addBuildEnvironmentEntries>
+                            <addDefaultSpecificationEntries>true</addDefaultSpecificationEntries>
+                            <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
+                        </manifest>
+                        <!-- 自动模块名，方便模块化导入 -->
+                        <manifestEntries>
+                            <Automatic-Module-Name>${module.name}</Automatic-Module-Name>
+                        </manifestEntries>
+                        <!-- 生成的jar中，不要包含pom.xml和pom.properties这两个文件，减小 jar 体积 -->
+                        <addMavenDescriptor>false</addMavenDescriptor>
+                    </archive>
+                </configuration>
             </plugin>
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>flatten-maven-plugin</artifactId>
-                <version>${maven-flatten.version}</version>
+                <version>${maven.flatten.version}</version>
                 <configuration>
                     <updatePomFile>true</updatePomFile>
                     <flattenMode>oss</flattenMode>
@@ -827,29 +1062,16 @@
         </pluginRepository>
     </pluginRepositories>
 
-<!--    <distributionManagement>-->
-<!--        <repository>-->
-<!--            <id>bladex</id>-->
-<!--            <name>BladeX Release Repository</name>-->
-<!--            <url>https://center.javablade.com/api/packages/blade/maven</url>-->
-<!--        </repository>-->
-<!--        <snapshotRepository>-->
-<!--            <id>bladex</id>-->
-<!--            <name>BladeX Snapshot Repository</name>-->
-<!--            <url>https://center.javablade.com/api/packages/blade/maven</url>-->
-<!--        </snapshotRepository>-->
-<!--    </distributionManagement>-->
-
     <distributionManagement>
         <repository>
-            <id>trade</id>
-            <name>Trade Release Repository</name>
-            <url>http://192.168.5.200:6081/repository/trade-release/</url>
+            <id>bladex</id>
+            <name>BladeX Release Repository</name>
+            <url>https://center.javablade.com/api/packages/blade/maven</url>
         </repository>
         <snapshotRepository>
-            <id>trade</id>
-            <name>Trade Snapshot Repository</name>
-            <url>http://192.168.5.200:6081/repository/trade-snapshot/</url>
+            <id>bladex</id>
+            <name>BladeX Snapshot Repository</name>
+            <url>https://center.javablade.com/api/packages/blade/maven</url>
         </snapshotRepository>
     </distributionManagement>
 

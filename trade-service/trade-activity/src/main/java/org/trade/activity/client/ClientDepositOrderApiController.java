@@ -2,8 +2,8 @@
 package org.trade.activity.client;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.mp.support.Condition;
@@ -21,13 +21,13 @@ import org.trade.activity.vo.MyActivityListVO;
 @RestController
 @AllArgsConstructor
 @RequestMapping("activityClient/order")
-@Api(value = "客户端活动", tags = "客户端活动")
+@Tag(name = "客户端活动", name = "客户端活动")
 public class ClientDepositOrderApiController extends BladeController {
 
 	private final IFirstDepositOrderService firstDepositOrderService;
 
 	@GetMapping("/getMyActivityList")
-	@ApiOperation(value = "我的活动列表", notes = "")
+	@Operation(summary = "我的活动列表", description = "")
 	public R<IPage<MyActivityListVO>> getMyActivityList(Query query, MyActivityListDTO myActivityListDTO) {
 		IPage<MyActivityListVO> pages = firstDepositOrderService.myActivityPage(Condition.getPage(query),myActivityListDTO);
 		return R.data(pages);

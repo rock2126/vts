@@ -18,8 +18,7 @@ package org.trade.follow.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 import java.util.Date;
 import com.baomidou.mybatisplus.annotation.IdType;
@@ -36,7 +35,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("follow_follower_config")
-@ApiModel(value = "FollowerConfig对象", description = "跟单用户配置")
+@Schema(description = "FollowerConfig对象", description = "跟单用户配置")
 public class FollowerConfigEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;
@@ -44,44 +43,44 @@ public class FollowerConfigEntity implements Serializable {
 	 * 主键
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 
 	/**
 	 * 跟单人Id
 	 */
-	@ApiModelProperty(value = "跟单人Id")
+	@Schema(description = "跟单人Id")
 	private Long followerId;
 	/**
 	 * 保证金额
 	 */
-	@ApiModelProperty(value = "保证金额")
+	@Schema(description = "保证金额")
 	private BigDecimal guaranteedAmount;
 	/**
 	 * 保证金比例
 	 */
-	@ApiModelProperty(value = "保证金比例")
+	@Schema(description = "保证金比例")
 	private BigDecimal guaranteedAmountRatio;
 	/**
 	 * 跟单金额
 	 */
-	@ApiModelProperty(value = "跟单金额")
+	@Schema(description = "跟单金额")
 	private BigDecimal followAmount;
 	/**
 	 * 止盈比例
 	 */
-	@ApiModelProperty(value = "止盈比例")
+	@Schema(description = "止盈比例")
 	private BigDecimal profitRatio;
 	/**
 	 *  止损比例
 	 */
-	@ApiModelProperty(value = " 止损比例")
+	@Schema(description = " 止损比例")
 	private BigDecimal stopLossRatio;
 	/**
 	 * 类型：1 表示固定金额，2 表示固定比例
 	 */
-	@ApiModelProperty(value = "类型：1 表示固定金额，2 表示固定比例")
+	@Schema(description = "类型：1 表示固定金额，2 表示固定比例")
 	private Integer type;
 
 }

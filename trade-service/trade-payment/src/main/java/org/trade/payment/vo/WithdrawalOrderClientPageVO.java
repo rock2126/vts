@@ -19,8 +19,7 @@ package org.trade.payment.vo;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.payment.entity.WithdrawalOrderEntity;
 import org.trade.payment.enums.DFOrdrderSatusEnum;
@@ -36,51 +35,51 @@ import java.util.Date;
  * @since 2024-12-11
  */
 @Data
-@ApiModel(value = "WithdrawalOrderPageVO对象", description = "入金订单表")
+@Schema(description = "WithdrawalOrderPageVO对象", description = "入金订单表")
 public class WithdrawalOrderClientPageVO extends WithdrawalOrderEntity {
 
-	@ApiModelProperty(value = "账户编号")
+	@Schema(description = "账户编号")
 	private String account;
 
-	@ApiModelProperty(value = "支付渠道类型值")
+	@Schema(description = "支付渠道类型值")
 	private String channelType;
 
-	@ApiModelProperty(value = "支付渠道名称")
+	@Schema(description = "支付渠道名称")
 	private String channelName;
 
-	@ApiModelProperty(value = "支付渠道ID")
+	@Schema(description = "支付渠道ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private String channelId;
 
-	@ApiModelProperty(value = "订单金额")
+	@Schema(description = "订单金额")
 	private BigDecimal orderAmount;
 
-	@ApiModelProperty(value = "交易账户ID")
+	@Schema(description = "交易账户ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long tradeAccountId;
 
-	@ApiModelProperty(value = "账户组CODE")
+	@Schema(description = "账户组CODE")
 	private String groupCode;
 
-	@ApiModelProperty(value = "渠道展示名称")
+	@Schema(description = "渠道展示名称")
 	private String channelRevealName;
 
-	@ApiModelProperty(value = "出金订单状态")
+	@Schema(description = "出金订单状态")
 	private WOrdrderSatusEnum status;
 
-	@ApiModelProperty(value = "基准货币单位")
+	@Schema(description = "基准货币单位")
 	private String baseCurrency;
 
-	@ApiModelProperty(value = "渠道图标URL地址")
+	@Schema(description = "渠道图标URL地址")
 	private String channelIcon;
 
-	@ApiModelProperty(value = "钱包地址")
+	@Schema(description = "钱包地址")
 	private String address;
 
-	@ApiModelProperty(value = "订单号")
+	@Schema(description = "订单号")
 	private String orderNo;
 
-	@ApiModelProperty(value = "创建时间")
+	@Schema(description = "创建时间")
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
 	private Date createTime;
 

@@ -16,13 +16,12 @@
  */
 package org.trade.crm.vo.save;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.crm.enums.BankCardType;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 
 /**
@@ -32,7 +31,7 @@ import java.io.Serializable;
  * @since 2024-05-11
  */
 @Data
-@ApiModel(value = "BankCard对象", description = "银行卡提交审核")
+@Schema(description = "BankCard对象", description = "银行卡提交审核")
 public class BankCardSubmitVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 
@@ -40,37 +39,37 @@ public class BankCardSubmitVO implements Serializable {
 	 * 银行卡类型
 	 */
 	@NotNull(message = "{param.not_null}")
-	@ApiModelProperty(value = "银行卡类型", required = true)
+	@Schema(description = "银行卡类型", requiredMode = Schema.RequiredMode.REQUIRED)
 	private BankCardType bankCardType;
 	/**
 	 * 银行名称
 	 */
 	@NotBlank(message = "{param.not_null}")
-	@ApiModelProperty(value = "银行名称", required = true)
+	@Schema(description = "银行名称", requiredMode = Schema.RequiredMode.REQUIRED)
 	private String bankName;
 	/**
 	 * 银行卡号
 	 */
 	@NotBlank(message = "{param.not_null}")
-	@ApiModelProperty(value = "银行卡号", required = true)
+	@Schema(description = "银行卡号", requiredMode = Schema.RequiredMode.REQUIRED)
 	private String bankCardCode;
 	/**
 	 * 开户行
 	 */
 	@NotBlank(message = "{param.not_null}")
-	@ApiModelProperty(value = "开户行", required = true)
+	@Schema(description = "开户行", requiredMode = Schema.RequiredMode.REQUIRED)
 	private String createBank;
 	/**
 	 * 持卡人
 	 */
 	@NotBlank(message = "{param.not_null}")
-	@ApiModelProperty(value = "持卡人", required = true)
+	@Schema(description = "持卡人", requiredMode = Schema.RequiredMode.REQUIRED)
 	private String holder;
 	/**
 	 * 认证图片
 	 */
 	@NotBlank(message = "{param.not_null}")
-	@ApiModelProperty(value = "认证图片", required = true)
+	@Schema(description = "认证图片", requiredMode = Schema.RequiredMode.REQUIRED)
 	private String authImgsUrl;
 
 }

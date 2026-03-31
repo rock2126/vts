@@ -9,7 +9,7 @@ import org.trade.agent.service.IWithdrawalRecordService;
 import org.trade.agent.service.factory.RebateStrategyFactory;
 import org.trade.agent.service.strategy.RebateStrategy;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;

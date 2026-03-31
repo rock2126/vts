@@ -18,8 +18,7 @@ package org.trade.follow.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -40,7 +39,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("follow_lead")
-@ApiModel(value = "Lead对象", description = "带单人")
+@Schema(description = "Lead对象", description = "带单人")
 public class LeadEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;
@@ -48,130 +47,130 @@ public class LeadEntity implements Serializable {
 	 * 主键
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 
 	/**
 	 * 客户端id
 	 */
-	@ApiModelProperty(value = "客户端id")
+	@Schema(description = "客户端id")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long clientId;
 	/**
 	 * 交易账户组Id
 	 */
-	@ApiModelProperty(value = "交易账户组Id")
+	@Schema(description = "交易账户组Id")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long accountGroupId;
 	/**
 	 * 交易账户组名称
 	 */
-	@ApiModelProperty(value = "交易账户组名称")
+	@Schema(description = "交易账户组名称")
 	private String accountGroupName;
 
 	/**
 	 * 交易账户Id
 	 */
-	@ApiModelProperty(value = "交易账户Id")
+	@Schema(description = "交易账户Id")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long tradeAccountId;
 	/**
 	 * 项目名称
 	 */
-	@ApiModelProperty(value = "项目名称")
+	@Schema(description = "项目名称")
 	private String projectName;
 	/**
 	 * 描述
 	 */
-	@ApiModelProperty(value = "描述")
+	@Schema(description = "描述")
 	private String projectDesc;
 	/**
 	 * 合约证明
 	 */
-	@ApiModelProperty(value = "合约证明")
+	@Schema(description = "合约证明")
 	private String contractProof;
 	/**
 	 * 头像
 	 */
-	@ApiModelProperty(value = "头像")
+	@Schema(description = "头像")
 	private String imageUrl;
 	/**
 	 * 审核状态：0待审核  1=已审核 2=审核拒绝
 	 */
-	@ApiModelProperty(value = "审核状态：0待审核  1=已审核 2=审核拒绝")
+	@Schema(description = "审核状态：0待审核  1=已审核 2=审核拒绝")
 	private Integer auditStatus;
-	@ApiModelProperty(value = "审核原因")
+	@Schema(description = "审核原因")
 	private String auditReason;
 	/**
 	 * 利润分成比例
 	 */
-	@ApiModelProperty(value = "利润分成比例")
+	@Schema(description = "利润分成比例")
 	@JsonSerialize(using = BigDecimalSerialize.class)
 	private BigDecimal profitSharingRatio;
 	/**
 	 * 标签
 	 */
-	@ApiModelProperty(value = "标签")
+	@Schema(description = "标签")
 	private String tags;
 	/**
 	 * 资产要求
 	 */
-	@ApiModelProperty(value = "资产要求")
+	@Schema(description = "资产要求")
 	@JsonSerialize(using = BigDecimalSerialize.class)
 	private BigDecimal assetRequirement;
 	/**
 	 * 最大支持人数
 	 */
-	@ApiModelProperty(value = "最大支持人数")
+	@Schema(description = "最大支持人数")
 	private Integer maxSupportCount;
 	/**
 	 * 资产规模
 	 */
-	@ApiModelProperty(value = "资产规模")
+	@Schema(description = "资产规模")
 	@JsonSerialize(using = BigDecimalSerialize.class)
 	private BigDecimal assetScale;
 	/**
 	 * 是否开启带单：1=开启 0=关闭
 	 */
-	@ApiModelProperty(value = "是否开启带单：1=开启 0=关闭")
+	@Schema(description = "是否开启带单：1=开启 0=关闭")
 	private Integer openFlag;
 	/**
 	 * 利润分成比例限制
 	 */
-	@ApiModelProperty(value = "利润分成比例限制")
+	@Schema(description = "利润分成比例限制")
 	@JsonSerialize(using = BigDecimalSerialize.class)
 	private BigDecimal profitSharingRatioLimit;
 	/**
 	 * 最大支持人数限制
 	 */
-	@ApiModelProperty(value = "最大支持人数限制")
+	@Schema(description = "最大支持人数限制")
 	private Integer maxSupportCountLimit;
 	/**
 	 * 资产要求限制
 	 */
-	@ApiModelProperty(value = "资产要求限制")
+	@Schema(description = "资产要求限制")
 	@JsonSerialize(using = BigDecimalSerialize.class)
 	private BigDecimal assetRequirementLimit;
 	/**
 	 * 资产规模限制
 	 */
-	@ApiModelProperty(value = "资产规模限制")
+	@Schema(description = "资产规模限制")
 	@JsonSerialize(using = BigDecimalSerialize.class)
 	private BigDecimal assetScaleLimit;
 
 
-	@ApiModelProperty(value = "是否被禁用")
+	@Schema(description = "是否被禁用")
 	private Integer enabledFlag;
 	/**
 	 * 创建时间
 	 */
-	@ApiModelProperty(value = "创建时间")
+	@Schema(description = "创建时间")
 	private LocalDateTime createTime;
 	/**
 	 * 更新时间
 	 */
-	@ApiModelProperty(value = "更新时间")
+	@Schema(description = "更新时间")
 	private LocalDateTime updateTime;
 
 }

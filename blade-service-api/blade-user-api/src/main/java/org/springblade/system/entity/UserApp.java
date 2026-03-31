@@ -22,8 +22,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.activerecord.Model;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -35,7 +34,7 @@ import lombok.EqualsAndHashCode;
 @Data
 @TableName("blade_user_app")
 @EqualsAndHashCode(callSuper = true)
-@ApiModel(value = "UserApp对象", description = "UserApp对象")
+@Schema(description = "UserApp对象", description = "UserApp对象")
 public class UserApp extends Model<UserApp> {
 
 	private static final long serialVersionUID = 1L;
@@ -44,7 +43,7 @@ public class UserApp extends Model<UserApp> {
 	 * 主键
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 
@@ -52,13 +51,13 @@ public class UserApp extends Model<UserApp> {
 	 * 用户ID
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "用户ID")
+	@Schema(description = "用户ID")
 	private Long userId;
 
 	/**
 	 * 用户拓展信息
 	 */
-	@ApiModelProperty(value = "用户拓展信息")
+	@Schema(description = "用户拓展信息")
 	private String userExt;
 
 }

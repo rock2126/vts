@@ -1,21 +1,21 @@
 package org.trade.crm.dto;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import javax.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotBlank;
 
 @Data
 public class FaceAuthDTO {
 
 
-	@ApiModelProperty(value = "身份证号")
+	@Schema(description = "身份证号")
 	private String idCard;
 
-	@ApiModelProperty(value = "姓名")
+	@Schema(description = "姓名")
 	private String name;
 
 	@NotBlank(message = "{param.not_null}")
-	@ApiModelProperty(value = "人脸识别后跳传的URL")
+	@Schema(description = "人脸识别后跳传的URL")
 	private String redirectUrl;
 }

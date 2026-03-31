@@ -18,8 +18,7 @@ package org.trade.operation.dto;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.springblade.core.mp.support.Query;
 import org.trade.payment.enums.DOrdrderSatusEnum;
@@ -28,12 +27,12 @@ import java.io.Serializable;
 
 
 @Data
-@ApiModel(value = "SymbolReqDTO", description = "SymbolReqDTO")
+@Schema(description = "SymbolReqDTO", description = "SymbolReqDTO")
 public class SymbolReqDTO extends Query implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty(value = "交易品种")
+	@Schema(description = "交易品种")
 	private String symbol;
 
 

@@ -21,8 +21,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -30,46 +29,46 @@ import java.util.Date;
 
 
 @Data
-@ApiModel(value = "activity_first_deposit_order_detail对象", description = "活动订单明细表")
+@Schema(description = "activity_first_deposit_order_detail对象", description = "活动订单明细表")
 public class FirstDepositOrderDetailVO {
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 
-	@ApiModelProperty("创建时间")
+	@Schema("创建时间")
 	private Date createTime;
 
-	@ApiModelProperty("更新时间")
+	@Schema("更新时间")
 	private Date updateTime;
 
-	@ApiModelProperty(value = "品种组名称")
+	@Schema(description = "品种组名称")
 	private String symbolGroupName;
 
-	@ApiModelProperty(value = "品种组ID")
+	@Schema(description = "品种组ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long symbolGroupId;
 
-	@ApiModelProperty(value = "交易品种")
+	@Schema(description = "交易品种")
 	private String symbol;
 
-	@ApiModelProperty(value = "状态")
+	@Schema(description = "状态")
 	private Boolean status;
 
-	@ApiModelProperty(value = "交易手数")
+	@Schema(description = "交易手数")
 	private BigDecimal tradeVolume;
 
-	@ApiModelProperty(value = "已结算交易手数")
+	@Schema(description = "已结算交易手数")
 	private BigDecimal settleTradeVolume;
 
-	@ApiModelProperty(value = "交易订单号")
+	@Schema(description = "交易订单号")
 	private String tradeOrderNo;
 
-	@ApiModelProperty(value = "活动订单号")
+	@Schema(description = "活动订单号")
 	private String activityOrderNo;
 
-	@ApiModelProperty(value = "领取金额")
+	@Schema(description = "领取金额")
 	private BigDecimal claimedAmount;
 
 

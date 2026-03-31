@@ -16,12 +16,12 @@
  */
 package org.trade.market.controller;
 
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import lombok.AllArgsConstructor;
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 import org.springblade.core.secure.BladeUser;
 import org.springblade.core.mp.support.Condition;
@@ -44,7 +44,7 @@ import org.springblade.core.excel.util.ExcelUtil;
 import springfox.documentation.annotations.ApiIgnore;
 import java.util.Map;
 import java.util.List;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * 行情源订阅别名 控制器
@@ -55,7 +55,7 @@ import javax.servlet.http.HttpServletResponse;
 @RestController
 @AllArgsConstructor
 @RequestMapping("market/datasourceSubAlias")
-@Api(value = "行情源订阅别名", tags = "行情源订阅别名接口")
+@Tag(name = "行情源订阅别名", name = "行情源订阅别名接口")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class DatasourceSubAliasController extends BladeController {
 
@@ -66,7 +66,7 @@ public class DatasourceSubAliasController extends BladeController {
 	 */
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "详情", notes = "传入datasourceSubAlias")
+	@Operation(summary = "详情", description = "传入datasourceSubAlias")
 	public R<DatasourceSubAliasVO> detail(DatasourceSubAliasEntity datasourceSubAlias) {
 		DatasourceSubAliasEntity detail = datasourceSubAliasService.getOne(Condition.getQueryWrapper(datasourceSubAlias));
 		return R.data(DatasourceSubAliasWrapper.build().entityVO(detail));
@@ -76,7 +76,7 @@ public class DatasourceSubAliasController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "分页", notes = "传入datasourceSubAlias")
+	@Operation(summary = "分页", description = "传入datasourceSubAlias")
 	public R<IPage<DatasourceSubAliasVO>> list(@ApiIgnore @RequestParam Map<String, Object> datasourceSubAlias, Query query) {
 		IPage<DatasourceSubAliasEntity> pages = datasourceSubAliasService.page(Condition.getPage(query), Condition.getQueryWrapper(datasourceSubAlias, DatasourceSubAliasEntity.class));
 		return R.data(DatasourceSubAliasWrapper.build().pageVO(pages));
@@ -87,7 +87,7 @@ public class DatasourceSubAliasController extends BladeController {
 	 */
 	@GetMapping("/page")
 	@ApiOperationSupport(order = 3)
-	@ApiOperation(value = "分页", notes = "传入datasourceSubAlias")
+	@Operation(summary = "分页", description = "传入datasourceSubAlias")
 	public R<IPage<DatasourceSubAliasVO>> page(DatasourceSubAliasVO datasourceSubAlias, Query query) {
 		IPage<DatasourceSubAliasVO> pages = datasourceSubAliasService.selectDatasourceSubAliasPage(Condition.getPage(query), datasourceSubAlias);
 		return R.data(pages);
@@ -98,7 +98,7 @@ public class DatasourceSubAliasController extends BladeController {
 	 */
 	@PostMapping("/save")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "新增", notes = "传入datasourceSubAlias")
+	@Operation(summary = "新增", description = "传入datasourceSubAlias")
 	public R save(@Valid @RequestBody DatasourceSubAliasEntity datasourceSubAlias) {
 		return R.status(datasourceSubAliasService.save(datasourceSubAlias));
 	}
@@ -108,7 +108,7 @@ public class DatasourceSubAliasController extends BladeController {
 	 */
 	@PostMapping("/update")
 	@ApiOperationSupport(order = 5)
-	@ApiOperation(value = "修改", notes = "传入datasourceSubAlias")
+	@Operation(summary = "修改", description = "传入datasourceSubAlias")
 	public R update(@Valid @RequestBody DatasourceSubAliasEntity datasourceSubAlias) {
 		return R.status(datasourceSubAliasService.updateById(datasourceSubAlias));
 	}
@@ -118,7 +118,7 @@ public class DatasourceSubAliasController extends BladeController {
 	 */
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 6)
-	@ApiOperation(value = "新增或修改", notes = "传入datasourceSubAlias")
+	@Operation(summary = "新增或修改", description = "传入datasourceSubAlias")
 	public R submit(@Valid @RequestBody DatasourceSubAliasEntity datasourceSubAlias) {
 		return R.status(datasourceSubAliasService.saveOrUpdate(datasourceSubAlias));
 	}
@@ -128,8 +128,8 @@ public class DatasourceSubAliasController extends BladeController {
 	 */
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 7)
-	@ApiOperation(value = "删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	@Operation(summary = "删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		return R.status(datasourceSubAliasService.removeByIds(Func.toLongList(ids)));
 	}
 
@@ -139,7 +139,7 @@ public class DatasourceSubAliasController extends BladeController {
 	 */
 	@GetMapping("/export-datasourceSubAlias")
 	@ApiOperationSupport(order = 9)
-	@ApiOperation(value = "导出数据", notes = "传入datasourceSubAlias")
+	@Operation(summary = "导出数据", description = "传入datasourceSubAlias")
 	public void exportDatasourceSubAlias(@ApiIgnore @RequestParam Map<String, Object> datasourceSubAlias, BladeUser bladeUser, HttpServletResponse response) {
 		QueryWrapper<DatasourceSubAliasEntity> queryWrapper = Condition.getQueryWrapper(datasourceSubAlias, DatasourceSubAliasEntity.class);
 		//if (!AuthUtil.isAdministrator()) {

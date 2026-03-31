@@ -16,11 +16,11 @@
  */
 package org.trade.payment.dto;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.payment.enums.TimeTypeEnum;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * 渠道出金结算报表 视图实体类
@@ -32,19 +32,19 @@ import javax.validation.constraints.NotNull;
 public class PlatformDwReportDTO {
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty(value = "币种")
+	@Schema(description = "币种")
 	private String symbol;
 
 
 	@NotNull(message = "{param.not_null}")
-	@ApiModelProperty(value = "统计时间类型")
+	@Schema(description = "统计时间类型")
 	private TimeTypeEnum timeType;
 
 
-	@ApiModelProperty(value = "到账起始时间")
+	@Schema(description = "到账起始时间")
 	private String startTime;
 
-	@ApiModelProperty(value = "到账结束时间")
+	@Schema(description = "到账结束时间")
 	private String endTime;
 
 

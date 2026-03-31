@@ -1,6 +1,6 @@
 package org.trade.core.vo;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -24,13 +24,13 @@ public class CollectTradeAmountParamVO implements Serializable {
 	/**
 	 * 开始时间
 	 */
-	@ApiModelProperty(value = "开始时间")
+	@Schema(description = "开始时间")
 	private LocalDateTime startTime;
 
 	/**
 	 * 结束时间
 	 */
-	@ApiModelProperty(value = "结束时间")
+	@Schema(description = "结束时间")
 	private LocalDateTime endTime;
 
 }

@@ -1,3 +1,28 @@
+/**
+ * BladeX Commercial License Agreement
+ * Copyright (c) 2018-2099, https://bladex.cn. All rights reserved.
+ * <p>
+ * Use of this software is governed by the Commercial License Agreement
+ * obtained after purchasing a license from BladeX.
+ * <p>
+ * 1. This software is for development use only under a valid license
+ * from BladeX.
+ * <p>
+ * 2. Redistribution of this software's source code to any third party
+ * without a commercial license is strictly prohibited.
+ * <p>
+ * 3. Licensees may copyright their own code but cannot use segments
+ * from this software for such purposes. Copyright of this software
+ * remains with BladeX.
+ * <p>
+ * Using this software signifies agreement to this License, and the software
+ * must not be used for illegal purposes.
+ * <p>
+ * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY. The author is
+ * not liable for any claims arising from secondary or illegal development.
+ * <p>
+ * Author: DreamLu (596392912@qq.com)
+ */
 package org.springblade.core.tool.jackson;
 
 import com.fasterxml.jackson.core.JsonGenerator;
@@ -17,12 +42,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 针对 api 服务对 android 和 ios 处理的 分读写的 jackson 处理
+ * 针对 api 服务对 pc、android、ios 处理的 分读写的 jackson 处理
  *
  * <p>
  * 1. app 端上报数据是 使用 readObjectMapper
  * 2. 返回给 app 端的数据使用 writeObjectMapper
- * 3. 如果是返回字符串，直接相应，不做 json 处理
+ * 3. 如果是返回字符串，直接响应，不做 json 处理
  * </p>
  *
  * @author L.cm
@@ -50,6 +75,8 @@ public class MappingApiJackson2HttpMessageConverter extends AbstractReadWriteJac
 	private static ObjectMapper initWriteObjectMapper(ObjectMapper readObjectMapper, BladeJacksonProperties properties) {
 		// 拷贝 readObjectMapper
 		ObjectMapper writeObjectMapper = readObjectMapper.copy();
+		// 敏感词处理
+		writeObjectMapper.registerModule(BladeSensitiveModule.INSTANCE);
 		// 大数字 转 字符串
 		if (Boolean.TRUE.equals(properties.getBigNumToString())) {
 			writeObjectMapper.registerModules(BladeNumberModule.INSTANCE);

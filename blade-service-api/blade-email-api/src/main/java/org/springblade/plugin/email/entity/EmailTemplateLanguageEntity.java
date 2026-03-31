@@ -23,8 +23,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.apache.ibatis.type.JdbcType;
 import org.springblade.core.mp.base.BaseEntity;
@@ -40,7 +39,7 @@ import java.util.Date;
  */
 @Data
 @TableName("blade_email_template_language")
-@ApiModel(value = "EmailTemplateLanguage对象", description = "邮箱模版多语言")
+@Schema(description = "EmailTemplateLanguage对象", description = "邮箱模版多语言")
 public class EmailTemplateLanguageEntity extends BaseEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;
@@ -49,12 +48,12 @@ public class EmailTemplateLanguageEntity extends BaseEntity implements Serializa
 	 * 主键
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 
 
-	@ApiModelProperty(value = "模板ID")
+	@Schema(description = "模板ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long templateId;
 
@@ -62,37 +61,37 @@ public class EmailTemplateLanguageEntity extends BaseEntity implements Serializa
 	/**
 	 * 标题
 	 */
-	@ApiModelProperty(value = "标题")
+	@Schema(description = "标题")
 	private String title;
 	/**
 	 * 内容
 	 */
-	@ApiModelProperty(value = "内容")
+	@Schema(description = "内容")
 	@TableField(jdbcType = JdbcType.LONGVARCHAR)
 	private String content;
 
 	/**
 	 * 语言
 	 */
-	@ApiModelProperty(value = "语言")
+	@Schema(description = "语言")
 	private String language;
 
 	/**
 	 * 备注
 	 */
-	@ApiModelProperty(value = "备注")
+	@Schema(description = "备注")
 	private String remark;
 	/**
 	 * 创建时间
 	 */
-	@ApiModelProperty(value = "创建时间")
+	@Schema(description = "创建时间")
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
 	private Date createTime;
 
 	/**
 	 * 更新时间
 	 */
-	@ApiModelProperty(value = "更新时间")
+	@Schema(description = "更新时间")
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
 	private Date updateTime;
 

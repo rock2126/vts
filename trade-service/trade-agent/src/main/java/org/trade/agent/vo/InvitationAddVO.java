@@ -20,14 +20,14 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.trade.agent.entity.InvitationEntity;
 import org.trade.agent.enums.UserTypeEnum;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.util.Date;
 
 
@@ -36,16 +36,16 @@ public class InvitationAddVO{
 	private static final long serialVersionUID = 1L;
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	private Long id;
 
-	@ApiModelProperty(value = "账户组ID")
+	@Schema(description = "账户组ID")
 	private Long accountGroupId;
 
-	@ApiModelProperty(value = "用户类型")
+	@Schema(description = "用户类型")
 	private UserTypeEnum userType;
 
-	@ApiModelProperty(value = "代理商ID")
+	@Schema(description = "代理商ID")
 	private Long agentId;
 
 }

@@ -18,7 +18,7 @@ package org.trade.core.vo.save;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -41,23 +41,23 @@ public class AccountCreateVO implements Serializable {
 	 * 客户ID
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "客户ID", required = true)
+	@Schema(description = "客户ID", requiredMode = Schema.RequiredMode.REQUIRED)
 	private Long clientId;
 	/**
 	 * 账户组ID
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "账户组ID", required = true)
+	@Schema(description = "账户组ID", requiredMode = Schema.RequiredMode.REQUIRED)
 	private Long accountGroupId;
 	/**
 	 * 名称
 	 */
-	@ApiModelProperty(value = "名称")
+	@Schema(description = "名称")
 	private String name;
 	/**
 	 * 备注
 	 */
-	@ApiModelProperty(value = "备注")
+	@Schema(description = "备注")
 	private String remark;
 
 }

@@ -16,7 +16,7 @@
  */
 package org.trade.agent.vo;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.trade.agent.entity.LevelConfigEntity;
@@ -35,25 +35,25 @@ public class AgentMultiLevelVO {
 	private static final long serialVersionUID = 1L;
 
 
-	@ApiModelProperty(value = "已邀请客户数（直接）")
+	@Schema(description = "已邀请客户数（直接）")
 	private Integer numberOfInvitedClients;
 
-	@ApiModelProperty(value = "名下总客户数（直接间接)")
+	@Schema(description = "名下总客户数（直接间接)")
 	private Integer totalNumberOfClients;
 
-	@ApiModelProperty(value = "交易量")
+	@Schema(description = "交易量")
 	private BigDecimal tradingVolume;
 
-	@ApiModelProperty(value = "名下客户累计产生佣金")
+	@Schema(description = "名下客户累计产生佣金")
 	private BigDecimal totalAccumulatedCommission;
 
-	@ApiModelProperty(value = "总入金")
+	@Schema(description = "总入金")
 	private BigDecimal totalDeposit;
 
-	@ApiModelProperty(value = "总出金")
+	@Schema(description = "总出金")
 	private BigDecimal totalWithdrawal;
 
-	@ApiModelProperty(value = "净入金")
+	@Schema(description = "净入金")
 	private BigDecimal netDeposit;
 
 

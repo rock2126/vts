@@ -34,7 +34,7 @@ import org.trade.agent.mapper.TradeSymbolsMapper;
 import org.trade.agent.service.ITradeSymbolGroupService;
 import org.trade.agent.vo.AgentTradeSymbolGroupVO;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.*;
 
 /**

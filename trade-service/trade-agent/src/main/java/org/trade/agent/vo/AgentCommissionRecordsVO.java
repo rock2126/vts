@@ -16,7 +16,7 @@
  */
 package org.trade.agent.vo;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.trade.agent.entity.CommissionRecordsEntity;
@@ -35,7 +35,7 @@ import java.util.Date;
 public class AgentCommissionRecordsVO extends  CommissionRecordsEntity{
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty(value = "订单完成时间")
+	@Schema(description = "订单完成时间")
 	private Date orderTime;
 
 

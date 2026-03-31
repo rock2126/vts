@@ -18,8 +18,8 @@ package org.trade.agent.client;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.mp.support.Condition;
@@ -39,7 +39,7 @@ import org.trade.agent.service.ITradeAccountService;
 import org.trade.agent.service.IWithdrawalRecordService;
 import org.trade.agent.vo.*;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.List;
 
 /**
@@ -51,7 +51,7 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 @RequestMapping("agent/withdrawalRecord")
-@Api(value = "代理商后台提现记录", tags = "代理商后台提现记录")
+@Tag(name = "代理商后台提现记录", name = "代理商后台提现记录")
 public class ClientWithdrawalRecordController extends BladeController {
 
 	private final IWithdrawalRecordService withdrawalRecordService;
@@ -61,7 +61,7 @@ public class ClientWithdrawalRecordController extends BladeController {
 	private final ISettingsService settingsService;
 
 	@GetMapping("/page")
-	@ApiOperation(value = "钱包流水分页", notes = "传入withdrawalRecord")
+	@Operation(summary = "钱包流水分页", description = "传入withdrawalRecord")
 	public R<IPage<WithdrawalRecordVO>> page(WithdrawalRecordDTO withdrawalRecordDTO, Query query) {
 		withdrawalRecordDTO.setSourceType(SourceEnum.AGENT);
 		IPage<WithdrawalRecordVO> pages = withdrawalRecordService.selectWithdrawalRecordPage(Condition.getPage(query), withdrawalRecordDTO);
@@ -70,21 +70,21 @@ public class ClientWithdrawalRecordController extends BladeController {
 
 
 	@PostMapping("/submitWithdrawal")
-	@ApiOperation(value = "提交提现", notes = "传入settings")
+	@Operation(summary = "提交提现", description = "传入settings")
 	public R submitWithdrawal(@Valid @RequestBody WithdrawalRequestDTO withdrawalRequestDTO) {
 		withdrawalRequestDTO.setUserId(AuthUtil.getUserId());
 		return R.status(withdrawalRecordService.submitWithdrawal(withdrawalRequestDTO));
 	}
 
 	@GetMapping("/tradeAccountList")
-	@ApiOperation(value = "提现交易账户列表", notes = "")
+	@Operation(summary = "提现交易账户列表", description = "")
 	public R<List<AccountListVO>> tradeAccountList() {
 		List<AccountListVO> levelConfigVOList = withdrawalRecordService.tradeAccountList();
 		return R.data(levelConfigVOList);
 	}
 
 	@GetMapping("/getSettingInfo")
-	@ApiOperation(value = "获取配置信息", notes = "")
+	@Operation(summary = "获取配置信息", description = "")
 	public R<SettingsVO> getSettingInfo() {
 		SettingsVO settingsVO = settingsService.getSettingInfo();
 		return R.data(settingsVO);

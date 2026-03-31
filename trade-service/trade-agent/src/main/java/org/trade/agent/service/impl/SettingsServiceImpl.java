@@ -39,7 +39,7 @@ import org.trade.agent.mapper.SettingsMapper;
 import org.trade.agent.service.*;
 import org.trade.agent.vo.*;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;

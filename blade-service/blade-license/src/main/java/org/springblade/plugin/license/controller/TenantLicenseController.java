@@ -2,9 +2,9 @@ package org.springblade.plugin.license.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springblade.core.boot.ctrl.BladeController;
@@ -26,7 +26,7 @@ import org.springblade.system.vo.DictVO;
 import org.springframework.web.bind.annotation.*;
 import springfox.documentation.annotations.ApiIgnore;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -42,7 +42,7 @@ import java.util.stream.Collectors;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/tenant-license")
-@Api(value = "License管理-租户授权管理", tags = "License管理-租户授权管理接口")
+@Tag(name = "License管理-租户授权管理", name = "License管理-租户授权管理接口")
 public class TenantLicenseController extends BladeController {
 
 	private final ITenantLicenseService licenseService;
@@ -52,7 +52,7 @@ public class TenantLicenseController extends BladeController {
 	 */
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "详情", notes = "传入license")
+	@Operation(summary = "详情", description = "传入license")
 	public R<TenantLicense> detail(TenantLicense license) {
 		TenantLicense detail = licenseService.getOne(Condition.getQueryWrapper(license));
 		return R.data(detail);
@@ -63,7 +63,7 @@ public class TenantLicenseController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "分页", notes = "传入license")
+	@Operation(summary = "分页", description = "传入license")
 	public R<IPage<TenantLicense>> list(@ApiIgnore @RequestParam Map<String, Object> license, Query query) {
 		IPage<TenantLicense> pages = licenseService.page(Condition.getPage(query), Condition.getQueryWrapper(license, TenantLicense.class));
 		return R.data(pages);
@@ -74,7 +74,7 @@ public class TenantLicenseController extends BladeController {
 	 */
 	@GetMapping("/page")
 	@ApiOperationSupport(order = 3)
-	@ApiOperation(value = "分页", notes = "传入license")
+	@Operation(summary = "分页", description = "传入license")
 	public R<IPage<TenantLicenseVO>> page(TenantLicenseVO license, Query query) {
 		IPage<TenantLicenseVO> pages = licenseService.selectLicensePage(Condition.getPage(query), license);
 		return R.data(pages);
@@ -85,7 +85,7 @@ public class TenantLicenseController extends BladeController {
 	 */
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 6)
-	@ApiOperation(value = "新增或修改", notes = "传入license")
+	@Operation(summary = "新增或修改", description = "传入license")
 	public R submit(@Valid @RequestBody TenantLicense license) {
 		if (Func.isAnyBlank(license.getLicenseType(), license.getLimitTenantId())) {
 			return R.fail("参数不合法！");
@@ -103,8 +103,8 @@ public class TenantLicenseController extends BladeController {
 	 */
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 7)
-	@ApiOperation(value = "逻辑删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	@Operation(summary = "逻辑删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		return R.status(licenseService.deleteLogic(Func.toLongList(ids)));
 	}
 
@@ -115,7 +115,7 @@ public class TenantLicenseController extends BladeController {
 	 */
 	@PostMapping("/lic-types")
 	@ApiOperationSupport(order = 8)
-	@ApiOperation(value = "业务类型", notes = "")
+	@Operation(summary = "业务类型", description = "")
 	public R getLicenseTypeList() {
 		BaseLicenseVO baseLicenseVO = LicenseManage.getBaseLicenseVO();
 		// 根据授权类型，返回字段属性信息，避免前端获取全量，过度泄露控制信息

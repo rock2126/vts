@@ -18,9 +18,9 @@ package org.springblade.resource.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.cache.utils.CacheUtil;
@@ -38,7 +38,7 @@ import org.springblade.resource.wrapper.OssWrapper;
 import org.springframework.web.bind.annotation.*;
 import springfox.documentation.annotations.ApiIgnore;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 import static org.springblade.core.cache.constant.CacheConstant.RESOURCE_CACHE;
 
@@ -53,7 +53,7 @@ import static org.springblade.core.cache.constant.CacheConstant.RESOURCE_CACHE;
 @AllArgsConstructor
 @RequestMapping("/oss")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
-@Api(value = "对象存储接口", tags = "对象存储接口")
+@Tag(name = "对象存储接口", name = "对象存储接口")
 public class OssController extends BladeController {
 
 	private final IOssService ossService;
@@ -63,7 +63,7 @@ public class OssController extends BladeController {
 	 */
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "详情", notes = "传入oss")
+	@Operation(summary = "详情", description = "传入oss")
 	public R<OssVO> detail(Oss oss) {
 		Oss detail = ossService.getOne(Condition.getQueryWrapper(oss));
 		return R.data(OssWrapper.build().entityVO(detail));
@@ -74,7 +74,7 @@ public class OssController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "分页", notes = "传入oss")
+	@Operation(summary = "分页", description = "传入oss")
 	public R<IPage<OssVO>> list(Oss oss, Query query) {
 		IPage<Oss> pages = ossService.page(Condition.getPage(query), Condition.getQueryWrapper(oss));
 		return R.data(OssWrapper.build().pageVO(pages));
@@ -85,7 +85,7 @@ public class OssController extends BladeController {
 	 */
 	@GetMapping("/page")
 	@ApiOperationSupport(order = 3)
-	@ApiOperation(value = "分页", notes = "传入oss")
+	@Operation(summary = "分页", description = "传入oss")
 	public R<IPage<OssVO>> page(OssVO oss, Query query) {
 		IPage<OssVO> pages = ossService.selectOssPage(Condition.getPage(query), oss);
 		return R.data(pages);
@@ -96,7 +96,7 @@ public class OssController extends BladeController {
 	 */
 	@PostMapping("/save")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "新增", notes = "传入oss")
+	@Operation(summary = "新增", description = "传入oss")
 	public R save(@Valid @RequestBody Oss oss) {
 		CacheUtil.clear(RESOURCE_CACHE);
 		return R.status(ossService.save(oss));
@@ -107,7 +107,7 @@ public class OssController extends BladeController {
 	 */
 	@PostMapping("/update")
 	@ApiOperationSupport(order = 5)
-	@ApiOperation(value = "修改", notes = "传入oss")
+	@Operation(summary = "修改", description = "传入oss")
 	public R update(@Valid @RequestBody Oss oss) {
 		CacheUtil.clear(RESOURCE_CACHE);
 		return R.status(ossService.updateById(oss));
@@ -118,7 +118,7 @@ public class OssController extends BladeController {
 	 */
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 6)
-	@ApiOperation(value = "新增或修改", notes = "传入oss")
+	@Operation(summary = "新增或修改", description = "传入oss")
 	public R submit(@Valid @RequestBody Oss oss) {
 		CacheUtil.clear(RESOURCE_CACHE);
 		return R.status(ossService.submit(oss));
@@ -130,8 +130,8 @@ public class OssController extends BladeController {
 	 */
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 7)
-	@ApiOperation(value = "逻辑删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	@Operation(summary = "逻辑删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		CacheUtil.clear(RESOURCE_CACHE);
 		return R.status(ossService.deleteLogic(Func.toLongList(ids)));
 	}
@@ -142,8 +142,8 @@ public class OssController extends BladeController {
 	 */
 	@PostMapping("/enable")
 	@ApiOperationSupport(order = 8)
-	@ApiOperation(value = "配置启用", notes = "传入id")
-	public R enable(@ApiParam(value = "主键", required = true) @RequestParam Long id) {
+	@Operation(summary = "配置启用", description = "传入id")
+	public R enable(@Parameter(description = "主键", required = true) @RequestParam Long id) {
 		CacheUtil.clear(RESOURCE_CACHE);
 		return R.status(ossService.enable(id));
 	}

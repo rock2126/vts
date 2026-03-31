@@ -16,7 +16,7 @@
  */
 package org.trade.agent.vo;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.trade.agent.entity.LevelConfigEntity;
 import org.springblade.core.tool.node.INode;
 import lombok.Data;
@@ -37,25 +37,25 @@ import java.util.List;
 public class LevelConfigVO extends LevelConfigEntity {
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty(value = "用户类型(USER普通用户,AGENT代理商)")
+	@Schema(description = "用户类型(USER普通用户,AGENT代理商)")
 	private UserTypeEnum userType;
 
-	@ApiModelProperty(value = "等级名称")
+	@Schema(description = "等级名称")
 	private String levelName;
 
-	@ApiModelProperty(value = "已实现交易手数")
+	@Schema(description = "已实现交易手数")
 	private Integer achievedTradeVolume;
 
-	@ApiModelProperty(value = "已实现交易人数")
+	@Schema(description = "已实现交易人数")
 	private Integer achievedUserCount;
 
-	@ApiModelProperty(value = "已实现净入金")
+	@Schema(description = "已实现净入金")
 	private BigDecimal achievedNetDeposit;
 
-	@ApiModelProperty(value = "已实现净值")
+	@Schema(description = "已实现净值")
 	private BigDecimal achievedNetValue;
 
-	@ApiModelProperty(value = "等级模式返佣配置列表")
+	@Schema(description = "等级模式返佣配置列表")
 	private List<RebateConfigVO> rebateConfigVOList;
 
 

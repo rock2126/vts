@@ -16,8 +16,7 @@
  */
 package org.trade.payment.vo;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -25,21 +24,21 @@ import java.math.BigDecimal;
 import java.util.Date;
 
 @Data
-@ApiModel(value = "活跃用户表", description = "活跃用户表")
+@Schema(description = "活跃用户表", description = "活跃用户表")
 public class DwReportVO implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty(value = "总入金额")
+	@Schema(description = "总入金额")
 	private BigDecimal totalDepositAmount;
 
-	@ApiModelProperty(value = "总出金额")
+	@Schema(description = "总出金额")
 	private BigDecimal totalWithdrawalAmount;
 
-	@ApiModelProperty(value = "入金人数")
+	@Schema(description = "入金人数")
 	private Long depositUserCount;
 
-	@ApiModelProperty(value = "出金人数")
+	@Schema(description = "出金人数")
 	private Long withdrawalUserCount;
 
 

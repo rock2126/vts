@@ -20,13 +20,12 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.payment.entity.ReceiveResource;
 import org.trade.payment.enums.ReceiveEnum;
 
-import javax.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotBlank;
 
 /**
  * 入金订单表 实体类
@@ -35,15 +34,15 @@ import javax.validation.constraints.NotBlank;
  * @since 2024-12-11
  */
 @Data
-@ApiModel(value = "ReceiveResourceOperationDTO", description = "ReceiveResourceOperationDTO")
+@Schema(description = "ReceiveResourceOperationDTO", description = "ReceiveResourceOperationDTO")
 public class ReceiveResourceOperationDTO extends ReceiveResource {
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 
-	@ApiModelProperty(value = "收款资源状态")
+	@Schema(description = "收款资源状态")
 	private ReceiveEnum status;
 
 

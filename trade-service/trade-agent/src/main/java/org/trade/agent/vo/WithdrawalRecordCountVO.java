@@ -16,7 +16,7 @@
  */
 package org.trade.agent.vo;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.trade.agent.entity.WithdrawalRecordEntity;
@@ -33,13 +33,13 @@ import java.math.BigDecimal;
 public class WithdrawalRecordCountVO {
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty(value = "总转入佣金")
+	@Schema(description = "总转入佣金")
 	private BigDecimal totalWithdrawnCommission;
 
-	@ApiModelProperty(value = "未提现佣金")
+	@Schema(description = "未提现佣金")
 	private BigDecimal unWithdrawnCommission;
 
-	@ApiModelProperty(value = "已提现佣金")
+	@Schema(description = "已提现佣金")
 	private BigDecimal withdrawnCommission;
 
 	public WithdrawalRecordCountVO() {

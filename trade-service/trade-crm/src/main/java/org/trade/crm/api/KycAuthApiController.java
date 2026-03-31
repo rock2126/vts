@@ -19,9 +19,9 @@ package org.trade.crm.api;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.common.utils.I18nUtil;
 import org.springblade.core.boot.ctrl.BladeController;
@@ -39,8 +39,8 @@ import org.trade.crm.vo.KycAuthVO;
 import org.trade.crm.wrapper.KycAuthWrapper;
 import springfox.documentation.annotations.ApiIgnore;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import java.util.Map;
 
 /**
@@ -52,7 +52,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("crmApi/kycAuth")
-@Api(value = "KYC认证", tags = "KYC认证接口")
+@Tag(name = "KYC认证", name = "KYC认证接口")
 public class KycAuthApiController extends BladeController {
 
 	private final IKycAuthService kycAuthService;
@@ -63,8 +63,8 @@ public class KycAuthApiController extends BladeController {
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 10)
 	@PreAuth("hasPermission('crm:kycAuth:detail')")
-	@ApiOperation(value = "KYC认证-详情", notes = "传入id")
-	public R<KycAuthVO> detail(@ApiParam(value = "主键id", required = true) @NotNull @RequestParam Long id) {
+	@Operation(summary = "KYC认证-详情", description = "传入id")
+	public R<KycAuthVO> detail(@Parameter(description = "主键id", required = true) @NotNull @RequestParam Long id) {
 		KycAuthEntity kycAuthDetail = kycAuthService.getById(id);
 		Assert.notNull(kycAuthDetail, I18nUtil.language("validate.not_null", "kycAuthDetail"));
 		return R.data(KycAuthWrapper.build().entityVO(kycAuthDetail));
@@ -76,7 +76,7 @@ public class KycAuthApiController extends BladeController {
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 20)
 	@PreAuth("hasPermission('crm:kycAuth:list')")
-	@ApiOperation(value = "KYC认证-分页", notes = "传入kycAuth")
+	@Operation(summary = "KYC认证-分页", description = "传入kycAuth")
 	public R<IPage<KycAuthVO>> list(@ApiIgnore @RequestParam Map<String, Object> kycAuth, Query query) {
 		QueryWrapper<KycAuthEntity> queryWrapper = Condition.getQueryWrapper(kycAuth, KycAuthEntity.class);
 		queryWrapper.eq("is_deleted", 0);
@@ -92,7 +92,7 @@ public class KycAuthApiController extends BladeController {
 	@PostMapping("/examine")
 	@ApiOperationSupport(order = 30)
 	@PreAuth("hasPermission('crm:kycAuth:examine')")
-	@ApiOperation(value = "KYC认证-审核", notes = "传入kycAuth")
+	@Operation(summary = "KYC认证-审核", description = "传入kycAuth")
 	public R examine(@Valid @RequestBody ExamineVO examineVO) {
 		return R.status(kycAuthService.examine(examineVO));
 	}
@@ -104,8 +104,8 @@ public class KycAuthApiController extends BladeController {
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 40)
 	@PreAuth("hasPermission('crm:kycAuth:remove')")
-	@ApiOperation(value = "KYC认证-删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键id", required = true) @RequestParam @NotNull Long id) {
+	@Operation(summary = "KYC认证-删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键id", required = true) @RequestParam @NotNull Long id) {
 		KycAuthEntity kycAuthEntity = kycAuthService.getById(id);
 		Assert.notNull(kycAuthEntity, I18nUtil.language("validate.not_null", "kycAuthEntity"));
 		kycAuthEntity.setIsDeleted(true);

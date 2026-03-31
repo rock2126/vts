@@ -16,8 +16,7 @@
  */
 package org.trade.payment.dto;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.springblade.core.mp.support.Query;
 import org.trade.payment.enums.WOrdrderSatusEnum;
@@ -31,41 +30,41 @@ import java.math.BigDecimal;
  * @since 2024-12-11
  */
 @Data
-@ApiModel(value = "WithdrawalSearchVO对象", description = "出金订单查询")
+@Schema(description = "WithdrawalSearchVO对象", description = "出金订单查询")
 public class WithdrawalSearchDTO extends Query {
 
-	@ApiModelProperty(value = "账户组ID",hidden = true)
+	@Schema(description = "账户组ID",hidden = true)
 	private Long accountGroupId;
 
 
-	@ApiModelProperty(value = "订单号")
+	@Schema(description = "订单号")
 	private String orderNo;
 
-	@ApiModelProperty(value = "账户号")
+	@Schema(description = "账户号")
 	private String account;
 
-	@ApiModelProperty(value = "支付渠道ID",hidden = true)
+	@Schema(description = "支付渠道ID",hidden = true)
 	private String channelId;
 
-	@ApiModelProperty(value = "提币地址",hidden = true)
+	@Schema(description = "提币地址",hidden = true)
 	private String address;
 
-	@ApiModelProperty(value = "交易账户ID")
+	@Schema(description = "交易账户ID")
 	private Long tradeAccountId;
 
-	@ApiModelProperty(value = "订单状态")
+	@Schema(description = "订单状态")
 	private WOrdrderSatusEnum status;
 
-	@ApiModelProperty("创建开始时间")
+	@Schema("创建开始时间")
 	private String createStartTime;
 
-	@ApiModelProperty("创建结束时间")
+	@Schema("创建结束时间")
 	private String createEndTime;
 
-	@ApiModelProperty("到账开始时间")
+	@Schema("到账开始时间")
 	private String receiptStartTime;
 
-	@ApiModelProperty("到账结束时间")
+	@Schema("到账结束时间")
 	private String receiptEndTime;
 
 }

@@ -16,7 +16,7 @@
  */
 package org.trade.agent.dto;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.trade.agent.entity.UsersEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -35,22 +35,22 @@ import java.util.List;
 public class UsersDTO extends UsersEntity {
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty(value = "用户类型USER,AGENT")
+	@Schema(description = "用户类型USER,AGENT")
 	private UserTypeEnum userType;
 
-	@ApiModelProperty(value = "开始时间")
+	@Schema(description = "开始时间")
 	private String startTime;
 
-	@ApiModelProperty(value = "结束时间")
+	@Schema(description = "结束时间")
 	private String endTime;
 
-	@ApiModelProperty(value = "平台类型",hidden = true)
+	@Schema(description = "平台类型",hidden = true)
 	private UserTypeEnum platformType;
 
-	@ApiModelProperty(value = "用户ID集合",hidden = true)
+	@Schema(description = "用户ID集合",hidden = true)
 	private List<Long> userIds;
 
-	@ApiModelProperty(value = "用户ID集合",hidden = true)
+	@Schema(description = "用户ID集合",hidden = true)
 	private Long userId;
 
 }

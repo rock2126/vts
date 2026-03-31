@@ -1,4 +1,4 @@
-FROM bladex/alpine-java:openjdk8-openj9_cn_slim
+FROM eclipse-temurin:17-jre-alpine
 
 MAINTAINER bladejava@qq.com
 

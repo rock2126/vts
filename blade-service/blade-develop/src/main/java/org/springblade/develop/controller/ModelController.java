@@ -24,9 +24,9 @@ import com.baomidou.mybatisplus.generator.config.builder.ConfigBuilder;
 import com.baomidou.mybatisplus.generator.config.po.TableInfo;
 import com.baomidou.mybatisplus.generator.config.rules.NamingStrategy;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.mp.support.Condition;
@@ -43,7 +43,7 @@ import org.springblade.develop.service.IModelPrototypeService;
 import org.springblade.develop.service.IModelService;
 import org.springframework.web.bind.annotation.*;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.Iterator;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -56,7 +56,7 @@ import java.util.stream.Collectors;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/model")
-@Api(value = "数据模型表", tags = "数据模型表接口")
+@Tag(name = "数据模型表", name = "数据模型表接口")
 public class ModelController extends BladeController {
 
 	private final IModelService modelService;
@@ -68,7 +68,7 @@ public class ModelController extends BladeController {
 	 */
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "详情", notes = "传入model")
+	@Operation(summary = "详情", description = "传入model")
 	public R<Model> detail(Model model) {
 		Model detail = modelService.getOne(Condition.getQueryWrapper(model));
 		return R.data(detail);
@@ -79,7 +79,7 @@ public class ModelController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "分页", notes = "传入model")
+	@Operation(summary = "分页", description = "传入model")
 	public R<IPage<Model>> list(Model model, Query query) {
 		IPage<Model> pages = modelService.page(Condition.getPage(query), Condition.getQueryWrapper(model));
 		return R.data(pages);
@@ -90,7 +90,7 @@ public class ModelController extends BladeController {
 	 */
 	@PostMapping("/save")
 	@ApiOperationSupport(order = 3)
-	@ApiOperation(value = "新增", notes = "传入model")
+	@Operation(summary = "新增", description = "传入model")
 	public R save(@Valid @RequestBody Model model) {
 		return R.status(modelService.save(model));
 	}
@@ -100,7 +100,7 @@ public class ModelController extends BladeController {
 	 */
 	@PostMapping("/update")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "修改", notes = "传入model")
+	@Operation(summary = "修改", description = "传入model")
 	public R update(@Valid @RequestBody Model model) {
 		return R.status(modelService.updateById(model));
 	}
@@ -110,7 +110,7 @@ public class ModelController extends BladeController {
 	 */
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 5)
-	@ApiOperation(value = "新增或修改", notes = "传入model")
+	@Operation(summary = "新增或修改", description = "传入model")
 	public R submit(@Valid @RequestBody Model model) {
 		boolean temp = modelService.saveOrUpdate(model);
 		if (temp) {
@@ -125,8 +125,8 @@ public class ModelController extends BladeController {
 	 */
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 6)
-	@ApiOperation(value = "逻辑删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	@Operation(summary = "逻辑删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		return R.status(modelService.delete(Func.toLongList(ids)));
 	}
 
@@ -135,7 +135,7 @@ public class ModelController extends BladeController {
 	 */
 	@GetMapping("/select")
 	@ApiOperationSupport(order = 7)
-	@ApiOperation(value = "模型列表", notes = "模型列表")
+	@Operation(summary = "模型列表", description = "模型列表")
 	public R<List<Model>> select() {
 		List<Model> list = modelService.list();
 		list.forEach(model -> model.setModelName(model.getModelTable() + StringPool.COLON + StringPool.SPACE + model.getModelName()));
@@ -147,7 +147,7 @@ public class ModelController extends BladeController {
 	 */
 	@GetMapping("/table-list")
 	@ApiOperationSupport(order = 8)
-	@ApiOperation(value = "物理表列表", notes = "传入datasourceId")
+	@Operation(summary = "物理表列表", description = "传入datasourceId")
 	public R<List<TableInfo>> tableList(Long datasourceId) {
 		Datasource datasource = datasourceService.getById(datasourceId);
 		ConfigBuilder config = getConfigBuilder(datasource);
@@ -163,7 +163,7 @@ public class ModelController extends BladeController {
 	 */
 	@GetMapping("/table-info")
 	@ApiOperationSupport(order = 9)
-	@ApiOperation(value = "物理表信息", notes = "传入model信息")
+	@Operation(summary = "物理表信息", description = "传入model信息")
 	public R<TableInfo> tableInfo(Long modelId, String tableName, Long datasourceId) {
 		if (StringUtil.isBlank(tableName)) {
 			Model model = modelService.getById(modelId);
@@ -178,7 +178,7 @@ public class ModelController extends BladeController {
 	 */
 	@GetMapping("/model-prototype")
 	@ApiOperationSupport(order = 10)
-	@ApiOperation(value = "物理表字段信息", notes = "传入modelId与datasourceId")
+	@Operation(summary = "物理表字段信息", description = "传入modelId与datasourceId")
 	public R modelPrototype(Long modelId, Long datasourceId) {
 		List<ModelPrototype> modelPrototypeList = modelPrototypeService.list(Wrappers.<ModelPrototype>query().lambda().eq(ModelPrototype::getModelId, modelId));
 		if (modelPrototypeList.size() > 0) {

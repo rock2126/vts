@@ -16,11 +16,11 @@
  */
 package org.trade.agent.dto;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * 代理商用户 数据传输对象实体类
@@ -33,7 +33,7 @@ public class SendCheckCodeDTO {
 
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty(value = "邮箱或者手机")
+	@Schema(description = "邮箱或者手机")
 	@NotBlank(message = "{param.not_null}")
 	private String emailOrPhone;
 

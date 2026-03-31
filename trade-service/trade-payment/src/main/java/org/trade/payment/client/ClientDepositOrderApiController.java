@@ -18,8 +18,8 @@ package org.trade.payment.client;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.AllArgsConstructor;
 
 import org.springblade.core.api.crypto.annotation.crypto.ApiCrypto;
@@ -35,8 +35,8 @@ import org.trade.payment.dto.*;
 import org.trade.payment.service.IDepositOrderService;
 import org.trade.payment.vo.*;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.validation.Valid;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 
 /**
  * 入金 控制器
@@ -47,7 +47,7 @@ import javax.validation.Valid;
 @RestController
 @AllArgsConstructor
 @RequestMapping("paymentClient/deposit")
-@Api(value = "客户端入金管理", tags = "客户端入金管理")
+@Tag(name = "客户端入金管理", name = "客户端入金管理")
 public class ClientDepositOrderApiController extends BladeController {
 
 
@@ -56,7 +56,7 @@ public class ClientDepositOrderApiController extends BladeController {
 
 	@PostMapping("/create")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "生成入金订单", notes = "传入depositOrderVO对象")
+	@Operation(summary = "生成入金订单", description = "传入depositOrderVO对象")
 	@ApiLog(value = "支付生成入金订单")
 	public R<DepositOrderResultVO> createDepositOrder(@Valid @RequestBody DepositOrderAddDTO depositOrderAddDTO) {
 		depositOrderAddDTO.setUserId(AuthUtil.getUserId());
@@ -66,7 +66,7 @@ public class ClientDepositOrderApiController extends BladeController {
 
 	@GetMapping("/depositOrderList")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "客户端入金记录", notes = "")
+	@Operation(summary = "客户端入金记录", description = "")
 	@ApiCrypto
 	public R<IPage<DepositOrderClientPageVO>> depositOrderList(@ApiDecryptAes @Valid DepositOrderClientQueryDTO depositOrderClientQueryDTO, Query query) {
 		IPage<DepositOrderClientPageVO> pages = depositOrderService.selectDepositOrderPage(Condition.getPage(query), depositOrderClientQueryDTO);
@@ -77,7 +77,7 @@ public class ClientDepositOrderApiController extends BladeController {
 	@PostMapping("/submitCertificate")
 	@ApiOperationSupport(order = 3)
 	@ApiLog(value = "支付提交入金凭证")
-	@ApiOperation(value = "提交入金订单凭证", notes = "传入depositOrderVO对象")
+	@Operation(summary = "提交入金订单凭证", description = "传入depositOrderVO对象")
 	public R submitCertificate(@Valid @RequestBody DepositOrderCertificateAddDTO depositOrderAddDTO) {
 		depositOrderAddDTO.setUserId(AuthUtil.getUserId());
 		Boolean result = depositOrderService.submitCertificate(depositOrderAddDTO);
@@ -88,7 +88,7 @@ public class ClientDepositOrderApiController extends BladeController {
 	@PostMapping("/cancelDepositOrdder")
 	@ApiOperationSupport(order = 4)
 	@ApiLog(value = "支付取消入金订单")
-	@ApiOperation(value = "取消入金订单", notes = "")
+	@Operation(summary = "取消入金订单", description = "")
 	public R cancelDepositOrdder(@Valid @RequestBody DepositOrderCancelDTO depositOrderCancelDTO) {
 		depositOrderCancelDTO.setUserId(AuthUtil.getUserId());
 		Boolean result = depositOrderService.cancelDepositOrdder(depositOrderCancelDTO);
@@ -97,7 +97,7 @@ public class ClientDepositOrderApiController extends BladeController {
 
 	@GetMapping("/getOrderDetail")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "查询订单明细", notes = "")
+	@Operation(summary = "查询订单明细", description = "")
 	public R<OrderDetailVO> getOrderDetail(@ApiDecryptAes @Valid OrderSearchDTO orderSearchDTO) {
 		return R.data(depositOrderService.getOrderDetail(orderSearchDTO));
 	}

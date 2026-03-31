@@ -18,14 +18,13 @@ package org.trade.core.vo.search;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.springblade.common.utils.OrderByUtil;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.trade.core.enums.TradeType;
 
-import javax.validation.constraints.Pattern;
+import jakarta.validation.constraints.Pattern;
 import java.io.Serializable;
 import java.util.Date;
 
@@ -36,41 +35,41 @@ import java.util.Date;
  * @since 2024-04-24
  */
 @Data
-@ApiModel(value = "TradeRecord搜索对象", description = "TradeRecord搜索对象")
+@Schema(description = "TradeRecord搜索对象", description = "TradeRecord搜索对象")
 public class TradeRecordsSearchVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 
 	/**
 	 * 客户登录账号
 	 */
-	@ApiModelProperty(value = "客户UID")
+	@Schema(description = "客户UID")
 	private String userAccount;
 	/**
 	 * 客户ID
 	 */
 	@Pattern(regexp = "^(?:\\d+)?$", message = "{validate.correct_id}")
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "客户ID")
+	@Schema(description = "客户ID")
 	private String clientId;
 	/**
 	 * 交易账户ID
 	 */
 	@Pattern(regexp = "^(?:\\d+)?$", message = "{validate.correct_id}")
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "交易账户ID")
+	@Schema(description = "交易账户ID")
 	private String accountId;
 	/**
 	 * 订单ID
 	 */
 	@Pattern(regexp = "^(?:\\d+)?$", message = "{validate.correct_id}")
-	@ApiModelProperty(value = "订单ID")
+	@Schema(description = "订单ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private String orderId;
 	/**
 	 * 持仓订单ID
 	 */
 	@Pattern(regexp = "^(?:\\d+)?$", message = "{validate.correct_id}")
-	@ApiModelProperty(value = "持仓订单ID")
+	@Schema(description = "持仓订单ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private String bagOrderId;
 	/**
@@ -78,46 +77,46 @@ public class TradeRecordsSearchVO implements Serializable {
 	 */
 	@Pattern(regexp = "^(?:\\d+)?$", message = "{validate.correct_id}")
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "成交单号ID")
+	@Schema(description = "成交单号ID")
 	private String tradeRecordsId;
 	/**
 	 * 交易品种
 	 */
-	@ApiModelProperty(value = "交易品种")
+	@Schema(description = "交易品种")
 	private String symbol;
 	/**
 	 * 成交方向
 	 */
-	@ApiModelProperty(value = "成交方向")
+	@Schema(description = "成交方向")
 	private TradeType inOut;
 
 	/**
 	 * 开始时间
 	 */
-	@ApiModelProperty(value = "开始时间")
+	@Schema(description = "开始时间")
 	@DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private Date startTime;
 	/**
 	 * 结束时间
 	 */
-	@ApiModelProperty(value = "结束时间")
+	@Schema(description = "结束时间")
 	@DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private Date endTime;
 
 	/**
 	 * 排序字段
 	 */
-	@ApiModelProperty(value = "排序字段")
+	@Schema(description = "排序字段")
 	private String orderByField;
 	/**
 	 * 排序
 	 */
-	@ApiModelProperty(value = "排序")
+	@Schema(description = "排序")
 	private OrderByUtil.OrderBy orderBy;
 
-	@ApiModelProperty(value = "是否模拟，false真实，true模拟")
+	@Schema(description = "是否模拟，false真实，true模拟")
 	private Boolean isSimulate;
 
-	@ApiModelProperty(value = "邮箱或者手机号")
+	@Schema(description = "邮箱或者手机号")
 	private String emailOrPhone;
 }

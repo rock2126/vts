@@ -1,28 +1,38 @@
-/*
- *      Copyright (c) 2018-2028, DreamLu All rights reserved.
- *
- *  Redistribution and use in source and binary forms, with or without
- *  modification, are permitted provided that the following conditions are met:
- *
- *  Redistributions of source code must retain the above copyright notice,
- *  this list of conditions and the following disclaimer.
- *  Redistributions in binary form must reproduce the above copyright
- *  notice, this list of conditions and the following disclaimer in the
- *  documentation and/or other materials provided with the distribution.
- *  Neither the name of the dreamlu.net developer nor the names of its
- *  contributors may be used to endorse or promote products derived from
- *  this software without specific prior written permission.
- *  Author: DreamLu 卢春梦 (596392912@qq.com)
+/**
+ * BladeX Commercial License Agreement
+ * Copyright (c) 2018-2099, https://bladex.cn. All rights reserved.
+ * <p>
+ * Use of this software is governed by the Commercial License Agreement
+ * obtained after purchasing a license from BladeX.
+ * <p>
+ * 1. This software is for development use only under a valid license
+ * from BladeX.
+ * <p>
+ * 2. Redistribution of this software's source code to any third party
+ * without a commercial license is strictly prohibited.
+ * <p>
+ * 3. Licensees may copyright their own code but cannot use segments
+ * from this software for such purposes. Copyright of this software
+ * remains with BladeX.
+ * <p>
+ * Using this software signifies agreement to this License, and the software
+ * must not be used for illegal purposes.
+ * <p>
+ * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY. The author is
+ * not liable for any claims arising from secondary or illegal development.
+ * <p>
+ * Author: DreamLu (596392912@qq.com)
  */
 
 package org.springblade.core.api.crypto.core;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
+import lombok.SneakyThrows;
 import org.springblade.core.api.crypto.annotation.decrypt.ApiDecrypt;
 import org.springblade.core.api.crypto.bean.CryptoInfoBean;
 import org.springblade.core.api.crypto.config.ApiCryptoProperties;
 import org.springblade.core.api.crypto.util.ApiCryptoUtil;
-import org.springblade.core.tool.jackson.JsonUtil;
 import org.springblade.core.tool.utils.Charsets;
 import org.springblade.core.tool.utils.StringUtil;
 import org.springframework.core.MethodParameter;
@@ -42,32 +52,28 @@ import java.lang.reflect.Parameter;
  */
 @RequiredArgsConstructor
 public class ApiDecryptParamResolver implements HandlerMethodArgumentResolver {
-	private final ApiCryptoProperties properties;
+	private final ApiCryptoProperties apiCryptoProperties;
+	private final ObjectMapper objectMapper;
 
 	@Override
 	public boolean supportsParameter(MethodParameter parameter) {
 		return AnnotatedElementUtils.hasAnnotation(parameter.getParameter(), ApiDecrypt.class);
 	}
 
+	@SneakyThrows
 	@Nullable
 	@Override
 	public Object resolveArgument(MethodParameter methodParameter, ModelAndViewContainer mavContainer,
 								  NativeWebRequest webRequest, WebDataBinderFactory binderFactory) {
 		Parameter parameter = methodParameter.getParameter();
 		ApiDecrypt apiDecrypt = AnnotatedElementUtils.getMergedAnnotation(parameter, ApiDecrypt.class);
-		String text = webRequest.getParameter(properties.getParamName());
-		if (StringUtil.isBlank(text)) {
-			try {
-				// 使用反射创建参数的默认实例
-				return parameter.getType().getDeclaredConstructor().newInstance();
-			} catch (Exception e) {
-				// 如果无法创建实例，抛出明确的异常
-				throw new IllegalStateException("无法初始化参数类型: " + parameter.getType().getName(), e);
-			}
+		String text = webRequest.getParameter(apiCryptoProperties.getParamName());
+		if (apiDecrypt == null || StringUtil.isBlank(text)) {
+			return null;
 		}
 		CryptoInfoBean infoBean = new CryptoInfoBean(apiDecrypt.value(), apiDecrypt.secretKey());
 		byte[] textBytes = text.getBytes(Charsets.UTF_8);
-		byte[] decryptData = ApiCryptoUtil.decryptData(properties, textBytes, infoBean);
-		return JsonUtil.readValue(decryptData, parameter.getType());
+		byte[] decryptData = ApiCryptoUtil.decryptData(apiCryptoProperties, textBytes, infoBean);
+		return objectMapper.readValue(decryptData, parameter.getType());
 	}
 }

@@ -45,7 +45,7 @@ import org.trade.payment.service.IChannelConfigService;
 import org.trade.payment.service.IExchangeRateService;
 import org.trade.payment.vo.*;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;

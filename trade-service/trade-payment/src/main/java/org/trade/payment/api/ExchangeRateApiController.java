@@ -18,9 +18,9 @@ package org.trade.payment.api;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.log.annotation.ApiLog;
@@ -37,7 +37,7 @@ import org.trade.payment.service.IExchangeRateService;
 import org.trade.payment.vo.ExchangeRateVO;
 import org.trade.payment.wrapper.ExchangeRateWrapper;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -51,7 +51,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("paymentApi/exchangeRate")
-@Api(value = "汇率管理", tags = "汇率管理")
+@Tag(name = "汇率管理", name = "汇率管理")
 public class ExchangeRateApiController extends BladeController {
 
 	private final IExchangeRateService exchangeRateService;
@@ -61,7 +61,7 @@ public class ExchangeRateApiController extends BladeController {
 	 */
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "详情", notes = "传入exchangeRate")
+	@Operation(summary = "详情", description = "传入exchangeRate")
 	public R<ExchangeRateVO> detail(ExchangeRateEntity exchangeRate) {
 		ExchangeRateEntity detail = exchangeRateService.getOne(Condition.getQueryWrapper(exchangeRate));
 		return R.data(ExchangeRateWrapper.build().entityVO(detail));
@@ -72,7 +72,7 @@ public class ExchangeRateApiController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "分页", notes = "exchangeRateSearchVO")
+	@Operation(summary = "分页", description = "exchangeRateSearchVO")
 	public R<IPage<ExchangeRateVO>> list(ExchangeRateSearchDTO exchangeRateSearchDTO, Query query) {
 		Map<String, Object> exchangeRate = new HashMap<>();
 		exchangeRate.put("currencyName", exchangeRateSearchDTO.getCurrencyName());
@@ -90,7 +90,7 @@ public class ExchangeRateApiController extends BladeController {
 	@PostMapping("/save")
 	@ApiOperationSupport(order = 3)
 	@ApiLog(value = "支付汇率新增")
-	@ApiOperation(value = "新增", notes = "传入exchangeRateAddVO")
+	@Operation(summary = "新增", description = "传入exchangeRateAddVO")
 	public R save(@Valid @RequestBody ExchangeRateAddDTO exchangeRateAddDTO) {
 		exchangeRateAddDTO.setUserId(AuthUtil.getUserId());
 		Boolean result = exchangeRateService.saveExchangeRate(exchangeRateAddDTO);
@@ -104,7 +104,7 @@ public class ExchangeRateApiController extends BladeController {
 	@PostMapping("/update")
 	@ApiOperationSupport(order = 4)
 	@ApiLog(value = "支付汇率修改")
-	@ApiOperation(value = "修改", notes = "传入exchangeRateUpdateVO")
+	@Operation(summary = "修改", description = "传入exchangeRateUpdateVO")
 	public R update(@Valid @RequestBody ExchangeRateUpdateDTO exchangeRateUpdateDTO) {
 		return R.status(exchangeRateService.updateExchangeRate(exchangeRateUpdateDTO));
 	}
@@ -115,15 +115,15 @@ public class ExchangeRateApiController extends BladeController {
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 5)
 	@ApiLog(value = "支付汇率删除")
-	@ApiOperation(value = "逻辑删除", notes = "传入ID")
-	public R remove(@ApiParam(value = "主键ID", required = true) @RequestParam Long id) {
+	@Operation(summary = "逻辑删除", description = "传入ID")
+	public R remove(@Parameter(description = "主键ID", required = true) @RequestParam Long id) {
 		return R.status(exchangeRateService.deleteLogic(id));
 	}
 
 
 	@PostMapping("/symbolTypeList")
 	@ApiOperationSupport(order = 6)
-	@ApiOperation(value = "汇率出入金币种列表", notes = "")
+	@Operation(summary = "汇率出入金币种列表", description = "")
 	public R<List<ExchangeRateVO>> symbolTypeList() {
 		return R.data(exchangeRateService.symbolTypeList());
 	}

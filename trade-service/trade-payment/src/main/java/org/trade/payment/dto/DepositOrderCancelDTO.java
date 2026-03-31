@@ -16,11 +16,10 @@
  */
 package org.trade.payment.dto;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * 入金订单表 实体类
@@ -29,14 +28,14 @@ import javax.validation.constraints.NotNull;
  * @since 2024-12-11
  */
 @Data
-@ApiModel(value = "DepositOrder对象", description = "入金订单表")
+@Schema(description = "DepositOrder对象", description = "入金订单表")
 public class DepositOrderCancelDTO {
 
 	@NotNull(message = "{param.not_null}")
-	@ApiModelProperty(value = "订单ID")
+	@Schema(description = "订单ID")
 	private Long id;
 
-	@ApiModelProperty(value = "用户ID", hidden = true)
+	@Schema(description = "用户ID", hidden = true)
 	private Long userId;
 
 }

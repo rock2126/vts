@@ -19,8 +19,7 @@ package org.trade.operation.vo;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -29,66 +28,66 @@ import java.util.Date;
 
 
 @Data
-@ApiModel(value = "DepositOrderDetailCPageVO", description = "DepositOrderDetailCPageVO")
+@Schema(description = "DepositOrderDetailCPageVO", description = "DepositOrderDetailCPageVO")
 public class DepositOrderDetailCPageVO implements Serializable {
 
 	private static final long serialVersionUID = 1L;
-	@ApiModelProperty(value = "用户渠道")
+	@Schema(description = "用户渠道")
 	private Long channelId;
 
-	@ApiModelProperty(value = "姓")
+	@Schema(description = "姓")
 	private String lastName;
 
-	@ApiModelProperty(value = "名字")
+	@Schema(description = "名字")
 	private String firstName;
 
-	@ApiModelProperty(value = "用户UID")
+	@Schema(description = "用户UID")
 	private String account;
 
 
-	@ApiModelProperty(value = "手机号")
+	@Schema(description = "手机号")
 	private String phone;
 
-	@ApiModelProperty(value = "邮箱")
+	@Schema(description = "邮箱")
 	private String email;
 
 
-	@ApiModelProperty(value = "订单金额")
+	@Schema(description = "订单金额")
 	private BigDecimal money;
 
-	@ApiModelProperty(value = "基准货币单位")
+	@Schema(description = "基准货币单位")
 	private String baseCurrency;
 
-	@ApiModelProperty(value = "累计订单数")
+	@Schema(description = "累计订单数")
 	private Long orderQuantity;
 
-	@ApiModelProperty(value = "成功订单数")
+	@Schema(description = "成功订单数")
 	private Long successOrderQuantity;
 
 
-	@ApiModelProperty(value = "用户注册时间")
+	@Schema(description = "用户注册时间")
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
 	private Date regTime;
 
-	@ApiModelProperty(value = "首充金额")
+	@Schema(description = "首充金额")
 	private BigDecimal firstAMoney;
 
-	@ApiModelProperty(value = "入金方式")
+	@Schema(description = "入金方式")
 	private String incomingType;
 
 
-	@ApiModelProperty(value = "用户ID")
+	@Schema(description = "用户ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long userId;
 
-	@ApiModelProperty(value = "订单时间")
+	@Schema(description = "订单时间")
 	private String orderTime;
 
-	@ApiModelProperty(value = "交易账号ID")
+	@Schema(description = "交易账号ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long tradeAccountId;
 
-	@ApiModelProperty(value = "支付渠道")
+	@Schema(description = "支付渠道")
 	private String channelName;
 
 

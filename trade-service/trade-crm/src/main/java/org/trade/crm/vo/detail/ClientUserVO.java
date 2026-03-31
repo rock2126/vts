@@ -16,7 +16,7 @@
  */
 package org.trade.crm.vo.detail;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.springblade.system.entity.User;
@@ -36,7 +36,7 @@ public class ClientUserVO extends ClientEntity {
 	/**
 	 * 用户信息
 	 */
-	@ApiModelProperty(value = "用户信息")
+	@Schema(description = "用户信息")
 	private User userInfo;
 
 }

@@ -16,7 +16,7 @@
  */
 package org.trade.agent.vo;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.trade.agent.entity.UsersEntity;
@@ -37,38 +37,38 @@ public class AgentCountVO {
 	/**
 	 * 总入金
 	 */
-	@ApiModelProperty(value = "总入金")
+	@Schema(description = "总入金")
 	private BigDecimal totalDeposit;
 	/**
 	 * 总出金
 	 */
-	@ApiModelProperty(value = "总出金")
+	@Schema(description = "总出金")
 	private BigDecimal totalWithdrawal;
 	/**
 	 * 净入金
 	 */
-	@ApiModelProperty(value = "净入金")
+	@Schema(description = "净入金")
 	private BigDecimal netDeposit;
 
-	@ApiModelProperty(value = "累计产生佣金")
+	@Schema(description = "累计产生佣金")
 	private BigDecimal accumulatedCommission;
 
-	@ApiModelProperty(value = "交易手续费")
+	@Schema(description = "交易手续费")
 	private BigDecimal handlingFee;
 
-	@ApiModelProperty(value = "客户数量")
+	@Schema(description = "客户数量")
 	private Long numberOfCustomers;
 
-	@ApiModelProperty(value = "盈亏")
+	@Schema(description = "盈亏")
 	private BigDecimal profitLoss;
 
-	@ApiModelProperty(value = "已结算佣金")
+	@Schema(description = "已结算佣金")
 	private BigDecimal settledCommission;
 
-	@ApiModelProperty(value = "未结算佣金")
+	@Schema(description = "未结算佣金")
 	private BigDecimal unsettledCommission;
 
-	@ApiModelProperty(value = "交易量")
+	@Schema(description = "交易量")
 	private BigDecimal tradingVolume;
 
 	public AgentCountVO() {

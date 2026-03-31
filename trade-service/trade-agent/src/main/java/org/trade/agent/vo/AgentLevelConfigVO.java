@@ -16,7 +16,7 @@
  */
 package org.trade.agent.vo;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.trade.agent.entity.LevelConfigEntity;
@@ -36,31 +36,31 @@ public class AgentLevelConfigVO extends LevelConfigEntity {
 	private static final long serialVersionUID = 1L;
 
 
-	@ApiModelProperty(value = "等级名称")
+	@Schema(description = "等级名称")
 	private String levelName;
 
-	@ApiModelProperty(value = "等级列表")
+	@Schema(description = "等级列表")
 	private List<LevelConfigPageVO> levelConfigVOList;
 
 
-	@ApiModelProperty(value = "等级模式返佣配置列表")
+	@Schema(description = "等级模式返佣配置列表")
 	private List<RebateConfigVO> rebateConfigVOList;
 
-	@ApiModelProperty(value = "多层级模式返佣配置列表")
+	@Schema(description = "多层级模式返佣配置列表")
 	private List<MultiLevelConfigVO> multiLevelConfigVOList;
 
-	@ApiModelProperty(value = "交易手数值")
+	@Schema(description = "交易手数值")
 	private BigDecimal tradeVolume;
 
 
-	@ApiModelProperty(value = "交易人数")
+	@Schema(description = "交易人数")
 	private Integer userCount;
 
-	@ApiModelProperty(value = "净入金值")
+	@Schema(description = "净入金值")
 	private BigDecimal netDeposit;
 
 
-	@ApiModelProperty(value = "净值")
+	@Schema(description = "净值")
 	private BigDecimal netValue;
 
 }

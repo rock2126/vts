@@ -19,7 +19,7 @@ package org.trade.core.vo.page;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.trade.core.entity.OrdersEntity;
@@ -39,49 +39,49 @@ public class OrdersPageVO extends OrdersEntity {
 	 * 配置
 	 */
 //	@JsonIgnore
-//	@ApiModelProperty(value = "配置")
+//	@Schema(description = "配置")
 //	private String conf;
 
 	/**
 	 * 订阅Symbol
 	 */
-	@ApiModelProperty(value = "订阅Symbol")
+	@Schema(description = "订阅Symbol")
 	private String subSymbol;
 	/**
 	 * 品种小数位
 	 */
-	@ApiModelProperty(value = "品种小数位")
+	@Schema(description = "品种小数位")
 	private Integer symbolDecimal;
 	/**
 	 * 图标
 	 */
-	@ApiModelProperty(value = "图标")
+	@Schema(description = "图标")
 	private String imgUrl;
 	/**
 	 * 別名
 	 */
-	@ApiModelProperty(value = "別名")
+	@Schema(description = "別名")
 	private String alias;
 
 	/**
 	 * 交易账户ID
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "交易账户ID")
+	@Schema(description = "交易账户ID")
 	private Long accountId;
 	/**
 	 * 交易账户名
 	 */
-	@ApiModelProperty(value = "交易账户名")
+	@Schema(description = "交易账户名")
 	private String accountName;
 	/**
 	 * 用户登录账户
 	 */
-	@ApiModelProperty(value = "用户登录账户")
+	@Schema(description = "用户登录账户")
 	private String userAccount;
 	/**
 	 * 用户名称
 	 */
-	@ApiModelProperty(value = "用户名称")
+	@Schema(description = "用户名称")
 	private String userName;
 }

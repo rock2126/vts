@@ -21,56 +21,55 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.springblade.core.mp.support.Query;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.util.Date;
 
 
 @Data
-@ApiModel(value = "WithdrawalOrderReqDTO", description = "WithdrawalOrderReqDTO")
+@Schema(description = "WithdrawalOrderReqDTO", description = "WithdrawalOrderReqDTO")
 public class WithdrawalOrderReqDTO extends Query implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty(value = "开始时间")
+	@Schema(description = "开始时间")
 	private Date startTime;
 
-	@ApiModelProperty(value = "结束时间")
+	@Schema(description = "结束时间")
 	private Date endTime;
 
-	@ApiModelProperty(value = "用户渠道ID")
+	@Schema(description = "用户渠道ID")
 	private Long channelId;
 
-	@ApiModelProperty(value = "账号")
+	@Schema(description = "账号")
 	private String account;
 
-	@ApiModelProperty(value = "渠道订单号")
+	@Schema(description = "渠道订单号")
 	private String channelOrderNo;
 
-	@ApiModelProperty(value = "支付渠道字典")
+	@Schema(description = "支付渠道字典")
 	private String channelType;
 
-	@ApiModelProperty(value = "支付方式")
+	@Schema(description = "支付方式")
 	private String channelNoValue;
 
-	@ApiModelProperty(value = "订单号")
+	@Schema(description = "订单号")
 	private String orderNo;
 
-	@ApiModelProperty(value = "交易账户ID")
+	@Schema(description = "交易账户ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long tradeAccountId;
 
-	@ApiModelProperty(value = "用户ID")
+	@Schema(description = "用户ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long userId;
 
-	@ApiModelProperty(value = "订单时间")
+	@Schema(description = "订单时间")
 	private String orderTime;
 
 

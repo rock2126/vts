@@ -7,8 +7,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import lombok.Data;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.EqualsAndHashCode;
 import org.springblade.core.tenant.mp.TenantEntity;
 
@@ -20,29 +19,29 @@ import org.springblade.core.tenant.mp.TenantEntity;
  */
 @Data
 @TableName("agent_trade_symbol_group")
-@ApiModel(value = "TradeSymbolGroup对象", description = "交易品种组")
+@Schema(description = "TradeSymbolGroup对象", description = "交易品种组")
 public class AgentTradeSymbolGroupEntity{
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 
 	/**
 	 * 父级ID
 	 */
-	@ApiModelProperty(value = "父级ID")
+	@Schema(description = "父级ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long parentId;
 	/**
 	 * 组名称
 	 */
-	@ApiModelProperty(value = "组名称")
+	@Schema(description = "组名称")
 	private String groupName;
 	/**
 	 * 备注
 	 */
-	@ApiModelProperty(value = "备注")
+	@Schema(description = "备注")
 	private String remark;
 
 }

@@ -17,8 +17,7 @@
 package org.springblade.resource.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.springblade.core.tenant.mp.TenantEntity;
@@ -31,7 +30,7 @@ import org.springblade.core.tenant.mp.TenantEntity;
 @Data
 @TableName("blade_sms")
 @EqualsAndHashCode(callSuper = true)
-@ApiModel(value = "Sms对象", description = "短信配置表")
+@Schema(description = "Sms对象", description = "短信配置表")
 public class Sms extends TenantEntity {
 
 	private static final long serialVersionUID = 1L;
@@ -39,43 +38,43 @@ public class Sms extends TenantEntity {
 	/**
 	 * 资源编号
 	 */
-	@ApiModelProperty(value = "资源编号")
+	@Schema(description = "资源编号")
 	private String smsCode;
 
 	/**
 	 * 模板ID
 	 */
-	@ApiModelProperty(value = "模板ID")
+	@Schema(description = "模板ID")
 	private String templateId;
 	/**
 	 * 分类
 	 */
-	@ApiModelProperty(value = "分类")
+	@Schema(description = "分类")
 	private Integer category;
 	/**
 	 * accessKey
 	 */
-	@ApiModelProperty(value = "accessKey")
+	@Schema(description = "accessKey")
 	private String accessKey;
 	/**
 	 * secretKey
 	 */
-	@ApiModelProperty(value = "secretKey")
+	@Schema(description = "secretKey")
 	private String secretKey;
 	/**
 	 * regionId
 	 */
-	@ApiModelProperty(value = "regionId")
+	@Schema(description = "regionId")
 	private String regionId;
 	/**
 	 * 短信签名
 	 */
-	@ApiModelProperty(value = "短信签名")
+	@Schema(description = "短信签名")
 	private String signName;
 	/**
 	 * 备注
 	 */
-	@ApiModelProperty(value = "备注")
+	@Schema(description = "备注")
 	private String remark;
 
 

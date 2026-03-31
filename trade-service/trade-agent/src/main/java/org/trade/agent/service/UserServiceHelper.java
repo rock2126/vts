@@ -23,7 +23,7 @@ import org.trade.agent.vo.RebateInfoVO;
 import org.trade.agent.vo.UsersVO;
 import org.trade.agent.vo.WithdrawalRecordVO;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.math.BigDecimal;
 import java.util.*;
 import java.util.function.Function;

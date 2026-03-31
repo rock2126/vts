@@ -1,7 +1,7 @@
 package org.springblade.plugin.email.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import org.springframework.web.multipart.MultipartFile;
@@ -24,32 +24,32 @@ public class TemplateRequest implements Serializable {
 	/**
 	 * 租户ID
 	 */
-	@ApiModelProperty(value = "租户ID")
+	@Schema(description = "租户ID")
 	private String tenantId;
 
 	/**
 	 * 模版Code
 	 */
-	@ApiModelProperty(value = "模版Code")
+	@Schema(description = "模版Code")
 	private String code;
 
 	/**
 	 * 模板需要的数据,发送模板邮件必填
 	 */
-	@ApiModelProperty(value = "模板需要的数据,")
+	@Schema(description = "模板需要的数据,")
 	private Map<String, Object> templateModel;
 
 	/**
 	 * 邮件附件
 	 */
 	@JsonIgnore
-	@ApiModelProperty(value = "邮件附件")
+	@Schema(description = "邮件附件")
 	private MultipartFile[] multipartFiles;
 
 	/**
 	 * 附件地址
 	 */
 	@JsonIgnore
-	@ApiModelProperty(value = "附件地址")
+	@Schema(description = "附件地址")
 	List<ComAttach> attaches;
 }

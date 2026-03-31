@@ -22,7 +22,7 @@ import org.trade.agent.util.ShortLinkGenerator;
 import org.trade.agent.vo.InvitationAddVO;
 import org.trade.agent.vo.InvitationVO;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;

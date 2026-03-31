@@ -16,7 +16,7 @@
  */
 package org.trade.payment.dto;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.payment.enums.DOrdrderSatusEnum;
 
@@ -30,10 +30,10 @@ import org.trade.payment.enums.DOrdrderSatusEnum;
 public class PushDTO {
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty("订单号")
+	@Schema("订单号")
 	private String orderNo;
 
-	@ApiModelProperty("订单状态")
+	@Schema("订单状态")
 	private DOrdrderSatusEnum status;
 
 

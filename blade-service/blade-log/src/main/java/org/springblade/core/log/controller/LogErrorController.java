@@ -18,8 +18,8 @@ package org.springblade.core.log.controller;
 
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.AllArgsConstructor;
 import org.springblade.core.log.model.LogError;
 import org.springblade.core.log.service.ILogErrorService;
@@ -47,7 +47,7 @@ import java.util.Map;
 @AllArgsConstructor
 @RequestMapping("/error")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
-@Api(value = "错误日志", tags = "错误日志接口")
+@Tag(name = "错误日志", name = "错误日志接口")
 public class LogErrorController {
 
 	private final ILogErrorService errorLogService;
@@ -56,7 +56,7 @@ public class LogErrorController {
 	 * 错误日志-查询单条
 	 */
 	@GetMapping("/detail")
-	@ApiOperation(value = "错误日志-查询单条", notes = "传入LogError")
+	@Operation(summary = "错误日志-查询单条", description = "传入LogError")
 	public R<LogError> detail(LogError logError) {
 		return R.data(errorLogService.getOne(Condition.getQueryWrapper(logError)));
 	}
@@ -66,7 +66,7 @@ public class LogErrorController {
 	 */
 	@GetMapping("/list")
 	@PreAuth(RoleConstant.HAS_ROLE_ADMIN)
-	@ApiOperation(value = "错误日志-查询多条(分页)", notes = "传入参数")
+	@Operation(summary = "错误日志-查询多条(分页)", description = "传入参数")
 	public R<IPage<LogError>> list(@ApiIgnore @RequestParam Map<String, Object> logError, Query query) {
 		IPage<LogError> pages = errorLogService.page(Condition.getPage(query.setDescs("create_time")), Condition.getQueryWrapper(logError, LogError.class));
 		return R.data(pages);

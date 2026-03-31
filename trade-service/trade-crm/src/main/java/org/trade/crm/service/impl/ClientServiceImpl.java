@@ -76,7 +76,7 @@ import org.trade.crm.vo.search.ClientSearchVO;
 import org.trade.crm.wrapper.ClientGroupWrapper;
 import org.trade.crm.wrapper.ClientWrapper;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;

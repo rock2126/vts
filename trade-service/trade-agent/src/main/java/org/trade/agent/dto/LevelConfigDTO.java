@@ -16,12 +16,12 @@
  */
 package org.trade.agent.dto;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.trade.agent.entity.LevelConfigEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 /**
@@ -34,7 +34,7 @@ import java.util.List;
 @EqualsAndHashCode(callSuper = true)
 public class LevelConfigDTO extends LevelConfigEntity {
 	private static final long serialVersionUID = 1L;
-	@ApiModelProperty(value = "返佣配置列表")
+	@Schema(description = "返佣配置列表")
 	@NotNull(message = "{param.not_null}")
 	private List<RebateConfigDTO> rebateConfigDTOList;
 }

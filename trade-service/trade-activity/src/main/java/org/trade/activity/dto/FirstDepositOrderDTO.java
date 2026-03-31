@@ -21,8 +21,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -30,30 +29,30 @@ import java.util.Date;
 
 
 @Data
-@ApiModel(value = "FirstDepositOrderDTO", description = "FirstDepositOrderDTO")
+@Schema(description = "FirstDepositOrderDTO", description = "FirstDepositOrderDTO")
 public class FirstDepositOrderDTO {
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 
-	@ApiModelProperty(value = "活动订单号")
+	@Schema(description = "活动订单号")
 	private String activityOrderNo;
 
-	@ApiModelProperty(value = "客户UID")
+	@Schema(description = "客户UID")
 	private String customerUid;
 
-	@ApiModelProperty(value = "客户邮箱/手机")
+	@Schema(description = "客户邮箱/手机")
 	private String emailOrPhone;
 
-	@ApiModelProperty(value = "报名开始时间")
+	@Schema(description = "报名开始时间")
 	private Date signupStartTime;
 
-	@ApiModelProperty(value = "报名结束时间")
+	@Schema(description = "报名结束时间")
 	private Date signupEndTime;
 
-	@ApiModelProperty(value = "true开，false关")
+	@Schema(description = "true开，false关")
 	private Boolean status;
 
 

@@ -1,9 +1,9 @@
 package org.trade.crm.client;
 
 import com.tencentcloudapi.faceid.v20180301.models.DetectAuthResponse;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.secure.annotation.PreAuth;
@@ -14,14 +14,14 @@ import org.trade.crm.dto.FaceAuthDTO;
 import org.trade.crm.dto.FaceAuthUpdateDTO;
 import org.trade.crm.service.IKycAuthService;
 
-import javax.annotation.Resource;
-import javax.validation.Valid;
+import jakarta.annotation.Resource;
+import jakarta.validation.Valid;
 
 @RestController
 @AllArgsConstructor
 @RequestMapping("crmClient/face")
 @PreAuth("hasAnyRole('client')")
-@Api(value = "人脸核身", tags = "人脸核身接口")
+@Tag(name = "人脸核身", name = "人脸核身接口")
 public class FaceAuthController extends BladeController {
 
 	private final IKycAuthService kycAuthService;
@@ -30,13 +30,13 @@ public class FaceAuthController extends BladeController {
 	private TencentFaceidProperties tencentFaceidProperties;
 
 	@PostMapping("/getFaceAuthUrl")
-	@ApiOperation(value = "获取人脸核身URL", notes = "传入")
+	@Operation(summary = "获取人脸核身URL", description = "传入")
 	public R<DetectAuthResponse> getFaceAuthUrl(@Valid  @RequestBody FaceAuthDTO faceAuthDTO) {
 		return R.data(kycAuthService.getFaceAuthUrl(faceAuthDTO));
 	}
 
 	@PostMapping("/updateFaceResult")
-	@ApiOperation(value = "触发跳传后调的接口", notes = "传入")
+	@Operation(summary = "触发跳传后调的接口", description = "传入")
 	public R updateFaceResult(@Valid @RequestBody FaceAuthUpdateDTO faceAuthUpdateDTO) {
 		return R.status(kycAuthService.updateFaceResult(faceAuthUpdateDTO));
 	}

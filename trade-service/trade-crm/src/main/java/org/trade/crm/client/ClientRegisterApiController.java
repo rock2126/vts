@@ -20,8 +20,8 @@ import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import io.jsonwebtoken.lang.Assert;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springblade.common.utils.I18nUtil;
@@ -41,7 +41,7 @@ import org.trade.crm.serviceUtils.ISendEmailService;
 import org.trade.crm.serviceUtils.ISendSmsService;
 import org.trade.crm.vo.save.*;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.List;
 
 /**
@@ -54,7 +54,7 @@ import java.util.List;
 @AllArgsConstructor
 @Slf4j
 @RequestMapping("crmClient/register")
-@Api(value = "客户用户注册", tags = "客户用户注册接口")
+@Tag(name = "客户用户注册", name = "客户用户注册接口")
 public class ClientRegisterApiController extends BladeController {
 
 	private final IClientService clientService;
@@ -74,7 +74,7 @@ public class ClientRegisterApiController extends BladeController {
 	 */
 	@PostMapping("/submitEmail")
 	@ApiOperationSupport(order = 10)
-	@ApiOperation(value = "客户用户-邮箱注册", notes = "传入")
+	@Operation(summary = "客户用户-邮箱注册", description = "传入")
 	public R<Boolean> submitEmail(@Valid @RequestBody ClientRegusterSubmitVO clientRegusterSubmitVO) {
 		R<String> paramValue = sysClient.getParamValue("trade.recharge");
 		Assert.isTrue(paramValue.isSuccess() && "EMAIL".equalsIgnoreCase(paramValue.getData()), I18nUtil.language("crm.not_support_email_register"));
@@ -106,7 +106,7 @@ public class ClientRegisterApiController extends BladeController {
 	 */
 	@PostMapping("/submitPhone")
 	@ApiOperationSupport(order = 11)
-	@ApiOperation(value = "客户用户-手机注册", notes = "传入")
+	@Operation(summary = "客户用户-手机注册", description = "传入")
 	public R<Boolean> submitPhone(@Valid @RequestBody ClientRegusterSubmitVO clientRegusterSubmitVO) {
 		log.info("手机注册入参={}", JSON.toJSON(clientRegusterSubmitVO));
 		R<String> paramValue = sysClient.getParamValue("trade.recharge");
@@ -144,7 +144,7 @@ public class ClientRegisterApiController extends BladeController {
 	 */
 	@PostMapping("/forgetPasswordEmail")
 	@ApiOperationSupport(order = 20)
-	@ApiOperation(value = "客户用户-忘记密码【邮箱】", notes = "传入")
+	@Operation(summary = "客户用户-忘记密码【邮箱】", description = "传入")
 	public R<Boolean> forgetPasswordEmail(@Valid @RequestBody ClientForgePasswordVO clientForgePasswordVO) {
 		// 验证验证码 TODO 万能验证码
 		Integer validateCode = (Integer) redisTemplate.opsForValue().get(KeyConstant.CODE_KEY_PREFIX + KeyConstant.VALIDATE_CODE_EMAIL + clientForgePasswordVO.getEmailOrPhone());
@@ -166,7 +166,7 @@ public class ClientRegisterApiController extends BladeController {
 	 */
 	@PostMapping("/forgetPasswordPhone")
 	@ApiOperationSupport(order = 21)
-	@ApiOperation(value = "客户用户-忘记密码【手机】", notes = "传入")
+	@Operation(summary = "客户用户-忘记密码【手机】", description = "传入")
 	public R<Boolean> forgetPasswordPhone(@Valid @RequestBody ClientForgePasswordVO clientForgePasswordVO) {
 		// 验证验证码 TODO 万能验证码
 		String emailOrPhone = clientForgePasswordVO.getEmailOrPhone();

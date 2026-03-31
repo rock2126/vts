@@ -18,8 +18,7 @@ package org.springblade.plugin.license.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.Date;
 import java.math.BigDecimal;
 import com.baomidou.mybatisplus.annotation.IdType;
@@ -36,7 +35,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("license_platform_trade_amount")
-@ApiModel(value = "PlatformTradeAmount对象", description = "平台交易额记录")
+@Schema(description = "PlatformTradeAmount对象", description = "平台交易额记录")
 public class PlatformTradeAmountEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;
@@ -44,44 +43,44 @@ public class PlatformTradeAmountEntity implements Serializable {
 	 * 主键
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.AUTO)
 	private Long id;
 
 	/**
 	 * 开始时间
 	 */
-	@ApiModelProperty(value = "开始时间")
+	@Schema(description = "开始时间")
 	private Date startTime;
 	/**
 	 * 结束时间
 	 */
-	@ApiModelProperty(value = "结束时间")
+	@Schema(description = "结束时间")
 	private Date endTime;
 	/**
 	 * 交易次数
 	 */
-	@ApiModelProperty(value = "交易次数")
+	@Schema(description = "交易次数")
 	private Integer tradeCount;
 	/**
 	 * 交易额
 	 */
-	@ApiModelProperty(value = "交易额")
+	@Schema(description = "交易额")
 	private BigDecimal tradeAmount;
 	/**
 	 * Hash签名
 	 */
-	@ApiModelProperty(value = "Hash签名")
+	@Schema(description = "Hash签名")
 	private String sign;
 	/**
 	 * licenseID
 	 */
-	@ApiModelProperty(value = "licenseID")
+	@Schema(description = "licenseID")
 	private String licenseId;
 	/**
 	 * 创建时间
 	 */
-	@ApiModelProperty(value = "创建时间")
+	@Schema(description = "创建时间")
 	private Date createTime;
 
 }

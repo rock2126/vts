@@ -21,7 +21,7 @@ public @interface ApiEncrypt {
 	 *
 	 * @return 类型
 	 */
-	CryptoType value();
+	CryptoType value() default CryptoType.AES;
 
 	/**
 	 * 私钥，用于某些需要单独配置私钥的方法，没有时读取全局配置的私钥

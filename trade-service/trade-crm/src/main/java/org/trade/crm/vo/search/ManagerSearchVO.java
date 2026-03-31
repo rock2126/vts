@@ -18,7 +18,7 @@ package org.trade.crm.vo.search;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -43,19 +43,19 @@ public class ManagerSearchVO implements Serializable {
 	 * 经理ID
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "经理ID")
+	@Schema(description = "经理ID")
 	private Long managerId;
 
 	/**
 	 * 经理登录账号
 	 */
-	@ApiModelProperty(value = "经理登录账号")
+	@Schema(description = "经理登录账号")
 	private String userAccount;
 
 	/**
 	 * 姓名
 	 */
-	@ApiModelProperty(value = "姓名")
+	@Schema(description = "姓名")
 	private String name;
 
 }

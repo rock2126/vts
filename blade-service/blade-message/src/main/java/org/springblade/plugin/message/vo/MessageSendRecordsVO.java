@@ -21,8 +21,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.springblade.plugin.message.entity.MessageSendRecordsEntity;
 import org.springblade.plugin.message.enums.MessageStatusEnum;
@@ -33,12 +32,12 @@ import java.util.Date;
 
 
 @Data
-@ApiModel(value = "MessageSendRecordsVO对象", description = "发送站内信")
+@Schema(description = "MessageSendRecordsVO对象", description = "发送站内信")
 public class MessageSendRecordsVO extends MessageSendRecordsEntity {
 
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty(value = "操作人")
+	@Schema(description = "操作人")
 	private String account;
 
 

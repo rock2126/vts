@@ -18,8 +18,7 @@ package org.trade.core.vo.search;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.springblade.common.utils.OrderByUtil;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -28,7 +27,7 @@ import org.trade.core.enums.MarginType;
 import org.trade.core.enums.OrderMode;
 import org.trade.core.enums.TradeDirection;
 
-import javax.validation.constraints.Pattern;
+import jakarta.validation.constraints.Pattern;
 import java.io.Serializable;
 import java.util.Date;
 
@@ -39,94 +38,94 @@ import java.util.Date;
  * @since 2024-04-24
  */
 @Data
-@ApiModel(value = "BagOrder搜索对象", description = "BagOrder搜索对象")
+@Schema(description = "BagOrder搜索对象", description = "BagOrder搜索对象")
 public class BagOrderSearchVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 
 	/**
 	 * 客户登录账号
 	 */
-	@ApiModelProperty(value = "客户UID")
+	@Schema(description = "客户UID")
 	private String userAccount;
 	/**
 	 * 客户ID
 	 */
 	@Pattern(regexp = "^(?:\\d+)?$", message = "{validate.correct_id}")
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "客户ID")
+	@Schema(description = "客户ID")
 	private String clientId;
 	/**
 	 * 交易账户ID
 	 */
 	@Pattern(regexp = "^(?:\\d+)?$", message = "{validate.correct_id}")
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "交易账户ID")
+	@Schema(description = "交易账户ID")
 	private String accountId;
 	/**
 	 * 持仓订单号ID
 	 */
 	@Pattern(regexp = "^(?:\\d+)?$", message = "{validate.correct_id}")
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "持仓订单号ID")
+	@Schema(description = "持仓订单号ID")
 	private String bagOrderId;
 	/**
 	 * 交易品种
 	 */
-	@ApiModelProperty(value = "交易品种")
+	@Schema(description = "交易品种")
 	private String symbol;
 	/**
 	 * 订单模式
 	 */
-	@ApiModelProperty(value = "订单模式")
+	@Schema(description = "订单模式")
 	private OrderMode mode;
 	/**
 	 * 订单方向
 	 */
-	@ApiModelProperty(value = "订单方向")
+	@Schema(description = "订单方向")
 	private TradeDirection buySell;
 	/**
 	 * 保证金类型
 	 */
-	@ApiModelProperty(value = "保证金类型")
+	@Schema(description = "保证金类型")
 	private MarginType marginType;
 	/**
 	 * 状态
 	 */
-	@ApiModelProperty(value = "状态")
+	@Schema(description = "状态")
 	private BagOrderStatus status;
 
 	/**
 	 * 开始时间
 	 */
-	@ApiModelProperty(value = "开始时间")
+	@Schema(description = "开始时间")
 	@DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private Date startTime;
 	/**
 	 * 结束时间
 	 */
-	@ApiModelProperty(value = "结束时间")
+	@Schema(description = "结束时间")
 	@DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private Date endTime;
 	/**
 	 * 持仓时间（秒）
 	 */
-	@ApiModelProperty(value = "持仓时间（秒）")
+	@Schema(description = "持仓时间（秒）")
 	private Integer bagOrderTime;
 
 	/**
 	 * 排序字段
 	 */
-	@ApiModelProperty(value = "排序字段")
+	@Schema(description = "排序字段")
 	private String orderByField;
 	/**
 	 * 排序
 	 */
-	@ApiModelProperty(value = "排序")
+	@Schema(description = "排序")
 	private OrderByUtil.OrderBy orderBy;
 
-	@ApiModelProperty(value = "是否模拟，false真实，true模拟")
+	@Schema(description = "是否模拟，false真实，true模拟")
 	private Boolean isSimulate;
 
-	@ApiModelProperty(value = "邮箱或者手机号")
+	@Schema(description = "邮箱或者手机号")
 	private String emailOrPhone;
 }

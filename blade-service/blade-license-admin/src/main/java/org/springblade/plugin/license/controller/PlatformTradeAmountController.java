@@ -20,12 +20,12 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import lombok.AllArgsConstructor;
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springblade.core.log.exception.ServiceException;
@@ -64,7 +64,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.List;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * 平台交易额记录 控制器
@@ -76,7 +76,7 @@ import javax.servlet.http.HttpServletResponse;
 @RestController
 @AllArgsConstructor
 @RequestMapping("license/platformTradeAmount")
-@Api(value = "平台交易额记录", tags = "平台交易额记录接口")
+@Tag(name = "平台交易额记录", name = "平台交易额记录接口")
 public class PlatformTradeAmountController extends BladeController {
 
 	private final IPlatformTradeAmountService platformTradeAmountService;
@@ -87,7 +87,7 @@ public class PlatformTradeAmountController extends BladeController {
 	 */
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "详情", notes = "传入platformTradeAmount")
+	@Operation(summary = "详情", description = "传入platformTradeAmount")
 	public R<PlatformTradeAmountVO> detail(PlatformTradeAmountEntity platformTradeAmount) {
 		PlatformTradeAmountEntity detail = platformTradeAmountService.getOne(Condition.getQueryWrapper(platformTradeAmount));
 		return R.data(PlatformTradeAmountWrapper.build().entityVO(detail));
@@ -97,7 +97,7 @@ public class PlatformTradeAmountController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "分页", notes = "传入platformTradeAmount")
+	@Operation(summary = "分页", description = "传入platformTradeAmount")
 	public R<IPage<PlatformTradeAmountVO>> list(@ApiIgnore @RequestParam Map<String, Object> platformTradeAmount, Query query) {
 		IPage<PlatformTradeAmountEntity> pages = platformTradeAmountService.page(Condition.getPage(query), Condition.getQueryWrapper(platformTradeAmount, PlatformTradeAmountEntity.class));
 		return R.data(PlatformTradeAmountWrapper.build().pageVO(pages));
@@ -108,7 +108,7 @@ public class PlatformTradeAmountController extends BladeController {
 	 */
 	@GetMapping("/page")
 	@ApiOperationSupport(order = 3)
-	@ApiOperation(value = "分页", notes = "传入platformTradeAmount")
+	@Operation(summary = "分页", description = "传入platformTradeAmount")
 	public R<IPage<PlatformTradeAmountVO>> page(PlatformTradeAmountVO platformTradeAmount, Query query) {
 		IPage<PlatformTradeAmountVO> pages = platformTradeAmountService.selectPlatformTradeAmountPage(Condition.getPage(query), platformTradeAmount);
 		return R.data(pages);
@@ -119,7 +119,7 @@ public class PlatformTradeAmountController extends BladeController {
 	 */
 	@PostMapping("/save")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "新增", notes = "传入platformTradeAmount")
+	@Operation(summary = "新增", description = "传入platformTradeAmount")
 	public R save(@Valid @RequestBody PlatformTradeAmountEntity platformTradeAmount) {
 		return R.status(platformTradeAmountService.save(platformTradeAmount));
 	}
@@ -129,7 +129,7 @@ public class PlatformTradeAmountController extends BladeController {
 	 */
 	@PostMapping("/update")
 	@ApiOperationSupport(order = 5)
-	@ApiOperation(value = "修改", notes = "传入platformTradeAmount")
+	@Operation(summary = "修改", description = "传入platformTradeAmount")
 	public R update(@Valid @RequestBody PlatformTradeAmountEntity platformTradeAmount) {
 		return R.status(platformTradeAmountService.updateById(platformTradeAmount));
 	}
@@ -139,7 +139,7 @@ public class PlatformTradeAmountController extends BladeController {
 	 */
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 6)
-	@ApiOperation(value = "新增或修改", notes = "传入platformTradeAmount")
+	@Operation(summary = "新增或修改", description = "传入platformTradeAmount")
 	public R submit(@Valid @RequestBody PlatformTradeAmountEntity platformTradeAmount) {
 		return R.status(platformTradeAmountService.saveOrUpdate(platformTradeAmount));
 	}
@@ -149,8 +149,8 @@ public class PlatformTradeAmountController extends BladeController {
 	 */
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 7)
-	@ApiOperation(value = "删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	@Operation(summary = "删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		return R.status(platformTradeAmountService.removeByIds(Func.toLongList(ids)));
 	}
 
@@ -160,7 +160,7 @@ public class PlatformTradeAmountController extends BladeController {
 	 */
 	@GetMapping("/export-platformTradeAmount")
 	@ApiOperationSupport(order = 9)
-	@ApiOperation(value = "导出数据", notes = "传入platformTradeAmount")
+	@Operation(summary = "导出数据", description = "传入platformTradeAmount")
 	public void exportPlatformTradeAmount(@ApiIgnore @RequestParam Map<String, Object> platformTradeAmount, BladeUser bladeUser, HttpServletResponse response) {
 		QueryWrapper<PlatformTradeAmountEntity> queryWrapper = Condition.getQueryWrapper(platformTradeAmount, PlatformTradeAmountEntity.class);
 		//if (!AuthUtil.isAdministrator()) {
@@ -178,7 +178,7 @@ public class PlatformTradeAmountController extends BladeController {
 	 */
 	@PostMapping("/tradeAmountFile")
 	@ApiOperationSupport(order = 20)
-	@ApiOperation(value = "上传交易额", notes = "文件")
+	@Operation(summary = "上传交易额", description = "文件")
 	public R tradeAmountFile(MultipartFile file) {
 		// 验证文件后缀[mq]，如果此处更改格式，请同步修改前端格式限制
 		String fileName = file.getOriginalFilename();

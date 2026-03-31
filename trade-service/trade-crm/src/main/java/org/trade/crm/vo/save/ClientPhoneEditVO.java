@@ -18,12 +18,12 @@ package org.trade.crm.vo.save;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.crm.enums.UsableStatus;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.util.Date;
 
@@ -41,27 +41,27 @@ public class ClientPhoneEditVO implements Serializable {
 	 * 旧手机验证码
 	 */
 	@NotNull(message = "{param.not_null}")
-	@ApiModelProperty(value = "旧手机验证码", required = true)
+	@Schema(description = "旧手机验证码", requiredMode = Schema.RequiredMode.REQUIRED)
 	private Integer oldPhoneCode;
 
 	/**
 	 * 新手机验证码
 	 */
 	@NotNull(message = "{param.not_null}")
-	@ApiModelProperty(value = "新手机验证码", required = true)
+	@Schema(description = "新手机验证码", requiredMode = Schema.RequiredMode.REQUIRED)
 	private Integer newPhoneCode;
 
 	/**
 	 * 新手机
 	 */
 	@NotBlank(message = "{param.not_null}")
-	@ApiModelProperty(value = "新手机", required = true)
+	@Schema(description = "新手机", requiredMode = Schema.RequiredMode.REQUIRED)
 	private String newPhone;
 
 	/**
 	 * 手机号码区域代码
 	 */
 	@NotBlank(message = "{param.not_null}")
-	@ApiModelProperty(value = "手机号码区域代码", required = true)
+	@Schema(description = "手机号码区域代码", requiredMode = Schema.RequiredMode.REQUIRED)
 	private String phoneAreaCode;
 }

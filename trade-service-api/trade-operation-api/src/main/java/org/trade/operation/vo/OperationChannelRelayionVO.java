@@ -16,24 +16,23 @@
  */
 package org.trade.operation.vo;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.io.Serializable;
 
 
 @Data
-@ApiModel(value = "OperationChannelRelayionVO", description = "OperationChannelRelayionVO")
+@Schema(description = "OperationChannelRelayionVO", description = "OperationChannelRelayionVO")
 public class OperationChannelRelayionVO implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty(value = "clientId")
+	@Schema(description = "clientId")
 	private Long clientId;
 
 
-	@ApiModelProperty(value = "渠道ID")
+	@Schema(description = "渠道ID")
 	private Long channelId;
 
 

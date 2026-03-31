@@ -14,6 +14,10 @@
     <version>${project.parent.version}</version>
     <packaging>jar</packaging>
 
+    <properties>
+        <module.name>org.springblade.blade.starter.develop</module.name>
+    </properties>
+
     <dependencies>
         <!--Blade-->
         <dependency>
@@ -33,7 +37,10 @@
         <dependency>
             <groupId>com.ibeetl</groupId>
             <artifactId>beetl</artifactId>
-            <version>3.10.0.Antlr4.5-RELEASE</version>
+        </dependency>
+        <dependency>
+            <groupId>org.antlr</groupId>
+            <artifactId>antlr4-runtime</artifactId>
         </dependency>
     </dependencies>
 

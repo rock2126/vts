@@ -2,9 +2,9 @@ package org.springblade.plugin.email.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.cache.utils.CacheUtil;
@@ -18,7 +18,7 @@ import org.springblade.plugin.email.vo.EmailStrategyVO;
 import org.springblade.plugin.email.wrapper.EmailStrategyWrapper;
 import org.springframework.web.bind.annotation.*;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.List;
 
 import static org.springblade.plugin.email.constant.EmailConstant.EMAIL_CACHE;
@@ -32,7 +32,7 @@ import static org.springblade.plugin.email.constant.EmailConstant.EMAIL_CACHE;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/strategy")
-@Api(value = "邮件发送策略", tags = "邮件发送策略接口")
+@Tag(name = "邮件发送策略", name = "邮件发送策略接口")
 public class EmailStrategyController extends BladeController {
 
 	private IEmailStrategyService strategyService;
@@ -42,7 +42,7 @@ public class EmailStrategyController extends BladeController {
 	 */
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "详情", notes = "传入strategy")
+	@Operation(summary = "详情", description = "传入strategy")
 	public R<EmailStrategyVO> detail(EmailStrategy emailStrategy) {
 		EmailStrategy detail = strategyService.getOne(Condition.getQueryWrapper(emailStrategy));
 		return R.data(EmailStrategyWrapper.build().entityVO(detail));
@@ -53,7 +53,7 @@ public class EmailStrategyController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "分页", notes = "传入strategy")
+	@Operation(summary = "分页", description = "传入strategy")
 	public R<IPage<EmailStrategyVO>> list(EmailStrategy emailStrategy, Query query) {
 		IPage<EmailStrategy> pages = strategyService.page(Condition.getPage(query), Condition.getQueryWrapper(
 				emailStrategy));
@@ -66,7 +66,7 @@ public class EmailStrategyController extends BladeController {
 	 */
 	@GetMapping("/page")
 	@ApiOperationSupport(order = 3)
-	@ApiOperation(value = "分页", notes = "传入strategy")
+	@Operation(summary = "分页", description = "传入strategy")
 	public R<IPage<EmailStrategyVO>> page(EmailStrategyVO strategyVO, Query query) {
 		IPage<EmailStrategyVO> pages = strategyService.selectStrategyPage(Condition.getPage(query), strategyVO);
 		return R.data(pages);
@@ -77,7 +77,7 @@ public class EmailStrategyController extends BladeController {
 	 */
 	@PostMapping("/save")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "新增", notes = "传入strategy")
+	@Operation(summary = "新增", description = "传入strategy")
 	public R save(@Valid @RequestBody EmailStrategy emailStrategy) {
 		CacheUtil.clear(EMAIL_CACHE);
 		CacheUtil.clear(EMAIL_CACHE, Boolean.FALSE);
@@ -89,7 +89,7 @@ public class EmailStrategyController extends BladeController {
 	 */
 	@PostMapping("/update")
 	@ApiOperationSupport(order = 5)
-	@ApiOperation(value = "修改", notes = "传入strategy")
+	@Operation(summary = "修改", description = "传入strategy")
 	public R update(@Valid @RequestBody EmailStrategy emailStrategy) {
 		CacheUtil.clear(EMAIL_CACHE);
 		CacheUtil.clear(EMAIL_CACHE, Boolean.FALSE);
@@ -101,7 +101,7 @@ public class EmailStrategyController extends BladeController {
 	 */
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 6)
-	@ApiOperation(value = "新增或修改", notes = "传入strategy")
+	@Operation(summary = "新增或修改", description = "传入strategy")
 	public R submit(@Valid @RequestBody EmailStrategy emailStrategy) {
 		CacheUtil.clear(EMAIL_CACHE);
 		CacheUtil.clear(EMAIL_CACHE, Boolean.FALSE);
@@ -114,8 +114,8 @@ public class EmailStrategyController extends BladeController {
 	 */
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 7)
-	@ApiOperation(value = "逻辑删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	@Operation(summary = "逻辑删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		CacheUtil.clear(EMAIL_CACHE);
 		CacheUtil.clear(EMAIL_CACHE, Boolean.FALSE);
 		return R.status(strategyService.deleteLogic(Func.toLongList(ids)));
@@ -125,7 +125,7 @@ public class EmailStrategyController extends BladeController {
 	 */
 	@GetMapping("/select")
 	@ApiOperationSupport(order = 8)
-	@ApiOperation(value = "下拉数据源")
+	@Operation(summary = "下拉数据源")
 	public R<List<EmailStrategy>> select() {
 		List<EmailStrategy> list = strategyService.list();
 		return R.data(list);

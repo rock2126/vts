@@ -1,6 +1,6 @@
 package org.springblade.resource.vo;
 
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.springblade.resource.entity.Oss;
@@ -12,7 +12,7 @@ import org.springblade.resource.entity.Oss;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@ApiModel(value = "OssVO对象", description = "对象存储表")
+@Schema(description = "OssVO对象", description = "对象存储表")
 public class OssVO extends Oss {
 	private static final long serialVersionUID = 1L;
 

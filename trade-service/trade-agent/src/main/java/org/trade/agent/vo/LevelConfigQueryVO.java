@@ -16,7 +16,7 @@
  */
 package org.trade.agent.vo;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.trade.agent.entity.LevelConfigEntity;
@@ -35,13 +35,13 @@ import java.util.List;
 public class LevelConfigQueryVO extends LevelConfigEntity {
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty(value = "用户类型(1普通用户,2代理商)")
+	@Schema(description = "用户类型(1普通用户,2代理商)")
 	private UserTypeEnum userType;
 
-	@ApiModelProperty(value = "等级名称")
+	@Schema(description = "等级名称")
 	private String levelName;
 
-	@ApiModelProperty(value = "等级模式返佣配置列表")
+	@Schema(description = "等级模式返佣配置列表")
 	private List<RebateConfigVO> rebateConfigVOList;
 
 

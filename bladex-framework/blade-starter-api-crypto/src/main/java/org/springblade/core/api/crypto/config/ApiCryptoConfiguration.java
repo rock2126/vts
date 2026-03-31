@@ -2,6 +2,7 @@ package org.springblade.core.api.crypto.config;
 
 import lombok.RequiredArgsConstructor;
 import org.springblade.core.api.crypto.core.ApiDecryptParamResolver;
+import org.springblade.core.tool.jackson.JsonUtil;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -24,7 +25,7 @@ public class ApiCryptoConfiguration implements WebMvcConfigurer {
 
 	@Override
 	public void addArgumentResolvers(List<HandlerMethodArgumentResolver> argumentResolvers) {
-		argumentResolvers.add(new ApiDecryptParamResolver(apiCryptoProperties));
+		argumentResolvers.add(new ApiDecryptParamResolver(apiCryptoProperties, JsonUtil.getInstance()));
 	}
 
 }

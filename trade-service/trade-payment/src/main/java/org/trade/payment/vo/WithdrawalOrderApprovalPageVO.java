@@ -18,8 +18,7 @@ package org.trade.payment.vo;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.payment.entity.WithdrawalOrderEntity;
 import org.trade.payment.enums.WOrdrderSatusEnum;
@@ -34,17 +33,17 @@ import java.util.Date;
  * @since 2024-12-11
  */
 @Data
-@ApiModel(value = "WithdrawalOrder对象", description = "出金订单审批")
+@Schema(description = "WithdrawalOrder对象", description = "出金订单审批")
 public class WithdrawalOrderApprovalPageVO extends WithdrawalOrderEntity {
 
 	/**
 	 * 渠道收取金额
 	 */
-	@ApiModelProperty(value = "渠道收取金额")
+	@Schema(description = "渠道收取金额")
 	private BigDecimal channelFee;
 
 
-	@ApiModelProperty(value = "渠道收取金额")
+	@Schema(description = "渠道收取金额")
 	private String bankCard;
 
 

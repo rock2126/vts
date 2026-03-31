@@ -18,7 +18,7 @@ package org.trade.agent.dto;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.trade.agent.entity.CommissionRecordsEntity;
 import lombok.Data;
@@ -38,63 +38,63 @@ import java.util.List;
 public class CommissionRecordsDTO{
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty(value = "开始时间")
+	@Schema(description = "开始时间")
 	private String settlementStartTime;
 
-	@ApiModelProperty(value = "结束时间")
+	@Schema(description = "结束时间")
 	private String settlementEndTime;
 
-	@ApiModelProperty(value = "奖劢方式（FIXED_AMOUNT-固定金额；NET_DEPOSIT_PERCENTAGE-净入金百分比；FEE_PERCENTAGE-手续费百分比；PROFIT_LOSS_PERCENTAGE-盈亏百分比）")
+	@Schema(description = "奖劢方式（FIXED_AMOUNT-固定金额；NET_DEPOSIT_PERCENTAGE-净入金百分比；FEE_PERCENTAGE-手续费百分比；PROFIT_LOSS_PERCENTAGE-盈亏百分比）")
 	private RebateTypeEnum rebateType;
 
-	@ApiModelProperty(value = "结算状态（UNSETTLED-未结算；SETTLED-已结算）")
+	@Schema(description = "结算状态（UNSETTLED-未结算；SETTLED-已结算）")
 	private SettlementStatusEnum settlementStatus;
 
-	@ApiModelProperty(value = "开仓时间")
+	@Schema(description = "开仓时间")
 	private String openTime;
 
-	@ApiModelProperty(value = "订单生成时间")
+	@Schema(description = "订单生成时间")
 	private String orderTime;
 
-	@ApiModelProperty(value = "交易品种")
+	@Schema(description = "交易品种")
 	private String symbol;
 
-	@ApiModelProperty(value = "来源", hidden = true)
+	@Schema(description = "来源", hidden = true)
 	private SourceEnum sourceType;
 
-	@ApiModelProperty(value = "用户ID", hidden = true)
+	@Schema(description = "用户ID", hidden = true)
 	private List<Long> userIds;
 
-	@ApiModelProperty(value = "用户ID列表", hidden = true)
+	@Schema(description = "用户ID列表", hidden = true)
 	private List<Long> userIdList;
 
-	@ApiModelProperty(value = "平仓时间")
+	@Schema(description = "平仓时间")
 	private String closeTime;
 
-	@ApiModelProperty(value = "代理商ID",hidden = true)
+	@Schema(description = "代理商ID",hidden = true)
 	private Long agentId;
 
-	@ApiModelProperty(value = "代理商ID",hidden = true)
+	@Schema(description = "代理商ID",hidden = true)
 	private Long userId;
 
 
-	@ApiModelProperty(value = "用户UID")
+	@Schema(description = "用户UID")
 	private String userUid;
 
-	@ApiModelProperty(value = "姓名")
+	@Schema(description = "姓名")
 	private String userName;
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "交易账户ID", required = true)
+	@Schema(description = "交易账户ID", requiredMode = Schema.RequiredMode.REQUIRED)
 	private Long tradeAccountId;
 
-	@ApiModelProperty(value = "代理商等级模式")
+	@Schema(description = "代理商等级模式")
 	private LevelTypeEnum levelMode;
 
-	@ApiModelProperty(value = "跳传类型GC为产生佣金跳传，CR为返佣记录,CL名下客户，其它默认不填")
+	@Schema(description = "跳传类型GC为产生佣金跳传，CR为返佣记录,CL名下客户，其它默认不填")
 	private JumpEnum jumpType;
 
-	@ApiModelProperty(value = "账户组名称")
+	@Schema(description = "账户组名称")
 	private String accountGroupName;
 
 }

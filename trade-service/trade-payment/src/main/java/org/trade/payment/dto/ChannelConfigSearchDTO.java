@@ -16,11 +16,11 @@
  */
 package org.trade.payment.dto;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.payment.enums.FundsTypeTypeEnum;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * 渠道管理配置表 视图实体类
@@ -35,18 +35,18 @@ public class ChannelConfigSearchDTO {
 	/**
 	 * 渠道名称
 	 */
-	@ApiModelProperty(value = "渠道名称")
+	@Schema(description = "渠道名称")
 	private String channelName;
 
 
 	/**
 	 * 出入金币种
 	 */
-	@ApiModelProperty(value = "出入金币种,通道币种")
+	@Schema(description = "出入金币种,通道币种")
 	private String symbol;
 
 
-	@ApiModelProperty(value = "资金类型（DEPOSIT入金，WITHDRAWAL出金)")
+	@Schema(description = "资金类型（DEPOSIT入金，WITHDRAWAL出金)")
 	@NotNull(message = "{param.not_null}")
 	private FundsTypeTypeEnum fundsType;
 

@@ -21,7 +21,7 @@ import org.trade.crm.vo.ClientSaveReqVO;
 import org.trade.crm.vo.UserDetailVO;
 import org.trade.crm.vo.save.ClientSaveVO;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.List;
 
 @RestController

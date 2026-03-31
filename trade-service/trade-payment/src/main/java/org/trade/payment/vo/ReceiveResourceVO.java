@@ -18,8 +18,7 @@ package org.trade.payment.vo;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.payment.entity.ReceiveResource;
 import org.trade.payment.enums.DOrdrderSatusEnum;
@@ -34,7 +33,7 @@ import java.util.Date;
  * @since 2024-12-11
  */
 @Data
-@ApiModel(value = "ReceiveResourceVO", description = "ReceiveResourceVO")
+@Schema(description = "ReceiveResourceVO", description = "ReceiveResourceVO")
 public class ReceiveResourceVO extends ReceiveResource {
 
 

@@ -21,8 +21,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -31,65 +30,65 @@ import java.util.Date;
 
 @Data
 @TableName("activity_first_deposit_order")
-@ApiModel(value = "FirstDepositOrderEntity", description = "FirstDepositOrderEntity")
+@Schema(description = "FirstDepositOrderEntity", description = "FirstDepositOrderEntity")
 public class FirstDepositOrderEntity {
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 
-	@ApiModelProperty("创建时间")
+	@Schema("创建时间")
 	private Date createTime;
 
-	@ApiModelProperty("更新时间")
+	@Schema("更新时间")
 	private Date updateTime;
 
-	@ApiModelProperty(value = "活动订单号")
+	@Schema(description = "活动订单号")
 	private String activityOrderNo;
 
-	@ApiModelProperty(value = "客户UID")
+	@Schema(description = "客户UID")
 	private String customerUid;
 
-	@ApiModelProperty(value = "客户邮箱")
+	@Schema(description = "客户邮箱")
 	private String email;
 
-	@ApiModelProperty(value = "客户手机号")
+	@Schema(description = "客户手机号")
 	private String phone;
 
-	@ApiModelProperty(value = "用户ID")
+	@Schema(description = "用户ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long userId;
 
-	@ApiModelProperty(value = "交易账户ID")
+	@Schema(description = "交易账户ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long tradeAccountId;
 
-	@ApiModelProperty(value = "报名时间")
+	@Schema(description = "报名时间")
 	private Date signupTime;
 
-	@ApiModelProperty(value = "结束时间")
+	@Schema(description = "结束时间")
 	private Date endTime;
 
-	@ApiModelProperty(value = "true开，false关")
+	@Schema(description = "true开，false关")
 	private Boolean status;
 
-	@ApiModelProperty(value = "累计充值金额")
+	@Schema(description = "累计充值金额")
 	private BigDecimal totalRechargeAmount;
 
-	@ApiModelProperty(value = "剩余赠送金额")
+	@Schema(description = "剩余赠送金额")
 	private BigDecimal remainingRewardAmount;
 
-	@ApiModelProperty(value = "累计领取金额")
+	@Schema(description = "累计领取金额")
 	private BigDecimal totalClaimedAmount;
 
-	@ApiModelProperty(value = "剩余未发放交易量")
+	@Schema(description = "剩余未发放交易量")
 	private BigDecimal remainingTradeVolume;
 
-	@ApiModelProperty(value = "累计交易手数")
+	@Schema(description = "累计交易手数")
 	private BigDecimal totalTradeVolume;
 
-	@ApiModelProperty(value = "交易订单数量")
+	@Schema(description = "交易订单数量")
 	private Long tradeOrderNum;
 
 

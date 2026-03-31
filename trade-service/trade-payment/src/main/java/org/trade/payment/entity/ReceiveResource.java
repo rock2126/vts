@@ -22,14 +22,13 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.payment.enums.DOrdrderSatusEnum;
 import org.trade.payment.enums.ReceiveEnum;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -41,58 +40,58 @@ import java.util.Date;
  */
 @Data
 @TableName("payment_receive_resource")
-@ApiModel(value = "ReceiveResource", description = "收款资源表")
+@Schema(description = "ReceiveResource", description = "收款资源表")
 public class ReceiveResource {
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 
-	@ApiModelProperty(value = "类型名称")
+	@Schema(description = "类型名称")
 	private String channelNo;
 
-	@ApiModelProperty(value = "类型字典值")
+	@Schema(description = "类型字典值")
 	private String channelNoValue;
 
-	@ApiModelProperty(value = "渠道ID")
+	@Schema(description = "渠道ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long channelId;
 
-	@ApiModelProperty(value = "币种")
+	@Schema(description = "币种")
 	private String symbol;
 
-	@ApiModelProperty(value = "权重")
+	@Schema(description = "权重")
 	private Integer weight;
 
-	@ApiModelProperty(value = "收款码")
+	@Schema(description = "收款码")
 	private String paymentCode;
 
-	@ApiModelProperty(value = "银行名称")
+	@Schema(description = "银行名称")
 	private String bankName;
 
-	@ApiModelProperty(value = "收款资源状态:IDLE/空闲,OCCUPY/占用,DISABLE/禁用,AUTOSTOP/自动停用")
+	@Schema(description = "收款资源状态:IDLE/空闲,OCCUPY/占用,DISABLE/禁用,AUTOSTOP/自动停用")
 	private ReceiveEnum status;
 
-	@ApiModelProperty(value = "资源账号")
+	@Schema(description = "资源账号")
 	private String account;
 
-	@ApiModelProperty(value = "姓名")
+	@Schema(description = "姓名")
 	private String name;
 
-	@ApiModelProperty(value = "单日限额")
+	@Schema(description = "单日限额")
 	private BigDecimal dayLimitAmount;
 
-	@ApiModelProperty(value = "总限额")
+	@Schema(description = "总限额")
 	private BigDecimal totalLimitAmount;
 
-	@ApiModelProperty("创建时间")
+	@Schema("创建时间")
 	private Date createTime;
 
-	@ApiModelProperty("更新时间")
+	@Schema("更新时间")
 	private Date updateTime;
 
-	@ApiModelProperty(value = "备注")
+	@Schema(description = "备注")
 	private String remark;
 
 	public  ReceiveResource(){

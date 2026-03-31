@@ -42,7 +42,7 @@ import org.trade.agent.vo.LevelConfigPageVO;
 import org.trade.agent.vo.LevelConfigVO;
 import org.trade.agent.vo.RebateConfigVO;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 

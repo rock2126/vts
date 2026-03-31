@@ -10,7 +10,7 @@ import org.trade.agent.service.ICommissionRecordsService;
 import org.trade.agent.service.ILevelConfigService;
 import org.trade.agent.service.IUsersService;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 @Slf4j
 @Component

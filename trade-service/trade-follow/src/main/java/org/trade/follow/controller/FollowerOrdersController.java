@@ -16,12 +16,12 @@
  */
 package org.trade.follow.controller;
 
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import lombok.AllArgsConstructor;
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 import org.springblade.core.secure.BladeUser;
 import org.springblade.core.mp.support.Condition;
@@ -43,7 +43,7 @@ import org.springblade.core.tool.constant.BladeConstant;
 import springfox.documentation.annotations.ApiIgnore;
 import java.util.Map;
 import java.util.List;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * 跟单人订单 控制器
@@ -54,7 +54,7 @@ import javax.servlet.http.HttpServletResponse;
 @RestController
 @AllArgsConstructor
 @RequestMapping("follow/followerOrders")
-@Api(value = "跟单人订单", tags = "跟单人订单接口")
+@Tag(name = "跟单人订单", name = "跟单人订单接口")
 public class FollowerOrdersController extends BladeController {
 
 	private final IFollowerOrdersService followerOrdersService;
@@ -64,7 +64,7 @@ public class FollowerOrdersController extends BladeController {
 	 */
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "详情", notes = "传入followerOrders")
+	@Operation(summary = "详情", description = "传入followerOrders")
 	public R<FollowerOrdersVO> detail(FollowerOrdersEntity followerOrders) {
 		FollowerOrdersEntity detail = followerOrdersService.getOne(Condition.getQueryWrapper(followerOrders));
 		return R.data(FollowerOrdersWrapper.build().entityVO(detail));
@@ -74,7 +74,7 @@ public class FollowerOrdersController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "分页", notes = "传入followerOrders")
+	@Operation(summary = "分页", description = "传入followerOrders")
 	public R<IPage<FollowerOrdersVO>> list(@ApiIgnore @RequestParam Map<String, Object> followerOrders, Query query) {
 		IPage<FollowerOrdersEntity> pages = followerOrdersService.page(Condition.getPage(query), Condition.getQueryWrapper(followerOrders, FollowerOrdersEntity.class));
 		return R.data(FollowerOrdersWrapper.build().pageVO(pages));
@@ -85,7 +85,7 @@ public class FollowerOrdersController extends BladeController {
 	 */
 	@GetMapping("/page")
 	@ApiOperationSupport(order = 3)
-	@ApiOperation(value = "分页", notes = "传入followerOrders")
+	@Operation(summary = "分页", description = "传入followerOrders")
 	public R<IPage<FollowerOrdersEntity>> page(FollowerOrdersVO followerOrders, Query query) {
 		IPage<FollowerOrdersEntity> pages = followerOrdersService.selectFollowerOrdersPage(Condition.getPage(query), followerOrders);
 		return R.data(pages);
@@ -96,7 +96,7 @@ public class FollowerOrdersController extends BladeController {
 	 */
 	@PostMapping("/save")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "新增", notes = "传入followerOrders")
+	@Operation(summary = "新增", description = "传入followerOrders")
 	public R save(@Valid @RequestBody FollowerOrdersEntity followerOrders) {
 		return R.status(followerOrdersService.save(followerOrders));
 	}
@@ -106,7 +106,7 @@ public class FollowerOrdersController extends BladeController {
 	 */
 	@PostMapping("/update")
 	@ApiOperationSupport(order = 5)
-	@ApiOperation(value = "修改", notes = "传入followerOrders")
+	@Operation(summary = "修改", description = "传入followerOrders")
 	public R update(@Valid @RequestBody FollowerOrdersEntity followerOrders) {
 		return R.status(followerOrdersService.updateById(followerOrders));
 	}
@@ -116,7 +116,7 @@ public class FollowerOrdersController extends BladeController {
 	 */
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 6)
-	@ApiOperation(value = "新增或修改", notes = "传入followerOrders")
+	@Operation(summary = "新增或修改", description = "传入followerOrders")
 	public R submit(@Valid @RequestBody FollowerOrdersEntity followerOrders) {
 		return R.status(followerOrdersService.saveOrUpdate(followerOrders));
 	}
@@ -126,8 +126,8 @@ public class FollowerOrdersController extends BladeController {
 	 */
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 7)
-	@ApiOperation(value = "删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	@Operation(summary = "删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		return R.status(followerOrdersService.removeByIds(Func.toLongList(ids)));
 	}
 
@@ -137,7 +137,7 @@ public class FollowerOrdersController extends BladeController {
 	 */
 	@GetMapping("/export-followerOrders")
 	@ApiOperationSupport(order = 9)
-	@ApiOperation(value = "导出数据", notes = "传入followerOrders")
+	@Operation(summary = "导出数据", description = "传入followerOrders")
 	public void exportFollowerOrders(@ApiIgnore @RequestParam Map<String, Object> followerOrders, BladeUser bladeUser, HttpServletResponse response) {
 		QueryWrapper<FollowerOrdersEntity> queryWrapper = Condition.getQueryWrapper(followerOrders, FollowerOrdersEntity.class);
 		//if (!AuthUtil.isAdministrator()) {

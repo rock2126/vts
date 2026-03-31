@@ -29,7 +29,7 @@ import org.trade.crm.vo.detail.ClientUserVO;
 import org.trade.crm.vo.page.ClientPageVO;
 import org.trade.crm.vo.search.ClientSearchVO;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.List;
 
 /**

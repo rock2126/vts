@@ -20,23 +20,22 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.util.Date;
 
 
 @Data
-@ApiModel(value = "FirstDepositOrderStopDTO", description = "FirstDepositOrderStopDTO")
+@Schema(description = "FirstDepositOrderStopDTO", description = "FirstDepositOrderStopDTO")
 public class FirstDepositOrderStopDTO {
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 
-	@ApiModelProperty(value = "状态")
+	@Schema(description = "状态")
 	private Boolean status;
 
 

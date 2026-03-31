@@ -17,8 +17,7 @@
 package org.springblade.plugin.email.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.springblade.core.tenant.mp.TenantEntity;
@@ -32,7 +31,7 @@ import org.springblade.core.tenant.mp.TenantEntity;
 @Data
 @TableName("blade_email_config")
 @EqualsAndHashCode(callSuper = true)
-@ApiModel(value = "EmailConfig对象", description = "我的邮箱配置")
+@Schema(description = "EmailConfig对象", description = "我的邮箱配置")
 public class EmailConfig extends TenantEntity {
 
 	private static final long serialVersionUID = 1L;
@@ -40,60 +39,60 @@ public class EmailConfig extends TenantEntity {
 	/**
 	* 接收服务器类型
 	*/
-	@ApiModelProperty(value = "接收服务器类型")
+	@Schema(description = "接收服务器类型")
 	private Integer receiveType;
 	/**
 	 * 接收服务器地址
 	 */
-	@ApiModelProperty(value = "接收服务器地址")
+	@Schema(description = "接收服务器地址")
 	private String receiveHost;
 	/**
 	 * 接收服务器端口
 	 */
-	@ApiModelProperty(value = "接收服务器端口")
+	@Schema(description = "接收服务器端口")
 	private Integer receivePort;
 
 	/**
 	 * 接收是否开启SSL
 	 */
-	@ApiModelProperty(value = "接收是否开启SSL")
+	@Schema(description = "接收是否开启SSL")
 	private Integer receiveSsl;
 
 	/**
 	* 邮箱地址
 	*/
-	@ApiModelProperty(value = "邮箱地址")
+	@Schema(description = "邮箱地址")
 	private String userName;
 	/**
 	* 密码
 	*/
-	@ApiModelProperty(value = "密码")
+	@Schema(description = "密码")
 	private String password;
 	/**
 	* 邮箱服务器
 	*/
-	@ApiModelProperty(value = "邮箱服务器")
+	@Schema(description = "邮箱服务器")
 	private String smtpHost;
 	/**
 	* 邮件发送端口
 	*/
-	@ApiModelProperty(value = "邮件发送端口")
+	@Schema(description = "邮件发送端口")
 	private Integer smtpPort;
 	/**
 	 * SMTP是否开启SSL
 	 */
-	@ApiModelProperty(value = "SMTP是否开启SSL")
+	@Schema(description = "SMTP是否开启SSL")
 	private Integer smtpSsl;
 	/**
 	* 超时时间
 	*/
-	@ApiModelProperty(value = "超时时间")
+	@Schema(description = "超时时间")
 	private String timeout;
 
 	/**
 	 * 初始化状态
 	 */
-	@ApiModelProperty(value = "初始化状态")
+	@Schema(description = "初始化状态")
 	private Integer initStatus;
 
 

@@ -4,9 +4,9 @@ import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.cache.utils.CacheUtil;
@@ -21,7 +21,7 @@ import org.springblade.plugin.email.vo.EmailTemplateVO;
 import org.springblade.plugin.email.vo.TemplateEmailVO;
 import org.springframework.web.bind.annotation.*;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.List;
 
 import static org.springblade.plugin.email.constant.EmailConstant.EMAIL_CACHE;
@@ -35,7 +35,7 @@ import static org.springblade.plugin.email.constant.EmailConstant.EMAIL_CACHE;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/template")
-@Api(value = "邮件内容模版", tags = "邮件内容模版接口")
+@Tag(name = "邮件内容模版", name = "邮件内容模版接口")
 public class EmailTemplateController extends BladeController {
 
 	private IEmailTemplateService templateService;
@@ -47,7 +47,7 @@ public class EmailTemplateController extends BladeController {
 	 */
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "详情", notes = "传入template")
+	@Operation(summary = "详情", description = "传入template")
 	public R<EmailTemplate> detail(EmailTemplate emailTemplate) {
 		EmailTemplate detail = templateService.getOne(Condition.getQueryWrapper(emailTemplate));
 		return R.data(detail);
@@ -58,7 +58,7 @@ public class EmailTemplateController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "分页", notes = "传入template")
+	@Operation(summary = "分页", description = "传入template")
 	public R<IPage<EmailTemplate>> list(EmailTemplate emailTemplate, Query query) {
 		QueryWrapper<EmailTemplate> queryWrapper = Condition.getQueryWrapper(emailTemplate);
 		queryWrapper.orderByAsc("code");
@@ -71,7 +71,7 @@ public class EmailTemplateController extends BladeController {
 //	 */
 //	@GetMapping("/page")
 //	@ApiOperationSupport(order = 3)
-//	@ApiOperation(value = "分页", notes = "传入template")
+//	@Operation(summary = "分页", description = "传入template")
 //	public R<IPage<EmailTemplateVO>> page(EmailTemplateVO templateVO, Query query) {
 //		IPage<EmailTemplateVO> pages = templateService.selectTemplatePage(Condition.getPage(query), templateVO);
 //		return R.data(pages);
@@ -82,7 +82,7 @@ public class EmailTemplateController extends BladeController {
 //	 */
 //	@PostMapping("/save")
 //	@ApiOperationSupport(order = 4)
-//	@ApiOperation(value = "新增", notes = "传入template")
+//	@Operation(summary = "新增", description = "传入template")
 //	public R save(@Valid @RequestBody EmailTemplateDTO emailTemplateDTO) {
 //		CacheUtil.clear(EMAIL_CACHE);
 //		CacheUtil.clear(EMAIL_CACHE, Boolean.FALSE);
@@ -94,7 +94,7 @@ public class EmailTemplateController extends BladeController {
 //	 */
 //	@PostMapping("/update")
 //	@ApiOperationSupport(order = 5)
-//	@ApiOperation(value = "修改", notes = "传入template")
+//	@Operation(summary = "修改", description = "传入template")
 //	public R update(@Valid @RequestBody EmailTemplateDTO emailTemplateDTO) {
 //		CacheUtil.clear(EMAIL_CACHE);
 //		CacheUtil.clear(EMAIL_CACHE, Boolean.FALSE);
@@ -106,7 +106,7 @@ public class EmailTemplateController extends BladeController {
 	 */
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 6)
-	@ApiOperation(value = "新增或修改", notes = "传入template")
+	@Operation(summary = "新增或修改", description = "传入template")
 	public R submit(@Valid @RequestBody EmailTemplateDTO emailTemplate) {
 		CacheUtil.clear(EMAIL_CACHE);
 		CacheUtil.clear(EMAIL_CACHE, Boolean.FALSE);
@@ -119,8 +119,8 @@ public class EmailTemplateController extends BladeController {
 	 */
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 7)
-	@ApiOperation(value = "逻辑删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	@Operation(summary = "逻辑删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		CacheUtil.clear(EMAIL_CACHE);
 		CacheUtil.clear(EMAIL_CACHE, Boolean.FALSE);
 		return R.status(templateService.removeUser(ids));
@@ -131,7 +131,7 @@ public class EmailTemplateController extends BladeController {
 //	 */
 //	@GetMapping("/select")
 //	@ApiOperationSupport(order = 8)
-//	@ApiOperation(value = "下拉数据源")
+//	@Operation(summary = "下拉数据源")
 //	public R<List<EmailTemplate>> select() {
 //		List<EmailTemplate> list = templateService.list();
 //		return R.data(list);
@@ -142,8 +142,8 @@ public class EmailTemplateController extends BladeController {
 //	 */
 //	@PostMapping("/copy")
 //	@ApiOperationSupport(order = 9)
-//	@ApiOperation(value = "复制", notes = "传入id")
-//	public R copy(@ApiParam(value = "主键", required = true) @RequestParam Long id) {
+//	@Operation(summary = "复制", description = "传入id")
+//	public R copy(@Parameter(description = "主键", required = true) @RequestParam Long id) {
 //		EmailTemplate emailTemplate = templateService.getById(id);
 //		emailTemplate.setId(null);
 //		emailTemplate.setName(emailTemplate.getName() + "-copy");
@@ -155,7 +155,7 @@ public class EmailTemplateController extends BladeController {
 //	 */
 //	@GetMapping("/sendTest")
 //	@ApiOperationSupport(order = 10)
-//	@ApiOperation(value = "测试发送", notes = "传入id")
+//	@Operation(summary = "测试发送", description = "传入id")
 //	public R sendTest(@RequestParam String toEmail, @RequestParam String validateCode, @RequestParam String language) {
 //		JSONObject templateParam = new JSONObject();
 //		templateParam.put("code", String.valueOf(validateCode));

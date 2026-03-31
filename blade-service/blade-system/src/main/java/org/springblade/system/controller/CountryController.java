@@ -19,9 +19,9 @@ package org.springblade.system.controller;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.excel.util.ExcelUtil;
@@ -43,8 +43,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import springfox.documentation.annotations.ApiIgnore;
 
-import javax.servlet.http.HttpServletResponse;
-import javax.validation.Valid;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -58,7 +58,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("system/country")
-@Api(value = "国家", tags = "国家接口")
+@Tag(name = "国家", name = "国家接口")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class CountryController extends BladeController {
 
@@ -69,7 +69,7 @@ public class CountryController extends BladeController {
 	 */
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "详情", notes = "传入country")
+	@Operation(summary = "详情", description = "传入country")
 	public R<CountryVO> detail(CountryEntity country) {
 		CountryEntity detail = countryService.getOne(Condition.getQueryWrapper(country));
 		return R.data(CountryWrapper.build().entityVO(detail));
@@ -79,7 +79,7 @@ public class CountryController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "分页", notes = "传入country")
+	@Operation(summary = "分页", description = "传入country")
 	public R<IPage<CountryVO>> list(@ApiIgnore @RequestParam Map<String, Object> country, Query query) {
 		QueryWrapper<CountryEntity> queryWrapper = Condition.getQueryWrapper(country, CountryEntity.class);
 		queryWrapper.orderByAsc("sort");
@@ -92,7 +92,7 @@ public class CountryController extends BladeController {
 	 */
 	@GetMapping("/page")
 	@ApiOperationSupport(order = 3)
-	@ApiOperation(value = "分页", notes = "传入country")
+	@Operation(summary = "分页", description = "传入country")
 	public R<IPage<CountryVO>> page(CountryVO country, Query query) {
 		IPage<CountryVO> pages = countryService.selectCountryPage(Condition.getPage(query), country);
 		return R.data(pages);
@@ -103,7 +103,7 @@ public class CountryController extends BladeController {
 	 */
 	@PostMapping("/save")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "新增", notes = "传入country")
+	@Operation(summary = "新增", description = "传入country")
 	public R save(@Valid @RequestBody CountryEntity country) {
 		return R.status(countryService.save(country));
 	}
@@ -113,7 +113,7 @@ public class CountryController extends BladeController {
 	 */
 	@PostMapping("/update")
 	@ApiOperationSupport(order = 5)
-	@ApiOperation(value = "修改", notes = "传入country")
+	@Operation(summary = "修改", description = "传入country")
 	public R update(@Valid @RequestBody CountryEntity country) {
 		return R.status(countryService.updateById(country));
 	}
@@ -123,7 +123,7 @@ public class CountryController extends BladeController {
 	 */
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 6)
-	@ApiOperation(value = "新增或修改", notes = "传入country")
+	@Operation(summary = "新增或修改", description = "传入country")
 	public R submit(@Valid @RequestBody CountryEntity country) {
 		return R.status(countryService.saveOrUpdate(country));
 	}
@@ -133,8 +133,8 @@ public class CountryController extends BladeController {
 	 */
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 7)
-	@ApiOperation(value = "删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	@Operation(summary = "删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		return R.status(countryService.removeByIds(Func.toLongList(ids)));
 	}
 
@@ -144,7 +144,7 @@ public class CountryController extends BladeController {
 	 */
 	@GetMapping("/export-country")
 	@ApiOperationSupport(order = 9)
-	@ApiOperation(value = "导出数据", notes = "传入country")
+	@Operation(summary = "导出数据", description = "传入country")
 	public void exportCountry(@ApiIgnore @RequestParam Map<String, Object> country, BladeUser bladeUser, HttpServletResponse response) {
 		QueryWrapper<CountryEntity> queryWrapper = Condition.getQueryWrapper(country, CountryEntity.class);
 		//if (!AuthUtil.isAdministrator()) {
@@ -160,7 +160,7 @@ public class CountryController extends BladeController {
 	 */
 	@PostMapping("import-country")
 	@ApiOperationSupport(order = 12)
-	@ApiOperation(value = "导入数据", notes = "传入excel")
+	@Operation(summary = "导入数据", description = "传入excel")
 	public R importUser(MultipartFile file, Integer isCovered) {
 		CountryImporter countryImporter = new CountryImporter(countryService, isCovered == 1);
 		ExcelUtil.save(file, countryImporter, CountryExcel.class);
@@ -172,7 +172,7 @@ public class CountryController extends BladeController {
 	 */
 	@GetMapping("export-template")
 	@ApiOperationSupport(order = 14)
-	@ApiOperation(value = "导出模板")
+	@Operation(summary = "导出模板")
 	public void exportUser(HttpServletResponse response) {
 		List<CountryExcel> list = new ArrayList<>();
 		ExcelUtil.export(response, "国家数据模板", "国家数据表", list, CountryExcel.class);

@@ -21,9 +21,9 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import io.jsonwebtoken.lang.Assert;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.common.utils.I18nUtil;
 import org.springblade.core.boot.ctrl.BladeController;
@@ -50,8 +50,8 @@ import org.trade.core.vo.search.SymbolsSearchVO;
 import org.trade.core.wrapper.SymbolConfWrapper;
 import org.trade.core.wrapper.SymbolsWrapper;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 /**
@@ -63,7 +63,7 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 @RequestMapping("coreApi/symbols")
-@Api(value = "交易品种", tags = "交易品种接口")
+@Tag(name = "交易品种", name = "交易品种接口")
 public class SymbolsApiController extends BladeController {
 
 	private final ISymbolsService symbolsService;
@@ -77,8 +77,8 @@ public class SymbolsApiController extends BladeController {
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 10)
 	@PreAuth("hasPermission('core:symbols:detail')")
-	@ApiOperation(value = "交易品种-详情", notes = "传入id")
-	public R<SymbolsPageVO> detail(@ApiParam(value = "主键id", required = true) @NotNull(message = "{param.not_null}") @RequestParam Long id) {
+	@Operation(summary = "交易品种-详情", description = "传入id")
+	public R<SymbolsPageVO> detail(@Parameter(description = "主键id", required = true) @NotNull(message = "{param.not_null}") @RequestParam Long id) {
 		// 根据ID查询品种信息
 		SymbolsEntity symbols = symbolsService.getById(id);
 		Assert.notNull(symbols, I18nUtil.language("validate.not_null", "symbols"));
@@ -100,8 +100,8 @@ public class SymbolsApiController extends BladeController {
 	 */
 	@GetMapping("/symbol/detail")
 	@ApiOperationSupport(order = 11)
-	@ApiOperation(value = "交易品种-详情", notes = "传入symbol")
-	public R<SymbolsVO> detail(@ApiParam(value = "symbol", required = true) @NotNull(message = "{param.not_null}") @RequestParam String symbol) {
+	@Operation(summary = "交易品种-详情", description = "传入symbol")
+	public R<SymbolsVO> detail(@Parameter(description = "symbol", required = true) @NotNull(message = "{param.not_null}") @RequestParam String symbol) {
 		// 根据ID查询品种信息
 		SymbolsEntity symbolsEntity = symbolsService.getSymbol(symbol);
 		Assert.notNull(symbolsEntity, I18nUtil.language("validate.not_null", "symbols"));
@@ -115,7 +115,7 @@ public class SymbolsApiController extends BladeController {
 	@GetMapping("/page")
 	@ApiOperationSupport(order = 20)
 	@PreAuth("hasPermission('core:symbols:page')")
-	@ApiOperation(value = "交易品种-自定义分页", notes = "传入symbols")
+	@Operation(summary = "交易品种-自定义分页", description = "传入symbols")
 	public R<IPage<SymbolsPageVO>> page(SymbolsSearchVO symbolsSearchVO, Query query) {
 		IPage<SymbolsPageVO> pages = symbolsService.selectSymbolsPage(Condition.getPage(query), symbolsSearchVO);
 		return R.data(pages);
@@ -127,7 +127,7 @@ public class SymbolsApiController extends BladeController {
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 21)
 	@PreAuth("hasPermission('core:symbols:list')")
-	@ApiOperation(value = "交易品种-分页", notes = "传入symbols")
+	@Operation(summary = "交易品种-分页", description = "传入symbols")
 	public R<List<SymbolsVO>> list() {
 		QueryWrapper<SymbolsEntity> queryWrapper = new QueryWrapper<>();
 		queryWrapper.select("id", "symbol");
@@ -143,7 +143,7 @@ public class SymbolsApiController extends BladeController {
 	@GetMapping("/tree")
 	@ApiOperationSupport(order = 22)
 //	@PreAuth("hasPermission('core:symbols:tree')")
-	@ApiOperation(value = "交易品种-树形结构", notes = "树形结构")
+	@Operation(summary = "交易品种-树形结构", description = "树形结构")
 	public R<JSONArray> tree() {
 		JSONArray symbolTree = symbolsService.symbolTree();
 		return R.data(symbolTree);
@@ -156,7 +156,7 @@ public class SymbolsApiController extends BladeController {
 	@PostMapping("/add")
 	@ApiOperationSupport(order = 30)
 	@PreAuth("hasPermission('core:symbols:add')")
-	@ApiOperation(value = "交易品种-新增", notes = "传入symbols")
+	@Operation(summary = "交易品种-新增", description = "传入symbols")
 	public R add(@Valid @RequestBody SymbolAndConfAddVO symbolAndConfAdd) {
 		// 交易品种名不能包含 - _ , ;
 		Assert.isTrue(!symbolAndConfAdd.getSymbol().matches(".*[-_,;].*"), I18nUtil.language("core.code_not_special_characters"));
@@ -178,7 +178,7 @@ public class SymbolsApiController extends BladeController {
 	@PostMapping("/update")
 	@ApiOperationSupport(order = 40)
 	@PreAuth("hasPermission('core:symbols:update')")
-	@ApiOperation(value = "交易品种-修改", notes = "传入symbols")
+	@Operation(summary = "交易品种-修改", description = "传入symbols")
 	@CacheEvict(cacheNames = RedisKey.SYMBOL_INFO, key = "#symbolAndConfUpdate.symbol")
 	public R update(@Valid @RequestBody SymbolAndConfUpdateVO symbolAndConfUpdate) {
 		// 交易品种名不能包含 - _ , ;
@@ -201,8 +201,8 @@ public class SymbolsApiController extends BladeController {
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 50)
 	@PreAuth("hasPermission('core:symbols:remove')")
-	@ApiOperation(value = "交易品种-删除", notes = "传入id")
-	public R remove(@ApiParam(value = "主键id", required = true) @NotNull(message = "{param.not_null}") @RequestParam Long id) {
+	@Operation(summary = "交易品种-删除", description = "传入id")
+	public R remove(@Parameter(description = "主键id", required = true) @NotNull(message = "{param.not_null}") @RequestParam Long id) {
 		Boolean remove = symbolsService.removeSymbolAndConf(id);
 		// 更新交易品种点差
 		if (remove) accountGroupSymbolsService.updateRedisSymbolConf();

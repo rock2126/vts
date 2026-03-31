@@ -22,13 +22,12 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.payment.enums.LanguageDefEnum;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.util.Date;
 
@@ -39,33 +38,33 @@ import java.util.Date;
  * @since 2024-12-10
  */
 @Data
-@ApiModel(value = "渠道多语言", description = "渠道多语言")
+@Schema(description = "渠道多语言", description = "渠道多语言")
 public class ChannelLanguageAddDTO implements Serializable {
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键",hidden = true)
+	@Schema(description = "主键",hidden = true)
 	private Long id;
 
 
 	@JsonSerialize(using = ToStringSerializer.class)
 	@NotNull(message = "{param.not_null}")
-	@ApiModelProperty(value = "渠道ID",hidden = true)
+	@Schema(description = "渠道ID",hidden = true)
 	private Long chennelId;
 
-	@ApiModelProperty(value = "出入金说明")
+	@Schema(description = "出入金说明")
 	@NotBlank(message = "{param.not_null}")
 	private String explanation;
 
-	@ApiModelProperty(value = "出入金须知")
+	@Schema(description = "出入金须知")
 	@NotBlank(message = "{param.not_null}")
 	private String notice;
 
 
-	@ApiModelProperty(value = "语言编码")
+	@Schema(description = "语言编码")
 	private String language;
 
 
-	@ApiModelProperty(value = "是否默认语言")
+	@Schema(description = "是否默认语言")
 	@NotNull(message = "{param.not_null}")
 	private LanguageDefEnum defaultFlag;
 
@@ -73,21 +72,21 @@ public class ChannelLanguageAddDTO implements Serializable {
 	/**
 	 * 备注
 	 */
-	@ApiModelProperty(value = "备注",hidden = true)
+	@Schema(description = "备注",hidden = true)
 	private String remark;
 
 
 	/**
 	 * 创建时间
 	 */
-	@ApiModelProperty(value = "创建时间",hidden = true)
+	@Schema(description = "创建时间",hidden = true)
 	private Date createTime;
 
 
 	/**
 	 * 更新时间
 	 */
-	@ApiModelProperty(value = "更新时间",hidden = true)
+	@Schema(description = "更新时间",hidden = true)
 	private Date updateTime;
 
 
@@ -95,7 +94,7 @@ public class ChannelLanguageAddDTO implements Serializable {
 	 * 是否删除
 	 */
 	@JsonIgnore
-	@ApiModelProperty(value = "是否删除",hidden = true)
+	@Schema(description = "是否删除",hidden = true)
 	private Boolean isDeleted;
 
 

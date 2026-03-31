@@ -16,7 +16,7 @@
  */
 package org.springblade.resource.vo;
 
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.springblade.resource.entity.Sms;
@@ -28,7 +28,7 @@ import org.springblade.resource.entity.Sms;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@ApiModel(value = "SmsVO对象", description = "短信配置表")
+@Schema(description = "SmsVO对象", description = "短信配置表")
 public class SmsVO extends Sms {
 	private static final long serialVersionUID = 1L;
 

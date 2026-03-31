@@ -13,7 +13,7 @@ import org.trade.payment.dto.UserInfoReqDTO;
 import org.trade.payment.feign.IUserInfoClient;
 import org.trade.payment.vo.UserInfoVO;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;

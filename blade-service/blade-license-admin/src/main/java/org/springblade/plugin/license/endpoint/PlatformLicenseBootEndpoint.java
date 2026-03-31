@@ -1,6 +1,6 @@
 package org.springblade.plugin.license.endpoint;
 
-import io.swagger.annotations.Api;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springblade.plugin.license.endpoint.PlatformLicenseEndpoint;
 import org.springblade.plugin.license.props.AdminProperties;
 import org.springblade.plugin.license.service.IPlatformLicenseService;
@@ -25,7 +25,7 @@ import static org.springblade.core.plugin.license.common.constant.UtilConstant.A
 @RestController
 @RequestMapping(APPLICATION_LICENSE_NAME + "/platform-license")
 @ApiIgnore
-@Api(value = "License管理-平台授权管理", tags = "License管理-平台授权管理接口")
+@Tag(name = "License管理-平台授权管理", name = "License管理-平台授权管理接口")
 public class PlatformLicenseBootEndpoint extends PlatformLicenseEndpoint {
 
 	public PlatformLicenseBootEndpoint(IPlatformLicenseService licenseService, BladeRedis bladeRedis, IPlatformTradeAmountService platformTradeAmountService) {

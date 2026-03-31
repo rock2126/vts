@@ -19,8 +19,7 @@ package org.trade.market.entity;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.Date;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -40,7 +39,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("market_datasource")
-@ApiModel(value = "Datasource对象", description = "行情源配置")
+@Schema(description = "Datasource对象", description = "行情源配置")
 public class DatasourceEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;
@@ -48,66 +47,66 @@ public class DatasourceEntity implements Serializable {
 	 * 主键
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.AUTO)
 	private Long id;
 
 	/**
 	 * 数据源名称
 	 */
-	@ApiModelProperty(value = "数据源名称")
+	@Schema(description = "数据源名称")
 	private String name;
 	/**
 	 * 数据源代码
 	 */
-	@ApiModelProperty(value = "数据源代码")
+	@Schema(description = "数据源代码")
 	private String code;
 	/**
 	 * 数据源类型
 	 */
-	@ApiModelProperty(value = "数据源类型")
+	@Schema(description = "数据源类型")
 	private MarketDsEnum dsType;
 	/**
 	 * 连接状态
 	 */
-	@ApiModelProperty(value = "连接状态")
+	@Schema(description = "连接状态")
 	private ConnectStatus connectStatus;
 	/**
 	 * 应用品种
 	 */
-	@ApiModelProperty(value = "应用品种")
+	@Schema(description = "应用品种")
 	private String symbols;
 	/**
 	 * 上次连接时间
 	 */
-	@ApiModelProperty(value = "上次连接时间")
+	@Schema(description = "上次连接时间")
 	private Date lastConnectTime;
 	/**
 	 * 优先级排序
 	 */
-	@ApiModelProperty(value = "优先级排序")
+	@Schema(description = "优先级排序")
 	private Integer sort;
 	/**
 	 * 配置信息
 	 */
-	@ApiModelProperty(value = "配置信息")
+	@Schema(description = "配置信息")
 	private String confInfo;
 	/**
 	 * 备注
 	 */
-	@ApiModelProperty(value = "备注")
+	@Schema(description = "备注")
 	private String remark;
 
 	/**
 	 * 状态
 	 */
-	@ApiModelProperty(value = "状态")
+	@Schema(description = "状态")
 	private UsableStatus status;
 
 	/**
 	 * 创建时间
 	 */
-	@ApiModelProperty(value = "创建时间")
+	@Schema(description = "创建时间")
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private Date createTime;
 

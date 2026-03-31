@@ -16,11 +16,11 @@
  */
 package org.trade.agent.dto;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * 代理商用户 数据传输对象实体类
@@ -34,18 +34,18 @@ public class ModifyPwdDTO {
 	private static final long serialVersionUID = 1L;
 
 
-	@ApiModelProperty(value = "邮箱或者手机号")
+	@Schema(description = "邮箱或者手机号")
 	private String emailOrPhone;
 
-	@ApiModelProperty(value = "验证码")
+	@Schema(description = "验证码")
 	@NotNull(message = "{param.not_null}")
 	private String checkCode;
 
-	@ApiModelProperty(value = "密码")
+	@Schema(description = "密码")
 	@NotBlank(message = "{param.not_null}")
 	private String password;
 
-	@ApiModelProperty(value = "确认密码")
+	@Schema(description = "确认密码")
 	@NotBlank(message = "{param.not_null}")
 	private String confirmPassword;
 

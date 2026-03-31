@@ -53,7 +53,7 @@ import org.trade.crm.vo.ResetGoogleDTO;
 import org.trade.crm.vo.save.ManagerSaveVO;
 import org.trade.crm.vo.search.ManagerSearchVO;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.Date;
 import java.util.List;
 

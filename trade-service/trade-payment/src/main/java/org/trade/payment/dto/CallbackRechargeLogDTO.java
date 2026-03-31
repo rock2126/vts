@@ -16,7 +16,7 @@
  */
 package org.trade.payment.dto;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
@@ -29,49 +29,49 @@ import lombok.Data;
 public class CallbackRechargeLogDTO {
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty("签名")
+	@Schema("签名")
 	private String sign;
 
-	@ApiModelProperty("时间戳")
+	@Schema("时间戳")
 	private String timestamp;
 
-	@ApiModelProperty("随机数")
+	@Schema("随机数")
 	private String nonce;
 
-	@ApiModelProperty("memo、tag等上链信息，仅Ton、Xrp支持")
+	@Schema("memo、tag等上链信息，仅Ton、Xrp支持")
 	private String memo;
 
-	@ApiModelProperty("链编号")
+	@Schema("链编号")
 	private String chain_id;
 
-	@ApiModelProperty("项目ID")
+	@Schema("项目ID")
 	private String pid;
 
-	@ApiModelProperty("系统流水（订单号）")
+	@Schema("系统流水（订单号）")
 	private String cid;
 
-	@ApiModelProperty("代币编号")
+	@Schema("代币编号")
 	private String token_id;
 
-	@ApiModelProperty("币种")
+	@Schema("币种")
 	private  String currency;
 
-	@ApiModelProperty("区块高度")
+	@Schema("区块高度")
 	private String block_height;
 
-	@ApiModelProperty("区块时间")
+	@Schema("区块时间")
 	private String block_time;
 
-	@ApiModelProperty("1充值交易成功回调/2充值交易失败回调")
+	@Schema("1充值交易成功回调/2充值交易失败回调")
 	private Integer status;
 
-	@ApiModelProperty("金额")
+	@Schema("金额")
 	private String amount;
 
-	@ApiModelProperty("地址")
+	@Schema("地址")
 	private String address;
 
-	@ApiModelProperty("交易hash")
+	@Schema("交易hash")
 	private String txid;
 
 

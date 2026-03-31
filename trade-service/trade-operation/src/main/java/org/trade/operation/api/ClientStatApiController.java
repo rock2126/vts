@@ -2,9 +2,9 @@ package org.trade.operation.api;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springblade.core.mp.support.Condition;
@@ -28,7 +28,7 @@ import org.trade.operation.service.*;
 import org.trade.operation.util.DateUtil;
 import org.trade.operation.vo.*;
 
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpSession;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -40,7 +40,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("operationApi/client")
-@Api(value = "客户统计API", tags = "客户统计API")
+@Tag(name = "客户统计API", name = "客户统计API")
 public class ClientStatApiController {
 
 	@Autowired
@@ -65,18 +65,18 @@ public class ClientStatApiController {
 
 	@GetMapping("/findClient")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "查询客户信息")
-	public R<UserClientInfoVO> findClient(@ApiParam(value = "用户ID", required = true)@RequestParam(name = "clientId",required = true)String clientId){
+	@Operation(summary = "查询客户信息")
+	public R<UserClientInfoVO> findClient(@Parameter(description = "用户ID", required = true)@RequestParam(name = "clientId",required = true)String clientId){
 		return R.data(clientService.findClient(clientId));
 	}
 
 
 	@GetMapping("/findAccount")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "查询账户信息")
-	public R<IPage<StatUserAccountVO>> findAccount(@ApiParam(value = "用户ID", required = true) @RequestParam(name = "clientId" ,required = true) String clientId,
-											  		@ApiParam(value = "用户分组ID", required = false)String accountGroupId,
-												   @ApiParam(value = "账户ID", required = false)String tradeAccountId,
+	@Operation(summary = "查询账户信息")
+	public R<IPage<StatUserAccountVO>> findAccount(@Parameter(description = "用户ID", required = true) @RequestParam(name = "clientId" ,required = true) String clientId,
+											  		@Parameter(description = "用户分组ID", required = false)String accountGroupId,
+												   @Parameter(description = "账户ID", required = false)String tradeAccountId,
 												  Query query){
 		Map map = new HashMap();
 		if (StringUtils.isNotEmpty(clientId)) map.put("clientId",clientId);
@@ -87,16 +87,16 @@ public class ClientStatApiController {
 
 	@GetMapping("/userDealHour")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "用户交易时间活跃统计")
-	public R<UserDealHourVO> userDealHour(@ApiParam(value = "账户ID", required = true) @RequestParam(name = "clientId" ,required = true)String clientId){
+	@Operation(summary = "用户交易时间活跃统计")
+	public R<UserDealHourVO> userDealHour(@Parameter(description = "账户ID", required = true) @RequestParam(name = "clientId" ,required = true)String clientId){
 		return R.data(clientService.userDealHour(clientId));
 	}
 
 	@GetMapping("/findOrderBySymbol")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "统计用户交易偏好")
-	public R<List<Map>> findOrderBySymbol(@ApiParam(value = "账户ID", required = true)@RequestParam(name = "clientId")String clientId,
-										  @ApiParam(value = "交易类型", required = false)@RequestParam(name = "preferenceSymbolType",required = false) PreferenceSymbolType preferenceSymbolType
+	@Operation(summary = "统计用户交易偏好")
+	public R<List<Map>> findOrderBySymbol(@Parameter(description = "账户ID", required = true)@RequestParam(name = "clientId")String clientId,
+										  @Parameter(description = "交易类型", required = false)@RequestParam(name = "preferenceSymbolType",required = false) PreferenceSymbolType preferenceSymbolType
 										  ){
 		Map map = new HashMap();
 		map.put("clientId",clientId);
@@ -110,9 +110,9 @@ public class ClientStatApiController {
 
 	@GetMapping("/findOrderCloseMinis")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "统计用户合约交易时长")
-	public R<AccountCloseMinisVO> findOrderCloseMinis(@ApiParam(value = "账户ID", required = true) @RequestParam(name = "clientId") String clientId,
-													  @ApiParam(value = "是否计算盈利", required = false) Boolean isProfit
+	@Operation(summary = "统计用户合约交易时长")
+	public R<AccountCloseMinisVO> findOrderCloseMinis(@Parameter(description = "账户ID", required = true) @RequestParam(name = "clientId") String clientId,
+													  @Parameter(description = "是否计算盈利", required = false) Boolean isProfit
 													  ){
 		Map map = new HashMap();
 		map.put("clientId",clientId);
@@ -123,13 +123,13 @@ public class ClientStatApiController {
 
 	@GetMapping("/positions")
 	@ApiOperationSupport(order = 3)
-	@ApiOperation(value = "交易信息-持仓列表/成交历史")
-	public R<IPage<TradeBagOrderEntity>> positions(@ApiParam(value = "开始时间:yyyy-MM-dd", required = false) String startTime,
-												   @ApiParam(value = "结束时间:yyyy-MM-dd", required = false) String endTime,
-												   @ApiParam(value = "交易状态", required = false) @RequestParam(required = false) BagOrderStatus status,
-												   @ApiParam(value = "账户类型", required = false)String accountGroupId,
-												   @ApiParam(value = "交易账号", required = false)String tradeAccountId,
-												   @ApiParam(value = "账户ID", required = false)String clientId,
+	@Operation(summary = "交易信息-持仓列表/成交历史")
+	public R<IPage<TradeBagOrderEntity>> positions(@Parameter(description = "开始时间:yyyy-MM-dd", required = false) String startTime,
+												   @Parameter(description = "结束时间:yyyy-MM-dd", required = false) String endTime,
+												   @Parameter(description = "交易状态", required = false) @RequestParam(required = false) BagOrderStatus status,
+												   @Parameter(description = "账户类型", required = false)String accountGroupId,
+												   @Parameter(description = "交易账号", required = false)String tradeAccountId,
+												   @Parameter(description = "账户ID", required = false)String clientId,
 												   Query query){
 		Map map = new HashMap();
 		DateUtil.formatDate(startTime,endTime,map);
@@ -146,12 +146,12 @@ public class ClientStatApiController {
 
 	@GetMapping("/currentOrder")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "交易信息-当前委托")
-	public R<IPage<TradeOrdersEntity>> currentOrder(@ApiParam(value = "开始时间:yyyy-MM-dd", required = false) String startTime,
-													@ApiParam(value = "结束时间:yyyy-MM-dd", required = false) String endTime,
-													@ApiParam(value = "账户类型", required = false)String accountGroupId,
-													@ApiParam(value = "交易账号", required = false)String tradeAccountId,
-													@ApiParam(value = "账号ID", required = false)String clientId,
+	@Operation(summary = "交易信息-当前委托")
+	public R<IPage<TradeOrdersEntity>> currentOrder(@Parameter(description = "开始时间:yyyy-MM-dd", required = false) String startTime,
+													@Parameter(description = "结束时间:yyyy-MM-dd", required = false) String endTime,
+													@Parameter(description = "账户类型", required = false)String accountGroupId,
+													@Parameter(description = "交易账号", required = false)String tradeAccountId,
+													@Parameter(description = "账号ID", required = false)String clientId,
 													Query query){
 
 		Map map = new HashMap();
@@ -165,12 +165,12 @@ public class ClientStatApiController {
 
 	@GetMapping("/historyOrder")
 	@ApiOperationSupport(order = 5)
-	@ApiOperation(value = "交易信息-历史委托")
-	public R<IPage<TradeOrdersEntity>> historyOrder(@ApiParam(value = "开始时间:yyyy-MM-dd", required = false) String startTime,
-													@ApiParam(value = "结束时间:yyyy-MM-dd", required = false) String endTime,
-													@ApiParam(value = "账户类型", required = false)String accountGroupId,
-													@ApiParam(value = "交易账号", required = false)String tradeAccountId,
-													@ApiParam(value = "账号ID", required = false)String clientId,
+	@Operation(summary = "交易信息-历史委托")
+	public R<IPage<TradeOrdersEntity>> historyOrder(@Parameter(description = "开始时间:yyyy-MM-dd", required = false) String startTime,
+													@Parameter(description = "结束时间:yyyy-MM-dd", required = false) String endTime,
+													@Parameter(description = "账户类型", required = false)String accountGroupId,
+													@Parameter(description = "交易账号", required = false)String tradeAccountId,
+													@Parameter(description = "账号ID", required = false)String clientId,
 													Query query){
 
 		Map map = new HashMap();
@@ -183,13 +183,13 @@ public class ClientStatApiController {
 
 	@GetMapping("/allOrder")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "交易信息-所有委托")
-	public R<IPage<TradeOrdersEntity>> allOrder(@ApiParam(value = "开始时间:yyyy-MM-dd", required = false) String startTime,
-													@ApiParam(value = "结束时间:yyyy-MM-dd", required = false) String endTime,
-													@ApiParam(value = "账户类型", required = false)String accountGroupId,
-													@ApiParam(value = "交易账号", required = false)String tradeAccountId,
-													@ApiParam(value = "状态", required = false) @RequestParam(name = "orderStatus",required = false) OrderStatus orderStatus,
-													@ApiParam(value = "账号ID", required = false)String clientId,
+	@Operation(summary = "交易信息-所有委托")
+	public R<IPage<TradeOrdersEntity>> allOrder(@Parameter(description = "开始时间:yyyy-MM-dd", required = false) String startTime,
+													@Parameter(description = "结束时间:yyyy-MM-dd", required = false) String endTime,
+													@Parameter(description = "账户类型", required = false)String accountGroupId,
+													@Parameter(description = "交易账号", required = false)String tradeAccountId,
+													@Parameter(description = "状态", required = false) @RequestParam(name = "orderStatus",required = false) OrderStatus orderStatus,
+													@Parameter(description = "账号ID", required = false)String clientId,
 													Query query){
 
 		Map map = new HashMap();
@@ -203,12 +203,12 @@ public class ClientStatApiController {
 
 	@GetMapping("/records")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "交易信息-历史成交")
-	public R<IPage<TradeRecordsVO>> records(@ApiParam(value = "开始时间:yyyy-MM-dd", required = false) String startTime,
-												@ApiParam(value = "结束时间:yyyy-MM-dd", required = false) String endTime,
-												@ApiParam(value = "账户类型", required = false)String accountGroupId,
-												@ApiParam(value = "交易账号", required = false)String tradeAccountId,
-												@ApiParam(value = "账号ID", required = false)String clientId,
+	@Operation(summary = "交易信息-历史成交")
+	public R<IPage<TradeRecordsVO>> records(@Parameter(description = "开始时间:yyyy-MM-dd", required = false) String startTime,
+												@Parameter(description = "结束时间:yyyy-MM-dd", required = false) String endTime,
+												@Parameter(description = "账户类型", required = false)String accountGroupId,
+												@Parameter(description = "交易账号", required = false)String tradeAccountId,
+												@Parameter(description = "账号ID", required = false)String clientId,
 												Query query){
 
 		Map map = new HashMap();
@@ -222,8 +222,8 @@ public class ClientStatApiController {
 
 	@GetMapping("/statMoney")
 	@ApiOperationSupport(order = 15)
-	@ApiOperation(value = "资金信息统计汇总")
-	public R<StatMoneyVO> statMoney(@ApiParam(value = "账号ID", required = true)
+	@Operation(summary = "资金信息统计汇总")
+	public R<StatMoneyVO> statMoney(@Parameter(description = "账号ID", required = true)
 									 @RequestParam(name = "clientId",required = true) String clientId){
 		Map map = new HashMap();
 		if (StringUtils.isNotEmpty(clientId)) map.put("clientId",clientId); else Assert.isTrue(false,"账号ID不能为空。");
@@ -233,13 +233,13 @@ public class ClientStatApiController {
 
 	@GetMapping("/moneyLog")
 	@ApiOperationSupport(order = 15)
-	@ApiOperation(value = "资金流水")
-	public R<IPage<TradeMoneyRecordsEntity>> moneyLog(@ApiParam(value = "开始时间:yyyy-MM-dd", required = false) String startTime,
-													  @ApiParam(value = "结束时间:yyyy-MM-dd", required = false) String endTime,
-													  @ApiParam(value = "账户类型", required = false)String accountGroupId,
-													  @ApiParam(value = "交易账号", required = false)String tradeAccountId,
-													  @ApiParam(value = "账号ID", required = false)String clientId,
-													  @ApiParam(value = "资金类型", required = false) @RequestParam(required = false,name = "recordsType") RecordsType recordsType,
+	@Operation(summary = "资金流水")
+	public R<IPage<TradeMoneyRecordsEntity>> moneyLog(@Parameter(description = "开始时间:yyyy-MM-dd", required = false) String startTime,
+													  @Parameter(description = "结束时间:yyyy-MM-dd", required = false) String endTime,
+													  @Parameter(description = "账户类型", required = false)String accountGroupId,
+													  @Parameter(description = "交易账号", required = false)String tradeAccountId,
+													  @Parameter(description = "账号ID", required = false)String clientId,
+													  @Parameter(description = "资金类型", required = false) @RequestParam(required = false,name = "recordsType") RecordsType recordsType,
 													  Query query){
 		Map map = new HashMap();
 		DateUtil.formatDate(startTime,endTime,map);
@@ -252,13 +252,13 @@ public class ClientStatApiController {
 
 	@GetMapping("/moneyInfo")
 	@ApiOperationSupport(order = 15)
-	@ApiOperation(value = "资金信息")
-	public R<IPage<TradeMoneyRecordsEntity>> moneyInfo(@ApiParam(value = "开始时间:yyyy-MM-dd", required = false) String startTime,
-													  @ApiParam(value = "结束时间:yyyy-MM-dd", required = false) String endTime,
-													  @ApiParam(value = "交易账号", required = false)String tradeAccountId,
-													   @ApiParam(value = "账号ID", required = true) @RequestParam(required = true,name = "clientId") String clientId,
-													   @ApiParam(value = "账户类型", required = false) @RequestParam(required = false,name = "accountGroupId") String accountGroupId,
-													   @ApiParam(value = "资金类型", required = false) @RequestParam(required = false,name = "recordsType") RecordsType recordsType,
+	@Operation(summary = "资金信息")
+	public R<IPage<TradeMoneyRecordsEntity>> moneyInfo(@Parameter(description = "开始时间:yyyy-MM-dd", required = false) String startTime,
+													  @Parameter(description = "结束时间:yyyy-MM-dd", required = false) String endTime,
+													  @Parameter(description = "交易账号", required = false)String tradeAccountId,
+													   @Parameter(description = "账号ID", required = true) @RequestParam(required = true,name = "clientId") String clientId,
+													   @Parameter(description = "账户类型", required = false) @RequestParam(required = false,name = "accountGroupId") String accountGroupId,
+													   @Parameter(description = "资金类型", required = false) @RequestParam(required = false,name = "recordsType") RecordsType recordsType,
 													  Query query){
 		Map map = new HashMap();
 		DateUtil.formatDate(startTime,endTime,map);
@@ -272,8 +272,8 @@ public class ClientStatApiController {
 
 	@GetMapping("/accountDayMoney")
 	@ApiOperationSupport(order = 16)
-	@ApiOperation(value = "资产变化图表")
-	public R<IPage<AccountDayMoneyVO>> accountDayMoney(@ApiParam(value = "用户ID", required = false)@RequestParam(name = "clientId")String clientId,
+	@Operation(summary = "资产变化图表")
+	public R<IPage<AccountDayMoneyVO>> accountDayMoney(@Parameter(description = "用户ID", required = false)@RequestParam(name = "clientId")String clientId,
 													  Query query){
 		Map map = new HashMap();
 		if(StringUtils.isNotEmpty(clientId)) map.put("clientId",clientId);

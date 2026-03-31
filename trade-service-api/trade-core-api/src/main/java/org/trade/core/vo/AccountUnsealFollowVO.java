@@ -3,16 +3,15 @@ package org.trade.core.vo;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
 @Data
-@ApiModel(value = "交易账户启用跟单", description = "交易账户启用跟单 ")
+@Schema(description = "交易账户启用跟单", description = "交易账户启用跟单 ")
 public class AccountUnsealFollowVO implements Serializable {
 
 	private static final long serialVersionUID = 1L;
@@ -22,28 +21,28 @@ public class AccountUnsealFollowVO implements Serializable {
 	 */
 	@NotNull
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "交易账户ID", required = true)
+	@Schema(description = "交易账户ID", requiredMode = Schema.RequiredMode.REQUIRED)
 	private Long accountId;
 
 	/**
 	 * 止盈
 	 */
 	@NotNull
-	@ApiModelProperty(value = "止盈", required = true)
+	@Schema(description = "止盈", requiredMode = Schema.RequiredMode.REQUIRED)
 	private BigDecimal takeProfit;
 
 	/**
 	 * 止损
 	 */
 	@NotNull
-	@ApiModelProperty(value = "止损", required = true)
+	@Schema(description = "止损", requiredMode = Schema.RequiredMode.REQUIRED)
 	private BigDecimal stopLoss;
 
 	/**
 	 * 盈亏
 	 */
 	@NotNull
-	@ApiModelProperty(value = "盈亏", required = true)
+	@Schema(description = "盈亏", requiredMode = Schema.RequiredMode.REQUIRED)
 	private BigDecimal profit;
 
 }

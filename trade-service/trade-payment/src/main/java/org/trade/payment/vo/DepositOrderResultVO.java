@@ -18,8 +18,7 @@ package org.trade.payment.vo;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -32,38 +31,38 @@ import java.util.Date;
  * @since 2024-12-11
  */
 @Data
-@ApiModel(value = "DepositOrder对象", description = "入金订单表")
+@Schema(description = "DepositOrder对象", description = "入金订单表")
 public class DepositOrderResultVO {
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "订单ID")
+	@Schema(description = "订单ID")
 	private Long id;
 
-	@ApiModelProperty(value = "钱包地址")
+	@Schema(description = "钱包地址")
 	private String address;
 
-	@ApiModelProperty(value = "地址二维码")
+	@Schema(description = "地址二维码")
 	private String qrCode;
 
-	@ApiModelProperty(value = "创建时间")
+	@Schema(description = "创建时间")
 	private Date createTime;
 
-	@ApiModelProperty(value = "银行卡账号")
+	@Schema(description = "银行卡账号")
 	private String bankCard;
 
-	@ApiModelProperty(value = "姓名")
+	@Schema(description = "姓名")
 	private String userName;
 
-	@ApiModelProperty(value = "银行名称")
+	@Schema(description = "银行名称")
 	private String bankName;
 
-	@ApiModelProperty(value = "支付到账金额")
+	@Schema(description = "支付到账金额")
 	private BigDecimal receiptAmount;
 
-	@ApiModelProperty(value = "币种")
+	@Schema(description = "币种")
 	private String symbol;
 
-	@ApiModelProperty(value = "取消订单时间")
+	@Schema(description = "取消订单时间")
 	private Integer canncelOrderTime;
 
 

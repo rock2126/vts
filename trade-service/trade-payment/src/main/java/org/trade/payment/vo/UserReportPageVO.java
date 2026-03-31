@@ -17,7 +17,7 @@
 package org.trade.payment.vo;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.util.List;
@@ -33,10 +33,10 @@ import java.util.List;
 public class UserReportPageVO {
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty(value = "客户账号")
+	@Schema(description = "客户账号")
 	private String account;
 
-	@ApiModelProperty(value = "客户账户组出入金统计列表")
+	@Schema(description = "客户账户组出入金统计列表")
     private List<UserReportCountVO> userReportCountVOList;
 
 

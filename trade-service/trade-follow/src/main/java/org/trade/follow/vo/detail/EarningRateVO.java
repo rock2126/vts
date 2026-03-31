@@ -1,7 +1,7 @@
 package org.trade.follow.vo.detail;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -20,12 +20,12 @@ public class EarningRateVO {
 	/**
 	 * 日期
 	 */
-	@ApiModelProperty(value = "日期")
+	@Schema(description = "日期")
 	public LocalDate date;
 	/**
 	 * 收益率
 	 */
-	@ApiModelProperty(value = "收益率")
+	@Schema(description = "收益率")
 	@JsonSerialize(using = BigDecimalSerialize.class)
 	private BigDecimal earningRate;
 }

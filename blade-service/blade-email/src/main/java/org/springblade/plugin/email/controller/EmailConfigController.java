@@ -18,9 +18,9 @@ package org.springblade.plugin.email.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.cache.utils.CacheUtil;
@@ -35,7 +35,7 @@ import org.springblade.plugin.email.vo.EmailConfigVO;
 import org.springblade.plugin.email.wrapper.EmailConfigWrapper;
 import org.springframework.web.bind.annotation.*;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 import static org.springblade.plugin.email.constant.EmailConstant.EMAIL_CACHE;
 
@@ -48,7 +48,7 @@ import static org.springblade.plugin.email.constant.EmailConstant.EMAIL_CACHE;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/config")
-@Api(value = "我的邮箱配置", tags = "我的邮箱配置接口")
+@Tag(name = "我的邮箱配置", name = "我的邮箱配置接口")
 public class EmailConfigController extends BladeController {
 
 	private final IEmailConfigService emailConfigService;
@@ -58,7 +58,7 @@ public class EmailConfigController extends BladeController {
 	 */
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "详情", notes = "传入emailConfig")
+	@Operation(summary = "详情", description = "传入emailConfig")
 	public R<EmailConfigVO> detail(EmailConfig emailConfig) {
 		EmailConfig detail = emailConfigService.getOne(Condition.getQueryWrapper(emailConfig));
 		return R.data(EmailConfigWrapper.build().entityVO(detail));
@@ -69,7 +69,7 @@ public class EmailConfigController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "分页", notes = "传入emailConfig")
+	@Operation(summary = "分页", description = "传入emailConfig")
 	public R<IPage<EmailConfigVO>> list(EmailConfig emailConfig, Query query) {
 		IPage<EmailConfig> pages = emailConfigService.page(Condition.getPage(query), Condition.getQueryWrapper(emailConfig).lambda().eq(EmailConfig::getCreateUser,	AuthUtil.getUserId()));
 		return R.data(EmailConfigWrapper.build().pageVO(pages));
@@ -81,7 +81,7 @@ public class EmailConfigController extends BladeController {
 	 */
 	@PostMapping("/save")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "新增", notes = "传入emailConfig")
+	@Operation(summary = "新增", description = "传入emailConfig")
 	public R save(@Valid @RequestBody EmailConfig emailConfig) {
 		return R.status(emailConfigService.save(emailConfig));
 	}
@@ -91,7 +91,7 @@ public class EmailConfigController extends BladeController {
 	 */
 	@PostMapping("/update")
 	@ApiOperationSupport(order = 5)
-	@ApiOperation(value = "修改", notes = "传入emailConfig")
+	@Operation(summary = "修改", description = "传入emailConfig")
 	public R update(@Valid @RequestBody EmailConfig emailConfig) {
 		CacheUtil.clear(EMAIL_CACHE);
 		return R.status(emailConfigService.updateById(emailConfig));
@@ -102,7 +102,7 @@ public class EmailConfigController extends BladeController {
 	 */
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 6)
-	@ApiOperation(value = "新增或修改", notes = "传入emailConfig")
+	@Operation(summary = "新增或修改", description = "传入emailConfig")
 	public R submit(@Valid @RequestBody EmailConfig emailConfig) {
 		CacheUtil.clear(EMAIL_CACHE);
 		return R.status(emailConfigService.saveOrUpdate(emailConfig));
@@ -114,8 +114,8 @@ public class EmailConfigController extends BladeController {
 	 */
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 7)
-	@ApiOperation(value = "逻辑删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	@Operation(summary = "逻辑删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		CacheUtil.clear(EMAIL_CACHE);
 		return R.status(emailConfigService.deleteLogic(Func.toLongList(ids)));
 	}
@@ -125,8 +125,8 @@ public class EmailConfigController extends BladeController {
 	 */
 	@PostMapping("/enable")
 	@ApiOperationSupport(order = 8)
-	@ApiOperation(value = "配置启用", notes = "传入id")
-	public R enable(@ApiParam(value = "主键", required = true) @RequestParam Long id) {
+	@Operation(summary = "配置启用", description = "传入id")
+	public R enable(@Parameter(description = "主键", required = true) @RequestParam Long id) {
 		CacheUtil.clear(EMAIL_CACHE);
 		return R.status(emailConfigService.enable(id));
 	}
@@ -136,8 +136,8 @@ public class EmailConfigController extends BladeController {
 	 */
 	@PostMapping("/handleSync")
 	@ApiOperationSupport(order = 8)
-	@ApiOperation(value = "手动同步邮箱", notes = "传入id")
-	public R handleSync(@ApiParam(value = "主键", required = true) @RequestParam Long id) {
+	@Operation(summary = "手动同步邮箱", description = "传入id")
+	public R handleSync(@Parameter(description = "主键", required = true) @RequestParam Long id) {
 		CacheUtil.clear(EMAIL_CACHE);
 		return R.status(emailConfigService.handleSync(id));
 	}

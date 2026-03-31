@@ -17,12 +17,12 @@
 package org.trade.payment.dto;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.springblade.common.serialize.BigDecimalSerialize;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 
 /**
@@ -40,34 +40,34 @@ public class ExchangeRateAddDTO {
 	 * 货币名称
 	 */
 	@NotBlank(message = "{param.not_null}")
-	@ApiModelProperty(value = "货币名称")
+	@Schema(description = "货币名称")
 	private String currencyName;
 	/**
 	 * 货币简称
 	 */
 	@NotBlank(message = "{param.not_null}")
-	@ApiModelProperty(value = "货币编号")
+	@Schema(description = "货币编号")
 	private String currencyCode;
 	/**
 	 * 基准货币
 	 */
 	@NotBlank(message = "{param.not_null}")
-	@ApiModelProperty(value = "基准货币")
+	@Schema(description = "基准货币")
 	private String baseCurrency;
 	/**
 	 * 兑换比例
 	 */
 	@NotNull(message = "{param.not_null}")
-	@ApiModelProperty(value = "兑换比例")
+	@Schema(description = "兑换比例")
 	@JsonSerialize(using = BigDecimalSerialize.class)
 	private BigDecimal exchangeRatio;
 	/**
 	 * 货币符号
 	 */
 	@NotBlank(message = "{param.not_null}")
-	@ApiModelProperty(value = "货币符号")
+	@Schema(description = "货币符号")
 	private String currencySymbol;
 
-	@ApiModelProperty(value = "用户ID",hidden = true)
+	@Schema(description = "用户ID",hidden = true)
 	private Long userId;
 }

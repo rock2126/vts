@@ -20,13 +20,13 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.trade.agent.entity.WithdrawalRecordEntity;
 import org.trade.agent.enums.WithdrawalAuditEnum;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * 提现记录表 数据传输对象实体类
@@ -39,18 +39,18 @@ public class WithdrawalRecordAuditDTO{
 	private static final long serialVersionUID = 1L;
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@NotNull(message = "{param.not_null}")
 	private Long id;
 
-	@ApiModelProperty(value = "状态")
+	@Schema(description = "状态")
 	@NotNull(message = "{param.not_null}")
 	private WithdrawalAuditEnum status;
 
-	@ApiModelProperty(value = "备注")
+	@Schema(description = "备注")
 	private String remark;
 
-	@ApiModelProperty(value = "用户ID",hidden = true)
+	@Schema(description = "用户ID",hidden = true)
 	private Long userId;
 
 }

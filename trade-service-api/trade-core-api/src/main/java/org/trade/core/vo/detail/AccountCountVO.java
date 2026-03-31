@@ -18,7 +18,7 @@ package org.trade.core.vo.detail;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -44,36 +44,36 @@ public class AccountCountVO implements Serializable {
 	 * 交易账户id
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "交易账户id")
+	@Schema(description = "交易账户id")
 	private Long id;
 	/**
 	 * 账户净值
 	 */
-	@ApiModelProperty(value = "账户净值")
+	@Schema(description = "账户净值")
 	@JsonSerialize(using = BigDecimalSerialize.class)
 	private BigDecimal availableBalance = BigDecimal.ZERO;
 	/**
 	 * 总成交量
 	 */
-	@ApiModelProperty(value = "总成交量")
+	@Schema(description = "总成交量")
 	@JsonSerialize(using = BigDecimalSerialize.class)
 	private BigDecimal totalTradeVolume = BigDecimal.ZERO;
 	/**
 	 * 总盈亏
 	 */
-	@ApiModelProperty(value = "总盈亏")
+	@Schema(description = "总盈亏")
 	@JsonSerialize(using = BigDecimalSerialize.class)
 	private BigDecimal totalProfitLoss = BigDecimal.ZERO;
 	/**
 	 * 总入金
 	 */
-	@ApiModelProperty(value = "总入金")
+	@Schema(description = "总入金")
 	@JsonSerialize(using = BigDecimalSerialize.class)
 	private BigDecimal totalDeposit = BigDecimal.ZERO;
 	/**
 	 * 总出金
 	 */
-	@ApiModelProperty(value = "总出金")
+	@Schema(description = "总出金")
 	@JsonSerialize(using = BigDecimalSerialize.class)
 	private BigDecimal totalWithdrawal = BigDecimal.ZERO;
 

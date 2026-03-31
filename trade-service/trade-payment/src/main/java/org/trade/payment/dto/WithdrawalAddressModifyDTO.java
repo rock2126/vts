@@ -1,20 +1,19 @@
 package org.trade.payment.dto;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 
 @Data
-@ApiModel(value = "WithdrawalAddressModifyDTO", description = "WithdrawalAddressModifyDTO")
+@Schema(description = "WithdrawalAddressModifyDTO", description = "WithdrawalAddressModifyDTO")
 public class WithdrawalAddressModifyDTO {
 
-	@ApiModelProperty(value = "id")
+	@Schema(description = "id")
 	@NotNull(message = "{param.not_null}")
 	private Long id;
 
-	@ApiModelProperty(value = "备注")
+	@Schema(description = "备注")
 	@NotNull(message = "{param.not_null}")
 	private String remark;
 }

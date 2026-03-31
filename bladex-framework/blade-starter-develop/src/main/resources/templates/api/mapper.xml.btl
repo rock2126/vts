@@ -29,7 +29,7 @@
 
 #if(templateType=="tree"){
     <select id="tree" resultMap="treeNodeResultMap">
-        select ${treeId!} as id, ${treePid!} as parent_id, ${treeName!} as title, ${treeId!} as 'value', ${treeId!} as 'key' from ${model.modelTable!} where is_deleted = 0
+        select ${treeId!} as id, ${treePid!} as parent_id, ${treeName!} as title, ${treeId!} as "value", ${treeId!} as "key" from ${model.modelTable!} where is_deleted = 0
         <if test="_parameter!=null">
             and tenant_id = \#{_parameter}
         </if>

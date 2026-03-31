@@ -16,12 +16,11 @@
  */
 package org.trade.market.vo;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 
 /**
@@ -31,51 +30,51 @@ import java.io.Serializable;
  * @since 2024-05-11
  */
 @Data
-@ApiModel(value = "产品K线数据搜索对象", description = "产品K线数据搜索对象")
+@Schema(description = "产品K线数据搜索对象", description = "产品K线数据搜索对象")
 public class  SymbolKlineSearchVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 
 	/**
 	 * 是否首次请求
 	 */
-	@ApiModelProperty(value = "是否首次请求")
+	@Schema(description = "是否首次请求")
 	private Boolean first;
 
 	/**
 	 * symbol
 	 */
 	@NotBlank(message = "{param.not_null}")
-	@ApiModelProperty(value = "symbol")
+	@Schema(description = "symbol")
 	private String symbol;
 
 	/**
 	 * K线类型
 	 */
 	@NotBlank(message = "{param.not_null}")
-	@ApiModelProperty(value = "K线类型")
+	@Schema(description = "K线类型")
 	private String klineType;
 
 	/**
 	 * K线时间
 	 */
-	@ApiModelProperty(value = "K线时间")
+	@Schema(description = "K线时间")
 	private Long klineTime;
 
 	/**
 	 * K线数量
 	 */
-	@ApiModelProperty(value = "K线数量")
+	@Schema(description = "K线数量")
 	private Integer size = Integer.MAX_VALUE;
 
 	/**
 	 * K线开始时间
 	 */
-	@ApiModelProperty(value = "K线开始时间")
+	@Schema(description = "K线开始时间")
 	private Long startKlineTime;
 
 	/**
 	 * K线结束时间
 	 */
-	@ApiModelProperty(value = "K线结束时间")
+	@Schema(description = "K线结束时间")
 	private Long endKlineTime;
 }

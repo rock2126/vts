@@ -16,8 +16,7 @@
  */
 package org.trade.payment.dto;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.payment.enums.WOrdrderSatusEnum;
 
@@ -28,34 +27,34 @@ import org.trade.payment.enums.WOrdrderSatusEnum;
  * @since 2024-12-11
  */
 @Data
-@ApiModel(value = "WithdrawalOrderApprovalSearchVO对象", description = "出金审批列表查询")
+@Schema(description = "WithdrawalOrderApprovalSearchVO对象", description = "出金审批列表查询")
 public class WithdrawalOrderApprovalSearchDTO {
 
-	@ApiModelProperty(value = "交易账户")
+	@Schema(description = "交易账户")
 	private Long tradeAccountId;
 
 
-	@ApiModelProperty(value = "账户号")
+	@Schema(description = "账户号")
 	private String account;
 
 
-	@ApiModelProperty(value = "订单状态")
+	@Schema(description = "订单状态")
 	private WOrdrderSatusEnum status;
 
 
-	@ApiModelProperty(value = "订单编号")
+	@Schema(description = "订单编号")
 	private String orderNo;
 
-	@ApiModelProperty("创建开始时间")
+	@Schema("创建开始时间")
 	private String createStartTime;
 
-	@ApiModelProperty("创建结束时间")
+	@Schema("创建结束时间")
 	private String createEndTime;
 
-	@ApiModelProperty("到账开始时间")
+	@Schema("到账开始时间")
 	private String receiptStartTime;
 
-	@ApiModelProperty("到账结束时间")
+	@Schema("到账结束时间")
 	private String receiptEndTime;
 
 

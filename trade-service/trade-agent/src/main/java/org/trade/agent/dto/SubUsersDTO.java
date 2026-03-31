@@ -18,7 +18,7 @@ package org.trade.agent.dto;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.trade.agent.entity.UsersEntity;
@@ -34,16 +34,16 @@ import org.trade.agent.enums.UserTypeEnum;
 public class SubUsersDTO{
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty(value = "用户ID",required = true)
+	@Schema(description = "用户ID",requiredMode = Schema.RequiredMode.REQUIRED)
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long userId;
 
-	@ApiModelProperty(value = "平台类型",hidden = true)
+	@Schema(description = "平台类型",hidden = true)
 	private UserTypeEnum platformType;
 
-	@ApiModelProperty(value = "开始时间")
+	@Schema(description = "开始时间")
 	private String startTime;
 
-	@ApiModelProperty(value = "结束时间")
+	@Schema(description = "结束时间")
 	private String endTime;
 }

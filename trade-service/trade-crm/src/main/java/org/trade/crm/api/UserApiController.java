@@ -17,9 +17,9 @@
 package org.trade.crm.api;
 
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.common.cache.CacheKeys;
 import org.springblade.core.boot.ctrl.BladeController;
@@ -34,9 +34,9 @@ import org.springblade.system.vo.PasswordSubmitVO;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.web.bind.annotation.*;
 
-import javax.annotation.Resource;
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
+import jakarta.annotation.Resource;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -48,7 +48,7 @@ import java.util.concurrent.TimeUnit;
 @RestController
 @AllArgsConstructor
 @RequestMapping("crmApi/user")
-@Api(value = "用户操作", tags = "用户操作接口")
+@Tag(name = "用户操作", name = "用户操作接口")
 public class UserApiController extends BladeController {
 
 	private final IUserClient userClient;
@@ -62,7 +62,7 @@ public class UserApiController extends BladeController {
 	@PostMapping("/validatePassword")
 	@ApiOperationSupport(order = 10)
 	@PreAuth("hasPermission('crm:user:validatePassword')")
-	@ApiOperation(value = "用户-验证密码", notes = "传入")
+	@Operation(summary = "用户-验证密码", description = "传入")
 	public R validatePassword(@Valid @RequestBody PasswordSubmitVO passwordSubmit) {
 		return userClient.validatePassword(passwordSubmit);
 	}
@@ -74,7 +74,7 @@ public class UserApiController extends BladeController {
 	@PostMapping("/editPassword")
 	@ApiOperationSupport(order = 20)
 	@PreAuth("hasPermission('crm:user:editPassword')")
-	@ApiOperation(value = "用户-修改密码", notes = "传入")
+	@Operation(summary = "用户-修改密码", description = "传入")
 	public R editPassword(@Valid @RequestBody PasswordSubmitVO passwordSubmit) {
 		return userClient.editPassword(passwordSubmit);
 	}
@@ -86,8 +86,8 @@ public class UserApiController extends BladeController {
 	@PostMapping("/setLanguage")
 	@ApiOperationSupport(order = 30)
 	@PreAuth("hasPermission('crm:user:setLanguage')")
-	@ApiOperation(value = "用户-设置语言", notes = "传入")
-	public R setLanguage(@ApiParam(value = "语言", required = true) @NotNull @RequestParam String language) {
+	@Operation(summary = "用户-设置语言", description = "传入")
+	public R setLanguage(@Parameter(description = "语言", required = true) @NotNull @RequestParam String language) {
 		// TODO 仅在此处更新语言有效
 		User user = new User();
 		user.setId(AuthUtil.getUserId());

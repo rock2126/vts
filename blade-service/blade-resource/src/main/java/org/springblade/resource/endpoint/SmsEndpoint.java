@@ -17,8 +17,8 @@
 package org.springblade.resource.endpoint;
 
 import com.alibaba.fastjson.JSON;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.AllArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -50,7 +50,7 @@ import static org.springblade.resource.utils.SmsUtil.*;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/sms/endpoint")
-@Api(value = "短信服务端点", tags = "短信服务端点")
+@Tag(name = "短信服务端点", name = "短信服务端点")
 public class SmsEndpoint {
 
 	/**
@@ -67,7 +67,7 @@ public class SmsEndpoint {
 	 */
 	@SneakyThrows
 	@PostMapping("/send-validate")
-	@ApiOperation(value = "短信验证码发送", notes = "传入")
+	@Operation(summary = "短信验证码发送", description = "传入")
 	public R sendValidate(@RequestParam String phone) {
 		Map<String, String> params = getValidateParams();
 		SmsCode smsCode = smsBuilder.template().sendValidate(new SmsData(params).setKey(PARAM_KEY), phone);
@@ -81,7 +81,7 @@ public class SmsEndpoint {
 	 */
 	@SneakyThrows
 	@PostMapping("/validate-message")
-	@ApiOperation(value = "校验短信", notes = "传入")
+	@Operation(summary = "校验短信", description = "传入")
 	public R validateMessage(SmsCode smsCode) {
 		boolean validate = smsBuilder.template().validateMessage(smsCode);
 		return validate ? R.success(VALIDATE_SUCCESS) : R.fail(VALIDATE_FAIL);
@@ -98,7 +98,7 @@ public class SmsEndpoint {
 	 */
 	@SneakyThrows
 	@PostMapping("/send-message")
-	@ApiOperation(value = "发送信息", notes = "传入")
+	@Operation(summary = "发送信息", description = "传入")
 	public R sendMessage(@RequestParam String code, @RequestParam String params, @RequestParam String nationCode, @RequestParam String phones) {
 		SmsData smsData = new SmsData(JsonUtil.readMap(params, String.class, String.class));
 		return send(code, smsData, nationCode, phones);
@@ -113,7 +113,7 @@ public class SmsEndpoint {
 	 */
 	@SneakyThrows
 	@PostMapping("/send-notice")
-	@ApiOperation(value = "短信通知", notes = "传入")
+	@Operation(summary = "短信通知", description = "传入")
 	public R sendNotice(@RequestParam String phones) {
 		Map<String, String> params = new HashMap<>(3);
 		params.put("title", "通知标题");
@@ -130,7 +130,7 @@ public class SmsEndpoint {
 	 */
 	@SneakyThrows
 	@PostMapping("/send-order")
-	@ApiOperation(value = "订单通知", notes = "传入")
+	@Operation(summary = "订单通知", description = "传入")
 	public R sendOrder(@RequestParam String phones) {
 		Map<String, String> params = new HashMap<>(3);
 		params.put("orderNo", "订单编号");
@@ -147,7 +147,7 @@ public class SmsEndpoint {
 	 */
 	@SneakyThrows
 	@PostMapping("/send-meeting")
-	@ApiOperation(value = "会议通知", notes = "传入")
+	@Operation(summary = "会议通知", description = "传入")
 	public R sendMeeting(@RequestParam String phones) {
 		Map<String, String> params = new HashMap<>(2);
 		params.put("roomId", "会议室");

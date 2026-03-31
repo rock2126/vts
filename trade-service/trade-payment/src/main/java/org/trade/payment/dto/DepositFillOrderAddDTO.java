@@ -17,12 +17,11 @@
 package org.trade.payment.dto;
 
 import com.baomidou.mybatisplus.annotation.TableName;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 
 /**
@@ -33,13 +32,13 @@ import java.math.BigDecimal;
  */
 @Data
 @TableName("payment_deposit_fill_order")
-@ApiModel(value = "DepositFillOrder对象", description = "入金补单表")
+@Schema(description = "DepositFillOrder对象", description = "入金补单表")
 public class DepositFillOrderAddDTO {
 
 	/**
 	 * 用户订单号
 	 */
-	@ApiModelProperty(value = "客户入金订单号")
+	@Schema(description = "客户入金订单号")
 	@NotBlank(message = "{param.not_null}")
 	private String userOrderNo;
 
@@ -47,17 +46,17 @@ public class DepositFillOrderAddDTO {
 	/**
 	 * 实际转入金额
 	 */
-	@ApiModelProperty(value = "实际转入金额")
+	@Schema(description = "实际转入金额")
 	@NotNull(message = "{param.not_null}")
 	private BigDecimal actualAmount;
 	/**
 	 * 备注
 	 */
-	@ApiModelProperty(value = "补单备注")
+	@Schema(description = "补单备注")
 	private String remark;
 
 
-	@ApiModelProperty(value = "凭证图片，多张用逗号隔开")
+	@Schema(description = "凭证图片，多张用逗号隔开")
 	@NotNull(message = "{param.not_null}")
 	private String voucherPicture;
 

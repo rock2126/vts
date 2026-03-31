@@ -1,18 +1,27 @@
-/*
- *      Copyright (c) 2018-2028, DreamLu All rights reserved.
- *
- *  Redistribution and use in source and binary forms, with or without
- *  modification, are permitted provided that the following conditions are met:
- *
- *  Redistributions of source code must retain the above copyright notice,
- *  this list of conditions and the following disclaimer.
- *  Redistributions in binary form must reproduce the above copyright
- *  notice, this list of conditions and the following disclaimer in the
- *  documentation and/or other materials provided with the distribution.
- *  Neither the name of the dreamlu.net developer nor the names of its
- *  contributors may be used to endorse or promote products derived from
- *  this software without specific prior written permission.
- *  Author: DreamLu 卢春梦 (596392912@qq.com)
+/**
+ * BladeX Commercial License Agreement
+ * Copyright (c) 2018-2099, https://bladex.cn. All rights reserved.
+ * <p>
+ * Use of this software is governed by the Commercial License Agreement
+ * obtained after purchasing a license from BladeX.
+ * <p>
+ * 1. This software is for development use only under a valid license
+ * from BladeX.
+ * <p>
+ * 2. Redistribution of this software's source code to any third party
+ * without a commercial license is strictly prohibited.
+ * <p>
+ * 3. Licensees may copyright their own code but cannot use segments
+ * from this software for such purposes. Copyright of this software
+ * remains with BladeX.
+ * <p>
+ * Using this software signifies agreement to this License, and the software
+ * must not be used for illegal purposes.
+ * <p>
+ * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY. The author is
+ * not liable for any claims arising from secondary or illegal development.
+ * <p>
+ * Author: DreamLu (596392912@qq.com)
  */
 package org.springblade.core.tool.utils;
 
@@ -20,6 +29,7 @@ import org.springblade.core.tool.support.StrSpliter;
 import org.springframework.lang.Nullable;
 import org.springframework.util.Assert;
 import org.springframework.util.PatternMatchUtils;
+import org.springframework.util.StringUtils;
 import org.springframework.web.util.HtmlUtils;
 
 import java.io.StringReader;
@@ -38,6 +48,10 @@ import java.util.stream.Stream;
 public class StringUtil extends org.springframework.util.StringUtils {
 
 	public static final int INDEX_NOT_FOUND = -1;
+	/**
+	 * <p>The maximum size to which the padding constant(s) can expand.</p>
+	 */
+	private static final int PAD_LIMIT = 8192;
 
 	/**
 	 * Check whether the given {@code CharSequence} contains actual <em>text</em>.
@@ -159,7 +173,7 @@ public class StringUtil extends org.springframework.util.StringUtils {
 		for (int start, end; (start = message.indexOf(StringPool.DOLLAR_LEFT_BRACE, cursor)) != -1 && (end = message.indexOf(StringPool.RIGHT_BRACE, start)) != -1; ) {
 			sb.append(message, cursor, start);
 			String key = message.substring(start + 2, end);
-			Object value = params.get(StringUtil.trimWhitespace(key));
+			Object value = params.get(key.strip());
 			sb.append(value == null ? StringPool.EMPTY : value);
 			cursor = end + 1;
 		}
@@ -189,7 +203,7 @@ public class StringUtil extends org.springframework.util.StringUtils {
 		int cursor = 0;
 		int index = 0;
 		int argsLength = arguments.length;
-		for (int start, end; (start = message.indexOf('{', cursor)) != -1 && (end = message.indexOf('}', start)) != -1 && index < argsLength; ) {
+		for (int start, end; (start = message.indexOf(StringPool.LEFT_BRACE, cursor)) != -1 && (end = message.indexOf(StringPool.RIGHT_BRACE, start)) != -1 && index < argsLength; ) {
 			sb.append(message, cursor, start);
 			sb.append(arguments[index]);
 			cursor = end + 1;
@@ -620,7 +634,7 @@ public class StringUtil extends org.springframework.util.StringUtils {
 	 * @since 3.2.0
 	 */
 	public static String getContainsStr(CharSequence str, CharSequence... testStrs) {
-		if (isEmpty(str) || Func.isEmpty(testStrs)) {
+		if (ObjectUtil.isEmpty(str) || ObjectUtil.isEmpty(testStrs)) {
 			return null;
 		}
 		for (CharSequence checkStr : testStrs) {
@@ -669,7 +683,7 @@ public class StringUtil extends org.springframework.util.StringUtils {
 	 * @since 3.2.0
 	 */
 	public static String getContainsStrIgnoreCase(CharSequence str, CharSequence... testStrs) {
-		if (isEmpty(str) || Func.isEmpty(testStrs)) {
+		if (ObjectUtil.isEmpty(str) || Func.isEmpty(testStrs)) {
 			return null;
 		}
 		for (CharSequence testStr : testStrs) {
@@ -695,7 +709,7 @@ public class StringUtil extends org.springframework.util.StringUtils {
 	 * @return 字串
 	 */
 	public static String sub(CharSequence str, int fromIndex, int toIndex) {
-		if (isEmpty(str)) {
+		if (ObjectUtil.isEmpty(str)) {
 			return StringPool.EMPTY;
 		}
 		int len = str.length();
@@ -757,7 +771,7 @@ public class StringUtil extends org.springframework.util.StringUtils {
 	 * @since 3.1.1
 	 */
 	public static String subBefore(CharSequence string, CharSequence separator, boolean isLastSeparator) {
-		if (isEmpty(string) || separator == null) {
+		if (ObjectUtil.isEmpty(string) || separator == null) {
 			return null == string ? null : string.toString();
 		}
 
@@ -798,7 +812,7 @@ public class StringUtil extends org.springframework.util.StringUtils {
 	 * @since 3.1.1
 	 */
 	public static String subAfter(CharSequence string, CharSequence separator, boolean isLastSeparator) {
-		if (isEmpty(string)) {
+		if (ObjectUtil.isEmpty(string)) {
 			return null == string ? null : string.toString();
 		}
 		if (separator == null) {
@@ -887,7 +901,7 @@ public class StringUtil extends org.springframework.util.StringUtils {
 	 * @return 切掉后的字符串，若前缀不是 preffix， 返回原字符串
 	 */
 	public static String removePrefix(CharSequence str, CharSequence prefix) {
-		if (isEmpty(str) || isEmpty(prefix)) {
+		if (ObjectUtil.isEmpty(str) || ObjectUtil.isEmpty(prefix)) {
 			return StringPool.EMPTY;
 		}
 
@@ -906,7 +920,7 @@ public class StringUtil extends org.springframework.util.StringUtils {
 	 * @return 切掉后的字符串，若前缀不是 prefix， 返回原字符串
 	 */
 	public static String removePrefixIgnoreCase(CharSequence str, CharSequence prefix) {
-		if (isEmpty(str) || isEmpty(prefix)) {
+		if (ObjectUtil.isEmpty(str) || ObjectUtil.isEmpty(prefix)) {
 			return StringPool.EMPTY;
 		}
 
@@ -925,7 +939,7 @@ public class StringUtil extends org.springframework.util.StringUtils {
 	 * @return 切掉后的字符串，若后缀不是 suffix， 返回原字符串
 	 */
 	public static String removeSuffix(CharSequence str, CharSequence suffix) {
-		if (isEmpty(str) || isEmpty(suffix)) {
+		if (ObjectUtil.isEmpty(str) || ObjectUtil.isEmpty(suffix)) {
 			return StringPool.EMPTY;
 		}
 
@@ -955,7 +969,7 @@ public class StringUtil extends org.springframework.util.StringUtils {
 	 * @return 切掉后的字符串，若后缀不是 suffix， 返回原字符串
 	 */
 	public static String removeSuffixIgnoreCase(CharSequence str, CharSequence suffix) {
-		if (isEmpty(str) || isEmpty(suffix)) {
+		if (ObjectUtil.isEmpty(str) || ObjectUtil.isEmpty(suffix)) {
 			return StringPool.EMPTY;
 		}
 
@@ -1017,7 +1031,7 @@ public class StringUtil extends org.springframework.util.StringUtils {
 	 * @return 切割后后剩余的后半部分字符串
 	 */
 	public static String subSuf(CharSequence string, int fromIndex) {
-		if (isEmpty(string)) {
+		if (ObjectUtil.isEmpty(string)) {
 			return null;
 		}
 		return sub(string, fromIndex, string.length());
@@ -1470,7 +1484,7 @@ public class StringUtil extends org.springframework.util.StringUtils {
 	 */
 	public static int count(CharSequence content, char charForSearch) {
 		int count = 0;
-		if (isEmpty(content)) {
+		if (ObjectUtil.isEmpty(content)) {
 			return 0;
 		}
 		int contentLength = content.length();
@@ -1572,6 +1586,351 @@ public class StringUtil extends org.springframework.util.StringUtils {
 		return sb.toString().toLowerCase();
 	}
 
+	/**
+	 * 参考自 commons lang 微调
+	 *
+	 * <p>Returns padding using the specified delimiter repeated
+	 * to a given length.</p>
+	 *
+	 * <pre>
+	 * StringUtils.repeat('e', 0)  = ""
+	 * StringUtils.repeat('e', 3)  = "eee"
+	 * StringUtils.repeat('e', -2) = ""
+	 * </pre>
+	 *
+	 * <p>Note: this method does not support padding with
+	 * <a href="http://www.unicode.org/glossary/#supplementary_character">Unicode Supplementary Characters</a>
+	 * as they require a pair of {@code char}s to be represented.
+	 * </p>
+	 *
+	 * @param ch     character to repeat
+	 * @param repeat number of times to repeat char, negative treated as zero
+	 * @return String with repeated character
+	 */
+	public static String repeat(final char ch, final int repeat) {
+		if (repeat <= 0) {
+			return StringPool.EMPTY;
+		}
+		final char[] buf = new char[repeat];
+		Arrays.fill(buf, ch);
+		return new String(buf);
+	}
+
+	/**
+	 * 参考自 commons lang 微调
+	 *
+	 * <p>Gets the leftmost {@code len} characters of a String.</p>
+	 *
+	 * <p>If {@code len} characters are not available, or the
+	 * String is {@code null}, the String will be returned without
+	 * an exception. An empty String is returned if len is negative.</p>
+	 *
+	 * <pre>
+	 * StringUtils.left(null, *)    = null
+	 * StringUtils.left(*, -ve)     = ""
+	 * StringUtils.left("", *)      = ""
+	 * StringUtils.left("abc", 0)   = ""
+	 * StringUtils.left("abc", 2)   = "ab"
+	 * StringUtils.left("abc", 4)   = "abc"
+	 * </pre>
+	 *
+	 * @param str the CharSequence to get the leftmost characters from, may be null
+	 * @param len the length of the required String
+	 * @return the leftmost characters, {@code null} if null String input
+	 */
+	@Nullable
+	public static String left(@Nullable final String str, final int len) {
+		if (str == null) {
+			return null;
+		}
+		if (len < 0) {
+			return StringPool.EMPTY;
+		}
+		if (str.length() <= len) {
+			return str;
+		}
+		return str.substring(0, len);
+	}
+
+	/**
+	 * 参考自 commons lang 微调
+	 *
+	 * <p>Gets the rightmost {@code len} characters of a String.</p>
+	 *
+	 * <p>If {@code len} characters are not available, or the String
+	 * is {@code null}, the String will be returned without an
+	 * an exception. An empty String is returned if len is negative.</p>
+	 *
+	 * <pre>
+	 * StringUtils.right(null, *)    = null
+	 * StringUtils.right(*, -ve)     = ""
+	 * StringUtils.right("", *)      = ""
+	 * StringUtils.right("abc", 0)   = ""
+	 * StringUtils.right("abc", 2)   = "bc"
+	 * StringUtils.right("abc", 4)   = "abc"
+	 * </pre>
+	 *
+	 * @param str the String to get the rightmost characters from, may be null
+	 * @param len the length of the required String
+	 * @return the rightmost characters, {@code null} if null String input
+	 */
+	@Nullable
+	public static String right(@Nullable final String str, final int len) {
+		if (str == null) {
+			return null;
+		}
+		if (len < 0) {
+			return StringPool.EMPTY;
+		}
+		int length = str.length();
+		if (length <= len) {
+			return str;
+		}
+		return str.substring(length - len);
+	}
+
+	/**
+	 * 参考自 commons lang 微调
+	 *
+	 * <p>Right pad a String with spaces (' ').</p>
+	 *
+	 * <p>The String is padded to the size of {@code size}.</p>
+	 *
+	 * <pre>
+	 * StringUtils.rightPad(null, *)   = null
+	 * StringUtils.rightPad("", 3)     = "   "
+	 * StringUtils.rightPad("bat", 3)  = "bat"
+	 * StringUtils.rightPad("bat", 5)  = "bat  "
+	 * StringUtils.rightPad("bat", 1)  = "bat"
+	 * StringUtils.rightPad("bat", -1) = "bat"
+	 * </pre>
+	 *
+	 * @param str  the String to pad out, may be null
+	 * @param size the size to pad to
+	 * @return right padded String or original String if no padding is necessary,
+	 * {@code null} if null String input
+	 */
+	@Nullable
+	public static String rightPad(@Nullable final String str, final int size) {
+		return rightPad(str, size, CharPool.SPACE);
+	}
+
+	/**
+	 * 参考自 commons lang 微调
+	 *
+	 * <p>Right pad a String with a specified character.</p>
+	 *
+	 * <p>The String is padded to the size of {@code size}.</p>
+	 *
+	 * <pre>
+	 * StringUtils.rightPad(null, *, *)     = null
+	 * StringUtils.rightPad("", 3, 'z')     = "zzz"
+	 * StringUtils.rightPad("bat", 3, 'z')  = "bat"
+	 * StringUtils.rightPad("bat", 5, 'z')  = "batzz"
+	 * StringUtils.rightPad("bat", 1, 'z')  = "bat"
+	 * StringUtils.rightPad("bat", -1, 'z') = "bat"
+	 * </pre>
+	 *
+	 * @param str     the String to pad out, may be null
+	 * @param size    the size to pad to
+	 * @param padChar the character to pad with
+	 * @return right padded String or original String if no padding is necessary,
+	 * {@code null} if null String input
+	 */
+	@Nullable
+	public static String rightPad(@Nullable final String str, final int size, final char padChar) {
+		if (str == null) {
+			return null;
+		}
+		final int pads = size - str.length();
+		if (pads <= 0) {
+			// returns original String when possible
+			return str;
+		}
+		if (pads > PAD_LIMIT) {
+			return rightPad(str, size, String.valueOf(padChar));
+		}
+		return str.concat(repeat(padChar, pads));
+	}
+
+	/**
+	 * 参考自 commons lang 微调
+	 *
+	 * <p>Right pad a String with a specified String.</p>
+	 *
+	 * <p>The String is padded to the size of {@code size}.</p>
+	 *
+	 * <pre>
+	 * StringUtils.rightPad(null, *, *)      = null
+	 * StringUtils.rightPad("", 3, "z")      = "zzz"
+	 * StringUtils.rightPad("bat", 3, "yz")  = "bat"
+	 * StringUtils.rightPad("bat", 5, "yz")  = "batyz"
+	 * StringUtils.rightPad("bat", 8, "yz")  = "batyzyzy"
+	 * StringUtils.rightPad("bat", 1, "yz")  = "bat"
+	 * StringUtils.rightPad("bat", -1, "yz") = "bat"
+	 * StringUtils.rightPad("bat", 5, null)  = "bat  "
+	 * StringUtils.rightPad("bat", 5, "")    = "bat  "
+	 * </pre>
+	 *
+	 * @param str    the String to pad out, may be null
+	 * @param size   the size to pad to
+	 * @param padStr the String to pad with, null or empty treated as single space
+	 * @return right padded String or original String if no padding is necessary,
+	 * {@code null} if null String input
+	 */
+	@Nullable
+	public static String rightPad(@Nullable final String str, final int size, String padStr) {
+		if (str == null) {
+			return null;
+		}
+		if (!StringUtils.hasLength(padStr)) {
+			padStr = StringPool.SPACE;
+		}
+		final int padLen = padStr.length();
+		final int strLen = str.length();
+		final int pads = size - strLen;
+		if (pads <= 0) {
+			// returns original String when possible
+			return str;
+		}
+		if (padLen == 1 && pads <= PAD_LIMIT) {
+			return rightPad(str, size, padStr.charAt(0));
+		}
+		if (pads == padLen) {
+			return str.concat(padStr);
+		} else if (pads < padLen) {
+			return str.concat(padStr.substring(0, pads));
+		} else {
+			final char[] padding = new char[pads];
+			final char[] padChars = padStr.toCharArray();
+			for (int i = 0; i < pads; i++) {
+				padding[i] = padChars[i % padLen];
+			}
+			return str.concat(new String(padding));
+		}
+	}
+
+	/**
+	 * 参考自 commons lang 微调
+	 *
+	 * <p>Left pad a String with spaces (' ').</p>
+	 *
+	 * <p>The String is padded to the size of {@code size}.</p>
+	 *
+	 * <pre>
+	 * StringUtils.leftPad(null, *)   = null
+	 * StringUtils.leftPad("", 3)     = "   "
+	 * StringUtils.leftPad("bat", 3)  = "bat"
+	 * StringUtils.leftPad("bat", 5)  = "  bat"
+	 * StringUtils.leftPad("bat", 1)  = "bat"
+	 * StringUtils.leftPad("bat", -1) = "bat"
+	 * </pre>
+	 *
+	 * @param str  the String to pad out, may be null
+	 * @param size the size to pad to
+	 * @return left padded String or original String if no padding is necessary,
+	 * {@code null} if null String input
+	 */
+	@Nullable
+	public static String leftPad(@Nullable final String str, final int size) {
+		return leftPad(str, size, CharPool.SPACE);
+	}
+
+	/**
+	 * 参考自 commons lang 微调
+	 *
+	 * <p>Left pad a String with a specified character.</p>
+	 *
+	 * <p>Pad to a size of {@code size}.</p>
+	 *
+	 * <pre>
+	 * StringUtils.leftPad(null, *, *)     = null
+	 * StringUtils.leftPad("", 3, 'z')     = "zzz"
+	 * StringUtils.leftPad("bat", 3, 'z')  = "bat"
+	 * StringUtils.leftPad("bat", 5, 'z')  = "zzbat"
+	 * StringUtils.leftPad("bat", 1, 'z')  = "bat"
+	 * StringUtils.leftPad("bat", -1, 'z') = "bat"
+	 * </pre>
+	 *
+	 * @param str     the String to pad out, may be null
+	 * @param size    the size to pad to
+	 * @param padChar the character to pad with
+	 * @return left padded String or original String if no padding is necessary,
+	 * {@code null} if null String input
+	 * @since 2.0
+	 */
+	@Nullable
+	public static String leftPad(@Nullable final String str, final int size, final char padChar) {
+		if (str == null) {
+			return null;
+		}
+		final int pads = size - str.length();
+		if (pads <= 0) {
+			// returns original String when possible
+			return str;
+		}
+		if (pads > PAD_LIMIT) {
+			return leftPad(str, size, String.valueOf(padChar));
+		}
+		return repeat(padChar, pads).concat(str);
+	}
+
+	/**
+	 * 参考自 commons lang 微调
+	 *
+	 * <p>Left pad a String with a specified String.</p>
+	 *
+	 * <p>Pad to a size of {@code size}.</p>
+	 *
+	 * <pre>
+	 * StringUtils.leftPad(null, *, *)      = null
+	 * StringUtils.leftPad("", 3, "z")      = "zzz"
+	 * StringUtils.leftPad("bat", 3, "yz")  = "bat"
+	 * StringUtils.leftPad("bat", 5, "yz")  = "yzbat"
+	 * StringUtils.leftPad("bat", 8, "yz")  = "yzyzybat"
+	 * StringUtils.leftPad("bat", 1, "yz")  = "bat"
+	 * StringUtils.leftPad("bat", -1, "yz") = "bat"
+	 * StringUtils.leftPad("bat", 5, null)  = "  bat"
+	 * StringUtils.leftPad("bat", 5, "")    = "  bat"
+	 * </pre>
+	 *
+	 * @param str    the String to pad out, may be null
+	 * @param size   the size to pad to
+	 * @param padStr the String to pad with, null or empty treated as single space
+	 * @return left padded String or original String if no padding is necessary,
+	 * {@code null} if null String input
+	 */
+	@Nullable
+	public static String leftPad(@Nullable final String str, final int size, String padStr) {
+		if (str == null) {
+			return null;
+		}
+		if (!StringUtils.hasLength(padStr)) {
+			padStr = StringPool.SPACE;
+		}
+		final int padLen = padStr.length();
+		final int strLen = str.length();
+		final int pads = size - strLen;
+		if (pads <= 0) {
+			// returns original String when possible
+			return str;
+		}
+		if (padLen == 1 && pads <= PAD_LIMIT) {
+			return leftPad(str, size, padStr.charAt(0));
+		}
+		if (pads == padLen) {
+			return padStr.concat(str);
+		} else if (pads < padLen) {
+			return padStr.substring(0, pads).concat(str);
+		} else {
+			final char[] padding = new char[pads];
+			final char[] padChars = padStr.toCharArray();
+			for (int i = 0; i < pads; i++) {
+				padding[i] = padChars[i % padLen];
+			}
+			return new String(padding).concat(str);
+		}
+	}
 
 }
 

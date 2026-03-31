@@ -18,8 +18,7 @@ package org.trade.payment.vo;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.payment.enums.DOrdrderSatusEnum;
 
@@ -29,60 +28,60 @@ import java.util.Date;
 
 
 @Data
-@ApiModel(value = "DepositOrderCPageVO", description = "DepositOrderCPageVO")
+@Schema(description = "DepositOrderCPageVO", description = "DepositOrderCPageVO")
 public class DepositOrderCPageVO implements Serializable {
 
 	private static final long serialVersionUID = 1L;
-	@ApiModelProperty(value = "用户ID")
+	@Schema(description = "用户ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long userId;
 
-	@ApiModelProperty(value = "用户渠道")
+	@Schema(description = "用户渠道")
 	private Long channelId;
 
-	@ApiModelProperty(value = "订单号")
+	@Schema(description = "订单号")
 	private String orderNo;
 
-	@ApiModelProperty(value = "姓")
+	@Schema(description = "姓")
 	private String lastName;
 
-	@ApiModelProperty(value = "名字")
+	@Schema(description = "名字")
 	private String firstName;
 
-	@ApiModelProperty(value = "账号")
+	@Schema(description = "账号")
 	private String account;
 
-	@ApiModelProperty(value = "是否首入订单1是，0否")
+	@Schema(description = "是否首入订单1是，0否")
 	private Integer isFirst;
 
-	@ApiModelProperty(value = "交易账号ID")
+	@Schema(description = "交易账号ID")
 	private String tradeAccountId;
 
-	@ApiModelProperty(value = "提币订单时间")
+	@Schema(description = "提币订单时间")
 	private Date createTime;
 
-	@ApiModelProperty(value = "入金金额基准单位")
+	@Schema(description = "入金金额基准单位")
 	private BigDecimal baseOrderAmount;
 
-	@ApiModelProperty(value = "基准货币单位")
+	@Schema(description = "基准货币单位")
 	private String baseCurrency;
 
-	@ApiModelProperty(value = "入金手续费（基准单位）")
+	@Schema(description = "入金手续费（基准单位）")
 	private BigDecimal baseHandlingFee;
 
-	@ApiModelProperty(value = "订单状态")
+	@Schema(description = "订单状态")
 	private DOrdrderSatusEnum status;
 
-	@ApiModelProperty(value = "支付渠道")
+	@Schema(description = "支付渠道")
 	private String channelName;
 
-	@ApiModelProperty(value = "入金方式")
+	@Schema(description = "入金方式")
 	private String channelNo;
 
-	@ApiModelProperty(value = "钱包地址")
+	@Schema(description = "钱包地址")
 	private String address;
 
-	@ApiModelProperty(value = "到账时间")
+	@Schema(description = "到账时间")
 	private Date receiptTime;
 
 

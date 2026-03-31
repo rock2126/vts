@@ -21,15 +21,14 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.trade.market.entity.DatasourceEntity;
 import org.trade.market.enums.MarketDsEnum;
 import org.trade.market.enums.UsableStatus;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
@@ -41,7 +40,7 @@ import java.util.List;
  * @since 2025-03-31
  */
 @Data
-@ApiModel(value = "行情源配置", description = "行情源配置")
+@Schema(description = "行情源配置", description = "行情源配置")
 public class DatasourceSubmitVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 
@@ -49,47 +48,47 @@ public class DatasourceSubmitVO implements Serializable {
 	 * 主键
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	private Long id;
 
 	/**
 	 * 数据源名称
 	 */
-	@ApiModelProperty(value = "数据源名称")
+	@Schema(description = "数据源名称")
 	private String name;
 	/**
 	 * 数据源类型
 	 */
 	@NotNull
-	@ApiModelProperty(value = "数据源类型")
+	@Schema(description = "数据源类型")
 	private MarketDsEnum dsType;
 	/**
 	 * 应用品种
 	 */
-	@ApiModelProperty(value = "应用品种")
+	@Schema(description = "应用品种")
 	private String symbols;
 
 //	/**
 //	 * 优先级排序 默认
 //	 */
-//	@ApiModelProperty(value = "优先级排序")
+//	@Schema(description = "优先级排序")
 //	private Integer sort;
 
 	/**
 	 * 配置信息
 	 */
-	@ApiModelProperty(value = "配置信息")
+	@Schema(description = "配置信息")
 	private String confInfo;
 	/**
 	 * 备注
 	 */
-	@ApiModelProperty(value = "备注")
+	@Schema(description = "备注")
 	private String remark;
 
 //	/**
 //	 * 状态 默认启动
 //	 */
-//	@ApiModelProperty(value = "状态")
+//	@Schema(description = "状态")
 //	private UsableStatus status;
 
 }

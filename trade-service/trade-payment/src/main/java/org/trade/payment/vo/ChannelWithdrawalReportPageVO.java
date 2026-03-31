@@ -16,7 +16,7 @@
  */
 package org.trade.payment.vo;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -32,81 +32,81 @@ import java.math.BigDecimal;
 public class ChannelWithdrawalReportPageVO{
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty(value = "渠道名称")
+	@Schema(description = "渠道名称")
 	private String channelName;
 	/**
 	 * 入金币种
 	 */
-	@ApiModelProperty(value = "渠道币种")
+	@Schema(description = "渠道币种")
 	private String symbol;
 	/**
 	 * 账户组ID
 	 */
-	@ApiModelProperty(value = "统计日期")
+	@Schema(description = "统计日期")
 	private String statisticsDate;
 	/**
 	 * 出金金订单数
 	 */
-	@ApiModelProperty(value = "出金订单数")
+	@Schema(description = "出金订单数")
 	private Long orderQuantity;
 	/**
 	 * 出金成功数
 	 */
-	@ApiModelProperty(value = "出金成功数")
+	@Schema(description = "出金成功数")
 	private Long successesQuantity;
 
 
-	@ApiModelProperty(value = "通道名称")
+	@Schema(description = "通道名称")
 	private String channelRevealName;
 	/**
 	 * 渠道出金金额
 	 */
-	@ApiModelProperty(value = "渠道出金金额")
+	@Schema(description = "渠道出金金额")
 	private BigDecimal channelWithdrawAmount;
 	/**
 	 * 渠道出金手续费
 	 */
-	@ApiModelProperty(value = "渠道出金手续费")
+	@Schema(description = "渠道出金手续费")
 	private BigDecimal channelWithdrawFee;
 	/**
 	 * 渠道出金汇率
 	 */
-	@ApiModelProperty(value = "渠道出金汇率")
+	@Schema(description = "渠道出金汇率")
 	private BigDecimal channelWithdrawExchangeRate;
 	/**
 	 * 渠道出金合计
 	 */
-	@ApiModelProperty(value = "渠道出金合计")
+	@Schema(description = "渠道出金合计")
 	private BigDecimal channelWithdrawTotalAmount;
 	/**
 	 * 客户出金金额
 	 */
-	@ApiModelProperty(value = "客户出金金额")
+	@Schema(description = "客户出金金额")
 	private BigDecimal baseOrderAmount;
 	/**
 	 * 客户出金手续费
 	 */
-	@ApiModelProperty(value = "客户出金手续费")
+	@Schema(description = "客户出金手续费")
 	private BigDecimal baseHandlingFee;
 
 	/**
 	 * 客户到账金额
 	 */
-	@ApiModelProperty(value = "客户到账金额")
+	@Schema(description = "客户到账金额")
 	private BigDecimal customerReceiptAmount;
 	/**
 	 * 平台出金手续费
 	 */
-	@ApiModelProperty(value = "平台出金手续费")
+	@Schema(description = "平台出金手续费")
 	private BigDecimal platformWithdrawFee;
 	/**
 	 * 平台汇率
 	 */
-	@ApiModelProperty(value = "平台汇率")
+	@Schema(description = "平台汇率")
 	private BigDecimal platformExchangeRate;
 	/**
 	 * 平台实际出金
 	 */
-	@ApiModelProperty(value = "平台实际出金")
+	@Schema(description = "平台实际出金")
 	private BigDecimal platformActualAmount;
 }

@@ -19,7 +19,7 @@ package org.springblade.system.service;
 import org.springblade.core.mp.base.BaseService;
 import org.springblade.system.entity.TopMenu;
 
-import javax.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotEmpty;
 import java.util.List;
 
 /**

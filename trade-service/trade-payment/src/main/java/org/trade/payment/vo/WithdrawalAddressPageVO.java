@@ -18,8 +18,7 @@ package org.trade.payment.vo;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
@@ -29,34 +28,34 @@ import lombok.Data;
  * @since 2024-12-11
  */
 @Data
-@ApiModel(value = "WithdrawalAddressPageVO对象", description = "提币地址")
+@Schema(description = "WithdrawalAddressPageVO对象", description = "提币地址")
 public class WithdrawalAddressPageVO {
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty(value = "提币地址ID")
+	@Schema(description = "提币地址ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long id;
 
-	@ApiModelProperty(value = "提币地址")
+	@Schema(description = "提币地址")
 	private String address;
 
-	@ApiModelProperty(value = "币种（USDT）")
+	@Schema(description = "币种（USDT）")
 	private String symbol;
 
-	@ApiModelProperty(value = "渠道显示名称（ERC20）")
+	@Schema(description = "渠道显示名称（ERC20）")
 	private String channelName;
 
-	@ApiModelProperty(value = "支付通道编号")
+	@Schema(description = "支付通道编号")
 	private String channelNo;
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "渠道ID")
+	@Schema(description = "渠道ID")
 	private Long channelId;;
 
-	@ApiModelProperty(value = "渠道图标URL地址")
+	@Schema(description = "渠道图标URL地址")
 	private String channelIcon;
 
-	@ApiModelProperty(value = "说明")
+	@Schema(description = "说明")
 	private String remark;
 
 }

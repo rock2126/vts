@@ -16,12 +16,12 @@
  */
 package org.trade.market.controller;
 
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import lombok.AllArgsConstructor;
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 import org.springblade.core.secure.BladeUser;
 import org.springblade.core.mp.support.Condition;
@@ -43,7 +43,7 @@ import org.springblade.core.tool.constant.BladeConstant;
 import springfox.documentation.annotations.ApiIgnore;
 import java.util.Map;
 import java.util.List;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * 产品K线数据 控制器
@@ -54,7 +54,7 @@ import javax.servlet.http.HttpServletResponse;
 @RestController
 @AllArgsConstructor
 @RequestMapping("market/symbolKline")
-@Api(value = "产品K线数据", tags = "产品K线数据接口")
+@Tag(name = "产品K线数据", name = "产品K线数据接口")
 public class SymbolKlineController extends BladeController {
 
 	private final ISymbolKlineService symbolKlineService;
@@ -64,7 +64,7 @@ public class SymbolKlineController extends BladeController {
 	 */
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "详情", notes = "传入symbolKline")
+	@Operation(summary = "详情", description = "传入symbolKline")
 	public R<SymbolKlineVO> detail(SymbolKlineEntity symbolKline) {
 		SymbolKlineEntity detail = symbolKlineService.getOne(Condition.getQueryWrapper(symbolKline));
 		return R.data(SymbolKlineWrapper.build().entityVO(detail));
@@ -74,7 +74,7 @@ public class SymbolKlineController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "分页", notes = "传入symbolKline")
+	@Operation(summary = "分页", description = "传入symbolKline")
 	public R<IPage<SymbolKlineVO>> list(@ApiIgnore @RequestParam Map<String, Object> symbolKline, Query query) {
 		IPage<SymbolKlineEntity> pages = symbolKlineService.page(Condition.getPage(query), Condition.getQueryWrapper(symbolKline, SymbolKlineEntity.class));
 		return R.data(SymbolKlineWrapper.build().pageVO(pages));
@@ -85,7 +85,7 @@ public class SymbolKlineController extends BladeController {
 	 */
 	@GetMapping("/page")
 	@ApiOperationSupport(order = 3)
-	@ApiOperation(value = "分页", notes = "传入symbolKline")
+	@Operation(summary = "分页", description = "传入symbolKline")
 	public R<IPage<SymbolKlineVO>> page(SymbolKlineVO symbolKline, Query query) {
 		IPage<SymbolKlineVO> pages = symbolKlineService.selectSymbolKlinePage(Condition.getPage(query), symbolKline);
 		return R.data(pages);
@@ -96,7 +96,7 @@ public class SymbolKlineController extends BladeController {
 	 */
 	@PostMapping("/save")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "新增", notes = "传入symbolKline")
+	@Operation(summary = "新增", description = "传入symbolKline")
 	public R save(@Valid @RequestBody SymbolKlineEntity symbolKline) {
 		return R.status(symbolKlineService.save(symbolKline));
 	}
@@ -106,7 +106,7 @@ public class SymbolKlineController extends BladeController {
 	 */
 	@PostMapping("/update")
 	@ApiOperationSupport(order = 5)
-	@ApiOperation(value = "修改", notes = "传入symbolKline")
+	@Operation(summary = "修改", description = "传入symbolKline")
 	public R update(@Valid @RequestBody SymbolKlineEntity symbolKline) {
 		return R.status(symbolKlineService.updateById(symbolKline));
 	}
@@ -116,7 +116,7 @@ public class SymbolKlineController extends BladeController {
 	 */
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 6)
-	@ApiOperation(value = "新增或修改", notes = "传入symbolKline")
+	@Operation(summary = "新增或修改", description = "传入symbolKline")
 	public R submit(@Valid @RequestBody SymbolKlineEntity symbolKline) {
 		return R.status(symbolKlineService.saveOrUpdate(symbolKline));
 	}
@@ -126,8 +126,8 @@ public class SymbolKlineController extends BladeController {
 	 */
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 7)
-	@ApiOperation(value = "删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	@Operation(summary = "删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		return R.status(symbolKlineService.removeByIds(Func.toLongList(ids)));
 	}
 
@@ -137,7 +137,7 @@ public class SymbolKlineController extends BladeController {
 	 */
 	@GetMapping("/export-symbolKline")
 	@ApiOperationSupport(order = 9)
-	@ApiOperation(value = "导出数据", notes = "传入symbolKline")
+	@Operation(summary = "导出数据", description = "传入symbolKline")
 	public void exportSymbolKline(@ApiIgnore @RequestParam Map<String, Object> symbolKline, BladeUser bladeUser, HttpServletResponse response) {
 		QueryWrapper<SymbolKlineEntity> queryWrapper = Condition.getQueryWrapper(symbolKline, SymbolKlineEntity.class);
 		//if (!AuthUtil.isAdministrator()) {

@@ -20,13 +20,13 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.trade.agent.entity.UsersEntity;
 import org.trade.agent.enums.UserTypeEnum;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * 代理商用户 数据传输对象实体类
@@ -39,11 +39,11 @@ public class UsersRemarkAddDTO{
 	private static final long serialVersionUID = 1L;
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@NotNull(message = "{param.not_null}")
 	private Long id;
 
-	@ApiModelProperty(value = "备注")
+	@Schema(description = "备注")
 	@NotNull(message = "{param.not_null}")
 	private String remark;
 

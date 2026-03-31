@@ -18,8 +18,8 @@ import org.springblade.plugin.email.props.EmailProperties;
 import org.springblade.plugin.email.service.IReceiverService;
 import org.springblade.plugin.email.utils.MailItemParser;
 
-import javax.mail.*;
-import javax.mail.search.FlagTerm;
+import jakarta.mail.*;
+import jakarta.mail.search.FlagTerm;
 import java.util.*;
 
 /**

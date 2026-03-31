@@ -1,6 +1,6 @@
 package org.trade.core.vo.ws;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.trade.core.entity.TradeRecordsEntity;
@@ -20,7 +20,7 @@ public class WsTradingSyncVO extends WsInfoSyncVO {
 	/**
 	 * 成交记录信息
 	 */
-	@ApiModelProperty(value = "成交记录信息")
+	@Schema(description = "成交记录信息")
 	private List<TradeRecordsEntity> tradeRecordsList;
 
 }

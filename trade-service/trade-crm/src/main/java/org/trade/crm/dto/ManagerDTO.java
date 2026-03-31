@@ -21,7 +21,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.springblade.system.entity.User;
 import org.trade.crm.entity.ManagerEntity;
 import lombok.Data;
@@ -45,42 +45,42 @@ public class ManagerDTO extends User {
 	/**
 	 * 角色别名
 	 */
-	@ApiModelProperty(value = "角色别名")
+	@Schema(description = "角色别名")
 	private String roleAlias;
 
 	/**
 	 * 主键
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	private Long id;
 
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "用户ID")
+	@Schema(description = "用户ID")
 	private Long userId;
 
 	/**
 	 * 密码
 	 */
 	@JsonIgnore
-	@ApiModelProperty(value = "密码")
+	@Schema(description = "密码")
 	private String password;
 	/**
 	 * 客户组
 	 */
-	@ApiModelProperty(value = "客户组")
+	@Schema(description = "客户组")
 	private String clientGroup;
 	/**
 	 * 备注
 	 */
-	@ApiModelProperty(value = "备注")
+	@Schema(description = "备注")
 	private String remark;
 
-	@ApiModelProperty(value = "IP白名单")
+	@Schema(description = "IP白名单")
 	private String ipWhitelist;
 
-	@ApiModelProperty(value = "谷歌验证状态")
+	@Schema(description = "谷歌验证状态")
 	private Integer googleStatus;
 
 }

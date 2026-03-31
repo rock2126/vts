@@ -18,9 +18,9 @@ package org.springblade.system.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.cache.utils.CacheUtil;
@@ -37,7 +37,7 @@ import org.springblade.system.vo.DataScopeVO;
 import org.springblade.system.wrapper.DataScopeWrapper;
 import org.springframework.web.bind.annotation.*;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 import static org.springblade.core.cache.constant.CacheConstant.SYS_CACHE;
 
@@ -50,7 +50,7 @@ import static org.springblade.core.cache.constant.CacheConstant.SYS_CACHE;
 @RestController
 @AllArgsConstructor
 @RequestMapping("data-scope")
-@Api(value = "数据权限", tags = "数据权限")
+@Tag(name = "数据权限", name = "数据权限")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class DataScopeController extends BladeController {
 
@@ -61,7 +61,7 @@ public class DataScopeController extends BladeController {
 	 */
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "详情", notes = "传入dataScope")
+	@Operation(summary = "详情", description = "传入dataScope")
 	public R<DataScope> detail(DataScope dataScope) {
 		DataScope detail = dataScopeService.getOne(Condition.getQueryWrapper(dataScope));
 		return R.data(detail);
@@ -72,7 +72,7 @@ public class DataScopeController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "分页", notes = "传入dataScope")
+	@Operation(summary = "分页", description = "传入dataScope")
 	public R<IPage<DataScopeVO>> list(DataScope dataScope, Query query) {
 		IPage<DataScope> pages = dataScopeService.page(Condition.getPage(query), Condition.getQueryWrapper(dataScope));
 		return R.data(DataScopeWrapper.build().pageVO(pages));
@@ -83,7 +83,7 @@ public class DataScopeController extends BladeController {
 	 */
 	@PostMapping("/save")
 	@ApiOperationSupport(order = 3)
-	@ApiOperation(value = "新增", notes = "传入dataScope")
+	@Operation(summary = "新增", description = "传入dataScope")
 	public R save(@Valid @RequestBody DataScope dataScope) {
 		CacheUtil.clear(SYS_CACHE, Boolean.FALSE);
 		return R.status(dataScopeService.save(dataScope));
@@ -94,7 +94,7 @@ public class DataScopeController extends BladeController {
 	 */
 	@PostMapping("/update")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "修改", notes = "传入dataScope")
+	@Operation(summary = "修改", description = "传入dataScope")
 	public R update(@Valid @RequestBody DataScope dataScope) {
 		CacheUtil.clear(SYS_CACHE, Boolean.FALSE);
 		return R.status(dataScopeService.updateById(dataScope));
@@ -105,7 +105,7 @@ public class DataScopeController extends BladeController {
 	 */
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 5)
-	@ApiOperation(value = "新增或修改", notes = "传入dataScope")
+	@Operation(summary = "新增或修改", description = "传入dataScope")
 	public R submit(@Valid @RequestBody DataScope dataScope) {
 		CacheUtil.clear(SYS_CACHE, Boolean.FALSE);
 		return R.status(dataScopeService.saveOrUpdate(dataScope));
@@ -117,8 +117,8 @@ public class DataScopeController extends BladeController {
 	 */
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 6)
-	@ApiOperation(value = "逻辑删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	@Operation(summary = "逻辑删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		CacheUtil.clear(SYS_CACHE, Boolean.FALSE);
 		return R.status(dataScopeService.deleteLogic(Func.toLongList(ids)));
 	}

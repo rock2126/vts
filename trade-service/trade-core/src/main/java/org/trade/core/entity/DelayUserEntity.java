@@ -19,8 +19,7 @@ package org.trade.core.entity;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.Date;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -40,7 +39,7 @@ import java.io.Serializable;
 @NoArgsConstructor
 @AllArgsConstructor
 @TableName("trade_delay_user")
-@ApiModel(value = "DelayUser对象", description = "交易延迟用户记录")
+@Schema(description = "DelayUser对象", description = "交易延迟用户记录")
 public class DelayUserEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;
@@ -53,14 +52,14 @@ public class DelayUserEntity implements Serializable {
 	 * 主键
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.AUTO)
 	private Long id;
 
 	/**
 	 * 加入时间
 	 */
-	@ApiModelProperty(value = "加入时间")
+	@Schema(description = "加入时间")
 	private Date addTime;
 
 }

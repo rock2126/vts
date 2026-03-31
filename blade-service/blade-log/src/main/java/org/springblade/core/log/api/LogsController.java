@@ -18,9 +18,9 @@ package org.springblade.core.log.api;
 
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.core.log.model.LogApi;
 import org.springblade.core.log.model.LogError;
@@ -42,7 +42,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import springfox.documentation.annotations.ApiIgnore;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import java.util.Map;
 
 /**
@@ -54,7 +54,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/logs")
-@Api(value = "日志", tags = "日志接口")
+@Tag(name = "日志", name = "日志接口")
 public class LogsController {
 
 	private final ILogApiService logApiService;
@@ -65,8 +65,8 @@ public class LogsController {
 	 * API日志-查询单条
 	 */
 	@GetMapping("/api/detail")
-	@ApiOperation(value = "API日志-查询单条", notes = "传入logId")
-	public R<LogApi> apiDetail(@ApiParam(value = "id", required = true) @NotNull(message = "请传入日志ID") @RequestParam Long id) {
+	@Operation(summary = "API日志-查询单条", description = "传入logId")
+	public R<LogApi> apiDetail(@Parameter(description = "id", required = true) @NotNull(message = "请传入日志ID") @RequestParam Long id) {
 		return R.data(logApiService.getById(id));
 	}
 
@@ -74,7 +74,7 @@ public class LogsController {
 	 * API日志-查询多条(分页)
 	 */
 	@GetMapping("/api/list")
-	@ApiOperation(value = "API日志-查询多条(分页)", notes = "传入参数")
+	@Operation(summary = "API日志-查询多条(分页)", description = "传入参数")
 	public R<IPage<LogApi>> apiList(LogSearchVO logSearchVO, Query query) {
 		IPage<LogApi> pages = logApiService.selectLogApiPage(Condition.getPage(query), logSearchVO);
 		return R.data(pages);
@@ -84,8 +84,8 @@ public class LogsController {
 	 * 错误日志-查询单条
 	 */
 	@GetMapping("/error/detail")
-	@ApiOperation(value = "错误日志-查询单条", notes = "传入logId")
-	public R<LogError> errorDetail(@ApiParam(value = "id", required = true) @NotNull(message = "请传入日志ID") @RequestParam Long id) {
+	@Operation(summary = "错误日志-查询单条", description = "传入logId")
+	public R<LogError> errorDetail(@Parameter(description = "id", required = true) @NotNull(message = "请传入日志ID") @RequestParam Long id) {
 		return R.data(logErrorService.getById(id));
 	}
 
@@ -93,7 +93,7 @@ public class LogsController {
 	 * 错误日志-查询多条(分页)
 	 */
 	@GetMapping("/error/list")
-	@ApiOperation(value = "错误日志-查询多条(分页)", notes = "传入参数")
+	@Operation(summary = "错误日志-查询多条(分页)", description = "传入参数")
 	public R<IPage<LogError>> errorList(LogSearchVO logSearchVO, Query query) {
 		IPage<LogError> pages = logErrorService.selectLogErrorPage(Condition.getPage(query), logSearchVO);
 		return R.data(pages);
@@ -103,8 +103,8 @@ public class LogsController {
 	 * 通用日志-查询单条
 	 */
 	@GetMapping("/usual/detail")
-	@ApiOperation(value = "通用日志-查询单条", notes = "传入logId")
-	public R<LogUsual> usualDetail(@ApiParam(value = "id", required = true) @NotNull(message = "请传入日志ID") @RequestParam Long id) {
+	@Operation(summary = "通用日志-查询单条", description = "传入logId")
+	public R<LogUsual> usualDetail(@Parameter(description = "id", required = true) @NotNull(message = "请传入日志ID") @RequestParam Long id) {
 		return R.data(logUsualService.getById(id));
 	}
 
@@ -112,7 +112,7 @@ public class LogsController {
 	 * 通用日志-查询多条(分页)
 	 */
 	@GetMapping("/usual/list")
-	@ApiOperation(value = "通用日志-查询多条(分页)", notes = "传入参数")
+	@Operation(summary = "通用日志-查询多条(分页)", description = "传入参数")
 	public R<IPage<LogUsual>> usualList(LogUsualSearchVO logUsualSearchVO, Query query) {
 		IPage<LogUsual> pages = logUsualService.selectLogUsualPage(Condition.getPage(query), logUsualSearchVO);
 		return R.data(pages);

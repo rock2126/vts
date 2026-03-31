@@ -16,12 +16,12 @@
  */
 package org.trade.market.controller;
 
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import lombok.AllArgsConstructor;
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 import org.springblade.core.secure.BladeUser;
 import org.springblade.core.mp.support.Condition;
@@ -44,7 +44,7 @@ import org.springblade.core.excel.util.ExcelUtil;
 import springfox.documentation.annotations.ApiIgnore;
 import java.util.Map;
 import java.util.List;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * 行情源配置 控制器
@@ -55,7 +55,7 @@ import javax.servlet.http.HttpServletResponse;
 @RestController
 @AllArgsConstructor
 @RequestMapping("market/datasource")
-@Api(value = "行情源配置", tags = "行情源配置接口")
+@Tag(name = "行情源配置", name = "行情源配置接口")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class DatasourceController extends BladeController {
 
@@ -66,7 +66,7 @@ public class DatasourceController extends BladeController {
 	 */
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "详情", notes = "传入datasource")
+	@Operation(summary = "详情", description = "传入datasource")
 	public R<DatasourceVO> detail(DatasourceEntity datasource) {
 		DatasourceEntity detail = datasourceService.getOne(Condition.getQueryWrapper(datasource));
 		return R.data(DatasourceWrapper.build().entityVO(detail));
@@ -76,7 +76,7 @@ public class DatasourceController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "分页", notes = "传入datasource")
+	@Operation(summary = "分页", description = "传入datasource")
 	public R<IPage<DatasourceVO>> list(@ApiIgnore @RequestParam Map<String, Object> datasource, Query query) {
 		QueryWrapper<DatasourceEntity> queryWrapper = Condition.getQueryWrapper(datasource, DatasourceEntity.class);
 		queryWrapper.orderByAsc("sort");
@@ -89,7 +89,7 @@ public class DatasourceController extends BladeController {
 	 */
 	@GetMapping("/page")
 	@ApiOperationSupport(order = 3)
-	@ApiOperation(value = "分页", notes = "传入datasource")
+	@Operation(summary = "分页", description = "传入datasource")
 	public R<IPage<DatasourceVO>> page(DatasourceVO datasource, Query query) {
 		IPage<DatasourceVO> pages = datasourceService.selectDatasourcePage(Condition.getPage(query), datasource);
 		return R.data(pages);
@@ -100,7 +100,7 @@ public class DatasourceController extends BladeController {
 	 */
 	@PostMapping("/save")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "新增", notes = "传入datasource")
+	@Operation(summary = "新增", description = "传入datasource")
 	public R save(@Valid @RequestBody DatasourceEntity datasource) {
 		return R.status(datasourceService.save(datasource));
 	}
@@ -110,7 +110,7 @@ public class DatasourceController extends BladeController {
 	 */
 	@PostMapping("/update")
 	@ApiOperationSupport(order = 5)
-	@ApiOperation(value = "修改", notes = "传入datasource")
+	@Operation(summary = "修改", description = "传入datasource")
 	public R update(@Valid @RequestBody DatasourceEntity datasource) {
 		return R.status(datasourceService.updateById(datasource));
 	}
@@ -120,7 +120,7 @@ public class DatasourceController extends BladeController {
 	 */
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 6)
-	@ApiOperation(value = "新增或修改", notes = "传入datasource")
+	@Operation(summary = "新增或修改", description = "传入datasource")
 	public R submit(@Valid @RequestBody DatasourceEntity datasource) {
 		return R.status(datasourceService.saveOrUpdate(datasource));
 	}
@@ -130,8 +130,8 @@ public class DatasourceController extends BladeController {
 	 */
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 7)
-	@ApiOperation(value = "删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	@Operation(summary = "删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		return R.status(datasourceService.removeByIds(Func.toLongList(ids)));
 	}
 
@@ -141,7 +141,7 @@ public class DatasourceController extends BladeController {
 	 */
 	@GetMapping("/export-datasource")
 	@ApiOperationSupport(order = 9)
-	@ApiOperation(value = "导出数据", notes = "传入datasource")
+	@Operation(summary = "导出数据", description = "传入datasource")
 	public void exportDatasource(@ApiIgnore @RequestParam Map<String, Object> datasource, BladeUser bladeUser, HttpServletResponse response) {
 		QueryWrapper<DatasourceEntity> queryWrapper = Condition.getQueryWrapper(datasource, DatasourceEntity.class);
 		//if (!AuthUtil.isAdministrator()) {

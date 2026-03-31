@@ -6,7 +6,7 @@ import com.xxl.job.core.handler.annotation.XxlJob;
 import org.springframework.stereotype.Component;
 import org.trade.operation.service.ITradingService;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 @Component
 public class OperationReportJobHandler {

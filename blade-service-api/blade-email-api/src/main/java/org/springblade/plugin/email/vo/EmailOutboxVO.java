@@ -16,7 +16,7 @@
  */
 package org.springblade.plugin.email.vo;
 
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.springblade.plugin.email.entity.EmailOutbox;
@@ -29,7 +29,7 @@ import org.springblade.plugin.email.entity.EmailOutbox;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@ApiModel(value = "EmailOutboxVO对象", description = "收件箱")
+@Schema(description = "EmailOutboxVO对象", description = "收件箱")
 public class EmailOutboxVO extends EmailOutbox {
 	private static final long serialVersionUID = 1L;
 

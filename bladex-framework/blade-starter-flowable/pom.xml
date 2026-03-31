@@ -15,7 +15,8 @@
     <packaging>jar</packaging>
 
     <properties>
-        <flowable.version>6.4.2</flowable.version>
+        <flowable.version>7.0.1</flowable.version>
+        <module.name>org.springblade.blade.starter.flowable</module.name>
     </properties>
 
     <dependencies>
@@ -26,7 +27,7 @@
             <version>${flowable.version}</version>
         </dependency>
         <dependency>
-            <groupId>org.flowable</groupId>
+            <groupId>net.tirasa.flowable-leftovers</groupId>
             <artifactId>flowable-json-converter</artifactId>
             <version>${flowable.version}</version>
         </dependency>

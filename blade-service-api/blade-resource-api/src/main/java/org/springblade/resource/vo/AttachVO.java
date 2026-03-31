@@ -16,7 +16,7 @@
  */
 package org.springblade.resource.vo;
 
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.springblade.resource.entity.Attach;
@@ -28,7 +28,7 @@ import org.springblade.resource.entity.Attach;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@ApiModel(value = "AttachVO对象", description = "附件表")
+@Schema(description = "AttachVO对象", description = "附件表")
 public class AttachVO extends Attach {
 	private static final long serialVersionUID = 1L;
 

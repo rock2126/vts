@@ -16,8 +16,8 @@ import org.trade.core.vo.detail.AccountCountVO;
 import org.trade.core.vo.page.AccountPageVO;
 import org.trade.core.vo.save.AccountCreateVO;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.util.List;
 

@@ -17,8 +17,8 @@
 package org.trade.crm.client;
 
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.secure.annotation.PreAuth;
@@ -39,7 +39,7 @@ import java.util.List;
 @AllArgsConstructor
 @RequestMapping("crmClient/client")
 @PreAuth("hasAnyRole('client')")
-@Api(value = "客户信息", tags = "客户信息")
+@Tag(name = "客户信息", name = "客户信息")
 public class ClientInfoApiController extends BladeController {
 
 	private final IClientService clientService;
@@ -49,7 +49,7 @@ public class ClientInfoApiController extends BladeController {
 	 */
 	@GetMapping("/getUserKyc")
 	@ApiOperationSupport(order = 10)
-	@ApiOperation(value = "客户用户-kyc认证，true为认证，false", notes = "")
+	@Operation(summary = "客户用户-kyc认证，true为认证，false", description = "")
 	public R<Boolean> getUserKyc() {
 		return R.data(clientService.getClientInfo(AuthUtil.getUserId()).getIsKycAuth());
 	}

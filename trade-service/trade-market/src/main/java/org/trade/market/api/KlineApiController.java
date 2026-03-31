@@ -18,8 +18,8 @@ package org.trade.market.api;
 
 import com.alibaba.fastjson.JSON;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springblade.common.constant.RedisKey;
@@ -40,7 +40,7 @@ import org.trade.market.vo.SymbolKlineSearchVO;
 import org.trade.market.vo.SymbolKlineTimeFrameVO;
 import org.trade.market.vo.SymbolNewTickerVO;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -57,7 +57,7 @@ import java.util.stream.Collectors;
 @RestController
 @AllArgsConstructor
 @RequestMapping("marketApi/kline")
-@Api(value = "K线数据", tags = "K线数据接口")
+@Tag(name = "K线数据", name = "K线数据接口")
 public class KlineApiController extends BladeController {
 
 	private final BladeRedis bladeRedis;
@@ -68,7 +68,7 @@ public class KlineApiController extends BladeController {
 	 */
 	@GetMapping("/symbol/newTicker/{symbol}")
 	@ApiOperationSupport(order = 10)
-	@ApiOperation(value = "产品最新Ticker", notes = "传入symbolKline")
+	@Operation(summary = "产品最新Ticker", description = "传入symbolKline")
 	public R<SymbolNewTickerVO> newTicker(@PathVariable("symbol") String symbol) {
 		SymbolNewTickerVO symbolNewTickerVO = (SymbolNewTickerVO) bladeRedis.getHashOps().get(RedisKey.MARKET_NEW_TICKER, symbol);
 		if (symbolNewTickerVO == null) return R.data(null);
@@ -93,7 +93,7 @@ public class KlineApiController extends BladeController {
 	 */
 	@GetMapping("/symbol/klineList")
 	@ApiOperationSupport(order = 30)
-	@ApiOperation(value = "产品K线数据-数量", notes = "返回数据格式：timestamp(时间), open(开), high(高), low(低), close(收)")
+	@Operation(summary = "产品K线数据-数量", description = "返回数据格式：timestamp(时间), open(开), high(高), low(低), close(收)")
 	public R<List<String>> klineList(@Valid SymbolKlineSearchVO symbolKlineSearch) {
 		List<String> klineList = new ArrayList<>();
 		if (symbolKlineSearch.getFirst() != null && symbolKlineSearch.getFirst()) {
@@ -159,7 +159,7 @@ public class KlineApiController extends BladeController {
 	 */
 	@GetMapping("/symbol/klineTimeFrame")
 	@ApiOperationSupport(order = 30)
-	@ApiOperation(value = "产品K线数据-时间范围", notes = "返回数据格式：timestamp(时间), open(开), high(高), low(低), close(收)")
+	@Operation(summary = "产品K线数据-时间范围", description = "返回数据格式：timestamp(时间), open(开), high(高), low(低), close(收)")
 	public R<List<String>> klineListTimeFrame(@Valid SymbolKlineTimeFrameVO symbolKlineTimeFrameVO) {
 		List<String> klineList = new ArrayList<>();
 		// 从数据库中查询

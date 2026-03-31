@@ -2,7 +2,7 @@ package org.springblade.common.vo;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.springblade.common.enums.WsMsg;
 
@@ -19,19 +19,19 @@ public class WsMsgVO implements Serializable {
 	 * 用户ID
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "用户ID")
+	@Schema(description = "用户ID")
 	private Long userId;
 
 	/**
 	 * 类型
 	 */
-	@ApiModelProperty(value = "类型")
+	@Schema(description = "类型")
 	private WsMsg msgType;
 
 	/**
 	 * data
 	 */
-	@ApiModelProperty(value = "data")
+	@Schema(description = "data")
 	private String data;
 }
 

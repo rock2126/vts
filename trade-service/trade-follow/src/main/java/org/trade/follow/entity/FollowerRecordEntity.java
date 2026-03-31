@@ -21,8 +21,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.follow.constants.FollowerStatusEnum;
 import org.trade.follow.vo.detail.TradeAccountVO;
@@ -40,7 +39,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("follow_follower_record")
-@ApiModel(value = "Follower对象", description = "跟单人记录")
+@Schema(description = "Follower对象", description = "跟单人记录")
 public class FollowerRecordEntity implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -48,92 +47,92 @@ public class FollowerRecordEntity implements Serializable {
      * 主键
      */
     @JsonSerialize(using = ToStringSerializer.class)
-    @ApiModelProperty(value = "主键")
+    @Schema(description = "主键")
     @TableId(value = "id", type = IdType.ASSIGN_ID)
     private Long id;
 
     /**
      * 客户端id
      */
-    @ApiModelProperty(value = "客户端id")
+    @Schema(description = "客户端id")
     private Long clientId;
     /**
      * 带单人Id
      */
-    @ApiModelProperty(value = "带单人Id")
+    @Schema(description = "带单人Id")
     private Long leadId;
 	/**
 	 * 跟单人Id
 	 */
-	@ApiModelProperty(value = "跟单人Id")
+	@Schema(description = "跟单人Id")
 	private Long followerId;
     /**
      * 跟单人账户Id
      */
-    @ApiModelProperty(value = "跟单人账户Id")
+    @Schema(description = "跟单人账户Id")
     private Long tradeAccountId;
     /**
      * 交易分组Id
      */
-    @ApiModelProperty(value = "交易分组Id")
+    @Schema(description = "交易分组Id")
     private Long accountGroupId;
-    @ApiModelProperty(value = "账户金额")
+    @Schema(description = "账户金额")
     private BigDecimal accountAmount;
     /**
      * 开始跟单时间
      */
-    @ApiModelProperty(value = "开始跟单时间")
+    @Schema(description = "开始跟单时间")
     private LocalDateTime startTime;
     /**
      * 保证金额
      */
-    @ApiModelProperty(value = "保证金额")
+    @Schema(description = "保证金额")
     private BigDecimal guaranteedAmount;
     /**
      * 保证金比例
      */
-    @ApiModelProperty(value = "保证金比例")
+    @Schema(description = "保证金比例")
     private BigDecimal guaranteedAmountRatio;
 
     /**
      * 止盈比例
      */
-    @ApiModelProperty(value = "止盈比例")
+    @Schema(description = "止盈比例")
     private BigDecimal profitRatio;
     /**
      * 止损比例
      */
-    @ApiModelProperty(value = " 止损比例")
+    @Schema(description = " 止损比例")
     private BigDecimal stopLossRatio;
     /**
      * 类型：10 表示固定金额，20 表示固定比例
      */
-    @ApiModelProperty(value = "类型：10 表示固定金额，20 表示固定比例")
+    @Schema(description = "类型：10 表示固定金额，20 表示固定比例")
     private String type;
     /**
      * 结束跟单时间
      */
-    @ApiModelProperty(value = "结束跟单时间")
+    @Schema(description = "结束跟单时间")
     private LocalDateTime endTime;
 
     /**
      * 状态：10=进行中  20=已结束
      */
-    @ApiModelProperty(value = "状态：10=进行中  20=已结束")
+    @Schema(description = "状态：10=进行中  20=已结束")
     private String status;
 
     /**
      * 创建时间
      */
-    @ApiModelProperty(value = "创建时间")
+    @Schema(description = "创建时间")
     private LocalDateTime createTime;
     /**
      * 更新时间
      */
-    @ApiModelProperty(value = "更新时间")
+    @Schema(description = "更新时间")
     private LocalDateTime updateTime;
 
-	@ApiModelProperty(value = "营收")
+	@Schema(description = "营收")
     private BigDecimal profit;
 
 

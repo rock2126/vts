@@ -14,6 +14,10 @@
     <version>${project.parent.version}</version>
     <packaging>jar</packaging>
 
+    <properties>
+        <module.name>org.springblade.blade.core.boot</module.name>
+    </properties>
+
     <dependencies>
         <!-- Blade -->
         <dependency>
@@ -47,6 +51,10 @@
         <dependency>
             <groupId>org.springblade</groupId>
             <artifactId>blade-starter-mybatis</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springblade</groupId>
+            <artifactId>blade-starter-xss</artifactId>
         </dependency>
         <!-- Auto -->
         <dependency>

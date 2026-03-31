@@ -22,8 +22,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.apache.ibatis.type.JdbcType;
 import org.springblade.plugin.email.enums.MessageStatusEnum;
@@ -41,62 +40,62 @@ import java.util.Date;
  */
 @Data
 @TableName("blade_email_send_records")
-@ApiModel(value = "blade_email_send_records对象", description = "发送邮件")
+@Schema(description = "blade_email_send_records对象", description = "发送邮件")
 public class EmailSendRecordsEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 
-	@ApiModelProperty(value = "标题")
+	@Schema(description = "标题")
 	private String title;
 
-	@ApiModelProperty(value = "内容")
+	@Schema(description = "内容")
 	private String content;
 
-	@ApiModelProperty(value = "业务线ID")
+	@Schema(description = "业务线ID")
 	private String businessLine;
 
-	@ApiModelProperty(value = "账户组ID，多个逗号隔开")
+	@Schema(description = "账户组ID，多个逗号隔开")
 	private String accountGroupId;
 
-	@ApiModelProperty(value = "用户UID，多个逗号隔开")
+	@Schema(description = "用户UID，多个逗号隔开")
 	private String userUid;
 
-	@ApiModelProperty(value = "接收对象类型（ALL_USERS全部用户，BUSINESS_LINE业务线，CUSTOMER客户，ACCOUNT_TYPE账户类型）")
+	@Schema(description = "接收对象类型（ALL_USERS全部用户，BUSINESS_LINE业务线，CUSTOMER客户，ACCOUNT_TYPE账户类型）")
 	private RecipientTypeEnum recipientType;
 
-	@ApiModelProperty(value = "发送类型，0短信，1邮件，2站内信")
+	@Schema(description = "发送类型，0短信，1邮件，2站内信")
 	private Integer sendType;
 
-	@ApiModelProperty(value = "状态（SENDING待发送，SUCCESS已发送，FAIL发送失败）")
+	@Schema(description = "状态（SENDING待发送，SUCCESS已发送，FAIL发送失败）")
 	private MessageStatusEnum status;
 
-	@ApiModelProperty(value = "发送通道")
+	@Schema(description = "发送通道")
 	private String sendChannel;
 
-	@ApiModelProperty(value = "定时发送时间")
+	@Schema(description = "定时发送时间")
 	private Date scheduledTime;
 
-	@ApiModelProperty(value = "1即时发送，0定时发送")
+	@Schema(description = "1即时发送，0定时发送")
 	private SendTimeEnum immediateSend;
 
-	@ApiModelProperty(value = "操作人")
+	@Schema(description = "操作人")
 	private Long createUser;
 
-	@ApiModelProperty(value = "创建时间")
+	@Schema(description = "创建时间")
 	private Date createTime;
 
-	@ApiModelProperty(value = "修改时间")
+	@Schema(description = "修改时间")
 	private Date updateTime;
 
-	@ApiModelProperty(value = "修改人")
+	@Schema(description = "修改人")
 	private Long updateUser;
 
-	@ApiModelProperty(value = "是否删除")
+	@Schema(description = "是否删除")
 	private Integer isDeleted;
 
 }

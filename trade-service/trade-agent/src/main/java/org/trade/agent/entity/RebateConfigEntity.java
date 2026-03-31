@@ -7,8 +7,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import lombok.Data;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.math.BigDecimal;
 import java.util.Date;
@@ -26,67 +25,67 @@ import org.trade.agent.enums.StatisticPeriodEnum;
  */
 @Data
 @TableName("agent_rebate_config")
-@ApiModel(value = "RebateConfig对象", description = "代理商返佣配置表")
+@Schema(description = "RebateConfig对象", description = "代理商返佣配置表")
 public class RebateConfigEntity {
 
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 	/**
 	 * 关联等级ID
 	 */
-	@ApiModelProperty(value = "关联等级ID")
+	@Schema(description = "关联等级ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long levelId;
 	/**
 	 * 账户组
 	 */
-	@ApiModelProperty(value = "账户组ID")
+	@Schema(description = "账户组ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long accountGroupId;
 
-	@ApiModelProperty(value = "账户组名称")
+	@Schema(description = "账户组名称")
 	private String accountGroupName;
 
 
 	/**
 	 * 交易品种
 	 */
-	@ApiModelProperty(value = "交易品种")
+	@Schema(description = "交易品种")
 	private String symbol;
 	/**
 	 * 类型（0-固定金额；1-净入金百分比；2-手续费百分比；3-盈亏百分比）
 	 */
-	@ApiModelProperty(value = "类型（FIXED_AMOUNT-固定金额；NET_DEPOSIT_PERCENTAGE-净入金百分比；FEE_PERCENTAGE-手续费百分比；PROFIT_LOSS_PERCENTAGE-盈亏百分比）")
+	@Schema(description = "类型（FIXED_AMOUNT-固定金额；NET_DEPOSIT_PERCENTAGE-净入金百分比；FEE_PERCENTAGE-手续费百分比；PROFIT_LOSS_PERCENTAGE-盈亏百分比）")
 	private RebateTypeEnum rebateType;
 
-	@ApiModelProperty(value = "序号")
+	@Schema(description = "序号")
 	private Integer sortIndex;
 	/**
 	 * 统计周期（0-天；1-周；2-月；3-季度）
 	 */
-	@ApiModelProperty(value = "统计周期（DAY-天；WEEK-周；MONTH-月；QUARTER-季度）")
+	@Schema(description = "统计周期（DAY-天；WEEK-周；MONTH-月；QUARTER-季度）")
 	private StatisticPeriodEnum statisticPeriod;
 	/**
 	 * 值
 	 */
-	@ApiModelProperty(value = "值")
+	@Schema(description = "值")
 	private BigDecimal rebateValue;
 	/**
 	 * 备注
 	 */
-	@ApiModelProperty(value = "备注")
+	@Schema(description = "备注")
 	private String remark;
 
-	@ApiModelProperty(value = "创建时间")
+	@Schema(description = "创建时间")
 	private Date createTime;
 
-	@ApiModelProperty(value = "更新时间")
+	@Schema(description = "更新时间")
 	private Date updateTime;
 
-	@ApiModelProperty(value = "是否已删除")
+	@Schema(description = "是否已删除")
 	private Integer isDeleted;
 
 }

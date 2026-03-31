@@ -16,7 +16,7 @@
  */
 package org.trade.crm.vo;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -38,12 +38,12 @@ public class KeyValueVO implements Serializable {
 	/**
 	 * key
 	 */
-	@ApiModelProperty(value = "key")
+	@Schema(description = "key")
 	private String key;
 	/**
 	 * value
 	 */
-	@ApiModelProperty(value = "value")
+	@Schema(description = "value")
 	private String value;
 
 }

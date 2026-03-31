@@ -19,9 +19,9 @@ package org.trade.core.api;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import io.jsonwebtoken.lang.Assert;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.common.utils.I18nUtil;
 import org.springblade.core.boot.ctrl.BladeController;
@@ -39,9 +39,9 @@ import org.trade.core.vo.HolidayVO;
 import org.trade.core.wrapper.HolidayWrapper;
 import springfox.documentation.annotations.ApiIgnore;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -55,7 +55,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("coreApi/holiday")
-@Api(value = "假期日历", tags = "假期日历接口")
+@Tag(name = "假期日历", name = "假期日历接口")
 public class HolidayApiController extends BladeController {
 
 	private final IHolidayService holidayService;
@@ -66,8 +66,8 @@ public class HolidayApiController extends BladeController {
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 10)
 	@PreAuth("hasPermission('core:holiday:detail')")
-	@ApiOperation(value = "假期日历-详情", notes = "传入holiday")
-	public R<HolidayVO> detail(@ApiParam(value = "主键id", required = true) @NotNull(message = "{param.not_null}") @RequestParam Long id) {
+	@Operation(summary = "假期日历-详情", description = "传入holiday")
+	public R<HolidayVO> detail(@Parameter(description = "主键id", required = true) @NotNull(message = "{param.not_null}") @RequestParam Long id) {
 		HolidayEntity detail = holidayService.getById(id);
 		Assert.notNull(detail, I18nUtil.language("validate.not_null", "holiday"));
 		return R.data(HolidayWrapper.build().entityVO(detail));
@@ -78,7 +78,7 @@ public class HolidayApiController extends BladeController {
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 20)
 	@PreAuth("hasPermission('core:holiday:list')")
-	@ApiOperation(value = "假期日历-分页", notes = "传入holiday")
+	@Operation(summary = "假期日历-分页", description = "传入holiday")
 	public R<IPage<HolidayVO>> list(@ApiIgnore @RequestParam Map<String, Object> holiday, Query query) {
 		if (holiday.containsKey("status"))
 			holiday.put("status", UsableStatus.valueOf((String) holiday.get("status")).getCode());
@@ -93,7 +93,7 @@ public class HolidayApiController extends BladeController {
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 30)
 	@PreAuth("hasPermission('core:holiday:submit')")
-	@ApiOperation(value = "假期日历-新增或修改", notes = "传入holiday")
+	@Operation(summary = "假期日历-新增或修改", description = "传入holiday")
 	public R submit(@Valid @RequestBody HolidayEntity holiday) {
 		boolean saveOrUpdate = holidayService.saveOrUpdate(holiday);
 		if (saveOrUpdate) holidayService.clearOrUpdateRedisSymbolHoliday();
@@ -107,9 +107,9 @@ public class HolidayApiController extends BladeController {
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 40)
 	@PreAuth("hasPermission('core:holiday:remove')")
-	@ApiOperation(value = "假期日历-删除", notes = "传入ids")
+	@Operation(summary = "假期日历-删除", description = "传入ids")
 	public R remove(
-		@ApiParam(value = "主键集合", required = true)
+		@Parameter(description = "主键集合", required = true)
 		@NotBlank(message = "{param.not_null}") @RequestParam String ids) {
 		boolean removeByIds = holidayService.removeByIds(Func.toLongList(ids));
 		if (removeByIds) holidayService.clearOrUpdateRedisSymbolHoliday();
@@ -121,9 +121,9 @@ public class HolidayApiController extends BladeController {
 	 */
 	@GetMapping("/symbolIsHoliday")
 	@ApiOperationSupport(order = 50)
-	@ApiOperation(value = "假期日历-判断品种当前是否在假期", notes = "传入symbols")
+	@Operation(summary = "假期日历-判断品种当前是否在假期", description = "传入symbols")
 	public R<Map<String, Boolean>> symbolIsHoliday(
-		@ApiParam(value = "品种集合", required = true)
+		@Parameter(description = "品种集合", required = true)
 		@NotBlank(message = "{param.not_null}") @RequestParam String symbols) {
 		Map<String, Boolean> symbolHoliday = new HashMap<>();
 		List<String> symbolList = Func.toStrList(symbols);

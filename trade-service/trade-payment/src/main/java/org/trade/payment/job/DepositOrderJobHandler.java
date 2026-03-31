@@ -9,7 +9,7 @@ import org.trade.payment.dto.ReceiveResouceDTO;
 import org.trade.payment.enums.ReceiveEnum;
 import org.trade.payment.service.IDepositOrderService;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.math.BigDecimal;
 
 

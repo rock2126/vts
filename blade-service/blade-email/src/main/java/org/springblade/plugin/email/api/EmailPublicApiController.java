@@ -5,8 +5,8 @@ import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import io.jsonwebtoken.lang.Assert;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.common.utils.I18nUtil;
 import org.springblade.core.cache.utils.CacheUtil;
@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 /**
@@ -51,8 +51,8 @@ public class EmailPublicApiController {
 	 */
 	@GetMapping("/website/consult-email")
 	@ApiOperationSupport(order = 20)
-	@ApiOperation(value = "官网发送咨询邮件", notes = "传入")
-	public R consult(@ApiParam(value = "content", required = true) @NotNull(message = "请传入邮件发送内容") @RequestParam String content) {
+	@Operation(summary = "官网发送咨询邮件", description = "传入")
+	public R consult(@Parameter(description = "content", required = true) @NotNull(message = "请传入邮件发送内容") @RequestParam String content) {
 		// IP 过滤 [同IP 3分钟内不能重复发送]
 		String ip = WebUtil.getIP();
 		Assert.notNull(ip, "没有获取到IP");

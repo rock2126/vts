@@ -1,7 +1,7 @@
 package org.trade.follow.vo.detail;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.springblade.common.serialize.BigDecimalSerialize;
 
@@ -28,12 +28,12 @@ public class LeadProfitStatisticsVO implements Serializable {
 		/**
 		 * 日期
 		 */
-		@ApiModelProperty(value = "日期")
+		@Schema(description = "日期")
 		public LocalDate date;
 		/**
 		 * 盈亏额
 		 */
-		@ApiModelProperty(value = "盈亏额")
+		@Schema(description = "盈亏额")
 		@JsonSerialize(using = BigDecimalSerialize.class)
 		private BigDecimal profitAmount;
 

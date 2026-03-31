@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.handlers.FastjsonTypeHandler;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.springblade.core.tenant.mp.TenantEntity;
@@ -25,31 +25,31 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = true)
 public class CurrentAuthInfo extends TenantEntity {
 
-	@ApiModelProperty("License ID")
+	@Schema("License ID")
 	private String licenseId;
 
-	@ApiModelProperty("密钥类型")
+	@Schema("密钥类型")
 	private Integer secretType;
 
-	@ApiModelProperty("公钥信息")
+	@Schema("公钥信息")
 	private String publicKey;
 
-	@ApiModelProperty("授权信息")
+	@Schema("授权信息")
 	private String encryptLic;
 
-	@ApiModelProperty("可用状态")
+	@Schema("可用状态")
 	private Integer available;
 
-	@ApiModelProperty("上次导出ID")
+	@Schema("上次导出ID")
 	private Long lastExportId;
 
-	@ApiModelProperty("上次导出时间")
+	@Schema("上次导出时间")
 	private LocalDateTime lastExportTime;
 
-	@ApiModelProperty("交易次数")
+	@Schema("交易次数")
 	private Integer tradeCount;
 
-	@ApiModelProperty("交易额")
+	@Schema("交易额")
 	private BigDecimal tradeAmount;
 
 }

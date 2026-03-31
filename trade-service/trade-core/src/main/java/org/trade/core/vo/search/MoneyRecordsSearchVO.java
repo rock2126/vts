@@ -19,12 +19,11 @@ package org.trade.core.vo.search;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.core.enums.MoneyRecordsType;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.util.Date;
 
@@ -35,7 +34,7 @@ import java.util.Date;
  * @since 2024-04-24
  */
 @Data
-@ApiModel(value = "资金记录搜索对象", description = "资金记录搜索对象")
+@Schema(description = "资金记录搜索对象", description = "资金记录搜索对象")
 public class MoneyRecordsSearchVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 
@@ -43,17 +42,17 @@ public class MoneyRecordsSearchVO implements Serializable {
 	 * 交易账号ID
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "交易账号ID", required = true)
+	@Schema(description = "交易账号ID", requiredMode = Schema.RequiredMode.REQUIRED)
 	private Long accountId;
 
-	@ApiModelProperty(value = "开始时间")
+	@Schema(description = "开始时间")
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
 	private Date startTime;
 
-	@ApiModelProperty(value = "结束时间")
+	@Schema(description = "结束时间")
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
 	private Date endTime;
 
-	@ApiModelProperty(value = "类型")
+	@Schema(description = "类型")
 	private MoneyRecordsType type;
 }

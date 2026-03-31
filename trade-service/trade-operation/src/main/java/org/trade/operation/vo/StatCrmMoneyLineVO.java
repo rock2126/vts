@@ -1,29 +1,28 @@
 package org.trade.operation.vo;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
  * Created by lwb on 2024/9/11.
  */
 @Data
-@ApiModel(value = "crm首页运营数据图表", description = "crm首页运营数据图表")
+@Schema(description = "crm首页运营数据图表", description = "crm首页运营数据图表")
 public class StatCrmMoneyLineVO {
 
-	@ApiModelProperty(value = "日期时间")
+	@Schema(description = "日期时间")
 	private String showDateStr;
 
-	@ApiModelProperty(value = "注册人数")
+	@Schema(description = "注册人数")
 	private Integer regUserCount;
 
-	@ApiModelProperty(value = "入金人数")
+	@Schema(description = "入金人数")
 	private Integer depositUserCount;
 
-	@ApiModelProperty(value = "登录活跃")
+	@Schema(description = "登录活跃")
 	private Integer loginUserCount;
 
-	@ApiModelProperty(value = "交易活跃")
+	@Schema(description = "交易活跃")
 	private Integer activeUserCount;
 
 }

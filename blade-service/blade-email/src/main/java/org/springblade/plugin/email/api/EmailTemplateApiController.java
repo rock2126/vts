@@ -3,9 +3,9 @@ package org.springblade.plugin.email.api;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.cache.utils.CacheUtil;
@@ -27,7 +27,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.util.CollectionUtils;
 import org.springframework.web.bind.annotation.*;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 import java.util.ArrayList;
 import java.util.Base64;
@@ -44,7 +44,7 @@ import static org.springblade.plugin.email.constant.EmailConstant.EMAIL_CACHE;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/emailApi/template")
-@Api(value = "邮件内容模版", tags = "邮件内容模版接口")
+@Tag(name = "邮件内容模版", name = "邮件内容模版接口")
 public class EmailTemplateApiController extends BladeController {
 
 	private final IEmailTemplateService templateService;
@@ -57,8 +57,8 @@ public class EmailTemplateApiController extends BladeController {
 	 */
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "详情", notes = "传入template")
-	public R<EmailTemplateVO> detail(@ApiParam(value = "邮箱模板ID", required = true) @RequestParam String id) {
+	@Operation(summary = "详情", description = "传入template")
+	public R<EmailTemplateVO> detail(@Parameter(description = "邮箱模板ID", required = true) @RequestParam String id) {
 		QueryWrapper<EmailTemplate> queryOneWrapper = new QueryWrapper<>();
 		queryOneWrapper.eq("id", Long.parseLong(id));
 		EmailTemplate detail = templateService.getOne(queryOneWrapper);
@@ -84,7 +84,7 @@ public class EmailTemplateApiController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "分页", notes = "传入template")
+	@Operation(summary = "分页", description = "传入template")
 	public R<IPage<EmailTemplate>> list(EmailTemplate emailTemplate, Query query) {
 		QueryWrapper<EmailTemplate> queryWrapper = Condition.getQueryWrapper(emailTemplate);
 		queryWrapper.orderByAsc("code");
@@ -97,7 +97,7 @@ public class EmailTemplateApiController extends BladeController {
 	 */
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 6)
-	@ApiOperation(value = "新增或修改", notes = "传入template")
+	@Operation(summary = "新增或修改", description = "传入template")
 	public R submit(@Valid @RequestBody EmailTemplateDTO emailTemplateDTO) {
 		CacheUtil.clear(EMAIL_CACHE);
 		CacheUtil.clear(EMAIL_CACHE, Boolean.FALSE);
@@ -109,15 +109,15 @@ public class EmailTemplateApiController extends BladeController {
 	 */
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 7)
-	@ApiOperation(value = "逻辑删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	@Operation(summary = "逻辑删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		CacheUtil.clear(EMAIL_CACHE);
 		CacheUtil.clear(EMAIL_CACHE, Boolean.FALSE);
 		return R.status(templateService.removeUser(ids));
 	}
 
 	@PostMapping("/updateSwitch")
-	@ApiOperation(value = "发送开关", notes = "传入开关状态true false")
+	@Operation(summary = "发送开关", description = "传入开关状态true false")
 	public R updateSwitch(@Valid @RequestBody EmailTemplateUpdateDTO emailTemplateUpdateDTO) {
 		return R.status(templateService.updateSwitch(emailTemplateUpdateDTO));
 	}

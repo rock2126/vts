@@ -19,8 +19,7 @@ package org.trade.market.entity;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.Date;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -36,7 +35,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("market_datasource_sub_alias")
-@ApiModel(value = "DatasourceSubAlias对象", description = "行情源订阅别名")
+@Schema(description = "DatasourceSubAlias对象", description = "行情源订阅别名")
 public class DatasourceSubAliasEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;
@@ -44,7 +43,7 @@ public class DatasourceSubAliasEntity implements Serializable {
 	 * 主键
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.AUTO)
 	private Long id;
 
@@ -52,22 +51,22 @@ public class DatasourceSubAliasEntity implements Serializable {
 	 * 数据源ID
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "数据源ID")
+	@Schema(description = "数据源ID")
 	private Long datasourceId;
 	/**
 	 * 订阅symbol
 	 */
-	@ApiModelProperty(value = "订阅symbol")
+	@Schema(description = "订阅symbol")
 	private String subscribe;
 	/**
 	 * 别名
 	 */
-	@ApiModelProperty(value = "别名")
+	@Schema(description = "别名")
 	private String alias;
 	/**
 	 * 创建时间
 	 */
-	@ApiModelProperty(value = "创建时间")
+	@Schema(description = "创建时间")
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private Date createTime;
 

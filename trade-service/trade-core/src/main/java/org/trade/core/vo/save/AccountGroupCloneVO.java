@@ -18,15 +18,15 @@ package org.trade.core.vo.save;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.core.enums.AccountFundTransfer;
 import org.trade.core.enums.OrderMode;
 import org.trade.core.enums.UsableAdvanceCharge;
 import org.trade.core.serialize.BigDecimalSerialize;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
@@ -45,31 +45,31 @@ public class AccountGroupCloneVO implements Serializable {
 	 */
 	@NotNull
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	private Long id;
 
 	/**
 	 * 组别
 	 */
 	@NotBlank
-	@ApiModelProperty(value = "组别")
+	@Schema(description = "组别")
 	private String groupCode;
 	/**
 	 * 组名称
 	 */
 	@NotBlank
-	@ApiModelProperty(value = "组名称")
+	@Schema(description = "组名称")
 	private String groupName;
 	/**
 	 * 是否模拟
 	 */
 	@NotNull
-	@ApiModelProperty(value = "是否模拟")
+	@Schema(description = "是否模拟")
 	private Boolean isSimulate;
 	/**
 	 * 备注
 	 */
-	@ApiModelProperty(value = "备注")
+	@Schema(description = "备注")
 	private String remark;
 
 

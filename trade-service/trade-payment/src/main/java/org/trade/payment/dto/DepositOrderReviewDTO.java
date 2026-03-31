@@ -17,13 +17,12 @@
 package org.trade.payment.dto;
 
 import com.baomidou.mybatisplus.annotation.TableName;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.payment.enums.CertificateSatusEnum;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 
 /**
@@ -33,24 +32,24 @@ import java.math.BigDecimal;
  * @since 2024-12-12
  */
 @Data
-@ApiModel(value = "DepositOrderReviewDTO", description = "DepositOrderReviewDTO")
+@Schema(description = "DepositOrderReviewDTO", description = "DepositOrderReviewDTO")
 public class DepositOrderReviewDTO {
 
-	@ApiModelProperty(value ="主键ID")
+	@Schema(description ="主键ID")
 	@NotNull(message = "{param.not_null}")
 	private Long id;
 
-	@ApiModelProperty(value = "实际转入金额")
+	@Schema(description = "实际转入金额")
 	private BigDecimal actualAmount;
 
-	@ApiModelProperty(value = "审核状态:SUBMIT/未提交,NOSUBMIT/已提交,PASS/审核通过,FAIL/审核失败")
+	@Schema(description = "审核状态:SUBMIT/未提交,NOSUBMIT/已提交,PASS/审核通过,FAIL/审核失败")
 	@NotNull(message = "{param.not_null}")
 	private CertificateSatusEnum certificateStatus;
 
-	@ApiModelProperty(value = "凭证图片，多个图标逗号隔开")
+	@Schema(description = "凭证图片，多个图标逗号隔开")
 	private String certificateUrl;
 
-	@ApiModelProperty(value = "备注信息")
+	@Schema(description = "备注信息")
 	private String remark;
 
 }

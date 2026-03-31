@@ -18,8 +18,7 @@ package org.trade.follow.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.math.BigDecimal;
 
@@ -40,7 +39,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("follow_trade_account_earning")
-@ApiModel(value = "TradeAccountEarning对象", description = "交易账户收益率")
+@Schema(description = "TradeAccountEarning对象", description = "交易账户收益率")
 public class TradeAccountEarningEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;
@@ -48,28 +47,28 @@ public class TradeAccountEarningEntity implements Serializable {
 	 * 主键
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 	/**
 	 * 交易账户Id
 	 */
-	@ApiModelProperty(value = "交易账户Id")
+	@Schema(description = "交易账户Id")
 	private Long tradeAccountId;
 	/**
 	 * 日期
 	 */
-	@ApiModelProperty(value = "日期")
+	@Schema(description = "日期")
 	private LocalDate date;
 	/**
 	 * 收益率
 	 */
-	@ApiModelProperty(value = "收益率")
+	@Schema(description = "收益率")
 	private BigDecimal earningRate;
 
-	@ApiModelProperty(value = "账户余额")
+	@Schema(description = "账户余额")
 	private BigDecimal money;
-	@ApiModelProperty(value = "净值")
+	@Schema(description = "净值")
 	private BigDecimal netValue;
 
 	private LocalDateTime createTime;

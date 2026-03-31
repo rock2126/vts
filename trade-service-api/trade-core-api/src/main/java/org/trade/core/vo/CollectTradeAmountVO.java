@@ -1,6 +1,6 @@
 package org.trade.core.vo;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -19,13 +19,13 @@ public class CollectTradeAmountVO implements Serializable {
 	/**
 	 * 交易次数
 	 */
-	@ApiModelProperty(value = "交易次数")
+	@Schema(description = "交易次数")
 	private Integer tradeCount;
 
 	/**
 	 * 交易额
 	 */
-	@ApiModelProperty(value = "交易额")
+	@Schema(description = "交易额")
 	private BigDecimal tradeAmount;
 
 }

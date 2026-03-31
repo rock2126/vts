@@ -18,9 +18,9 @@ package org.trade.core.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.mp.support.Condition;
@@ -36,7 +36,7 @@ import org.trade.core.vo.AccountGroupSymbolsVO;
 import org.trade.core.wrapper.AccountGroupSymbolsWrapper;
 import springfox.documentation.annotations.ApiIgnore;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.Map;
 
 /**
@@ -48,7 +48,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("trade/accountGroupSymbols")
-@Api(value = "交易账户组关联产品", tags = "交易账户组关联产品接口")
+@Tag(name = "交易账户组关联产品", name = "交易账户组关联产品接口")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class AccountGroupSymbolsController extends BladeController {
 
@@ -59,7 +59,7 @@ public class AccountGroupSymbolsController extends BladeController {
 	 */
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "详情", notes = "传入accountGroupSymbols")
+	@Operation(summary = "详情", description = "传入accountGroupSymbols")
 	public R<AccountGroupSymbolsVO> detail(AccountGroupSymbolsEntity accountGroupSymbols) {
 		AccountGroupSymbolsEntity detail = accountGroupSymbolsService.getOne(Condition.getQueryWrapper(accountGroupSymbols));
 		return R.data(AccountGroupSymbolsWrapper.build().entityVO(detail));
@@ -69,7 +69,7 @@ public class AccountGroupSymbolsController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "分页", notes = "传入accountGroupSymbols")
+	@Operation(summary = "分页", description = "传入accountGroupSymbols")
 	public R<IPage<AccountGroupSymbolsVO>> list(@ApiIgnore @RequestParam Map<String, Object> accountGroupSymbols, Query query) {
 		IPage<AccountGroupSymbolsEntity> pages = accountGroupSymbolsService.page(Condition.getPage(query), Condition.getQueryWrapper(accountGroupSymbols, AccountGroupSymbolsEntity.class));
 		return R.data(AccountGroupSymbolsWrapper.build().pageVO(pages));
@@ -80,7 +80,7 @@ public class AccountGroupSymbolsController extends BladeController {
 	 */
 	@GetMapping("/page")
 	@ApiOperationSupport(order = 3)
-	@ApiOperation(value = "分页", notes = "传入accountGroupSymbols")
+	@Operation(summary = "分页", description = "传入accountGroupSymbols")
 	public R<IPage<AccountGroupSymbolsVO>> page(AccountGroupSymbolsVO accountGroupSymbols, Query query) {
 		IPage<AccountGroupSymbolsVO> pages = accountGroupSymbolsService.selectAccountGroupSymbolsPage(Condition.getPage(query), accountGroupSymbols);
 		return R.data(pages);
@@ -91,7 +91,7 @@ public class AccountGroupSymbolsController extends BladeController {
 	 */
 	@PostMapping("/save")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "新增", notes = "传入accountGroupSymbols")
+	@Operation(summary = "新增", description = "传入accountGroupSymbols")
 	public R save(@Valid @RequestBody AccountGroupSymbolsEntity accountGroupSymbols) {
 		return R.status(accountGroupSymbolsService.save(accountGroupSymbols));
 	}
@@ -101,7 +101,7 @@ public class AccountGroupSymbolsController extends BladeController {
 	 */
 	@PostMapping("/update")
 	@ApiOperationSupport(order = 5)
-	@ApiOperation(value = "修改", notes = "传入accountGroupSymbols")
+	@Operation(summary = "修改", description = "传入accountGroupSymbols")
 	public R update(@Valid @RequestBody AccountGroupSymbolsEntity accountGroupSymbols) {
 		return R.status(accountGroupSymbolsService.updateById(accountGroupSymbols));
 	}
@@ -111,7 +111,7 @@ public class AccountGroupSymbolsController extends BladeController {
 	 */
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 6)
-	@ApiOperation(value = "新增或修改", notes = "传入accountGroupSymbols")
+	@Operation(summary = "新增或修改", description = "传入accountGroupSymbols")
 	public R submit(@Valid @RequestBody AccountGroupSymbolsEntity accountGroupSymbols) {
 		return R.status(accountGroupSymbolsService.saveOrUpdate(accountGroupSymbols));
 	}
@@ -121,8 +121,8 @@ public class AccountGroupSymbolsController extends BladeController {
 	 */
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 7)
-	@ApiOperation(value = "删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	@Operation(summary = "删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		return R.status(accountGroupSymbolsService.removeByIds(Func.toLongList(ids)));
 	}
 

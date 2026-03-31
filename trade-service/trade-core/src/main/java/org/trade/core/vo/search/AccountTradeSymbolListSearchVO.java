@@ -2,13 +2,12 @@ package org.trade.core.vo.search;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 
 /**
@@ -20,7 +19,7 @@ import java.io.Serializable;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@ApiModel(value = "账户交易品种搜索对象", description = "账户交易品种搜索对象")
+@Schema(description = "账户交易品种搜索对象", description = "账户交易品种搜索对象")
 public class AccountTradeSymbolListSearchVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 
@@ -29,24 +28,24 @@ public class AccountTradeSymbolListSearchVO implements Serializable {
 	 */
 	@NotNull(message = "{param.not_null}")
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "交易账户ID")
+	@Schema(description = "交易账户ID")
 	private Long accountId;
 
 	/**
 	 * 交易品种
 	 */
-	@ApiModelProperty(value = "交易品种")
+	@Schema(description = "交易品种")
 	private String symbol;
 
 	/**
 	 * 交易品种路径
 	 */
-	@ApiModelProperty(value = "交易品种路径")
+	@Schema(description = "交易品种路径")
 	private String symbolPath;
 
 	/**
 	 * 交易品种分类
 	 */
-	@ApiModelProperty(value = "交易品种分类")
+	@Schema(description = "交易品种分类")
 	private String classify;
 }

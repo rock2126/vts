@@ -20,8 +20,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import org.springblade.core.mp.base.BaseEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
  * 数据源配置表实体类
@@ -31,7 +30,7 @@ import io.swagger.annotations.ApiModelProperty;
 @Data
 @TableName("blade_datasource")
 @EqualsAndHashCode(callSuper = true)
-@ApiModel(value = "Datasource对象", description = "数据源配置表")
+@Schema(description = "Datasource对象", description = "数据源配置表")
 public class Datasource extends BaseEntity {
 
 	private static final long serialVersionUID = 1L;
@@ -39,42 +38,42 @@ public class Datasource extends BaseEntity {
 	/**
 	 * 数据源类型
 	 */
-	@ApiModelProperty(value = "数据源类型")
+	@Schema(description = "数据源类型")
 	private Integer category;
 	/**
 	 * 名称
 	 */
-	@ApiModelProperty(value = "名称")
+	@Schema(description = "名称")
 	private String name;
 	/**
 	 * 驱动类
 	 */
-	@ApiModelProperty(value = "驱动类")
+	@Schema(description = "驱动类")
 	private String driverClass;
 	/**
 	 * 连接地址
 	 */
-	@ApiModelProperty(value = "连接地址")
+	@Schema(description = "连接地址")
 	private String url;
 	/**
 	 * 用户名
 	 */
-	@ApiModelProperty(value = "用户名")
+	@Schema(description = "用户名")
 	private String username;
 	/**
 	 * 密码
 	 */
-	@ApiModelProperty(value = "密码")
+	@Schema(description = "密码")
 	private String password;
 	/**
 	 * 分库分表配置
 	 */
-	@ApiModelProperty(value = "分库分表配置")
+	@Schema(description = "分库分表配置")
 	private String shardingConfig;
 	/**
 	 * 备注
 	 */
-	@ApiModelProperty(value = "备注")
+	@Schema(description = "备注")
 	private String remark;
 
 

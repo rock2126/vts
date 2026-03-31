@@ -18,9 +18,9 @@ package org.trade.crm.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.mp.support.Condition;
@@ -38,7 +38,7 @@ import org.trade.crm.vo.search.ManagerSearchVO;
 import org.trade.crm.wrapper.ManagerWrapper;
 import springfox.documentation.annotations.ApiIgnore;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.Map;
 
 /**
@@ -50,7 +50,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("crm/manager")
-@Api(value = "经理用户", tags = "经理用户接口")
+@Tag(name = "经理用户", name = "经理用户接口")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class ManagerController extends BladeController {
 
@@ -61,7 +61,7 @@ public class ManagerController extends BladeController {
 	 */
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "详情", notes = "传入manager")
+	@Operation(summary = "详情", description = "传入manager")
 	public R<ManagerVO> detail(ManagerEntity manager) {
 		ManagerEntity detail = managerService.getOne(Condition.getQueryWrapper(manager));
 		return R.data(ManagerWrapper.build().entityVO(detail));
@@ -71,7 +71,7 @@ public class ManagerController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "分页", notes = "传入manager")
+	@Operation(summary = "分页", description = "传入manager")
 	public R<IPage<ManagerVO>> list(@ApiIgnore @RequestParam Map<String, Object> manager, Query query) {
 		IPage<ManagerEntity> pages = managerService.page(Condition.getPage(query), Condition.getQueryWrapper(manager, ManagerEntity.class));
 		return R.data(ManagerWrapper.build().pageVO(pages));
@@ -82,7 +82,7 @@ public class ManagerController extends BladeController {
 	 */
 	@GetMapping("/page")
 	@ApiOperationSupport(order = 3)
-	@ApiOperation(value = "分页", notes = "传入manager")
+	@Operation(summary = "分页", description = "传入manager")
 	public R<IPage<ManagerDTO>> page(ManagerSearchVO managerSearch, Query query) {
 		IPage<ManagerDTO> pages = managerService.selectManagerPage(Condition.getPage(query), managerSearch);
 		return R.data(pages);
@@ -93,7 +93,7 @@ public class ManagerController extends BladeController {
 	 */
 	@PostMapping("/save")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "新增", notes = "传入manager")
+	@Operation(summary = "新增", description = "传入manager")
 	public R save(@Valid @RequestBody ManagerEntity manager) {
 		return R.status(managerService.save(manager));
 	}
@@ -103,7 +103,7 @@ public class ManagerController extends BladeController {
 	 */
 	@PostMapping("/update")
 	@ApiOperationSupport(order = 5)
-	@ApiOperation(value = "修改", notes = "传入manager")
+	@Operation(summary = "修改", description = "传入manager")
 	public R update(@Valid @RequestBody ManagerEntity manager) {
 		return R.status(managerService.updateById(manager));
 	}
@@ -113,7 +113,7 @@ public class ManagerController extends BladeController {
 	 */
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 6)
-	@ApiOperation(value = "新增或修改", notes = "传入manager")
+	@Operation(summary = "新增或修改", description = "传入manager")
 	public R submit(@Valid @RequestBody ManagerEntity manager) {
 		return R.status(managerService.saveOrUpdate(manager));
 	}
@@ -123,8 +123,8 @@ public class ManagerController extends BladeController {
 	 */
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 7)
-	@ApiOperation(value = "删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	@Operation(summary = "删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		return R.status(managerService.removeByIds(Func.toLongList(ids)));
 	}
 

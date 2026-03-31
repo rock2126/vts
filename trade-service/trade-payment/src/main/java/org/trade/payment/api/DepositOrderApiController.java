@@ -18,8 +18,8 @@ package org.trade.payment.api;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.log.annotation.ApiLog;
@@ -35,7 +35,7 @@ import org.trade.payment.vo.DepositOrderPageVO;
 import org.trade.payment.vo.DepositOrderReviewPageVO;
 import org.trade.payment.vo.OrderDetailVO;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.UUID;
 
 /**
@@ -47,7 +47,7 @@ import java.util.UUID;
 @RestController
 @AllArgsConstructor
 @RequestMapping("paymentApi/deposit")
-@Api(value = "后台入金管理", tags = "后台入金管理")
+@Tag(name = "后台入金管理", name = "后台入金管理")
 public class DepositOrderApiController extends BladeController {
 
 
@@ -59,7 +59,7 @@ public class DepositOrderApiController extends BladeController {
 
 	@GetMapping("/depositOrderListPage")
 	@ApiOperationSupport(order = 3)
-	@ApiOperation(value = "后端入金订单查询", notes = "")
+	@Operation(summary = "后端入金订单查询", description = "")
 	public R<IPage<DepositOrderPageVO>> depositOrderListPage(@Valid DepositOrderQueryDTO depositOrderQueryDTO, Query query) {
 		IPage<DepositOrderPageVO> pages = depositOrderService.depositOrderListPage(Condition.getPage(query), depositOrderQueryDTO);
 		return R.data(pages);
@@ -68,7 +68,7 @@ public class DepositOrderApiController extends BladeController {
 
 	@GetMapping("/getDepositOrderByOrderNo")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "根据订单号查询入金订单记录", notes = "")
+	@Operation(summary = "根据订单号查询入金订单记录", description = "")
 	public R<DepositOrderDetailVO> getDepositOrderByOrderNo(@Valid DepositOrderSearchDTO depositOrderSearchDTO) {
 		DepositOrderDetailVO depositOrderVO = depositOrderService.getByOrderNo(depositOrderSearchDTO.getOrderNo());
 		return R.data(depositOrderVO);
@@ -77,7 +77,7 @@ public class DepositOrderApiController extends BladeController {
 
 	@GetMapping("/depositOrderReviewListPage")
 	@ApiOperationSupport(order = 5)
-	@ApiOperation(value = "后端入金审核列表", notes = "")
+	@Operation(summary = "后端入金审核列表", description = "")
 	public R<IPage<DepositOrderReviewPageVO>> depositOrderReviewListPage(@Valid DepositOrderReviewQueryDTO depositOrderReviewQueryDTO, Query query) {
 		IPage<DepositOrderReviewPageVO> pages = depositOrderService.depositOrderReviewListPage(Condition.getPage(query), depositOrderReviewQueryDTO);
 		return R.data(pages);
@@ -86,7 +86,7 @@ public class DepositOrderApiController extends BladeController {
 	@PostMapping("/approval")
 	@ApiOperationSupport(order = 6)
 	@ApiLog(value = "支付入金审核")
-	@ApiOperation(value = "后台入金审核", notes = "")
+	@Operation(summary = "后台入金审核", description = "")
 	public R approval(@Valid @RequestBody DepositOrderReviewDTO depositOrderReviewDTO) {
 		return R.status(depositOrderService.approval(depositOrderReviewDTO));
 	}

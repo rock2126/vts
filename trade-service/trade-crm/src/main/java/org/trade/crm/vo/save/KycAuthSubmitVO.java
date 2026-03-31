@@ -16,13 +16,12 @@
  */
 package org.trade.crm.vo.save;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.crm.enums.IdentificationType;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 
 /**
@@ -32,44 +31,44 @@ import java.io.Serializable;
  * @since 2024-05-11
  */
 @Data
-@ApiModel(value = "KycAuthSubmitVO对象", description = "KYC身份认证提交审核")
+@Schema(description = "KycAuthSubmitVO对象", description = "KYC身份认证提交审核")
 public class KycAuthSubmitVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 
 	/**
 	 * 国家
 	 */
-	@ApiModelProperty(value = "国家")
+	@Schema(description = "国家")
 	private String country;
 	/**
 	 * 证件类型
 	 */
 	@NotNull(message = "{param.not_null}")
-	@ApiModelProperty(value = "证件类型", required = true)
+	@Schema(description = "证件类型", requiredMode = Schema.RequiredMode.REQUIRED)
 	private IdentificationType identificationType;
 	/**
 	 * 姓(姓氏)
 	 */
 	@NotBlank(message = "{param.not_null}")
-	@ApiModelProperty(value = "姓(姓氏)", required = true)
+	@Schema(description = "姓(姓氏)", requiredMode = Schema.RequiredMode.REQUIRED)
 	private String lastName;
 	/**
 	 * 名(名字)
 	 */
 	@NotBlank(message = "{param.not_null}")
-	@ApiModelProperty(value = "名(名字)", required = true)
+	@Schema(description = "名(名字)", requiredMode = Schema.RequiredMode.REQUIRED)
 	private String firstName;
 	/**
 	 * 证件号
 	 */
 	@NotBlank(message = "{param.not_null}")
-	@ApiModelProperty(value = "证件号", required = true)
+	@Schema(description = "证件号", requiredMode = Schema.RequiredMode.REQUIRED)
 	private String identificationCode;
 	/**
 	 * 认证图片
 	 */
 	@NotBlank(message = "{param.not_null}")
-	@ApiModelProperty(value = "认证图片", required = true)
+	@Schema(description = "认证图片", requiredMode = Schema.RequiredMode.REQUIRED)
 	private String authImgsUrl;
 
 }

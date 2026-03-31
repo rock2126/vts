@@ -19,8 +19,7 @@ package org.trade.crm.entity;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.Date;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -37,7 +36,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("crm_manager")
-@ApiModel(value = "Manager对象", description = "经理用户")
+@Schema(description = "Manager对象", description = "经理用户")
 public class ManagerEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;
@@ -45,24 +44,24 @@ public class ManagerEntity implements Serializable {
 	 * 主键
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 
 	/**
 	 * 客户组
 	 */
-	@ApiModelProperty(value = "客户组")
+	@Schema(description = "客户组")
 	private String clientGroup;
 	/**
 	 * 备注
 	 */
-	@ApiModelProperty(value = "备注")
+	@Schema(description = "备注")
 	private String remark;
 	/**
 	 * IP白名单
 	 */
-	@ApiModelProperty(value = "IP白名单")
+	@Schema(description = "IP白名单")
 	private String ipWhitelist;
 
 }

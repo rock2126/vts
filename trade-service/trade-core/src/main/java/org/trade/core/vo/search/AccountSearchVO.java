@@ -18,8 +18,7 @@ package org.trade.core.vo.search;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.core.enums.OrderMode;
 
@@ -32,46 +31,46 @@ import java.io.Serializable;
  * @since 2024-04-24
  */
 @Data
-@ApiModel(value = "Account搜索对象", description = "Account搜索对象")
+@Schema(description = "Account搜索对象", description = "Account搜索对象")
 public class AccountSearchVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 
 	/**
 	 * 交易账号名称
 	 */
-	@ApiModelProperty(value = "交易账号名称")
+	@Schema(description = "交易账号名称")
 	private String name;
 	/**
 	 * 交易账号ID
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "交易账号ID")
+	@Schema(description = "交易账号ID")
 	private Long accountId;
 	/**
 	 * 交易账号组ID
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "交易账号组ID")
+	@Schema(description = "交易账号组ID")
 	private Long accountGroupId;
 	/**
 	 * 客户ID
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "客户ID")
+	@Schema(description = "客户ID")
 	private Long clientId;
 	/**
 	 * 客户登录账号
 	 */
-	@ApiModelProperty(value = "客户登录账号")
+	@Schema(description = "客户登录账号")
 	private String clientAccount;
 	/**
 	 * 订单模式【下单】
 	 */
-	@ApiModelProperty(value = "订单模式")
+	@Schema(description = "订单模式")
 	private OrderMode orderMode;
 	/**
 	 * 是否模拟
 	 */
-	@ApiModelProperty(value = "是否模拟")
+	@Schema(description = "是否模拟")
 	private Boolean isSimulate;
 }

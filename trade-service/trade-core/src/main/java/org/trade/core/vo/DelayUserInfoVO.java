@@ -16,7 +16,7 @@
  */
 package org.trade.core.vo;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.trade.core.entity.DelayUserEntity;
@@ -35,19 +35,19 @@ public class DelayUserInfoVO extends DelayUserEntity {
 	/**
 	 * 账号
 	 */
-	@ApiModelProperty(value = "账号")
+	@Schema(description = "账号")
 	private String account;
 
 	/**
 	 * 邮箱
 	 */
-	@ApiModelProperty(value = "邮箱")
+	@Schema(description = "邮箱")
 	private String email;
 
 	/**
 	 * 手机
 	 */
-	@ApiModelProperty(value = "手机")
+	@Schema(description = "手机")
 	private String phone;
 
 }

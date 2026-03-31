@@ -16,10 +16,10 @@
  */
 package org.trade.payment.dto;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 
 /**
@@ -33,12 +33,12 @@ public class ExchangeRateUpdateDTO {
 	private static final long serialVersionUID = 1L;
 
 
-	@ApiModelProperty(value = "id")
+	@Schema(description = "id")
 	@NotNull(message = "{param.not_null}")
 	private Long id;
 
 
-	@ApiModelProperty(value = "兑换比例")
+	@Schema(description = "兑换比例")
 	@NotNull(message = "{param.not_null}")
 	private BigDecimal exchangeRatio;
 

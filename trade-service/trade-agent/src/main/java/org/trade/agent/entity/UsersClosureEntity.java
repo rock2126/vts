@@ -7,8 +7,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import lombok.Data;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.EqualsAndHashCode;
 import org.springblade.core.tenant.mp.TenantEntity;
 
@@ -22,31 +21,31 @@ import java.util.Date;
  */
 @Data
 @TableName("agent_users_closure")
-@ApiModel(value = "UsersClosure对象", description = "代理商闭包表")
+@Schema(description = "UsersClosure对象", description = "代理商闭包表")
 public class UsersClosureEntity {
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 	/**
 	 * 祖先代理商ID
 	 */
-	@ApiModelProperty(value = "祖先代理商ID")
+	@Schema(description = "祖先代理商ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long ancestor;
 	/**
 	 * 后代代理商ID
 	 */
-	@ApiModelProperty(value = "后代代理商ID")
+	@Schema(description = "后代代理商ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long descendant;
 	/**
 	 * 深度（层级）
 	 */
-	@ApiModelProperty(value = "深度（层级）")
+	@Schema(description = "深度（层级）")
 	private Long depth;
 
-	@ApiModelProperty(value = "创建时间")
+	@Schema(description = "创建时间")
 	private Date createTime;
 
 }

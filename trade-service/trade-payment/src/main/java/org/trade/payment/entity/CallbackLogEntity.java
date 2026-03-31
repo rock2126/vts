@@ -24,8 +24,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.springblade.core.tenant.mp.TenantEntity;
@@ -42,85 +41,85 @@ import java.util.Date;
  */
 @Data
 @TableName("payment_callback_log")
-@ApiModel(value = "CallbackLog对象", description = "充提提币订单回调日志表")
+@Schema(description = "CallbackLog对象", description = "充提提币订单回调日志表")
 public class CallbackLogEntity{
 
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 
-	@ApiModelProperty("创建时间")
+	@Schema("创建时间")
 	private Date createTime;
 
-	@ApiModelProperty("更新时间")
+	@Schema("更新时间")
 	private Date updateTime;
 
-	@ApiModelProperty("业务状态1初始化状态2已处理，3处理失败")
+	@Schema("业务状态1初始化状态2已处理，3处理失败")
 	private Integer status;
 
 	/**
 	 * 1为充值回调，2为提币回调,3为订单回调
 	 */
-	@ApiModelProperty(value = "1为充值回调，2为提币回调,3为订单回调")
+	@Schema(description = "1为充值回调，2为提币回调,3为订单回调")
 	private Integer callbackType;
 	/**
 	 * 渠道编号
 	 */
-	@ApiModelProperty(value = "渠道编号")
+	@Schema(description = "渠道编号")
 	private String channelNo;
 	/**
 	 * 订单号标识
 	 */
-	@ApiModelProperty(value = "订单号标识")
+	@Schema(description = "订单号标识")
 	private String orderNo;
 	/**
 	 * 币种标识
 	 */
-	@ApiModelProperty(value = "币种标识")
+	@Schema(description = "币种标识")
 	private String symbol;
 	/**
 	 * 充值地址
 	 */
-	@ApiModelProperty(value = "充值地址")
+	@Schema(description = "充值地址")
 	private String address;
 	/**
 	 * 充值金额
 	 */
-	@ApiModelProperty(value = "充值金额")
+	@Schema(description = "充值金额")
 	private BigDecimal amount;
 	/**
 	 * 交易哈希值
 	 */
-	@ApiModelProperty(value = "交易哈希值")
+	@Schema(description = "交易哈希值")
 	private String txid;
 	/**
 	 *
 	 */
-	@ApiModelProperty(value = "")
+	@Schema(description = "")
 	private String memo;
 	/**
 	 * 区块高度
 	 */
-	@ApiModelProperty(value = "区块高度")
+	@Schema(description = "区块高度")
 	private String blockHeight;
 	/**
 	 *
 	 */
-	@ApiModelProperty(value = "")
+	@Schema(description = "")
 	private Integer blockTime;
 	/**
 	 * 原始数据报文体
 	 */
-	@ApiModelProperty(value = "原始数据报文体")
+	@Schema(description = "原始数据报文体")
 	private String dataBody;
 
 	/**
 	 * 是否删除
 	 */
 	@JsonIgnore
-	@ApiModelProperty(value = "是否删除")
+	@Schema(description = "是否删除")
 	private Boolean isDeleted;
 
 }

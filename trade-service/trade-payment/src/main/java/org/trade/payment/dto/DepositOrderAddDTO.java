@@ -16,11 +16,10 @@
  */
 package org.trade.payment.dto;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 
 /**
@@ -30,21 +29,21 @@ import java.math.BigDecimal;
  * @since 2024-12-11
  */
 @Data
-@ApiModel(value = "DepositOrder对象", description = "入金订单表")
+@Schema(description = "DepositOrder对象", description = "入金订单表")
 public class DepositOrderAddDTO {
 
 	@NotNull(message = "{param.not_null}")
-	@ApiModelProperty(value = "交易账户ID")
+	@Schema(description = "交易账户ID")
 	private Long tradeAccountId;
 
 	@NotNull(message = "{param.not_null}")
-	@ApiModelProperty(value = "支付渠道ID")
+	@Schema(description = "支付渠道ID")
 	private Long channelId;
 
-	@ApiModelProperty(value = "订单金额（转入金额）=客户入金金额+客户入金手续费")
+	@Schema(description = "订单金额（转入金额）=客户入金金额+客户入金手续费")
 	private BigDecimal baseOrderAmount;
 
-	@ApiModelProperty(value = "用户ID",hidden = true)
+	@Schema(description = "用户ID",hidden = true)
 	private Long userId;
 
 }

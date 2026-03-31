@@ -18,8 +18,7 @@ package org.trade.payment.vo;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -32,18 +31,18 @@ import java.math.BigDecimal;
  * @since 2024-12-10
  */
 @Data
-@ApiModel(value = "支付方式", description = "支付方式")
+@Schema(description = "支付方式", description = "支付方式")
 public class PaymentVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty(value = "支付类型编号")
+	@Schema(description = "支付类型编号")
 	private String channelNo;
 
-	@ApiModelProperty(value = "支付类型编号值")
+	@Schema(description = "支付类型编号值")
 	private String channelNoValue;
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "渠道ID")
+	@Schema(description = "渠道ID")
 	private Long channelId;
 
 }

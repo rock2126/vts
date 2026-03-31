@@ -17,8 +17,8 @@
 package org.trade.operation.api;
 
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.tool.api.R;
@@ -32,14 +32,14 @@ import org.trade.operation.job.OperationReportJobHandler;
 @RestController
 @AllArgsConstructor
 @RequestMapping("operationApi/job")
-@Api(value = "job测试", tags = "job测试")
+@Tag(name = "job测试", name = "job测试")
 public class JobController extends BladeController {
 
 
 	private final OperationJobHandler operationJobHandler;
 
 	@PostMapping("/countActiveUserJob")
-	@ApiOperation(value = "活跃用户统计", notes = "")
+	@Operation(summary = "活跃用户统计", description = "")
 	public R countActiveUserJob(String param) throws Exception {
 		operationJobHandler.getOperationByDay(param);
 		return R.status(true);

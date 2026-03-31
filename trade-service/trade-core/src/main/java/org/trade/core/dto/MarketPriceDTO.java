@@ -18,7 +18,7 @@ package org.trade.core.dto;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -42,13 +42,13 @@ public class MarketPriceDTO implements Serializable {
 	/**
 	 * 报价
 	 */
-	@ApiModelProperty(value = "报价")
+	@Schema(description = "报价")
 	@JsonSerialize(using = BigDecimalSerialize.class)
 	private BigDecimal price;
 	/**
 	 * 数量
 	 */
-	@ApiModelProperty(value = "数量")
+	@Schema(description = "数量")
 	@JsonSerialize(using = BigDecimalSerialize.class)
 	private BigDecimal amount;
 }

@@ -14,6 +14,10 @@
     <version>${project.parent.version}</version>
     <packaging>jar</packaging>
 
+    <properties>
+        <module.name>org.springblade.blade.core.db</module.name>
+    </properties>
+
     <dependencies>
         <!--Blade-->
         <dependency>
@@ -34,12 +38,12 @@
         <!--Mybatis-->
         <dependency>
             <groupId>com.baomidou</groupId>
-            <artifactId>mybatis-plus-boot-starter</artifactId>
+            <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
         </dependency>
         <!-- Druid -->
         <dependency>
             <groupId>com.alibaba</groupId>
-            <artifactId>druid-spring-boot-starter</artifactId>
+            <artifactId>druid-spring-boot-3-starter</artifactId>
         </dependency>
         <!-- MySql -->
         <dependency>
@@ -50,6 +54,11 @@
         <dependency>
             <groupId>com.oracle</groupId>
             <artifactId>ojdbc7</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>com.oracle.database.jdbc</groupId>
+            <artifactId>ojdbc17</artifactId>
             <optional>true</optional>
         </dependency>
         <!-- PostgreSql -->
@@ -74,6 +83,12 @@
         <dependency>
             <groupId>com.yashandb.jdbc</groupId>
             <artifactId>yasdb-jdbc</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <!--KingbaseES-->
+        <dependency>
+            <groupId>cn.com.kingbase</groupId>
+            <artifactId>kingbase8</artifactId>
             <optional>true</optional>
         </dependency>
         <!-- Auto -->

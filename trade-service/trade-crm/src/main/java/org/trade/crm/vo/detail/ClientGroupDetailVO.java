@@ -18,15 +18,15 @@ package org.trade.crm.vo.detail;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.trade.crm.entity.ClientEntity;
 import org.trade.crm.enums.KycAuthEnum;
 import org.trade.crm.enums.RegisterWay;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
@@ -44,61 +44,61 @@ public class ClientGroupDetailVO implements Serializable {
 	 * 主健ID
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主健ID")
+	@Schema(description = "主健ID")
 	private Long id;
 	/**
 	 * 账户组ID
 	 */
-	@ApiModelProperty(value = "账户组ID")
+	@Schema(description = "账户组ID")
 	private String accountGroupId;
 	/**
 	 * 组名称
 	 */
-	@ApiModelProperty(value = "组名称")
+	@Schema(description = "组名称")
 	private String groupName;
 	/**
 	 * 识别码
 	 */
-	@ApiModelProperty(value = "识别码")
+	@Schema(description = "识别码")
 	private String code;
 	/**
 	 * KYC认证
 	 */
-	@ApiModelProperty(value = "KYC认证")
+	@Schema(description = "KYC认证")
 	private KycAuthEnum kycAuth;
 	/**
 	 * 注册方式
 	 */
-	@ApiModelProperty(value = "注册方式")
+	@Schema(description = "注册方式")
 	private RegisterWay registerWay;
 	/**
 	 * 支付方式
 	 */
-	@ApiModelProperty(value = "支付方式")
+	@Schema(description = "支付方式")
 	private String payWay;
 	/**
 	 * 出金方式
 	 */
-	@ApiModelProperty(value = "出金方式")
+	@Schema(description = "出金方式")
 	private String withdrawalWay;
 	/**
 	 * 出金申请次数
 	 */
-	@ApiModelProperty(value = "出金申请次数")
+	@Schema(description = "出金申请次数")
 	private Integer withdrawalLimitCount;
 	/**
 	 * 出金金额（累计）
 	 */
-	@ApiModelProperty(value = "出金金额（累计）")
+	@Schema(description = "出金金额（累计）")
 	private BigDecimal withdrawalLimitMoney;
 	/**
 	 * 出金判断周期
 	 */
-	@ApiModelProperty(value = "出金判断周期")
+	@Schema(description = "出金判断周期")
 	private Integer withdrawalLimitCycle;
 	/**
 	 * 备注
 	 */
-	@ApiModelProperty(value = "备注")
+	@Schema(description = "备注")
 	private String remark;
 }

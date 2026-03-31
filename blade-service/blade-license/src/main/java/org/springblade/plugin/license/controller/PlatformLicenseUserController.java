@@ -6,8 +6,8 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Assert;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springblade.core.plugin.license.common.enmus.SecretType;
@@ -50,7 +50,7 @@ import java.util.stream.Collectors;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/platform-license-user")
-@Api(value = "License管理-平台授权用户管理", tags = "License管理-平台授权用户管理")
+@Tag(name = "License管理-平台授权用户管理", name = "License管理-平台授权用户管理")
 public class PlatformLicenseUserController {
 
 	private ITradeAmountRecordsService tradeAmountRecordsService;
@@ -64,7 +64,7 @@ public class PlatformLicenseUserController {
 	 */
 	@PostMapping("/detail")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "详情", notes = "")
+	@Operation(summary = "详情", description = "")
 	public R detail() {
 		String currentLicense = LicenseManage.getCurrentLicense();
 		if (Func.isEmpty(currentLicense)) {
@@ -108,14 +108,14 @@ public class PlatformLicenseUserController {
 	 */
 	@PostMapping("/update")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "更新授权", notes = "传入CurrentAuthInfo对象")
+	@Operation(summary = "更新授权", description = "传入CurrentAuthInfo对象")
 	public R updateLicense(@ApiIgnore @RequestBody CurrentAuthInfo currentAuthInfo) {
 		return updateAuthInfo(currentAuthInfo);
 	}
 
 	@PostMapping("/update-file")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "更新授权", notes = "文件")
+	@Operation(summary = "更新授权", description = "文件")
 	public R updateLicenseByFile(MultipartFile file) {
 		// 验证文件后缀[mq]，如果此处更改格式，请同步修改前端格式限制
 		String fileName = file.getOriginalFilename();
@@ -185,7 +185,7 @@ public class PlatformLicenseUserController {
 	 */
 	@GetMapping("/clear-cache")
 	@ApiOperationSupport(order = 3)
-	@ApiOperation(value = "清理缓存", notes = "清理授权缓存")
+	@Operation(summary = "清理缓存", description = "清理授权缓存")
 	public R forceClearCache() {
 		if (!AuthUtil.getTenantId().equals(BladeConstant.ADMIN_TENANT_ID)) {
 			return R.data("无权限操作！");
@@ -205,7 +205,7 @@ public class PlatformLicenseUserController {
 	 */
 	@GetMapping("/secret-type-select")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "加密类型 字典", notes = "")
+	@Operation(summary = "加密类型 字典", description = "")
 	public R secretTypeSelect() {
 		return R.data(SecretType.getDict());
 	}
@@ -217,7 +217,7 @@ public class PlatformLicenseUserController {
 	 */
 	@GetMapping("/export-trade-amount-file")
 	@ApiOperationSupport(order = 100)
-	@ApiOperation(value = "导出交易额文件", notes = "文件")
+	@Operation(summary = "导出交易额文件", description = "文件")
 	public String exportTradeAmountFile() {
 		// 查询授权信息
 		List<CurrentAuthInfo> list = currentAuthInfoService.list(Wrappers.<CurrentAuthInfo>lambdaQuery().eq(CurrentAuthInfo::getStatus, 1));

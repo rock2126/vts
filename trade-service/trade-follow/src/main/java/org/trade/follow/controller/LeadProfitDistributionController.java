@@ -16,12 +16,12 @@
  */
 package org.trade.follow.controller;
 
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import lombok.AllArgsConstructor;
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 import org.springblade.core.secure.BladeUser;
 import org.springblade.core.mp.support.Condition;
@@ -42,7 +42,7 @@ import org.springblade.core.excel.util.ExcelUtil;
 import springfox.documentation.annotations.ApiIgnore;
 import java.util.Map;
 import java.util.List;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * 分润表 控制器
@@ -53,7 +53,7 @@ import javax.servlet.http.HttpServletResponse;
 @RestController
 @AllArgsConstructor
 @RequestMapping("follow/leadProfitDistribution")
-@Api(value = "分润表", tags = "分润表接口")
+@Tag(name = "分润表", name = "分润表接口")
 public class LeadProfitDistributionController extends BladeController {
 
 	private final IProfitSharingRecordService leadProfitDistributionService;

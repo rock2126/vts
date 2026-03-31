@@ -19,9 +19,9 @@ package org.springblade.plugin.message.controller;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.mp.support.Condition;
@@ -44,7 +44,7 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.web.bind.annotation.*;
 import springfox.documentation.annotations.ApiIgnore;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -58,7 +58,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("message/messageTemplate")
-@Api(value = "消息模版", tags = "消息模版接口")
+@Tag(name = "消息模版", name = "消息模版接口")
 public class MessageTemplateController extends BladeController {
 
 	private final IMessageTemplateService messageTemplateService;
@@ -70,8 +70,8 @@ public class MessageTemplateController extends BladeController {
 	 */
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "消息模版-详情", notes = "传入消息模板ID")
-	public R<MessageTemplateVO> detail(@ApiParam(value = "消息模板ID", required = true) @RequestParam Long id) {
+	@Operation(summary = "消息模版-详情", description = "传入消息模板ID")
+	public R<MessageTemplateVO> detail(@Parameter(description = "消息模板ID", required = true) @RequestParam Long id) {
 		QueryWrapper<MessageTemplateEntity> queryOneWrapper = new QueryWrapper<>();
 		queryOneWrapper.eq("id", id);
 		MessageTemplateEntity detail = messageTemplateService.getOne(queryOneWrapper);
@@ -98,7 +98,7 @@ public class MessageTemplateController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "消息模版-分页", notes = "传入messageTemplate")
+	@Operation(summary = "消息模版-分页", description = "传入messageTemplate")
 	public R<IPage<MessageTemplateVO>> list(MessageTemplateQueryDTO messageTemplateQueryDTO, Query query) {
 		IPage<MessageTemplateVO> pages = messageTemplateService.selectMessageTemplatePage(Condition.getPage(query), messageTemplateQueryDTO);
 		return R.data(pages);
@@ -109,7 +109,7 @@ public class MessageTemplateController extends BladeController {
 //	 */
 //	@GetMapping("/page")
 //	@ApiOperationSupport(order = 3)
-//	@ApiOperation(value = "消息模版-自定义分页", notes = "传入messageTemplate")
+//	@Operation(summary = "消息模版-自定义分页", description = "传入messageTemplate")
 //	public R<IPage<MessageTemplateVO>> page(MessageTemplateVO messageTemplate, Query query) {
 //		IPage<MessageTemplateVO> pages = messageTemplateService.selectMessageTemplatePage(Condition.getPage(query), messageTemplate);
 //		return R.data(pages);
@@ -120,7 +120,7 @@ public class MessageTemplateController extends BladeController {
 //	 */
 //	@PostMapping("/save")
 //	@ApiOperationSupport(order = 4)
-//	@ApiOperation(value = "消息模版-新增", notes = "传入messageTemplate")
+//	@Operation(summary = "消息模版-新增", description = "传入messageTemplate")
 //	public R save(@Valid @RequestBody MessageTemplateEntity messageTemplate) {
 //		return R.status(messageTemplateService.save(messageTemplate));
 //	}
@@ -130,7 +130,7 @@ public class MessageTemplateController extends BladeController {
 //	 */
 //	@PostMapping("/update")
 //	@ApiOperationSupport(order = 5)
-//	@ApiOperation(value = "消息模版-修改", notes = "传入messageTemplate")
+//	@Operation(summary = "消息模版-修改", description = "传入messageTemplate")
 //	public R update(@Valid @RequestBody MessageTemplateEntity messageTemplate) {
 //		return R.status(messageTemplateService.updateById(messageTemplate));
 //	}
@@ -140,7 +140,7 @@ public class MessageTemplateController extends BladeController {
 	 */
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 6)
-	@ApiOperation(value = "消息模版-新增或修改", notes = "传入messageTemplate")
+	@Operation(summary = "消息模版-新增或修改", description = "传入messageTemplate")
 	public R submit(@Valid @RequestBody MessageTemplateDTO messageTemplateDTO) {
 		return R.status(messageTemplateService.saveOrUpdate(messageTemplateDTO));
 	}
@@ -150,13 +150,13 @@ public class MessageTemplateController extends BladeController {
 	 */
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 7)
-	@ApiOperation(value = "消息模版-删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	@Operation(summary = "消息模版-删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		return R.status(messageTemplateService.removeByIds(Func.toLongList(ids)));
 	}
 
 	@PostMapping("/updateSwitch")
-	@ApiOperation(value = "发送开关", notes = "传入开关状态true false")
+	@Operation(summary = "发送开关", description = "传入开关状态true false")
 	public R updateSwitch(@Valid @RequestBody MessageTemplateUpdateDTO messageTemplateUpdateDTO) {
 		return R.status(messageTemplateService.updateSwitch(messageTemplateUpdateDTO));
 	}

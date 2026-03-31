@@ -21,8 +21,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.follow.constants.ProfitSharingRecordStatusEnum;
 
@@ -38,7 +37,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("follow_profit_sharing_record")
-@ApiModel(value = "ProfitSharingRecord对象", description = "分润表")
+@Schema(description = "ProfitSharingRecord对象", description = "分润表")
 public class ProfitSharingRecordEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;
@@ -46,36 +45,36 @@ public class ProfitSharingRecordEntity implements Serializable {
 	 * 主键
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 
 	/**
 	 * 跟单人订单Id
 	 */
-	@ApiModelProperty(value = "跟单人订单Id")
+	@Schema(description = "跟单人订单Id")
 	private Long followerOrderId;
 	/**
 	 * 跟单人Id
 	 */
-	@ApiModelProperty(value = "跟单人Id")
+	@Schema(description = "跟单人Id")
 	private Long followerId;
 	/**
 	 * 带单人订单Id
 	 */
-	@ApiModelProperty(value = "带单人订单Id")
+	@Schema(description = "带单人订单Id")
 	private Long leadOrderId;
 	/**
 	 * 带单人
 	 */
-	@ApiModelProperty(value = "带单人")
+	@Schema(description = "带单人")
 	private Long leadId;
-	@ApiModelProperty(value = "分润金额")
+	@Schema(description = "分润金额")
 	private BigDecimal profitSharingAmount;
 
-	@ApiModelProperty(value = "状态：1=成功 2=失败")
+	@Schema(description = "状态：1=成功 2=失败")
 	private Integer status;
-	@ApiModelProperty(value = "创建时间")
+	@Schema(description = "创建时间")
 	private LocalDateTime createTime;
 
 

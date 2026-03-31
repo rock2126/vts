@@ -20,8 +20,7 @@ import com.baomidou.mybatisplus.annotation.*;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.springblade.core.mp.base.BaseEntity;
@@ -31,7 +30,7 @@ import org.trade.payment.enums.ChannelStatusEnum;
 import org.trade.payment.enums.CollectionTypeEnum;
 import org.trade.payment.enums.FundsTypeTypeEnum;
 
-import javax.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotBlank;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
@@ -44,105 +43,105 @@ import java.util.Date;
  */
 @Data
 @TableName("payment_channel_config")
-@ApiModel(value = "ChannelConfig对象", description = "渠道管理配置表")
+@Schema(description = "ChannelConfig对象", description = "渠道管理配置表")
 public class ChannelConfigEntity implements Serializable {
 
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 
-	@ApiModelProperty(value = "资金类型")
+	@Schema(description = "资金类型")
 	private FundsTypeTypeEnum fundsType;
 
-	@ApiModelProperty(value = "渠道通道编号")
+	@Schema(description = "渠道通道编号")
 	private String channelNo;
 
-	@ApiModelProperty(value = "渠道名称")
+	@Schema(description = "渠道名称")
 	private String channelName;
 
-	@ApiModelProperty(value = "渠道汇率")
+	@Schema(description = "渠道汇率")
 	private BigDecimal channelExchangeRate;
 
-	@ApiModelProperty(value = "支付类型")
+	@Schema(description = "支付类型")
 	private ChanelPaymentTypeEnum paymentType;
 
 
-	@ApiModelProperty(value = "汇率ID")
+	@Schema(description = "汇率ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long exchangeRateId;
 
-	@ApiModelProperty(value = "支付通道编号值")
+	@Schema(description = "支付通道编号值")
 	private String channelNoValue;
 
 
-	@ApiModelProperty(value = "渠道类型")
+	@Schema(description = "渠道类型")
 	private String channelType;
 
 
-	@ApiModelProperty(value = "渠道交易类型")
+	@Schema(description = "渠道交易类型")
 	private CollectionTypeEnum collectionType;
 
 
-	@ApiModelProperty(value = "通道名称")
+	@Schema(description = "通道名称")
 	private String channelRevealName;
 	/**
 	 * 出入金币种
 	 */
-	@ApiModelProperty(value = "出入金币种")
+	@Schema(description = "出入金币种")
 	private String symbol;
 	/**
 	 * 基准货币
 	 */
-	@ApiModelProperty(value = "平台基准货币")
+	@Schema(description = "平台基准货币")
 	private String baseCurrency;
 
-	@ApiModelProperty(value = "渠道结算结准货币")
+	@Schema(description = "渠道结算结准货币")
 	private String channelSettlementCurrency;
 	/**
 	 * 渠道排序
 	 */
-	@ApiModelProperty(value = "渠道排序")
+	@Schema(description = "渠道排序")
 	private Short channelSort;
 	/**
 	 * 渠道单笔固定手续费
 	 */
-	@ApiModelProperty(value = "渠道单笔固定手续费")
+	@Schema(description = "渠道单笔固定手续费")
 	@TableField(updateStrategy = FieldStrategy.IGNORED)
 	private BigDecimal channelSingleFixedFee;
 	/**
 	 * 渠道交易百分比手续费
 	 */
-	@ApiModelProperty(value = "渠道交易百分比手续费")
+	@Schema(description = "渠道交易百分比手续费")
 	@TableField(updateStrategy = FieldStrategy.IGNORED)
 	private BigDecimal channelTradePercentageFee;
 
 
 	@NotBlank(message = "{param.not_null}")
-	@ApiModelProperty(value = "渠道图标URL地址", required = true)
+	@Schema(description = "渠道图标URL地址", requiredMode = Schema.RequiredMode.REQUIRED)
 	private String channelIcon;
 
 	/**
 	 * 客户单笔最低手续费
 	 */
-	@ApiModelProperty(value = "客户单笔最低手续费")
+	@Schema(description = "客户单笔最低手续费")
 	@TableField(updateStrategy = FieldStrategy.IGNORED)
 	private BigDecimal userSingleLeastFee;
 	/**
 	 *
 	 */
-	@ApiModelProperty(value = "客户单笔固定手续费")
+	@Schema(description = "客户单笔固定手续费")
 	@TableField(updateStrategy = FieldStrategy.IGNORED)
 	private BigDecimal userSingleFixedFee;
 	/**
 	 * 客户交易百分比手续费
 	 */
-	@ApiModelProperty(value = "客户交易百分比手续费")
+	@Schema(description = "客户交易百分比手续费")
 	@TableField(updateStrategy = FieldStrategy.IGNORED)
 	private BigDecimal userTradePercentageFee;
 
 
-	@ApiModelProperty(value = "汇差收取百分比")
+	@Schema(description = "汇差收取百分比")
 	@TableField(updateStrategy = FieldStrategy.IGNORED)
 	private BigDecimal userExchangeDifferencePercentage;
 
@@ -150,43 +149,43 @@ public class ChannelConfigEntity implements Serializable {
 	/**
 	 * 交易单笔最低手续费
 	 */
-	@ApiModelProperty(value = "交易单笔最低手续费")
+	@Schema(description = "交易单笔最低手续费")
 	@TableField(updateStrategy = FieldStrategy.IGNORED)
 	private BigDecimal channelSingleLeastFee;
 
 	/**
 	 * 单笔入金限制起始金额
 	 */
-	@ApiModelProperty(value = "单笔入金限制起始金额 ")
+	@Schema(description = "单笔入金限制起始金额 ")
 	private BigDecimal singleAmountMin;
 	/**
 	 * 单笔入金限制最大金额
 	 */
-	@ApiModelProperty(value = "单笔入金限制最大金额 ")
+	@Schema(description = "单笔入金限制最大金额 ")
 	private BigDecimal singleAmountMax;
 	/**
 	 * 备注
 	 */
-	@ApiModelProperty(value = "备注")
+	@Schema(description = "备注")
 	private String remark;
 
-	@ApiModelProperty(value = "须知")
+	@Schema(description = "须知")
 	private String notice;
 
-	@ApiModelProperty(value = "说明")
+	@Schema(description = "说明")
 	private String explanation;
 
 	/**
 	 * 创建时间
 	 */
-	@ApiModelProperty(value = "创建时间")
+	@Schema(description = "创建时间")
 	private Date createTime;
 
 
 	/**
 	 * 更新时间
 	 */
-	@ApiModelProperty(value = "更新时间")
+	@Schema(description = "更新时间")
 	private Date updateTime;
 
 
@@ -194,19 +193,19 @@ public class ChannelConfigEntity implements Serializable {
 	 * 是否删除
 	 */
 	@JsonIgnore
-	@ApiModelProperty(value = "是否删除")
+	@Schema(description = "是否删除")
 	private Boolean isDeleted;
 
-	@ApiModelProperty(value = "渠道商户号")
+	@Schema(description = "渠道商户号")
 	private String channelMenchantNo;
 
-	@ApiModelProperty(value = "渠道秘钥")
+	@Schema(description = "渠道秘钥")
 	private String channelApiKey;
 
-	@ApiModelProperty(value = "渠道网关")
+	@Schema(description = "渠道网关")
 	private String channelApiUrl;
 
-	@ApiModelProperty(value = "开关状态")
+	@Schema(description = "开关状态")
 	private ChannelStatusEnum status;
 
 

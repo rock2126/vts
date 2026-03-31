@@ -1,15 +1,15 @@
 package org.springblade.plugin.message.dto;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 @Data
 public class MessageTemplateUpdateDTO {
 
-	@ApiModelProperty(value = "主键ID")
+	@Schema(description = "主键ID")
 	private Long id;
 
-	@ApiModelProperty(value = "发送开关")
+	@Schema(description = "发送开关")
 	private Boolean sendSwitch;
 
 

@@ -4,7 +4,7 @@ package org.trade.crm.serviceUtils.impl;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import io.jsonwebtoken.lang.Assert;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.extern.slf4j.Slf4j;
 import org.springblade.common.cache.CacheKeys;
 import org.springblade.common.constant.PlatFormConstant;
@@ -40,8 +40,8 @@ import org.trade.crm.serviceUtils.ISendSmsService;
 import org.trade.crm.util.DataUtil;
 import org.trade.crm.vo.detail.ClientUserVO;
 
-import javax.annotation.Resource;
-import javax.validation.constraints.NotNull;
+import jakarta.annotation.Resource;
+import jakarta.validation.constraints.NotNull;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -141,7 +141,7 @@ public class SendEmailServiceImpl implements ISendEmailService {
 	 * @return
 	 */
 	@RedisLock(value = CrmLockConstant.EMAIL_LOCK, param = "#email")
-	public void sendEmailCode(@RequestParam @ApiParam(value = "邮箱", required = true) @NotNull String email, String ipAddress) {
+	public void sendEmailCode(@RequestParam @Parameter(description = "邮箱", required = true) @NotNull String email, String ipAddress) {
 		Assert.notNull(email, I18nUtil.language("crm.not_bind_email"));
 		Assert.isTrue(DataUtil.isValidEmail(email), I18nUtil.language("crm.email_fail"));
 		String dataKey = KeyConstant.CODE_KEY_PREFIX + KeyConstant.VALIDATE_CODE_EMAIL + email;

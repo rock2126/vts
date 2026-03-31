@@ -17,8 +17,7 @@
 package org.trade.crm.vo.page;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.trade.core.entity.AccountEntity;
@@ -38,7 +37,7 @@ import java.math.BigDecimal;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@ApiModel(value = "ClientAccountListVO对象", description = "客户交易账户")
+@Schema(description = "ClientAccountListVO对象", description = "客户交易账户")
 public class ClientAccountListVO extends AccountEntity {
 	private static final long serialVersionUID = 1L;
 
@@ -46,79 +45,79 @@ public class ClientAccountListVO extends AccountEntity {
 	/**
 	 * 组别
 	 */
-	@ApiModelProperty(value = "组别")
+	@Schema(description = "组别")
 	private String groupCode;
 	/**
 	 * 组名称
 	 */
-	@ApiModelProperty(value = "组名称")
+	@Schema(description = "组名称")
 	private String groupName;
 	/**
 	 * 资金划转
 	 */
-	@ApiModelProperty(value = "资金划转")
+	@Schema(description = "资金划转")
 	private AccountFundTransfer fundTransfer;
 	/**
 	 * 订单模式【下单】
 	 */
-	@ApiModelProperty(value = "订单模式")
+	@Schema(description = "订单模式")
 	private OrderMode orderMode;
 	/**
 	 * 启用逐仓【下单、保证金】
 	 */
-	@ApiModelProperty(value = "启用逐仓")
+	@Schema(description = "启用逐仓")
 	private Boolean enableIsolated;
 	/**
 	 * 是否模拟
 	 */
-	@ApiModelProperty(value = "是否模拟")
+	@Schema(description = "是否模拟")
 	private Boolean isSimulate;
 	/**
 	 * 启用链接【账户是否可以登录】
 	 */
-	@ApiModelProperty(value = "启用链接")
+	@Schema(description = "启用链接")
 	private Boolean enableConnect;
 	/**
 	 * 启用交易【下单】
 	 */
-	@ApiModelProperty(value = "启用交易")
+	@Schema(description = "启用交易")
 	private Boolean enableTrade;
 	/**
 	 * 可用预付款
 	 */
-	@ApiModelProperty(value = "可用预付款")
+	@Schema(description = "可用预付款")
 	private UsableAdvanceCharge usableAdvanceCharge;
 	/**
 	 * 追加预付款比例
 	 */
-	@ApiModelProperty(value = "追加预付款比例")
+	@Schema(description = "追加预付款比例")
 	private Integer addAdvanceCharge;
 	/**
 	 * 强制平仓比例【平仓】
 	 */
-	@ApiModelProperty(value = "强制平仓比例")
+	@Schema(description = "强制平仓比例")
 	private Integer compelCloseRatio;
 	/**
 	 * 货币单位
 	 */
-	@ApiModelProperty(value = "货币单位")
+	@Schema(description = "货币单位")
 	private String currencyUnit;
 	/**
 	 * 货币小数位
 	 */
-	@ApiModelProperty(value = "货币小数位")
+	@Schema(description = "货币小数位")
 	private Integer currencyDecimal;
 	/**
 	 * 简介
 	 */
-	@ApiModelProperty(value = "简介")
+	@Schema(description = "简介")
 	private String synopsis;
 
 	// ---------------------- 统计 ----------------------
 	/**
 	 * 总盈亏
 	 */
-	@ApiModelProperty(value = "总盈亏")
+	@Schema(description = "总盈亏")
 	@JsonSerialize(using = BigDecimalSerialize.class)
 	private BigDecimal totalProfitLoss = BigDecimal.ZERO;
 }

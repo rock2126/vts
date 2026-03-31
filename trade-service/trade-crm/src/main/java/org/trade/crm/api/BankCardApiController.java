@@ -20,9 +20,9 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import io.jsonwebtoken.lang.Assert;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.common.utils.I18nUtil;
 import org.springblade.core.boot.ctrl.BladeController;
@@ -39,8 +39,8 @@ import org.trade.crm.vo.ExamineVO;
 import org.trade.crm.wrapper.BankCardWrapper;
 import springfox.documentation.annotations.ApiIgnore;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import java.util.Map;
 
 /**
@@ -52,7 +52,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("crmApi/bankCard")
-@Api(value = "银行卡绑定", tags = "银行卡绑定接口")
+@Tag(name = "银行卡绑定", name = "银行卡绑定接口")
 public class BankCardApiController extends BladeController {
 
 	private final IBankCardService bankCardService;
@@ -63,8 +63,8 @@ public class BankCardApiController extends BladeController {
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 10)
 	@PreAuth("hasPermission('crm:bankCard:detail')")
-	@ApiOperation(value = "银行卡绑定-详情", notes = "传入ID")
-	public R<BankCardVO> detail(@ApiParam(value = "主键id", required = true) @NotNull @RequestParam Long id) {
+	@Operation(summary = "银行卡绑定-详情", description = "传入ID")
+	public R<BankCardVO> detail(@Parameter(description = "主键id", required = true) @NotNull @RequestParam Long id) {
 		BankCardEntity bankCardDetail = bankCardService.getById(id);
 		Assert.notNull(bankCardDetail, I18nUtil.language("validate.not_null", "bankCardDetail"));
 		return R.data(BankCardWrapper.build().entityVO(bankCardDetail));
@@ -75,7 +75,7 @@ public class BankCardApiController extends BladeController {
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 20)
 	@PreAuth("hasPermission('crm:bankCard:list')")
-	@ApiOperation(value = "银行卡绑定-分页", notes = "传入bankCard")
+	@Operation(summary = "银行卡绑定-分页", description = "传入bankCard")
 	public R<IPage<BankCardVO>> list(@ApiIgnore @RequestParam Map<String, Object> bankCard, Query query) {
 		QueryWrapper<BankCardEntity> queryWrapper = Condition.getQueryWrapper(bankCard, BankCardEntity.class);
 		queryWrapper.eq("is_deleted", 0);
@@ -91,7 +91,7 @@ public class BankCardApiController extends BladeController {
 	@PostMapping("/update")
 	@ApiOperationSupport(order = 30)
 	@PreAuth("hasPermission('crm:bankCard:update')")
-	@ApiOperation(value = "银行卡绑定-审核", notes = "传入examineVO")
+	@Operation(summary = "银行卡绑定-审核", description = "传入examineVO")
 	public R examine(@Valid @RequestBody ExamineVO examineVO) {
 		return R.status(bankCardService.examine(examineVO));
 	}
@@ -103,8 +103,8 @@ public class BankCardApiController extends BladeController {
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 40)
 	@PreAuth("hasPermission('crm:bankCard:remove')")
-	@ApiOperation(value = "银行卡绑定-删除", notes = "传入id")
-	public R remove(@ApiParam(value = "主键id", required = true) @NotNull @RequestParam Long id) {
+	@Operation(summary = "银行卡绑定-删除", description = "传入id")
+	public R remove(@Parameter(description = "主键id", required = true) @NotNull @RequestParam Long id) {
 		BankCardEntity bankCard = bankCardService.getById(id);
 		Assert.notNull(bankCard, I18nUtil.language("validate.not_null", "bankCard"));
 		bankCard.setIsDeleted(true);

@@ -27,12 +27,12 @@ import org.springblade.plugin.email.model.ComAddressee;
 import org.springblade.plugin.email.model.ComAttach;
 import org.springblade.plugin.email.model.MailItem;
 
-import javax.activation.DataSource;
-import javax.mail.Address;
-import javax.mail.MessagingException;
-import javax.mail.internet.InternetAddress;
-import javax.mail.internet.MimeMessage;
-import javax.mail.internet.MimeUtility;
+import jakarta.activation.DataSource;
+import jakarta.mail.Address;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.InternetAddress;
+import jakarta.mail.internet.MimeMessage;
+import jakarta.mail.internet.MimeUtility;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.util.*;
@@ -149,7 +149,7 @@ public class MailItemParser {
      */
     public static EmailInboxDTO parseMimeMessage(MimeMessage mimeMessage, MimeMessageParser parser, Long mailId){
         try {
-            javax.mail.Folder folder = mimeMessage.getFolder();
+            jakarta.mail.Folder folder = mimeMessage.getFolder();
             String uid;
             //组装uid
             if (mimeMessage instanceof IMAPMessage) {

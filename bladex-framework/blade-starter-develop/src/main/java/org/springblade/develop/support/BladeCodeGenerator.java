@@ -1,23 +1,33 @@
-/*
- *      Copyright (c) 2018-2028, Chill Zhuang All rights reserved.
- *
- *  Redistribution and use in source and binary forms, with or without
- *  modification, are permitted provided that the following conditions are met:
- *
- *  Redistributions of source code must retain the above copyright notice,
- *  this list of conditions and the following disclaimer.
- *  Redistributions in binary form must reproduce the above copyright
- *  notice, this list of conditions and the following disclaimer in the
- *  documentation and/or other materials provided with the distribution.
- *  Neither the name of the dreamlu.net developer nor the names of its
- *  contributors may be used to endorse or promote products derived from
- *  this software without specific prior written permission.
- *  Author: Chill 庄骞 (smallchill@163.com)
+/**
+ * BladeX Commercial License Agreement
+ * Copyright (c) 2018-2099, https://bladex.cn. All rights reserved.
+ * <p>
+ * Use of this software is governed by the Commercial License Agreement
+ * obtained after purchasing a license from BladeX.
+ * <p>
+ * 1. This software is for development use only under a valid license
+ * from BladeX.
+ * <p>
+ * 2. Redistribution of this software's source code to any third party
+ * without a commercial license is strictly prohibited.
+ * <p>
+ * 3. Licensees may copyright their own code but cannot use segments
+ * from this software for such purposes. Copyright of this software
+ * remains with BladeX.
+ * <p>
+ * Using this software signifies agreement to this License, and the software
+ * must not be used for illegal purposes.
+ * <p>
+ * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY. The author is
+ * not liable for any claims arising from secondary or illegal development.
+ * <p>
+ * Author: Chill Zhuang (bladejava@qq.com)
  */
 package org.springblade.develop.support;
 
+import com.baomidou.mybatisplus.annotation.DbType;
+import com.baomidou.mybatisplus.extension.toolkit.JdbcUtils;
 import com.baomidou.mybatisplus.generator.FastAutoGenerator;
-import com.baomidou.mybatisplus.generator.config.TemplateType;
 import com.baomidou.mybatisplus.generator.config.rules.DateType;
 import com.baomidou.mybatisplus.generator.config.rules.NamingStrategy;
 import lombok.Data;
@@ -30,7 +40,10 @@ import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PropertiesLoaderUtils;
 
 import java.io.IOException;
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Properties;
 import java.util.stream.Collectors;
 
 import static org.springblade.develop.constant.DevelopConstant.*;
@@ -70,11 +83,15 @@ public class BladeCodeGenerator {
 	/**
 	 * 模版类型
 	 */
-	private String templateType;
+	private String templateType = TEMPLATE_CRUD;
 	/**
 	 * 作者信息
 	 */
 	private String author;
+	/**
+	 * 上级菜单主键
+	 */
+	private String menuId;
 	/**
 	 * 子表模型主键
 	 */
@@ -132,6 +149,10 @@ public class BladeCodeGenerator {
 	 */
 	private Boolean hasServiceName = Boolean.FALSE;
 	/**
+	 * 是否包含菜单SQL
+	 */
+	private Boolean hasMenuSql = Boolean.TRUE;
+	/**
 	 * 基础业务字段
 	 */
 	private String[] superEntityColumns = {"create_time", "create_user", "create_dept", "update_time", "update_user", "status", "is_deleted"};
@@ -155,6 +176,10 @@ public class BladeCodeGenerator {
 	 * 数据库密码
 	 */
 	private String password;
+	/**
+	 * 表单设计
+	 */
+	private String modelFormOption;
 	/**
 	 * 数据模型
 	 */
@@ -192,6 +217,7 @@ public class BladeCodeGenerator {
 		String[] split = packageName.split("\\.");
 		String serviceCode = split[split.length - 1];
 		Map<String, Object> customMap = new HashMap<>(11);
+		this.author = StringUtil.isBlank(author) ? AUTHOR_NAME : author;
 		customMap.put("generateType", generateType);
 		customMap.put("codeName", codeName);
 		customMap.put("serviceName", serviceName);
@@ -201,8 +227,10 @@ public class BladeCodeGenerator {
 		customMap.put("hasWrapper", hasWrapper);
 		customMap.put("hasServiceName", hasServiceName);
 		customMap.put("hasSuperEntity", hasSuperEntity);
+		customMap.put("hasMenuSql", hasMenuSql);
 		customMap.put("templateType", templateType);
 		customMap.put("author", author);
+		customMap.put("menuId", menuId);
 		customMap.put("subModelId", subModelId);
 		customMap.put("subFkId", subFkId);
 		customMap.put("treeId", treeId);
@@ -211,6 +239,7 @@ public class BladeCodeGenerator {
 		customMap.put("subFkIdHump", StringUtil.underlineToHump(subFkId));
 		customMap.put("treeIdHump", StringUtil.underlineToHump(treeId));
 		customMap.put("treePidHump", StringUtil.underlineToHump(treePid));
+		customMap.put("modelFormOption", modelFormOption);
 		if (Func.equals(generateType, TEMPLATE_SUB)) {
 			prototypeList = subPrototypes;
 			customMap.put("model", subModel);
@@ -231,7 +260,10 @@ public class BladeCodeGenerator {
 		List<String> propertyImport = prototypeList.stream().filter(prototype -> {
 			String propertyType = String.valueOf(prototype.get("propertyType"));
 			return !"String".equals(propertyType) && !"Integer".equals(propertyType) && !"Long".equals(propertyType);
-		}).map(prototype -> String.valueOf(prototype.get("propertyEntity"))).distinct().collect(Collectors.toList());
+		})
+			.map(prototype -> String.valueOf(prototype.get("propertyEntity")))
+			.filter(entity -> entity != null && !"null".equals(entity))
+			.distinct().collect(Collectors.toList());
 		customMap.put("propertyImport", propertyImport);
 		return customMap;
 	}
@@ -275,6 +307,10 @@ public class BladeCodeGenerator {
 				if (!Func.equals(type, TEMPLATE_SUB)) {
 					customFile.put("crud.vue", "/templates/saber3/" + templateType + "/crud.vue.btl");
 				}
+				if (Func.isNotEmpty(this.modelFormOption)) {
+					customFile.put("crud.vue", "/templates/saber3/crud/crud-form.vue.btl");
+					customFile.put("option.js", "/templates/saber3/crud/option-form.js.btl");
+				}
 			} else if (Func.equals(codeStyle, ELEMENT_NAME)) {
 				customFile.put("api.js", "/templates/element/" + templateType + "/api.js.btl");
 				customFile.put("option.js", "/templates/element/" + templateType + "/option.js.btl");
@@ -308,29 +344,43 @@ public class BladeCodeGenerator {
 
 	private FastAutoGenerator getAutoGenerator(Map<String, Object> customMap, Map<String, String> customFile) {
 		Properties props = getProperties();
-		String url = Func.toStr(this.url, props.getProperty("spring.datasource.url"));
+		String url = getJdbcUrl(Func.toStr(this.url, props.getProperty("spring.datasource.url")));
 		String username = Func.toStr(this.username, props.getProperty("spring.datasource.username"));
 		String password = Func.toStr(this.password, props.getProperty("spring.datasource.password"));
 		return FastAutoGenerator.create(url, username, password)
-			.globalConfig(builder -> builder.author(StringUtil.isBlank(author) ? props.getProperty("author") : author).dateType(DateType.TIME_PACK).enableSwagger().outputDir(getOutputDir()).disableOpenDir())
-			.packageConfig(builder -> builder.parent(packageName).controller("controller").entity("entity").service("service").serviceImpl("service.impl").mapper("mapper").xml("mapper"))
+			.globalConfig(builder -> builder.author(author).dateType(DateType.TIME_PACK).enableSwagger().outputDir(getOutputDir()).disableOpenDir())
+			.packageConfig(builder -> builder.parent(packageName).controller("controller").entity("pojo.entity").service("service").serviceImpl("service.impl").mapper("mapper").xml("mapper"))
 			.strategyConfig(builder -> builder.addTablePrefix(tablePrefix).addInclude(Func.toStrArray(String.valueOf(customMap.get("modelTable")))).addExclude(excludeTables)
-				.entityBuilder().naming(NamingStrategy.underline_to_camel).columnNaming(NamingStrategy.underline_to_camel).enableLombok().superClass("org.springblade.core.mp.base.BaseEntity").formatFileName("%sEntity").addSuperEntityColumns(superEntityColumns).enableFileOverride()
+				.entityBuilder().naming(NamingStrategy.underline_to_camel).columnNaming(NamingStrategy.underline_to_camel).enableLombok().superClass("org.springblade.core.tenant.mp.TenantEntity").formatFileName("%sEntity").addSuperEntityColumns(superEntityColumns).enableFileOverride()
+				.javaTemplate("/templates/api/entity.java")
 				.serviceBuilder().superServiceClass("org.springblade.core.mp.base.BaseService").superServiceImplClass("org.springblade.core.mp.base.BaseServiceImpl").formatServiceFileName("I%sService").formatServiceImplFileName("%sServiceImpl").enableFileOverride()
+				.serviceTemplate("/templates/api/service.java")
+				.serviceImplTemplate("/templates/api/serviceImpl.java")
 				.mapperBuilder().mapperAnnotation(Mapper.class).enableBaseResultMap().enableBaseColumnList().formatMapperFileName("%sMapper").formatXmlFileName("%sMapper").enableFileOverride()
+				.mapperTemplate("/templates/api/mapper.java")
+				.mapperXmlTemplate("/templates/api/mapper.xml")
 				.controllerBuilder().superClass("org.springblade.core.boot.ctrl.BladeController").formatFileName("%sController").enableRestStyle().enableHyphenStyle().enableFileOverride()
+				.template("/templates/api/controller.java")
 			)
-			.templateConfig(builder -> builder.disable(TemplateType.ENTITY)
-				.entity("/templates/api/entity.java")
-				.service("/templates/api/service.java")
-				.serviceImpl("/templates/api/serviceImpl.java")
-				.mapper("/templates/api/mapper.java")
-				.xml("/templates/api/mapper.xml")
-				.controller("/templates/api/controller.java"))
 			.injectionConfig(builder -> builder.beforeOutputFile(
 					(tableInfo, objectMap) -> System.out.println("tableInfo: " + tableInfo.getEntityName() + " objectMap: " + objectMap.size())
 				).customMap(customMap).customFile(customFile)
 			);
+	}
+
+	/**
+	 * 获取jdbcUrl
+	 *
+	 * @param url jdbcUrl
+	 * @return jdbcUrl
+	 */
+	private String getJdbcUrl(String url) {
+		DbType dbType = JdbcUtils.getDbType(url);
+		// 针对mysql做安全处理
+		if (dbType == DbType.MYSQL) {
+			url += "&allowLoadLocalInfile=false&allowUrlInLocalInfile=false&allowLoadLocalInfileInPath=false";
+		}
+		return url;
 	}
 
 	/**

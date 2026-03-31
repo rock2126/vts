@@ -18,9 +18,9 @@ package org.trade.core.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.mp.support.Condition;
@@ -36,7 +36,7 @@ import org.trade.core.vo.SymbolConfVO;
 import org.trade.core.wrapper.SymbolConfWrapper;
 import springfox.documentation.annotations.ApiIgnore;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.Map;
 
 /**
@@ -48,7 +48,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("trade/symbolConf")
-@Api(value = "交易品种配置", tags = "交易品种配置接口")
+@Tag(name = "交易品种配置", name = "交易品种配置接口")
 @PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 public class SymbolConfController extends BladeController {
 
@@ -59,7 +59,7 @@ public class SymbolConfController extends BladeController {
 	 */
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "详情", notes = "传入symbolConf")
+	@Operation(summary = "详情", description = "传入symbolConf")
 	public R<SymbolConfVO> detail(SymbolConfEntity symbolConf) {
 		SymbolConfEntity detail = symbolConfService.getOne(Condition.getQueryWrapper(symbolConf));
 		return R.data(SymbolConfWrapper.build().entityVO(detail));
@@ -69,7 +69,7 @@ public class SymbolConfController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "分页", notes = "传入symbolConf")
+	@Operation(summary = "分页", description = "传入symbolConf")
 	public R<IPage<SymbolConfVO>> list(@ApiIgnore @RequestParam Map<String, Object> symbolConf, Query query) {
 		IPage<SymbolConfEntity> pages = symbolConfService.page(Condition.getPage(query), Condition.getQueryWrapper(symbolConf, SymbolConfEntity.class));
 		return R.data(SymbolConfWrapper.build().pageVO(pages));
@@ -80,7 +80,7 @@ public class SymbolConfController extends BladeController {
 	 */
 	@GetMapping("/page")
 	@ApiOperationSupport(order = 3)
-	@ApiOperation(value = "分页", notes = "传入symbolConf")
+	@Operation(summary = "分页", description = "传入symbolConf")
 	public R<IPage<SymbolConfVO>> page(SymbolConfVO symbolConf, Query query) {
 		IPage<SymbolConfVO> pages = symbolConfService.selectSymbolConfPage(Condition.getPage(query), symbolConf);
 		return R.data(pages);
@@ -91,7 +91,7 @@ public class SymbolConfController extends BladeController {
 	 */
 	@PostMapping("/save")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "新增", notes = "传入symbolConf")
+	@Operation(summary = "新增", description = "传入symbolConf")
 	public R save(@Valid @RequestBody SymbolConfEntity symbolConf) {
 		return R.status(symbolConfService.save(symbolConf));
 	}
@@ -101,7 +101,7 @@ public class SymbolConfController extends BladeController {
 	 */
 	@PostMapping("/update")
 	@ApiOperationSupport(order = 5)
-	@ApiOperation(value = "修改", notes = "传入symbolConf")
+	@Operation(summary = "修改", description = "传入symbolConf")
 	public R update(@Valid @RequestBody SymbolConfEntity symbolConf) {
 		return R.status(symbolConfService.updateById(symbolConf));
 	}
@@ -111,7 +111,7 @@ public class SymbolConfController extends BladeController {
 	 */
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 6)
-	@ApiOperation(value = "新增或修改", notes = "传入symbolConf")
+	@Operation(summary = "新增或修改", description = "传入symbolConf")
 	public R submit(@Valid @RequestBody SymbolConfEntity symbolConf) {
 		return R.status(symbolConfService.saveOrUpdate(symbolConf));
 	}
@@ -121,8 +121,8 @@ public class SymbolConfController extends BladeController {
 	 */
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 7)
-	@ApiOperation(value = "删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	@Operation(summary = "删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		return R.status(symbolConfService.removeByIds(Func.toLongList(ids)));
 	}
 

@@ -20,9 +20,9 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import io.jsonwebtoken.lang.Assert;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.common.utils.I18nUtil;
 import org.springblade.core.mp.support.Condition;
@@ -35,7 +35,7 @@ import org.springblade.resource.wrapper.WebsiteWrapper;
 import org.springframework.web.bind.annotation.*;
 import springfox.documentation.annotations.ApiIgnore;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -49,7 +49,7 @@ import java.util.stream.Collectors;
 @RestController
 @AllArgsConstructor
 @RequestMapping("resource/public")
-@Api(value = "公开接口", tags = "公开接口接口")
+@Tag(name = "公开接口", name = "公开接口接口")
 public class PublicApiController {
 
 	private final IWebsiteService websiteService;
@@ -59,7 +59,7 @@ public class PublicApiController {
 	 */
 	@GetMapping("/stellux/website/{id}")
 	@ApiOperationSupport(order = 10)
-	@ApiOperation(value = "获取StelluX网站文章详情", notes = "传入id")
+	@Operation(summary = "获取StelluX网站文章详情", description = "传入id")
 	public R<WebsiteVO> detail(@PathVariable("id") Long id) {
 		WebsiteEntity detail = websiteService.getById(id);
 		return R.data(WebsiteWrapper.build().entityVO(detail));
@@ -70,7 +70,7 @@ public class PublicApiController {
 	 */
 	@GetMapping("/stellux/website/list")
 	@ApiOperationSupport(order = 20)
-	@ApiOperation(value = "获取StelluX网站文章列表", notes = "传入")
+	@Operation(summary = "获取StelluX网站文章列表", description = "传入")
 	public R<IPage<WebsiteVO>> list(@ApiIgnore @RequestParam Map<String, Object> website, Query query) {
 		QueryWrapper<WebsiteEntity> queryWrapper = Condition.getQueryWrapper(website, WebsiteEntity.class);
 		queryWrapper.select(WebsiteEntity.class, info -> !"content_en".equals(info.getColumn()) && !"content_cn".equals(info.getColumn()));

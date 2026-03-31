@@ -16,12 +16,12 @@
  */
 package org.springblade.resource.controller;
 
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import lombok.AllArgsConstructor;
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 import org.springblade.core.secure.BladeUser;
 import org.springblade.core.mp.support.Condition;
@@ -41,7 +41,7 @@ import org.springblade.core.tool.constant.BladeConstant;
 import springfox.documentation.annotations.ApiIgnore;
 import java.util.Map;
 import java.util.List;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * StelluX网站内容 控制器
@@ -52,7 +52,7 @@ import javax.servlet.http.HttpServletResponse;
 @RestController
 @AllArgsConstructor
 @RequestMapping("stellux/website")
-@Api(value = "StelluX网站内容", tags = "StelluX网站内容接口")
+@Tag(name = "StelluX网站内容", name = "StelluX网站内容接口")
 public class WebsiteController extends BladeController {
 
 	private final IWebsiteService websiteService;
@@ -62,7 +62,7 @@ public class WebsiteController extends BladeController {
 	 */
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "详情", notes = "传入website")
+	@Operation(summary = "详情", description = "传入website")
 	public R<WebsiteVO> detail(WebsiteEntity website) {
 		WebsiteEntity detail = websiteService.getOne(Condition.getQueryWrapper(website));
 		return R.data(WebsiteWrapper.build().entityVO(detail));
@@ -72,7 +72,7 @@ public class WebsiteController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "分页", notes = "传入website")
+	@Operation(summary = "分页", description = "传入website")
 	public R<IPage<WebsiteVO>> list(@ApiIgnore @RequestParam Map<String, Object> website, Query query) {
 		QueryWrapper<WebsiteEntity> queryWrapper = Condition.getQueryWrapper(website, WebsiteEntity.class);
 		queryWrapper.orderByDesc("create_time");
@@ -85,7 +85,7 @@ public class WebsiteController extends BladeController {
 	 */
 	@GetMapping("/page")
 	@ApiOperationSupport(order = 3)
-	@ApiOperation(value = "分页", notes = "传入website")
+	@Operation(summary = "分页", description = "传入website")
 	public R<IPage<WebsiteVO>> page(WebsiteVO website, Query query) {
 		IPage<WebsiteVO> pages = websiteService.selectWebsitePage(Condition.getPage(query), website);
 		return R.data(pages);
@@ -96,7 +96,7 @@ public class WebsiteController extends BladeController {
 	 */
 	@PostMapping("/save")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "新增", notes = "传入website")
+	@Operation(summary = "新增", description = "传入website")
 	public R save(@Valid @RequestBody WebsiteEntity website) {
 		return R.status(websiteService.save(website));
 	}
@@ -106,7 +106,7 @@ public class WebsiteController extends BladeController {
 	 */
 	@PostMapping("/update")
 	@ApiOperationSupport(order = 5)
-	@ApiOperation(value = "修改", notes = "传入website")
+	@Operation(summary = "修改", description = "传入website")
 	public R update(@Valid @RequestBody WebsiteEntity website) {
 		return R.status(websiteService.updateById(website));
 	}
@@ -116,7 +116,7 @@ public class WebsiteController extends BladeController {
 	 */
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 6)
-	@ApiOperation(value = "新增或修改", notes = "传入website")
+	@Operation(summary = "新增或修改", description = "传入website")
 	public R submit(@Valid @RequestBody WebsiteEntity website) {
 		return R.status(websiteService.saveOrUpdate(website));
 	}
@@ -126,8 +126,8 @@ public class WebsiteController extends BladeController {
 	 */
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 7)
-	@ApiOperation(value = "删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	@Operation(summary = "删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		return R.status(websiteService.removeByIds(Func.toLongList(ids)));
 	}
 

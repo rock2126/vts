@@ -21,35 +21,34 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.io.Serializable;
 
 
 @Data
-@ApiModel(value = "WithdrawalOrderDetailReqDTO", description = "WithdrawalOrderDetailReqDTO")
+@Schema(description = "WithdrawalOrderDetailReqDTO", description = "WithdrawalOrderDetailReqDTO")
 public class WithdrawalOrderDetailReqDTO implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty(value = "开始时间")
+	@Schema(description = "开始时间")
 	private String  startTime;
 
-	@ApiModelProperty(value = "结束时间")
+	@Schema(description = "结束时间")
 	private String  endTime;
 
-	@ApiModelProperty(value = "账号")
+	@Schema(description = "账号")
 	private String  account;
 
-	@ApiModelProperty(value = "交易账号")
+	@Schema(description = "交易账号")
 	private Long  tradeAccountId;
 
-	@ApiModelProperty(value = "支付通道")
+	@Schema(description = "支付通道")
 	private String channelType;
 
-	@ApiModelProperty(value = "渠道ID")
+	@Schema(description = "渠道ID")
 	private Long channelId;
 
 

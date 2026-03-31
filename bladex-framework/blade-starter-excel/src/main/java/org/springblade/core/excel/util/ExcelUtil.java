@@ -1,26 +1,37 @@
-/*
- *      Copyright (c) 2018-2028, Chill Zhuang All rights reserved.
- *
- *  Redistribution and use in source and binary forms, with or without
- *  modification, are permitted provided that the following conditions are met:
- *
- *  Redistributions of source code must retain the above copyright notice,
- *  this list of conditions and the following disclaimer.
- *  Redistributions in binary form must reproduce the above copyright
- *  notice, this list of conditions and the following disclaimer in the
- *  documentation and/or other materials provided with the distribution.
- *  Neither the name of the dreamlu.net developer nor the names of its
- *  contributors may be used to endorse or promote products derived from
- *  this software without specific prior written permission.
- *  Author: Chill 庄骞 (smallchill@163.com)
+/**
+ * BladeX Commercial License Agreement
+ * Copyright (c) 2018-2099, https://bladex.cn. All rights reserved.
+ * <p>
+ * Use of this software is governed by the Commercial License Agreement
+ * obtained after purchasing a license from BladeX.
+ * <p>
+ * 1. This software is for development use only under a valid license
+ * from BladeX.
+ * <p>
+ * 2. Redistribution of this software's source code to any third party
+ * without a commercial license is strictly prohibited.
+ * <p>
+ * 3. Licensees may copyright their own code but cannot use segments
+ * from this software for such purposes. Copyright of this software
+ * remains with BladeX.
+ * <p>
+ * Using this software signifies agreement to this License, and the software
+ * must not be used for illegal purposes.
+ * <p>
+ * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY. The author is
+ * not liable for any claims arising from secondary or illegal development.
+ * <p>
+ * Author: Chill Zhuang (bladejava@qq.com)
  */
 package org.springblade.core.excel.util;
 
-import com.alibaba.excel.EasyExcel;
-import com.alibaba.excel.read.builder.ExcelReaderBuilder;
-import com.alibaba.excel.read.listener.ReadListener;
-import com.alibaba.excel.util.DateUtils;
-import com.alibaba.excel.write.handler.WriteHandler;
+import cn.idev.excel.FastExcel;
+import cn.idev.excel.read.builder.ExcelReaderBuilder;
+import cn.idev.excel.read.listener.ReadListener;
+import cn.idev.excel.util.DateUtils;
+import cn.idev.excel.write.builder.ExcelWriterBuilder;
+import cn.idev.excel.write.handler.WriteHandler;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.SneakyThrows;
 import org.springblade.core.excel.listener.DataListener;
 import org.springblade.core.excel.listener.ImportListener;
@@ -29,7 +40,6 @@ import org.springblade.core.excel.support.ExcelImporter;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.servlet.http.HttpServletResponse;
 import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -42,7 +52,7 @@ import java.util.List;
  * Excel工具类
  *
  * @author Chill
- * @apiNote https://easyexcel.opensource.alibaba.com/
+ * @apiNote https://readmex.com/fast-excel/fastexcel
  */
 public class ExcelUtil {
 
@@ -92,14 +102,50 @@ public class ExcelUtil {
 	}
 
 	/**
-	 * 读取并导入数据
+	 * 读取不校验直接导入数据
 	 *
 	 * @param excel    excel文件
 	 * @param importer 导入逻辑类
 	 * @param <T>      泛型
 	 */
 	public static <T> void save(MultipartFile excel, ExcelImporter<T> importer, Class<T> clazz) {
-		ImportListener<T> importListener = new ImportListener<>(importer);
+		save(excel, importer, clazz, false);
+	}
+
+	/**
+	 * 读取并校验后导入数据
+	 *
+	 * @param excel    excel文件
+	 * @param importer 导入逻辑类
+	 * @param clazz    class类
+	 * @param <T>      泛型
+	 */
+	public static <T> void saveWithCheck(MultipartFile excel, ExcelImporter<T> importer, Class<T> clazz) {
+		save(excel, importer, clazz, true);
+	}
+
+	/**
+	 * 读取不校验直接导入数据
+	 *
+	 * @param excel    excel文件
+	 * @param importer 导入逻辑类
+	 * @param clazz    class类
+	 * @param <T>      泛型
+	 */
+	public static <T> void saveWithoutCheck(MultipartFile excel, ExcelImporter<T> importer, Class<T> clazz) {
+		save(excel, importer, clazz, false);
+	}
+
+	/**
+	 * 读取并导入数据
+	 *
+	 * @param excel    excel文件
+	 * @param importer 导入逻辑类
+	 * @param <T>      泛型
+	 * @param check    是否校验
+	 */
+	public static <T> void save(MultipartFile excel, ExcelImporter<T> importer, Class<T> clazz, Boolean check) {
+		ImportListener<T> importListener = new ImportListener<>(importer, clazz, check);
 		ExcelReaderBuilder builder = getReaderBuilder(excel, importListener, clazz);
 		if (builder != null) {
 			builder.doReadAll();
@@ -131,11 +177,7 @@ public class ExcelUtil {
 	 */
 	@SneakyThrows
 	public static <T> void export(HttpServletResponse response, String fileName, String sheetName, List<T> dataList, Class<T> clazz) {
-		response.setContentType("application/vnd.ms-excel");
-		response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-		fileName = URLEncoder.encode(fileName, StandardCharsets.UTF_8.name());
-		response.setHeader("Content-disposition", "attachment;filename=" + fileName + ".xlsx");
-		EasyExcel.write(response.getOutputStream(), clazz).sheet(sheetName).doWrite(dataList);
+		export(response, fileName, sheetName, dataList, null, clazz);
 	}
 
 	/**
@@ -153,9 +195,14 @@ public class ExcelUtil {
 	public static <T> void export(HttpServletResponse response, String fileName, String sheetName, List<T> dataList, WriteHandler writeHandler, Class<T> clazz) {
 		response.setContentType("application/vnd.ms-excel");
 		response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-		fileName = URLEncoder.encode(fileName, StandardCharsets.UTF_8.name());
+		fileName = URLEncoder.encode(fileName, StandardCharsets.UTF_8);
 		response.setHeader("Content-disposition", "attachment;filename=" + fileName + ".xlsx");
-		EasyExcel.write(response.getOutputStream(), clazz).registerWriteHandler(writeHandler).sheet(sheetName).doWrite(dataList);
+
+		ExcelWriterBuilder write = FastExcel.write(response.getOutputStream(), clazz);
+		if (writeHandler != null) {
+			write.registerWriteHandler(writeHandler);
+		}
+		write.sheet(sheetName).doWrite(dataList);
 	}
 
 	/**
@@ -176,7 +223,7 @@ public class ExcelUtil {
 		InputStream inputStream;
 		try {
 			inputStream = new BufferedInputStream(excel.getInputStream());
-			return EasyExcel.read(inputStream, clazz, readListener);
+			return FastExcel.read(inputStream, clazz, readListener);
 		} catch (IOException e) {
 			e.printStackTrace();
 		}

@@ -18,8 +18,7 @@ package org.trade.payment.vo;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.payment.enums.ChanelPaymentTypeEnum;
 
@@ -32,76 +31,76 @@ import java.math.BigDecimal;
  * @since 2024-12-10
  */
 @Data
-@ApiModel(value = "出入金方式列表VO", description = "出入金方式列表VO")
+@Schema(description = "出入金方式列表VO", description = "出入金方式列表VO")
 public class   PaymentMethodVO {
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty(value = "id",hidden = true)
+	@Schema(description = "id",hidden = true)
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long id;
 
-	@ApiModelProperty(value = "渠道ID")
+	@Schema(description = "渠道ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long channelId;
 
-	@ApiModelProperty(value = "币种")
+	@Schema(description = "币种")
 	private String symbol;
 
-	@ApiModelProperty(value = "渠道展示名称")
+	@Schema(description = "渠道展示名称")
 	private String channelRevealName;
 
-	@ApiModelProperty(value = "支付通道编号")
+	@Schema(description = "支付通道编号")
 	private String channelNo;
 
-	@ApiModelProperty(value = "支付通道编号value")
+	@Schema(description = "支付通道编号value")
 	private String channelNoValue;
 
 
-	@ApiModelProperty(value = "出入金须知")
+	@Schema(description = "出入金须知")
 	private String notice;
 
-	@ApiModelProperty(value = "出入金说明")
+	@Schema(description = "出入金说明")
 	private String explanation;
 
-	@ApiModelProperty(value = "基准货币")
+	@Schema(description = "基准货币")
 	private String baseCurrency;
 
-	@ApiModelProperty(value = "汇率ID")
+	@Schema(description = "汇率ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long exchangeRateId;
 
-	@ApiModelProperty(value = "平台汇率")
+	@Schema(description = "平台汇率")
 	private  BigDecimal exchangeRate;
 
 	/**
 	 * 客户单笔最低手续费
 	 */
-	@ApiModelProperty(value = "客户单笔最低手续费")
+	@Schema(description = "客户单笔最低手续费")
 	private BigDecimal userSingleLeastFee;
 	/**
 	 *
 	 */
-	@ApiModelProperty(value = "客户单笔固定手续费")
+	@Schema(description = "客户单笔固定手续费")
 	private BigDecimal userSingleFixedFee;
 	/**
 	 * 客户交易百分比手续费
 	 */
-	@ApiModelProperty(value = "客户交易百分比手续费")
+	@Schema(description = "客户交易百分比手续费")
 	private BigDecimal userTradePercentageFee;
 
-	@ApiModelProperty(value = "渠道图标")
+	@Schema(description = "渠道图标")
 	private String channelIcon;
 
-	@ApiModelProperty(value = "汇差百分比")
+	@Schema(description = "汇差百分比")
 	private BigDecimal userExchangeDifferencePercentage;
 
-	@ApiModelProperty(value = "支付类型,OTC，CHAIN(链)")
+	@Schema(description = "支付类型,OTC，CHAIN(链)")
 	private ChanelPaymentTypeEnum paymentType;
 
-	@ApiModelProperty(value = "单笔入金限制最小金额")
+	@Schema(description = "单笔入金限制最小金额")
 	private BigDecimal singleAmountMin;
 
-	@ApiModelProperty(value = "单笔入金限制最大金额")
+	@Schema(description = "单笔入金限制最大金额")
 	private BigDecimal singleAmountMax;
 
 

@@ -1,12 +1,12 @@
 
 package org.trade.agent.dto;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.agent.enums.UserTypeEnum;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 /**
@@ -19,14 +19,14 @@ import java.util.List;
 public class AgentRebateConfigUpdateDTO {
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty(value = "用户ID",required = true)
+	@Schema(description = "用户ID",requiredMode = Schema.RequiredMode.REQUIRED)
 	@NotNull(message = "{param.not_null}")
 	private Long userId;
 
-	@ApiModelProperty(value = "代理等级ID",required = true)
+	@Schema(description = "代理等级ID",requiredMode = Schema.RequiredMode.REQUIRED)
 	private Long levelId;
 
-	@ApiModelProperty(value = "多层级模式列表")
+	@Schema(description = "多层级模式列表")
 	@NotNull(message = "{param.not_null}")
 	private List<MultiLevelConfigDTO> multiLevelConfigDTOList;
 

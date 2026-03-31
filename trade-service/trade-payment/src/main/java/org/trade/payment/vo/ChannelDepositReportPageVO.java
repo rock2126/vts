@@ -16,7 +16,7 @@
  */
 package org.trade.payment.vo;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -32,30 +32,30 @@ public class ChannelDepositReportPageVO {
 	private static final long serialVersionUID = 1L;
 
 
-	@ApiModelProperty(value = "渠道名称")
+	@Schema(description = "渠道名称")
 	private String channelName;
 	/**
 	 * 入金币种
 	 */
-	@ApiModelProperty(value = "入金币种")
+	@Schema(description = "入金币种")
 	private String symbol;
 	/**
 	 *统计日期
 	 */
-	@ApiModelProperty(value = "统计日期")
+	@Schema(description = "统计日期")
 	private String statisticsDate;
 
-	@ApiModelProperty(value = "通道名称")
+	@Schema(description = "通道名称")
 	private String channelRevealName;
 	/**
 	 * 入金订单数
 	 */
-	@ApiModelProperty(value = "入金订单数")
+	@Schema(description = "入金订单数")
 	private Long orderQuantity;
 	/**
 	 * 入金成功数
 	 */
-	@ApiModelProperty(value = "入金成功数")
+	@Schema(description = "入金成功数")
 	private Long successesQuantity;
 
 
@@ -64,7 +64,7 @@ public class ChannelDepositReportPageVO {
 	/**
 	 * 平台入金手续费
 	 */
-	@ApiModelProperty(value = "平台入金手续费法币")
+	@Schema(description = "平台入金手续费法币")
 	private BigDecimal platformDepositFee;
 
 
@@ -72,14 +72,14 @@ public class ChannelDepositReportPageVO {
 	/**
 	 * 渠道汇率
 	 */
-	@ApiModelProperty(value = "渠道汇率")
+	@Schema(description = "渠道汇率")
 	private BigDecimal channelExchangeRate;
 
 
 	/**
 	 * 平台汇率
 	 */
-	@ApiModelProperty(value = "平台汇率")
+	@Schema(description = "平台汇率")
 	private BigDecimal platformExchangeRate;
 
 
@@ -87,7 +87,7 @@ public class ChannelDepositReportPageVO {
 	/**
 	 * 平台汇收益
 	 */
-	@ApiModelProperty(value = "平台汇收益")
+	@Schema(description = "平台汇收益")
 	private BigDecimal platformExchangeIncome;
 
 
@@ -95,26 +95,26 @@ public class ChannelDepositReportPageVO {
 	/**
 	 * 渠道结算金额
 	 */
-	@ApiModelProperty(value = "渠道结算金额")
+	@Schema(description = "渠道结算金额")
 	private BigDecimal channelSettlementAmount;
 
 
 	/**
 	 * 客户入金手续费
 	 */
-	@ApiModelProperty(value = "客户入金手续费基准")
+	@Schema(description = "客户入金手续费基准")
 	private BigDecimal baseHandlingFee;
 
 	/**
 	 * 渠道到账合计
 	 */
-	@ApiModelProperty(value = "渠道到账合计")
+	@Schema(description = "渠道到账合计")
 	private BigDecimal channelReceiptAmount;
 
 	/**
 	 * 客户入金金额,到账的
 	 */
-	@ApiModelProperty(value = "客户入金金额基准")
+	@Schema(description = "客户入金金额基准")
 	private BigDecimal baseOrderAmount;
 
 
@@ -122,25 +122,25 @@ public class ChannelDepositReportPageVO {
 	/**
 	 * 客户入金手续费
 	 */
-	@ApiModelProperty(value = "客户入金手续费法币")
+	@Schema(description = "客户入金手续费法币")
 	private BigDecimal handlingFee;
 
 
-	//@ApiModelProperty(value = "转入金额基准")
+	//@Schema(description = "转入金额基准")
 	//private BigDecimal customerTransferAmount;
 
 
 	/**
 	 * 客户转入金额
 	 */
-	@ApiModelProperty(value = "客户转入金额基准")
+	@Schema(description = "客户转入金额基准")
 	private BigDecimal baseActualOrderAmount;
 
 
 	/**
 	 * 客户转入金额
 	 */
-	@ApiModelProperty(value = "客户转入金额法币")
+	@Schema(description = "客户转入金额法币")
 	private BigDecimal orderAmount;
 
 
@@ -148,13 +148,13 @@ public class ChannelDepositReportPageVO {
 	/**
 	 * 平台入金手续费
 	 */
-	@ApiModelProperty(value = "平台入金手续费基准")
+	@Schema(description = "平台入金手续费基准")
 	private BigDecimal platformBaseDepositFee;
 
 	/**
 	 * 平台入账合计
 	 */
-	@ApiModelProperty(value = "平台入账合计")
+	@Schema(description = "平台入账合计")
 	private BigDecimal platformAccountAmount;
 
 

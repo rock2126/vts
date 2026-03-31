@@ -16,7 +16,7 @@
  */
 package org.trade.payment.dto;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
@@ -31,13 +31,13 @@ public class ExchangeRateSearchDTO {
 	/**
 	 * 货币名称
 	 */
-	@ApiModelProperty(value = "货币名称")
+	@Schema(description = "货币名称")
 	private String currencyName;
 
 	/**
 	 * 货币简称
 	 */
-	@ApiModelProperty(value = "货币编号")
+	@Schema(description = "货币编号")
 	private String currencyCode;
 
 }

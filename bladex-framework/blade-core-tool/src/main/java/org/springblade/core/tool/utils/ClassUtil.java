@@ -1,18 +1,27 @@
-/*
- *      Copyright (c) 2018-2028, DreamLu All rights reserved.
- *
- *  Redistribution and use in source and binary forms, with or without
- *  modification, are permitted provided that the following conditions are met:
- *
- *  Redistributions of source code must retain the above copyright notice,
- *  this list of conditions and the following disclaimer.
- *  Redistributions in binary form must reproduce the above copyright
- *  notice, this list of conditions and the following disclaimer in the
- *  documentation and/or other materials provided with the distribution.
- *  Neither the name of the dreamlu.net developer nor the names of its
- *  contributors may be used to endorse or promote products derived from
- *  this software without specific prior written permission.
- *  Author: DreamLu 卢春梦 (596392912@qq.com)
+/**
+ * BladeX Commercial License Agreement
+ * Copyright (c) 2018-2099, https://bladex.cn. All rights reserved.
+ * <p>
+ * Use of this software is governed by the Commercial License Agreement
+ * obtained after purchasing a license from BladeX.
+ * <p>
+ * 1. This software is for development use only under a valid license
+ * from BladeX.
+ * <p>
+ * 2. Redistribution of this software's source code to any third party
+ * without a commercial license is strictly prohibited.
+ * <p>
+ * 3. Licensees may copyright their own code but cannot use segments
+ * from this software for such purposes. Copyright of this software
+ * remains with BladeX.
+ * <p>
+ * Using this software signifies agreement to this License, and the software
+ * must not be used for illegal purposes.
+ * <p>
+ * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY. The author is
+ * not liable for any claims arising from secondary or illegal development.
+ * <p>
+ * Author: DreamLu (596392912@qq.com)
  */
 package org.springblade.core.tool.utils;
 
@@ -26,7 +35,11 @@ import org.springframework.web.method.HandlerMethod;
 
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * 类操作工具
@@ -125,6 +138,29 @@ public class ClassUtil extends org.springframework.util.ClassUtils {
 		// 获取类上面的Annotation，可能包含组合注解，故采用spring的工具类
 		Class<?> targetClass = method.getDeclaringClass();
 		return AnnotatedElementUtils.isAnnotated(targetClass, annotationType);
+	}
+
+	/**
+	 * 获取类的字段名合集
+	 *
+	 * @param clazz 类
+	 * @param <T>   泛型标记
+	 * @return 字段名合集
+	 */
+	public static <T> Set<String> getClassFieldNames(Class<T> clazz) {
+		Set<String> fieldNames = new HashSet<>();
+		// 循环遍历 clazz 及其父类，获取字段
+		while (clazz != null && clazz != Object.class) {
+			Field[] fields = clazz.getDeclaredFields(); // 获取当前类的所有字段
+			fieldNames.addAll(
+				Set.of(fields)   // 使用 Set.of() 创建不可变集合
+					.stream()
+					.map(Field::getName) // 提取字段名
+					.collect(Collectors.toSet()) // 收集成 Set
+			);
+			clazz = (Class<T>) clazz.getSuperclass(); // 获取父类
+		}
+		return fieldNames;
 	}
 
 }

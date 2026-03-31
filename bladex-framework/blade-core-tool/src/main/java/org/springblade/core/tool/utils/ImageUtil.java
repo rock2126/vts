@@ -1,23 +1,31 @@
-/*
- *      Copyright (c) 2018-2028, Chill Zhuang All rights reserved.
- *
- *  Redistribution and use in source and binary forms, with or without
- *  modification, are permitted provided that the following conditions are met:
- *
- *  Redistributions of source code must retain the above copyright notice,
- *  this list of conditions and the following disclaimer.
- *  Redistributions in binary form must reproduce the above copyright
- *  notice, this list of conditions and the following disclaimer in the
- *  documentation and/or other materials provided with the distribution.
- *  Neither the name of the dreamlu.net developer nor the names of its
- *  contributors may be used to endorse or promote products derived from
- *  this software without specific prior written permission.
- *  Author: Chill 庄骞 (smallchill@163.com)
+/**
+ * BladeX Commercial License Agreement
+ * Copyright (c) 2018-2099, https://bladex.cn. All rights reserved.
+ * <p>
+ * Use of this software is governed by the Commercial License Agreement
+ * obtained after purchasing a license from BladeX.
+ * <p>
+ * 1. This software is for development use only under a valid license
+ * from BladeX.
+ * <p>
+ * 2. Redistribution of this software's source code to any third party
+ * without a commercial license is strictly prohibited.
+ * <p>
+ * 3. Licensees may copyright their own code but cannot use segments
+ * from this software for such purposes. Copyright of this software
+ * remains with BladeX.
+ * <p>
+ * Using this software signifies agreement to this License, and the software
+ * must not be used for illegal purposes.
+ * <p>
+ * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY. The author is
+ * not liable for any claims arising from secondary or illegal development.
+ * <p>
+ * Author: Chill Zhuang (bladejava@qq.com)
  */
 package org.springblade.core.tool.utils;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springblade.core.tool.support.IMultiOutputStream;
 import org.springblade.core.tool.support.ImagePosition;
 
@@ -34,21 +42,13 @@ import java.net.URL;
  *
  * @author Chill
  */
+@Slf4j
 public final class ImageUtil {
-
-	/**
-	 * Logger for this class
-	 */
-	private static Logger LOGGER = LoggerFactory.getLogger(ImageUtil.class);
 
 	/**
 	 * 默认输出图片类型
 	 */
 	public static final String DEFAULT_IMG_TYPE = "JPEG";
-
-	private ImageUtil() {
-
-	}
 
 	/**
 	 * 转换输入流到byte
@@ -74,7 +74,7 @@ public final class ImageUtil {
 		try {
 			return ImageIO.read(new File(srcImageFile));
 		} catch (IOException e) {
-			LOGGER.error("Error readImage", e);
+			log.error("Error readImage", e);
 		}
 		return null;
 	}
@@ -89,7 +89,7 @@ public final class ImageUtil {
 		try {
 			return ImageIO.read(srcImageFile);
 		} catch (IOException e) {
-			LOGGER.error("Error readImage", e);
+			log.error("Error readImage", e);
 		}
 		return null;
 	}
@@ -104,7 +104,7 @@ public final class ImageUtil {
 		try {
 			return ImageIO.read(srcInputStream);
 		} catch (IOException e) {
-			LOGGER.error("Error readImage", e);
+			log.error("Error readImage", e);
 		}
 		return null;
 	}
@@ -119,7 +119,7 @@ public final class ImageUtil {
 		try {
 			return ImageIO.read(url);
 		} catch (IOException e) {
-			LOGGER.error("Error readImage", e);
+			log.error("Error readImage", e);
 		}
 		return null;
 	}
@@ -134,7 +134,7 @@ public final class ImageUtil {
 	 * @param scale  缩放比例
 	 * @param flag   缩放选择:true 放大; false 缩小;
 	 */
-	public final static void zoomScale(BufferedImage src, OutputStream output, String type, double scale, boolean flag) {
+	public static void zoomScale(BufferedImage src, OutputStream output, String type, double scale, boolean flag) {
 		try {
 			// 得到源图宽
 			int width = src.getWidth();
@@ -160,7 +160,7 @@ public final class ImageUtil {
 
 			output.close();
 		} catch (IOException e) {
-			LOGGER.error("Error in zoom image", e);
+			log.error("Error in zoom image", e);
 		}
 	}
 
@@ -175,7 +175,7 @@ public final class ImageUtil {
 	 * @param bb        比例不对时是否需要补白：true为补白; false为不补白;
 	 * @param fillColor 填充色，null时为Color.WHITE
 	 */
-	public final static void zoomFixed(BufferedImage src, OutputStream output, String type, int height, int width, boolean bb, Color fillColor) {
+	public static void zoomFixed(BufferedImage src, OutputStream output, String type, int height, int width, boolean bb, Color fillColor) {
 		try {
 			double ratio = 0.0;
 			Image itemp = src.getScaledInstance(width, height, BufferedImage.SCALE_SMOOTH);
@@ -208,7 +208,7 @@ public final class ImageUtil {
 			// 关闭流
 			output.close();
 		} catch (IOException e) {
-			LOGGER.error("Error in zoom image", e);
+			log.error("Error in zoom image", e);
 		}
 	}
 
@@ -223,7 +223,7 @@ public final class ImageUtil {
 	 * @param width  目标切片宽度
 	 * @param height 目标切片高度
 	 */
-	public final static void crop(BufferedImage src, OutputStream output, String type, int x, int y, int width, int height) {
+	public static void crop(BufferedImage src, OutputStream output, String type, int x, int y, int width, int height) {
 		try {
 			// 源图宽度
 			int srcWidth = src.getWidth();
@@ -244,7 +244,7 @@ public final class ImageUtil {
 				output.close();
 			}
 		} catch (Exception e) {
-			LOGGER.error("Error in cut image", e);
+			log.error("Error in cut image", e);
 		}
 	}
 
@@ -257,7 +257,7 @@ public final class ImageUtil {
 	 * @param prows 目标切片行数。默认2，必须是范围 [1, 20] 之内
 	 * @param pcols 目标切片列数。默认2，必须是范围 [1, 20] 之内
 	 */
-	public final static void sliceWithNumber(BufferedImage src, IMultiOutputStream mos, String type, int prows, int pcols) {
+	public static void sliceWithNumber(BufferedImage src, IMultiOutputStream mos, String type, int prows, int pcols) {
 		try {
 			int rows = prows <= 0 || prows > 20 ? 2 : prows;
 			int cols = pcols <= 0 || pcols > 20 ? 2 : pcols;
@@ -291,7 +291,7 @@ public final class ImageUtil {
 				}
 			}
 		} catch (Exception e) {
-			LOGGER.error("Error in slice image", e);
+			log.error("Error in slice image", e);
 		}
 	}
 
@@ -304,7 +304,7 @@ public final class ImageUtil {
 	 * @param pdestWidth  目标切片宽度。默认200
 	 * @param pdestHeight 目标切片高度。默认150
 	 */
-	public final static void sliceWithSize(BufferedImage src, IMultiOutputStream mos, String type, int pdestWidth, int pdestHeight) {
+	public static void sliceWithSize(BufferedImage src, IMultiOutputStream mos, String type, int pdestWidth, int pdestHeight) {
 		try {
 			int destWidth = pdestWidth <= 0 ? 200 : pdestWidth;
 			int destHeight = pdestHeight <= 0 ? 150 : pdestHeight;
@@ -338,7 +338,7 @@ public final class ImageUtil {
 				}
 			}
 		} catch (Exception e) {
-			LOGGER.error("Error in slice image", e);
+			log.error("Error in slice image", e);
 		}
 	}
 
@@ -349,14 +349,14 @@ public final class ImageUtil {
 	 * @param formatName 包含格式非正式名称的 String：如JPG、JPEG、GIF等
 	 * @param output     目标图像地址
 	 */
-	public final static void convert(BufferedImage src, OutputStream output, String formatName) {
+	public static void convert(BufferedImage src, OutputStream output, String formatName) {
 		try {
 			// 输出为文件
 			ImageIO.write(src, formatName, output);
 			// 关闭流
 			output.close();
 		} catch (Exception e) {
-			LOGGER.error("Error in convert image", e);
+			log.error("Error in convert image", e);
 		}
 	}
 
@@ -365,9 +365,9 @@ public final class ImageUtil {
 	 *
 	 * @param src    源图像地址
 	 * @param output 目标图像地址
-	 * @param type      类型
+	 * @param type   类型
 	 */
-	public final static void gray(BufferedImage src, OutputStream output, String type) {
+	public static void gray(BufferedImage src, OutputStream output, String type) {
 		try {
 			ColorSpace cs = ColorSpace.getInstance(ColorSpace.CS_GRAY);
 			ColorConvertOp op = new ColorConvertOp(cs, null);
@@ -377,7 +377,7 @@ public final class ImageUtil {
 			// 关闭流
 			output.close();
 		} catch (IOException e) {
-			LOGGER.error("Error in gray image", e);
+			log.error("Error in gray image", e);
 		}
 	}
 
@@ -386,7 +386,7 @@ public final class ImageUtil {
 	 *
 	 * @param src      源图像
 	 * @param output   输出流
-	 * @param type      类型
+	 * @param type     类型
 	 * @param text     水印文字
 	 * @param font     水印的字体
 	 * @param color    水印的字体颜色
@@ -395,7 +395,7 @@ public final class ImageUtil {
 	 * @param y        修正值
 	 * @param alpha    透明度：alpha 必须是范围 [0.0, 1.0] 之内（包含边界值）的一个浮点数字
 	 */
-	public final static void textStamp(BufferedImage src, OutputStream output, String type, String text, Font font, Color color
+	public static void textStamp(BufferedImage src, OutputStream output, String type, String text, Font font, Color color
 		, int position, int x, int y, float alpha) {
 		try {
 			int width = src.getWidth(null);
@@ -416,7 +416,7 @@ public final class ImageUtil {
 			// 关闭流
 			output.close();
 		} catch (Exception e) {
-			LOGGER.error("Error in textStamp image", e);
+			log.error("Error in textStamp image", e);
 		}
 	}
 
@@ -425,14 +425,14 @@ public final class ImageUtil {
 	 *
 	 * @param src      源图像
 	 * @param output   输出流
-	 * @param type      类型
+	 * @param type     类型
 	 * @param stamp    水印图片
 	 * @param position 水印位置 {@link ImagePosition}
 	 * @param x        修正值
 	 * @param y        修正值
 	 * @param alpha    透明度：alpha 必须是范围 [0.0, 1.0] 之内（包含边界值）的一个浮点数字
 	 */
-	public final static void imageStamp(BufferedImage src, OutputStream output, String type, BufferedImage stamp
+	public static void imageStamp(BufferedImage src, OutputStream output, String type, BufferedImage stamp
 		, int position, int x, int y, float alpha) {
 		try {
 			int width = src.getWidth();
@@ -454,7 +454,7 @@ public final class ImageUtil {
 			// 关闭流
 			output.close();
 		} catch (Exception e) {
-			LOGGER.error("Error imageStamp", e);
+			log.error("Error imageStamp", e);
 		}
 	}
 
@@ -464,10 +464,10 @@ public final class ImageUtil {
 	 * @param text text
 	 * @return int
 	 */
-	public final static int calcTextWidth(String text) {
+	public static int calcTextWidth(String text) {
 		int length = 0;
 		for (int i = 0; i < text.length(); i++) {
-			if (new String(text.charAt(i) + "").getBytes().length > 1) {
+			if ((text.charAt(i) + "").getBytes().length > 1) {
 				length += 2;
 			} else {
 				length += 1;
@@ -478,9 +478,10 @@ public final class ImageUtil {
 
 	/**
 	 * 默认字符串
-	 * @param str 字符串
+	 *
+	 * @param str        字符串
 	 * @param defaultStr 默认值
-	 * @return
+	 * @return String
 	 */
 	public static String defaultString(String str, String defaultStr) {
 		return ((str == null) ? defaultStr : str);

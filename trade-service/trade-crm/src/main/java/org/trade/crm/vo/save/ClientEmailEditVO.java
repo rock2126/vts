@@ -16,11 +16,11 @@
  */
 package org.trade.crm.vo.save;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 
 /**
@@ -37,20 +37,20 @@ public class ClientEmailEditVO implements Serializable {
 	 * 旧邮箱验证码
 	 */
 	@NotNull(message = "{param.not_null}")
-	@ApiModelProperty(value = "旧邮箱验证码", required = true)
+	@Schema(description = "旧邮箱验证码", requiredMode = Schema.RequiredMode.REQUIRED)
 	private Integer oldEmailCode;
 
 	/**
 	 * 新邮箱验证码
 	 */
 	@NotNull(message = "{param.not_null}")
-	@ApiModelProperty(value = "新邮箱验证码", required = true)
+	@Schema(description = "新邮箱验证码", requiredMode = Schema.RequiredMode.REQUIRED)
 	private Integer newEmailCode;
 
 	/**
 	 * 新邮箱
 	 */
 	@NotBlank(message = "{param.not_null}")
-	@ApiModelProperty(value = "新邮箱", required = true)
+	@Schema(description = "新邮箱", requiredMode = Schema.RequiredMode.REQUIRED)
 	private String newEmail;
 }

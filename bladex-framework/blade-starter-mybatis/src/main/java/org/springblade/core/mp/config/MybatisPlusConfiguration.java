@@ -1,28 +1,43 @@
-/*
- *      Copyright (c) 2018-2028, Chill Zhuang All rights reserved.
- *
- *  Redistribution and use in source and binary forms, with or without
- *  modification, are permitted provided that the following conditions are met:
- *
- *  Redistributions of source code must retain the above copyright notice,
- *  this list of conditions and the following disclaimer.
- *  Redistributions in binary form must reproduce the above copyright
- *  notice, this list of conditions and the following disclaimer in the
- *  documentation and/or other materials provided with the distribution.
- *  Neither the name of the dreamlu.net developer nor the names of its
- *  contributors may be used to endorse or promote products derived from
- *  this software without specific prior written permission.
- *  Author: Chill 庄骞 (smallchill@163.com)
+/**
+ * BladeX Commercial License Agreement
+ * Copyright (c) 2018-2099, https://bladex.cn. All rights reserved.
+ * <p>
+ * Use of this software is governed by the Commercial License Agreement
+ * obtained after purchasing a license from BladeX.
+ * <p>
+ * 1. This software is for development use only under a valid license
+ * from BladeX.
+ * <p>
+ * 2. Redistribution of this software's source code to any third party
+ * without a commercial license is strictly prohibited.
+ * <p>
+ * 3. Licensees may copyright their own code but cannot use segments
+ * from this software for such purposes. Copyright of this software
+ * remains with BladeX.
+ * <p>
+ * Using this software signifies agreement to this License, and the software
+ * must not be used for illegal purposes.
+ * <p>
+ * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY. The author is
+ * not liable for any claims arising from secondary or illegal development.
+ * <p>
+ * Author: Chill Zhuang (bladejava@qq.com)
  */
 package org.springblade.core.mp.config;
 
+import com.baomidou.mybatisplus.autoconfigure.MybatisPlusProperties.CoreConfiguration;
+import com.baomidou.mybatisplus.autoconfigure.MybatisPlusPropertiesCustomizer;
 import com.baomidou.mybatisplus.core.injector.ISqlInjector;
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.handler.TenantLineHandler;
+import com.baomidou.mybatisplus.extension.plugins.inner.DataChangeRecorderInnerInterceptor;
+import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.TenantLineInnerInterceptor;
 import lombok.AllArgsConstructor;
 import net.sf.jsqlparser.expression.Expression;
 import net.sf.jsqlparser.expression.StringValue;
+import org.apache.ibatis.logging.Log;
+import org.apache.ibatis.logging.nologging.NoLoggingImpl;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springblade.core.launch.props.BladePropertySource;
 import org.springblade.core.mp.injector.BladeSqlInjector;
@@ -59,6 +74,28 @@ import java.util.List;
 public class MybatisPlusConfiguration implements WebMvcConfigurer {
 
 	/**
+	 * 分页拦截器
+	 */
+	@Bean
+	@ConditionalOnMissingBean(PaginationInnerInterceptor.class)
+	public PaginationInnerInterceptor paginationInnerInterceptor(ObjectProvider<QueryInterceptor[]> queryInterceptors,
+																 MybatisPlusProperties mybatisPlusProperties) {
+		// 配置分页拦截器
+		BladePaginationInterceptor paginationInterceptor = new BladePaginationInterceptor();
+		// 配置自定义查询拦截器
+		QueryInterceptor[] queryInterceptorArray = queryInterceptors.getIfAvailable();
+		if (ObjectUtil.isNotEmpty(queryInterceptorArray)) {
+			AnnotationAwareOrderComparator.sort(queryInterceptorArray);
+			paginationInterceptor.setQueryInterceptors(queryInterceptorArray);
+		}
+		// 设置分页详细参数
+		paginationInterceptor.setMaxLimit(mybatisPlusProperties.getPageLimit());
+		paginationInterceptor.setOverflow(mybatisPlusProperties.getOverflow());
+		paginationInterceptor.setOptimizeJoin(mybatisPlusProperties.getOptimizeJoin());
+		return paginationInterceptor;
+	}
+
+	/**
 	 * 租户拦截器
 	 */
 	@Bean
@@ -78,30 +115,35 @@ public class MybatisPlusConfiguration implements WebMvcConfigurer {
 	}
 
 	/**
+	 * 数据变更拦截器
+	 */
+	@Bean
+	@ConditionalOnMissingBean(DataChangeRecorderInnerInterceptor.class)
+	public DataChangeRecorderInnerInterceptor dataChangeRecorderInnerInterceptor() {
+		return new DataChangeRecorderInnerInterceptor();
+	}
+
+	/**
 	 * mybatis-plus 拦截器集合
 	 */
 	@Bean
 	@ConditionalOnMissingBean(MybatisPlusInterceptor.class)
-	public MybatisPlusInterceptor mybatisPlusInterceptor(ObjectProvider<QueryInterceptor[]> queryInterceptors,
+	public MybatisPlusInterceptor mybatisPlusInterceptor(PaginationInnerInterceptor paginationInterceptor,
 														 TenantLineInnerInterceptor tenantLineInnerInterceptor,
+														 DataChangeRecorderInnerInterceptor dataChangeRecorderInnerInterceptor,
 														 MybatisPlusProperties mybatisPlusProperties) {
 		MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();
+		// 配置分页拦截器
+		interceptor.addInnerInterceptor(paginationInterceptor);
 		// 配置租户拦截器
 		if (mybatisPlusProperties.getTenantMode()) {
 			interceptor.addInnerInterceptor(tenantLineInnerInterceptor);
 		}
-		// 配置分页拦截器
-		BladePaginationInterceptor paginationInterceptor = new BladePaginationInterceptor();
-		// 配置自定义查询拦截器
-		QueryInterceptor[] queryInterceptorArray = queryInterceptors.getIfAvailable();
-		if (ObjectUtil.isNotEmpty(queryInterceptorArray)) {
-			AnnotationAwareOrderComparator.sort(queryInterceptorArray);
-			paginationInterceptor.setQueryInterceptors(queryInterceptorArray);
+		// 配置数据变更拦截器
+		if (mybatisPlusProperties.getRecordMode()) {
+			dataChangeRecorderInnerInterceptor.setBatchUpdateLimit(mybatisPlusProperties.getBatchUpdateLimit());
+			interceptor.addInnerInterceptor(dataChangeRecorderInnerInterceptor);
 		}
-		paginationInterceptor.setMaxLimit(mybatisPlusProperties.getPageLimit());
-		paginationInterceptor.setOverflow(mybatisPlusProperties.getOverflow());
-		paginationInterceptor.setOptimizeJoin(mybatisPlusProperties.getOptimizeJoin());
-		interceptor.addInnerInterceptor(paginationInterceptor);
 		return interceptor;
 	}
 
@@ -128,6 +170,22 @@ public class MybatisPlusConfiguration implements WebMvcConfigurer {
 	@Override
 	public void addArgumentResolvers(List<HandlerMethodArgumentResolver> argumentResolvers) {
 		argumentResolvers.add(new PageArgumentResolver());
+	}
+
+	/**
+	 * 关闭 mybatis 默认日志
+	 */
+	@Bean
+	public MybatisPlusPropertiesCustomizer mybatisPlusPropertiesCustomizer() {
+		return properties -> {
+			CoreConfiguration configuration = properties.getConfiguration();
+			if (configuration != null) {
+				Class<? extends Log> logImpl = configuration.getLogImpl();
+				if (logImpl == null) {
+					configuration.setLogImpl(NoLoggingImpl.class);
+				}
+			}
+		};
 	}
 
 }

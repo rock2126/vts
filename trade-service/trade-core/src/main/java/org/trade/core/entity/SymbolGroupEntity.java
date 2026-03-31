@@ -18,17 +18,16 @@ package org.trade.core.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.lang.Boolean;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 
-import javax.validation.constraints.Max;
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.Size;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import java.io.Serializable;
 
 /**
@@ -39,7 +38,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("trade_symbol_group")
-@ApiModel(value = "SymbolGroup对象", description = "交易品种组")
+@Schema(description = "SymbolGroup对象", description = "交易品种组")
 public class SymbolGroupEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;
@@ -47,7 +46,7 @@ public class SymbolGroupEntity implements Serializable {
 	 * 主键
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主键")
+	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 
@@ -55,19 +54,19 @@ public class SymbolGroupEntity implements Serializable {
 	 * 父级ID
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "父级ID")
+	@Schema(description = "父级ID")
 	private Long parentId;
 	/**
 	 * 组名称
 	 */
 	@Size(max = 100)	// 限制最大长度
 	@NotBlank(message = "{param.not_null}")
-	@ApiModelProperty(value = "组名称", required = true)
+	@Schema(description = "组名称", requiredMode = Schema.RequiredMode.REQUIRED)
 	private String groupName;
 	/**
 	 * 备注
 	 */
-	@ApiModelProperty(value = "备注")
+	@Schema(description = "备注")
 	private String remark;
 
 }

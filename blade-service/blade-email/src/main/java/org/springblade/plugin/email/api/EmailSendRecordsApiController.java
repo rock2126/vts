@@ -19,9 +19,9 @@ package org.springblade.plugin.email.api;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.mp.support.Condition;
@@ -36,21 +36,21 @@ import org.springblade.plugin.email.vo.EmailSendRecordsVO;
 import org.springframework.beans.BeanUtils;
 import org.springframework.web.bind.annotation.*;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 
 @RestController
 @AllArgsConstructor
 @RequestMapping("emailApi/emailSend")
-@Api(value = "发送邮件", tags = "发送邮件")
+@Tag(name = "发送邮件", name = "发送邮件")
 public class EmailSendRecordsApiController extends BladeController {
 
 	private final IEmailSendRecordsService emailSendRecordsService;
 
 
 	@GetMapping("/detail")
-	@ApiOperation(value = "站内信发送记录详情", notes = "传入ID")
-	public R<EmailSendRecordsVO> detail(@ApiParam(value = "发送站内信ID", required = true) @RequestParam Long id) {
+	@Operation(summary = "站内信发送记录详情", description = "传入ID")
+	public R<EmailSendRecordsVO> detail(@Parameter(description = "发送站内信ID", required = true) @RequestParam Long id) {
 		QueryWrapper<EmailSendRecordsEntity> queryOneWrapper = new QueryWrapper<>();
 		queryOneWrapper.eq("id", id);
 		EmailSendRecordsEntity detail = emailSendRecordsService.getOne(queryOneWrapper);
@@ -61,7 +61,7 @@ public class EmailSendRecordsApiController extends BladeController {
 
 
 	@GetMapping("/list")
-	@ApiOperation(value = "发送邮件-分页", notes = "传入邮件发送对象")
+	@Operation(summary = "发送邮件-分页", description = "传入邮件发送对象")
 	public R<IPage<EmailSendRecordsVO>> page(EmailSendRecordDTO emailSendRecordDTO, Query query) {
 		IPage<EmailSendRecordsVO> pages = emailSendRecordsService.selectEmailSendRecordsPage(Condition.getPage(query), emailSendRecordDTO);
 		return R.data(pages);
@@ -70,7 +70,7 @@ public class EmailSendRecordsApiController extends BladeController {
 
 
 	@PostMapping("/save")
-	@ApiOperation(value = "新建邮件-新增", notes = "传入emailSendRecordAddDTO")
+	@Operation(summary = "新建邮件-新增", description = "传入emailSendRecordAddDTO")
 	public R save(@Valid @RequestBody EmailSendRecordAddDTO emailSendRecordAddDTO) {
 		return R.status(emailSendRecordsService.saveOrUpdate(emailSendRecordAddDTO));
 	}
@@ -79,8 +79,8 @@ public class EmailSendRecordsApiController extends BladeController {
 	 * 消息模版 删除
 	 */
 	@PostMapping("/remove")
-	@ApiOperation(value = "邮件发送记录-删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	@Operation(summary = "邮件发送记录-删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		return R.status(emailSendRecordsService.removeByIds(Func.toLongList(ids)));
 	}
 

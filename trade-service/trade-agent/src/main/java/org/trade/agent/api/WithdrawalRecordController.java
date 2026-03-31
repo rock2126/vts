@@ -17,8 +17,8 @@
 package org.trade.agent.api;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.mp.support.Condition;
@@ -40,7 +40,7 @@ import org.trade.agent.service.IWithdrawalRecordService;
 import org.trade.agent.vo.WithdrawalRecordCountVO;
 import org.trade.agent.vo.WithdrawalRecordVO;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 /**
  * 提现记录表 控制器
@@ -51,13 +51,13 @@ import javax.validation.Valid;
 @RestController
 @AllArgsConstructor
 @RequestMapping("agentApi/withdrawalRecord")
-@Api(value = "运营后台提现记录", tags = "运营后台提现记录")
+@Tag(name = "运营后台提现记录", name = "运营后台提现记录")
 public class WithdrawalRecordController extends BladeController {
 
 	private final IWithdrawalRecordService withdrawalRecordService;
 
 	@GetMapping("/count")
-	@ApiOperation(value = "未提已提佣金统计", notes = "传入withdrawalRecord")
+	@Operation(summary = "未提已提佣金统计", description = "传入withdrawalRecord")
 	public R<WithdrawalRecordCountVO> withdrawalRecordCount(WithdrawalRecordDTO withdrawalRecordDTO) {
 		WithdrawalRecordCountVO withdrawalRecordCountVO = withdrawalRecordService.withdrawalRecordCount(withdrawalRecordDTO);
 		return R.data(withdrawalRecordCountVO);
@@ -67,7 +67,7 @@ public class WithdrawalRecordController extends BladeController {
 	 * 提现记录表 自定义分页
 	 */
 	@GetMapping("/page")
-	@ApiOperation(value = "分页", notes = "传入withdrawalRecord")
+	@Operation(summary = "分页", description = "传入withdrawalRecord")
 	public R<IPage<WithdrawalRecordVO>> page(WithdrawalRecordDTO withdrawalRecordDTO, Query query) {
 		withdrawalRecordDTO.setSourceType(SourceEnum.MANAGER);
 		withdrawalRecordDTO.setTransactionType(TransactionTypeEnum.OUT);
@@ -76,7 +76,7 @@ public class WithdrawalRecordController extends BladeController {
 	}
 
 	@PostMapping("/refuseOrPass")
-	@ApiOperation(value = "拒绝/通过", notes = "传入withdrawalRecord")
+	@Operation(summary = "拒绝/通过", description = "传入withdrawalRecord")
 	public R refuseOrPass(@Valid @RequestBody WithdrawalRecordAuditDTO withdrawalRecordAuditDTO) {
 		return R.status(withdrawalRecordService.refuseOrPass(withdrawalRecordAuditDTO));
 	}

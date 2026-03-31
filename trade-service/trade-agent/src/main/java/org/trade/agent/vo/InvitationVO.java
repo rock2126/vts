@@ -16,7 +16,7 @@
  */
 package org.trade.agent.vo;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.trade.agent.entity.InvitationEntity;
@@ -28,10 +28,10 @@ import org.trade.agent.enums.UserTypeEnum;
 public class InvitationVO extends InvitationEntity {
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty(value = "邀请链接参数名+参数")
+	@Schema(description = "邀请链接参数名+参数")
 	private String invitationLink;
 
-	@ApiModelProperty(value = "邀请用户类型")
+	@Schema(description = "邀请用户类型")
 	private UserTypeEnum userType;
 
 }

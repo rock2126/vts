@@ -17,12 +17,12 @@
 package org.trade.core.vo;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.trade.core.entity.HolidayEntity;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import java.util.Date;
 
 /**
@@ -39,18 +39,18 @@ public class SymbolHolidayVO extends HolidayEntity {
 	/**
 	 * 交易品种路径
 	 */
-	@ApiModelProperty(value = "交易品种路径")
+	@Schema(description = "交易品种路径")
 	private String symbolPathStr;
 
 	/**
 	 * 交易品种
 	 */
-	@ApiModelProperty(value = "交易品种")
+	@Schema(description = "交易品种")
 	private String symbol;
 
 	/**
 	 * 交易品种文件夹路径
 	 */
-	@ApiModelProperty(value = "交易品种文件夹路径")
+	@Schema(description = "交易品种文件夹路径")
 	private String symbolPath;
 }

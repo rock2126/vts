@@ -17,8 +17,7 @@
 package org.springblade.resource.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.springblade.core.tenant.mp.TenantEntity;
@@ -31,7 +30,7 @@ import org.springblade.core.tenant.mp.TenantEntity;
 @Data
 @TableName("blade_attach")
 @EqualsAndHashCode(callSuper = true)
-@ApiModel(value = "Attach对象", description = "附件表")
+@Schema(description = "Attach对象", description = "附件表")
 public class Attach extends TenantEntity {
 
 	private static final long serialVersionUID = 1L;
@@ -39,32 +38,32 @@ public class Attach extends TenantEntity {
 	/**
 	 * 附件地址
 	 */
-	@ApiModelProperty(value = "附件地址")
+	@Schema(description = "附件地址")
 	private String link;
 	/**
 	 * 附件域名
 	 */
-	@ApiModelProperty(value = "附件域名")
+	@Schema(description = "附件域名")
 	private String domainUrl;
 	/**
 	 * 附件名称
 	 */
-	@ApiModelProperty(value = "附件名称")
+	@Schema(description = "附件名称")
 	private String name;
 	/**
 	 * 附件原名
 	 */
-	@ApiModelProperty(value = "附件原名")
+	@Schema(description = "附件原名")
 	private String originalName;
 	/**
 	 * 附件拓展名
 	 */
-	@ApiModelProperty(value = "附件拓展名")
+	@Schema(description = "附件拓展名")
 	private String extension;
 	/**
 	 * 附件大小
 	 */
-	@ApiModelProperty(value = "附件大小")
+	@Schema(description = "附件大小")
 	private Long attachSize;
 
 

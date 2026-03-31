@@ -18,9 +18,9 @@ package org.trade.market.api;
 
 import com.alibaba.fastjson.JSONArray;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springblade.core.boot.ctrl.BladeController;
@@ -50,7 +50,7 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 @RequestMapping("marketApi/price")
-@Api(value = "报价数据", tags = "报价数据接口")
+@Tag(name = "报价数据", name = "报价数据接口")
 public class PriceApiController extends BladeController {
 
 	/**
@@ -58,9 +58,9 @@ public class PriceApiController extends BladeController {
 	 */
 	@GetMapping("/symbol")
 	@ApiOperationSupport(order = 10)
-	@ApiOperation(value = "查询时间段交易品种价格数据", notes = "返回数据格式：timestamp(时间), bid(买盘[卖价]), ask(卖盘[买价]), ds(行情源), symbol(行情源品种), dsTime(行情源时间)")
-	public R<JSONArray> symbolPrice(@ApiParam(value = "交易品种", required = true) @RequestParam String symbol,
-									@ApiParam(value = "开始时间") @RequestParam(required = false) Long queryTime) throws IOException {
+	@Operation(summary = "查询时间段交易品种价格数据", description = "返回数据格式：timestamp(时间), bid(买盘[卖价]), ask(卖盘[买价]), ds(行情源), symbol(行情源品种), dsTime(行情源时间)")
+	public R<JSONArray> symbolPrice(@Parameter(description = "交易品种", required = true) @RequestParam String symbol,
+									@Parameter(description = "开始时间") @RequestParam(required = false) Long queryTime) throws IOException {
 		long fileTime = queryTime - (queryTime % (60*60*1000));
 		String filePath = "/price/" + symbol + "/price-" + symbol + "-" + fileTime + ".json";
 		// 文件不存在直接返回null

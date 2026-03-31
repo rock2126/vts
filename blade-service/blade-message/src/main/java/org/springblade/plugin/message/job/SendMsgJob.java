@@ -5,7 +5,7 @@ import org.springblade.plugin.message.service.IMessageSendRecordsService;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 @Component
 @Slf4j

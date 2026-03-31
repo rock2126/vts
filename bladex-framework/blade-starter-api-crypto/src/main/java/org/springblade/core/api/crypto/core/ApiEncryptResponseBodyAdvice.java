@@ -1,16 +1,15 @@
 package org.springblade.core.api.crypto.core;
 
-import lombok.RequiredArgsConstructor;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
-import org.springblade.core.api.crypto.annotation.crypto.ApiCrypto;
 import org.springblade.core.api.crypto.annotation.encrypt.ApiEncrypt;
 import org.springblade.core.api.crypto.bean.CryptoInfoBean;
 import org.springblade.core.api.crypto.config.ApiCryptoProperties;
 import org.springblade.core.api.crypto.exception.EncryptBodyFailException;
 import org.springblade.core.api.crypto.util.ApiCryptoUtil;
-import org.springblade.core.tool.api.R;
+import org.springblade.core.tool.jackson.BladeJacksonProperties;
 import org.springblade.core.tool.jackson.JsonUtil;
-import org.springblade.core.tool.utils.AesUtil;
 import org.springblade.core.tool.utils.ClassUtil;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -22,9 +21,6 @@ import org.springframework.http.server.ServerHttpResponse;
 import org.springframework.lang.NonNull;
 import org.springframework.lang.Nullable;
 import org.springframework.web.bind.annotation.ControllerAdvice;
-import org.springframework.web.context.request.RequestAttributes;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyAdvice;
 
 
@@ -41,49 +37,36 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyAdvice;
 @Order(1)
 @AutoConfiguration
 @ControllerAdvice
-@RequiredArgsConstructor
 @ConditionalOnProperty(value = ApiCryptoProperties.PREFIX + ".enabled", havingValue = "true", matchIfMissing = true)
 public class ApiEncryptResponseBodyAdvice implements ResponseBodyAdvice<Object> {
-	private final ApiCryptoProperties properties;
+	private final ApiCryptoProperties apiCryptoProperties;
+	private final ObjectMapper objectMapper;
 
-
-	private boolean checkRequestAttribute() {
-		RequestAttributes attributes = RequestContextHolder.getRequestAttributes();
-		if (attributes instanceof ServletRequestAttributes) {
-			ServletRequestAttributes servletAttributes = (ServletRequestAttributes) attributes;
-			return Boolean.TRUE.equals(servletAttributes.getAttribute("NEED_ENCRYPT", RequestAttributes.SCOPE_REQUEST));
-		}
-		return false;
+	public ApiEncryptResponseBodyAdvice(ApiCryptoProperties apiCryptoProperties, BladeJacksonProperties bladeJacksonProperties) {
+		this.apiCryptoProperties = apiCryptoProperties;
+		this.objectMapper = JsonUtil.getInstance(bladeJacksonProperties);
 	}
 
 	@Override
 	public boolean supports(MethodParameter returnType, @NonNull Class converterType) {
-		boolean isAnnotated = ClassUtil.isAnnotated(returnType.getMethod(), ApiEncrypt.class) || checkRequestAttribute();
-		return isAnnotated;
+		return ClassUtil.isAnnotated(returnType.getMethod(), ApiEncrypt.class);
 	}
 
-
+	@SneakyThrows
 	@Nullable
 	@Override
 	public Object beforeBodyWrite(Object body, @NonNull MethodParameter returnType, @NonNull MediaType selectedContentType,
-
 								  @NonNull Class selectedConverterType, @NonNull ServerHttpRequest request, @NonNull ServerHttpResponse response) {
 		if (body == null) {
 			return null;
 		}
-		try {
-			response.getHeaders().setContentType(MediaType.TEXT_PLAIN);
-			CryptoInfoBean cryptoInfoBean = ApiCryptoUtil.getEncryptInfo(returnType);
-			if (cryptoInfoBean != null) {
-				byte[] bodyJsonBytes = JsonUtil.toJsonAsBytes(body);
-				return ApiCryptoUtil.encryptData(properties, bodyJsonBytes, cryptoInfoBean);
-			} else {
-				byte[] bodyJsonBytes = JsonUtil.toJsonAsBytes(body);
-				return AesUtil.encryptToBase64(bodyJsonBytes,properties.getAesKey());
-			}
-		} catch (Exception e) {
-			throw new EncryptBodyFailException(e.getMessage());
+		response.getHeaders().setContentType(MediaType.TEXT_PLAIN);
+		CryptoInfoBean cryptoInfoBean = ApiCryptoUtil.getEncryptInfo(returnType);
+		if (cryptoInfoBean != null) {
+			byte[] bodyJsonBytes = objectMapper.writeValueAsBytes(body);
+			return ApiCryptoUtil.encryptData(apiCryptoProperties, bodyJsonBytes, cryptoInfoBean);
 		}
+		throw new EncryptBodyFailException();
 	}
 
 }

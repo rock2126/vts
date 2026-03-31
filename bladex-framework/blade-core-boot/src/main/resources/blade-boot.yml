@@ -19,6 +19,22 @@ server:
 
 #spring配置
 spring:
+  task:
+    execution:
+      # 线程名前缀
+      thread-name-prefix: BladeAsync-
+      # 线程池配置
+      pool:
+        # 核心线程数
+        core-size: 5
+        # 最大线程数
+        max-size: 10
+        # 队列容量
+        queue-capacity: 25
+        # 允许核心线程超时
+        allow-core-thread-timeout: true
+        # 线程保持存活时间
+        keep-alive: 60s
   servlet:
     multipart:
       enabled: true

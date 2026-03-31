@@ -1,27 +1,43 @@
-/*
- *      Copyright (c) 2018-2028, DreamLu All rights reserved.
- *
- *  Redistribution and use in source and binary forms, with or without
- *  modification, are permitted provided that the following conditions are met:
- *
- *  Redistributions of source code must retain the above copyright notice,
- *  this list of conditions and the following disclaimer.
- *  Redistributions in binary form must reproduce the above copyright
- *  notice, this list of conditions and the following disclaimer in the
- *  documentation and/or other materials provided with the distribution.
- *  Neither the name of the dreamlu.net developer nor the names of its
- *  contributors may be used to endorse or promote products derived from
- *  this software without specific prior written permission.
- *  Author: DreamLu 卢春梦 (596392912@qq.com)
+/**
+ * BladeX Commercial License Agreement
+ * Copyright (c) 2018-2099, https://bladex.cn. All rights reserved.
+ * <p>
+ * Use of this software is governed by the Commercial License Agreement
+ * obtained after purchasing a license from BladeX.
+ * <p>
+ * 1. This software is for development use only under a valid license
+ * from BladeX.
+ * <p>
+ * 2. Redistribution of this software's source code to any third party
+ * without a commercial license is strictly prohibited.
+ * <p>
+ * 3. Licensees may copyright their own code but cannot use segments
+ * from this software for such purposes. Copyright of this software
+ * remains with BladeX.
+ * <p>
+ * Using this software signifies agreement to this License, and the software
+ * must not be used for illegal purposes.
+ * <p>
+ * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY. The author is
+ * not liable for any claims arising from secondary or illegal development.
+ * <p>
+ * Author: DreamLu (596392912@qq.com)
  */
 package org.springblade.core.tool.utils;
+
+import java.nio.charset.Charset;
+import java.util.Base64;
 
 /**
  * Base64工具
  *
  * @author L.cm
  */
-public class Base64Util extends org.springframework.util.Base64Utils {
+public class Base64Util {
+	public static final Base64.Encoder ENCODER = Base64.getEncoder();
+	public static final Base64.Encoder URL_ENCODER = Base64.getUrlEncoder();
+	public static final Base64.Decoder DECODER = Base64.getDecoder();
+	public static final Base64.Decoder URL_DECODER = Base64.getUrlDecoder();
 
 	/**
 	 * 编码
@@ -30,7 +46,7 @@ public class Base64Util extends org.springframework.util.Base64Utils {
 	 * @return {String}
 	 */
 	public static String encode(String value) {
-		return Base64Util.encode(value, Charsets.UTF_8);
+		return encode(value, Charsets.UTF_8);
 	}
 
 	/**
@@ -40,9 +56,9 @@ public class Base64Util extends org.springframework.util.Base64Utils {
 	 * @param charset 字符集
 	 * @return {String}
 	 */
-	public static String encode(String value, java.nio.charset.Charset charset) {
+	public static String encode(String value, Charset charset) {
 		byte[] val = value.getBytes(charset);
-		return new String(Base64Util.encode(val), charset);
+		return new String(encode(val), charset);
 	}
 
 	/**
@@ -52,7 +68,7 @@ public class Base64Util extends org.springframework.util.Base64Utils {
 	 * @return {String}
 	 */
 	public static String encodeUrlSafe(String value) {
-		return Base64Util.encodeUrlSafe(value, Charsets.UTF_8);
+		return encodeUrlSafe(value, Charsets.UTF_8);
 	}
 
 	/**
@@ -62,9 +78,9 @@ public class Base64Util extends org.springframework.util.Base64Utils {
 	 * @param charset 字符集
 	 * @return {String}
 	 */
-	public static String encodeUrlSafe(String value, java.nio.charset.Charset charset) {
+	public static String encodeUrlSafe(String value, Charset charset) {
 		byte[] val = value.getBytes(charset);
-		return new String(Base64Util.encodeUrlSafe(val), charset);
+		return new String(encodeUrlSafe(val), charset);
 	}
 
 	/**
@@ -74,7 +90,7 @@ public class Base64Util extends org.springframework.util.Base64Utils {
 	 * @return {String}
 	 */
 	public static String decode(String value) {
-		return Base64Util.decode(value, Charsets.UTF_8);
+		return decode(value, Charsets.UTF_8);
 	}
 
 	/**
@@ -84,9 +100,9 @@ public class Base64Util extends org.springframework.util.Base64Utils {
 	 * @param charset 字符集
 	 * @return {String}
 	 */
-	public static String decode(String value, java.nio.charset.Charset charset) {
+	public static String decode(String value, Charset charset) {
 		byte[] val = value.getBytes(charset);
-		byte[] decodedValue = Base64Util.decode(val);
+		byte[] decodedValue = decode(val);
 		return new String(decodedValue, charset);
 	}
 
@@ -97,7 +113,7 @@ public class Base64Util extends org.springframework.util.Base64Utils {
 	 * @return {String}
 	 */
 	public static String decodeUrlSafe(String value) {
-		return Base64Util.decodeUrlSafe(value, Charsets.UTF_8);
+		return decodeUrlSafe(value, Charsets.UTF_8);
 	}
 
 	/**
@@ -107,9 +123,113 @@ public class Base64Util extends org.springframework.util.Base64Utils {
 	 * @param charset 字符集
 	 * @return {String}
 	 */
-	public static String decodeUrlSafe(String value, java.nio.charset.Charset charset) {
+	public static String decodeUrlSafe(String value, Charset charset) {
 		byte[] val = value.getBytes(charset);
-		byte[] decodedValue = Base64Util.decodeUrlSafe(val);
+		byte[] decodedValue = decodeUrlSafe(val);
 		return new String(decodedValue, charset);
 	}
+
+	/**
+	 * Base64-encode the given byte array.
+	 *
+	 * @param src the original byte array
+	 * @return the encoded byte array
+	 */
+	public static byte[] encode(byte[] src) {
+		if (src.length == 0) {
+			return src;
+		}
+		return ENCODER.encode(src);
+	}
+
+	/**
+	 * Base64-decode the given byte array.
+	 *
+	 * @param src the encoded byte array
+	 * @return the original byte array
+	 */
+	public static byte[] decode(byte[] src) {
+		if (src.length == 0) {
+			return src;
+		}
+		return DECODER.decode(src);
+	}
+
+	/**
+	 * Base64-encode the given byte array using the RFC 4648
+	 * "URL and Filename Safe Alphabet".
+	 *
+	 * @param src the original byte array
+	 * @return the encoded byte array
+	 */
+	public static byte[] encodeUrlSafe(byte[] src) {
+		if (src.length == 0) {
+			return src;
+		}
+		return URL_ENCODER.encode(src);
+	}
+
+	/**
+	 * Base64-decode the given byte array using the RFC 4648
+	 * "URL and Filename Safe Alphabet".
+	 *
+	 * @param src the encoded byte array
+	 * @return the original byte array
+	 * @since 4.2.4
+	 */
+	public static byte[] decodeUrlSafe(byte[] src) {
+		if (src.length == 0) {
+			return src;
+		}
+		return URL_DECODER.decode(src);
+	}
+
+	/**
+	 * Base64-encode the given byte array to a String.
+	 *
+	 * @param src the original byte array
+	 * @return the encoded byte array as a UTF-8 String
+	 */
+	public static String encodeToString(byte[] src) {
+		if (src.length == 0) {
+			return "";
+		}
+		return new String(encode(src), Charsets.UTF_8);
+	}
+
+	/**
+	 * Base64-decode the given byte array from a UTF-8 String.
+	 *
+	 * @param src the encoded UTF-8 String
+	 * @return the original byte array
+	 */
+	public static byte[] decodeFromString(String src) {
+		if (src.isEmpty()) {
+			return new byte[0];
+		}
+		return decode(src.getBytes(Charsets.UTF_8));
+	}
+
+	/**
+	 * Base64-encode the given byte array to a String using the RFC 4648
+	 * "URL and Filename Safe Alphabet".
+	 *
+	 * @param src the original byte array
+	 * @return the encoded byte array as a UTF-8 String
+	 */
+	public static String encodeToUrlSafeString(byte[] src) {
+		return new String(encodeUrlSafe(src), Charsets.UTF_8);
+	}
+
+	/**
+	 * Base64-decode the given byte array from a UTF-8 String using the RFC 4648
+	 * "URL and Filename Safe Alphabet".
+	 *
+	 * @param src the encoded UTF-8 String
+	 * @return the original byte array
+	 */
+	public static byte[] decodeFromUrlSafeString(String src) {
+		return decodeUrlSafe(src.getBytes(Charsets.UTF_8));
+	}
+
 }

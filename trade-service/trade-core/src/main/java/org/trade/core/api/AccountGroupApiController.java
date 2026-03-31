@@ -20,9 +20,9 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import io.jsonwebtoken.lang.Assert;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.common.utils.I18nUtil;
 import org.springblade.core.boot.ctrl.BladeController;
@@ -52,8 +52,8 @@ import org.trade.core.wrapper.AccountGroupWrapper;
 import org.trade.core.wrapper.SymbolConfWrapper;
 import springfox.documentation.annotations.ApiIgnore;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import java.util.Map;
 
 /**
@@ -65,7 +65,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("coreApi/accountGroup")
-@Api(value = "交易账户组", tags = "交易账户组接口")
+@Tag(name = "交易账户组", name = "交易账户组接口")
 public class AccountGroupApiController extends BladeController {
 
 	private final ICacheService cacheService;
@@ -79,8 +79,8 @@ public class AccountGroupApiController extends BladeController {
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 10)
 	@PreAuth("hasPermission('core:accountGroup:detail')")
-	@ApiOperation(value = "交易账户组-详情", notes = "传入id")
-	public R<AccountGroupVO> detail(@ApiParam(value = "主键id", required = true) @NotNull(message = "{param.not_null}") @RequestParam Long id) {
+	@Operation(summary = "交易账户组-详情", description = "传入id")
+	public R<AccountGroupVO> detail(@Parameter(description = "主键id", required = true) @NotNull(message = "{param.not_null}") @RequestParam Long id) {
 		AccountGroupEntity detail = accountGroupService.getAccountGroup(id);
 		Assert.notNull(detail, I18nUtil.language("validate.not_null", "accountGroup"));
 		return R.data(AccountGroupWrapper.build().entityVO(detail));
@@ -92,7 +92,7 @@ public class AccountGroupApiController extends BladeController {
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 20)
 	@PreAuth("hasPermission('core:accountGroup:list')")
-	@ApiOperation(value = "交易账户组-分页", notes = "传入accountGroup")
+	@Operation(summary = "交易账户组-分页", description = "传入accountGroup")
 	public R<IPage<AccountGroupVO>> list(@ApiIgnore @RequestParam Map<String, Object> accountGroup, Query query) {
 		if (accountGroup.containsKey("isSimulate"))
 			accountGroup.put("isSimulate", accountGroup.get("isSimulate").toString().equals("true") ? 1 : 0);
@@ -110,7 +110,7 @@ public class AccountGroupApiController extends BladeController {
 	@PostMapping("/add")
 	@ApiOperationSupport(order = 30)
 	@PreAuth("hasPermission('core:accountGroup:add')")
-	@ApiOperation(value = "交易账户组-新增", notes = "传入accountGroup")
+	@Operation(summary = "交易账户组-新增", description = "传入accountGroup")
 	public R add(@Valid @RequestBody AccountGroupSaveVO accountGroupSave) {
 		validateRepeat(accountGroupSave.getGroupCode(), accountGroupSave.getId());
 
@@ -127,7 +127,7 @@ public class AccountGroupApiController extends BladeController {
 	@PostMapping("/update")
 	@ApiOperationSupport(order = 35)
 	@PreAuth("hasPermission('core:accountGroup:update')")
-	@ApiOperation(value = "交易账户组-修改", notes = "传入accountGroup")
+	@Operation(summary = "交易账户组-修改", description = "传入accountGroup")
 	public R update(@Valid @RequestBody AccountGroupSaveVO accountGroupSave) {
 		AccountGroupEntity accountGroup = accountGroupService.getById(accountGroupSave.getId());
 		Assert.notNull(accountGroup, I18nUtil.language("validate.not_null", "accountGroup"));
@@ -146,7 +146,7 @@ public class AccountGroupApiController extends BladeController {
 	@PostMapping("/clone")
 	@ApiOperationSupport(order = 36)
 	@PreAuth("hasPermission('core:accountGroup:clone')")
-	@ApiOperation(value = "交易账户组-克隆", notes = "传入id")
+	@Operation(summary = "交易账户组-克隆", description = "传入id")
 	public R clone(@Valid @RequestBody AccountGroupCloneVO accountGroupClone) {
 		validateRepeat(accountGroupClone.getGroupCode(), accountGroupClone.getId());
 		Boolean clone = accountGroupService.accountGroupClone(accountGroupClone);
@@ -175,8 +175,8 @@ public class AccountGroupApiController extends BladeController {
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 40)
 	@PreAuth("hasPermission('core:accountGroup:remove')")
-	@ApiOperation(value = "交易账户组-删除", notes = "传入id")
-	public R remove(@ApiParam(value = "主键id", required = true) @NotNull(message = "{param.not_null}") @RequestParam Long id) {
+	@Operation(summary = "交易账户组-删除", description = "传入id")
+	public R remove(@Parameter(description = "主键id", required = true) @NotNull(message = "{param.not_null}") @RequestParam Long id) {
 		Boolean delete = accountGroupService.deleteGroupAndConf(id);
 		// 移除账户组缓存
 		if (delete) cacheService.clearAccountGroup(id);
@@ -189,8 +189,8 @@ public class AccountGroupApiController extends BladeController {
 	@GetMapping("/symbol/list")
 	@ApiOperationSupport(order = 50)
 	@PreAuth("hasPermission('core:accountGroup:symbol:list')")
-	@ApiOperation(value = "交易账户组关联产品-分页", notes = "传入accountGroupSymbols")
-	public R<IPage<AccountGroupSymbolsVO>> symbolList(@ApiParam(value = "账户组id", required = true) @NotNull(message = "{param.not_null}") @RequestParam Long accountGroupId, Query query) {
+	@Operation(summary = "交易账户组关联产品-分页", description = "传入accountGroupSymbols")
+	public R<IPage<AccountGroupSymbolsVO>> symbolList(@Parameter(description = "账户组id", required = true) @NotNull(message = "{param.not_null}") @RequestParam Long accountGroupId, Query query) {
 		AccountGroupSymbolsVO accountGroupSymbols = new AccountGroupSymbolsVO();
 		accountGroupSymbols.setAccountGroupId(accountGroupId);
 		IPage<AccountGroupSymbolsVO> pages = accountGroupSymbolsService.selectAccountGroupSymbolsPage(Condition.getPage(query), accountGroupSymbols);
@@ -204,7 +204,7 @@ public class AccountGroupApiController extends BladeController {
 	@PostMapping("/symbol/save")
 	@ApiOperationSupport(order = 60)
 	@PreAuth("hasPermission('core:accountGroup:symbol:save')")
-	@ApiOperation(value = "交易账户组关联产品-新增/修改", notes = "传入accountGroupSymbols")
+	@Operation(summary = "交易账户组关联产品-新增/修改", description = "传入accountGroupSymbols")
 	public R symbolSave(@Valid @RequestBody AccountGroupSymbolsEntity accountGroupSymbols) {
 		boolean save = accountGroupSymbolsService.saveOrUpdate(accountGroupSymbols);
 		// 更新交易品种点差
@@ -219,9 +219,9 @@ public class AccountGroupApiController extends BladeController {
 	@GetMapping("/symbol/switch")
 	@ApiOperationSupport(order = 70)
 	@PreAuth("hasPermission('core:accountGroup:symbol:switch')")
-	@ApiOperation(value = "交易账户组关联产品-默认/自定义开关", notes = "传入id和isDefault")
-	public R symbolSwitch(@ApiParam(value = "主键id", required = true) @NotNull(message = "{param.not_null}") @RequestParam Long id,
-						  @ApiParam(value = "是否默认配置", required = true) @NotNull(message = "{param.not_null}") @RequestParam Boolean isDefault) {
+	@Operation(summary = "交易账户组关联产品-默认/自定义开关", description = "传入id和isDefault")
+	public R symbolSwitch(@Parameter(description = "主键id", required = true) @NotNull(message = "{param.not_null}") @RequestParam Long id,
+						  @Parameter(description = "是否默认配置", required = true) @NotNull(message = "{param.not_null}") @RequestParam Boolean isDefault) {
 		AccountGroupSymbolsEntity accountGroupSymbols = accountGroupSymbolsService.getById(id);
 		Assert.notNull(accountGroupSymbols, I18nUtil.language("validate.not_null", "accountGroupSymbols"));
 		accountGroupSymbols.setIsDefault(isDefault);
@@ -238,8 +238,8 @@ public class AccountGroupApiController extends BladeController {
 	@GetMapping("/symbol/delete")
 	@ApiOperationSupport(order = 80)
 	@PreAuth("hasPermission('core:accountGroup:symbol:delete')")
-	@ApiOperation(value = "交易账户组关联产品-删除", notes = "传入id")
-	public R symbolDelete(@ApiParam(value = "主键id", required = true) @NotNull(message = "{param.not_null}") @RequestParam Long id) {
+	@Operation(summary = "交易账户组关联产品-删除", description = "传入id")
+	public R symbolDelete(@Parameter(description = "主键id", required = true) @NotNull(message = "{param.not_null}") @RequestParam Long id) {
 		AccountGroupSymbolsEntity accountGroupSymbols = accountGroupSymbolsService.getById(id);
 		Assert.notNull(accountGroupSymbols, I18nUtil.language("validate.not_null", "accountGroupSymbols"));
 		accountGroupSymbols.setIsDeleted(true);
@@ -255,8 +255,8 @@ public class AccountGroupApiController extends BladeController {
 	@GetMapping("/conf/detail")
 	@ApiOperationSupport(order = 90)
 	@PreAuth("hasPermission('core:accountGroup:symbol:detail')")
-	@ApiOperation(value = "交易账户组关联产品配置-详情", notes = "传入id")
-	public R<SymbolConfVO> confDetail(@ApiParam(value = "主键id", required = true) @NotNull(message = "{param.not_null}") @RequestParam Long id) {
+	@Operation(summary = "交易账户组关联产品配置-详情", description = "传入id")
+	public R<SymbolConfVO> confDetail(@Parameter(description = "主键id", required = true) @NotNull(message = "{param.not_null}") @RequestParam Long id) {
 		SymbolConfEntity detail = symbolConfService.getById(id);
 		return R.data(SymbolConfWrapper.build().entityVO(detail));
 	}
@@ -268,7 +268,7 @@ public class AccountGroupApiController extends BladeController {
 	@PostMapping("/conf/edit")
 	@ApiOperationSupport(order = 100)
 	@PreAuth("hasPermission('core:accountGroup:symbol:edit')")
-	@ApiOperation(value = "交易账户组关联产品配置-修改", notes = "传入symbolConf")
+	@Operation(summary = "交易账户组关联产品配置-修改", description = "传入symbolConf")
 	public R confEdit(@Valid @RequestBody AccountGroupSymbolConfSaveVO accountGroupSymbolConfSave) {
 		Boolean save = accountGroupSymbolsService.confEdit(accountGroupSymbolConfSave);
 		// 更新交易品种点差

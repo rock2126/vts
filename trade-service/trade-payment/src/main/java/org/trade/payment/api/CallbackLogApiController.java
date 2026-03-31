@@ -20,8 +20,8 @@ import com.alibaba.fastjson2.JSON;
 import com.cregis.core.util.SignUtil;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import com.xxl.job.core.biz.model.ReturnT;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springblade.common.enums.WsMsg;
@@ -48,8 +48,8 @@ import org.trade.payment.job.DepositOrderJobHandler;
 import org.trade.payment.util.IpUtils;
 import org.trade.payment.vo.VoToMapConverter;
 
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -64,7 +64,7 @@ import org.trade.payment.constant.PaymentLockConstant;
 @RestController
 @AllArgsConstructor
 @RequestMapping("paymentApi/callbackLog")
-@Api(value = "充值提币回调日志", tags = "充值提币回调日志")
+@Tag(name = "充值提币回调日志", name = "充值提币回调日志")
 @Slf4j
 public class CallbackLogApiController extends BladeController {
 
@@ -88,7 +88,7 @@ public class CallbackLogApiController extends BladeController {
 
 	@PostMapping("/withdrawal")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "提币回调", notes = "传入callbackWithdrawalLogVO")
+	@Operation(summary = "提币回调", description = "传入callbackWithdrawalLogVO")
 	@RedisLock(value = PaymentLockConstant.WITHDARWAL_LOCK, param = "#callbackWithdrawalLogDTO.third_party_id")
 	public String withdrawal(@RequestBody CallbackWithdrawalLogDTO callbackWithdrawalLogDTO, HttpServletRequest request) {
 		log.info("验签前充值回调报文={}",JSON.toJSONString(callbackWithdrawalLogDTO));
@@ -108,7 +108,7 @@ public class CallbackLogApiController extends BladeController {
 
 	@PostMapping("/recharge")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "充值地址回调", notes = "传入callbackRechargeLogDTO")
+	@Operation(summary = "充值地址回调", description = "传入callbackRechargeLogDTO")
 	@RedisLock(value = PaymentLockConstant.RECHARGE_LOCK, param = "#callbackRechargeLogDTO.txid")
 	public String recharge(@RequestBody CallbackRechargeLogDTO callbackRechargeLogDTO, HttpServletRequest request) {
 		log.info("验签前提现回调报文={}",JSON.toJSONString(callbackRechargeLogDTO));

@@ -19,9 +19,9 @@ package org.trade.core.api;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import io.jsonwebtoken.lang.Assert;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.log.annotation.ApiLog;
@@ -52,7 +52,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("coreApi/delayUser")
-@Api(value = "交易延迟用户记录", tags = "交易延迟用户记录接口")
+@Tag(name = "交易延迟用户记录", name = "交易延迟用户记录接口")
 public class DelayUserApiController extends BladeController {
 
 	private final IDelayUserService delayUserService;
@@ -64,7 +64,7 @@ public class DelayUserApiController extends BladeController {
 	@GetMapping("/page")
 	@ApiOperationSupport(order = 3)
 	@PreAuth("hasPermission('core:delayUser:page')")
-	@ApiOperation(value = "分页", notes = "传入delayUser")
+	@Operation(summary = "分页", description = "传入delayUser")
 	public R<IPage<DelayUserInfoVO>> page(String accountEmailPhone, Query query) {
 		IPage<DelayUserInfoVO> pages = delayUserService.selectDelayUserPage(Condition.getPage(query), accountEmailPhone);
 		return R.data(pages);
@@ -77,8 +77,8 @@ public class DelayUserApiController extends BladeController {
 	@PostMapping("/add")
 	@ApiOperationSupport(order = 4)
 	@PreAuth("hasPermission('core:delayUser:add')")
-	@ApiOperation(value = "新增", notes = "传入delayUser")
-	public R add(@ApiParam(value = "用户名/手机/邮箱", required = true) @RequestParam String accountEmailPhone) {
+	@Operation(summary = "新增", description = "传入delayUser")
+	public R add(@Parameter(description = "用户名/手机/邮箱", required = true) @RequestParam String accountEmailPhone) {
 		return R.status(delayUserService.addDelayUser(accountEmailPhone));
 	}
 
@@ -89,8 +89,8 @@ public class DelayUserApiController extends BladeController {
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 7)
 	@PreAuth("hasPermission('core:delayUser:remove')")
-	@ApiOperation(value = "删除", notes = "传入ids")
-	public R remove(@ApiParam(value = "主键集合", required = true) @RequestParam String ids) {
+	@Operation(summary = "删除", description = "传入ids")
+	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		return R.status(delayUserService.removeDelayUser(ids));
 	}
 

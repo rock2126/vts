@@ -19,16 +19,15 @@ package org.trade.crm.vo.save;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.springblade.core.tenant.mp.TenantEntity;
 import org.trade.crm.enums.KycAuthEnum;
 import org.trade.crm.enums.RegisterWay;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
@@ -46,67 +45,67 @@ public class ClientGroupSaveVO implements Serializable {
 	 * 主健ID
 	 */
 	@JsonSerialize(using = ToStringSerializer.class)
-	@ApiModelProperty(value = "主健ID")
+	@Schema(description = "主健ID")
 	private Long id;
 	/**
 	 * 账户组ID
 	 */
-	@ApiModelProperty(value = "账户组ID", required = true)
+	@Schema(description = "账户组ID", requiredMode = Schema.RequiredMode.REQUIRED)
 	private String accountGroupId;
 	/**
 	 * 组名称
 	 */
 	@NotBlank(message = "{param.not_null}")
-	@ApiModelProperty(value = "组名称", required = true)
+	@Schema(description = "组名称", requiredMode = Schema.RequiredMode.REQUIRED)
 	private String groupName;
 	/**
 	 * 识别码
 	 */
 	@NotBlank(message = "{param.not_null}")
-	@ApiModelProperty(value = "识别码", required = true)
+	@Schema(description = "识别码", requiredMode = Schema.RequiredMode.REQUIRED)
 	private String code;
 	/**
 	 * KYC认证
 	 */
 	@NotNull(message = "{param.not_null}")
-	@ApiModelProperty(value = "KYC认证", required = true)
+	@Schema(description = "KYC认证", requiredMode = Schema.RequiredMode.REQUIRED)
 	private KycAuthEnum kycAuth;
 	/**
 	 * 注册方式
 	 */
 	@NotNull(message = "{param.not_null}")
-	@ApiModelProperty(value = "注册方式", required = true)
+	@Schema(description = "注册方式", requiredMode = Schema.RequiredMode.REQUIRED)
 	private RegisterWay registerWay;
 	/**
 	 * 支付方式
 	 */
 	@NotBlank(message = "{param.not_null}")
-	@ApiModelProperty(value = "支付方式", required = true)
+	@Schema(description = "支付方式", requiredMode = Schema.RequiredMode.REQUIRED)
 	private String payWay;
 	/**
 	 * 出金方式
 	 */
-	@ApiModelProperty(value = "出金方式")
+	@Schema(description = "出金方式")
 	private String withdrawalWay;
 	/**
 	 * 出金申请次数
 	 */
-	@ApiModelProperty(value = "出金申请次数")
+	@Schema(description = "出金申请次数")
 	private Integer withdrawalLimitCount;
 	/**
 	 * 出金金额（累计）
 	 */
-	@ApiModelProperty(value = "出金金额（累计）")
+	@Schema(description = "出金金额（累计）")
 	private BigDecimal withdrawalLimitMoney;
 	/**
 	 * 出金判断周期
 	 */
-	@ApiModelProperty(value = "出金判断周期")
+	@Schema(description = "出金判断周期")
 	private Integer withdrawalLimitCycle;
 	/**
 	 * 备注
 	 */
-	@ApiModelProperty(value = "备注")
+	@Schema(description = "备注")
 	private String remark;
 
 }

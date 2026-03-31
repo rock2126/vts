@@ -19,9 +19,9 @@ package org.trade.core.api;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import io.jsonwebtoken.lang.Assert;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.springblade.common.utils.I18nUtil;
 import org.springblade.core.boot.ctrl.BladeController;
@@ -35,8 +35,8 @@ import org.trade.core.service.ISymbolGroupService;
 import org.trade.core.service.ISymbolsService;
 import org.trade.core.vo.SymbolGroupVO;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 /**
@@ -48,7 +48,7 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 @RequestMapping("coreApi/symbolGroup")
-@Api(value = "交易品种组", tags = "交易品种组接口")
+@Tag(name = "交易品种组", name = "交易品种组接口")
 public class SymbolGroupApiController extends BladeController {
 
 	private final ISymbolGroupService symbolGroupService;
@@ -60,7 +60,7 @@ public class SymbolGroupApiController extends BladeController {
 	@GetMapping("/tree")
 	@ApiOperationSupport(order = 10)
 	@PreAuth("hasPermission('core:symbols:tree')")
-	@ApiOperation(value = "交易品种组-树形结构", notes = "树形结构")
+	@Operation(summary = "交易品种组-树形结构", description = "树形结构")
 	public R<List<SymbolGroupVO>> tree() {
 		List<SymbolGroupVO> tree = symbolGroupService.tree();
 		return R.data(tree);
@@ -73,7 +73,7 @@ public class SymbolGroupApiController extends BladeController {
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 20)
 	@PreAuth("hasPermission('core:symbols:submit')")
-	@ApiOperation(value = "交易品种组-新增或修改", notes = "传入symbolGroup")
+	@Operation(summary = "交易品种组-新增或修改", description = "传入symbolGroup")
 	public R submit(@Valid @RequestBody SymbolGroupEntity symbolGroup) {
 		// 交易品种组名重复校验
 		QueryWrapper<SymbolGroupEntity> queryWrapper = new QueryWrapper<>();
@@ -103,8 +103,8 @@ public class SymbolGroupApiController extends BladeController {
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 30)
 	@PreAuth("hasPermission('core:symbols:remove')")
-	@ApiOperation(value = "交易品种组-删除", notes = "传入id")
-	public R remove(@ApiParam(value = "主键id", required = true) @NotNull(message = "{param.not_null}") @RequestParam Long id) {
+	@Operation(summary = "交易品种组-删除", description = "传入id")
+	public R remove(@Parameter(description = "主键id", required = true) @NotNull(message = "{param.not_null}") @RequestParam Long id) {
 
 		QueryWrapper<SymbolsEntity> symbolsQW = new QueryWrapper<>();
 		symbolsQW.eq("symbol_group_id", id);

@@ -2,7 +2,7 @@ package org.trade.follow.vo.admin;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.springblade.common.serialize.BigDecimalSerialize;
 
@@ -13,36 +13,36 @@ import java.time.LocalDateTime;
 public class LeadProjectVO {
 
 
-	@ApiModelProperty(value = "带单人Id")
+	@Schema(description = "带单人Id")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long leadId;
 
-	@ApiModelProperty(value = "项目名称")
+	@Schema(description = "项目名称")
 	private String projectName;
-	@ApiModelProperty(value = "交易账户")
+	@Schema(description = "交易账户")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long tradeAccountId;
-	@ApiModelProperty(value = "账户组")
+	@Schema(description = "账户组")
 	private String groupName;
-	@ApiModelProperty(value = "跟单人数")
+	@Schema(description = "跟单人数")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long followerNumber;
-	@ApiModelProperty(value = "带单人项目状态（带单人开启或未开启）")
+	@Schema(description = "带单人项目状态（带单人开启或未开启）")
 	private Integer openFlag;
-	@ApiModelProperty(value = "审核状态：0待审核  1=已审核 2=审核拒绝")
+	@Schema(description = "审核状态：0待审核  1=已审核 2=审核拒绝")
 	private Integer auditStatus;
-	@ApiModelProperty(value = "跟单规模")
+	@Schema(description = "跟单规模")
 	@JsonSerialize(using = BigDecimalSerialize.class)
 	private BigDecimal assetScale;
-	@ApiModelProperty(value = "项目状态(启用或禁用)")
+	@Schema(description = "项目状态(启用或禁用)")
 	private Integer enabledFlag;
 
-	@ApiModelProperty(value = "分润比例")
+	@Schema(description = "分润比例")
 	@JsonSerialize(using = BigDecimalSerialize.class)
 	private BigDecimal profitSharingRatio;
-	@ApiModelProperty(value = "创建时间")
+	@Schema(description = "创建时间")
 	private LocalDateTime createTime;
-	@ApiModelProperty(value = "组别")
+	@Schema(description = "组别")
 	private String groupCode;
 
 }

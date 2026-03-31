@@ -12,7 +12,7 @@ import org.springblade.core.tool.utils.WebUtil;
 import org.springblade.plugin.license.cache.LicenseCache;
 import org.springframework.context.annotation.Configuration;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 /**
  * 业务参数检查

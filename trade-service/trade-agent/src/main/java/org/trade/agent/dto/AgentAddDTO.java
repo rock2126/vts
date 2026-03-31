@@ -16,11 +16,11 @@
  */
 package org.trade.agent.dto;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.trade.agent.enums.LevelTypeEnum;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 /**
@@ -33,18 +33,18 @@ import java.util.List;
 public class AgentAddDTO {
 	private static final long serialVersionUID = 1L;
 
-	@ApiModelProperty(value = "用户Uid")
+	@Schema(description = "用户Uid")
 	@NotNull(message = "{param.not_null}")
 	private Long userUid;
 
-	@ApiModelProperty(value = "代理等级ID",hidden = true)
+	@Schema(description = "代理等级ID",hidden = true)
 	private Long levelId;
 
-	@ApiModelProperty(value = "代理商等级模式",hidden = true)
+	@Schema(description = "代理商等级模式",hidden = true)
 	private LevelTypeEnum levelMode;
 
 	@NotNull(message = "{param.not_null}")
-	@ApiModelProperty(value = "多层级列表")
+	@Schema(description = "多层级列表")
 	private List<MultiLevelConfigDTO> multiLevelConfigDTOList;
 
 }

@@ -4,9 +4,9 @@ import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.util.ListUtils;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AllArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springblade.common.utils.I18nUtil;
@@ -35,7 +35,7 @@ import org.trade.operation.util.DateUtil;
 import org.trade.operation.vo.*;
 import org.trade.operation.vo.excel.*;
 
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.util.ArrayList;
@@ -50,7 +50,7 @@ import java.util.Map;
 @RestController
 @AllArgsConstructor
 @RequestMapping("operationApi/excelExport")
-@Api(value = "导出excel", tags = "导出excel")
+@Tag(name = "导出excel", name = "导出excel")
 public class ExcelExportController {
 
 	@Autowired
@@ -74,10 +74,10 @@ public class ExcelExportController {
 
 	@GetMapping("/symbol")
 	@ApiOperationSupport(order = 1)
-	@ApiOperation(value = "导出产品交易排行")
-	public void symbol(@ApiParam(value = "开始时间:yyyy-MM-dd", required = false) String startTime,
-					   @ApiParam(value = "结束时间:yyyy-MM-dd", required = false) String endTime,
-					   @ApiParam(value = "排序", required = false) @RequestParam(name = "排序",required = false) StatSymbolOrderBy orderBy,
+	@Operation(summary = "导出产品交易排行")
+	public void symbol(@Parameter(description = "开始时间:yyyy-MM-dd", required = false) String startTime,
+					   @Parameter(description = "结束时间:yyyy-MM-dd", required = false) String endTime,
+					   @Parameter(description = "排序", required = false) @RequestParam(name = "排序",required = false) StatSymbolOrderBy orderBy,
 										HttpServletResponse response) throws IOException {
 
 		Map map = new HashMap();
@@ -97,9 +97,9 @@ public class ExcelExportController {
 
 	@GetMapping("/profit")
 	@ApiOperationSupport(order = 2)
-	@ApiOperation(value = "导出盈利商品排行")
-	public void profit(@ApiParam(value = "开始时间:yyyy-MM-dd", required = false) String startTime,
-										@ApiParam(value = "结束时间:yyyy-MM-dd", required = false) String endTime,
+	@Operation(summary = "导出盈利商品排行")
+	public void profit(@Parameter(description = "开始时间:yyyy-MM-dd", required = false) String startTime,
+										@Parameter(description = "结束时间:yyyy-MM-dd", required = false) String endTime,
 										HttpServletResponse response) throws IOException {
 
 		Map map = new HashMap();
@@ -115,9 +115,9 @@ public class ExcelExportController {
 
 	@GetMapping("/loss")
 	@ApiOperationSupport(order = 3)
-	@ApiOperation(value = "导出亏损商品排行")
-	public void loss(@ApiParam(value = "开始时间:yyyy-MM-dd", required = false) String startTime,
-									  @ApiParam(value = "结束时间:yyyy-MM-dd", required = false) String endTime,
+	@Operation(summary = "导出亏损商品排行")
+	public void loss(@Parameter(description = "开始时间:yyyy-MM-dd", required = false) String startTime,
+									  @Parameter(description = "结束时间:yyyy-MM-dd", required = false) String endTime,
 					 			HttpServletResponse response) throws IOException {
 		Map map = new HashMap();
 		DateUtil.formatDate(startTime,endTime,map);
@@ -132,16 +132,16 @@ public class ExcelExportController {
 
 	@GetMapping("/user")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "导出用户交易排名")
-	public void user(@ApiParam(value = "开户开始时间:yyyy-MM-dd", required = false) String regStartTime,
-											@ApiParam(value = "开户结束时间:yyyy-MM-dd", required = false) String regEndTime,
-											@ApiParam(value = "首入开始时间:yyyy-MM-dd", required = false) String fastAStartTime,
-											@ApiParam(value = "首入结束时间:yyyy-MM-dd", required = false) String fastAEndTime,
-											@ApiParam(value = "开户渠道ID", required = false) Long channelId,
-											@ApiParam(value = "用户ID", required = false) Long clientId,
-											@ApiParam(value = "用户Uid", required = false) String userUid,
-											@ApiParam(value = "排序字段", required = false) String orderByField,
-											@ApiParam(value = "排序方式", required = false) String orderBy,
+	@Operation(summary = "导出用户交易排名")
+	public void user(@Parameter(description = "开户开始时间:yyyy-MM-dd", required = false) String regStartTime,
+											@Parameter(description = "开户结束时间:yyyy-MM-dd", required = false) String regEndTime,
+											@Parameter(description = "首入开始时间:yyyy-MM-dd", required = false) String fastAStartTime,
+											@Parameter(description = "首入结束时间:yyyy-MM-dd", required = false) String fastAEndTime,
+											@Parameter(description = "开户渠道ID", required = false) Long channelId,
+											@Parameter(description = "用户ID", required = false) Long clientId,
+											@Parameter(description = "用户Uid", required = false) String userUid,
+											@Parameter(description = "排序字段", required = false) String orderByField,
+											@Parameter(description = "排序方式", required = false) String orderBy,
 					 						HttpServletResponse response) throws IOException {
 
 		Map map = new HashMap();
@@ -185,10 +185,10 @@ public class ExcelExportController {
 
 	@GetMapping("/statisticsDay")
 	@ApiOperationSupport(order = 5)
-	@ApiOperation(value = "导出日统计用户数据")
-	public void statisticsDay(@ApiParam(value = "开始时间:yyyy-MM-dd", required = false) String startTime,
-												  @ApiParam(value = "结束时间:yyyy-MM-dd", required = false) String endTime,
-												  @ApiParam(value = "获取类型：10、天，20、月", required = true) int type,
+	@Operation(summary = "导出日统计用户数据")
+	public void statisticsDay(@Parameter(description = "开始时间:yyyy-MM-dd", required = false) String startTime,
+												  @Parameter(description = "结束时间:yyyy-MM-dd", required = false) String endTime,
+												  @Parameter(description = "获取类型：10、天，20、月", required = true) int type,
 							  		Query query,HttpServletResponse response) throws IOException {
 		Map map = new HashMap();
 		DateUtil.formatDate(startTime,endTime,map);
@@ -205,12 +205,12 @@ public class ExcelExportController {
 
 	@GetMapping("/retention")
 	@ApiOperationSupport(order = 7)
-	@ApiOperation(value = "导出用户留存率")
-	public void retention(@ApiParam(value = "开始时间:yyyy-MM-dd", required = false) String startTime,
-								   @ApiParam(value = "结束时间:yyyy-MM-dd", required = false) String endTime,
-								   @ApiParam(value = "渠道ID", required = false) String channelId,
-								   @ApiParam(value = "时间类型", required = false) @RequestParam(name = "retentionType",required = false) RetentionType retentionType,
-								   @ApiParam(value = "交易类型", required = false) @RequestParam(name = "dealType",required = false) RetentionDeal dealType,
+	@Operation(summary = "导出用户留存率")
+	public void retention(@Parameter(description = "开始时间:yyyy-MM-dd", required = false) String startTime,
+								   @Parameter(description = "结束时间:yyyy-MM-dd", required = false) String endTime,
+								   @Parameter(description = "渠道ID", required = false) String channelId,
+								   @Parameter(description = "时间类型", required = false) @RequestParam(name = "retentionType",required = false) RetentionType retentionType,
+								   @Parameter(description = "交易类型", required = false) @RequestParam(name = "dealType",required = false) RetentionDeal dealType,
 								   Query query,HttpServletResponse response) throws IOException {
 		Map map = new HashMap();
 		if (StringUtils.isNotEmpty(startTime)) map.put("startDate",startTime);
@@ -321,10 +321,10 @@ public class ExcelExportController {
 
 	@GetMapping("/channel")
 	@ApiOperationSupport(order = 8)
-	@ApiOperation(value = "统计渠道报表")
-	public void channel(@ApiParam(value = "开始时间:yyyy-MM-dd", required = false) String startTime,
-										   @ApiParam(value = "结束时间:yyyy-MM-dd", required = false) String endTime,
-										   @ApiParam(value = "渠道ID", required = false)String channelId,
+	@Operation(summary = "统计渠道报表")
+	public void channel(@Parameter(description = "开始时间:yyyy-MM-dd", required = false) String startTime,
+										   @Parameter(description = "结束时间:yyyy-MM-dd", required = false) String endTime,
+										   @Parameter(description = "渠道ID", required = false)String channelId,
 										   Query query,HttpServletResponse response) throws IOException {
 		Map map = new HashMap();
 		if (StringUtils.isNotEmpty(startTime)) map.put("startDate",startTime);
@@ -340,16 +340,16 @@ public class ExcelExportController {
 
 	@GetMapping("/statAccount")
 	@ApiOperationSupport(order = 8)
-	@ApiOperation(value = "客户管理数据统计")
-	public void statAccount(@ApiParam(value = "注册开始时间:yyyy-MM-dd", required = false) String startTime,
-											   @ApiParam(value = "注册结束时间:yyyy-MM-dd", required = false) String endTime,
-											   @ApiParam(value = "最后登录开始时间:yyyy-MM-dd", required = false) String lastLoginStartTime,
-											   @ApiParam(value = "最后登录结束时间:yyyy-MM-dd", required = false) String lastLoginEndTime,
-											   @ApiParam(value = "首入开始时间:yyyy-MM-dd", required = false) String fastAStartTime,
-											   @ApiParam(value = "首入结束时间:yyyy-MM-dd", required = false) String fastAEndTime,
-											   @ApiParam(value = "渠道ID", required = false)String channelId,
-											   @ApiParam(value = "用户UID", required = false)String userUid,
-											   @ApiParam(value = "用户ID", required = false)String clientId,
+	@Operation(summary = "客户管理数据统计")
+	public void statAccount(@Parameter(description = "注册开始时间:yyyy-MM-dd", required = false) String startTime,
+											   @Parameter(description = "注册结束时间:yyyy-MM-dd", required = false) String endTime,
+											   @Parameter(description = "最后登录开始时间:yyyy-MM-dd", required = false) String lastLoginStartTime,
+											   @Parameter(description = "最后登录结束时间:yyyy-MM-dd", required = false) String lastLoginEndTime,
+											   @Parameter(description = "首入开始时间:yyyy-MM-dd", required = false) String fastAStartTime,
+											   @Parameter(description = "首入结束时间:yyyy-MM-dd", required = false) String fastAEndTime,
+											   @Parameter(description = "渠道ID", required = false)String channelId,
+											   @Parameter(description = "用户UID", required = false)String userUid,
+											   @Parameter(description = "用户ID", required = false)String clientId,
 											   Query query,HttpServletResponse response) throws IOException {
 		Map map = new HashMap();
 		DateUtil.formatDate(startTime,endTime,map);
@@ -383,13 +383,13 @@ public class ExcelExportController {
 
 	@GetMapping("/positions")
 	@ApiOperationSupport(order = 3)
-	@ApiOperation(value = "交易信息-持仓列表/成交历史")
-	public void positions(@ApiParam(value = "开始时间:yyyy-MM-dd", required = false) String startTime,
-												   @ApiParam(value = "结束时间:yyyy-MM-dd", required = false) String endTime,
-												   @ApiParam(value = "交易状态", required = false) @RequestParam(required = false) BagOrderStatus status,
-												   @ApiParam(value = "账户类型", required = false)String accountGroupId,
-												   @ApiParam(value = "交易账号", required = false)String tradeAccountId,
-												   @ApiParam(value = "账户ID", required = false)String clientId,
+	@Operation(summary = "交易信息-持仓列表/成交历史")
+	public void positions(@Parameter(description = "开始时间:yyyy-MM-dd", required = false) String startTime,
+												   @Parameter(description = "结束时间:yyyy-MM-dd", required = false) String endTime,
+												   @Parameter(description = "交易状态", required = false) @RequestParam(required = false) BagOrderStatus status,
+												   @Parameter(description = "账户类型", required = false)String accountGroupId,
+												   @Parameter(description = "交易账号", required = false)String tradeAccountId,
+												   @Parameter(description = "账户ID", required = false)String clientId,
 												   Query query,HttpServletResponse response) throws IOException {
 		Map map = new HashMap();
 		DateUtil.formatDate(startTime,endTime,map);
@@ -425,12 +425,12 @@ public class ExcelExportController {
 
 	@GetMapping("/currentOrder")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "交易信息-当前委托")
-	public void currentOrder(@ApiParam(value = "开始时间:yyyy-MM-dd", required = false) String startTime,
-													@ApiParam(value = "结束时间:yyyy-MM-dd", required = false) String endTime,
-													@ApiParam(value = "账户类型", required = false)String accountGroupId,
-													@ApiParam(value = "交易账号", required = false)String tradeAccountId,
-													@ApiParam(value = "账号ID", required = false)String clientId,
+	@Operation(summary = "交易信息-当前委托")
+	public void currentOrder(@Parameter(description = "开始时间:yyyy-MM-dd", required = false) String startTime,
+													@Parameter(description = "结束时间:yyyy-MM-dd", required = false) String endTime,
+													@Parameter(description = "账户类型", required = false)String accountGroupId,
+													@Parameter(description = "交易账号", required = false)String tradeAccountId,
+													@Parameter(description = "账号ID", required = false)String clientId,
 													Query query,HttpServletResponse response) throws IOException {
 
 		Map map = new HashMap();
@@ -461,12 +461,12 @@ public class ExcelExportController {
 
 	@GetMapping("/historyOrder")
 	@ApiOperationSupport(order = 5)
-	@ApiOperation(value = "交易信息-历史委托")
-	public void historyOrder(@ApiParam(value = "开始时间:yyyy-MM-dd", required = false) String startTime,
-													@ApiParam(value = "结束时间:yyyy-MM-dd", required = false) String endTime,
-													@ApiParam(value = "账户类型", required = false)String accountGroupId,
-													@ApiParam(value = "交易账号", required = false)String tradeAccountId,
-													@ApiParam(value = "账号ID", required = false)String clientId,
+	@Operation(summary = "交易信息-历史委托")
+	public void historyOrder(@Parameter(description = "开始时间:yyyy-MM-dd", required = false) String startTime,
+													@Parameter(description = "结束时间:yyyy-MM-dd", required = false) String endTime,
+													@Parameter(description = "账户类型", required = false)String accountGroupId,
+													@Parameter(description = "交易账号", required = false)String tradeAccountId,
+													@Parameter(description = "账号ID", required = false)String clientId,
 													Query query,HttpServletResponse response) throws IOException {
 
 		Map map = new HashMap();
@@ -494,13 +494,13 @@ public class ExcelExportController {
 
 	@GetMapping("/moneyLog")
 	@ApiOperationSupport(order = 15)
-	@ApiOperation(value = "资金流水")
-	public void moneyLog(@ApiParam(value = "开始时间:yyyy-MM-dd", required = false) String startTime,
-													  @ApiParam(value = "结束时间:yyyy-MM-dd", required = false) String endTime,
-													  @ApiParam(value = "账户类型", required = false)String accountGroupId,
-													  @ApiParam(value = "交易账号", required = false)String tradeAccountId,
-													  @ApiParam(value = "账号ID", required = false)String clientId,
-													  @ApiParam(value = "资金类型", required = false) @RequestParam(required = false,name = "recordsType") RecordsType recordsType,
+	@Operation(summary = "资金流水")
+	public void moneyLog(@Parameter(description = "开始时间:yyyy-MM-dd", required = false) String startTime,
+													  @Parameter(description = "结束时间:yyyy-MM-dd", required = false) String endTime,
+													  @Parameter(description = "账户类型", required = false)String accountGroupId,
+													  @Parameter(description = "交易账号", required = false)String tradeAccountId,
+													  @Parameter(description = "账号ID", required = false)String clientId,
+													  @Parameter(description = "资金类型", required = false) @RequestParam(required = false,name = "recordsType") RecordsType recordsType,
 													  Query query,HttpServletResponse response) throws IOException {
 		Map map = new HashMap();
 		DateUtil.formatDate(startTime,endTime,map);
@@ -524,12 +524,12 @@ public class ExcelExportController {
 
 	@GetMapping("/records")
 	@ApiOperationSupport(order = 4)
-	@ApiOperation(value = "交易信息-历史成交")
-	public void records(@ApiParam(value = "开始时间:yyyy-MM-dd", required = false) String startTime,
-											@ApiParam(value = "结束时间:yyyy-MM-dd", required = false) String endTime,
-											@ApiParam(value = "账户类型", required = false)String accountGroupId,
-											@ApiParam(value = "交易账号", required = false)String tradeAccountId,
-											@ApiParam(value = "账号ID", required = false)String clientId,
+	@Operation(summary = "交易信息-历史成交")
+	public void records(@Parameter(description = "开始时间:yyyy-MM-dd", required = false) String startTime,
+											@Parameter(description = "结束时间:yyyy-MM-dd", required = false) String endTime,
+											@Parameter(description = "账户类型", required = false)String accountGroupId,
+											@Parameter(description = "交易账号", required = false)String tradeAccountId,
+											@Parameter(description = "账号ID", required = false)String clientId,
 											Query query,HttpServletResponse response) throws IOException {
 
 		Map map = new HashMap();

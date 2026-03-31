@@ -18,8 +18,7 @@ package org.trade.payment.dto;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.apache.ibatis.annotations.Param;
 import org.trade.payment.enums.WOrdrderSatusEnum;
@@ -34,54 +33,54 @@ import java.util.Date;
  * @since 2024-12-11
  */
 @Data
-@ApiModel(value = "WithdrawalSearchVO对象", description = "出金订单查询")
+@Schema(description = "WithdrawalSearchVO对象", description = "出金订单查询")
 public class WithdrawalOrderSearchDTO {
 
 
-	@ApiModelProperty(value = "账户组编码")
+	@Schema(description = "账户组编码")
 	private String groupCode;
 
-	@ApiModelProperty(value = "账户号")
+	@Schema(description = "账户号")
 	private String account;
 
-	@ApiModelProperty(value = "支付渠道ID")
+	@Schema(description = "支付渠道ID")
 	private String channelId;
 
-	@ApiModelProperty(value = "订单金额")
+	@Schema(description = "订单金额")
 	private BigDecimal orderAmount;
 
-	@ApiModelProperty(value = "提币地址")
+	@Schema(description = "提币地址")
 	private String address;
 
-	@ApiModelProperty(value = "订单状态")
+	@Schema(description = "订单状态")
 	private WOrdrderSatusEnum status;
 
-	@ApiModelProperty(value = "交易账户ID")
+	@Schema(description = "交易账户ID")
 	private Long tradeAccountId;
 
-	@ApiModelProperty(value = "订单编号")
+	@Schema(description = "订单编号")
 	private String orderNo;
 
-	@ApiModelProperty(value = "用户ID",hidden = true)
+	@Schema(description = "用户ID",hidden = true)
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long userId;
 
-	@ApiModelProperty("创建开始时间")
+	@Schema("创建开始时间")
 	private String createStartTime;
 
-	@ApiModelProperty("创建结束时间")
+	@Schema("创建结束时间")
 	private String createEndTime;
 
-	@ApiModelProperty("到账开始时间")
+	@Schema("到账开始时间")
 	private String receiptStartTime;
 
-	@ApiModelProperty("到账结束时间")
+	@Schema("到账结束时间")
 	private String receiptEndTime;
 
-	@ApiModelProperty(value = "开始时间")
+	@Schema(description = "开始时间")
 	private String startTime;
 
-	@ApiModelProperty(value = "结束时间")
+	@Schema(description = "结束时间")
 	private String endTime;
 
 
