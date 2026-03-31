@@ -84,10 +84,8 @@ public class RoleController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@Parameters({
-		@ApiImplicitParam(name = "roleName", value = "参数名称", paramType = "query", dataType = "string"),
-		@ApiImplicitParam(name = "roleAlias", value = "角色别名", paramType = "query", dataType = "string")
-	})@Parameter,
-		@Parameter
+		@Parameter(name = "roleName", description = "参数名称"),
+		@Parameter(name = "roleAlias", description = "角色别名")
 	})
 	@ApiOperationSupport(order = 2)
 	@Operation(summary = "列表", description = "传入role")

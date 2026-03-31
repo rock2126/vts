@@ -122,7 +122,7 @@ public class BladeTokenEndPoint {
 	@Operation(summary = "退出登录", description = "传入null")
 	public Kv logout() {
 		BladeUser user = AuthUtil.getUser();
-		String token = JwtUtil.getToken(WebUtil.getRequest().getHeader(TokenConstant.HEADER));
+		String token = JwtUtil.getToken(WebUtil.getRequest().getHeader(TokenConstant.AUTH_HEADER));
 		// 清空redis保存的token
 		if (user != null && jwtProperties.getState()) {
 			JwtUtil.removeAccessToken(user.getTenantId(), user.getClientId(), String.valueOf(user.getUserId()), token);

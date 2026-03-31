@@ -75,10 +75,8 @@ public class DictBizController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@Parameters({
-		@ApiImplicitParam(name = "code", value = "字典编号", paramType = "query", dataType = "string"),
-		@ApiImplicitParam(name = "dictValue", value = "字典名称", paramType = "query", dataType = "string")
-	})@Parameter,
-		@Parameter
+		@Parameter(name = "code", description = "字典编号"),
+		@Parameter(name = "dictValue", description = "字典名称")
 	})
 	@ApiOperationSupport(order = 2)
 	@Operation(summary = "列表", description = "传入dict")
@@ -92,10 +90,8 @@ public class DictBizController extends BladeController {
 	 */
 	@GetMapping("/parent-list")
 	@Parameters({
-		@ApiImplicitParam(name = "code", value = "字典编号", paramType = "query", dataType = "string"),
-		@ApiImplicitParam(name = "dictValue", value = "字典名称", paramType = "query", dataType = "string")
-	})@Parameter,
-		@Parameter
+		@Parameter(name = "code", description = "字典编号"),
+		@Parameter(name = "dictValue", description = "字典名称")
 	})
 	@ApiOperationSupport(order = 3)
 	@Operation(summary = "列表", description = "传入dict")
@@ -108,12 +104,9 @@ public class DictBizController extends BladeController {
 	 */
 	@GetMapping("/child-list")
 	@Parameters({
-		@ApiImplicitParam(name = "code", value = "字典编号", paramType = "query", dataType = "string"),
-		@ApiImplicitParam(name = "dictValue", value = "字典名称", paramType = "query", dataType = "string"),
-		@ApiImplicitParam(name = "parentId", value = "字典名称", paramType = "query", dataType = "string")
-	})@Parameter,
-		@Parameter,
-		@Parameter
+		@Parameter(name = "code", description = "字典编号"),
+		@Parameter(name = "dictValue", description = "字典名称"),
+		@Parameter(name = "parentId", description = "字典名称")
 	})
 	@ApiOperationSupport(order = 4)
 	@Operation(summary = "列表", description = "传入dict")

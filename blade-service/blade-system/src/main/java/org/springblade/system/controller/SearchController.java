@@ -109,16 +109,11 @@ public class SearchController {
 	 * 用户列表查询
 	 */
 	@Parameters({
-		@ApiImplicitParam(name = "name", value = "人员姓名", paramType = "query", dataType = "string"),
-		@ApiImplicitParam(name = "deptName", value = "部门名称", paramType = "query", dataType = "string"),
-		@ApiImplicitParam(name = "postName", value = "职位名称", paramType = "query", dataType = "string"),
-		@ApiImplicitParam(name = "current", value = "当前页数", paramType = "query", dataType = "int"),
-		@ApiImplicitParam(name = "size", value = "每页数量", paramType = "query", dataType = "int")
-	})@Parameter,
-		@Parameter,
-		@Parameter,
-		@Parameter,
-		@Parameter
+		@Parameter(name = "name", description = "人员姓名"),
+		@Parameter(name = "deptName", description = "部门名称"),
+		@Parameter(name = "postName", description = "职位名称"),
+		@Parameter(name = "current", description = "当前页数"),
+		@Parameter(name = "size", description = "每页数量")
 	})
 	@ApiOperationSupport(order = 4)
 	@Operation(summary = "用户列表查询", description = "用户列表查询")

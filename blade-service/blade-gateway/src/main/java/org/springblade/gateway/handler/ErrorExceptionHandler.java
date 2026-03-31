@@ -55,7 +55,7 @@ public class ErrorExceptionHandler implements ErrorWebExceptionHandler {
 
 		response.getHeaders().setContentType(MediaType.APPLICATION_JSON);
 		if (ex instanceof ResponseStatusException) {
-			response.setStatusCode(((ResponseStatusException) ex).getStatus());
+			response.setStatusCode(((ResponseStatusException) ex).getStatusCode());
 		}else if (ex instanceof IllegalArgumentException) {
 			response.setStatusCode(HttpStatus.BAD_REQUEST);
 		} else {

@@ -88,10 +88,8 @@ public class RegionController extends BladeController {
 	 */
 	@GetMapping("/lazy-list")
 	@Parameters({
-		@ApiImplicitParam(name = "code", value = "区划编号", paramType = "query", dataType = "string"),
-		@ApiImplicitParam(name = "name", value = "区划名称", paramType = "query", dataType = "string")
-	})@Parameter,
-		@Parameter
+		@Parameter(name = "code", description = "区划编号"),
+		@Parameter(name = "name", description = "区划名称")
 	})
 	@ApiOperationSupport(order = 3)
 	@Operation(summary = "懒加载列表", description = "传入menu")
@@ -105,10 +103,8 @@ public class RegionController extends BladeController {
 	 */
 	@GetMapping("/lazy-tree")
 	@Parameters({
-		@ApiImplicitParam(name = "code", value = "区划编号", paramType = "query", dataType = "string"),
-		@ApiImplicitParam(name = "name", value = "区划名称", paramType = "query", dataType = "string")
-	})@Parameter,
-		@Parameter
+		@Parameter(name = "code", description = "区划编号"),
+		@Parameter(name = "name", description = "区划名称")
 	})
 	@ApiOperationSupport(order = 4)
 	@Operation(summary = "懒加载列表", description = "传入menu")

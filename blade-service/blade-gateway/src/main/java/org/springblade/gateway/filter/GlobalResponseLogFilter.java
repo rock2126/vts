@@ -72,7 +72,7 @@ public class GlobalResponseLogFilter implements GlobalFilter, Ordered {
 				// 打印路由 200 get: /api/xxx/xxx
 				responseLog.append("<=== {} {}: {}\n");
 				// 参数
-				String requestMethod = request.getMethodValue();
+				String requestMethod = request.getMethod().name();
 				responseArgs.add(response.getStatusCode().value());
 				responseArgs.add(requestMethod);
 				responseArgs.add(requestUrl);

@@ -39,8 +39,12 @@ import org.springblade.develop.service.IDatasourceService;
 import org.springblade.develop.service.IModelPrototypeService;
 import org.springblade.develop.service.IModelService;
 import org.springblade.develop.support.BladeCodeGenerator;
+import io.swagger.v3.oas.annotations.Hidden;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.*;
-import springfox.documentation.annotations.ApiIgnore;
 
 import jakarta.validation.Valid;
 import java.util.Collection;
@@ -81,16 +85,13 @@ public class CodeController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@Parameters({
-		@ApiImplicitParam(name = "codeName", value = "模块名", paramType = "query", dataType = "string"),
-		@ApiImplicitParam(name = "tableName", value = "表名", paramType = "query", dataType = "string"),
-		@ApiImplicitParam(name = "modelName", value = "实体名", paramType = "query", dataType = "string")
-	})@Parameter,
-		@Parameter,
-		@Parameter
+		@Parameter(name = "codeName", description = "模块名"),
+		@Parameter(name = "tableName", description = "表名"),
+		@Parameter(name = "modelName", description = "实体名")
 	})
 	@ApiOperationSupport(order = 2)
 	@Operation(summary = "分页", description = "传入code")
-	public R<IPage<Code>> list(@ApiIgnore @RequestParam Map<String, Object> code, Query query) {
+	public R<IPage<Code>> list(@Parameter(hidden = true) @RequestParam Map<String, Object> code, Query query) {
 		IPage<Code> pages = codeService.page(Condition.getPage(query), Condition.getQueryWrapper(code, Code.class));
 		return R.data(pages);
 	}

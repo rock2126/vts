@@ -97,10 +97,8 @@ public class UserController {
 	 */
 	@GetMapping("/list")
 	@Parameters({
-		@ApiImplicitParam(name = "account", value = "账号名", paramType = "query", dataType = "string"),
-		@ApiImplicitParam(name = "realName", value = "姓名", paramType = "query", dataType = "string")
-	})@Parameter,
-		@Parameter
+		@Parameter(name = "account", description = "账号名"),
+		@Parameter(name = "realName", description = "姓名")
 	})
 	@ApiOperationSupport(order = 3)
 	@Operation(summary = "列表", description = "传入account和realName")
@@ -116,10 +114,8 @@ public class UserController {
 	 */
 	@GetMapping("/page")
 	@Parameters({
-		@ApiImplicitParam(name = "account", value = "账号名", paramType = "query", dataType = "string"),
-		@ApiImplicitParam(name = "realName", value = "姓名", paramType = "query", dataType = "string")
-	})@Parameter,
-		@Parameter
+		@Parameter(name = "account", description = "账号名"),
+		@Parameter(name = "realName", description = "姓名")
 	})
 	@ApiOperationSupport(order = 3)
 	@Operation(summary = "列表", description = "传入account和realName")

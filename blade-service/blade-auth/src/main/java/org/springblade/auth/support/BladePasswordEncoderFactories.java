@@ -54,8 +54,8 @@ public class BladePasswordEncoderFactories {
 		encoders.put(encodingId, new BladePasswordEncoder());
 		encoders.put("bcrypt", new BCryptPasswordEncoder());
 		encoders.put("noop", BladeNoOpPasswordEncoder.getInstance());
-		encoders.put("pbkdf2", new Pbkdf2PasswordEncoder());
-		encoders.put("scrypt", new SCryptPasswordEncoder());
+		encoders.put("pbkdf2", Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_8());
+		encoders.put("scrypt", SCryptPasswordEncoder.defaultsForSpringSecurity_v5_8());
 
 		return new DelegatingPasswordEncoder(encodingId, encoders);
 	}

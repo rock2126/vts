@@ -86,12 +86,9 @@ public class TenantController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@Parameters({
-		@ApiImplicitParam(name = "tenantId", value = "参数名称", paramType = "query", dataType = "string"),
-		@ApiImplicitParam(name = "tenantName", value = "角色别名", paramType = "query", dataType = "string"),
-		@ApiImplicitParam(name = "contactNumber", value = "联系电话", paramType = "query", dataType = "string")
-	})@Parameter,
-		@Parameter,
-		@Parameter
+		@Parameter(name = "tenantId", description = "参数名称"),
+		@Parameter(name = "tenantName", description = "角色别名"),
+		@Parameter(name = "contactNumber", description = "联系电话")
 	})
 	@ApiOperationSupport(order = 2)
 	@Operation(summary = "分页", description = "传入tenant")

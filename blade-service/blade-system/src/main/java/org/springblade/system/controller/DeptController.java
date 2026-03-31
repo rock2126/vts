@@ -79,10 +79,8 @@ public class DeptController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@Parameters({
-		@ApiImplicitParam(name = "deptName", value = "部门名称", paramType = "query", dataType = "string"),
-		@ApiImplicitParam(name = "fullName", value = "部门全称", paramType = "query", dataType = "string")
-	})@Parameter,
-		@Parameter
+		@Parameter(name = "deptName", description = "部门名称"),
+		@Parameter(name = "fullName", description = "部门全称")
 	})
 	@ApiOperationSupport(order = 2)
 	@Operation(summary = "列表", description = "传入dept")
@@ -97,10 +95,8 @@ public class DeptController extends BladeController {
 	 */
 	@GetMapping("/lazy-list")
 	@Parameters({
-		@ApiImplicitParam(name = "deptName", value = "部门名称", paramType = "query", dataType = "string"),
-		@ApiImplicitParam(name = "fullName", value = "部门全称", paramType = "query", dataType = "string")
-	})@Parameter,
-		@Parameter
+		@Parameter(name = "deptName", description = "部门名称"),
+		@Parameter(name = "fullName", description = "部门全称")
 	})
 	@ApiOperationSupport(order = 3)
 	@Operation(summary = "懒加载列表", description = "传入dept")

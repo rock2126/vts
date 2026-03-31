@@ -80,10 +80,8 @@ public class MenuController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@Parameters({
-		@ApiImplicitParam(name = "code", value = "菜单编号", paramType = "query", dataType = "string"),
-		@ApiImplicitParam(name = "name", value = "菜单名称", paramType = "query", dataType = "string")
-	})@Parameter,
-		@Parameter
+		@Parameter(name = "code", description = "菜单编号"),
+		@Parameter(name = "name", description = "菜单名称")
 	})
 	@PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 	@ApiOperationSupport(order = 2)
@@ -98,10 +96,8 @@ public class MenuController extends BladeController {
 	 */
 	@GetMapping("/lazy-list")
 	@Parameters({
-		@ApiImplicitParam(name = "code", value = "菜单编号", paramType = "query", dataType = "string"),
-		@ApiImplicitParam(name = "name", value = "菜单名称", paramType = "query", dataType = "string")
-	})@Parameter,
-		@Parameter
+		@Parameter(name = "code", description = "菜单编号"),
+		@Parameter(name = "name", description = "菜单名称")
 	})
 	@PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 	@ApiOperationSupport(order = 3)
@@ -116,10 +112,8 @@ public class MenuController extends BladeController {
 	 */
 	@GetMapping("/menu-list")
 	@Parameters({
-		@ApiImplicitParam(name = "code", value = "菜单编号", paramType = "query", dataType = "string"),
-		@ApiImplicitParam(name = "name", value = "菜单名称", paramType = "query", dataType = "string")
-	})@Parameter,
-		@Parameter
+		@Parameter(name = "code", description = "菜单编号"),
+		@Parameter(name = "name", description = "菜单名称")
 	})
 	@PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 	@ApiOperationSupport(order = 4)
@@ -134,10 +128,8 @@ public class MenuController extends BladeController {
 	 */
 	@GetMapping("/lazy-menu-list")
 	@Parameters({
-		@ApiImplicitParam(name = "code", value = "菜单编号", paramType = "query", dataType = "string"),
-		@ApiImplicitParam(name = "name", value = "菜单名称", paramType = "query", dataType = "string")
-	})@Parameter,
-		@Parameter
+		@Parameter(name = "code", description = "菜单编号"),
+		@Parameter(name = "name", description = "菜单名称")
 	})
 	@PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 	@ApiOperationSupport(order = 5)

@@ -16,16 +16,19 @@
  */
 package org.springblade.auth.config;
 
-import lombok.AllArgsConstructor;
 import lombok.SneakyThrows;
 import org.springblade.auth.support.BladePasswordEncoderFactories;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.builders.WebSecurity;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
 
 /**
  * Security配置
@@ -33,32 +36,35 @@ import org.springframework.security.crypto.password.PasswordEncoder;
  * @author Chill
  */
 @Configuration(proxyBeanMethods = false)
-@AllArgsConstructor
-public class SecurityConfiguration extends WebSecurityConfigurerAdapter {
-
-	@Bean
-	@Override
-	@SneakyThrows
-	public AuthenticationManager authenticationManagerBean() {
-		return super.authenticationManagerBean();
-	}
+public class SecurityConfiguration {
 
 	@Bean
 	public PasswordEncoder passwordEncoder() {
 		return BladePasswordEncoderFactories.createDelegatingPasswordEncoder();
 	}
 
-	@Override
+	@Bean
 	@SneakyThrows
-	protected void configure(HttpSecurity http) {
-		http.headers().frameOptions().disable();
-		http.httpBasic().and().csrf().disable();
-		http.formLogin().loginPage("/oauth/login").loginProcessingUrl("/oauth/form");
+	public AuthenticationManager authenticationManager(AuthenticationConfiguration authConfig) {
+		return authConfig.getAuthenticationManager();
 	}
 
-	@Override
-	public void configure(WebSecurity web) {
-		web.ignoring().antMatchers("/js/*.js", "/css/*.css");
+	@Bean
+	@SneakyThrows
+	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+		http
+			.headers(headers -> headers.frameOptions(HeadersConfigurer.FrameOptionsConfig::disable))
+			.httpBasic(Customizer.withDefaults())
+			.csrf(AbstractHttpConfigurer::disable)
+			.formLogin(form -> form
+				.loginPage("/oauth/login")
+				.loginProcessingUrl("/oauth/form"));
+		return http.build();
+	}
+
+	@Bean
+	public WebSecurityCustomizer webSecurityCustomizer() {
+		return web -> web.ignoring().requestMatchers("/js/*.js", "/css/*.css");
 	}
 
 }

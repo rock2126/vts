@@ -28,7 +28,7 @@ import java.util.List;
  */
 public class AuthProvider {
 
-	public static final String AUTH_KEY = TokenConstant.HEADER;
+	public static final String AUTH_KEY = TokenConstant.AUTH_HEADER;
 	private static final List<String> DEFAULT_SKIP_URL = new ArrayList<>();
 
 	static {

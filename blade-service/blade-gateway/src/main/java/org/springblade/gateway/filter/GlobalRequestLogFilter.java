@@ -77,7 +77,7 @@ public class GlobalRequestLogFilter implements GlobalFilter, Ordered {
 		// 打印路由
 		beforeReqLog.append("===> {}: {}\n");
 		// 参数
-		String requestMethod = request.getMethodValue();
+		String requestMethod = request.getMethod().name();
 		beforeReqArgs.add(requestMethod);
 		beforeReqArgs.add(requestUrl);
 

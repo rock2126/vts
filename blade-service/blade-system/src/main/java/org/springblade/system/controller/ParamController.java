@@ -69,12 +69,9 @@ public class ParamController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@Parameters({
-		@ApiImplicitParam(name = "paramName", value = "参数名称", paramType = "query", dataType = "string"),
-		@ApiImplicitParam(name = "paramKey", value = "参数键名", paramType = "query", dataType = "string"),
-		@ApiImplicitParam(name = "paramValue", value = "参数键值", paramType = "query", dataType = "string")
-	})@Parameter,
-		@Parameter,
-		@Parameter
+		@Parameter(name = "paramName", description = "参数名称"),
+		@Parameter(name = "paramKey", description = "参数键名"),
+		@Parameter(name = "paramValue", description = "参数键值")
 	})
 	@ApiOperationSupport(order = 2)
 	@Operation(summary = "分页", description = "传入param")
