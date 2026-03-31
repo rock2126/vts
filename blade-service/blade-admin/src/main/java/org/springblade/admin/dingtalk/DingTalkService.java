@@ -19,7 +19,7 @@ package org.springblade.admin.dingtalk;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
-import org.springframework.util.Base64Utils;
+import java.util.Base64;
 import org.springframework.util.StringUtils;
 import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -93,7 +93,7 @@ public class DingTalkService {
 	private static String getSign(String secret, long timestamp) {
 		String stringToSign = timestamp + "\n" + secret;
 		byte[] hmacSha256Bytes = digestHmac(stringToSign, secret);
-		return UriUtils.encode(Base64Utils.encodeToString(hmacSha256Bytes), StandardCharsets.UTF_8);
+		return UriUtils.encode(Base64.getEncoder().encodeToString(hmacSha256Bytes), StandardCharsets.UTF_8);
 	}
 
 	public static byte[] digestHmac(String data, String key) {

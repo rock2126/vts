@@ -11,7 +11,7 @@ import java.io.Serializable;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@Schema(description = "发送模版邮件 对象", description = "发送模版邮件")
+@Schema(description = "发送模版邮件 对象")
 public class TemplateEmailVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 
