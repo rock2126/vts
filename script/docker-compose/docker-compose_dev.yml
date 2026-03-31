@@ -647,34 +647,31 @@ services:
 #      stellux_dev_net:
 #        ipv4_address: 172.36.0.204
 
-  ds-mt5:
-    image: "stellux/ds-mt5:3.3.1.RELEASE"
-    container_name: "ds-mt5"
-    hostname: "ds-mt5"
-    environment:
-      - TZ=Asia/Shanghai
-    privileged: true
-    restart: always
-    # entrypoint: [
-    #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
-    #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
-    #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
-    command:
-      -Xms256M -Xmx512M
-      --spring.cloud.nacos.config.server-addr=stellux-nacos:8848
-      --spring.cloud.nacos.discovery.server-addr=stellux-nacos:8848
-      --spring.cloud.nacos.discovery.namespace=stellux-dev
-      --spring.cloud.nacos.config.namespace=stellux-dev
-      --spring.profiles.active=test
-    volumes:
-      - ./logs/ds-mt5:/logs
-    expose:
-      - "8205"
-    ports:
-      - 8205:8205
-    networks:
-      stellux_dev_net:
-        ipv4_address: 172.36.0.205
+# ds-mt5-jar 是纯库，已内嵌于 trade-market，无独立启动类，注释掉避免restart loop
+#  ds-mt5:
+#    image: "stellux/ds-mt5:3.3.1.RELEASE"
+#    container_name: "ds-mt5"
+#    hostname: "ds-mt5"
+#    environment:
+#      - TZ=Asia/Shanghai
+#    privileged: true
+#    restart: always
+#    command:
+#      -Xms256M -Xmx512M
+#      --spring.cloud.nacos.config.server-addr=stellux-nacos:8848
+#      --spring.cloud.nacos.discovery.server-addr=stellux-nacos:8848
+#      --spring.cloud.nacos.discovery.namespace=stellux-dev
+#      --spring.cloud.nacos.config.namespace=stellux-dev
+#      --spring.profiles.active=test
+#    volumes:
+#      - ./logs/ds-mt5:/logs
+#    expose:
+#      - "8205"
+#    ports:
+#      - 8205:8205
+#    networks:
+#      stellux_dev_net:
+#        ipv4_address: 172.36.0.205
 
 #  ds-primexm:
 #    image: "192.168.5.200:8866/trade-snapshot/ds-primexm:3.3.1.RELEASE"
