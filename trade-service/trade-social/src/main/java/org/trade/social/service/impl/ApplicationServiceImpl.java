@@ -22,7 +22,7 @@ import org.trade.core.enums.OrderCreateReason;
 import org.trade.core.enums.TradeType;
 import org.trade.core.feign.IAccountClient;
 import org.trade.core.feign.ITradeClient;
-import org.trade.core.vo.FollowProfitVO;
+import org.trade.core.vo.SocialProfitVO;
 import org.trade.core.vo.save.OrderCreateVO;
 import org.trade.core.vo.save.OrderMarginCreateVO;
 import org.trade.social.constants.*;
@@ -484,7 +484,7 @@ public class ApplicationServiceImpl implements IApplicationService {
 		if (profitSharingSumAmount.compareTo(new BigDecimal(0)) > 0) {
 			ProfitSharingRecordEntity profitSharingRecordEntity = ProfitSharingRecordEntity.init(followerOrdersService.getById(followerOrdersEntity.getId()), null);
 			profitSharingRecordService.save(profitSharingRecordEntity);
-			FollowProfitVO followProfitVO = new FollowProfitVO();
+			SocialProfitVO followProfitVO = new SocialProfitVO();
 			followProfitVO.setFollowAccountId(followerOrdersEntity.getTradeAccountId());
 			followProfitVO.setLeadAccountId(leadEntity.getTradeAccountId());
 			followProfitVO.setProfitMoney(profitSharingRecordEntity.getProfitSharingAmount());

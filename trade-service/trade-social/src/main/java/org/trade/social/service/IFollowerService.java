@@ -22,8 +22,8 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import org.trade.social.entity.FollowerEntity;
 import org.trade.social.excel.FollowerExcel;
 import org.trade.social.vo.FollowerVO;
-import org.trade.social.vo.admin.FollowHistoryUserVO;
-import org.trade.social.vo.admin.FollowInProgressUserVO;
+import org.trade.social.vo.admin.SocialHistoryUserVO;
+import org.trade.social.vo.admin.SocialInProgressUserVO;
 import org.trade.social.vo.detail.FollowerHistoryOrderVO;
 import org.trade.social.vo.save.FollowerSaveVO;
 
@@ -114,9 +114,9 @@ public interface IFollowerService extends IService<FollowerEntity> {
 	 */
 	FollowerEntity getByTradeAccountIdAndLeadId(Long tradeAccountId, Long leadId);
 
-	List<FollowInProgressUserVO> listFollowInProgressUser(Long leadId);
+	List<SocialInProgressUserVO> listFollowInProgressUser(Long leadId);
 
-	List<FollowHistoryUserVO> listFollowHistoryUser(Long leadId);
+	List<SocialHistoryUserVO> listFollowHistoryUser(Long leadId);
 
 	/**
 	 * 自动平仓

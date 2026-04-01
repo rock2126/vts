@@ -23,7 +23,7 @@ import org.trade.core.entity.AccountGroupEntity;
 import org.trade.core.entity.TradeRecordsEntity;
 import org.trade.core.enums.MarginType;
 import org.trade.core.enums.MoneyRecordsType;
-import org.trade.core.vo.FollowProfitVO;
+import org.trade.core.vo.SocialProfitVO;
 import org.trade.core.vo.detail.AccountCountVO;
 import org.trade.core.vo.page.AccountPageVO;
 import org.trade.core.vo.page.SymbolsPageVO;
@@ -170,7 +170,7 @@ public interface IAccountService extends IService<AccountEntity> {
 	 * @param followProfitVO
 	 * @return
 	 */
-	Boolean followProfit(FollowProfitVO followProfitVO);
+	Boolean followProfit(SocialProfitVO followProfitVO);
 
 	void sendMessage(HandRechargeVO handRechargeVO);
 }

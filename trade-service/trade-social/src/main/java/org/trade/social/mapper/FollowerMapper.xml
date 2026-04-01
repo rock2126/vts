@@ -68,7 +68,7 @@
     </select>
 
 
-    <select id="listFollowInProgressUser" resultType="org.trade.social.vo.admin.FollowInProgressUserVO">
+    <select id="listFollowInProgressUser" resultType="org.trade.social.vo.admin.SocialInProgressUserVO">
         select ff.id as follower_id,ff.trade_account_id,ff.type,ta.money,sum(fo.profit) as profit_loss,sum(fo.profit_sharing_amount) as profit_sharing_amount,
         (sum(fo.profit) - sum(fo.profit_sharing_amount)) as  net_profit_and_loss,TIMESTAMPDIFF(DAY, ff.create_time, NOW()) AS follower_days
         from follow_follower ff
@@ -79,7 +79,7 @@
         fo.follower_id
     </select>
 
-    <select id="listFollowHistoryUser" resultType="org.trade.social.vo.admin.FollowHistoryUserVO">
+    <select id="listFollowHistoryUser" resultType="org.trade.social.vo.admin.SocialHistoryUserVO">
         select ff.id as follower_id,ff.trade_account_id,ff.type,ta.money,sum(fo.profit) as profit_loss,sum(fo.profit_sharing_amount) as profit_sharing_amount,
         (sum(fo.profit) - sum(fo.profit_sharing_amount)) as  net_profit_and_loss,TIMESTAMPDIFF(DAY, ff.create_time, NOW()) AS follower_days
         from follow_follower ff

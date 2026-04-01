@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 
 @Data
 @Schema(description = "跟单分润")
-public class FollowProfitVO implements Serializable {
+public class SocialProfitVO implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 

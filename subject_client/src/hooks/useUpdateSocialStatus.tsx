@@ -4,7 +4,7 @@ import { useCallback } from 'react'
 import { useStores } from '@/context/mobxProvider'
 import { tradeSocialAccountFollowStatus } from '@/services/api/tradeSocial/lead'
 
-export const useUpdateFollowStatus = () => {
+export const useUpdateSocialStatus = () => {
   // let updatedAccountList: User.AccountItem[] = accountList
   // 使用 Promise.all 处理异步操作
   const { trade } = useStores()

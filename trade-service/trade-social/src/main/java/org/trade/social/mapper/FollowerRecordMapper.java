@@ -25,8 +25,8 @@ import org.trade.social.entity.FollowerEntity;
 import org.trade.social.entity.FollowerRecordEntity;
 import org.trade.social.excel.FollowerExcel;
 import org.trade.social.vo.FollowerVO;
-import org.trade.social.vo.admin.FollowHistoryUserVO;
-import org.trade.social.vo.admin.FollowInProgressUserVO;
+import org.trade.social.vo.admin.SocialHistoryUserVO;
+import org.trade.social.vo.admin.SocialInProgressUserVO;
 
 import java.math.BigDecimal;
 import java.util.List;

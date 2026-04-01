@@ -19,8 +19,8 @@ import org.trade.core.entity.AccountEntity;
 import org.trade.core.enums.AccountStatus;
 import org.trade.core.service.IAccountService;
 import org.trade.core.serviceUtils.ICacheService;
-import org.trade.core.vo.AccountUnsealFollowVO;
-import org.trade.core.vo.FollowProfitVO;
+import org.trade.core.vo.AccountUnsealSocialVO;
+import org.trade.core.vo.SocialProfitVO;
 import org.trade.core.vo.HandRechargeVO;
 import org.trade.core.vo.PayAccountChangeVO;
 import org.trade.core.vo.detail.AccountCountVO;
@@ -121,7 +121,7 @@ public class AccountClientImpl implements IAccountClient {
 	 */
 	@Override
 	@PostMapping(API_PREFIX + "/unsealFollow")
-	public R unsealFollow(@RequestBody AccountUnsealFollowVO accountUnsealFollow) {
+	public R unsealFollow(@RequestBody AccountUnsealSocialVO accountUnsealFollow) {
 		AccountEntity account = accountService.getAccount(accountUnsealFollow.getAccountId());
 		Assert.isTrue(account.getStatus() == AccountStatus.ENABLE, I18nUtil.language("core.account_cannot_open_follow"));
 		// 存储redis跟单信息
@@ -163,7 +163,7 @@ public class AccountClientImpl implements IAccountClient {
 	 */
 	@Override
 	@PostMapping(API_PREFIX + "/followProfit")
-	public R followProfit(@RequestBody FollowProfitVO followProfitVO) {
+	public R followProfit(@RequestBody SocialProfitVO followProfitVO) {
 		return null;
 	}
 

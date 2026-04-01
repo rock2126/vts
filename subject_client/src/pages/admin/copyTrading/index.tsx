@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState } from 'react'
 import PageContainer from '@/components/Admin/PageContainer'
 import Button from '@/components/Base/Button'
 import Hidden from '@/components/Base/Hidden'
-import { useUpdateFollowStatus } from '@/hooks/useUpdateFollowStatus'
+import { useUpdateSocialStatus } from '@/hooks/useUpdateSocialStatus'
 import { shadeColor } from '@/utils/color'
 import { push } from '@/utils/navigator'
 
@@ -19,7 +19,7 @@ import Take from './comp/Take'
 // 跟单管理
 export default function copyTrading() {
   const { initialState } = useModel('@@initialState')
-  const updateFollowStatus = useUpdateFollowStatus()
+  const updateFollowStatus = useUpdateSocialStatus()
 
   const currentUser = initialState?.currentUser
 

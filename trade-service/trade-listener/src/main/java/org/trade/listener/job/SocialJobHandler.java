@@ -22,7 +22,7 @@ import java.util.Map;
  */
 @Slf4j
 @Component
-public class FollowJobHandler {
+public class SocialJobHandler {
 
 	@Autowired
 	private BladeRedis bladeRedis;

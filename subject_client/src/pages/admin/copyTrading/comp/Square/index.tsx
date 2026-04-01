@@ -11,7 +11,7 @@ import Empty from '@/components/Base/Empty'
 import Iconfont from '@/components/Base/Iconfont'
 import SelectRounded from '@/components/Base/SelectRounded'
 import { useStores } from '@/context/mobxProvider'
-import { useUpdateFollowStatus } from '@/hooks/useUpdateFollowStatus'
+import { useUpdateSocialStatus } from '@/hooks/useUpdateSocialStatus'
 import { IOrderTakerState } from '@/models/takers'
 import { getTradeSocialLeadPlaza } from '@/services/api/tradeSocial/lead'
 import { colorTextPrimary } from '@/theme/theme.config'
@@ -26,7 +26,7 @@ import { OrderTaker } from './OrderTaker'
 function Square({ active }: { active: boolean }) {
   const intl = useIntl()
 
-  const updateFollowStatus = useUpdateFollowStatus()
+  const updateFollowStatus = useUpdateSocialStatus()
 
   // 只做默认显示，不参与运算
   const accountType = intl.formatMessage({ id: 'mt.zhanghuleixing' })

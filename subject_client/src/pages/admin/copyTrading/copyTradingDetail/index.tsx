@@ -7,7 +7,7 @@ import Iconfont from '@/components/Base/Iconfont'
 import { ModalLoading } from '@/components/Base/Lottie/Loading'
 import { CURRENCY } from '@/constants'
 import { useStores } from '@/context/mobxProvider'
-import { useUpdateFollowStatus } from '@/hooks/useUpdateFollowStatus'
+import { useUpdateSocialStatus } from '@/hooks/useUpdateSocialStatus'
 import { IOrderTakerState } from '@/models/takers'
 import { getTradeSocialFollowerDetail, postTradeSocialFolloerClose } from '@/services/api/tradeSocial/follower'
 import { getTradeSocialLeadDetail } from '@/services/api/tradeSocial/lead'
@@ -34,7 +34,7 @@ export default function copyTradingDetail() {
   const intl = useIntl()
   const { setPageBgColor } = useModel('global')
 
-  const updateFollowStatus = useUpdateFollowStatus()
+  const updateFollowStatus = useUpdateSocialStatus()
 
   useLayoutEffect(() => {
     updateFollowStatus()

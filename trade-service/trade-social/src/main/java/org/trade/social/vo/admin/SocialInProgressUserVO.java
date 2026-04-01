@@ -9,7 +9,7 @@ import org.springblade.common.serialize.BigDecimalSerialize;
 import java.math.BigDecimal;
 
 @Data
-public class FollowHistoryUserVO {
+public class SocialInProgressUserVO {
 	@Schema(description = "跟单人uuid")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long followerId;
@@ -24,6 +24,7 @@ public class FollowHistoryUserVO {
 	@Schema(description = "净盈亏")
 	@JsonSerialize(using = BigDecimalSerialize.class)
 	private BigDecimal netProfitAndLoss;
+
 
 	@Schema(description = "已实现盈亏")
 	@JsonSerialize(using = BigDecimalSerialize.class)

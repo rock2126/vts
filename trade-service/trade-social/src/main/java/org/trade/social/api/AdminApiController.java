@@ -163,12 +163,12 @@ public class AdminApiController {
 
 /*	@GetMapping("/current_follow_user")
 	@Operation(summary = "带单人-当前跟单用户")
-	public R<List<FollowInProgressUserVO>> listFollowInProgressUser(Long leadId) {
+	public R<List<SocialInProgressUserVO>> listFollowInProgressUser(Long leadId) {
 		return R.data(followerService.listFollowInProgressUser(leadId));
 	}
 	@GetMapping("/history_follow_user")
 	@Operation(summary = "带单人-历史跟单用户")
-	public R<List<FollowHistoryUserVO>> listFollowHistoryUser(Long leadId) {
+	public R<List<SocialHistoryUserVO>> listFollowHistoryUser(Long leadId) {
 		return R.data(followerService.listFollowHistoryUser(leadId));
 	}*/
 

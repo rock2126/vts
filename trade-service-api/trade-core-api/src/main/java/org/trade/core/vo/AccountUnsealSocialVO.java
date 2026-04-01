@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 
 @Data
 @Schema(description = "交易账户启用跟单")
-public class AccountUnsealFollowVO implements Serializable {
+public class AccountUnsealSocialVO implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 

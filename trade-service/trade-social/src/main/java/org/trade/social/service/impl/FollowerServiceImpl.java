@@ -32,7 +32,7 @@ import org.trade.core.enums.OrderMode;
 import org.trade.core.enums.OrderType;
 import org.trade.core.feign.IAccountClient;
 import org.trade.core.feign.ITradeClient;
-import org.trade.core.vo.AccountUnsealFollowVO;
+import org.trade.core.vo.AccountUnsealSocialVO;
 import org.trade.core.vo.save.OrderCreateVO;
 import org.trade.social.constants.FlagEnum;
 import org.trade.social.constants.FollowerStatusEnum;
@@ -48,8 +48,8 @@ import org.trade.social.service.IFollowerService;
 import org.trade.social.service.ILeadService;
 import org.trade.social.util.AssertUtils;
 import org.trade.social.vo.FollowerVO;
-import org.trade.social.vo.admin.FollowHistoryUserVO;
-import org.trade.social.vo.admin.FollowInProgressUserVO;
+import org.trade.social.vo.admin.SocialHistoryUserVO;
+import org.trade.social.vo.admin.SocialInProgressUserVO;
 import org.trade.social.vo.detail.TradeAccountVO;
 import org.trade.social.vo.save.FollowerSaveVO;
 
@@ -127,7 +127,7 @@ public class FollowerServiceImpl extends ServiceImpl<FollowerMapper, FollowerEnt
 		}
 
 
-		AccountUnsealFollowVO accountUnsealFollowVO = new AccountUnsealFollowVO();
+		AccountUnsealSocialVO accountUnsealFollowVO = new AccountUnsealSocialVO();
 		accountUnsealFollowVO.setAccountId(followerEntity.getTradeAccountId());
 		accountUnsealFollowVO.setTakeProfit(vo.getProfitRatio().divide(new BigDecimal(100)));
 		accountUnsealFollowVO.setStopLoss(vo.getStopLossRatio().divide(new BigDecimal(100)));
@@ -206,12 +206,12 @@ public class FollowerServiceImpl extends ServiceImpl<FollowerMapper, FollowerEnt
 	}
 
 	@Override
-	public List<FollowInProgressUserVO> listFollowInProgressUser(Long leadId) {
+	public List<SocialInProgressUserVO> listFollowInProgressUser(Long leadId) {
 		return baseMapper.listFollowInProgressUser(leadId);
 	}
 
 	@Override
-	public List<FollowHistoryUserVO> listFollowHistoryUser(Long leadId) {
+	public List<SocialHistoryUserVO> listFollowHistoryUser(Long leadId) {
 		return baseMapper.listFollowHistoryUser(leadId);
 	}
 

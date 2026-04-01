@@ -24,8 +24,8 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.apache.ibatis.annotations.Param;
-import org.trade.social.vo.admin.FollowHistoryUserVO;
-import org.trade.social.vo.admin.FollowInProgressUserVO;
+import org.trade.social.vo.admin.SocialHistoryUserVO;
+import org.trade.social.vo.admin.SocialInProgressUserVO;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -63,9 +63,9 @@ public interface FollowerMapper extends BaseMapper<FollowerEntity> {
 
 	BigDecimal getAccountMoneyTotal(@Param("leadId") Long leadId);
 
-	List<FollowInProgressUserVO> listFollowInProgressUser(Long leadId);
+	List<SocialInProgressUserVO> listFollowInProgressUser(Long leadId);
 
-	List<FollowHistoryUserVO> listFollowHistoryUser(Long leadId);
+	List<SocialHistoryUserVO> listFollowHistoryUser(Long leadId);
 
 	List<BagOrderEntity> listBagOrderList(Long tradeAccountId);
 }

@@ -56,7 +56,7 @@ import org.trade.core.mapper.AccountMapper;
 import org.trade.core.service.*;
 import org.trade.core.serviceUtils.*;
 import org.trade.core.vo.DepositParamVO;
-import org.trade.core.vo.FollowProfitVO;
+import org.trade.core.vo.SocialProfitVO;
 import org.trade.core.vo.detail.AccountCountVO;
 import org.trade.core.vo.page.AccountPageVO;
 import org.trade.core.vo.page.SymbolsPageVO;
@@ -584,7 +584,7 @@ public class AccountServiceImpl extends ServiceImpl<AccountMapper, AccountEntity
 	 */
 	@Override
 	@Transactional
-	public Boolean followProfit(FollowProfitVO followProfitVO) {
+	public Boolean followProfit(SocialProfitVO followProfitVO) {
 		IAccountService accountService = SpringUtil.getBean(IAccountService.class);
 		// 扣除跟单交易账户
 		AccountEntity followAccount = accountService.accountChangeLock(followProfitVO.getFollowAccountId(), MoneyRecordsType.FOLLOW_PROFIT,

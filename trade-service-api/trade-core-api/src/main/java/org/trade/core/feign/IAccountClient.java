@@ -8,8 +8,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.trade.core.entity.AccountEntity;
-import org.trade.core.vo.AccountUnsealFollowVO;
-import org.trade.core.vo.FollowProfitVO;
+import org.trade.core.vo.AccountUnsealSocialVO;
+import org.trade.core.vo.SocialProfitVO;
 import org.trade.core.vo.HandRechargeVO;
 import org.trade.core.vo.PayAccountChangeVO;
 import org.trade.core.vo.detail.AccountCountVO;
@@ -88,7 +88,7 @@ public interface IAccountClient {
 	 * @return
 	 */
 	@PostMapping(API_PREFIX + "/unsealFollow")
-	R unsealFollow(@RequestBody AccountUnsealFollowVO accountUnsealFollowVO);
+	R unsealFollow(@RequestBody AccountUnsealSocialVO accountUnsealFollowVO);
 
 	/**
 	 * 关闭跟单
@@ -104,7 +104,7 @@ public interface IAccountClient {
 	 * @return
 	 */
 	@PostMapping(API_PREFIX + "/followProfit")
-	R followProfit(@RequestBody FollowProfitVO followProfitVO);
+	R followProfit(@RequestBody SocialProfitVO followProfitVO);
 
 	@PostMapping(API_PREFIX + "/recharge")
 	public R recharge(@Valid @RequestBody HandRechargeVO handRechargeVO);
