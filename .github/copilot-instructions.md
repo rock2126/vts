@@ -19,7 +19,7 @@
 - **语言/框架**: Java 17 + Spring Boot + BladeX 4.7.0
 - **构建工具**: Maven 3 + `make` 封装
 - **版本**: `4.7.0.RELEASE`
-- **前端**: React + TypeScript（`agent-client/`）
+- **前端**: React + TypeScript（`vts-client/`）
 
 ### 技术栈
 
@@ -72,7 +72,7 @@ vts/
 │   └── trade-websocket/       # WebSocket 实时推送
 ├── trade-service-api/         # trade-service Feign 接口
 ├── trade-datasource-jar/      # 交易数据源封装
-├── agent-client/              # 前端（React/TypeScript）
+├── vts-client/          # 前端（React/TypeScript）
 └── deploy/
     ├── docker-compose/        # 本地开发 Docker Compose
     └── sql/                   # SQL 脚本
