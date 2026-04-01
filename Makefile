@@ -19,7 +19,7 @@ MVN_OPTS := -Dmaven.test.skip=true
 MVN_PARALLEL := -T 4C
 
 # 项目版本
-VERSION := 3.3.1.RELEASE
+VERSION := 4.7.0.RELEASE
 
 # 颜色输出
 GREEN := \033[0;32m

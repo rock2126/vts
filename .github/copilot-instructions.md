@@ -18,7 +18,7 @@
 
 - **语言/框架**: Java 17 + Spring Boot + BladeX 4.7.0
 - **构建工具**: Maven 3 + `make` 封装
-- **版本**: `3.3.1.RELEASE`
+- **版本**: `4.7.0.RELEASE`
 - **前端**: React + TypeScript（`agent-client/`）
 
 ### 技术栈

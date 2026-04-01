@@ -118,7 +118,7 @@ services:
   ####################################################################################################
 
   blade-gateway:
-    image: "vts/blade-gateway:3.3.1.RELEASE"
+    image: "vts/blade-gateway:4.7.0.RELEASE"
     container_name: "blade-gateway"
     hostname: "blade-gateway"
     environment:
@@ -145,7 +145,7 @@ services:
         ipv4_address: 172.36.0.61
 
   blade-admin:
-    image: "vts/blade-admin:3.3.1.RELEASE"
+    image: "vts/blade-admin:4.7.0.RELEASE"
     container_name: "blade-admin"
     hostname: "blade-admin"
     environment:
@@ -172,7 +172,7 @@ services:
         ipv4_address: 172.36.0.62
 
   blade-auth:
-    image: "vts/blade-auth:3.3.1.RELEASE"
+    image: "vts/blade-auth:4.7.0.RELEASE"
     container_name: "blade-auth"
     hostname: "blade-auth"
     environment:
@@ -199,7 +199,7 @@ services:
         ipv4_address: 172.36.0.63
 
   blade-log:
-    image: "vts/blade-log:3.3.1.RELEASE"
+    image: "vts/blade-log:4.7.0.RELEASE"
     container_name: "blade-log"
     hostname: "blade-log"
     environment:
@@ -226,7 +226,7 @@ services:
         ipv4_address: 172.36.0.64
 
   blade-resource:
-    image: "vts/blade-resource:3.3.1.RELEASE"
+    image: "vts/blade-resource:4.7.0.RELEASE"
     container_name: "blade-resource"
     hostname: "blade-resource"
     environment:
@@ -253,7 +253,7 @@ services:
         ipv4_address: 172.36.0.65
 
   blade-system:
-    image: "vts/blade-system:3.3.1.RELEASE"
+    image: "vts/blade-system:4.7.0.RELEASE"
     container_name: "blade-system"
     hostname: "blade-system"
     environment:
@@ -280,7 +280,7 @@ services:
         ipv4_address: 172.36.0.66
 
   blade-email:
-    image: "vts/blade-email:3.3.1.RELEASE"
+    image: "vts/blade-email:4.7.0.RELEASE"
     container_name: "blade-email"
     hostname: "blade-email"
     environment:
@@ -307,7 +307,7 @@ services:
         ipv4_address: 172.36.0.67
 
   blade-message:
-    image: "vts/blade-message:3.3.1.RELEASE"
+    image: "vts/blade-message:4.7.0.RELEASE"
     container_name: "blade-message"
     hostname: "blade-message"
     environment:
@@ -334,7 +334,7 @@ services:
         ipv4_address: 172.36.0.68
 
   blade-swagger:
-    image: "vts/blade-swagger:3.3.1.RELEASE"
+    image: "vts/blade-swagger:4.7.0.RELEASE"
     container_name: "blade-swagger"
     hostname: "blade-swagger"
     environment:
@@ -365,7 +365,7 @@ services:
   ####################################################################################################
 
   trade-core:
-    image: "vts/trade-core:3.3.1.RELEASE"
+    image: "vts/trade-core:4.7.0.RELEASE"
     container_name: "trade-core"
     hostname: "trade-core"
     environment:
@@ -394,7 +394,7 @@ services:
         ipv4_address: 172.36.0.80
 
   trade-crm:
-    image: "vts/trade-crm:3.3.1.RELEASE"
+    image: "vts/trade-crm:4.7.0.RELEASE"
     container_name: "trade-crm"
     hostname: "trade-crm"
     environment:
@@ -421,7 +421,7 @@ services:
         ipv4_address: 172.36.0.81
 
   trade-market:
-    image: "vts/trade-market:3.3.1.RELEASE"
+    image: "vts/trade-market:4.7.0.RELEASE"
     container_name: "trade-market"
     hostname: "trade-market"
     environment:
@@ -450,7 +450,7 @@ services:
         ipv4_address: 172.36.0.82
 
   trade-websocket:
-    image: "vts/trade-websocket:3.3.1.RELEASE"
+    image: "vts/trade-websocket:4.7.0.RELEASE"
     container_name: "trade-websocket"
     hostname: "trade-websocket"
     environment:
@@ -479,7 +479,7 @@ services:
         ipv4_address: 172.36.0.83
 
   trade-social:
-    image: "vts/trade-social:3.3.1.RELEASE"
+    image: "vts/trade-social:4.7.0.RELEASE"
     container_name: "trade-social"
     hostname: "trade-social"
     environment:
@@ -508,7 +508,7 @@ services:
         ipv4_address: 172.36.0.84
 
   trade-operation:
-    image: "vts/trade-operation:3.3.1.RELEASE"
+    image: "vts/trade-operation:4.7.0.RELEASE"
     container_name: "trade-operation"
     hostname: "trade-operation"
     environment:
@@ -537,7 +537,7 @@ services:
         ipv4_address: 172.36.0.85
 
   trade-payment:
-    image: "vts/trade-payment:3.3.1.RELEASE"
+    image: "vts/trade-payment:4.7.0.RELEASE"
     container_name: "trade-payment"
     hostname: "trade-payment"
     environment:
@@ -566,7 +566,7 @@ services:
         ipv4_address: 172.36.0.86
 
   trade-listener:
-    image: "vts/trade-listener:3.3.1.RELEASE"
+    image: "vts/trade-listener:4.7.0.RELEASE"
     container_name: "trade-listener"
     hostname: "trade-listener"
     environment:
@@ -599,7 +599,7 @@ services:
   ####################################################################################################
 
 #  ds-huobi:
-#    image: "vts/ds-huobi:3.3.1.RELEASE"
+#    image: "vts/ds-huobi:4.7.0.RELEASE"
 #    container_name: "ds-huobi"
 #    hostname: "ds-huobi"
 #    environment:
@@ -633,7 +633,7 @@ services:
 #        ipv4_address: 172.36.0.203
 
 #  ds-binance:
-#    image: "vts/ds-binance:3.3.1.RELEASE"
+#    image: "vts/ds-binance:4.7.0.RELEASE"
 #    container_name: "ds-binance"
 #    hostname: "ds-binance"
 #    environment:
@@ -667,7 +667,7 @@ services:
 #        ipv4_address: 172.36.0.204
 
   ds-mt5:
-    image: "vts/ds-mt5:3.3.1.RELEASE"
+    image: "vts/ds-mt5:4.7.0.RELEASE"
     container_name: "ds-mt5"
     hostname: "ds-mt5"
     environment:
@@ -694,7 +694,7 @@ services:
         ipv4_address: 172.36.0.205
 
 #  ds-primexm:
-#    image: "vts/ds-primexm:3.3.1.RELEASE"
+#    image: "vts/ds-primexm:4.7.0.RELEASE"
 #    container_name: "ds-primexm"
 #    hostname: "ds-primexm"
 #    environment:
@@ -732,7 +732,7 @@ services:
   ####################################################################################################
 
   web-trade-system:
-    image: "vts/web-trade-system:3.3.1.RELEASE"
+    image: "vts/web-trade-system:4.7.0.RELEASE"
     container_name: web-trade-system
     hostname: "web-trade-system"
     environment:
