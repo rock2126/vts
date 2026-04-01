@@ -132,20 +132,9 @@ under the License.
     </server>
     -->
 
-    <server>
-      <id>trade</id>
-      <username>admin</username>
-      <password>1qazse4</password>
-    </server>
 
-    <server>
-	    <id>192.168.5.200</id>
-	    <username>vts</username>
-	    <password>VTS1qazse4</password>
-	    <configuration>
-	      <email>trade@gmail.com</email>
-	    </configuration>
-	  </server>
+
+
 	
 	  <server>
       <id>bladex</id>
@@ -202,15 +191,9 @@ under the License.
         <id>aliyun-repos</id>
         <name>Aliyun Public Repository</name>
         <url>https://maven.aliyun.com/repository/public</url>        
-        <mirrorOf>*,!bladex,!trade,!gpr-sava,!gpr-json-iterator</mirrorOf>
+        <mirrorOf>*,!bladex,!gpr-sava,!gpr-json-iterator</mirrorOf>
     </mirror>
-    <mirror>
-        <id>trade</id>
-        <name>Trade Release Repository</name>
-        <url>http://192.168.5.200:6081/repository/trade-release</url>
-        <mirrorOf>trade</mirrorOf>
-        <blocked>false</blocked>
-    </mirror>
+
   </mirrors>
 
   <!-- profiles

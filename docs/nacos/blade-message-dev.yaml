@@ -1,16 +1,20 @@
 # blade-message RabbitMQ配置（dev 环境）
 message:
   type:
-    name: rabbitMqSender
-    serve-rabbitmq: true
+    name: rabbitDirectSender
+    serve-rabbitmq: false
 spring:
   rabbitmq:
     host: vts-rabbitmq
     port: 5672
-    username: trade
-    password: 1qazse4
-    virtual-host: /
+    web:
+      username: trade
+      password: 1qazse4
+      virtual-host: /
     serve:
       max-retry-times: 3
       retry-interval: 5000
       exchange: message.exchange
+      username: trade
+      password: 1qazse4
+      virtual-host: /
