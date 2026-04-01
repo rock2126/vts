@@ -391,6 +391,13 @@ services:
       - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
       - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
       - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
+      # 显式指定 Redis 地址，覆盖 bootstrap.yml 中的旧地址
+      - SPRING_REDIS_HOST=vts-redis
+      - SPRING_REDIS_PORT=6379
+      - SPRING_REDIS_PASSWORD=blade
+      - SPRING_DATA_REDIS_HOST=vts-redis
+      - SPRING_DATA_REDIS_PORT=6379
+      - SPRING_DATA_REDIS_PASSWORD=blade
     privileged: true
     restart: always
     # entrypoint: [

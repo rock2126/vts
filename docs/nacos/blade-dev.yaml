@@ -67,3 +67,19 @@ blade:
       #url: jdbc:yasdb://127.0.0.1:1688/BLADEX
       #username: BLADEX
       #password: BLADEX
+
+#XXL-Job 分布式任务调度配置（admin地址在dev环境下可为占位，executor会在后台重试）
+xxl:
+  job:
+    accessToken: default_token
+    admin:
+      addresses: http://127.0.0.1:8081/xxl-job-admin
+    executor:
+      ip: ''
+      logpath: /tmp/xxl-job/jobhandler
+      logretentiondays: -1
+# Cregis 加密支付配置（dev占位，prod需填写真实密钥）
+cregis:
+  url: https://api.cregis.com
+  api-key: dev-placeholder-key
+  pid: 0

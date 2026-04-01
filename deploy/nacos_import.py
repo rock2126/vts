@@ -13,14 +13,20 @@ print("Auth disabled, uploading directly...")
 configs = [
     ("blade.yaml", "yaml", "/Users/jong-un/vts-projects/docs/nacos/blade.yaml"),
     ("blade-dev.yaml", "yaml", "/Users/jong-un/vts-projects/docs/nacos/blade-dev.yaml"),
-    ("blade-gateway-dev.json", "json", "/Users/jong-un/vts-projects/docs/nacos/routes/blade-gateway-dev.json"),
+    # Gateway looks for blade-gateway-dev.yaml; upload .json content under the .yaml dataId
+    ("blade-gateway-dev.yaml", "json", "/Users/jong-un/vts-projects/docs/nacos/routes/blade-gateway-dev.json"),
+    # trade-websocket Netty WS server config
+    ("trade-websocket-dev.yaml", "yaml", "/Users/jong-un/vts-projects/docs/nacos/trade-websocket-dev.yaml"),
+    # trade-listener WebSocket client config
+    ("trade-listener-dev.yaml", "yaml", "/Users/jong-un/vts-projects/docs/nacos/trade-listener-dev.yaml"),
 ]
 
 for dataId, typ, path in configs:
     with open(path, 'r') as f:
         content = f.read()
+    # Nacos v1 API uses 'tenant' (not 'namespaceId') in the POST body for namespace
     data = urllib.parse.urlencode({
-        "namespaceId": NS,
+        "tenant": NS,
         "dataId": dataId,
         "group": "DEFAULT_GROUP",
         "type": typ,
