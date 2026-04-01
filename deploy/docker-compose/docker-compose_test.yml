@@ -624,11 +624,6 @@ services:
     hostname: "web-trade-system"
     environment:
       - TZ=Asia/Shanghai
-      - SPRING_PROFILES_ACTIVE=test
-      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-test
-      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-test
     ports:
       - 8080:80
     volumes:

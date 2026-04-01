@@ -5,9 +5,9 @@
 ### 必需基础服务
 
 1. **Nacos** (服务注册与配置中心)
-   - 版本: 2.x+
+   - 版本: 2.4+
    - 端口: 8848
-   - 地址示例: 192.168.5.200:8848
+   - Docker 镜像: `nacos/nacos-server:v2.4.1`
 
 2. **MySQL** (数据库)
    - 版本: 5.7+ 或 8.0+
@@ -81,36 +81,36 @@ make docker-build
 **开发环境**:
 
 ```bash
-cd script/docker-compose
-docker-compose -f docker-compose_dev.yml up -d
+cd deploy/docker-compose
+docker compose -f docker-compose_dev.yml up -d
 ```
 
 **测试环境**:
 
 ```bash
-cd script/docker-compose
-docker-compose -f docker-compose_test.yml up -d
+cd deploy/docker-compose
+docker compose -f docker-compose_test.yml up -d
 ```
 
 #### 3. 查看服务状态
 
 ```bash
 # 查看所有容器
-docker-compose ps
+docker compose ps
 
 # 查看日志
-docker-compose logs -f blade-gateway
-docker-compose logs -f trade-payment
+docker compose logs -f blade-gateway
+docker compose logs -f trade-payment
 ```
 
 #### 4. 停止服务
 
 ```bash
 # 停止所有服务
-docker-compose down
+docker compose down
 
 # 停止并删除数据卷
-docker-compose down -v
+docker compose down -v
 ```
 
 ---
@@ -121,50 +121,49 @@ docker-compose down -v
 
 #### 1. 配置 Nacos
 
-导入配置文件到 Nacos:
+配置文件位于 `docs/nacos/`，使用脚本一键导入：
 
 ```bash
-# 开发环境
-doc/nacos/blade-dev.yaml
-
-# 测试环境
-doc/nacos/blade-test.yaml
-
-# 生产环境
-doc/nacos/blade-prod.yaml
+# 导入开发环境配置（blade.yaml + blade-dev.yaml + blade-gateway-dev.json）
+python3 deploy/nacos_import.py
 ```
 
-Nacos 配置:
+或手动通过 Nacos 控制台 (http://localhost:8848/nacos) 上传：
 
-- Namespace: vts-dev / vts-test / vts-prod
-- Data ID: blade.yaml
-- Group: DEFAULT_GROUP
+| 文件 | Namespace | Data ID | Group |
+|------|-----------|---------|-------|
+| `docs/nacos/blade.yaml` | vts-dev | blade.yaml | DEFAULT_GROUP |
+| `docs/nacos/blade-dev.yaml` | vts-dev | blade-dev.yaml | DEFAULT_GROUP |
+| `docs/nacos/routes/blade-gateway-dev.json` | vts-dev | blade-gateway-dev.json | DEFAULT_GROUP |
 
 #### 2. 启动服务（建议顺序）
 
 **第一步：基础服务**
 
 ```bash
+# 使用环境变量指定 Nacos 地址（替换 <NACOS_HOST> 为实际地址，如 localhost 或容器 IP）
+NACOS=<NACOS_HOST>:8848
+
 # 1. 网关服务
 java -Xms256M -Xmx512M -jar blade-service/blade-gateway/target/blade-gateway.jar \
-  --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 \
-  --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 \
+  --spring.cloud.nacos.config.server-addr=${NACOS} \
+  --spring.cloud.nacos.discovery.server-addr=${NACOS} \
   --spring.cloud.nacos.config.namespace=vts-dev \
   --spring.cloud.nacos.discovery.namespace=vts-dev \
   --spring.profiles.active=dev
 
 # 2. 认证服务
 java -Xms256M -Xmx512M -jar blade-service/blade-auth/target/blade-auth.jar \
-  --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 \
-  --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 \
+  --spring.cloud.nacos.config.server-addr=${NACOS} \
+  --spring.cloud.nacos.discovery.server-addr=${NACOS} \
   --spring.cloud.nacos.config.namespace=vts-dev \
   --spring.cloud.nacos.discovery.namespace=vts-dev \
   --spring.profiles.active=dev
 
 # 3. 系统服务
 java -Xms512M -Xmx1024M -jar blade-service/blade-system/target/blade-system.jar \
-  --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 \
-  --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 \
+  --spring.cloud.nacos.config.server-addr=${NACOS} \
+  --spring.cloud.nacos.discovery.server-addr=${NACOS} \
   --spring.cloud.nacos.config.namespace=vts-dev \
   --spring.cloud.nacos.discovery.namespace=vts-dev \
   --spring.profiles.active=dev
@@ -175,16 +174,16 @@ java -Xms512M -Xmx1024M -jar blade-service/blade-system/target/blade-system.jar 
 ```bash
 # 4. 交易核心
 java -Xms512M -Xmx1024M -jar trade-service/trade-core/target/trade-core.jar \
-  --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 \
-  --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 \
+  --spring.cloud.nacos.config.server-addr=${NACOS} \
+  --spring.cloud.nacos.discovery.server-addr=${NACOS} \
   --spring.cloud.nacos.config.namespace=vts-dev \
   --spring.cloud.nacos.discovery.namespace=vts-dev \
   --spring.profiles.active=dev
 
 # 5. 行情服务
 java -Xms512M -Xmx1024M -jar trade-service/trade-market/target/trade-market.jar \
-  --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 \
-  --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 \
+  --spring.cloud.nacos.config.server-addr=${NACOS} \
+  --spring.cloud.nacos.discovery.server-addr=${NACOS} \
   --spring.cloud.nacos.config.namespace=vts-dev \
   --spring.cloud.nacos.discovery.namespace=vts-dev \
   --spring.profiles.active=dev
@@ -195,24 +194,24 @@ java -Xms512M -Xmx1024M -jar trade-service/trade-market/target/trade-market.jar 
 ```bash
 # 支付服务
 java -Xms512M -Xmx1024M -jar trade-service/trade-payment/target/trade-payment.jar \
-  --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 \
-  --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 \
+  --spring.cloud.nacos.config.server-addr=${NACOS} \
+  --spring.cloud.nacos.discovery.server-addr=${NACOS} \
   --spring.cloud.nacos.config.namespace=vts-dev \
   --spring.cloud.nacos.discovery.namespace=vts-dev \
   --spring.profiles.active=dev
 
 # WebSocket 服务
 java -Xms512M -Xmx1024M -jar trade-service/trade-websocket/target/trade-websocket.jar \
-  --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 \
-  --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 \
+  --spring.cloud.nacos.config.server-addr=${NACOS} \
+  --spring.cloud.nacos.discovery.server-addr=${NACOS} \
   --spring.cloud.nacos.config.namespace=vts-dev \
   --spring.cloud.nacos.discovery.namespace=vts-dev \
   --spring.profiles.active=dev
 
 # CRM 服务
 java -Xms512M -Xmx1024M -jar trade-service/trade-crm/target/trade-crm.jar \
-  --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 \
-  --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 \
+  --spring.cloud.nacos.config.server-addr=${NACOS} \
+  --spring.cloud.nacos.discovery.server-addr=${NACOS} \
   --spring.cloud.nacos.config.namespace=vts-dev \
   --spring.cloud.nacos.discovery.namespace=vts-dev \
   --spring.profiles.active=dev
@@ -246,7 +245,10 @@ Type=simple
 User=vts
 WorkingDirectory=/opt/vts
 ExecStart=/usr/bin/java -Xms256M -Xmx512M -jar /opt/vts/blade-gateway.jar \
-  --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 \
+  --spring.cloud.nacos.config.server-addr=<NACOS_HOST>:8848 \
+  --spring.cloud.nacos.discovery.server-addr=<NACOS_HOST>:8848 \
+  --spring.cloud.nacos.config.namespace=vts-prod \
+  --spring.cloud.nacos.discovery.namespace=vts-prod \
   --spring.profiles.active=prod
 Restart=on-failure
 RestartSec=10
@@ -313,7 +315,7 @@ journalctl -u blade-gateway -f
 ### 访问地址
 
 - **API 网关**: <http://localhost:8000>
-- **Nacos 控制台**: <http://192.168.5.200:8848/nacos>
+- **Nacos 控制台**: <http://localhost:8848/nacos>
 - **Swagger 文档**: <http://localhost:8000/doc.html>
 
 ### 健康检查接口
@@ -323,7 +325,7 @@ journalctl -u blade-gateway -f
 curl http://localhost:8000/actuator/health
 
 # Nacos 服务列表
-curl http://192.168.5.200:8848/nacos/v1/ns/instance/list?serviceName=blade-gateway
+curl http://localhost:8848/nacos/v1/ns/instance/list?serviceName=blade-gateway
 ```
 
 ---
@@ -377,7 +379,7 @@ tail -f logs/blade-gateway/blade.log
 
 ```bash
 # 1. 停止服务
-docker-compose down
+docker compose down
 # 或
 systemctl stop blade-gateway
 
@@ -389,7 +391,7 @@ make all
 make docker-build
 
 # 4. 启动服务
-docker-compose up -d
+docker compose up -d
 # 或
 systemctl start blade-gateway
 ```
@@ -423,4 +425,4 @@ spring:
 
 ---
 
-最后更新: 2025年12月1日
+最后更新: 2026年4月1日

@@ -12,11 +12,6 @@ services:
       - MODE=standalone
       - PREFER_HOST_MODE=hostname
       - TZ=Asia/Shanghai
-      - SPRING_PROFILES_ACTIVE=dev
-      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
-      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
       - JVM_XMS=256m
       - JVM_XMX=512m
       - NACOS_AUTH_ENABLE=false
@@ -43,11 +38,6 @@ services:
       - MYSQL_ROOT_PASSWORD=root
       - MYSQL_DATABASE=bladex
       - TZ=Asia/Shanghai
-      - SPRING_PROFILES_ACTIVE=dev
-      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
-      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
     privileged: true
     restart: always
     command:
@@ -71,11 +61,6 @@ services:
     hostname: vts-redis
     environment:
       - TZ=Asia/Shanghai
-      - SPRING_PROFILES_ACTIVE=dev
-      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
-      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
     privileged: true
     restart: always
     command: redis-server --appendonly yes --requirepass blade
