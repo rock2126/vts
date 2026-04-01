@@ -73,7 +73,9 @@
       "charset": "utf8mb4",
       "collation": "utf8mb4_general_ci",
       "driverOptions": {
-        "retrievePublickey": true
+        "retrievePublickey": true,
+        "characterEncoding": "UTF-8",
+        "useUnicode": true
       }
     },
     {

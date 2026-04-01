@@ -1,5 +1,5 @@
-# blade-admin 开发环境占位配置
-# 用于避免 Nacos 报 [blade-admin-dev.yaml is empty] 告警
+# blade-admin dev 环境配置占位符
+# Spring Boot Admin 服务，无需额外配置
 spring:
   boot:
     admin:
