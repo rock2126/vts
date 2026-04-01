@@ -11,7 +11,7 @@
 ```json
 {
   // 网站名称(必填)
-  "name": "Stellux",
+  "name": "VTS",
   // 客户ID (必填)-pc
   "CLIENT_ID_PC": "trade-pc-client",
   // 客户秘钥 (必填)-pc
@@ -23,9 +23,9 @@
   // 识别码 (必填) 在manager端新增填入 /zh-TW/customer-group
   "REGISTER_APP_CODE": "123456",
   // websocket地址 (必填)
-  "ws": "wss://websocket.stellux.io/websocketServer",
+  "ws": "wss://websocket.vts.io/websocketServer",
   // 图片域名前缀地址 (必填)
-  "imgDomain": "https://file.stellux.io/trade/",
+  "imgDomain": "https://file.vts.io/trade/",
   // 控制是否打开注册模块 (选填)
   "REGISTER_MODULE": true,
   // KYC 证件类型是否只显示身份证 (选填)
@@ -49,9 +49,9 @@
 
 ```json
 // 应用名称
-"name": "Stellux",
+"name": "VTS",
 // 简短名称
-"short_name": "Stellux",
+"short_name": "VTS",
 ```
 
 3. 按图片文件类型规则修改图片

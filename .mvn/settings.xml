@@ -140,8 +140,8 @@ under the License.
 
     <server>
 	    <id>192.168.5.200</id>
-	    <username>stellux</username>
-	    <password>Stellux1qazse4</password>
+	    <username>vts</username>
+	    <password>VTS1qazse4</password>
 	    <configuration>
 	      <email>trade@gmail.com</email>
 	    </configuration>
@@ -170,7 +170,7 @@ under the License.
         <password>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</password>
     </server>
     
-    <!-- GitHub Packages for stellux-projects dependencies -->
+    <!-- GitHub Packages for vts-projects dependencies -->
     <server>
         <id>github</id>
         <username>jong-un-1</username>

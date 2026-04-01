@@ -1,8 +1,8 @@
 {
-  "name": "Stellux",
+  "name": "VTS",
   "platform": "sux",
   "websiteUrl": "www.vts.io",
-  "CLIENT_ID": "StelluxTrader-client",
+  "CLIENT_ID": "VTSTrader-client",
   "CLIENT_SECRET": "vts_trader_client_secret",
   "REGISTER_APP_CODE": "123456",
   "ws": "wss://websocket-test.vts.io/websocketServer",

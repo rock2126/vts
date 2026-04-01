@@ -1,4 +1,4 @@
 {
   "platform": "sux",
-  "ws": "wss://websocket.stellux.io/websocketServer"
+  "ws": "wss://websocket.vts.io/websocketServer"
 }

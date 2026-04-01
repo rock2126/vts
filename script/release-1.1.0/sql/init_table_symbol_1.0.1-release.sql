@@ -1,4 +1,4 @@
-use `stellux-db`;
+use `vts-db`;
 
 -- 初始化 Forex 及交易品种
 INSERT INTO trade_symbol_group (id, parent_id, group_name, remark) VALUES(1826083927595466753, 0, 'Forex', NULL);

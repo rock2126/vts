@@ -14,7 +14,7 @@
 
 ## 项目概述
 
-**VTS** 是综合金融交易平台（VTS Trading System），前身为 Stellux。
+**VTS** 是综合金融交易平台（VTS Trading System），前身为 VTS。
 
 - **语言/框架**: Java 17 + Spring Boot + BladeX 4.7.0
 - **构建工具**: Maven 3 + `make` 封装

@@ -60,7 +60,7 @@ function Content() {
       })
     } else {
       form.setFieldsValue({
-        platformEnumType: 'STELLUX',
+        platformEnumType: 'VTS',
         accountType: accountGroupName
       })
     }

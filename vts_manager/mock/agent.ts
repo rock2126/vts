@@ -567,7 +567,7 @@ export default {
                         "symbolDecimal": 1,
                         "status": 1,
                         "classify": "1",
-                        "imgUrl": "http://file-dev.stellux.io/trade-dev/upload/20250416/da6b572934ea94a34db3f49f04e27a3e.png",
+                        "imgUrl": "http://file-dev.vts.io/trade-dev/upload/20250416/da6b572934ea94a34db3f49f04e27a3e.png",
                         "remark": "1",
                         "isDeleted": 0
                     }

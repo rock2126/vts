@@ -24,7 +24,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import java.util.List;
 
 /**
- * StelluX网站内容 服务类
+ * VTS网站内容 服务类
  *
  * @author BladeX
  * @since 2025-07-09

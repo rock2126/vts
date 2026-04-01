@@ -1,4 +1,4 @@
-# Stellux
+# VTS
 
 基于 **BladeX-Tool 4.7.0** 框架构建的金融交易平台，采用 Spring Cloud 微服务架构。
 
@@ -19,7 +19,7 @@
 ## 模块结构
 
 ```
-stellux-projects/
+vts-projects/
 ├── bladex-framework/        # 基础框架（4.7.0.RELEASE）
 ├── blade-common/            # 通用工具和基础组件
 ├── blade-service/           # Blade 平台服务集群
@@ -49,7 +49,7 @@ stellux-projects/
 ├── trade-service-api/       # 交易服务 API 定义
 ├── trade-datasource-jar/    # 数据源适配器（Binance/Huobi/MT5/PrimeXM）
 ├── agent-client/            # 代理商前端
-├── stellux_manager/         # 管理后台前端
+├── vts_manager/         # 管理后台前端
 └── subject_client/          # 用户客户端前端
 ```
 

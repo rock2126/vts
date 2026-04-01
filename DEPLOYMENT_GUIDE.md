@@ -1,4 +1,4 @@
-# Stellux 部署指南
+# VTS 部署指南
 
 ## 一、环境准备
 
@@ -129,7 +129,7 @@ doc/nacos/blade-prod.yaml
 ```
 
 Nacos 配置:
-- Namespace: stellux-dev / stellux-test / stellux-prod
+- Namespace: vts-dev / vts-test / vts-prod
 - Data ID: blade.yaml
 - Group: DEFAULT_GROUP
 
@@ -141,24 +141,24 @@ Nacos 配置:
 java -Xms256M -Xmx512M -jar blade-service/blade-gateway/target/blade-gateway.jar \
   --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 \
   --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 \
-  --spring.cloud.nacos.config.namespace=stellux-dev \
-  --spring.cloud.nacos.discovery.namespace=stellux-dev \
+  --spring.cloud.nacos.config.namespace=vts-dev \
+  --spring.cloud.nacos.discovery.namespace=vts-dev \
   --spring.profiles.active=dev
 
 # 2. 认证服务
 java -Xms256M -Xmx512M -jar blade-service/blade-auth/target/blade-auth.jar \
   --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 \
   --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 \
-  --spring.cloud.nacos.config.namespace=stellux-dev \
-  --spring.cloud.nacos.discovery.namespace=stellux-dev \
+  --spring.cloud.nacos.config.namespace=vts-dev \
+  --spring.cloud.nacos.discovery.namespace=vts-dev \
   --spring.profiles.active=dev
 
 # 3. 系统服务
 java -Xms512M -Xmx1024M -jar blade-service/blade-system/target/blade-system.jar \
   --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 \
   --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 \
-  --spring.cloud.nacos.config.namespace=stellux-dev \
-  --spring.cloud.nacos.discovery.namespace=stellux-dev \
+  --spring.cloud.nacos.config.namespace=vts-dev \
+  --spring.cloud.nacos.discovery.namespace=vts-dev \
   --spring.profiles.active=dev
 ```
 
@@ -168,16 +168,16 @@ java -Xms512M -Xmx1024M -jar blade-service/blade-system/target/blade-system.jar 
 java -Xms512M -Xmx1024M -jar trade-service/trade-core/target/trade-core.jar \
   --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 \
   --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 \
-  --spring.cloud.nacos.config.namespace=stellux-dev \
-  --spring.cloud.nacos.discovery.namespace=stellux-dev \
+  --spring.cloud.nacos.config.namespace=vts-dev \
+  --spring.cloud.nacos.discovery.namespace=vts-dev \
   --spring.profiles.active=dev
 
 # 5. 行情服务
 java -Xms512M -Xmx1024M -jar trade-service/trade-market/target/trade-market.jar \
   --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 \
   --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 \
-  --spring.cloud.nacos.config.namespace=stellux-dev \
-  --spring.cloud.nacos.discovery.namespace=stellux-dev \
+  --spring.cloud.nacos.config.namespace=vts-dev \
+  --spring.cloud.nacos.discovery.namespace=vts-dev \
   --spring.profiles.active=dev
 ```
 
@@ -187,24 +187,24 @@ java -Xms512M -Xmx1024M -jar trade-service/trade-market/target/trade-market.jar 
 java -Xms512M -Xmx1024M -jar trade-service/trade-payment/target/trade-payment.jar \
   --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 \
   --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 \
-  --spring.cloud.nacos.config.namespace=stellux-dev \
-  --spring.cloud.nacos.discovery.namespace=stellux-dev \
+  --spring.cloud.nacos.config.namespace=vts-dev \
+  --spring.cloud.nacos.discovery.namespace=vts-dev \
   --spring.profiles.active=dev
 
 # WebSocket 服务
 java -Xms512M -Xmx1024M -jar trade-service/trade-websocket/target/trade-websocket.jar \
   --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 \
   --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 \
-  --spring.cloud.nacos.config.namespace=stellux-dev \
-  --spring.cloud.nacos.discovery.namespace=stellux-dev \
+  --spring.cloud.nacos.config.namespace=vts-dev \
+  --spring.cloud.nacos.discovery.namespace=vts-dev \
   --spring.profiles.active=dev
 
 # CRM 服务
 java -Xms512M -Xmx1024M -jar trade-service/trade-crm/target/trade-crm.jar \
   --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 \
   --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 \
-  --spring.cloud.nacos.config.namespace=stellux-dev \
-  --spring.cloud.nacos.discovery.namespace=stellux-dev \
+  --spring.cloud.nacos.config.namespace=vts-dev \
+  --spring.cloud.nacos.discovery.namespace=vts-dev \
   --spring.profiles.active=dev
 ```
 
@@ -231,9 +231,9 @@ After=network.target
 
 [Service]
 Type=simple
-User=stellux
-WorkingDirectory=/opt/stellux
-ExecStart=/usr/bin/java -Xms256M -Xmx512M -jar /opt/stellux/blade-gateway.jar \
+User=vts
+WorkingDirectory=/opt/vts
+ExecStart=/usr/bin/java -Xms256M -Xmx512M -jar /opt/vts/blade-gateway.jar \
   --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 \
   --spring.profiles.active=prod
 Restart=on-failure

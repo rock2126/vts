@@ -18,17 +18,17 @@ yarn install
 
 **环境变量**
 
-- `.env-conf/stellux`  stellux 平台环境变量
+- `.env-conf/vts`  vts 平台环境变量
 - `.env-conf/.env.lynfoo.prod` lynfoo 平台环境变量
 
 ```bash
-# stellux
+# vts
 # 开发阶段的环境
-"dev:stellux:dev": "REACT_APP_ENV=dev MOCK=none UMI_ENV=dev env-cmd -f .env-conf/stellux/.env.stellux.dev max dev",
+"dev:vts:dev": "REACT_APP_ENV=dev MOCK=none UMI_ENV=dev env-cmd -f .env-conf/vts/.env.vts.dev max dev",
 # 测试阶段的环境
-"dev:stellux:test": "REACT_APP_ENV=dev MOCK=none UMI_ENV=dev env-cmd -f .env-conf/stellux/.env.stellux.test max dev",
+"dev:vts:test": "REACT_APP_ENV=dev MOCK=none UMI_ENV=dev env-cmd -f .env-conf/vts/.env.vts.test max dev",
 # 线上阶段的环境
-"dev:stellux:prod": "REACT_APP_ENV=dev MOCK=none UMI_ENV=dev env-cmd -f .env-conf/stellux/.env.stellux.prod max dev",
+"dev:vts:prod": "REACT_APP_ENV=dev MOCK=none UMI_ENV=dev env-cmd -f .env-conf/vts/.env.vts.prod max dev",
 # lynfoo 线上阶段的环境
 "dev:lynfoo:prod": "REACT_APP_ENV=dev MOCK=none UMI_ENV=dev env-cmd -f .env-conf/.env.lynfoo.prod max dev",
 

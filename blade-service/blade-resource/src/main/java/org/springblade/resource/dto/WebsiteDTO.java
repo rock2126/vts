@@ -21,7 +21,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 /**
- * StelluX网站内容 数据传输对象实体类
+ * VTS网站内容 数据传输对象实体类
  *
  * @author BladeX
  * @since 2025-07-09

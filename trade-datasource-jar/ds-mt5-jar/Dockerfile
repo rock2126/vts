@@ -1,5 +1,5 @@
 FROM eclipse-temurin:17-jre-alpine
-LABEL maintainer="stellux-team"
+LABEL maintainer="vts-team"
 LABEL service="ds-mt5"
 
 WORKDIR /app

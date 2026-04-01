@@ -192,7 +192,7 @@ const _Section: ForwardRefRenderFunction<TypeSection, Props> = ({ startAnimation
       } else {
         params = {
           ...params,
-          platformEnumType: 'STELLUX'
+          platformEnumType: 'VTS'
         }
       }
 
@@ -252,7 +252,7 @@ const _Section: ForwardRefRenderFunction<TypeSection, Props> = ({ startAnimation
       confirmPassword: '',
       areaCode: (await STORAGE_GET_ACCOUNT_PASSWORD('areaCode')) || DEFAULT_AREA_CODE,
       checkCode: '',
-      platformEnumType: 'STELLUX',
+      platformEnumType: 'VTS',
       accountType: 'AGENT_ACCOUNT',
       accountGroupName: accountGroupNameP || '',
       currency: 'USD',

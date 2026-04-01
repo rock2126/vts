@@ -7,10 +7,10 @@
 ```
 INSERT INTO blade_attach
 (id, tenant_id, link, domain_url, name, original_name, extension, attach_size, create_user, create_dept, create_time, update_user, update_time, status, is_deleted)
-VALUES(1805085192863920129, '000000', 'https://file.stellux.io/trade/upload/20240624/40ef2559f8152a1ccf8e72daa517d0c8.png', 'https://file.stellux.io/trade', 'upload/20240624/40ef2559f8152a1ccf8e72daa517d0c8.png', '火币.png', 'png', 4451, 1123598821738675201, 1123598813738675201, '2024-06-24 11:47:01', 1123598821738675201, '2024-06-24 11:47:01', 1, 0);
+VALUES(1805085192863920129, '000000', 'https://file.vts.io/trade/upload/20240624/40ef2559f8152a1ccf8e72daa517d0c8.png', 'https://file.vts.io/trade', 'upload/20240624/40ef2559f8152a1ccf8e72daa517d0c8.png', '火币.png', 'png', 4451, 1123598821738675201, 1123598813738675201, '2024-06-24 11:47:01', 1123598821738675201, '2024-06-24 11:47:01', 1, 0);
 INSERT INTO blade_attach
 (id, tenant_id, link, domain_url, name, original_name, extension, attach_size, create_user, create_dept, create_time, update_user, update_time, status, is_deleted)
-VALUES(1805085265559597058, '000000', 'https://file.stellux.io/trade/upload/20240624/8d3ab4e304b48b50f8bd2003b290b3eb.png', 'https://file.stellux.io/trade', 'upload/20240624/8d3ab4e304b48b50f8bd2003b290b3eb.png', '币安.png', 'png', 6932, 1123598821738675201, 1123598813738675201, '2024-06-24 11:47:19', 1123598821738675201, '2024-06-24 11:47:19', 1, 0);
+VALUES(1805085265559597058, '000000', 'https://file.vts.io/trade/upload/20240624/8d3ab4e304b48b50f8bd2003b290b3eb.png', 'https://file.vts.io/trade', 'upload/20240624/8d3ab4e304b48b50f8bd2003b290b3eb.png', '币安.png', 'png', 6932, 1123598821738675201, 1123598813738675201, '2024-06-24 11:47:19', 1123598821738675201, '2024-06-24 11:47:19', 1, 0);
 ```
 
 ##### 二、客户端表【blade_client】★★★

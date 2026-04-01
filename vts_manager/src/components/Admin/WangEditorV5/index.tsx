@@ -135,7 +135,7 @@ export default forwardRef(({ mode, height = 300, editorStyle, toolbarStyle, name
 
       return new Promise((resolve) => {
         // Simulate async insert image
-        insertFn(src, 'stellux', src)
+        insertFn(src, 'vts', src)
         resolve('ok')
       })
     }

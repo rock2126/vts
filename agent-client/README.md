@@ -18,16 +18,16 @@ yarn install
 
 **环境变量**
 
-- `.env-conf/stellux` stellux 平台环境变量
+- `.env-conf/vts` vts 平台环境变量
 
 ```bash
-# stellux
+# vts
 # 开发阶段的环境
-"dev:stellux:dev": "REACT_APP_ENV=dev MOCK=none UMI_ENV=dev env-cmd -f .en-conf/stellux/.env.stellux.dev max dev",
+"dev:vts:dev": "REACT_APP_ENV=dev MOCK=none UMI_ENV=dev env-cmd -f .en-conf/vts/.env.vts.dev max dev",
 # 测试阶段的环境
-"dev:stellux:test": "REACT_APP_ENV=dev MOCK=none UMI_ENV=dev env-cmd -f .en-conf/stellux/.env.stellux.test max dev",
+"dev:vts:test": "REACT_APP_ENV=dev MOCK=none UMI_ENV=dev env-cmd -f .en-conf/vts/.env.vts.test max dev",
 # 线上阶段的环境
-"dev:stellux:prod": "REACT_APP_ENV=dev MOCK=none UMI_ENV=dev env-cmd -f .en-conf/stellux/.env.stellux.prod max dev",
+"dev:vts:prod": "REACT_APP_ENV=dev MOCK=none UMI_ENV=dev env-cmd -f .en-conf/vts/.env.vts.prod max dev",
 # 启动本地mock服务，用于快速没有服务的情况下联调接口字段 配置根目录下 mock/xx 来使用
 yarn start:mock
 ```
@@ -40,7 +40,7 @@ yarn start:mock
 > 处理.env 下的不同平台.env 文件
 
 ```bash
-"build:stellux:seo": "cross-env PLATFORM_SEO=1 env-cmd -f .en-conf/stellux/.env.stellux.prod max build",
+"build:vts:seo": "cross-env PLATFORM_SEO=1 env-cmd -f .en-conf/vts/.env.vts.prod max build",
 ```
 
 > 打包时按需注入环境变量到代码中，在页面中可以访问 process.env.xx 的值

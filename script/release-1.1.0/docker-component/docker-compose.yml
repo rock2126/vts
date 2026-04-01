@@ -268,7 +268,7 @@ services:
   #     - ./trade-core:/data
   #     - ./trade-core/logs:/logs
   #     - ./trade-core/files:/files
-  #   command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201 --spring.cloud.nacos.discovery.port=6001
+  #   command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=vts-dev --spring.cloud.nacos.config.namespace=vts-dev --spring.cloud.nacos.discovery.ip=192.168.5.201 --spring.cloud.nacos.discovery.port=6001
   #   privileged: true
   #   restart: always
   #   network_mode: "host"

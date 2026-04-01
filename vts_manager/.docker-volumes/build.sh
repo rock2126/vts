@@ -1,9 +1,9 @@
 #!/bin/bash
 
 # 使用方法
-# 打包lynfoo正式环境镜像包 ./build.sh main build:lynfoo:prod stellux_manager
-# 打包stellux正式环境镜像包 ./build.sh main build:stellux:prod stellux_manager
-# 打包stellux测试环境镜像包 ./build.sh dev build:stellux:test stellux_manager
+# 打包lynfoo正式环境镜像包 ./build.sh main build:lynfoo:prod vts_manager
+# 打包vts正式环境镜像包 ./build.sh main build:vts:prod vts_manager
+# 打包vts测试环境镜像包 ./build.sh dev build:vts:test vts_manager
 
 # 变量
 version="v1.0.0"

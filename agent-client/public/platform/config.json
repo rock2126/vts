@@ -1,14 +1,14 @@
 {
-  "name": "Stellux",
+  "name": "VTS",
   "platform": "sux",
-  "websiteUrl": "www.stellux.io",
-  "CLIENT_ID_PC": "StelluxTrader-agent",
-  "CLIENT_SECRET_PC": "stellux_trader_agent_secret",
-  "CLIENT_ID_H5": "StelluxTrader-agent",
-  "CLIENT_SECRET_H5": "stellux_trader_agent_secret",
+  "websiteUrl": "www.vts.io",
+  "CLIENT_ID_PC": "VTSTrader-agent",
+  "CLIENT_SECRET_PC": "vts_trader_agent_secret",
+  "CLIENT_ID_H5": "VTSTrader-agent",
+  "CLIENT_SECRET_H5": "vts_trader_agent_secret",
   "REGISTER_APP_CODE": "123456",
-  "ws": "wss://websocket-dev.stellux.io/websocketServer",
-  "imgDomain": "https://file-dev.stellux.io/trade/",
+  "ws": "wss://websocket-dev.vts.io/websocketServer",
+  "imgDomain": "https://file-dev.vts.io/trade/",
   "REGISTER_MODULE": true,
   "FORGOT_PASSWORD_MODULE": true,
   "ID_CARD_ONLY": true,
@@ -18,6 +18,6 @@
   "HIDE_ACCOUNT_RENAME": false,
   "DEBUG": false,
   "salesmartlyJSUrl": "https://plugin-code.salesmartly.com/js/project_247867_254558_1739880055.js",
-  "client": "https://client.stellux.io"
+  "client": "https://client.vts.io"
   
 }

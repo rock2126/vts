@@ -1,8 +1,8 @@
-# Stellux 开发环境配置指南
+# VTS 开发环境配置指南
 
 ## 项目概述
 
-**Stellux** 是一个基于 **BladeX-Tool 4.7.0** 框架的金融交易平台，采用微服务架构。
+**VTS** 是一个基于 **BladeX-Tool 4.7.0** 框架的金融交易平台，采用微服务架构。
 
 ### 技术栈
 - **框架**: BladeX-Tool 4.7.0 (基于 Spring Cloud)
@@ -301,7 +301,7 @@ mvn clean install -Dmaven.test.skip=true
 ### Docker 命令
 ```bash
 # 构建镜像
-docker build -t stellux/blade-gateway:latest ./blade-service/blade-gateway
+docker build -t vts/blade-gateway:latest ./blade-service/blade-gateway
 
 # 查看日志
 docker logs -f <container_id>
@@ -335,13 +335,13 @@ mysql -u root -p < doc/sql/mysql/bladex.sql
 ## 相关项目
 
 ### 前端项目
-- **官网**: www.stellux.io
-  - 仓库: https://gitlab.stellux.io/stellux-frontend/stellux_www
+- **官网**: www.vts.io
+  - 仓库: https://gitlab.vts.io/vts-frontend/vts_www
 - **Mars Betta 官网**: www.marsbetta.com
-  - 仓库: https://gitlab.stellux.io/stellux-frontend/mars-betta-www
+  - 仓库: https://gitlab.vts.io/vts-frontend/mars-betta-www
 - **移动端 APP**:
-  - 仓库: https://gitlab.stellux.io/stellux-frontend/stellux_rn
-  - 核心代码: https://gitlab.stellux.io/stellux-frontend/stellux_rn_chore
+  - 仓库: https://gitlab.vts.io/vts-frontend/vts_rn
+  - 核心代码: https://gitlab.vts.io/vts-frontend/vts_rn_chore
 
 ## 常见问题
 

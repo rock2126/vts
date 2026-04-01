@@ -21,8 +21,8 @@ services:
       -Xms256M -Xmx512M
       --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
       --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
-      --spring.cloud.nacos.discovery.namespace=stellux-test
-      --spring.cloud.nacos.config.namespace=stellux-test
+      --spring.cloud.nacos.discovery.namespace=vts-test
+      --spring.cloud.nacos.config.namespace=vts-test
       --spring.profiles.active=test
     volumes:
       - ./logs/blade-gateway:/logs
@@ -31,7 +31,7 @@ services:
     ports:
       - 8000:8000
     networks:
-      stellux_test_net:
+      vts_test_net:
         ipv4_address: 172.36.0.61
 
   blade-admin:
@@ -50,8 +50,8 @@ services:
       -Xms256M -Xmx512M
       --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
       --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
-      --spring.cloud.nacos.discovery.namespace=stellux-test
-      --spring.cloud.nacos.config.namespace=stellux-test
+      --spring.cloud.nacos.discovery.namespace=vts-test
+      --spring.cloud.nacos.config.namespace=vts-test
       --spring.profiles.active=test
     volumes:
       - ./logs/blade-admin:/logs
@@ -60,7 +60,7 @@ services:
     ports:
       - 7002:7002
     networks:
-      stellux_test_net:
+      vts_test_net:
         ipv4_address: 172.36.0.62
 
   blade-auth:
@@ -79,8 +79,8 @@ services:
       -Xms256M -Xmx512M
       --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
       --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
-      --spring.cloud.nacos.discovery.namespace=stellux-test
-      --spring.cloud.nacos.config.namespace=stellux-test
+      --spring.cloud.nacos.discovery.namespace=vts-test
+      --spring.cloud.nacos.config.namespace=vts-test
       --spring.profiles.active=test
     volumes:
       - ./logs/blade-auth:/logs
@@ -89,7 +89,7 @@ services:
     ports:
       - 8100:8100
     networks:
-      stellux_test_net:
+      vts_test_net:
         ipv4_address: 172.36.0.63
 
   blade-log:
@@ -108,8 +108,8 @@ services:
       -Xms256M -Xmx512M
       --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
       --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
-      --spring.cloud.nacos.discovery.namespace=stellux-test
-      --spring.cloud.nacos.config.namespace=stellux-test
+      --spring.cloud.nacos.discovery.namespace=vts-test
+      --spring.cloud.nacos.config.namespace=vts-test
       --spring.profiles.active=test
     volumes:
       - ./logs/blade-log:/logs
@@ -118,7 +118,7 @@ services:
     ports:
       - 8103:8103
     networks:
-      stellux_test_net:
+      vts_test_net:
         ipv4_address: 172.36.0.64
 
   blade-resource:
@@ -137,8 +137,8 @@ services:
       -Xms256M -Xmx512M
       --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
       --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
-      --spring.cloud.nacos.discovery.namespace=stellux-test
-      --spring.cloud.nacos.config.namespace=stellux-test
+      --spring.cloud.nacos.discovery.namespace=vts-test
+      --spring.cloud.nacos.config.namespace=vts-test
       --spring.profiles.active=test
     volumes:
       - ./logs/blade-resource:/logs
@@ -147,7 +147,7 @@ services:
     ports:
       - 8010:8010
     networks:
-      stellux_test_net:
+      vts_test_net:
         ipv4_address: 172.36.0.65
 
   blade-system:
@@ -166,8 +166,8 @@ services:
       -Xms256M -Xmx512M
       --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
       --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
-      --spring.cloud.nacos.discovery.namespace=stellux-test
-      --spring.cloud.nacos.config.namespace=stellux-test
+      --spring.cloud.nacos.discovery.namespace=vts-test
+      --spring.cloud.nacos.config.namespace=vts-test
       --spring.profiles.active=test
     volumes:
       - ./logs/blade-system:/logs
@@ -176,7 +176,7 @@ services:
     ports:
       - 8106:8106
     networks:
-      stellux_test_net:
+      vts_test_net:
         ipv4_address: 172.36.0.66
 
   blade-email:
@@ -195,8 +195,8 @@ services:
       -Xms256M -Xmx512M
       --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
       --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
-      --spring.cloud.nacos.discovery.namespace=stellux-test
-      --spring.cloud.nacos.config.namespace=stellux-test
+      --spring.cloud.nacos.discovery.namespace=vts-test
+      --spring.cloud.nacos.config.namespace=vts-test
       --spring.profiles.active=test
     volumes:
       - ./logs/blade-email:/logs
@@ -205,7 +205,7 @@ services:
     ports:
       - 8301:8301
     networks:
-      stellux_test_net:
+      vts_test_net:
         ipv4_address: 172.36.0.67
 
   blade-message:
@@ -224,8 +224,8 @@ services:
       -Xms256M -Xmx512M
       --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
       --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
-      --spring.cloud.nacos.discovery.namespace=stellux-test
-      --spring.cloud.nacos.config.namespace=stellux-test
+      --spring.cloud.nacos.discovery.namespace=vts-test
+      --spring.cloud.nacos.config.namespace=vts-test
       --spring.profiles.active=test
     volumes:
       - ./logs/blade-message:/logs
@@ -234,7 +234,7 @@ services:
     ports:
       - 8167:8167
     networks:
-      stellux_test_net:
+      vts_test_net:
         ipv4_address: 172.36.0.68
 
   blade-swagger:
@@ -253,8 +253,8 @@ services:
       -Xms256M -Xmx512M
       --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
       --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
-      --spring.cloud.nacos.discovery.namespace=stellux-test
-      --spring.cloud.nacos.config.namespace=stellux-test
+      --spring.cloud.nacos.discovery.namespace=vts-test
+      --spring.cloud.nacos.config.namespace=vts-test
       --spring.profiles.active=test
     volumes:
       - ./logs/blade-swagger:/logs
@@ -263,7 +263,7 @@ services:
     ports:
       - 18000:18000
     networks:
-      stellux_test_net:
+      vts_test_net:
         ipv4_address: 172.36.0.69
 
   ####################################################################################################
@@ -286,8 +286,8 @@ services:
       -Xms256M -Xmx512M
       --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
       --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
-      --spring.cloud.nacos.discovery.namespace=stellux-test
-      --spring.cloud.nacos.config.namespace=stellux-test
+      --spring.cloud.nacos.discovery.namespace=vts-test
+      --spring.cloud.nacos.config.namespace=vts-test
       --spring.profiles.active=test
     volumes:
       - ./logs/trade-core:/logs
@@ -298,7 +298,7 @@ services:
       - 6001:6001
       - 20010:20010
     networks:
-      stellux_test_net:
+      vts_test_net:
         ipv4_address: 172.36.0.80
 
   trade-crm:
@@ -317,8 +317,8 @@ services:
       -Xms256M -Xmx512M
       --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
       --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
-      --spring.cloud.nacos.discovery.namespace=stellux-test
-      --spring.cloud.nacos.config.namespace=stellux-test
+      --spring.cloud.nacos.discovery.namespace=vts-test
+      --spring.cloud.nacos.config.namespace=vts-test
       --spring.profiles.active=test
     volumes:
       - ./logs/trade-crm:/logs
@@ -327,7 +327,7 @@ services:
     ports:
       - 6002:6002
     networks:
-      stellux_test_net:
+      vts_test_net:
         ipv4_address: 172.36.0.81
 
   trade-market:
@@ -346,8 +346,8 @@ services:
       -Xms256M -Xmx512M
       --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
       --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
-      --spring.cloud.nacos.discovery.namespace=stellux-test
-      --spring.cloud.nacos.config.namespace=stellux-test
+      --spring.cloud.nacos.discovery.namespace=vts-test
+      --spring.cloud.nacos.config.namespace=vts-test
       --spring.profiles.active=test
     volumes:
       - ./logs/trade-market:/logs
@@ -358,7 +358,7 @@ services:
       - 6003:6003
       - 20030:20030
     networks:
-      stellux_test_net:
+      vts_test_net:
         ipv4_address: 172.36.0.82
 
   trade-websocket:
@@ -377,8 +377,8 @@ services:
       -Xms256M -Xmx512M
       --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
       --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
-      --spring.cloud.nacos.discovery.namespace=stellux-test
-      --spring.cloud.nacos.config.namespace=stellux-test
+      --spring.cloud.nacos.discovery.namespace=vts-test
+      --spring.cloud.nacos.config.namespace=vts-test
       --spring.profiles.active=test
     volumes:
       - ./logs/trade-websocket:/logs
@@ -389,7 +389,7 @@ services:
       - 6004:6004
       - 19109:19109
     networks:
-      stellux_test_net:
+      vts_test_net:
         ipv4_address: 172.36.0.83
 
   trade-follow:
@@ -408,8 +408,8 @@ services:
       -Xms256M -Xmx512M
       --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
       --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
-      --spring.cloud.nacos.discovery.namespace=stellux-test
-      --spring.cloud.nacos.config.namespace=stellux-test
+      --spring.cloud.nacos.discovery.namespace=vts-test
+      --spring.cloud.nacos.config.namespace=vts-test
       --spring.profiles.active=test
     volumes:
       - ./logs/trade-follow:/logs
@@ -420,7 +420,7 @@ services:
       - 6006:6006
       - 20060:20060
     networks:
-      stellux_test_net:
+      vts_test_net:
         ipv4_address: 172.36.0.84
 
   trade-operation:
@@ -439,8 +439,8 @@ services:
       -Xms256M -Xmx512M
       --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
       --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
-      --spring.cloud.nacos.discovery.namespace=stellux-test
-      --spring.cloud.nacos.config.namespace=stellux-test
+      --spring.cloud.nacos.discovery.namespace=vts-test
+      --spring.cloud.nacos.config.namespace=vts-test
       --spring.profiles.active=test
     volumes:
       - ./logs/trade-operation:/logs
@@ -451,7 +451,7 @@ services:
       - 6007:6007
       - 60071:60071
     networks:
-      stellux_test_net:
+      vts_test_net:
         ipv4_address: 172.36.0.85
 
   trade-payment:
@@ -470,8 +470,8 @@ services:
       -Xms256M -Xmx512M
       --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
       --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
-      --spring.cloud.nacos.discovery.namespace=stellux-test
-      --spring.cloud.nacos.config.namespace=stellux-test
+      --spring.cloud.nacos.discovery.namespace=vts-test
+      --spring.cloud.nacos.config.namespace=vts-test
       --spring.profiles.active=test
     volumes:
       - ./logs/trade-payment:/logs
@@ -482,7 +482,7 @@ services:
       - 6008:6008
       - 60081:60081
     networks:
-      stellux_test_net:
+      vts_test_net:
         ipv4_address: 172.36.0.86
 
   trade-listener:
@@ -501,8 +501,8 @@ services:
       -Xms256M -Xmx512M
       --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
       --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
-      --spring.cloud.nacos.discovery.namespace=stellux-test
-      --spring.cloud.nacos.config.namespace=stellux-test
+      --spring.cloud.nacos.discovery.namespace=vts-test
+      --spring.cloud.nacos.config.namespace=vts-test
       --spring.profiles.active=test
     volumes:
       - ./logs/trade-listener:/logs
@@ -513,7 +513,7 @@ services:
       - 6005:6005
       - 20050:20050
     networks:
-      stellux_test_net:
+      vts_test_net:
         ipv4_address: 172.36.0.87
 
   ####################################################################################################
@@ -536,8 +536,8 @@ services:
 #      -Xms256M -Xmx512M
 #      --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
 #      --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
-#      --spring.cloud.nacos.discovery.namespace=stellux-test
-#      --spring.cloud.nacos.config.namespace=stellux-test
+#      --spring.cloud.nacos.discovery.namespace=vts-test
+#      --spring.cloud.nacos.config.namespace=vts-test
 #      --spring.profiles.active=test
 #    volumes:
 #      - ./logs/ds-huobi:/logs
@@ -546,7 +546,7 @@ services:
 #    ports:
 #      - 8203:8203
 #    networks:
-#      stellux_test_net:
+#      vts_test_net:
 #        ipv4_address: 172.36.0.203
 
 #  ds-binance:
@@ -565,8 +565,8 @@ services:
 #      -Xms256M -Xmx512M
 #      --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
 #      --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
-#      --spring.cloud.nacos.discovery.namespace=stellux-test
-#      --spring.cloud.nacos.config.namespace=stellux-test
+#      --spring.cloud.nacos.discovery.namespace=vts-test
+#      --spring.cloud.nacos.config.namespace=vts-test
 #      --spring.profiles.active=test
 #    volumes:
 #      - ./logs/ds-binance:/logs
@@ -575,7 +575,7 @@ services:
 #    ports:
 #      - 8204:8204
 #    networks:
-#      stellux_test_net:
+#      vts_test_net:
 #        ipv4_address: 172.36.0.204
 
   ds-mt5:
@@ -594,8 +594,8 @@ services:
       -Xms256M -Xmx512M
       --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
       --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
-      --spring.cloud.nacos.discovery.namespace=stellux-test
-      --spring.cloud.nacos.config.namespace=stellux-test
+      --spring.cloud.nacos.discovery.namespace=vts-test
+      --spring.cloud.nacos.config.namespace=vts-test
       --spring.profiles.active=test
     volumes:
       - ./logs/ds-mt5:/logs
@@ -604,7 +604,7 @@ services:
     ports:
       - 8205:8205
     networks:
-      stellux_test_net:
+      vts_test_net:
         ipv4_address: 172.36.0.205
 
 #  ds-primexm:
@@ -623,8 +623,8 @@ services:
 #      -Xms256M -Xmx512M
 #      --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
 #      --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
-#      --spring.cloud.nacos.discovery.namespace=stellux-test
-#      --spring.cloud.nacos.config.namespace=stellux-test
+#      --spring.cloud.nacos.discovery.namespace=vts-test
+#      --spring.cloud.nacos.config.namespace=vts-test
 #      --spring.profiles.active=test
 #    volumes:
 #      - ./logs/ds-primexm:/logs
@@ -633,7 +633,7 @@ services:
 #    ports:
 #      - 8206:8206
 #    networks:
-#      stellux_test_net:
+#      vts_test_net:
 #        ipv4_address: 172.36.0.206
 
   ####################################################################################################
@@ -654,12 +654,12 @@ services:
     privileged: true
     restart: always
     networks:
-      stellux_test_net:
+      vts_test_net:
         ipv4_address: 172.36.0.180
 
 
 networks:
-  stellux_test_net:
+  vts_test_net:
     driver: bridge
     ipam:
       config:

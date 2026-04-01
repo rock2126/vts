@@ -99,7 +99,7 @@ CREATE TABLE `blade_model_prototype` (
 -- 数据源配置表
 INSERT INTO blade_datasource
 (id, category, name, driver_class, url, username, password, sharding_config, remark, create_user, create_dept, create_time, update_user, update_time, status, is_deleted)
-VALUES(1161483357481541634, 1, 'mysql', 'com.mysql.cj.jdbc.Driver', 'jdbc:mysql://192.168.5.60:3306/stellux-db-1.0.1?useSSL=false&useUnicode=true&characterEncoding=utf-8&zeroDateTimeBehavior=convertToNull&transformedBitIsBoolean=true&tinyInt1isBit=false&allowMultiQueries=true&serverTimezone=GMT%2B8&allowPublicKeyRetrieval=true', 'root', '121513797', '', 'mysql', 1123598821738675201, 1123598813738675201, '2020-08-08 12:20:06', 1123598821738675201, '2024-07-15 09:39:45', 1, 0);
+VALUES(1161483357481541634, 1, 'mysql', 'com.mysql.cj.jdbc.Driver', 'jdbc:mysql://192.168.5.60:3306/vts-db-1.0.1?useSSL=false&useUnicode=true&characterEncoding=utf-8&zeroDateTimeBehavior=convertToNull&transformedBitIsBoolean=true&tinyInt1isBit=false&allowMultiQueries=true&serverTimezone=GMT%2B8&allowPublicKeyRetrieval=true', 'root', '121513797', '', 'mysql', 1123598821738675201, 1123598813738675201, '2020-08-08 12:20:06', 1123598821738675201, '2024-07-15 09:39:45', 1, 0);
 INSERT INTO blade_datasource
 (id, category, name, driver_class, url, username, password, sharding_config, remark, create_user, create_dept, create_time, update_user, update_time, status, is_deleted)
 VALUES(1161483504353484802, 1, 'postgresql', 'org.postgresql.Driver', 'jdbc:postgresql://127.0.0.1:5432/bladex', 'postgres', '123456', NULL, 'postgresql', 1123598821738675201, 1123598813738675201, '2020-08-08 12:20:02', 1123598821738675201, '2020-08-08 12:20:02', 1, 0);

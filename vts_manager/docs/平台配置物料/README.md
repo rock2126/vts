@@ -9,17 +9,17 @@
 ```json
 {
   // 网站名称 (必填)
-  "name": "Stellux",
+  "name": "VTS",
   // 官网地址(选填)
-  "websiteUrl": "www.stellux.io",
+  "websiteUrl": "www.vts.io",
   // 客户端ID (必填)
-  "CLIENT_ID": "StelluxTrader-manager",
+  "CLIENT_ID": "VTSTrader-manager",
   // 客户端密钥 (必填)
-  "CLIENT_SECRET": "stellux_trader_manager_secret",
+  "CLIENT_SECRET": "vts_trader_manager_secret",
   // websocket地址 (必填)
-  "ws": "wss://websocket.stellux.io/websocketServer",
+  "ws": "wss://websocket.vts.io/websocketServer",
   // 图片域名前准
-  "imgDomain": "https://file.stellux.io/trade/",
+  "imgDomain": "https://file.vts.io/trade/",
 }
 ```
 

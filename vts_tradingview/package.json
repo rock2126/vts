@@ -6,7 +6,7 @@
     "build": "next build",
     "build:app": "cross-env APP_MODE=1 next build && sh ./scripts/buildAfter.sh",
     "dev": "cross-env env-cmd -f .env.dev next dev",
-    "dev:stellux:prod": "cross-env env-cmd -f .env.stellux.prod next dev",
+    "dev:vts:prod": "cross-env env-cmd -f .env.vts.prod next dev",
     "dev:lynfoo:prod": "cross-env env-cmd -f .env.lynfoo.prod next dev",
     "cz": "git add . && git-cz",
     "lint": "next lint",

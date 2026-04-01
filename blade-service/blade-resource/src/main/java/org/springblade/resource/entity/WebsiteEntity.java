@@ -27,7 +27,7 @@ import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import java.io.Serializable;
 
 /**
- * StelluX网站内容 实体类
+ * VTS网站内容 实体类
  *
  * @author BladeX
  * @since 2025-07-09

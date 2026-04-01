@@ -1899,7 +1899,7 @@ declare namespace Agent {
   /**
    * 交易平台
    */
-  type PlatformEnumType = 'STELLUX'
+  type PlatformEnumType = 'VTS'
 
   type UserRegParams = {
     // accountGroupId: number

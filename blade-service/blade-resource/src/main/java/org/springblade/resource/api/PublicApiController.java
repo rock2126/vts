@@ -55,22 +55,22 @@ public class PublicApiController {
 	private final IWebsiteService websiteService;
 
 	/**
-	 * 获取StelluX网站文章 详情
+	 * 获取VTS网站文章 详情
 	 */
 	@GetMapping("/vts/website/{id}")
 	@ApiOperationSupport(order = 10)
-	@Operation(summary = "获取StelluX网站文章详情", description = "传入id")
+	@Operation(summary = "获取VTS网站文章详情", description = "传入id")
 	public R<WebsiteVO> detail(@PathVariable("id") Long id) {
 		WebsiteEntity detail = websiteService.getById(id);
 		return R.data(WebsiteWrapper.build().entityVO(detail));
 	}
 
 	/**
-	 * 获取StelluX网站文章 列表
+	 * 获取VTS网站文章 列表
 	 */
 	@GetMapping("/vts/website/list")
 	@ApiOperationSupport(order = 20)
-	@Operation(summary = "获取StelluX网站文章列表", description = "传入")
+	@Operation(summary = "获取VTS网站文章列表", description = "传入")
 	public R<IPage<WebsiteVO>> list(@ApiIgnore @RequestParam Map<String, Object> website, Query query) {
 		QueryWrapper<WebsiteEntity> queryWrapper = Condition.getQueryWrapper(website, WebsiteEntity.class);
 		queryWrapper.select(WebsiteEntity.class, info -> !"content_en".equals(info.getColumn()) && !"content_cn".equals(info.getColumn()));

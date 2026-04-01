@@ -2,7 +2,7 @@ use `blade-message`;
 
 -- 初始化 blade-message 模版
 INSERT INTO blade_message_template(id, code, `type`, title, content, grade, `language`, send_switch, is_save, remark, create_time)
-VALUES(1, 'stellux-test', '1', '消息发送测试', '消息发送测试', '10', 'en-US', 1, 1, '消息发送测试', '2024-09-20 15:31:30');
+VALUES(1, 'vts-test', '1', '消息发送测试', '消息发送测试', '10', 'en-US', 1, 1, '消息发送测试', '2024-09-20 15:31:30');
 INSERT INTO blade_message_template(id, code, `type`, title, content, grade, `language`, send_switch, is_save, remark, create_time)
 VALUES(2, 'msg-kyc-auth', '1', 'KYC状态提醒', '[account={account}] 您的实名认证{结果}', '10', 'en-US', 1, 1, '', '2024-09-23 11:34:07');
 INSERT INTO blade_message_template(id, code, `type`, title, content, grade, `language`, send_switch, is_save, remark, create_time)

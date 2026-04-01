@@ -44,7 +44,7 @@ import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
 
 /**
- * StelluX网站内容 控制器
+ * VTS网站内容 控制器
  *
  * @author BladeX
  * @since 2025-07-09
@@ -52,13 +52,13 @@ import jakarta.servlet.http.HttpServletResponse;
 @RestController
 @AllArgsConstructor
 @RequestMapping("vts/website")
-@Tag(name = "StelluX网站内容接口")
+@Tag(name = "VTS网站内容接口")
 public class WebsiteController extends BladeController {
 
 	private final IWebsiteService websiteService;
 
 	/**
-	 * StelluX网站内容 详情
+	 * VTS网站内容 详情
 	 */
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
@@ -68,7 +68,7 @@ public class WebsiteController extends BladeController {
 		return R.data(WebsiteWrapper.build().entityVO(detail));
 	}
 	/**
-	 * StelluX网站内容 分页
+	 * VTS网站内容 分页
 	 */
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 2)
@@ -81,7 +81,7 @@ public class WebsiteController extends BladeController {
 	}
 
 	/**
-	 * StelluX网站内容 自定义分页
+	 * VTS网站内容 自定义分页
 	 */
 	@GetMapping("/page")
 	@ApiOperationSupport(order = 3)
@@ -92,7 +92,7 @@ public class WebsiteController extends BladeController {
 	}
 
 	/**
-	 * StelluX网站内容 新增
+	 * VTS网站内容 新增
 	 */
 	@PostMapping("/save")
 	@ApiOperationSupport(order = 4)
@@ -102,7 +102,7 @@ public class WebsiteController extends BladeController {
 	}
 
 	/**
-	 * StelluX网站内容 修改
+	 * VTS网站内容 修改
 	 */
 	@PostMapping("/update")
 	@ApiOperationSupport(order = 5)
@@ -112,7 +112,7 @@ public class WebsiteController extends BladeController {
 	}
 
 	/**
-	 * StelluX网站内容 新增或修改
+	 * VTS网站内容 新增或修改
 	 */
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 6)
@@ -122,7 +122,7 @@ public class WebsiteController extends BladeController {
 	}
 
 	/**
-	 * StelluX网站内容 删除
+	 * VTS网站内容 删除
 	 */
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 7)

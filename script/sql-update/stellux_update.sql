@@ -484,8 +484,8 @@ ALTER TABLE crm_client_group CHANGE withdrawal_limit_money withdrawal_limit_mone
 ALTER TABLE crm_client_group ADD withdrawal_limit_cycle INT NULL COMMENT '出金判断周期';
 ALTER TABLE crm_client_group CHANGE withdrawal_limit_cycle withdrawal_limit_cycle INT NULL COMMENT '出金判断周期' AFTER withdrawal_limit_money;
 
--- StelluX 网站内容
-CREATE TABLE `stellux_website` (
+-- VTS 网站内容
+CREATE TABLE `vts_website` (
   `id` bigint(64) NOT NULL COMMENT 'ID',
   `blog_type` varchar(255) DEFAULT NULL COMMENT '类型',
   `title_cn` varchar(512) DEFAULT NULL COMMENT '标题(中文)',
@@ -495,15 +495,15 @@ CREATE TABLE `stellux_website` (
   `send_time` datetime DEFAULT NULL COMMENT '发送时间',
   `create_time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='StelluX网站内容';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='VTS网站内容';
 
 INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
-VALUES ('1942877427503808514', 1123598815738675298, 'website', 'StelluX网站内容', 'menu', '/resource/website', NULL, 1, 1, 0, 1, NULL, 0);
+VALUES ('1942877427503808514', 1123598815738675298, 'website', 'VTS网站内容', 'menu', '/resource/website', NULL, 1, 1, 0, 1, NULL, 0);
 INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
 VALUES ('1942877427503808515', '1942877427503808514', 'website_add', '新增', 'add', '/resource/website/add', 'plus', 1, 2, 1, 1, NULL, 0);
 INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
 VALUES ('1942877427503808516', '1942877427503808514', 'website_edit', '修改', 'edit', '/resource/website/edit', 'form', 2, 2, 2, 1, NULL, 0);
 INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
-VALUES ('1942877427503808517', '1942877427503808514', 'website_delete', '删除', 'delete', '/api/stellux/website/remove', 'delete', 3, 2, 3, 1, NULL, 0);
+VALUES ('1942877427503808517', '1942877427503808514', 'website_delete', '删除', 'delete', '/api/vts/website/remove', 'delete', 3, 2, 3, 1, NULL, 0);
 INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
 VALUES ('1942877427503808518', '1942877427503808514', 'website_view', '查看', 'view', '/resource/website/view', 'file-text', 4, 2, 2, 1, NULL, 0);

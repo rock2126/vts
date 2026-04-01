@@ -1,4 +1,4 @@
-# Stellux 项目 Makefile
+# VTS 项目 Makefile
 # 用于编译整个微服务项目
 
 .PHONY: all clean install compile test package help framework services datasource blade-services trade-services docker-build \
@@ -29,7 +29,7 @@ NC := \033[0m # No Color
 
 # ==================== 帮助信息 ====================
 help: ## 显示帮助信息
-	@echo "$(GREEN)Stellux 项目编译工具$(NC)"
+	@echo "$(GREEN)VTS 项目编译工具$(NC)"
 	@echo ""
 	@echo "$(YELLOW)可用命令：$(NC)"
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  $(GREEN)%-20s$(NC) %s\n", $$1, $$2}'

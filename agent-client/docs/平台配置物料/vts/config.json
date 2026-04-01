@@ -1,0 +1,21 @@
+{
+  "name": "VTS",
+  "platform": "sux",
+  "websiteUrl": "www.vts.io",
+  "CLIENT_ID_PC": "VTSTrader-agent",
+  "CLIENT_SECRET_PC": "vts_trader_agent_secret",
+  "CLIENT_ID_H5": "VTSTrader-agent",
+  "CLIENT_SECRET_H5": "vts_trader_agent_secret",
+  "REGISTER_APP_CODE": "123456",
+  "ws": "wss://websocket.vts.io/websocketServer",
+  "imgDomain": "https://file.vts.io/trade/",
+  "REGISTER_MODULE": false,
+  "FORGOT_PASSWORD_MODULE": false,
+  "ID_CARD_ONLY": false,
+  "SHOW_QUOTE_CATEGORY_ALL_TAB": true,
+  "HIDE_ACCOUNT_TRANSFER": false,
+  "HIDE_CREATE_ACCOUNT": false,
+  "HIDE_ACCOUNT_RENAME": false,
+  "DEBUG": false,
+  "salesmartlyJSUrl": "https://plugin-code.salesmartly.com/js/project_247867_254558_1739880055.js"
+}

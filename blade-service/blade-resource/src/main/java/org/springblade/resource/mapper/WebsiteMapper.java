@@ -25,7 +25,7 @@ import org.apache.ibatis.annotations.Param;
 import java.util.List;
 
 /**
- * StelluX网站内容 Mapper 接口
+ * VTS网站内容 Mapper 接口
  *
  * @author BladeX
  * @since 2025-07-09
