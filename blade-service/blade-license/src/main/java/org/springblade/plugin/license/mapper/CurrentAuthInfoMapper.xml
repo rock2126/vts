@@ -26,7 +26,7 @@
 
 
     <select id="selectLicensePage" resultMap="currentAuthInfoResultMap">
-        select * from blade_license_current_auth where is_deleted = 0
+        select * from license_current_auth where is_deleted = 0
     </select>
 
 </mapper>

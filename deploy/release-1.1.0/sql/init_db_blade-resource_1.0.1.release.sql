@@ -1,4 +1,4 @@
-use `blade-resource`;
+use `bladex`;
 
 -- 初始化分布式文件服务器配置
 INSERT INTO blade_oss(id, tenant_id, category, oss_code, endpoint, transform_endpoint, access_key, secret_key, bucket_name, app_id, region, remark, create_user, create_dept, create_time, update_user, update_time, status, is_deleted)

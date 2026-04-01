@@ -1,4 +1,4 @@
-use `trade-market`;
+use `bladex`;
 
 -- 初始化行情源
 INSERT INTO market_data_source(id, name, code, img_url, sync_symbol_url, sync_kline_url, status, remark, create_time)

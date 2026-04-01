@@ -320,11 +320,11 @@ INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `so
 VALUES ('1894701363396419589', '1894701363396419585', 'tradeAmountRecords_view', '查看', 'view', '/plugin/license/trade-amount-records/view', 'file-text', 4, 2, 2, 1, NULL, 0);
 
 -- 修改系统当前授权表
-ALTER TABLE blade_license_current_auth ADD last_export_id bigint(20) DEFAULT 0 NULL COMMENT '上次导出ID';
-ALTER TABLE blade_license_current_auth ADD last_export_time TIMESTAMP NULL COMMENT '上次导出时间';
-ALTER TABLE blade_license_current_auth CHANGE last_export_time last_export_time TIMESTAMP NULL COMMENT '上次导出时间' AFTER last_export_id;
-ALTER TABLE blade_license_current_auth ADD trade_count int NULL COMMENT '交易次数';
-ALTER TABLE blade_license_current_auth ADD trade_amount DECIMAL(32,8) NULL COMMENT '交易额';
+ALTER TABLE license_current_auth ADD last_export_id bigint(20) DEFAULT 0 NULL COMMENT '上次导出ID';
+ALTER TABLE license_current_auth ADD last_export_time TIMESTAMP NULL COMMENT '上次导出时间';
+ALTER TABLE license_current_auth CHANGE last_export_time last_export_time TIMESTAMP NULL COMMENT '上次导出时间' AFTER last_export_id;
+ALTER TABLE license_current_auth ADD trade_count int NULL COMMENT '交易次数';
+ALTER TABLE license_current_auth ADD trade_amount DECIMAL(32,8) NULL COMMENT '交易额';
 
 -- 平台交易额记录
 CREATE TABLE `license_platform_trade_amount` (

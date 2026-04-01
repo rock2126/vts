@@ -1,4 +1,4 @@
-use `blade-email`;
+use `bladex`;
 
 -- 初始化 blade-email 模版
 INSERT INTO blade_email_template(id, tenant_id, code, name, remark, content, `language`, send_switch, create_user, create_dept, create_time, update_time, update_user, status, is_deleted)

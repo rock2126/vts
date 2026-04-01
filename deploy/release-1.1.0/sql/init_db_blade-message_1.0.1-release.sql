@@ -1,4 +1,4 @@
-use `blade-message`;
+use `bladex`;
 
 -- 初始化 blade-message 模版
 INSERT INTO blade_message_template(id, code, `type`, title, content, grade, `language`, send_switch, is_save, remark, create_time)
