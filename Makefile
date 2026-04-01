@@ -1,7 +1,7 @@
 # VTS 项目 Makefile
 # 用于编译整个微服务项目
 
-.PHONY: all clean install compile test package help framework services datasource blade-services trade-services docker-build \
+.PHONY: all clean install compile test package help framework services datasource blade-services trade-services docker-build docker-push docker-pull-images \
 	gateway auth system license license-admin admin develop email log message resource swagger \
 	trade-core trade-market trade-payment trade-activity trade-agent trade-crm trade-follow trade-listener trade-operation trade-websocket
 
@@ -145,9 +145,24 @@ test: ## 运行所有测试
 	@$(MVN) test $(MVN_SETTINGS)
 
 # ==================== Docker 相关 ====================
+DAOCLOUD_MIRROR := docker.m.daocloud.io
+DOCKER_BUILD_PROXY := http://host.docker.internal:7890
+
+docker-pull-images: ## 通过 DaoCloud 拉取基础镜像
+	@echo "$(YELLOW)>>> 拉取基础镜像 (DaoCloud 加速)...$(NC)"
+	docker pull $(DAOCLOUD_MIRROR)/library/eclipse-temurin:17-jre-jammy
+	docker tag $(DAOCLOUD_MIRROR)/library/eclipse-temurin:17-jre-jammy eclipse-temurin:17-jre-alpine
+	docker pull $(DAOCLOUD_MIRROR)/library/nginx:1.26.3
+	docker tag $(DAOCLOUD_MIRROR)/library/nginx:1.26.3 nginx:1.26.3
+	@echo "$(GREEN)✅ 基础镜像拉取完成$(NC)"
+
 docker-build: ## 构建所有 Docker 镜像
 	@echo "$(YELLOW)>>> 构建 Docker 镜像...$(NC)"
-	@$(MVN) clean package docker:build -Ddocker.namespace=vts $(MVN_SETTINGS) $(MVN_PARALLEL)
+	@$(MVN) clean package docker:build \
+		-Ddocker.namespace=vts \
+		-Ddocker.buildArg.http_proxy=$(DOCKER_BUILD_PROXY) \
+		-Ddocker.buildArg.https_proxy=$(DOCKER_BUILD_PROXY) \
+		$(MVN_SETTINGS) $(MVN_PARALLEL)
 	@echo "$(GREEN)✅ Docker 镜像构建完成$(NC)"
 
 docker-push: ## 推送 Docker 镜像到仓库
