@@ -11,19 +11,7 @@
       <username>jong-un-1</username>
       <password>${env.GITHUB_TOKEN}</password>
     </server>
-    
-    <!-- BladeX 仓库认证 -->
-    <server>
-      <id>bladex</id>
-      <configuration>
-        <httpHeaders>
-          <property>
-            <name>Authorization</name>
-            <value>token 14afd20336a4680df97e79472233d73464c463f7</value>
-          </property>
-        </httpHeaders>
-      </configuration>
-    </server>
+
   </servers>
 
   <mirrors>
