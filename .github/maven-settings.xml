@@ -43,7 +43,7 @@
         <repository>
           <id>github</id>
           <name>GitHub Packages</name>
-          <url>https://maven.pkg.github.com/jong-un-1/stellux-projects</url>
+          <url>https://maven.pkg.github.com/jong-un-1/vts-projects</url>
           <snapshots>
             <enabled>true</enabled>
           </snapshots>

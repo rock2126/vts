@@ -13,9 +13,9 @@ on:
   workflow_dispatch:
 
 env:
-  GCP_PROJECT_ID: stellux-dev-202512
+  GCP_PROJECT_ID: vts-dev-202512
   GCP_REGION: asia-east1
-  GCE_INSTANCE: stellux-main
+  GCE_INSTANCE: vts-main
   GCE_ZONE: asia-east1-b
   REGISTRY: gcr.io
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -144,7 +144,7 @@ jobs:
           # 创建 Dockerfile
           cat > Dockerfile <<'EOF'
           FROM registry.cn-hangzhou.aliyuncs.com/zhengqing/openjdk:8-jre-alpine
-          LABEL maintainer="stellux-team"
+          LABEL maintainer="vts-team"
 
           WORKDIR /app
 
@@ -273,8 +273,8 @@ jobs:
           echo "           Password: nacos"
           echo ""
           echo "  Gateway: http://$EXTERNAL_IP:8000"
-          echo "  MySQL:   $EXTERNAL_IP:3306 (root/stellux123)"
-          echo "  Redis:   $EXTERNAL_IP:6379 (stellux123)"
+          echo "  MySQL:   $EXTERNAL_IP:3306 (root/vts123)"
+          echo "  Redis:   $EXTERNAL_IP:6379 (vts123)"
           echo "=========================================="
 
       - name: Verify services

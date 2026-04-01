@@ -38,11 +38,11 @@ curl -s http://localhost:8848/actuator/health
 
 # MySQL
 docker ps | grep mysql
-docker logs stellux-mysql --tail=20
+docker logs vts-mysql --tail=20
 
 # Redis
 docker ps | grep redis
-docker exec -it stellux-redis redis-cli -a blade ping
+docker exec -it vts-redis redis-cli -a blade ping
 ```
 
 ### Step 4 — Nacos 配置检查

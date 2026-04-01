@@ -80,7 +80,7 @@ curl "http://localhost:8848/nacos/v1/cs/configs?dataId={service}.yaml&group=DEFA
 curl http://localhost:8848/nacos/actuator/health
 
 # 检查 Docker 网络
-docker network inspect docker-compose_stellux_dev_net 2>/dev/null || docker network ls | grep stellux
+docker network inspect docker-compose_vts_dev_net 2>/dev/null || docker network ls | grep vts
 ```
 
 ### MySQL 连接失败
@@ -89,7 +89,7 @@ docker network inspect docker-compose_stellux_dev_net 2>/dev/null || docker netw
 docker ps | grep mysql
 
 # 查看 MySQL 日志
-docker logs stellux-mysql --tail=50
+docker logs vts-mysql --tail=50
 ```
 
 ### 编译后服务不更新
