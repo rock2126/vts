@@ -1,5 +1,5 @@
 ---
-name: copytrade
+name: trade-social
 description: "VTS 社交交易（trade-social）服务开发指南。Use when: 修改或新增跟单接口、理解跟单业务逻辑、处理跟单/取消跟单流程、对接 MT5 跟单数据。触发词: trade-social, social trading, 跟单, 跟随, 信号源, follow, copy trade, 申购"
 ---
 
