@@ -1,7 +1,7 @@
 package org.springblade.system.service.impl;
 
 import com.alibaba.cloud.commons.lang.StringUtils;
-import com.alibaba.nacos.client.naming.utils.CollectionUtils;
+import org.springframework.util.CollectionUtils;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -142,7 +142,7 @@ public class AppVersionManagementServiceImpl extends ServiceImpl<AppVersionManag
 			queryWrapper.eq("channel_number", appVersionManagementQryDTO.getChannelNumber())
 				.eq("device", appVersionManagementQryDTO.getDevice().getType());
 			List<AppVersionManagement> allVersions = versionMapper.selectList(queryWrapper);
-			if (org.springframework.util.CollectionUtils.isEmpty(allVersions)) {
+			if (CollectionUtils.isEmpty(allVersions)) {
 				return null;
 			}
 			return allVersions.get(0);

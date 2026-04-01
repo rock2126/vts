@@ -29,7 +29,7 @@ import java.util.Collections;
 import java.util.List;
 
 import static org.springblade.core.secure.constant.PermissionConstant.permissionAllStatement;
-import static org.springblade.core.secure.constant.PermissionConstant.permissionStatement;
+import static org.springblade.core.secure.constant.PermissionConstant.permissionCodeStatement;
 
 /**
  * 接口权限Feign实现类
@@ -57,7 +57,7 @@ public class ApiScopeClient implements IApiScopeClient {
 		List<Object> args = new ArrayList<>(Collections.singletonList(permission));
 		List<Long> roleIds = Func.toLongList(roleId);
 		args.addAll(roleIds);
-		return jdbcTemplate.queryForList(permissionStatement(roleIds.size()), args.toArray(), String.class);
+		return jdbcTemplate.queryForList(permissionCodeStatement(roleIds.size()), args.toArray(), String.class);
 	}
 
 }
