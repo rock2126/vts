@@ -36,7 +36,7 @@ pnpm install
 pnpm start:mock
 ```
 
-## 项目 SEO 化按不同平台打包(暂时不考虑)
+## 项目 SEO 化按不同平台打包
 
 目前为了打一个 docker 镜像包通用全部客户，从`public/platform/config.json`中读取不同平台配置，如果需要做 seo 在使用这样方式打包
 
