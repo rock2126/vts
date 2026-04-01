@@ -28,6 +28,7 @@ import lombok.EqualsAndHashCode;
  * @since 2024-12-11
  */
 @Data
+@EqualsAndHashCode(callSuper = false)
 public class RechargeAddressVO extends RechargeAddressEntity {
 	private static final long serialVersionUID = 1L;
 

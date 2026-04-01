@@ -5,12 +5,14 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import org.springblade.core.mp.base.BaseEntity;
 import org.springblade.plugin.email.enums.EnableStatusEnum;
 
 import java.util.Date;
 
 @Data
+@EqualsAndHashCode(callSuper = false)
 @TableName("blade_email_channel")
 @Schema(description = "EmailChannel对象")
 public class EmailChannel extends BaseEntity {

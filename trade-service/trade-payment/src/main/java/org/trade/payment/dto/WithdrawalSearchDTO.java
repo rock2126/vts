@@ -18,6 +18,7 @@ package org.trade.payment.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import org.springblade.core.mp.support.Query;
 import org.trade.payment.enums.WOrdrderSatusEnum;
 
@@ -30,6 +31,7 @@ import java.math.BigDecimal;
  * @since 2024-12-11
  */
 @Data
+@EqualsAndHashCode(callSuper = false)
 @Schema(description = "WithdrawalSearchVO对象")
 public class WithdrawalSearchDTO extends Query {
 

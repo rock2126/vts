@@ -18,11 +18,13 @@ package org.trade.payment.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import org.trade.payment.entity.DepositOrderEntity;
 import org.trade.payment.entity.WithdrawalOrderEntity;
 
 
 @Data
+@EqualsAndHashCode(callSuper = false)
 @Schema(description = "WOrderDetailVO")
 public class WOrderDetailVO extends WithdrawalOrderEntity {
 

@@ -25,6 +25,7 @@ import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import org.apache.ibatis.type.JdbcType;
 import org.springblade.core.mp.base.BaseEntity;
 
@@ -38,6 +39,7 @@ import java.util.Date;
  * @since 2024-09-20
  */
 @Data
+@EqualsAndHashCode(callSuper = false)
 @TableName("blade_email_template_language")
 @Schema(description = "EmailTemplateLanguage对象")
 public class EmailTemplateLanguageEntity extends BaseEntity implements Serializable {

@@ -28,6 +28,7 @@ import lombok.EqualsAndHashCode;
  * @since 2024-12-12
  */
 @Data
+@EqualsAndHashCode(callSuper = false)
 public class ExchangeRateVO extends ExchangeRateEntity {
 	private static final long serialVersionUID = 1L;
 

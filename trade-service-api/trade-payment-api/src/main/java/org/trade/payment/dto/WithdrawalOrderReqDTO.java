@@ -23,6 +23,7 @@ import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import org.springblade.core.mp.support.Query;
 
 import jakarta.validation.constraints.NotBlank;
@@ -32,6 +33,7 @@ import java.util.Date;
 
 
 @Data
+@EqualsAndHashCode(callSuper = false)
 @Schema(description = "WithdrawalOrderReqDTO")
 public class WithdrawalOrderReqDTO extends Query implements Serializable {
 

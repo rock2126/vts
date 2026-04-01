@@ -20,6 +20,7 @@ import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import org.trade.payment.entity.WithdrawalOrderEntity;
 import org.trade.payment.enums.WOrdrderSatusEnum;
 
@@ -33,6 +34,7 @@ import java.util.Date;
  * @since 2024-12-11
  */
 @Data
+@EqualsAndHashCode(callSuper = false)
 @Schema(description = "WithdrawalOrderPageVO对象")
 public class WithdrawalOrderPageVO extends WithdrawalOrderEntity {
 

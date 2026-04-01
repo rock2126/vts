@@ -10,6 +10,7 @@ import org.trade.market.huobi.huobi.huobi.signature.ApiSignatureV2;
 import org.trade.market.huobi.huobi.huobi.signature.UrlParamsBuilder;
 import org.trade.market.huobi.huobi.utils.*;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.extern.slf4j.Slf4j;
 import okhttp3.Request;
 import okhttp3.Response;
@@ -24,6 +25,7 @@ import java.net.URL;
 import java.util.List;
 
 @Data
+@EqualsAndHashCode(callSuper = false)
 @Slf4j
 public class HuobiWebSocketConnection extends WebSocketListener implements WebSocketConnection {
 

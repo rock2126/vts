@@ -23,6 +23,7 @@ import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import org.springblade.plugin.message.entity.MessageSendRecordsEntity;
 import org.springblade.plugin.message.enums.MessageStatusEnum;
 import org.springblade.plugin.message.enums.RecipientTypeEnum;
@@ -32,6 +33,7 @@ import java.util.Date;
 
 
 @Data
+@EqualsAndHashCode(callSuper = false)
 @Schema(description = "MessageSendRecordsVO对象")
 public class MessageSendRecordsVO extends MessageSendRecordsEntity {
 

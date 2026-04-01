@@ -101,6 +101,7 @@ public class EmailProperties {
 	/**
 	 * 编码，默认UTF-8
 	 */
+	@Builder.Default
 	private Charset defaultEncoding = StandardCharsets.UTF_8;
 
 	/**

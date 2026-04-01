@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import org.trade.payment.entity.DepositOrderEntity;
 import org.trade.payment.enums.CertificateSatusEnum;
 import org.trade.payment.enums.DOrdrderSatusEnum;
@@ -19,6 +20,7 @@ import java.util.Date;
  * @since 2024-12-11
  */
 @Data
+@EqualsAndHashCode(callSuper = false)
 @Schema(description = "DepositOrder对象")
 public class DepositOrderReviewPageVO extends DepositOrderEntity {
 

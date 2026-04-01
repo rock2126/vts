@@ -44,7 +44,6 @@ public interface ICurrentAuthInfoService extends BaseService<CurrentAuthInfo> {
 	 * @param inputStream
 	 * @return
 	 */
-	@SneakyThrows
 	CurrentAuthInfo parseAuthFile(InputStream inputStream);
 
 	/**

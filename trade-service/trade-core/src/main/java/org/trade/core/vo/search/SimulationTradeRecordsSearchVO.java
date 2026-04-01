@@ -20,6 +20,7 @@ import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import org.springblade.common.utils.OrderByUtil;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.trade.core.enums.TradeType;
@@ -35,6 +36,7 @@ import java.util.Date;
  * @since 2024-04-24
  */
 @Data
+@EqualsAndHashCode(callSuper = false)
 @Schema(description = "TradeRecord搜索对象")
 public class SimulationTradeRecordsSearchVO extends  TradeRecordsSearchVO {
 	private static final long serialVersionUID = 1L;

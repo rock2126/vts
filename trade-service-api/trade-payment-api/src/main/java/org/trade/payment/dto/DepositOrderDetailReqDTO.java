@@ -23,11 +23,13 @@ import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import org.springblade.core.mp.support.Query;
 
 import java.io.Serializable;
 
 @Data
+@EqualsAndHashCode(callSuper = false)
 @Schema(description = "DepositOrderDetailReqDTO")
 public class DepositOrderDetailReqDTO extends Query implements Serializable {
 

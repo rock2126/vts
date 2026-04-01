@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 import java.util.Date;
@@ -21,6 +22,7 @@ import org.trade.agent.enums.TradeDirectionEnum;
  * @since 2025-04-09
  */
 @Data
+@EqualsAndHashCode(callSuper = false)
 @TableName("agent_trade_records")
 @Schema(description = "TradeRecords对象")
 public class AgentTradeRecordsEntity extends BaseRecord {

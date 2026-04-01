@@ -3,6 +3,7 @@ package org.springblade.plugin.email.dto;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import org.springblade.plugin.email.entity.EmailTemplate;
 import org.springblade.plugin.email.enums.MessageTypeEnum;
 
@@ -15,6 +16,7 @@ import java.util.List;
  * @since 2020-02-24
  */
 @Data
+@EqualsAndHashCode(callSuper = false)
 @Schema(description = "Template对象")
 public class EmailTemplateDTO extends EmailTemplate {
 

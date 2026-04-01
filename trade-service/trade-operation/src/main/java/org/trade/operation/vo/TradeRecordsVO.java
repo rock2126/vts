@@ -2,12 +2,14 @@ package org.trade.operation.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import org.trade.core.entity.TradeRecordsEntity;
 
 /**
  * Created by lwb on 2024/11/19.
  */
 @Data
+@EqualsAndHashCode(callSuper = false)
 @Schema(description = "成交记录")
 public class TradeRecordsVO extends TradeRecordsEntity {
 

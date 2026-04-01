@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import org.springblade.core.tenant.mp.TenantEntity;
 
 /**
@@ -13,6 +14,7 @@ import org.springblade.core.tenant.mp.TenantEntity;
  * @since 2020-02-28
  */
 @Data
+@EqualsAndHashCode(callSuper = false)
 @TableName(value = "blade_email_plat_address", autoResultMap = true)
 @Schema(description = "EmailPlatAddress对象")
 

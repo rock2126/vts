@@ -22,6 +22,7 @@ import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import org.trade.payment.entity.ReceiveResource;
 import org.trade.payment.enums.ReceiveEnum;
 
@@ -34,6 +35,7 @@ import jakarta.validation.constraints.NotBlank;
  * @since 2024-12-11
  */
 @Data
+@EqualsAndHashCode(callSuper = false)
 @Schema(description = "ReceiveResourceOperationDTO")
 public class ReceiveResourceOperationDTO extends ReceiveResource {
 

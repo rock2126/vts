@@ -48,24 +48,28 @@ public class SecurityConfiguration {
 		// @formatter:off
 		RedirectServerAuthenticationSuccessHandler successHandler = new RedirectServerAuthenticationSuccessHandler();
 		successHandler.setLocation(URI.create(contextPath + "/"));
-		return http.headers().frameOptions().disable().and()
-			.authorizeExchange()
-			// 放开静态文件和登陆
-			.pathMatchers(
-				contextPath + "/assets/**"
-				, contextPath + "/login"
-				, contextPath + "/v1/agent/**"
-				, contextPath + "/v1/catalog/**"
-				, contextPath + "/v1/health/**"
-			).permitAll()
-			// 内网可访问 actuator
-			.pathMatchers(contextPath + "/actuator", contextPath + "/actuator/**").access(new InternalAuthorizationManager())
-			.anyExchange().authenticated().and()
-			.formLogin().loginPage(contextPath + "/login")
-			.authenticationSuccessHandler(successHandler).and()
-			.logout().logoutUrl(contextPath + "/logout").and()
-			.httpBasic().disable()
-			.csrf().disable()
+		return http
+			.headers(headers -> headers.frameOptions(ServerHttpSecurity.HeaderSpec.FrameOptionsSpec::disable))
+			.authorizeExchange(exchange -> exchange
+				// 放开静态文件和登陆
+				.pathMatchers(
+					contextPath + "/assets/**"
+					, contextPath + "/login"
+					, contextPath + "/v1/agent/**"
+					, contextPath + "/v1/catalog/**"
+					, contextPath + "/v1/health/**"
+				).permitAll()
+				// 内网可访问 actuator
+				.pathMatchers(contextPath + "/actuator", contextPath + "/actuator/**").access(new InternalAuthorizationManager())
+				.anyExchange().authenticated()
+			)
+			.formLogin(formLogin -> formLogin
+				.loginPage(contextPath + "/login")
+				.authenticationSuccessHandler(successHandler)
+			)
+			.logout(logout -> logout.logoutUrl(contextPath + "/logout"))
+			.httpBasic(ServerHttpSecurity.HttpBasicSpec::disable)
+			.csrf(ServerHttpSecurity.CsrfSpec::disable)
 			.build();
 		// @formatter:on
 	}

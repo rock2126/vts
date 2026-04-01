@@ -19,7 +19,7 @@ public class I18nUtil {
 	 * @return
 	 */
 	public static String language(String key) {
-		return language(key, null);
+		return language(key, (Object[]) null);
 	}
 
 	/**

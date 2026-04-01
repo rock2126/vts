@@ -37,6 +37,7 @@ import java.util.Date;
  * @since 2024-12-12
  */
 @Data
+@EqualsAndHashCode(callSuper = false)
 public class DepositFillOrderPageVO extends DepositFillOrderEntity{
 	private static final long serialVersionUID = 1L;
 

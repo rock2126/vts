@@ -20,6 +20,7 @@ import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import org.trade.payment.entity.WithdrawalBankEntity;
 
 /**
@@ -29,6 +30,7 @@ import org.trade.payment.entity.WithdrawalBankEntity;
  * @since 2024-12-11
  */
 @Data
+@EqualsAndHashCode(callSuper = false)
 @Schema(description = "WithdrawalBankPageVO")
 public class WithdrawalBankPageVO extends WithdrawalBankEntity {
 	private static final long serialVersionUID = 1L;

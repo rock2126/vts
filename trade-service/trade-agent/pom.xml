@@ -44,11 +44,6 @@
             <version>${revision}</version>
         </dependency>
         <dependency>
-            <groupId>org.springblade</groupId>
-            <artifactId>blade-system-api</artifactId>
-            <version>${revision}</version>
-        </dependency>
-        <dependency>
             <groupId>org.trade</groupId>
             <artifactId>trade-core-api</artifactId>
             <version>${revision}</version>
@@ -57,11 +52,6 @@
         <dependency>
             <groupId>com.xuxueli</groupId>
             <artifactId>xxl-job-core</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.trade</groupId>
-            <artifactId>trade-crm-api</artifactId>
-            <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>org.springblade</groupId>

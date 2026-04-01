@@ -27,6 +27,7 @@ import lombok.EqualsAndHashCode;
  * @since 2024-12-11
  */
 @Data
+@EqualsAndHashCode(callSuper = false)
 public class DepositOrderDTO extends DepositOrderEntity {
 	private static final long serialVersionUID = 1L;
 

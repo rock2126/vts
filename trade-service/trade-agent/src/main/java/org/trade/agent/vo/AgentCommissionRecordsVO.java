@@ -32,6 +32,7 @@ import java.util.Date;
  * @since 2025-04-09
  */
 @Data
+@EqualsAndHashCode(callSuper = false)
 public class AgentCommissionRecordsVO extends  CommissionRecordsEntity{
 	private static final long serialVersionUID = 1L;
 
