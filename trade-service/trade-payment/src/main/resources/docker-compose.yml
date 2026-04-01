@@ -387,10 +387,10 @@ services:
       blade_net:
         ipv4_address: 172.30.0.204
 
-  trade-follow:
-    build: trade-follow
-    hostname: "trade-follow"
-    container_name: "trade-follow"
+  trade-social:
+    build: trade-social
+    hostname: "trade-social"
+    container_name: "trade-social"
     environment:
       - TZ=Asia/Shanghai
     ports:
@@ -398,9 +398,9 @@ services:
       - 20060:20060
     volumes:
       - /etc/localtime:/etc/localtime
-      - ./trade-follow:/data
-      - ./trade-follow/logs:/logs
-      - ./trade-follow/files:/files
+      - ./trade-social:/data
+      - ./trade-social/logs:/logs
+      - ./trade-social/files:/files
     command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=vts-dev --spring.cloud.nacos.config.namespace=vts-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
     privileged: true
     restart: always

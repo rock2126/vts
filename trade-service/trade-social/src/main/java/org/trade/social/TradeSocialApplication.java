@@ -32,7 +32,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 public class TradeSocialApplication {
 
 	public static void main(String[] args) {
-		BladeApplication.run(AppNameConstant.TRADE_FOLLOW, TradeSocialApplication.class, args);
+		BladeApplication.run(AppNameConstant.TRADE_SOCIAL, TradeSocialApplication.class, args);
 	}
 
 }

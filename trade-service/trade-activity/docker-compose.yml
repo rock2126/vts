@@ -489,10 +489,10 @@ services:
       - 19109:19109
     network_mode: "host"
 
-  # trade-follow:
-  #   image: "${DOCKER_URI}/trade-follow:${DOCKER_VERSION}"
-  #   container_name: "trade-follow"
-  #   # hostname: "trade-follow"
+  # trade-social:
+  #   image: "${DOCKER_URI}/trade-social:${DOCKER_VERSION}"
+  #   container_name: "trade-social"
+  #   # hostname: "trade-social"
   #   environment:
   #     - TZ=${TZ}
   #     - LANG=zh_CN.UTF-8
@@ -512,7 +512,7 @@ services:
   #     --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
   #     --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
   #   volumes:
-  #     - ./logs/trade-follow:/logs
+  #     - ./logs/trade-social:/logs
   #   expose:
   #     - "6006"
   #     - "20060"
