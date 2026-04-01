@@ -14,7 +14,7 @@
 
 ## 项目概述
 
-**VTS** 是综合金融交易平台（VTS Trading System），前身为 VTS。
+**VTS** 是综合金融交易平台（VTS Trading System），作为MT ByPass 的对等实现。
 
 - **语言/框架**: Java 17 + Spring Boot + BladeX 4.7.0
 - **构建工具**: Maven 3 + `make` 封装
@@ -35,7 +35,7 @@
 | Excel | FastExcel（cn.idev.excel） |
 | API 文档 | Knife4j + Springdoc（@Tag/@Operation） |
 | 跨服务调用 | Spring Cloud Feign |
-| 本地部署 | Docker Compose（`script/docker-compose/`） |
+| 本地部署 | Docker Compose（`deploy/docker-compose/`） |
 
 ---
 
@@ -73,7 +73,7 @@ vts/
 ├── trade-service-api/         # trade-service Feign 接口
 ├── trade-datasource-jar/      # 交易数据源封装
 ├── agent-client/              # 前端（React/TypeScript）
-└── script/
+└── deploy/
     ├── docker-compose/        # 本地开发 Docker Compose
     └── sql/                   # SQL 脚本
 ```
@@ -154,13 +154,13 @@ make docker-push
 
 ```bash
 # 启动基础设施（Nacos + MySQL + Redis）
-docker-compose -f script/docker-compose/docker-compose_dev.yml up -d
+docker-compose -f deploy/docker-compose/docker-compose_dev.yml up -d
 
 # 停止
-docker-compose -f script/docker-compose/docker-compose_dev.yml down
+docker-compose -f deploy/docker-compose/docker-compose_dev.yml down
 
 # 查看服务日志
-docker-compose -f script/docker-compose/docker-compose_dev.yml logs -f blade-gateway
+docker-compose -f deploy/docker-compose/docker-compose_dev.yml logs -f blade-gateway
 ```
 
 ### 基础设施地址
@@ -288,6 +288,5 @@ private String fieldName;
 ## Docker 镜像
 
 - **namespace**: `vts`
-- **Registry**: `192.168.5.200:8866`
 - 镜像名格式：`vts/{service}:3.3.1.RELEASE`
 - 镜像示例：`vts/blade-gateway:3.3.1.RELEASE`、`vts/trade-payment:3.3.1.RELEASE`
