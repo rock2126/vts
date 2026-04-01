@@ -318,12 +318,103 @@ K线服务 (tickstore-service) ──→ K线合成 & 存储
 
 ## 十、LP 连接层
 
-系统通过 **Chronicle** 组件使用 FIX 协议对接外部流动性提供商（LP），分为两条独立通道：
+系统通过 FIX 4.4 协议对接外部流动性提供商（LP），分为两条独立通道：
 
 | 通道 | 方向 | 协议 | 对端 |
 |------|------|------|------|
-| 行情通道 | LP → 系统 | FIX: 行情 | OZ (OneZero) / PE (PrimeXM) |
-| 交易通道 | 系统 ↔ LP | FIX: 下市价单 / 订单数据 | OZ (OneZero) / PE (PrimeXM) |
+| 行情通道 | LP → 系统 | FIX 4.4: 行情 | OZ (OneZero) / PE (PrimeXM) |
+| 交易通道 | 系统 ↔ LP | FIX 4.4: 下市价单 / 成交回报 | OZ (OneZero) / PE (PrimeXM) |
+
+### 10.1 OneZero（OZ）FIX 4.4 Taker API
+
+OneZero 通过统一的 FIX 4.4 会话同时提供**行情**和**交易**两条通道（ESP 1.16.3）：
+
+**行情能力**
+
+| FIX 消息 | Tag | 方向 | 说明 |
+|----------|-----|------|------|
+| MarketDataRequest | V | 发送 | 订阅/取消订阅品种行情 |
+| MarketDataSnapshotFullRefresh | W | 接收 | 全量行情快照 |
+| MarketDataIncrementalRefresh | X | 接收 | 增量行情更新 |
+| QuoteCancel | Z | 发送 | 取消现有报价订阅 |
+| SecurityListRequest | x | 发送 | 查询品种列表 |
+| SecurityList | y | 接收 | 品种元信息（合约大小、点值等） |
+
+**交易能力**
+
+| FIX 消息 | Tag | 方向 | 说明 |
+|----------|-----|------|------|
+| NewOrderSingle | D | 发送 | 市价单（Type D: Previously Quoted 基于 ESP 报价） |
+| ExecutionReport | 8 | 接收 | 成交确认 / 拒绝回报（`ExecType=F` 成交，`=8` 拒绝） |
+| OrderCancelRequest | F | 发送 | 撤销未成交挂单 |
+| OrderCancelReject | 9 | 接收 | 撤单被拒绝 |
+
+**支持的订单类型**
+
+| OrdType (Tag 40) | TimeInForce (Tag 59) | 说明 |
+|------------------|----------------------|------|
+| `1` Market | `3` IOC / `4` FOK | 市价单 |
+| `2` Limit | `0` Day / `1` GTC / `3` IOC / `4` FOK | 限价单 |
+| `D` Previously Quoted | `3` IOC / `4` FOK | 基于 ESP 报价的 Taker 订单（推荐） |
+
+参考文档：`docs/onezero-fix-4.4-taker-api-zh.md`
+
+### 10.2 PrimeXM（PE）FIX 4.4
+
+PrimeXM 在当前 VTS 实现中**仅用作行情数据源**，交易通道未实现：
+
+| FIX 消息 | 方向 | 说明 |
+|----------|------|------|
+| MarketDataRequest (V) | 发送 | 订阅品种 |
+| MassQuote (i) | 接收 | 增量行情（PXM 扩展） |
+| MarketDataSnapshotFullRefresh (W) | 接收 | 全量行情快照 |
+| NewOrderSingle (D) | ❌ 未实现 | 交易通道待开发 |
+| ExecutionReport (8) | ❌ 未实现 | 成交回报待开发 |
+
+实现类：`trade-datasource-jar/ds-primexm-jar/…/PrimexmMarketServiceImpl.java`
+
+### 10.3 VTS 当前 B-Book 架构说明
+
+> **重要**：VTS 当前是纯 B-Book 系统，订单在内部成交，不路由到任何 LP。
+
+```
+客户下单 → trade-core（内部撮合）→ BagOrder 持仓
+❌ 无 A-Book 路由，无 NewOrderSingle 发往 LP
+```
+
+如需增加 A-Book 对冲（飞单）能力，参见：`docs/VTS-LP-Hedging.md`
+
+### 10.4 行情链路连接架构
+
+```
+LP（PrimexM / OneZero）
+   │ FIX 4.4（行情通道）
+   ▼
+trade-market（DatasourceServiceImpl 工厂）
+   ├── PrimexmMarketServiceImpl   — MassQuote + MarketDataSnapshot
+   ├── Mt5MarketServiceImpl       — MT5 API tick
+   ├── BinanceMarketServiceImpl   — WebSocket
+   └── HuobiMarketServiceImpl     — WebSocket
+   │
+   ▼
+MarketServiceImpl（加点差 + 过滤）
+   │
+   ▼
+Redis（MARKET_SPREAD_PRICE / MARKET_SPREAD_DEPTH）
+   │
+   ▼
+trade-core（下单时读取报价）
+
+### 10.5 交易链路连接架构（规划/A-Book）
+
+LP（OneZero / PrimexM）
+   ↑↓ FIX 4.4（交易通道）
+ds-onezero-jar / ds-primexm-jar（新增交易方法）
+   ↑↓
+IDsMarketService#placeOrder / onExecutionReport
+   ↑↓
+trade-core（A/B-Book 路由判断，基于账户组配置）
+```
 
 ---
 
