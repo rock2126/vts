@@ -16,12 +16,8 @@ spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
       #driver-class-name: org.postgresql.Driver
-      #driver-class-name: oracle.jdbc.OracleDriver
-      #driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
-      #driver-class-name: dm.jdbc.driver.DmDriver
-      #driver-class-name: com.yashandb.jdbc.Driver
     druid:
-      # MySql、PostgreSQL、SqlServer、DaMeng校验
+      # MySql、PostgreSQL校验
       validation-query: select 1
       # Oracle、YashanDB校验
       #oracle: true

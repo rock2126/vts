@@ -6,7 +6,8 @@ spring:
     port: 6379
     password: blade
     database: 0
-    ssl: false
+    ssl:
+      enabled: false
     ##redis 集群环境配置
     #cluster:
     #  nodes: 127.0.0.1:7001,127.0.0.1:7002,127.0.0.1:7003
@@ -14,12 +15,8 @@ spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     #driver-class-name: org.postgresql.Driver
-    #driver-class-name: oracle.jdbc.OracleDriver
-    #driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
-    #driver-class-name: dm.jdbc.driver.DmDriver
-    #driver-class-name: com.yashandb.jdbc.Driver
     druid:
-      # MySql、PostgreSQL、SqlServer、DaMeng校验
+      # MySql、PostgreSQL校验
       validation-query: select 1
       # Oracle、YashanDB校验
       #oracle: true
@@ -50,7 +47,7 @@ xxl:
   job:
     accessToken: default_token
     admin:
-      addresses: http://127.0.0.1:8081/xxl-job-admin
+      addresses: http://vts-xxl-job-admin:8080/xxl-job-admin
     executor:
       ip: ''
       logpath: /tmp/xxl-job/jobhandler

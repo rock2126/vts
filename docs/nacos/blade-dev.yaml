@@ -75,12 +75,12 @@ blade:
       #username: BLADEX
       #password: BLADEX
 
-#XXL-Job 分布式任务调度配置（admin地址在dev环境下可为占位，executor会在后台重试）
+#XXL-Job 分布式任务调度配置
 xxl:
   job:
     accessToken: default_token
     admin:
-      addresses: http://127.0.0.1:8081/xxl-job-admin
+      addresses: http://vts-xxl-job-admin:8080/xxl-job-admin
     executor:
       ip: ''
       logpath: /tmp/xxl-job/jobhandler
