@@ -16,7 +16,7 @@
  */
 package org.trade.agent.vo;
 
-import com.alibaba.excel.annotation.ExcelProperty;
+import cn.idev.excel.annotation.ExcelProperty;
 import com.baomidou.mybatisplus.annotation.TableField;
 import io.swagger.v3.oas.annotations.media.Schema;
 import org.trade.agent.entity.CommissionRecordsEntity;

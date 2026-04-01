@@ -38,7 +38,7 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
-import org.springframework.util.Base64Utils;
+import java.util.Base64;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
@@ -306,7 +306,7 @@ public class KycAuthServiceImpl extends ServiceImpl<KycAuthMapper, KycAuthEntity
 
 	private MultipartFile convertBase64ToMultipartFile(String base64Data) {
 		try {
-			byte[] imageBytes = Base64Utils.decodeFromString(base64Data);
+			byte[] imageBytes = Base64.getDecoder().decode(base64Data);
 			byte[] compressedImage = compressImage(imageBytes);
 			String imageType = detectImageFormat(compressedImage);
 			// 确保文件名包含正确扩展名
