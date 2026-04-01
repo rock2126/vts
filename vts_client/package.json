@@ -1,8 +1,8 @@
 {
-  "name": "client",
+  "name": "vts-client",
   "version": "6.0.0",
   "private": true,
-  "description": "client",
+  "description": "vts client",
   "scripts": {
     "analyze": "cross-env ANALYZE=1 ANALYZE_PORT=8888 max build",
     "build": "max build && npm run clearPlatformFiles",
@@ -170,6 +170,8 @@
     "workbox-webpack-plugin": "^7.3.0"
   },
   "engines": {
-    "node": ">=12.0.0"
-  }
+    "node": ">=24.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "packageManager": "pnpm@9.15.5"
 }

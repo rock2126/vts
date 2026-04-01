@@ -1,17 +1,17 @@
 ## Node 版本
 
-> v20.10.0
+> v24.x
 
-全局安装 `yarn`
+全局安装 `pnpm`
 
 ```bash
-npm i -g yarn
+npm i -g pnpm
 ```
 
 ## 安装依赖
 
 ```
-yarn install
+pnpm install
 ```
 
 ## 本地开发启动
@@ -33,7 +33,7 @@ yarn install
 "dev:lynfoo:prod": "REACT_APP_ENV=dev MOCK=none UMI_ENV=dev env-cmd -f .en-conf/.env.lynfoo.prod max dev",
 
 # 启动本地mock服务，用于快速没有服务的情况下联调接口字段 配置根目录下 mock/xx 来使用
-yarn start:mock
+pnpm start:mock
 ```
 
 ## 项目 SEO 化按不同平台打包(暂时不考虑)
@@ -87,7 +87,7 @@ metas: [{ name: 'application-name', content: serverEnv?.name }]
 
 ```bash
 # 执行打包命令
-yarn build
+pnpm build
 ```
 
 打包成功目录是`dist`，把`dist`下的静态资源部署即可
@@ -149,7 +149,7 @@ server {
 
 ```bash
 # 执行触发lint-staged执行lint规范检查
-yarn cz
+pnpm cz
 ```
 
 ## 安装 vscode 插件，规范化代码
