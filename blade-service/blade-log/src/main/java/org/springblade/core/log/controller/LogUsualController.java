@@ -33,7 +33,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import springfox.documentation.annotations.ApiIgnore;
+import io.swagger.v3.oas.annotations.Parameter;
 
 import java.util.Map;
 
@@ -67,7 +67,7 @@ public class LogUsualController {
 	@GetMapping("/list")
 	@PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 	@Operation(summary = "通用日志-查询多条(分页)", description = "传入参数")
-	public R<IPage<LogUsual>> list(@ApiIgnore @RequestParam Map<String, Object> log, Query query) {
+	public R<IPage<LogUsual>> list(@Parameter(hidden = true) @RequestParam Map<String, Object> log, Query query) {
 		IPage<LogUsual> pages = logService.page(Condition.getPage(query.setDescs("create_time")), Condition.getQueryWrapper(log, LogUsual.class));
 		return R.data(pages);
 	}

@@ -17,7 +17,7 @@ import org.springblade.plugin.email.props.EmailProperties;
 import org.springblade.plugin.email.service.IReceiverService;
 import org.springblade.plugin.email.utils.MailItemParser;
 
-import jakarta.mail.*;
+import javax.mail.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;

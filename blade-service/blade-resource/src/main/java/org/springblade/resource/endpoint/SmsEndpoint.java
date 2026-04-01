@@ -182,7 +182,7 @@ public class SmsEndpoint {
 	 * @return 是否发送成功
 	 */
 	private R send(String code, SmsData smsData, String nationCode, String phones) {
-		SmsResponse response = smsBuilder.template(code).sendMessage(nationCode, smsData, Func.toStrList(phones));
+		SmsResponse response = smsBuilder.template(code).sendMessage(smsData, Func.toStrList(phones));
 		log.info("短信发送返回(4参数)：{}", JSON.toJSONString(response));
 		return response.isSuccess() ? R.success(SEND_SUCCESS) : R.fail(SEND_FAIL);
 	}

@@ -46,7 +46,7 @@ public class SmsBuildRule extends NodeSwitchComponent {
 			return "aliSmsRule";
 		} else if (sms.getCategory() == SmsEnum.TENCENT.getCategory()) {
 			return "tencentSmsRule";
-		}else if (sms.getCategory() == SmsEnum.SUBMAIL.getCategory()) {
+		}else if (sms.getCategory() == 5) {
 			return "submailSmsRule";
 		}
 

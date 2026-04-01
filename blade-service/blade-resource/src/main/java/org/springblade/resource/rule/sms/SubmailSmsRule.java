@@ -21,8 +21,8 @@ import com.yomahub.liteflow.annotation.LiteflowComponent;
 import com.yomahub.liteflow.core.NodeComponent;
 import org.springblade.core.redis.cache.BladeRedis;
 import org.springblade.core.sms.SmsTemplate;
-import org.springblade.core.sms.SubmailSmsTemplate;
 import org.springblade.core.sms.props.SmsProperties;
+import org.springblade.resource.sms.SubmailSmsTemplate;
 import org.springblade.resource.entity.Sms;
 import org.springblade.resource.rule.context.SmsContext;
 

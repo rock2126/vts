@@ -62,7 +62,7 @@ public class SendSmsServiceImpl implements ISendSmsService {
 		lqw.eq(Sms::getStatus, SmsStatusEnum.ENABLE.getNum());
 		Sms sms = smsService.getOne(lqw);
 		log.info("手机短信发送入参={}", JSON.toJSONString(sms));
-		SmsResponse response = smsBuilder.template(sms).sendMessage(nationCode, smsData, Func.toStrList(phone));
+		SmsResponse response = smsBuilder.template(sms).sendMessage(smsData, Func.toStrList(phone));
 		log.info("手机短信发送结果={}", JSON.toJSONString(response));
 		if (response.isSuccess()) {
 			ContentLog contentLog = ContentLog.builder()
