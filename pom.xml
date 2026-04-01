@@ -20,7 +20,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <!-- Docker仓库服务配置 -->
-        <docker.registry.url>192.168.5.200:8866</docker.registry.url>
+        <docker.registry.url></docker.registry.url>
         <docker.username>trade</docker.username>
         <docker.password>Trade1qazse4</docker.password>
         <docker.fabric.skip>false</docker.fabric.skip>
