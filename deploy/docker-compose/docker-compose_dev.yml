@@ -12,6 +12,11 @@ services:
       - MODE=standalone
       - PREFER_HOST_MODE=hostname
       - TZ=Asia/Shanghai
+      - SPRING_PROFILES_ACTIVE=dev
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
+      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
       - JVM_XMS=256m
       - JVM_XMX=512m
       - NACOS_AUTH_ENABLE=false
@@ -38,6 +43,11 @@ services:
       - MYSQL_ROOT_PASSWORD=root
       - MYSQL_DATABASE=bladex
       - TZ=Asia/Shanghai
+      - SPRING_PROFILES_ACTIVE=dev
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
+      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
     privileged: true
     restart: always
     command:
@@ -61,6 +71,11 @@ services:
     hostname: vts-redis
     environment:
       - TZ=Asia/Shanghai
+      - SPRING_PROFILES_ACTIVE=dev
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
+      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
     privileged: true
     restart: always
     command: redis-server --appendonly yes --requirepass blade
@@ -83,19 +98,17 @@ services:
     hostname: "blade-gateway"
     environment:
       - TZ=Asia/Shanghai
+      - SPRING_PROFILES_ACTIVE=dev
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
+      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
     privileged: true
     restart: always
     # entrypoint: [
     #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
     #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
-    command:
-      -Xms256M -Xmx512M
-      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
-      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
-      --spring.cloud.nacos.discovery.namespace=vts-dev
-      --spring.cloud.nacos.config.namespace=vts-dev
-      --spring.profiles.active=test
     volumes:
       - ./logs/blade-gateway:/logs
     expose:
@@ -112,19 +125,17 @@ services:
     hostname: "blade-admin"
     environment:
       - TZ=Asia/Shanghai
+      - SPRING_PROFILES_ACTIVE=dev
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
+      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
     privileged: true
     restart: always
     # entrypoint: [
     #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
     #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
-    command:
-      -Xms256M -Xmx512M
-      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
-      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
-      --spring.cloud.nacos.discovery.namespace=vts-dev
-      --spring.cloud.nacos.config.namespace=vts-dev
-      --spring.profiles.active=test
     volumes:
       - ./logs/blade-admin:/logs
     expose:
@@ -141,19 +152,17 @@ services:
     hostname: "blade-auth"
     environment:
       - TZ=Asia/Shanghai
+      - SPRING_PROFILES_ACTIVE=dev
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
+      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
     privileged: true
     restart: always
     # entrypoint: [
     #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
     #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
-    command:
-      -Xms256M -Xmx512M
-      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
-      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
-      --spring.cloud.nacos.discovery.namespace=vts-dev
-      --spring.cloud.nacos.config.namespace=vts-dev
-      --spring.profiles.active=test
     volumes:
       - ./logs/blade-auth:/logs
     expose:
@@ -170,19 +179,17 @@ services:
     hostname: "blade-log"
     environment:
       - TZ=Asia/Shanghai
+      - SPRING_PROFILES_ACTIVE=dev
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
+      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
     privileged: true
     restart: always
     # entrypoint: [
     #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
     #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
-    command:
-      -Xms256M -Xmx512M
-      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
-      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
-      --spring.cloud.nacos.discovery.namespace=vts-dev
-      --spring.cloud.nacos.config.namespace=vts-dev
-      --spring.profiles.active=test
     volumes:
       - ./logs/blade-log:/logs
     expose:
@@ -199,19 +206,17 @@ services:
     hostname: "blade-resource"
     environment:
       - TZ=Asia/Shanghai
+      - SPRING_PROFILES_ACTIVE=dev
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
+      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
     privileged: true
     restart: always
     # entrypoint: [
     #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
     #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
-    command:
-      -Xms256M -Xmx512M
-      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
-      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
-      --spring.cloud.nacos.discovery.namespace=vts-dev
-      --spring.cloud.nacos.config.namespace=vts-dev
-      --spring.profiles.active=test
     volumes:
       - ./logs/blade-resource:/logs
     expose:
@@ -228,19 +233,17 @@ services:
     hostname: "blade-system"
     environment:
       - TZ=Asia/Shanghai
+      - SPRING_PROFILES_ACTIVE=dev
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
+      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
     privileged: true
     restart: always
     # entrypoint: [
     #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
     #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
-    command:
-      -Xms256M -Xmx512M
-      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
-      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
-      --spring.cloud.nacos.discovery.namespace=vts-dev
-      --spring.cloud.nacos.config.namespace=vts-dev
-      --spring.profiles.active=test
     volumes:
       - ./logs/blade-system:/logs
     expose:
@@ -257,19 +260,17 @@ services:
     hostname: "blade-email"
     environment:
       - TZ=Asia/Shanghai
+      - SPRING_PROFILES_ACTIVE=dev
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
+      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
     privileged: true
     restart: always
     # entrypoint: [
     #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
     #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
-    command:
-      -Xms256M -Xmx512M
-      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
-      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
-      --spring.cloud.nacos.discovery.namespace=vts-dev
-      --spring.cloud.nacos.config.namespace=vts-dev
-      --spring.profiles.active=test
     volumes:
       - ./logs/blade-email:/logs
     expose:
@@ -286,19 +287,17 @@ services:
     hostname: "blade-message"
     environment:
       - TZ=Asia/Shanghai
+      - SPRING_PROFILES_ACTIVE=dev
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
+      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
     privileged: true
     restart: always
     # entrypoint: [
     #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
     #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
-    command:
-      -Xms256M -Xmx512M
-      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
-      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
-      --spring.cloud.nacos.discovery.namespace=vts-dev
-      --spring.cloud.nacos.config.namespace=vts-dev
-      --spring.profiles.active=test
     volumes:
       - ./logs/blade-message:/logs
     expose:
@@ -315,19 +314,17 @@ services:
     hostname: "blade-swagger"
     environment:
       - TZ=Asia/Shanghai
+      - SPRING_PROFILES_ACTIVE=dev
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
+      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
     privileged: true
     restart: always
     # entrypoint: [
     #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
     #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
-    command:
-      -Xms256M -Xmx512M
-      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
-      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
-      --spring.cloud.nacos.discovery.namespace=vts-dev
-      --spring.cloud.nacos.config.namespace=vts-dev
-      --spring.profiles.active=test
     volumes:
       - ./logs/blade-swagger:/logs
     expose:
@@ -348,19 +345,17 @@ services:
     hostname: "trade-core"
     environment:
       - TZ=Asia/Shanghai
+      - SPRING_PROFILES_ACTIVE=dev
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
+      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
     privileged: true
     restart: always
     # entrypoint: [
     #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
     #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
-    command:
-      -Xms256M -Xmx512M
-      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
-      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
-      --spring.cloud.nacos.discovery.namespace=vts-dev
-      --spring.cloud.nacos.config.namespace=vts-dev
-      --spring.profiles.active=test
     volumes:
       - ./logs/trade-core:/logs
     expose:
@@ -379,19 +374,17 @@ services:
     hostname: "trade-crm"
     environment:
       - TZ=Asia/Shanghai
+      - SPRING_PROFILES_ACTIVE=dev
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
+      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
     privileged: true
     restart: always
     # entrypoint: [
     #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
     #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
-    command:
-      -Xms256M -Xmx512M
-      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
-      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
-      --spring.cloud.nacos.discovery.namespace=vts-dev
-      --spring.cloud.nacos.config.namespace=vts-dev
-      --spring.profiles.active=test
     volumes:
       - ./logs/trade-crm:/logs
     expose:
@@ -408,19 +401,17 @@ services:
     hostname: "trade-market"
     environment:
       - TZ=Asia/Shanghai
+      - SPRING_PROFILES_ACTIVE=dev
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
+      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
     privileged: true
     restart: always
     # entrypoint: [
     #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
     #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
-    command:
-      -Xms256M -Xmx512M
-      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
-      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
-      --spring.cloud.nacos.discovery.namespace=vts-dev
-      --spring.cloud.nacos.config.namespace=vts-dev
-      --spring.profiles.active=test
     volumes:
       - ./logs/trade-market:/logs
     expose:
@@ -439,19 +430,17 @@ services:
     hostname: "trade-websocket"
     environment:
       - TZ=Asia/Shanghai
+      - SPRING_PROFILES_ACTIVE=dev
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
+      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
     privileged: true
     restart: always
     # entrypoint: [
     #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
     #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
-    command:
-      -Xms256M -Xmx512M
-      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
-      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
-      --spring.cloud.nacos.discovery.namespace=vts-dev
-      --spring.cloud.nacos.config.namespace=vts-dev
-      --spring.profiles.active=test
     volumes:
       - ./logs/trade-websocket:/logs
     expose:
@@ -470,19 +459,17 @@ services:
     hostname: "trade-follow"
     environment:
       - TZ=Asia/Shanghai
+      - SPRING_PROFILES_ACTIVE=dev
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
+      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
     privileged: true
     restart: always
     # entrypoint: [
     #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
     #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
-    command:
-      -Xms256M -Xmx512M
-      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
-      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
-      --spring.cloud.nacos.discovery.namespace=vts-dev
-      --spring.cloud.nacos.config.namespace=vts-dev
-      --spring.profiles.active=test
     volumes:
       - ./logs/trade-follow:/logs
     expose:
@@ -501,19 +488,17 @@ services:
     hostname: "trade-operation"
     environment:
       - TZ=Asia/Shanghai
+      - SPRING_PROFILES_ACTIVE=dev
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
+      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
     privileged: true
     restart: always
     # entrypoint: [
     #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
     #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
-    command:
-      -Xms256M -Xmx512M
-      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
-      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
-      --spring.cloud.nacos.discovery.namespace=vts-dev
-      --spring.cloud.nacos.config.namespace=vts-dev
-      --spring.profiles.active=test
     volumes:
       - ./logs/trade-operation:/logs
     expose:
@@ -532,19 +517,17 @@ services:
     hostname: "trade-payment"
     environment:
       - TZ=Asia/Shanghai
+      - SPRING_PROFILES_ACTIVE=dev
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
+      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
     privileged: true
     restart: always
     # entrypoint: [
     #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
     #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
-    command:
-      -Xms256M -Xmx512M
-      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
-      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
-      --spring.cloud.nacos.discovery.namespace=vts-dev
-      --spring.cloud.nacos.config.namespace=vts-dev
-      --spring.profiles.active=test
     volumes:
       - ./logs/trade-payment:/logs
     expose:
@@ -563,19 +546,17 @@ services:
     hostname: "trade-listener"
     environment:
       - TZ=Asia/Shanghai
+      - SPRING_PROFILES_ACTIVE=dev
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
+      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
     privileged: true
     restart: always
     # entrypoint: [
     #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
     #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
-    command:
-      -Xms256M -Xmx512M
-      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
-      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
-      --spring.cloud.nacos.discovery.namespace=vts-dev
-      --spring.cloud.nacos.config.namespace=vts-dev
-      --spring.profiles.active=test
     volumes:
       - ./logs/trade-listener:/logs
     expose:
@@ -593,11 +574,16 @@ services:
   ####################################################################################################
 
 #  ds-huobi:
-#    image: "192.168.5.200:8866/trade-snapshot/ds-huobi:3.3.1.RELEASE"
+#    image: "vts/trade-snapshot/ds-huobi:3.3.1.RELEASE"
 #    container_name: "ds-huobi"
 #    hostname: "ds-huobi"
 #    environment:
 #      - TZ=Asia/Shanghai
+#      - SPRING_PROFILES_ACTIVE=dev
+#      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
+#      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
+#      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
+#      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
 #    privileged: true
 #    restart: always
 #    # entrypoint: [
@@ -622,11 +608,16 @@ services:
 #        ipv4_address: 172.36.0.203
 
 #  ds-binance:
-#    image: "192.168.5.200:8866/trade-snapshot/ds-binance:3.3.1.RELEASE"
+#    image: "vts/trade-snapshot/ds-binance:3.3.1.RELEASE"
 #    container_name: "ds-binance"
 #    hostname: "ds-binance"
 #    environment:
 #      - TZ=Asia/Shanghai
+#      - SPRING_PROFILES_ACTIVE=dev
+#      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
+#      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
+#      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
+#      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
 #    privileged: true
 #    restart: always
 #    # entrypoint: [
@@ -657,6 +648,11 @@ services:
 #    hostname: "ds-mt5"
 #    environment:
 #      - TZ=Asia/Shanghai
+#      - SPRING_PROFILES_ACTIVE=dev
+#      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
+#      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
+#      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
+#      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
 #    privileged: true
 #    restart: always
 #    command:
@@ -677,11 +673,16 @@ services:
 #        ipv4_address: 172.36.0.205
 
 #  ds-primexm:
-#    image: "192.168.5.200:8866/trade-snapshot/ds-primexm:3.3.1.RELEASE"
+#    image: "vts/trade-snapshot/ds-primexm:3.3.1.RELEASE"
 #    container_name: "ds-primexm"
 #    hostname: "ds-primexm"
 #    environment:
 #      - TZ=Asia/Shanghai
+#      - SPRING_PROFILES_ACTIVE=dev
+#      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
+#      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
+#      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
+#      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
 #    privileged: true
 #    restart: always
 #    # entrypoint: [
@@ -715,6 +716,11 @@ services:
     hostname: "web-trade-system"
     environment:
       - TZ=Asia/Shanghai
+      - SPRING_PROFILES_ACTIVE=dev
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
+      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
     ports:
       - 8080:80
     volumes:

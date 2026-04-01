@@ -3,6 +3,7 @@
 ## 一、环境准备
 
 ### 必需基础服务
+
 1. **Nacos** (服务注册与配置中心)
    - 版本: 2.x+
    - 端口: 8848
@@ -78,18 +79,21 @@ make docker-build
 #### 2. 启动服务
 
 **开发环境**:
+
 ```bash
 cd script/docker-compose
 docker-compose -f docker-compose_dev.yml up -d
 ```
 
 **测试环境**:
+
 ```bash
 cd script/docker-compose
 docker-compose -f docker-compose_test.yml up -d
 ```
 
 #### 3. 查看服务状态
+
 ```bash
 # 查看所有容器
 docker-compose ps
@@ -100,6 +104,7 @@ docker-compose logs -f trade-payment
 ```
 
 #### 4. 停止服务
+
 ```bash
 # 停止所有服务
 docker-compose down
@@ -117,6 +122,7 @@ docker-compose down -v
 #### 1. 配置 Nacos
 
 导入配置文件到 Nacos:
+
 ```bash
 # 开发环境
 doc/nacos/blade-dev.yaml
@@ -129,6 +135,7 @@ doc/nacos/blade-prod.yaml
 ```
 
 Nacos 配置:
+
 - Namespace: vts-dev / vts-test / vts-prod
 - Data ID: blade.yaml
 - Group: DEFAULT_GROUP
@@ -136,6 +143,7 @@ Nacos 配置:
 #### 2. 启动服务（建议顺序）
 
 **第一步：基础服务**
+
 ```bash
 # 1. 网关服务
 java -Xms256M -Xmx512M -jar blade-service/blade-gateway/target/blade-gateway.jar \
@@ -163,6 +171,7 @@ java -Xms512M -Xmx1024M -jar blade-service/blade-system/target/blade-system.jar 
 ```
 
 **第二步：交易核心服务**
+
 ```bash
 # 4. 交易核心
 java -Xms512M -Xmx1024M -jar trade-service/trade-core/target/trade-core.jar \
@@ -182,6 +191,7 @@ java -Xms512M -Xmx1024M -jar trade-service/trade-market/target/trade-market.jar 
 ```
 
 **第三步：业务服务（按需启动）**
+
 ```bash
 # 支付服务
 java -Xms512M -Xmx1024M -jar trade-service/trade-payment/target/trade-payment.jar \
@@ -209,6 +219,7 @@ java -Xms512M -Xmx1024M -jar trade-service/trade-crm/target/trade-crm.jar \
 ```
 
 #### 3. 后台运行（Linux/macOS）
+
 ```bash
 # 使用 nohup 后台运行
 nohup java -Xms256M -Xmx512M -jar blade-gateway.jar > gateway.log 2>&1 &
@@ -224,6 +235,7 @@ java -jar blade-gateway.jar
 ### 方式三：systemd 服务管理（Linux 生产环境）
 
 创建服务文件 `/etc/systemd/system/blade-gateway.service`:
+
 ```ini
 [Unit]
 Description=Blade Gateway Service
@@ -246,6 +258,7 @@ WantedBy=multi-user.target
 ```
 
 启动服务:
+
 ```bash
 # 重新加载 systemd
 systemctl daemon-reload
@@ -290,6 +303,7 @@ journalctl -u blade-gateway -f
 ```
 
 **启动顺序**:
+
 1. 基础设施 → 2. 核心服务 → 3. 业务服务
 
 ---
@@ -297,11 +311,13 @@ journalctl -u blade-gateway -f
 ## 五、健康检查
 
 ### 访问地址
-- **API 网关**: http://localhost:8000
-- **Nacos 控制台**: http://192.168.5.200:8848/nacos
-- **Swagger 文档**: http://localhost:8000/doc.html
+
+- **API 网关**: <http://localhost:8000>
+- **Nacos 控制台**: <http://192.168.5.200:8848/nacos>
+- **Swagger 文档**: <http://localhost:8000/doc.html>
 
 ### 健康检查接口
+
 ```bash
 # 网关健康检查
 curl http://localhost:8000/actuator/health
@@ -315,20 +331,24 @@ curl http://192.168.5.200:8848/nacos/v1/ns/instance/list?serviceName=blade-gatew
 ## 六、常见问题
 
 ### 1. 服务无法注册到 Nacos
+
 - 检查 Nacos 地址和端口
 - 确认 namespace 配置正确
 - 检查网络连通性
 
 ### 2. 数据库连接失败
+
 - 检查 MySQL 是否启动
 - 确认数据库用户名密码正确
 - 检查数据库字符集为 UTF-8MB4
 
 ### 3. 内存不足
+
 - 调整 JVM 参数 `-Xms` 和 `-Xmx`
 - 生产环境建议每个服务至少 512MB-1GB
 
 ### 4. 端口冲突
+
 - 检查端口占用: `lsof -i :8000`
 - 修改配置文件中的端口
 
@@ -337,10 +357,12 @@ curl http://192.168.5.200:8848/nacos/v1/ns/instance/list?serviceName=blade-gatew
 ## 七、监控与日志
 
 ### 日志位置
+
 - Docker 部署: `./logs/{service-name}/`
 - JAR 部署: 当前目录或配置的日志路径
 
 ### 查看日志
+
 ```bash
 # Docker 日志
 docker logs -f blade-gateway
@@ -377,6 +399,7 @@ systemctl start blade-gateway
 ## 九、安全配置
 
 ### 生产环境建议
+
 1. 修改默认密码
 2. 配置 HTTPS
 3. 限制 IP 访问
@@ -384,6 +407,7 @@ systemctl start blade-gateway
 5. 定期备份数据库
 
 ### Nacos 安全
+
 ```yaml
 # application.yml
 spring:
