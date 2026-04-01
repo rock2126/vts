@@ -1,5 +1,11 @@
 #spring配置
 spring:
+  rabbitmq:
+    host: vts-rabbitmq
+    port: 5672
+    username: trade
+    password: 1qazse4
+    virtual-host: /
   redis:
     ##redis 单机环境配置
     host: vts-redis
@@ -40,6 +46,10 @@ blade:
     prior-ip-pattern:
       - 192.168.0.*
       - 127.0.0.1
+  #请求白名单（补充 docker 网段，避免 blade-admin 调用 /actuator/health 被拦截）
+  request:
+    white-list:
+      - 172.36.*.*
   #通用开发生产环境数据库地址(特殊情况可在对应的子工程里配置覆盖)
   datasource:
     dev:
