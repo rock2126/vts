@@ -47,7 +47,7 @@ services:
     volumes:
       - ./data/mysql/data:/var/lib/mysql
       - ./data/mysql/logs:/var/log/mysql
-      - ../../doc/sql/mysql:/docker-entrypoint-initdb.d
+      - ../../docs/sql/mysql:/docker-entrypoint-initdb.d
     networks:
       vts_dev_net:
         ipv4_address: 172.36.0.11

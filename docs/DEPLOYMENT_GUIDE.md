@@ -11,7 +11,7 @@
 2. **MySQL** (数据库)
    - 版本: 5.7+ 或 8.0+
    - 字符集: UTF-8MB4
-   - SQL 脚本: `doc/sql/mysql/`
+   - SQL 脚本: `docs/sql/mysql/`
 
 3. **Redis** (缓存)
    - 版本: 7.0+

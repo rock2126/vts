@@ -312,11 +312,11 @@ docker exec -it <container_id> /bin/sh
 
 ## 数据库配置
 
-SQL 脚本位置: `doc/sql/mysql/`
+SQL 脚本位置: `docs/sql/mysql/`
 
 ```bash
 # 初始化数据库
-mysql -u root -p < doc/sql/mysql/bladex.sql
+mysql -u root -p < docs/sql/mysql/bladex.sql
 ```
 
 ## API 文档
