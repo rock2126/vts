@@ -1,0 +1,15 @@
+# blade-message 消息类型与 RabbitMQ 配置（test 环境：有 RabbitMQ，使用 rabbitDirectSender）
+message:
+  type:
+    # 可选: rabbitDirectSender, mqttSender, websocketMqttSender
+    # test 环境有 RabbitMQ，使用 rabbitDirectSender
+    name: rabbitDirectSender
+    serve-rabbitmq: true
+
+spring:
+  rabbitmq:
+    host: vts-rabbitmq
+    port: 5672
+    username: trade
+    password: 1qazse4
+    virtual-host: /

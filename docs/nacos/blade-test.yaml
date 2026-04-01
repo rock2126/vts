@@ -2,10 +2,9 @@
 spring:
   redis:
     ##redis 单机环境配置
-    ##将docker脚本部署的redis服务映射为宿主机ip
-    host: 192.168.0.188
-    port: 3379
-    password:
+    host: vts-redis
+    port: 6379
+    password: blade
     database: 0
     ssl: false
     ##redis 集群环境配置
@@ -14,11 +13,11 @@ spring:
     #  commandTimeout: 5000
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-      #driver-class-name: org.postgresql.Driver
-      #driver-class-name: oracle.jdbc.OracleDriver
-      #driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
-      #driver-class-name: dm.jdbc.driver.DmDriver
-      #driver-class-name: com.yashandb.jdbc.Driver
+    #driver-class-name: org.postgresql.Driver
+    #driver-class-name: oracle.jdbc.OracleDriver
+    #driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+    #driver-class-name: dm.jdbc.driver.DmDriver
+    #driver-class-name: com.yashandb.jdbc.Driver
     druid:
       # MySql、PostgreSQL、SqlServer、DaMeng校验
       validation-query: select 1
@@ -30,13 +29,42 @@ spring:
 blade:
   #分布式锁配置
   lock:
-    ##是否启用分布式锁
-    enabled: false
-    ##将docker脚本部署的redis服务映射为宿主机ip
-    address: redis://192.168.0.188:3379
+    enabled: true
+    address: redis://vts-redis:6379
+    password: blade
+  #多团队协作服务配置
+  loadbalancer:
+    enabled: true
+    prior-ip-pattern:
+      - 172.36.0.*
+      - 127.0.0.1
   #通用开发生产环境数据库地址(特殊情况可在对应的子工程里配置覆盖)
   datasource:
     test:
-      url: jdbc:mysql://192.168.0.188:3306/bladex?useSSL=false&useUnicode=true&characterEncoding=utf-8&zeroDateTimeBehavior=convertToNull&transformedBitIsBoolean=true&tinyInt1isBit=false&allowMultiQueries=true&serverTimezone=GMT%2B8&allowPublicKeyRetrieval=true
+      url: jdbc:mysql://vts-mysql:3306/bladex?useSSL=false&useUnicode=true&characterEncoding=utf-8&zeroDateTimeBehavior=convertToNull&transformedBitIsBoolean=true&tinyInt1isBit=false&allowMultiQueries=true&serverTimezone=GMT%2B8&allowPublicKeyRetrieval=true
       username: root
       password: root
+
+#XXL-Job 分布式任务调度配置
+xxl:
+  job:
+    accessToken: default_token
+    admin:
+      addresses: http://127.0.0.1:8081/xxl-job-admin
+    executor:
+      ip: ''
+      logpath: /tmp/xxl-job/jobhandler
+      logretentiondays: -1
+
+# Cregis 加密支付配置（test占位，prod需填写真实密钥）
+cregis:
+  url: https://api.cregis.com
+  api-key: test-placeholder-key
+  pid: 0
+
+# 支付回调地址配置
+callback:
+  recharge:
+    uri: http://trade-payment:6008/paymentApi/callbackLog/recharge
+  withdrawal:
+    uri: http://trade-payment:6008/paymentApi/callbackLog/withdrawal

@@ -1,20 +1,33 @@
 #!/usr/bin/env python3
+"""
+导入 vts-dev Nacos 配置
+
+用法:
+  python3 nacos_import.py
+  python3 nacos_import.py --nacos http://127.0.0.1:8848
+"""
 import urllib.request
 import urllib.parse
 import json
 import os
+import sys
 
 NACOS = "http://127.0.0.1:8848"
 NS = "vts-dev"
+
+# 解析可选参数 --nacos <addr>
+for i, arg in enumerate(sys.argv[1:]):
+    if arg == "--nacos" and i + 1 < len(sys.argv) - 1:
+        NACOS = sys.argv[i + 2]
 
 # 脚本所在目录 (deploy/) 的上级即项目根目录
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 NACOS_DIR = os.path.join(ROOT, "docs", "nacos")
 
-# 1) No auth needed (NACOS_AUTH_ENABLE=false)
-print("Auth disabled, uploading directly...")
+print(f"Nacos: {NACOS}  Namespace: {NS}")
+print("Auth disabled, uploading directly...\n")
 
-# 2) Upload configs
+# Upload configs
 configs = [
     ("blade.yaml",              "yaml", os.path.join(NACOS_DIR, "blade.yaml")),
     ("blade-dev.yaml",          "yaml", os.path.join(NACOS_DIR, "blade-dev.yaml")),
@@ -44,12 +57,14 @@ for dataId, typ, path in configs:
     req = urllib.request.Request(f"{NACOS}/nacos/v1/cs/configs", data=data, method="POST")
     with urllib.request.urlopen(req) as r:
         resp = r.read().decode()
-    print(f"{dataId}: {resp}")
+    status = "OK" if resp.strip() == "true" else f"WARN({resp.strip()})"
+    print(f"  [{status}] {dataId}")
 
-# 3) Verify
+# Verify
+print()
 req = urllib.request.Request(f"{NACOS}/nacos/v1/console/namespaces")
 with urllib.request.urlopen(req) as r:
     ns_data = json.loads(r.read())
 for ns in ns_data.get("data", []):
     if ns["namespace"] == NS:
-        print(f"\nvts-dev configCount: {ns['configCount']}")
+        print(f"vts-dev configCount: {ns['configCount']}")

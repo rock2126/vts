@@ -1,0 +1,10 @@
+# trade-websocket Netty WebSocket 服务器配置（Test环境）
+netty:
+  websocket:
+    ip: ''
+    port: 19109
+    path: /ws
+    allIdleTimeSeconds: 200
+    bossGroupNum: 1
+    workGroupNum: 4
+    enableEventCallback: false

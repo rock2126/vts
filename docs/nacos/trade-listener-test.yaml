@@ -1,0 +1,6 @@
+# trade-listener 连接 trade-websocket 的配置（Test环境）
+listener:
+  websocket:
+    conf:
+      uri: ws://trade-websocket:19109/ws
+      accountToken: default_token
