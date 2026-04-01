@@ -30,7 +30,7 @@
     "**/build": true,
     "**/dist": true,
     "**/tmp": true,
-    "**/yarn.lock": true
+    "**/pnpm-lock.yaml": true
   },
   "files.exclude": {
     "**/.git": true,

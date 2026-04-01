@@ -173,6 +173,7 @@
     "workbox-webpack-plugin": "^7.3.0"
   },
   "engines": {
-    "node": ">=12.0.0"
-  }
+    "node": ">=24.0.0"
+  },
+  "packageManager": "pnpm@latest"
 }

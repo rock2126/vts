@@ -15,8 +15,8 @@ git checkout .
 # 拉取最新代码
 git pull origin $1
 npm config set registry=https://registry.npm.taobao.org
-npm i yarn -g
-yarn install
+npm i pnpm -g
+pnpm install
 
 echo "正在打包中..."
 npm run $2
