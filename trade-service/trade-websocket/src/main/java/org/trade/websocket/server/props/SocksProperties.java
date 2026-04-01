@@ -20,11 +20,11 @@ public class SocksProperties {
 	/**
 	 * 主机地址
 	 */
-	private String ip;
+	private String ip = "0.0.0.0";
 	/**
 	 * 端口
 	 */
-	private Integer port;
+	private Integer port = 19109;
 
 	/**
 	 * 读写空闲时间（单位：秒）
