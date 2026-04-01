@@ -83,3 +83,10 @@ cregis:
   url: https://api.cregis.com
   api-key: dev-placeholder-key
   pid: 0
+
+# 支付回调地址配置（dev占位）
+callback:
+  recharge:
+    uri: http://trade-payment:6008/paymentApi/callbackLog/recharge
+  withdrawal:
+    uri: http://trade-payment:6008/paymentApi/callbackLog/withdrawal
