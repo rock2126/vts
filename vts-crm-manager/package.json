@@ -1,8 +1,8 @@
 {
-  "name": "vts-manager",
+  "name": "vts-crm-manager",
   "version": "6.0.0",
   "private": true,
-  "description": "vts manager",
+  "description": "vts crm manager",
   "scripts": {
     "analyze": "cross-env ANALYZE=1 max build",
     "build": "max build && npm run clearPlatformFiles",
