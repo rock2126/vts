@@ -3,4 +3,4 @@ listener:
   websocket:
     conf:
       uri: ws://trade-websocket:19109/ws
-      accountToken: default_token
+      accountToken: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0ZW5hbnRfaWQiOiIwMDAwMDAiLCJ1c2VyX2lkIjoxMTIzNTk4ODIxNzM4Njc1MjAxLCJyZWFsX25hbWUiOiJzeXN0ZW0iLCJjbGllbnRfaWQiOiJzYWJlciIsImV4cCI6MjA5MDQyNDU1NiwiaWF0IjoxNzc1MDY0NTU2fQ.rgp0hFaA3wAg9PiAAetaDOhpAxM4zUvIWZa-k0snGwk
