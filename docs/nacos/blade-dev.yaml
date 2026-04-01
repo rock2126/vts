@@ -12,7 +12,8 @@ spring:
     port: 6379
     password: blade
     database: 0
-    ssl: false
+    ssl:
+      enabled: false
     ##redis 集群环境配置
     #cluster:
     #  nodes: 127.0.0.1:7001,127.0.0.1:7002,127.0.0.1:7003
