@@ -25,8 +25,8 @@ springdoc:
         url: http://localhost:8000/trade-market/v3/api-docs
       - name: trade-websocket
         url: http://localhost:8000/trade-websocket/v3/api-docs
-      - name: trade-follow
-        url: http://localhost:8000/trade-follow/v3/api-docs
+      - name: trade-social
+        url: http://localhost:8000/trade-social/v3/api-docs
       - name: trade-operation
         url: http://localhost:8000/trade-operation/v3/api-docs
       - name: trade-payment

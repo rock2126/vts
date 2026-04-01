@@ -2,7 +2,7 @@ import { useRequest } from 'ahooks'
 import dayjs from 'dayjs'
 import { useEffect, useState } from 'react'
 
-import { tradeFollowProfitStatistics, tradeFollowStatistics, tradeFollowSymbolStatistics } from '@/services/api/tradeFollow/lead'
+import { tradeSocialProfitStatistics, tradeSocialStatistics, tradeSocialSymbolStatistics } from '@/services/api/tradeSocial/lead'
 
 export const useOverview = ({ id }: { id: string | undefined }) => {
   // 使用 dayjs 获取今天
@@ -18,20 +18,20 @@ export const useOverview = ({ id }: { id: string | undefined }) => {
    * retracementRate: 0,
    * winRate: 0
    */
-  const { data: statistics, run: getStatistics } = useRequest(tradeFollowStatistics, {
+  const { data: statistics, run: getStatistics } = useRequest(tradeSocialStatistics, {
     manual: true
   })
 
   const [dateRange2, setDateRange2] = useState('14')
   // data: {earningRates: [{ date: '05.01', earningRate: 1}...], profitAmounts: [{date: '05.01', profitAmount: 6}...]}
-  const { data: profitStatistics, run: getProfitStatistics } = useRequest(tradeFollowProfitStatistics, {
+  const { data: profitStatistics, run: getProfitStatistics } = useRequest(tradeSocialProfitStatistics, {
     manual: true
   })
 
   // 交易偏好
   const [dateRange3, setDateRange3] = useState('14')
   // data: { tradeCount: 89, symbol: 'BTCUSDT', profit: 1234, rate: 88 }[]
-  const { data: symbolStatistics, run: getSymbolStatistics } = useRequest(tradeFollowSymbolStatistics, {
+  const { data: symbolStatistics, run: getSymbolStatistics } = useRequest(tradeSocialSymbolStatistics, {
     manual: true
   })
 

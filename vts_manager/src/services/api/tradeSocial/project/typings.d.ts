@@ -1,6 +1,6 @@
 /** Trade Follow Project */
-declare namespace TradeFollowProject {
-  type TradeFollowPageParams = {
+declare namespace TradeSocialProject {
+  type TradeSocialPageParams = {
     /**
      * 分组名称
      */
@@ -15,7 +15,7 @@ declare namespace TradeFollowProject {
     openFlag?: number
   } & API.PageParam
 
-  type TradeFollowPageItem = {
+  type TradeSocialPageItem = {
     id: number
     /**
      * 跟单规模
@@ -194,10 +194,10 @@ declare namespace TradeFollowProject {
     [property: string]: any
   }
   /**
-   * api: tradeFollowSymbolAudit
+   * api: tradeSocialSymbolAudit
    * 带单申请 - 审核
    */
-  type TradeFollowSymbolAuditParams = {
+  type TradeSocialSymbolAuditParams = {
     /**
      * 资产要求限制
      */
@@ -227,10 +227,10 @@ declare namespace TradeFollowProject {
   }
 
   /**
-   * api: tradeFollowSettings
+   * api: tradeSocialSettings
    * 带单项目 - 设置
    */
-  type TradeFollowSettingsParams = {
+  type TradeSocialSettingsParams = {
     /**
      * 资产要求限制
      */

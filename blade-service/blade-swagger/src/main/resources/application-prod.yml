@@ -25,8 +25,8 @@ springdoc:
         url: http://192.168.0.188:88/trade-market/v3/api-docs
       - name: trade-websocket
         url: http://192.168.0.188:88/trade-websocket/v3/api-docs
-      - name: trade-follow
-        url: http://192.168.0.188:88/trade-follow/v3/api-docs
+      - name: trade-social
+        url: http://192.168.0.188:88/trade-social/v3/api-docs
       - name: trade-operation
         url: http://192.168.0.188:88/trade-operation/v3/api-docs
       - name: trade-payment

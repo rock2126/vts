@@ -1,5 +1,5 @@
-declare namespace TradeFollowFollower {
-  type TradeFollowFollowerOrderParams = {
+declare namespace TradeSocialFollower {
+  type TradeSocialFollowerOrderParams = {
     /**
      * 订单保证金
      */
@@ -31,10 +31,10 @@ declare namespace TradeFollowFollower {
   } & API.PageParam
 
   /**
-   * api: tradeFollowCurrentFollowerOrder
+   * api: tradeSocialCurrentFollowerOrder
    * 跟单 - 当前跟单
    */
-  type TradeFollowFollowerOrderItem = {
+  type TradeSocialFollowerOrderItem = {
     /**
      * 别名
      */

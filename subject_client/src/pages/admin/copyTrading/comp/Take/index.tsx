@@ -10,7 +10,7 @@ import Iconfont from '@/components/Base/Iconfont'
 import { DEFAULT_PAGE_SIZE } from '@/constants'
 import { useStores } from '@/context/mobxProvider'
 import { IOrderTaker } from '@/models/takers'
-import { getTradeFollowLeadDetail, getTradeFollowLeadManagements } from '@/services/api/tradeFollow/lead'
+import { getTradeSocialLeadDetail, getTradeSocialLeadManagements } from '@/services/api/tradeSocial/lead'
 import { colorTextPrimary } from '@/theme/theme.config'
 import { push } from '@/utils/navigator'
 
@@ -41,11 +41,11 @@ export default function Take({ active }: { active: boolean }) {
   const [openSetting, setOpenSetting] = useState(false)
   const onOpenChangeSetting = (val: boolean) => setOpenSetting(val)
 
-  const [curr, setCurr] = useState<TradeFollowLead.LeadDetailItem | null>(null)
+  const [curr, setCurr] = useState<TradeSocialLead.LeadDetailItem | null>(null)
   const onClick = (id: string) => {
     //  读取详情
     setLoading(true)
-    getTradeFollowLeadDetail({
+    getTradeSocialLeadDetail({
       leadId: String(id)
     })
       .then((res) => {
@@ -60,7 +60,7 @@ export default function Take({ active }: { active: boolean }) {
       })
   }
 
-  const { run } = useRequest(getTradeFollowLeadManagements, {
+  const { run } = useRequest(getTradeSocialLeadManagements, {
     manual: true,
     onBefore: () => {
       setLoading(true)

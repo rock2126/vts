@@ -6,11 +6,11 @@ import { forwardRef, useEffect, useImperativeHandle, useState } from 'react'
 
 import ProFormDigit from '@/components/Admin/Form/ProFormDigit'
 import { SOURCE_CURRENCY } from '@/constants'
-import { tradeFollowListLeads } from '@/services/api/tradeFollow/lead'
+import { tradeSocialListLeads } from '@/services/api/tradeSocial/lead'
 import { message } from '@/utils/message'
 
 type IProps = {
-  leadInfo: TradeFollowLead.TradeFollowLeadInfoItem
+  leadInfo: TradeSocialLead.TradeSocialLeadInfoItem
   style?: React.CSSProperties
   onFieldsChange?: (changedFields: any, allFields: any) => void
   onValuesChange?: (values: any) => void
@@ -29,7 +29,7 @@ export default forwardRef(({ leadInfo, style, onFieldsChange, onValuesChange, in
 
   const [options, setOptions] = useState<BaseOptionType[]>([])
   useEffect(() => {
-    tradeFollowListLeads({ leadId: String(id) })
+    tradeSocialListLeads({ leadId: String(id) })
       .then((res) => {
         if (res.success) {
           const options = res.data

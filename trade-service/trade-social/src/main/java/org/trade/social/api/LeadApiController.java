@@ -37,7 +37,7 @@ import java.util.stream.Collectors;
 
 @RestController
 @AllArgsConstructor
-@RequestMapping("followApi/lead")
+@RequestMapping("socialApi/lead")
 @Tag(name = "带单人API接口")
 public class LeadApiController {
 

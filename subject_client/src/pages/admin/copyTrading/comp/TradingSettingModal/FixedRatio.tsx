@@ -15,7 +15,7 @@ type IProp = {
   onConfirm?: (values: any) => void
   form: FormInstance
   children: React.ReactNode
-  trader: TradeFollowFollower.FollowDetailItem | null
+  trader: TradeSocialFollower.FollowDetailItem | null
   readonly: boolean
 }
 

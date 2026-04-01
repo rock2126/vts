@@ -6,7 +6,7 @@ import { Form, message } from 'antd'
 import { useEffect, useState } from 'react'
 
 import Button from '@/components/Base/Button'
-import { tradeFollowInProgressBag } from '@/services/api/tradeFollow/lead'
+import { tradeSocialInProgressBag } from '@/services/api/tradeSocial/lead'
 import { validateNonEmptyFields } from '@/utils/form'
 
 const waitTime = (time = 100) => {
@@ -33,7 +33,7 @@ export default ({ id, trigger, onSuccess, onConfirm, open, onOpenChange }: IProp
   const [status, setStatus] = useState<'abled' | 'disabled'>('disabled')
 
   useEffect(() => {
-    tradeFollowInProgressBag({
+    tradeSocialInProgressBag({
       leadId: id
     }).then((res) => {
       if (res.success) setStatus(res.data ? 'disabled' : 'abled')

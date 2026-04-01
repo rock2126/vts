@@ -7,7 +7,7 @@ import { formatNum } from '@/utils'
 
 type IProps = {
   time?: string
-  datas: TradeFollowLead.TradeFollowLeadSymbolStatisticsItem[]
+  datas: TradeSocialLead.TradeSocialLeadSymbolStatisticsItem[]
 }
 
 /**

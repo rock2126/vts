@@ -12,7 +12,7 @@ import { AccountTag } from '../AccountTag'
 
 type IProps = {
   form: FormInstance
-  info: TradeFollowLead.LeadDetailItem | null
+  info: TradeSocialLead.LeadDetailItem | null
 }
 
 export default ({ form, info }: IProps) => {

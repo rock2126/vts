@@ -9,7 +9,7 @@ import Empty from '@/components/Base/Empty'
 import Iconfont from '@/components/Base/Iconfont'
 import { DEFAULT_PAGE_SIZE } from '@/constants'
 import { useStores } from '@/context/mobxProvider'
-import { getTradeFollowFolloerManagementHistory } from '@/services/api/tradeFollow/follower'
+import { getTradeSocialFolloerManagementHistory } from '@/services/api/tradeSocial/follower'
 import { colorTextPrimary } from '@/theme/theme.config'
 
 import TabTable from '../../TabsTable/Table'
@@ -20,14 +20,14 @@ export default ({ active, toSquare }: { active: boolean; toSquare: VoidFunction 
   const currentAccountInfo = trade.currentAccountInfo
 
   const columns = useColumns()
-  const [orders, setOrders] = useState<TradeFollowFollower.ManagementHistoryItem>([])
+  const [orders, setOrders] = useState<TradeSocialFollower.ManagementHistoryItem>([])
 
   // 分页
   const [total, setTotal] = useState(0)
   const [size, setSize] = useState(DEFAULT_PAGE_SIZE)
   const [current, setCurrent] = useState(1)
 
-  const { run, loading } = useRequest(getTradeFollowFolloerManagementHistory, {
+  const { run, loading } = useRequest(getTradeSocialFolloerManagementHistory, {
     manual: true,
     onSuccess(data, params) {
       if (data?.data) {

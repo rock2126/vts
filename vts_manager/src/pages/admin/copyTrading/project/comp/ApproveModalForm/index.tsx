@@ -4,7 +4,7 @@ import { forwardRef, useEffect, useRef, useState } from 'react'
 import Modal from '@/components/Admin/Modal'
 import Hidden from '@/components/Base/Hidden'
 import useCheckTabsForm from '@/hooks/useCheckTabsForm'
-import { tradeFollowLeadInfo } from '@/services/api/tradeFollow/lead'
+import { tradeSocialLeadInfo } from '@/services/api/tradeSocial/lead'
 import { message } from '@/utils/message'
 
 import Approve from './form/Approve'
@@ -40,7 +40,7 @@ export default forwardRef(({ trigger, info, tabActiveKey, close, reload, open }:
 
   useEffect(() => {
     if (info && info.leadId) {
-      tradeFollowLeadInfo({
+      tradeSocialLeadInfo({
         leadId: info.leadId
       })
         .then((res) => {

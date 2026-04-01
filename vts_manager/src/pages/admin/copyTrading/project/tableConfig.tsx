@@ -10,13 +10,13 @@ import { push } from '@/utils/navigator'
 
 //
 export const getColumns = (): {
-  columns: ProColumns<TradeFollowProject.TradeFollowPageItem>[]
+  columns: ProColumns<TradeSocialProject.TradeSocialPageItem>[]
   modalInfo: any
   setModalInfo: (info: any) => void
 } => {
   const [modalInfo, setModalInfo] = useState<any>(undefined)
 
-  const columns: ProColumns<TradeFollowProject.TradeFollowPageItem>[] = [
+  const columns: ProColumns<TradeSocialProject.TradeSocialPageItem>[] = [
     {
       title: <FormattedMessage id="mt.yonghuuid" />, // 与 antd 中基本相同，但是支持通过传入一个方法
       dataIndex: 'leadId',

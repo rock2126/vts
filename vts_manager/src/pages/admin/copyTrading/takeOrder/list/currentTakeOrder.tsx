@@ -7,7 +7,7 @@ import { getEnum } from '@/constants/enum'
 import { getAccountGroupPageList } from '@/services/api/tradeCore/accountGroup'
 import { push } from '@/utils/navigator'
 
-export default (): IStandardTableProps<TradeFollowLead.TradeFollowCurrentLeadOrderItem, TradeFollowLead.TradeFollowLeadOrderParams> => ({
+export default (): IStandardTableProps<TradeSocialLead.TradeSocialCurrentLeadOrderItem, TradeSocialLead.TradeSocialLeadOrderParams> => ({
   showOptionColumn: true,
   opColumnWidth: 140,
   tableExtraRender: () => {

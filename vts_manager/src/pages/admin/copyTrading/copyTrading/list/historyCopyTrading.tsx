@@ -7,8 +7,8 @@ import { getAccountGroupPageList } from '@/services/api/tradeCore/accountGroup'
 import { push } from '@/utils/navigator'
 
 export default (): IStandardTableProps<
-  TradeFollowFollower.TradeFollowFollowerOrderItem,
-  TradeFollowFollower.TradeFollowFollowerOrderParams
+  TradeSocialFollower.TradeSocialFollowerOrderItem,
+  TradeSocialFollower.TradeSocialFollowerOrderParams
 > => ({
   showOptionColumn: true,
   opColumnWidth: 80,

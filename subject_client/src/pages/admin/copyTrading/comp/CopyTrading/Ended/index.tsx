@@ -10,7 +10,7 @@ import Iconfont from '@/components/Base/Iconfont'
 import { DEFAULT_PAGE_SIZE } from '@/constants'
 import { useStores } from '@/context/mobxProvider'
 import { IOrder } from '@/models/takers'
-import { getTradeFollowFolloerManagementEnd } from '@/services/api/tradeFollow/follower'
+import { getTradeSocialFolloerManagementEnd } from '@/services/api/tradeSocial/follower'
 import { colorTextPrimary } from '@/theme/theme.config'
 import { push } from '@/utils/navigator'
 
@@ -21,7 +21,7 @@ export default ({ active, toSquare }: { active: boolean; toSquare: VoidFunction 
   const { trade } = useStores()
   const currentAccountInfo = trade.currentAccountInfo
 
-  const [takers, setTakers] = useState<TradeFollowFollower.ManagementEndItem[]>([])
+  const [takers, setTakers] = useState<TradeSocialFollower.ManagementEndItem[]>([])
   const [state, setState] = useState({})
 
   const columns = useColumns()
@@ -31,7 +31,7 @@ export default ({ active, toSquare }: { active: boolean; toSquare: VoidFunction 
   const [size, setSize] = useState(DEFAULT_PAGE_SIZE)
   const [current, setCurrent] = useState(1)
 
-  const { run, loading } = useRequest(getTradeFollowFolloerManagementEnd, {
+  const { run, loading } = useRequest(getTradeSocialFolloerManagementEnd, {
     manual: true,
     onSuccess(data, params) {
       if (data?.data) {
@@ -64,7 +64,7 @@ export default ({ active, toSquare }: { active: boolean; toSquare: VoidFunction 
       )}
       {takers.length > 0 ? (
         <>
-          {takers.map((item: TradeFollowFollower.ManagementEndItem, idx: number) => (
+          {takers.map((item: TradeSocialFollower.ManagementEndItem, idx: number) => (
             <TradingItem
               key={idx}
               item={item}

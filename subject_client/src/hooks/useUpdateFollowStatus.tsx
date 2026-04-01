@@ -2,7 +2,7 @@ import { useModel } from '@umijs/max'
 import { useCallback } from 'react'
 
 import { useStores } from '@/context/mobxProvider'
-import { tradeFollowAccountFollowStatus } from '@/services/api/tradeFollow/lead'
+import { tradeSocialAccountFollowStatus } from '@/services/api/tradeSocial/lead'
 
 export const useUpdateFollowStatus = () => {
   // let updatedAccountList: User.AccountItem[] = accountList
@@ -22,7 +22,7 @@ export const useUpdateFollowStatus = () => {
 
       Promise.all(
         accountList.map(async (item: User.AccountItem) => {
-          const res = await tradeFollowAccountFollowStatus({
+          const res = await tradeSocialAccountFollowStatus({
             tradeAccountId: item.id
           })
           if (res.success && res.data) {

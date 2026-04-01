@@ -34,7 +34,7 @@ import java.util.stream.Collectors;
 
 @RestController
 @AllArgsConstructor
-@RequestMapping("followApi/admin")
+@RequestMapping("socialApi/admin")
 @Tag(name = "后台跟单管理")
 public class AdminApiController {
 

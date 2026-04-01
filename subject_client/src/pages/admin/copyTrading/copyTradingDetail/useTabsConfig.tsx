@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react'
 
 import Tags from '@/components/Admin/Tags'
 import { CURRENCY, DEFAULT_PAGE_SIZE } from '@/constants'
-import { getTradeFollowFolloerCurrentFollowerOrder, getTradeFollowFolloerHistoryFollowerOrder } from '@/services/api/tradeFollow/follower'
+import { getTradeSocialFolloerCurrentFollowerOrder, getTradeSocialFolloerHistoryFollowerOrder } from '@/services/api/tradeSocial/follower'
 import { formatNum, getColorClass } from '@/utils'
 
 import TabTable from '../comp/TabsTable/Table'
@@ -16,7 +16,7 @@ export const useTabsConfig = ({ followerId, leadId, defaultTabKey }: { followerI
 
   const [tabKey, setTabKey] = useState<string>(defaultTabKey || '1')
   // 订单表格
-  const orderColumns: TableProps<TradeFollowFollower.CurrentFollowerOrderItem>['columns'] = [
+  const orderColumns: TableProps<TradeSocialFollower.CurrentFollowerOrderItem>['columns'] = [
     {
       title: intl.formatMessage({ id: 'mt.pinzhong' }),
       dataIndex: 'pinzhong',
@@ -94,7 +94,7 @@ export const useTabsConfig = ({ followerId, leadId, defaultTabKey }: { followerI
     }
   ]
 
-  const historyColumns: TableProps<TradeFollowFollower.HistoryFollowerOrderItem>['columns'] = [
+  const historyColumns: TableProps<TradeSocialFollower.HistoryFollowerOrderItem>['columns'] = [
     {
       title: intl.formatMessage({ id: 'mt.pinzhong' }),
       dataIndex: 'pinzhong',
@@ -168,8 +168,8 @@ export const useTabsConfig = ({ followerId, leadId, defaultTabKey }: { followerI
     }
   ]
 
-  const [histories, setHistories] = useState<TradeFollowFollower.HistoryFollowerOrderItem[]>([])
-  const [orders, setOrders] = useState<TradeFollowFollower.CurrentFollowerOrderItem[]>([])
+  const [histories, setHistories] = useState<TradeSocialFollower.HistoryFollowerOrderItem[]>([])
+  const [orders, setOrders] = useState<TradeSocialFollower.CurrentFollowerOrderItem[]>([])
 
   // 分页
   const [total, setTotal] = useState(0)
@@ -182,7 +182,7 @@ export const useTabsConfig = ({ followerId, leadId, defaultTabKey }: { followerI
 
   const [loading, setLoading] = useState(false)
 
-  const { run: tab1 } = useRequest(getTradeFollowFolloerCurrentFollowerOrder, {
+  const { run: tab1 } = useRequest(getTradeSocialFolloerCurrentFollowerOrder, {
     manual: true,
     onBefore: () => {
       setLoading(true)
@@ -207,7 +207,7 @@ export const useTabsConfig = ({ followerId, leadId, defaultTabKey }: { followerI
     }
   }, [tabKey, followerId, leadId, size, current])
 
-  const { run: tab2 } = useRequest(getTradeFollowFolloerHistoryFollowerOrder, {
+  const { run: tab2 } = useRequest(getTradeSocialFolloerHistoryFollowerOrder, {
     manual: true,
     onBefore: () => {
       setLoading(true)

@@ -1,11 +1,11 @@
 FROM eclipse-temurin:17-jre-alpine
 LABEL maintainer="vts-team"
-LABEL service="trade-follow"
+LABEL service="trade-social"
 
 WORKDIR /app
 
 # 复制 JAR 文件
-COPY target/trade-follow.jar /app/app.jar
+COPY target/trade-social.jar /app/app.jar
 
 # 设置时区
 ENV TZ=Asia/Shanghai

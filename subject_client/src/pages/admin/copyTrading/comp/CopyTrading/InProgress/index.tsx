@@ -11,7 +11,7 @@ import { ModalLoading } from '@/components/Base/Lottie/Loading'
 import { DEFAULT_PAGE_SIZE } from '@/constants'
 import { useStores } from '@/context/mobxProvider'
 import { IOrder } from '@/models/takers'
-import { getTradeFollowFolloerManagementInProgress, postTradeFollowFolloerClose } from '@/services/api/tradeFollow/follower'
+import { getTradeSocialFolloerManagementInProgress, postTradeSocialFolloerClose } from '@/services/api/tradeSocial/follower'
 import { colorTextPrimary } from '@/theme/theme.config'
 import { message } from '@/utils/message'
 import { push } from '@/utils/navigator'
@@ -25,7 +25,7 @@ export default ({ active, toSquare }: { active: boolean; toSquare: VoidFunction 
   const { trade } = useStores()
   const currentAccountInfo = trade.currentAccountInfo
 
-  const [takers, setTakers] = useState<TradeFollowFollower.ManagementInProgressItem[]>([])
+  const [takers, setTakers] = useState<TradeSocialFollower.ManagementInProgressItem[]>([])
   const [state, setState] = useState({})
   const intl = useIntl()
 
@@ -34,7 +34,7 @@ export default ({ active, toSquare }: { active: boolean; toSquare: VoidFunction 
 
   // 跟单配置弹窗
   const [openSetting, setOpenSetting] = useState(false)
-  const [info, setInfo] = useState<TradeFollowFollower.ManagementInProgressItem>({})
+  const [info, setInfo] = useState<TradeSocialFollower.ManagementInProgressItem>({})
 
   const onOpenChangeSetting = (val: boolean) => setOpenSetting(val)
 
@@ -47,7 +47,7 @@ export default ({ active, toSquare }: { active: boolean; toSquare: VoidFunction 
   const [size, setSize] = useState(DEFAULT_PAGE_SIZE)
   const [current, setCurrent] = useState(1)
 
-  const { run, loading } = useRequest(getTradeFollowFolloerManagementInProgress, {
+  const { run, loading } = useRequest(getTradeSocialFolloerManagementInProgress, {
     manual: true,
     onSuccess(data, params) {
       if (data?.data) {
@@ -72,7 +72,7 @@ export default ({ active, toSquare }: { active: boolean; toSquare: VoidFunction 
   }, [active, currentAccountInfo, current, size])
 
   // 計算未實現盈虧
-  const getUnrealizedProfitLoss = (item: TradeFollowFollower.ManagementInProgressItem) => {
+  const getUnrealizedProfitLoss = (item: TradeSocialFollower.ManagementInProgressItem) => {
     // TODO: 待實現盈虧接口
     return item.unrealizedProfitLoss ? item.unrealizedProfitLoss : 0
   }
@@ -87,7 +87,7 @@ export default ({ active, toSquare }: { active: boolean; toSquare: VoidFunction 
     }
 
     setTimeout(() => {
-      postTradeFollowFolloerClose({
+      postTradeSocialFolloerClose({
         followerId
       })
         .then((res) => {
@@ -107,7 +107,7 @@ export default ({ active, toSquare }: { active: boolean; toSquare: VoidFunction 
     <div className="flex flex-col gap-5 w-full">
       {takers.length > 0 ? (
         <>
-          {takers.map((item: TradeFollowFollower.ManagementInProgressItem, idx: number) => (
+          {takers.map((item: TradeSocialFollower.ManagementInProgressItem, idx: number) => (
             <TradingItem
               key={idx}
               item={{ ...item, unrealizedProfitLoss: getUnrealizedProfitLoss(item) }}

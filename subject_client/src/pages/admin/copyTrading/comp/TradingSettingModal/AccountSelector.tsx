@@ -17,8 +17,8 @@ const AccountSelector = ({
   readonly
 }: {
   form: FormInstance
-  lead: TradeFollowLead.LeadDetailItem | null
-  trader: TradeFollowFollower.FollowDetailItem | null
+  lead: TradeSocialLead.LeadDetailItem | null
+  trader: TradeSocialFollower.FollowDetailItem | null
   readonly: boolean
 }) => {
   const intl = useIntl()

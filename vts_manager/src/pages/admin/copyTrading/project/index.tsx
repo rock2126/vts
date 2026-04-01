@@ -5,7 +5,7 @@ import { useRef } from 'react'
 
 import PageContainer from '@/components/Admin/PageContainer'
 import StandardTable, { Instance } from '@/components/Admin/StandardTable'
-import { getTradeFollowProjectPage, tradeFollowEnabled } from '@/services/api/tradeFollow/project'
+import { getTradeSocialProjectPage, tradeSocialEnabled } from '@/services/api/tradeSocial/project'
 import { push } from '@/utils/navigator'
 
 import ApproveModalForm from './comp/ApproveModalForm'
@@ -51,7 +51,7 @@ export default function List() {
                     />
                   }
                   onConfirm={() => {
-                    tradeFollowEnabled({ leadId: record.leadId as string, enabledFlag: record.enabledFlag === 0 ? 1 : 0 })
+                    tradeSocialEnabled({ leadId: record.leadId as string, enabledFlag: record.enabledFlag === 0 ? 1 : 0 })
                       .then((res) => {
                         res.success && reload()
                       })
@@ -81,9 +81,9 @@ export default function List() {
         // }}
         // ghost
         action={{
-          // query: (params) => getTradeFollowProjectPage(params)
+          // query: (params) => getTradeSocialProjectPage(params)
           // query: (params) => getOrderPage(params)
-          query: (params) => getTradeFollowProjectPage(params)
+          query: (params) => getTradeSocialProjectPage(params)
           // del: (params) => removeAccountGroup(params)
         }}
         getInstance={(instance) => (instanceRef.current = instance)}

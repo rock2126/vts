@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react'
 
 import Tags from '@/components/Admin/Tags'
 import { CURRENCY, DEFAULT_PAGE_SIZE } from '@/constants'
-import { tradeFollowCurrentLeadOrder, tradeFollowFollowUser, tradeFollowHistoryLeadOrder } from '@/services/api/tradeFollow/lead'
+import { tradeSocialCurrentLeadOrder, tradeSocialFollowUser, tradeSocialHistoryLeadOrder } from '@/services/api/tradeSocial/lead'
 import { formatNum, getColorClass } from '@/utils'
 
 import TabTable from '../comp/TabsTable/Table'
@@ -22,7 +22,7 @@ export const useTabsConfig = ({ id }: { id: string }) => {
   }
 
   // 订单表格
-  const orderColumns: TableProps<TradeFollowLead.TradeFollowCurrentLeadOrderItem>['columns'] = [
+  const orderColumns: TableProps<TradeSocialLead.TradeSocialCurrentLeadOrderItem>['columns'] = [
     {
       title: intl.formatMessage({ id: 'mt.pinzhong' }),
       dataIndex: 'pinzhong',
@@ -99,7 +99,7 @@ export const useTabsConfig = ({ id }: { id: string }) => {
     }
   ]
 
-  const historyColumns: TableProps<TradeFollowLead.TradeFollowHistoryLeadOrderItem>['columns'] = [
+  const historyColumns: TableProps<TradeSocialLead.TradeSocialHistoryLeadOrderItem>['columns'] = [
     {
       title: intl.formatMessage({ id: 'mt.pinzhong' }),
       dataIndex: 'pinzhong',
@@ -197,7 +197,7 @@ export const useTabsConfig = ({ id }: { id: string }) => {
     }
   ]
 
-  const userColumns: TableProps<TradeFollowLead.TradeFollowLeadFollowUserItem>['columns'] = [
+  const userColumns: TableProps<TradeSocialLead.TradeSocialLeadFollowUserItem>['columns'] = [
     {
       title: intl.formatMessage({ id: 'mt.pinzhong' }),
       dataIndex: 'pinzhong',
@@ -258,7 +258,7 @@ export const useTabsConfig = ({ id }: { id: string }) => {
   const [current3, setCurrent3] = useState(1)
   const [data3, setData3] = useState<any[]>([])
 
-  const { run: tab1, loading: loading1 } = useRequest(tradeFollowCurrentLeadOrder, {
+  const { run: tab1, loading: loading1 } = useRequest(tradeSocialCurrentLeadOrder, {
     manual: true,
     onSuccess(data, params) {
       setData1(data?.data?.records || [])
@@ -272,7 +272,7 @@ export const useTabsConfig = ({ id }: { id: string }) => {
     }
   }, [tabKey, current1, size1])
 
-  const { run: tab2, loading: loading2 } = useRequest(tradeFollowHistoryLeadOrder, {
+  const { run: tab2, loading: loading2 } = useRequest(tradeSocialHistoryLeadOrder, {
     manual: true,
     onSuccess(data, params) {
       setData2(data?.data?.records || [])
@@ -286,7 +286,7 @@ export const useTabsConfig = ({ id }: { id: string }) => {
     }
   }, [tabKey, current2, size2])
 
-  const { run: tab3, loading: loading3 } = useRequest(tradeFollowFollowUser, {
+  const { run: tab3, loading: loading3 } = useRequest(tradeSocialFollowUser, {
     manual: true,
     onSuccess(data, params) {
       setData3(data?.data?.records || [])

@@ -3,7 +3,7 @@ import { FormattedMessage } from '@umijs/max'
 import Tags from '@/components/Admin/Tags'
 import { CURRENCY } from '@/constants'
 
-export default ({ item }: { item: TradeFollowLead.TradeFollowLeadProfitSharingDetailItem }) => {
+export default ({ item }: { item: TradeSocialLead.TradeSocialLeadProfitSharingDetailItem }) => {
   return (
     <div className=" rounded-xl bg-white h-16 border border-gray-150 opacity-60 pl-5 pr-4 py-3 flex flex-row justify-between gap-1 w-full items-center">
       <div className=" flex gap-1 items-center">

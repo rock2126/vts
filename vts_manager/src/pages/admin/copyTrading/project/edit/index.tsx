@@ -8,8 +8,8 @@ import { SaveButton } from '@/components/Base/Button'
 import Hidden from '@/components/Base/Hidden'
 import Iconfont from '@/components/Base/Iconfont'
 import useCheckTabsForm from '@/hooks/useCheckTabsForm'
-import { tradeFollowLeadInfo, tradeFollowListLeads } from '@/services/api/tradeFollow/lead'
-import { tradeFollowSettings } from '@/services/api/tradeFollow/project'
+import { tradeSocialLeadInfo, tradeSocialListLeads } from '@/services/api/tradeSocial/lead'
+import { tradeSocialSettings } from '@/services/api/tradeSocial/project'
 import { message } from '@/utils/message'
 import { push } from '@/utils/navigator'
 
@@ -50,12 +50,12 @@ export default function AddAndEdit() {
 
   const selector = useMemo(() => <Selector options={options} />, [options])
 
-  const [leadInfo, setLeadInfo] = useState<TradeFollowLead.TradeFollowLeadInfoItem>()
+  const [leadInfo, setLeadInfo] = useState<TradeSocialLead.TradeSocialLeadInfoItem>()
 
   useEffect(() => {
     // 请求关联的带单账号列表
     id &&
-      tradeFollowListLeads({ leadId: String(id) })
+      tradeSocialListLeads({ leadId: String(id) })
         .then((res) => {
           if (res.success) {
             const options = res.data
@@ -154,7 +154,7 @@ export default function AddAndEdit() {
   )
 
   useEffect(() => {
-    tradeFollowLeadInfo({
+    tradeSocialLeadInfo({
       leadId: String(id)
     })
       .then((res) => {
@@ -205,7 +205,7 @@ export default function AddAndEdit() {
 
                   console.log('checkForm Success', values)
 
-                  tradeFollowSettings({ ...values, leadId: id })
+                  tradeSocialSettings({ ...values, leadId: id })
                     .then((res) => {
                       if (res.success) {
                         message.info(intl.formatMessage({ id: 'common.saveSuccess' }))

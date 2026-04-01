@@ -10914,7 +10914,7 @@ export default {
     await waitTime(1000)
     res.send({})
   },
-  '/api/trade-follow/followApi/follower/management/history': async (req: Request, res: Response) => {
+  '/api/trade-social/socialApi/follower/management/history': async (req: Request, res: Response) => {
     res.send({
       code: 200,
       success: true,

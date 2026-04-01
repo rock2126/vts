@@ -6,7 +6,7 @@ import { gray } from 'tailwindcss/colors'
 
 import Button from '@/components/Base/Button'
 import Iconfont from '@/components/Base/Iconfont'
-import { tradeFollowListLeads } from '@/services/api/tradeFollow/lead'
+import { tradeSocialListLeads } from '@/services/api/tradeSocial/lead'
 import { message } from '@/utils/message'
 
 export default function AccountSelect({
@@ -28,7 +28,7 @@ export default function AccountSelect({
   const [accountList, setAccountList] = useState<any[]>([])
 
   useEffect(() => {
-    tradeFollowListLeads({
+    tradeSocialListLeads({
       leadId
     }).then((res) => {
       if (res.success) {

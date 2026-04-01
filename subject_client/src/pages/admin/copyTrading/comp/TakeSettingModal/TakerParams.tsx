@@ -6,7 +6,7 @@ import Button from '@/components/Base/Button'
 
 type IProps = {
   form: FormInstance
-  info: TradeFollowLead.LeadDetailItem | null
+  info: TradeSocialLead.LeadDetailItem | null
 }
 
 export default ({ form, info }: IProps) => {

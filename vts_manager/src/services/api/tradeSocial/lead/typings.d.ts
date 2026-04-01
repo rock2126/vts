@@ -1,5 +1,5 @@
-declare namespace TradeFollowLead {
-  type TradeFollowLeadOrderParams = {
+declare namespace TradeSocialLead {
+  type TradeSocialLeadOrderParams = {
     /**
      * leadId
      */
@@ -7,9 +7,9 @@ declare namespace TradeFollowLead {
   } & API.PageParam
 
   /**
-   * api: tradeFollowCurrentLeadOrder
+   * api: tradeSocialCurrentLeadOrder
    */
-  type TradeFollowCurrentLeadOrderItem = {
+  type TradeSocialCurrentLeadOrderItem = {
     /**
      * 别名
      */
@@ -138,9 +138,9 @@ declare namespace TradeFollowLead {
   }
 
   /**
-   * api: tradeFollowHistoryLeadOrder
+   * api: tradeSocialHistoryLeadOrder
    */
-  type TradeFollowHistoryLeadOrderItem = {
+  type TradeSocialHistoryLeadOrderItem = {
     /**
      * 别名
      */
@@ -253,10 +253,10 @@ declare namespace TradeFollowLead {
   }
 
   /**
-   * api: tradeFollowLeadProfitSharing
+   * api: tradeSocialLeadProfitSharing
    * 带单人 - 分润
    */
-  type TradeFollowLeadProfitSharingItem = {
+  type TradeSocialLeadProfitSharingItem = {
     /**
      * 日期
      */
@@ -273,10 +273,10 @@ declare namespace TradeFollowLead {
   }
 
   /**
-   * api: tradeFollowLeadProfitSharingDetail
+   * api: tradeSocialLeadProfitSharingDetail
    * 带单人 - 分润明细
    */
-  type TradeFollowLeadProfitSharingDetailItem = {
+  type TradeSocialLeadProfitSharingDetailItem = {
     /**
      * 别名
      */
@@ -353,10 +353,10 @@ declare namespace TradeFollowLead {
   }
 
   /**
-   * api: tradeFollowLeadStatistics
+   * api: tradeSocialLeadStatistics
    * // 带单人 - 带单表现
    */
-  type TradeFollowLeadStatisticsItem = {
+  type TradeSocialLeadStatisticsItem = {
     /**
      * 平均每笔收益率
      */
@@ -385,10 +385,10 @@ declare namespace TradeFollowLead {
   }
 
   /**
-   * api: tradeFollowLeadProfitStatistics
+   * api: tradeSocialLeadProfitStatistics
    * // 带单人 - 累计盈亏
    */
-  type TradeFollowLeadProfitStatisticsItem = {
+  type TradeSocialLeadProfitStatisticsItem = {
     earningRates?: EarningRate[]
     profitAmounts?: ProfitAmount[]
     [property: string]: any
@@ -421,10 +421,10 @@ declare namespace TradeFollowLead {
     [property: string]: any
   }
   /**
-   * api: tradeFollowSymbolStatistics
+   * api: tradeSocialSymbolStatistics
    * 带单人 - 交易偏好
    */
-  export type TradeFollowLeadSymbolStatisticsItem = {
+  export type TradeSocialLeadSymbolStatisticsItem = {
     /**
      * 跟单盈亏
      */
@@ -444,9 +444,9 @@ declare namespace TradeFollowLead {
     [property: string]: any
   }
   /**
-   * api: tradeFollowLeadInfo
+   * api: tradeSocialLeadInfo
    */
-  export type TradeFollowLeadInfoItem = {
+  export type TradeSocialLeadInfoItem = {
     /**
      * 交易账户组Id
      */
@@ -546,7 +546,7 @@ declare namespace TradeFollowLead {
     [property: string]: any
   }
 
-  type TradeFollowLeadListItem = {
+  type TradeSocialLeadListItem = {
     /**
      * 账户组
      */

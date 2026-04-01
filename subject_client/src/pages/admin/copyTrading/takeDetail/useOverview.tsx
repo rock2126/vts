@@ -3,7 +3,7 @@ import { useRequest } from 'ahooks'
 import dayjs from 'dayjs'
 import { useEffect, useState } from 'react'
 
-import { tradeFollowProfitStatistics, tradeFollowStatistics, tradeFollowSymbolStatistics } from '@/services/api/tradeFollow/lead'
+import { tradeSocialProfitStatistics, tradeSocialStatistics, tradeSocialSymbolStatistics } from '@/services/api/tradeSocial/lead'
 
 export const useOverview = ({ id }: { id: string | undefined }) => {
   // 时间區間
@@ -22,7 +22,7 @@ export const useOverview = ({ id }: { id: string | undefined }) => {
   const endDatetime = dayjs()
 
   const [dateRange1, setDateRange1] = useState('14')
-  const { data: statistics, run: getStatistics } = useRequest(tradeFollowStatistics, {
+  const { data: statistics, run: getStatistics } = useRequest(tradeSocialStatistics, {
     manual: true
   })
 
@@ -36,7 +36,7 @@ export const useOverview = ({ id }: { id: string | undefined }) => {
   }, [dateRange1])
 
   const [dateRange2, setDateRange2] = useState('14')
-  const { data: profitStatistics, run: getProfitStatistics } = useRequest(tradeFollowProfitStatistics, {
+  const { data: profitStatistics, run: getProfitStatistics } = useRequest(tradeSocialProfitStatistics, {
     manual: true
   })
 
@@ -65,7 +65,7 @@ export const useOverview = ({ id }: { id: string | undefined }) => {
       tradeCount: 1548
     }」
    */
-  const { data: symbolStatistics, run: getSymbolStatistics } = useRequest(tradeFollowSymbolStatistics, {
+  const { data: symbolStatistics, run: getSymbolStatistics } = useRequest(tradeSocialSymbolStatistics, {
     manual: true
   })
 

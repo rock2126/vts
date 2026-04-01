@@ -8,8 +8,8 @@ import { OrderInfo } from '@/pages/admin/order/comp/OrderDrawer'
 import TradingOrderDrawer from '../../comp/TradingOrderDrawer'
 
 export default (): IStandardTableProps<
-  TradeFollowFollower.TradeFollowFollowerOrderItem,
-  TradeFollowFollower.TradeFollowFollowerOrderParams
+  TradeSocialFollower.TradeSocialFollowerOrderItem,
+  TradeSocialFollower.TradeSocialFollowerOrderParams
 > => ({
   showOptionColumn: true,
   hideSearch: true,

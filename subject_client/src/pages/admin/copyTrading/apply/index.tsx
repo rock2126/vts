@@ -9,7 +9,7 @@ import Button from '@/components/Base/Button'
 import SelectSuffixIcon from '@/components/Base/SelectSuffixIcon'
 import { SOURCE_CURRENCY } from '@/constants'
 import { useStores } from '@/context/mobxProvider'
-import { addTraadeFollowLead } from '@/services/api/tradeFollow/lead'
+import { addTraadeFollowLead } from '@/services/api/tradeSocial/lead'
 import { formatNum } from '@/utils'
 import { message } from '@/utils/message'
 

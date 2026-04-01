@@ -13,7 +13,7 @@ import SelectRounded from '@/components/Base/SelectRounded'
 import { useStores } from '@/context/mobxProvider'
 import { useUpdateFollowStatus } from '@/hooks/useUpdateFollowStatus'
 import { IOrderTakerState } from '@/models/takers'
-import { getTradeFollowLeadPlaza } from '@/services/api/tradeFollow/lead'
+import { getTradeSocialLeadPlaza } from '@/services/api/tradeSocial/lead'
 import { colorTextPrimary } from '@/theme/theme.config'
 import { message } from '@/utils/message'
 import { push } from '@/utils/navigator'
@@ -95,8 +95,8 @@ function Square({ active }: { active: boolean }) {
   const today = dayjs()
 
   // 帶單員
-  // const [takers, setTakers] = useState<TradeFollowLead.LeadPlazaItem[]>(defaultTakers as unknown as TradeFollowLead.LeadPlazaItem[])
-  const [takers, setTakers] = useState<TradeFollowLead.LeadPlazaItem[]>([])
+  // const [takers, setTakers] = useState<TradeSocialLead.LeadPlazaItem[]>(defaultTakers as unknown as TradeSocialLead.LeadPlazaItem[])
+  const [takers, setTakers] = useState<TradeSocialLead.LeadPlazaItem[]>([])
 
   // 无账号提示弹窗
   const [openTips, setOpenTips] = useState(false)
@@ -104,7 +104,7 @@ function Square({ active }: { active: boolean }) {
 
   // 跟单设置弹窗
   const [openSetting, setOpenSetting] = useState(false)
-  const [info, setInfo] = useState<TradeFollowLead.LeadPlazaItem | null>(null)
+  const [info, setInfo] = useState<TradeSocialLead.LeadPlazaItem | null>(null)
   const onOpenChangeSetting = (val: boolean) => {
     setOpenSetting(val)
     getList()
@@ -126,7 +126,7 @@ function Square({ active }: { active: boolean }) {
   const [size, setSize] = useState(9)
   const [current, setCurrent] = useState(1)
 
-  const { run } = useRequest(getTradeFollowLeadPlaza, {
+  const { run } = useRequest(getTradeSocialLeadPlaza, {
     manual: true,
     onBefore: () => {
       setLoading(true)

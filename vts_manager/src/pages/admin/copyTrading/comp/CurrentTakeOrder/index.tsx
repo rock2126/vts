@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 
 import StandardTable, { Instance, IStandardTableProps } from '@/components/Admin/StandardTable'
-import { tradeFollowCurrentLeadOrder } from '@/services/api/tradeFollow/lead'
+import { tradeSocialCurrentLeadOrder } from '@/services/api/tradeSocial/lead'
 
 export default ({
   id,
@@ -12,7 +12,7 @@ export default ({
 }: {
   id?: string
   active?: boolean
-} & IStandardTableProps<TradeFollowLead.TradeFollowCurrentLeadOrderItem, TradeFollowLead.TradeFollowLeadOrderParams>) => {
+} & IStandardTableProps<TradeSocialLead.TradeSocialCurrentLeadOrderItem, TradeSocialLead.TradeSocialLeadOrderParams>) => {
   const instanceRef = useRef<Instance>()
   return (
     <StandardTable
@@ -23,7 +23,7 @@ export default ({
         leadId: id
       }}
       action={{
-        query: (params) => tradeFollowCurrentLeadOrder(params)
+        query: (params) => tradeSocialCurrentLeadOrder(params)
       }}
       getInstance={(instance) => (instanceRef.current = instance)}
       {...props}

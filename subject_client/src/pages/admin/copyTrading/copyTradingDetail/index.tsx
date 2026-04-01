@@ -9,8 +9,8 @@ import { CURRENCY } from '@/constants'
 import { useStores } from '@/context/mobxProvider'
 import { useUpdateFollowStatus } from '@/hooks/useUpdateFollowStatus'
 import { IOrderTakerState } from '@/models/takers'
-import { getTradeFollowFollowerDetail, postTradeFollowFolloerClose } from '@/services/api/tradeFollow/follower'
-import { getTradeFollowLeadDetail } from '@/services/api/tradeFollow/lead'
+import { getTradeSocialFollowerDetail, postTradeSocialFolloerClose } from '@/services/api/tradeSocial/follower'
+import { getTradeSocialLeadDetail } from '@/services/api/tradeSocial/lead'
 import { colorTextPrimary } from '@/theme/theme.config'
 import { message } from '@/utils/message'
 import { push } from '@/utils/navigator'
@@ -58,19 +58,19 @@ export default function copyTradingDetail() {
   }, [location])
 
   const [takeState, setTakeState] = useState<IOrderTakerState>(1)
-  const [taker, setTaker] = useState<TradeFollowLead.LeadDetailItem | null>(defaultTaker)
+  const [taker, setTaker] = useState<TradeSocialLead.LeadDetailItem | null>(defaultTaker)
   const [followerId, setFollowerId] = useState<string | undefined>(undefined)
-  const [trader, setTrader] = useState<TradeFollowFollower.FollowDetailItem | null>(null)
+  const [trader, setTrader] = useState<TradeSocialFollower.FollowDetailItem | null>(null)
 
   useEffect(() => {
     if (followerId) {
       setLoading(true)
-      getTradeFollowFollowerDetail({
+      getTradeSocialFollowerDetail({
         followerId
       })
         .then((res) => {
           if (res.success) {
-            setTrader(res.data as TradeFollowFollower.FollowDetailItem)
+            setTrader(res.data as TradeSocialFollower.FollowDetailItem)
           }
         })
         .finally(() => {
@@ -89,7 +89,7 @@ export default function copyTradingDetail() {
     // 得到 takeId 之后去请求后端数据
     // setTaker(defaultTaker)
 
-    getTradeFollowLeadDetail({
+    getTradeSocialLeadDetail({
       leadId: String(id)
     }).then((res) => {
       // @ts-ignore
@@ -171,7 +171,7 @@ export default function copyTradingDetail() {
     }
 
     setTimeout(() => {
-      postTradeFollowFolloerClose({
+      postTradeSocialFolloerClose({
         followerId
       })
         .then((res) => {

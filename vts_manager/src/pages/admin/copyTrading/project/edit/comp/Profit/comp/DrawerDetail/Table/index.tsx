@@ -3,13 +3,13 @@ import { useEffect } from 'react'
 
 import StandardTable from '@/components/Admin/StandardTable'
 import { getOrderPage } from '@/services/api/tradeCore/order'
-import { tradeFollowLeadProfitSharingDetail } from '@/services/api/tradeFollow/lead'
+import { tradeSocialLeadProfitSharingDetail } from '@/services/api/tradeSocial/lead'
 
 import { getColumns } from './tableConfig'
 
 export default function Table({ id }: { id: string }) {
   useEffect(() => {
-    tradeFollowLeadProfitSharingDetail({
+    tradeSocialLeadProfitSharingDetail({
       leadId: id,
       date: dayjs().format('YYYY-MM-DD')
     })

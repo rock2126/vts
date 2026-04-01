@@ -7,7 +7,7 @@ import { useEffect, useRef } from 'react'
 
 import ProFormText from '@/components/Admin/Form/ProFormText'
 import { ModalLoading } from '@/components/Base/Lottie/Loading'
-import { setTradeFollowLeadSettings } from '@/services/api/tradeFollow/lead'
+import { setTradeSocialLeadSettings } from '@/services/api/tradeSocial/lead'
 import { message } from '@/utils/message'
 
 import { validateNonEmptyFields } from '@/utils/form'
@@ -24,7 +24,7 @@ const waitTime = (time = 100) => {
 }
 
 type IProps = {
-  info: TradeFollowLead.LeadDetailItem | null
+  info: TradeSocialLead.LeadDetailItem | null
   open?: boolean
   onOpenChange?: ((open: boolean) => void) | undefined
   trigger?: JSX.Element
@@ -77,7 +77,7 @@ export default ({ info, trigger, open, onOpenChange, onConfirm }: IProps) => {
 
   const onFinish = async (values: any) => {
     loadingRef.current?.show()
-    setTradeFollowLeadSettings({
+    setTradeSocialLeadSettings({
       ...values
     })
       .then((res) => {

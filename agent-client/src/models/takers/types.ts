@@ -45,10 +45,10 @@ export type IOrderTaker = {
   datas: Record<string, any>
   tags: any[]
   state: IOrderTakerState | string
-} & TradeFollowLead.LeadDetailItem
+} & TradeSocialLead.LeadDetailItem
 
 /** 帶單任務 */
-export type IOrder = TradeFollowFollower.ManagementInProgressItem
+export type IOrder = TradeSocialFollower.ManagementInProgressItem
 // {
 //   id: string
 //   /** 任務名稱 */

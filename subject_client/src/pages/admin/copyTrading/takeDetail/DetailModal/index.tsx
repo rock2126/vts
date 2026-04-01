@@ -10,7 +10,7 @@ import { Key, useEffect, useMemo, useState } from 'react'
 import Empty from '@/components/Base/Empty'
 import Iconfont from '@/components/Base/Iconfont'
 import SelectRounded from '@/components/Base/SelectRounded'
-import { tradeFollowLeadProfitSharing, tradeFollowLeadProfitSharingDetail } from '@/services/api/tradeFollow/lead'
+import { tradeSocialLeadProfitSharing, tradeSocialLeadProfitSharingDetail } from '@/services/api/tradeSocial/lead'
 
 import { validateNonEmptyFields } from '@/utils/form'
 import ModalItem from './ModalItem'
@@ -74,7 +74,7 @@ export default ({
   }
 
   // const datas = orders
-  const [datas, setDatas] = useState<TradeFollowLead.TradeFollowLeadProfitSharingItem>(orders)
+  const [datas, setDatas] = useState<TradeSocialLead.TradeSocialLeadProfitSharingItem>(orders)
 
   // 分页
   // const [total, setTotal] = useState(0)
@@ -85,7 +85,7 @@ export default ({
 
   useEffect(() => {
     open &&
-      tradeFollowLeadProfitSharing({
+      tradeSocialLeadProfitSharing({
         leadId: info.leadId,
         startDatetime: endDatetime.subtract(Number(state.time), 'day').format('YYYY-MM-DD 00:00:00'),
         endDatetime: endDatetime.format('YYYY-MM-DD 23:59:59')
@@ -102,7 +102,7 @@ export default ({
         })
   }, [info.leadId, open, endDatetime, state.time])
 
-  const [details, setDetails] = useState<TradeFollowLead.TradeFollowLeadProfitSharingDetailItem>([])
+  const [details, setDetails] = useState<TradeSocialLead.TradeSocialLeadProfitSharingDetailItem>([])
   const [showDetail, setShowDetail] = useState(false)
   const toShowDetail = (item: any) => {
     toSetDetail(item)
@@ -110,7 +110,7 @@ export default ({
   }
 
   const toSetDetail = (item: any) => {
-    tradeFollowLeadProfitSharingDetail({
+    tradeSocialLeadProfitSharingDetail({
       leadId: info.leadId
     })
       .then((res) => {

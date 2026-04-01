@@ -7,7 +7,7 @@ import { OrderInfo } from '@/pages/admin/order/comp/OrderDrawer'
 
 import DrawerInfo from '../../comp/TradingOrderDrawer'
 
-export default (): IStandardTableProps<TradeFollowLead.TradeFollowCurrentLeadOrderItem, TradeFollowLead.TradeFollowLeadOrderParams> => ({
+export default (): IStandardTableProps<TradeSocialLead.TradeSocialCurrentLeadOrderItem, TradeSocialLead.TradeSocialLeadOrderParams> => ({
   showOptionColumn: true,
   hideSearch: true,
   cardProps: { bodyStyle: { padding: 0 } },

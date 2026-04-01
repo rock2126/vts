@@ -2,7 +2,7 @@ import { ProCard } from '@ant-design/pro-components'
 import { FormattedMessage, useParams } from '@umijs/max'
 
 import StandardTable from '@/components/Admin/StandardTable'
-import { tradeFollowLeadProfitSharing } from '@/services/api/tradeFollow/lead'
+import { tradeSocialLeadProfitSharing } from '@/services/api/tradeSocial/lead'
 
 import DrawerDetail from './comp/DrawerDetail'
 import { getColumns } from './tableConfig'
@@ -10,7 +10,7 @@ import { getColumns } from './tableConfig'
 export default function Profit() {
   const { id } = useParams()
   // useEffect(() => {
-  //   tradeFollowLeadProfitSharing({
+  //   tradeSocialLeadProfitSharing({
   //     leadId: id
   //   })
   // }, [id])
@@ -37,7 +37,7 @@ export default function Profit() {
         }}
         // ghost
         action={{
-          query: (params) => tradeFollowLeadProfitSharing({ ...params, leadId: id })
+          query: (params) => tradeSocialLeadProfitSharing({ ...params, leadId: id })
         }}
       />
     </ProCard>

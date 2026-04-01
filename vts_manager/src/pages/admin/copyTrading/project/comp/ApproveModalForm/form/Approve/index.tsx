@@ -9,7 +9,7 @@ import ProFormText from '@/components/Admin/Form/ProFormText'
 // import Dropdown from '@/components/Base/Dropdown'
 import Iconfont from '@/components/Base/Iconfont'
 import { DEFAULT_ASSET_REQUIREMENT, DEFAULT_ASSET_SCALE, DEFAULT_FOLLOWER_NUMBER, DEFAULT_PROFIT_SHARING_RATIO } from '@/constants'
-import { tradeFollowSymbolAudit } from '@/services/api/tradeFollow/project'
+import { tradeSocialSymbolAudit } from '@/services/api/tradeSocial/project'
 import { formatNum } from '@/utils'
 import { message } from '@/utils/message'
 
@@ -62,7 +62,7 @@ export default forwardRef(({ style, onFieldsChange, onValuesChange, initialValue
   const onFinish = async (values: any) => {
     console.log('onFinish', values)
 
-    tradeFollowSymbolAudit(values)
+    tradeSocialSymbolAudit(values)
       .then((res) => {
         // form.setFieldsValue(formDefault) // 重置
         if (res.success) {

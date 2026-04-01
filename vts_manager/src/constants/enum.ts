@@ -292,7 +292,7 @@ export const getEnum = () => {
       float_leverage: { text: intl.formatMessage({ id: 'mt.zidingyiganggan' }) }
     },
     // // 带单申请 - 审核状态
-    // TradeFollow: {
+    // TradeSocial: {
     //   audit_status: [
     //     intl.formatMessage({ id: 'mt.daishenhe' }),
     //     intl.formatMessage({ id: 'mt.shenhetongguo' }),

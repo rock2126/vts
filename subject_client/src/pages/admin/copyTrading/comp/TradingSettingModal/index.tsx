@@ -7,8 +7,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { ModalLoading } from '@/components/Base/Lottie/Loading'
 import { CURRENCY } from '@/constants'
-import { getTradeFollowFollowerDetail, postTradeFollowFolloerSave } from '@/services/api/tradeFollow/follower'
-import { getTradeFollowLeadDetail } from '@/services/api/tradeFollow/lead'
+import { getTradeSocialFollowerDetail, postTradeSocialFolloerSave } from '@/services/api/tradeSocial/follower'
+import { getTradeSocialLeadDetail } from '@/services/api/tradeSocial/lead'
 import { formatNum } from '@/utils'
 import { message } from '@/utils/message'
 
@@ -50,14 +50,14 @@ export default ({ leadId, trigger, open, onOpenChange, onConfirm, followerId, re
   const currentUser = initialState?.currentUser
   const ableList = useMemo(() => currentUser?.accountList?.filter((item) => item.status === 'ENABLE') || [], [currentUser])
 
-  const [form] = Form.useForm<TradeFollowFollower.SaveParams>()
+  const [form] = Form.useForm<TradeSocialFollower.SaveParams>()
   const intl = useIntl()
   const title = intl.formatMessage({ id: 'mt.gendanpeizhi' })
 
   const [tabKey, setTabKey] = useState<string>('10')
 
-  const [lead, setLead] = useState<TradeFollowLead.LeadDetailItem | null>(null)
-  const [trader, setTrader] = useState<TradeFollowFollower.FollowDetailItem | null>(null)
+  const [lead, setLead] = useState<TradeSocialLead.LeadDetailItem | null>(null)
+  const [trader, setTrader] = useState<TradeSocialFollower.FollowDetailItem | null>(null)
 
   const loadingRef = useRef<any>()
 
@@ -65,12 +65,12 @@ export default ({ leadId, trigger, open, onOpenChange, onConfirm, followerId, re
     setLead(null)
     if (open && leadId) {
       setLoading(true)
-      getTradeFollowLeadDetail({
+      getTradeSocialLeadDetail({
         leadId
       })
         .then((res) => {
           if (res.code === 200) {
-            setLead(res.data as TradeFollowLead.LeadDetailItem)
+            setLead(res.data as TradeSocialLead.LeadDetailItem)
           }
         })
         .finally(() => {
@@ -84,12 +84,12 @@ export default ({ leadId, trigger, open, onOpenChange, onConfirm, followerId, re
     setTrader(null)
     if (open && followerId) {
       setLoading(true)
-      getTradeFollowFollowerDetail({
+      getTradeSocialFollowerDetail({
         followerId
       })
         .then((res) => {
           if (res.success) {
-            setTrader(res.data as TradeFollowFollower.FollowDetailItem)
+            setTrader(res.data as TradeSocialFollower.FollowDetailItem)
             if (readonly) {
               setTabKey(res.data?.type as string)
             }
@@ -158,7 +158,7 @@ export default ({ leadId, trigger, open, onOpenChange, onConfirm, followerId, re
       ...values,
       guaranteedAmountRatio: values.guaranteedAmountRatio
     }
-    postTradeFollowFolloerSave(params)
+    postTradeSocialFolloerSave(params)
       .then((res) => {
         if (res.success) {
           onConfirm?.({
@@ -205,7 +205,7 @@ export default ({ leadId, trigger, open, onOpenChange, onConfirm, followerId, re
 
   return (
     <div>
-      <ModalForm<TradeFollowFollower.SaveParams>
+      <ModalForm<TradeSocialFollower.SaveParams>
         title={title}
         trigger={trigger}
         form={form}

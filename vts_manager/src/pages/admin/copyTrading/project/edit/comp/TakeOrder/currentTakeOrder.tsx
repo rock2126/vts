@@ -5,7 +5,7 @@ import { push } from '@/utils/navigator'
 
 import ModalForm from './comp/ModalForm'
 
-export default (): IStandardTableProps<TradeFollowLead.TradeFollowCurrentLeadOrderItem, TradeFollowLead.TradeFollowLeadOrderParams> => ({
+export default (): IStandardTableProps<TradeSocialLead.TradeSocialCurrentLeadOrderItem, TradeSocialLead.TradeSocialLeadOrderParams> => ({
   showOptionColumn: true,
   opColumnWidth: 80,
   hideSearch: true,

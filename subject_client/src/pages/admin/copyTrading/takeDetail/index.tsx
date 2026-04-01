@@ -9,7 +9,7 @@ import Iconfont from '@/components/Base/Iconfont'
 import { ModalLoading } from '@/components/Base/Lottie/Loading'
 import { CURRENCY } from '@/constants'
 import { useStores } from '@/context/mobxProvider'
-import { getTradeFollowLeadDetail, tradeFollowLeadClose } from '@/services/api/tradeFollow/lead'
+import { getTradeSocialLeadDetail, tradeSocialLeadClose } from '@/services/api/tradeSocial/lead'
 import { colorTextPrimary } from '@/theme/theme.config'
 import { message } from '@/utils/message'
 import { push } from '@/utils/navigator'
@@ -44,13 +44,13 @@ export default function TakeDetail() {
   const params = useParams()
   const { id } = params
 
-  const [taker, setTaker] = useState<TradeFollowLead.LeadDetailItem | null>(null)
+  const [taker, setTaker] = useState<TradeSocialLead.LeadDetailItem | null>(null)
 
   useEffect(() => {
     // 得到 takeId 之后去请求后端数据
     // setTaker(defaultTaker)
 
-    getTradeFollowLeadDetail({
+    getTradeSocialLeadDetail({
       leadId: String(id)
     }).then((res) => {
       // @ts-ignore
@@ -381,7 +381,7 @@ export default function TakeDetail() {
             }
           } else {
             loadingRef.current?.show()
-            tradeFollowLeadClose({
+            tradeSocialLeadClose({
               leadId: String(id)
             })
               .then((res) => {
