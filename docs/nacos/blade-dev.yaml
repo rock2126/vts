@@ -6,18 +6,19 @@ spring:
     username: trade
     password: 1qazse4
     virtual-host: /
-  redis:
-    ##redis 单机环境配置
-    host: vts-redis
-    port: 6379
-    password: blade
-    database: 0
-    ssl:
-      enabled: false
-    ##redis 集群环境配置
-    #cluster:
-    #  nodes: 127.0.0.1:7001,127.0.0.1:7002,127.0.0.1:7003
-    #  commandTimeout: 5000
+  data:
+    redis:
+      ##redis 单机环境配置
+      host: vts-redis
+      port: 6379
+      password: blade
+      database: 0
+      ssl:
+        enabled: false
+      ##redis 集群环境配置
+      #cluster:
+      #  nodes: 127.0.0.1:7001,127.0.0.1:7002,127.0.0.1:7003
+      #  commandTimeout: 5000
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     #driver-class-name: org.postgresql.Driver
