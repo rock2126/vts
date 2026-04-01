@@ -1,15 +1,15 @@
 ---
 name: copytrade
-description: "VTS 跟单（trade-follow）服务开发指南。Use when: 修改或新增跟单接口、理解跟单业务逻辑、处理跟单/取消跟单流程、对接 MT5 跟单数据。触发词: trade-follow, 跟单, 跟随, 信号源, follow, copy trade, 申购"
+description: "VTS 社交交易（trade-social）服务开发指南。Use when: 修改或新增跟单接口、理解跟单业务逻辑、处理跟单/取消跟单流程、对接 MT5 跟单数据。触发词: trade-social, social trading, 跟单, 跟随, 信号源, follow, copy trade, 申购"
 ---
 
-# trade-follow 服务开发指南
+# trade-social 服务开发指南
 
 ## 服务位置
 
 ```
-trade-service/trade-follow/
-  src/main/java/org/trade/follow/
+trade-service/trade-social/
+  src/main/java/org/trade/social/
     api/               ← REST 控制器（后台）
     service/           ← 业务接口
     service/impl/      ← 业务实现
@@ -42,7 +42,7 @@ Controller → Service → Mapper
 
 ### 3. Feign 跨服务调用
 
-trade-follow 通常需要调用：
+trade-social 通常需要调用：
 - `trade-payment`：查询充值状态
 - `trade-market`：获取行情（MT5 数据）
 - `blade-system`：用户信息

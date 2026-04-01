@@ -23,7 +23,7 @@
         <module>trade-websocket-api</module>
 
         <module>trade-crm-api</module>
-        <module>trade-follow-api</module>
+        <module>trade-social-api</module>
         <module>trade-operation-api</module>
         <module>trade-payment-api</module>
         <module>trade-agent-api</module>

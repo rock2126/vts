@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.social.mapper.LeadMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="leadResultMap" type="org.trade.social.entity.LeadEntity">
+        <result column="id" property="id"/>
+        <result column="client_id" property="clientId"/>
+        <result column="account_group_id" property="accountGroupId"/>
+        <result column="trade_account_id" property="tradeAccountId"/>
+        <result column="project_name" property="projectName"/>
+        <result column="desc" property="projectDesc"/>
+        <result column="contract_proof" property="contractProof"/>
+        <result column="image_url" property="imageUrl"/>
+        <result column="audit_status" property="auditStatus"/>
+        <result column="profit_sharing_ratio" property="profitSharingRatio"/>
+        <result column="tags" property="tags"/>
+        <result column="asset_requirement" property="assetRequirement"/>
+        <result column="max_support_count" property="maxSupportCount"/>
+        <result column="asset_scale" property="assetScale"/>
+        <result column="open_flag" property="openFlag"/>
+        <result column="profit_sharing_ratio_limit" property="profitSharingRatioLimit"/>
+        <result column="max_support_count_limit" property="maxSupportCountLimit"/>
+        <result column="asset_requirement_limit" property="assetRequirementLimit"/>
+        <result column="asset_scale_limit" property="assetScaleLimit"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="enabled_flag" property="enabledFlag"/>
+        <result column="audit_reason" property="auditReason"/>
+        <result column="project_desc" property="projectDesc"/>
+        <result column="account_group_name" property="accountGroupName"/>
+    </resultMap>
+
+
+    <select id="selectLeadPage" resultMap="leadResultMap">
+        select * from follow_lead where is_deleted = 0
+    </select>
+
+
+    <select id="exportLead" resultType="org.trade.social.excel.LeadExcel">
+        SELECT * FROM follow_lead ${ew.customSqlSegment}
+    </select>
+
+
+    <select id="getBagOrderCount" resultType="java.lang.Integer">
+        select count(1) from trade_bag_order where trade_account_id =#{tradeAccountId,jdbcType=BIGINT} and status = '10'
+    </select>
+
+
+    <select id="listBagOrderList" resultType="org.trade.core.entity.BagOrderEntity">
+        select * from trade_bag_order where trade_account_id =#{tradeAccountId,jdbcType=BIGINT} and status = '10'
+    </select>
+
+    <select id="getTradeAccount" resultType="org.trade.social.vo.detail.TradeAccountVO">
+        select a.`name`,a.money,a.margin,a.currency_unit,ag.group_name,ag.group_code,ag.order_mode from trade_account a
+        left join trade_account_group ag on ag.id = a.account_group_id
+         where a.id = #{tradeAccountId,jdbcType=BIGINT} and
+        a.client_id= #{clientId,jdbcType=BIGINT} and a.account_group_id = #{accountGroupId,jdbcType=BIGINT}
+    </select>
+
+    <select id="listLeadProject" resultType="org.trade.social.vo.admin.LeadProjectVO">
+           select a.id as lead_id,a.project_name,a.trade_account_id,a.account_group_name as group_name,a.open_flag,a.profit_sharing_ratio,a.enabled_flag,
+           a.audit_status,a.create_time,COUNT(DISTINCT fo.follower_id) AS follower_number,(sum(f.account_amount) + t.money) as asset_scale,ag.group_code from follow_lead a
+            left join trade_account_group ag on ag.id = a.account_group_id
+            left join trade_account t on t.id = a.trade_account_id
+            left join follow_follower f on f.lead_id = a.id and f.status = '10'
+            left join follow_follower_orders fo on fo.lead_id = a.id
+            <where>
+                <if test="query.groupName != null and query.groupName != ''">
+                    and a.account_group_name = #{query.groupName,jdbcType=VARCHAR}
+                </if>
+                <if test="query.openFlag != null">
+                    and a.open_flag = #{query.openFlag,jdbcType=INTEGER}
+                </if>
+                <if test="query.leadId != null">
+                    and a.id = #{query.leadId,jdbcType=INTEGER}
+                </if>
+            </where>
+        group by a.id
+    </select>
+
+</mapper>

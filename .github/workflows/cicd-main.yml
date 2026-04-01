@@ -81,8 +81,8 @@ jobs:
           - name: trade-listener
             path: trade-service/trade-listener
             port: 9009
-          - name: trade-follow
-            path: trade-service/trade-follow
+          - name: trade-social
+            path: trade-service/trade-social
             port: 9007
           - name: trade-operation
             path: trade-service/trade-operation

@@ -301,7 +301,7 @@ journalctl -u blade-gateway -f
   ├─ trade-crm (9005) - CRM
   ├─ trade-agent (9006) - 代理商
   ├─ trade-operation (9007) - 运营
-  └─ trade-follow (9008) - 跟单
+  └─ trade-social (9007) - 社交交易/跟单
 ```
 
 **启动顺序**:

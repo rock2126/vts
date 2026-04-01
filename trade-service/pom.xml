@@ -22,7 +22,7 @@
         <module>trade-websocket</module>
         <module>trade-market</module>
         <module>trade-crm</module>
-        <module>trade-follow</module>
+        <module>trade-social</module>
         <module>trade-operation</module>
         <module>trade-payment</module>
         <module>trade-agent</module>

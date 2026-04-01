@@ -3,7 +3,7 @@
 
 .PHONY: all clean install compile test package help framework services datasource blade-services trade-services docker-build docker-push docker-pull-images \
 	gateway auth system license license-admin admin develop email log message resource swagger \
-	trade-core trade-market trade-payment trade-activity trade-agent trade-crm trade-follow trade-listener trade-operation trade-websocket
+	trade-core trade-market trade-payment trade-activity trade-agent trade-crm trade-social trade-listener trade-operation trade-websocket
 
 # 默认目标
 .DEFAULT_GOAL := help
@@ -42,7 +42,7 @@ help: ## 显示帮助信息
 	@echo "  gateway / auth / system / license / license-admin / admin / develop / email / log / message / resource / swagger"
 	@echo ""
 	@echo "$(YELLOW)trade-service 单服务：$(NC)"
-	@echo "  trade-core / trade-market / trade-payment / trade-activity / trade-agent / trade-crm / trade-follow / trade-listener / trade-operation / trade-websocket"
+	@echo "  trade-core / trade-market / trade-payment / trade-activity / trade-agent / trade-crm / trade-social / trade-listener / trade-operation / trade-websocket"
 	@echo ""
 
 # ==================== 完整编译 ====================
@@ -276,10 +276,10 @@ trade-crm: ## 编译 trade-crm
 	@cd trade-service/trade-crm && $(MVN) clean package $(MVN_OPTS) -s ../../.mvn/settings.xml
 	@echo "$(GREEN)✅ trade-crm 编译完成$(NC)"
 
-trade-follow: ## 编译 trade-follow
-	@echo "$(YELLOW)>>> 编译 trade-follow...$(NC)"
-	@cd trade-service/trade-follow && $(MVN) clean package $(MVN_OPTS) -s ../../.mvn/settings.xml
-	@echo "$(GREEN)✅ trade-follow 编译完成$(NC)"
+trade-social: ## 编译 trade-social
+	@echo "$(YELLOW)>>> 编译 trade-social...$(NC)"
+	@cd trade-service/trade-social && $(MVN) clean package $(MVN_OPTS) -s ../../.mvn/settings.xml
+	@echo "$(GREEN)✅ trade-social 编译完成$(NC)"
 
 trade-listener: ## 编译 trade-listener
 	@echo "$(YELLOW)>>> 编译 trade-listener...$(NC)"

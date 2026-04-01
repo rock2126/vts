@@ -466,10 +466,10 @@ services:
       vts_dev_net:
         ipv4_address: 172.36.0.83
 
-  trade-follow:
-    image: "vts/trade-follow:3.3.1.RELEASE"
-    container_name: "trade-follow"
-    hostname: "trade-follow"
+  trade-social:
+    image: "vts/trade-social:3.3.1.RELEASE"
+    container_name: "trade-social"
+    hostname: "trade-social"
     environment:
       - TZ=Asia/Shanghai
       - SPRING_PROFILES_ACTIVE=dev
@@ -484,7 +484,7 @@ services:
     #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
     volumes:
-      - ./logs/trade-follow:/logs
+      - ./logs/trade-social:/logs
     expose:
       - "6006"
       - "20060"

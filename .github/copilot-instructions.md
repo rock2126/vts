@@ -66,7 +66,7 @@ vts/
 │   ├── trade-activity/        # 活动/促销
 │   ├── trade-agent/           # IB/代理商管理
 │   ├── trade-crm/             # CRM 客户管理
-│   ├── trade-follow/          # 跟单/申购
+│   ├── trade-social/          # 社交交易/跟单
 │   ├── trade-listener/        # 事件消费者（MQ 驱动）
 │   ├── trade-operation/       # 运营报表/后台操作
 │   └── trade-websocket/       # WebSocket 实时推送

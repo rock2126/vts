@@ -1,0 +1,122 @@
+package org.trade.social.api;
+
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import lombok.AllArgsConstructor;
+import org.springblade.core.mp.support.Condition;
+import org.springblade.core.mp.support.Query;
+import org.springblade.core.tool.api.R;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+import org.trade.social.constants.FlagEnum;
+import org.trade.social.entity.FollowerEntity;
+import org.trade.social.service.IApplicationService;
+import org.trade.social.service.IFollowerOrdersService;
+import org.trade.social.service.IFollowerService;
+import org.trade.social.util.AssertUtils;
+import org.trade.social.vo.detail.*;
+import org.trade.social.vo.save.FollowerSaveResponse;
+import org.trade.social.vo.save.FollowerSaveVO;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+
+@RestController
+@AllArgsConstructor
+@RequestMapping("followApi/follower")
+@Tag(name = "跟单人API接口")
+public class FollowerApiController {
+
+	@Autowired
+	private IFollowerService followerService;
+	@Autowired
+	private IApplicationService applicationService;
+	@Autowired
+	private IFollowerOrdersService followerOrdersService;
+
+	@PostMapping("/save")
+	@Operation(summary = "跟单人-申请跟单")
+	public R<FollowerSaveResponse> save(@Valid @RequestBody FollowerSaveVO vo) {
+		return R.data(FollowerSaveResponse.builder().followerId(followerService.create(vo)).build());
+	}
+
+	@Operation(summary = "跟单人-结束跟单")
+	@GetMapping("/close")
+	public R close(@Parameter(description = "跟单人Id", required = true) @NotNull @RequestParam Long followerId) {
+		return R.status(followerService.close(followerId));
+	}
+
+	@Operation(summary = "跟单人-跟单管理")
+	@PostMapping("/managements")
+	public R<IPage<FollowerManagementVO>> listFollowerManagement(Query query, Long clientId) {
+		IPage page = Condition.getPage(query);
+		return R.data(page.setRecords(applicationService.listFollowerManagement(page, clientId)));
+	}
+
+	@Operation(summary = "跟单人-跟单管理详情")
+	@GetMapping("/management/details")
+	public R<FollowerManagementDetailVO> getFollowerManagement(Long followerTradeAccountId, Long clientId, Long accountGroupId) {
+		return R.data(applicationService.getFollowerManagement(followerTradeAccountId, clientId, accountGroupId));
+	}
+
+	@Operation(summary = "跟单人-跟单管理-进行中")
+	@GetMapping("/management/in_progress")
+	public R<IPage<FollowerInProgressBagVO>> listInProgressBag(Query query, Long followerTradeAccountId, Long clientId, Long accountGroupId) {
+		IPage page = Condition.getPage(query);
+		return R.data(page.setRecords(applicationService.listInProgressBag(page, followerTradeAccountId, clientId, accountGroupId)));
+	}
+
+	@Operation(summary = "跟单人-跟单管理-已结束")
+	@GetMapping("/management/end")
+	public R<IPage<FollowerEndVO>> listEnd(Query query, Long followerTradeAccountId, Long clientId, Long accountGroupId) {
+		IPage page = Condition.getPage(query);
+		return R.data(page.setRecords(applicationService.listEnd(followerTradeAccountId, clientId, accountGroupId)));
+	}
+
+
+	@Operation(summary = "跟单人-跟单管理-历史仓位")
+	@GetMapping("/management/history")
+	public R<IPage<FollowerHistoryOrderVO>> listHistoryOrders(Query query, Long followerId) {
+		IPage page = Condition.getPage(query);
+		FollowerHistoryOrderQuery followerHistoryOrderQuery = new FollowerHistoryOrderQuery();
+		followerHistoryOrderQuery.setFollowerId(followerId);
+		return R.data(page.setRecords(followerOrdersService.listHistoryOrders(page, followerHistoryOrderQuery)));
+	}
+
+
+	@Operation(summary = "跟单人-跟单管理-当前跟单")
+	@GetMapping("/current_follower_order")
+	public R<IPage<FollowerBagOrderVO>> listBagOrders(Query query, Long followerId, Long leadId) {
+		IPage page = Condition.getPage(query);
+		FollowerBagOrderQuery query1 = new FollowerBagOrderQuery();
+		query1.setFollowerId(followerId);
+		query1.setLeadId(leadId);
+		return R.data(page.setRecords(followerOrdersService.listBagOrders(page, query1)));
+	}
+
+
+	@Operation(summary = "跟单人-跟单管理-历史跟单")
+	@GetMapping("/history_follower_order")
+	public R<IPage<FollowerHistoryOrderVO>> listHistoryFollowerOrders(Query query, Long followerId, Long leadId) {
+		IPage page = Condition.getPage(query);
+		FollowerHistoryOrderQuery followerHistoryOrderQuery = new FollowerHistoryOrderQuery();
+		followerHistoryOrderQuery.setFollowerId(followerId);
+		followerHistoryOrderQuery.setLeadId(leadId);
+		return R.data(page.setRecords(followerOrdersService.listHistoryOrders(page, followerHistoryOrderQuery)));
+	}
+
+	@Operation(summary = "跟单人-详情")
+	@GetMapping("/detail")
+	public R<FollowerDetailVO> getDetail(@Parameter(description = "跟单人Id", required = true) @NotNull @RequestParam Long followerId) {
+		FollowerEntity followerEntity = followerService.getById(followerId);
+		AssertUtils.assertTrue(followerEntity != null, "不存在跟单人");
+		FollowerDetailVO vo = new FollowerDetailVO();
+		BeanUtils.copyProperties(followerEntity, vo);
+		vo.setFollowerId(followerEntity.getId());
+		return R.data(vo);
+	}
+
+}

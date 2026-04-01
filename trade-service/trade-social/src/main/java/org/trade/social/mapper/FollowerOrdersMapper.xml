@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.social.mapper.FollowerOrdersMapper">
+
+    <!-- 通用查询映射结果 -->
+    <!-- FollowerOrdersMapper.xml -->
+    <!-- FollowerOrdersMapper.xml -->
+    <resultMap id="followerOrdersResultMap" type="org.trade.social.entity.FollowerOrdersEntity">
+        <id column="id" property="id" jdbcType="BIGINT" />
+        <result column="leadOrderId" property="leadOrderId"  />
+        <result column="followerId" property="followerId"/>
+        <result column="leadId" property="leadId"/>
+        <result column="tradeOrdersId" property="tradeOrdersId"/>
+        <result column="buySell" property="buySell" />
+        <result column="tradingVolume" property="tradingVolume" />
+        <result column="bagOrderId" property="bagOrderId"/>
+        <result column="profitSharingAmount" property="profitSharingAmount" />
+        <result column="profitSharingTime" property="profitSharingTime"  />
+        <result column="profit" property="profit" jdbcType="DECIMAL" />
+        <result column="createTime" property="createTime" jdbcType="TIMESTAMP" />
+        <result column="updateTime" property="updateTime" jdbcType="TIMESTAMP" />
+        <result column="orderMargin" property="orderMargin" jdbcType="DECIMAL" />
+        <result column="inOut" property="inOut" jdbcType="VARCHAR" />
+    </resultMap>
+
+
+
+<!--
+    <select id="selectFollowerOrdersPage" resultMap="followerOrdersResultMap">
+        select * from follow_follower_orders
+    </select>
+
+
+    <select id="exportFollowerOrders" resultType="org.trade.social.excel.FollowerOrdersExcel">
+        SELECT * FROM follow_follower_orders ${ew.customSqlSegment}
+    </select>
+-->
+
+
+
+    <select id="listBagOrders" resultType="org.trade.social.vo.detail.FollowerBagOrderVO">
+        select bo.*,s.*  from follow_lead_orders lo
+        left join trade_bag_order bo on bo.id = lo.bag_order_id and lo.trade_account_id = bo.trade_account_id
+        left join follow_follower_orders fo on fo.lead_order_id = lo.id
+        left join follow_follower f on f.id = fo.follower_id
+        left join trade_symbols s on s.symbol = bo.symbol
+        where   bo.status = '10'  and lo.in_out = 'in'
+        <if test="query.leadId != null">
+            and lo.lead_id =  #{query.leadId}
+        </if>
+        <if test="query.followerId != null">
+            and fo.follower_id = #{query.followerId}
+        </if>
+        <if test="query.tradeAccountId != null">
+            and fo.trade_account_id = #{query.tradeAccountId}
+        </if>
+        <if test="query.startTime != null">
+            and fo.create_time &gt;= #{query.startTime}
+        </if>
+        <if test="query.endTime != null">
+            and fo.create_time &lt;= #{query.endTime}
+        </if>
+        <if test="query.followerType != null">
+            and f.type = #{query.followerType}
+        </if>
+        <if test="query.followerOrderId != null">
+            and fo.id = #{query.followerOrderId}
+        </if>
+    </select>
+
+
+    <select id="listProfitSharingDetail" resultType="org.trade.social.vo.detail.ProfitSharingDetailVO">
+        select s.*,fo.profit_sharing_time,fo.profit_sharing_amount,a.name as trade_account_name,o.leverage_multiple,o.mode from follow_follower_orders fo
+        left join trade_orders o on o.id = fo.trade_orders_id
+        left join trade_account a on fo.id = fo.trade_account_id
+        left join trade_symbols s on s.symbol = o.symbol
+         where fo.lead_id = #{leadId} and fo.in_out = 'out'
+         and fo.profit_sharing_time &gt;= #{startTime,jdbcType=TIMESTAMP} and fo.profit_sharing_time &lt;= #{endTime,jdbcType=TIMESTAMP}
+    </select>
+
+
+
+    <select id="listHistoryOrders" resultType="org.trade.social.vo.detail.FollowerHistoryOrderVO">
+        select bo.*,s.*,lo.lead_id  from follow_lead_orders lo
+        left join trade_bag_order bo on bo.id = lo.bag_order_id and lo.trade_account_id = bo.trade_account_id
+        left join follow_follower_orders fo on fo.lead_order_id = lo.id
+        left join follow_follower f on f.id = fo.follower_id
+        left join trade_symbols s on s.symbol = bo.symbol
+        where lo.in_out = 'out' and  bo.status = '20'
+        <if test="query.leadId != null">
+            and lo.lead_id =  #{query.leadId}
+        </if>
+        <if test="query.followerId != null">
+            and fo.follower_id = #{query.followerId}
+        </if>
+        <if test="query.tradeAccountId != null">
+            and fo.trade_account_id = #{query.tradeAccountId}
+        </if>
+        <if test="query.startTime != null">
+            and fo.create_time &gt;= #{query.startTime}
+        </if>
+        <if test="query.endTime != null">
+            and fo.create_time &lt;= #{query.endTime}
+        </if>
+        <if test="query.followerType != null">
+            and f.type = #{query.followerType}
+        </if>
+        <if test="query.followerOrderId != null">
+            and fo.id = #{query.followerOrderId}
+        </if>
+    </select>
+
+
+
+</mapper>

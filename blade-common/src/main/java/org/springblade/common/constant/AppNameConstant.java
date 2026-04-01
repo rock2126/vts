@@ -27,7 +27,7 @@ public interface AppNameConstant {
 	/**
 	 * 跟单业务模块名
 	 */
-	String TRADE_FOLLOW = "trade-follow";
+	String TRADE_SOCIAL = "trade-social";
 
 	/**
 	 * 运营业务模块名

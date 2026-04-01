@@ -1,0 +1,158 @@
+package org.trade.social.vo.detail;
+
+import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+import org.springblade.common.serialize.BigDecimalSerialize;
+
+import java.io.Serializable;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+@Data
+public class FollowerHistoryOrderVO implements Serializable {
+	@Schema(description = "交易品种")
+	private String symbol;
+	/**
+	 * 订单保证金
+	 */
+	@Schema(description = "订单保证金")
+	@JsonSerialize(using = BigDecimalSerialize.class)
+	private BigDecimal orderMargin;
+
+	@Schema(description = "开仓均价")
+	@JsonSerialize(using = BigDecimalSerialize.class)
+	private BigDecimal startPrice;
+	/**
+	 * 订单数量
+	 */
+	@Schema(description = "订单数量")
+	@JsonSerialize(using = BigDecimalSerialize.class)
+	private BigDecimal orderVolume;
+	/**
+	 * 盈亏
+	 */
+	@Schema(description = "盈亏")
+	@JsonSerialize(using = BigDecimalSerialize.class)
+	private BigDecimal profit;
+	/**
+	 * 杠杆倍数
+	 */
+	@Schema(description = "杠杆倍数")
+	private Integer leverageMultiple;
+	/**
+	 * 手续费
+	 */
+	@Schema(description = "手续费")
+	@JsonSerialize(using = BigDecimalSerialize.class)
+	private BigDecimal handlingFees;
+	/**
+	 * 库存费
+	 */
+	@Schema(description = "库存费")
+	@JsonSerialize(using = BigDecimalSerialize.class)
+	private BigDecimal interestFees;
+	/**
+	 * 平仓价格
+	 */
+	@Schema(description = "平仓价格")
+	@JsonSerialize(using = BigDecimalSerialize.class)
+	private BigDecimal closePrice;
+	/**
+	 * 止盈
+	 */
+	@TableField(fill = FieldFill.INSERT_UPDATE)
+	@Schema(description = "止盈")
+	@JsonSerialize(using = BigDecimalSerialize.class)
+	private BigDecimal takeProfit;
+	/**
+	 * 止损
+	 */
+	@TableField(fill = FieldFill.INSERT_UPDATE)
+	@Schema(description = "止损")
+	@JsonSerialize(using = BigDecimalSerialize.class)
+	private BigDecimal stopLoss;
+	/**
+	 * 订单基础保证金
+	 */
+	@Schema(description = "订单基础保证金")
+	@JsonSerialize(using = BigDecimalSerialize.class)
+	private BigDecimal orderBaseMargin;
+	/**
+	 * 订单模式
+	 */
+	@Schema(description = "订单模式")
+	private String mode;
+	/**
+	 * 订单方向
+	 */
+	@Schema(description = "订单方向")
+	private String buySell;
+	/**
+	 * 保证金类型
+	 */
+	@Schema(description = "保证金类型")
+	private String marginType;
+
+	/**
+	 * 配置
+	 */
+	@Schema(description = "配置")
+	private String conf;
+	/**
+	 * 别名
+	 */
+	@Schema(description = "别名")
+	private String alias;
+	/**
+	 * 品种组ID
+	 */
+	@JsonSerialize(using = ToStringSerializer.class)
+	@Schema(description = "品种组ID")
+	private Long symbolGroupId;
+	/**
+	 * 品种配置ID
+	 */
+	@JsonSerialize(using = ToStringSerializer.class)
+	@Schema(description = "品种组配置ID")
+	private Long symbolConfId;
+	/**
+	 * 数据源code
+	 */
+	@Schema(description = "数据源code")
+	private String dataSourceCode;
+	/**
+	 * 数据源Symbol
+	 */
+	@Schema(description = "数据源Symbol")
+	private String dataSourceSymbol;
+	/**
+	 * 品种小数位
+	 */
+	@Schema(description = "品种小数位")
+	private Integer symbolDecimal;
+	/**
+	 * 分类
+	 */
+	@Schema(description = "分类")
+	private String classify;
+	/**
+	 * 图标
+	 */
+	@Schema(description = "图标")
+	private String imgUrl;
+	@Schema(description = "分润金额")
+	private BigDecimal profitSharingAmount;
+	@Schema(description = "分润时间")
+	private LocalDateTime profitSharingTime;
+	@Schema(description = "创建时间")
+	private LocalDateTime createTime;
+	@Schema(description = "带单人Id")
+	@JsonSerialize(using = ToStringSerializer.class)
+	private Long leadId;
+
+
+}
