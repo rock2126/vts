@@ -107,13 +107,13 @@ public class ChannelConfigEntity implements Serializable {
 	 * 渠道单笔固定手续费
 	 */
 	@Schema(description = "渠道单笔固定手续费")
-	@TableField(updateStrategy = FieldStrategy.IGNORED)
+	@TableField(updateStrategy = FieldStrategy.ALWAYS)
 	private BigDecimal channelSingleFixedFee;
 	/**
 	 * 渠道交易百分比手续费
 	 */
 	@Schema(description = "渠道交易百分比手续费")
-	@TableField(updateStrategy = FieldStrategy.IGNORED)
+	@TableField(updateStrategy = FieldStrategy.ALWAYS)
 	private BigDecimal channelTradePercentageFee;
 
 
@@ -125,24 +125,24 @@ public class ChannelConfigEntity implements Serializable {
 	 * 客户单笔最低手续费
 	 */
 	@Schema(description = "客户单笔最低手续费")
-	@TableField(updateStrategy = FieldStrategy.IGNORED)
+	@TableField(updateStrategy = FieldStrategy.ALWAYS)
 	private BigDecimal userSingleLeastFee;
 	/**
 	 *
 	 */
 	@Schema(description = "客户单笔固定手续费")
-	@TableField(updateStrategy = FieldStrategy.IGNORED)
+	@TableField(updateStrategy = FieldStrategy.ALWAYS)
 	private BigDecimal userSingleFixedFee;
 	/**
 	 * 客户交易百分比手续费
 	 */
 	@Schema(description = "客户交易百分比手续费")
-	@TableField(updateStrategy = FieldStrategy.IGNORED)
+	@TableField(updateStrategy = FieldStrategy.ALWAYS)
 	private BigDecimal userTradePercentageFee;
 
 
 	@Schema(description = "汇差收取百分比")
-	@TableField(updateStrategy = FieldStrategy.IGNORED)
+	@TableField(updateStrategy = FieldStrategy.ALWAYS)
 	private BigDecimal userExchangeDifferencePercentage;
 
 
@@ -150,7 +150,7 @@ public class ChannelConfigEntity implements Serializable {
 	 * 交易单笔最低手续费
 	 */
 	@Schema(description = "交易单笔最低手续费")
-	@TableField(updateStrategy = FieldStrategy.IGNORED)
+	@TableField(updateStrategy = FieldStrategy.ALWAYS)
 	private BigDecimal channelSingleLeastFee;
 
 	/**

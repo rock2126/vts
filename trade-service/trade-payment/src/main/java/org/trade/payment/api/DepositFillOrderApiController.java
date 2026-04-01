@@ -91,7 +91,7 @@ public class DepositFillOrderApiController extends BladeController {
 	 */
 	@PostMapping("/update")
 	@ApiOperationSupport(order = 4)
-	@Operation(summary = "修改补单（暂时不用)", notes = "传入depositFillOrder")
+	@Operation(summary = "修改补单（暂时不用)")
 	public R update(@Valid @RequestBody DepositFillOrderUpdateDTO depositFillOrderUpdateDTO) {
 		return R.status(depositFillOrderService.updateDepositFillOrder(depositFillOrderUpdateDTO));
 	}

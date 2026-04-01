@@ -68,7 +68,7 @@ public class PaymentReportApiController extends BladeController {
 
 	@GetMapping("/exportUserReportList")
 	@ApiOperationSupport(order = 2)
-	@Operation(summary = "导出客户出入金统计报表", produces = "application/octet-stream", description = "传入userReportVO")
+	@Operation(summary = "导出客户出入金统计报表", description = "传入userReportVO")
 	public void exportCountry(UserReportVO userReportVO, HttpServletResponse response) {
 		List<UserReportExportVO> userReportExportVOList = paymentReportService.selectUserReportExport(userReportVO);
 		ExcelUtil.export(response, "客户出入金统计报表" + DateUtil.time(), "客户出入金统计报表", userReportExportVOList, UserReportExportVO.class);
@@ -92,7 +92,7 @@ public class PaymentReportApiController extends BladeController {
 
 	@GetMapping("/exportChannelDepositReportList")
 	@ApiOperationSupport(order = 5)
-	@Operation(summary = "导出渠道入金结算报表", produces = "application/octet-stream", description = "传入channelDepositReportVO")
+	@Operation(summary = "导出渠道入金结算报表", description = "传入channelDepositReportVO")
 	public void exportChannelDepositReportList(@Valid ChannelDepositReportDTO channelDepositReportDTO, HttpServletResponse response) {
 		List<ChannelDepositReportExportVO> channelDepositReportExportVOList = paymentReportService.exportChannelDepositReportList(channelDepositReportDTO);
 		ExcelUtil.export(response, "渠道入金结算报表" + DateUtil.time(), "渠道入金结算报表", channelDepositReportExportVOList, ChannelDepositReportExportVO.class);
@@ -117,7 +117,7 @@ public class PaymentReportApiController extends BladeController {
 
 	@GetMapping("/exportChannelWithdrawalReportList")
 	@ApiOperationSupport(order = 8)
-	@Operation(summary = "导出渠道出金结算报表", produces = "application/octet-stream", description = "传入channelWithdrawalReportVO")
+	@Operation(summary = "导出渠道出金结算报表", description = "传入channelWithdrawalReportVO")
 	public void exportChannelWithdrawalReportList(@Valid ChannelWithdrawalReportDTO channelWithdrawalReportDTO, HttpServletResponse response) {
 		List<ChannelWithdrawalReportExportVO> channelWithdrawalReportExportVOList = paymentReportService.exportChannelWithdrawalReportList(channelWithdrawalReportDTO);
 		ExcelUtil.export(response, "渠道出金结算报表" + DateUtil.time(), "渠道出金结算报表", channelWithdrawalReportExportVOList, ChannelWithdrawalReportExportVO.class);
@@ -143,7 +143,7 @@ public class PaymentReportApiController extends BladeController {
 
 	@GetMapping("/exportPlatformReportList")
 	@ApiOperationSupport(order = 11)
-	@Operation(summary = "导出平台出入金核算报表导出", produces = "application/octet-stream", description = "传入platformDwReportVO")
+	@Operation(summary = "导出平台出入金核算报表导出", description = "传入platformDwReportVO")
 	public void exportPlatformReportList(@Valid PlatformDwReportDTO platformDwReportDTO, HttpServletResponse response) {
 		List<PlatformDwReportExportVO> platformDwReportExportVOList = paymentReportService.exportPlatformReportList(platformDwReportDTO);
 		ExcelUtil.export(response, "平台出入金核算报表" + DateUtil.time(), "平台出入金核算报表", platformDwReportExportVOList, PlatformDwReportExportVO.class);
@@ -177,7 +177,7 @@ public class PaymentReportApiController extends BladeController {
 
 	@GetMapping("/exportReceiveResourceReportList")
 	@ApiOperationSupport(order = 15)
-	@Operation(summary = "导出收款资源汇总报表", produces = "application/octet-stream", description = "传入platformDwReportVO")
+	@Operation(summary = "导出收款资源汇总报表", description = "传入platformDwReportVO")
 	public void exportReceiveResourceReportList(@Valid ResourceReportDTO resourceReportDTO, HttpServletResponse response) {
 		List<ResourceReportExportVO> receiveResourceReportList = paymentReportService.exportReceiveResourceReportList(resourceReportDTO);
 		ExcelUtil.export(response, "导出收款资源汇总报表" + DateUtil.time(), "导出收款资源汇总报表", receiveResourceReportList, ResourceReportExportVO.class);
