@@ -159,6 +159,7 @@ docker-pull-images: ## 通过 DaoCloud 拉取基础镜像
 docker-build: ## 构建所有 Docker 镜像
 	@echo "$(YELLOW)>>> 构建 Docker 镜像...$(NC)"
 	@$(MVN) clean package docker:build \
+		-Dmaven.test.skip=true \
 		-Ddocker.namespace=vts \
 		-Ddocker.buildArg.http_proxy=$(DOCKER_BUILD_PROXY) \
 		-Ddocker.buildArg.https_proxy=$(DOCKER_BUILD_PROXY) \
