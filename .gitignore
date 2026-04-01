@@ -42,3 +42,4 @@ script/docker-compose/logs/
 deploy/docker-compose/data/mysql/data/
 deploy/docker-compose/data/nacos/data/
 deploy/docker-compose/data/redis/data/
+deploy/docker-compose/data/rabbitmq/data/

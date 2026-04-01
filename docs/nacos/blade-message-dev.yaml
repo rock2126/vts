@@ -1,0 +1,7 @@
+# blade-message 消息类型与 RabbitMQ 配置（dev 环境：无 RabbitMQ，使用 websocketMqttSender 降级）
+message:
+  type:
+    # 可选: rabbitDirectSender, mqttSender, websocketMqttSender
+    # dev 环境无 RabbitMQ，使用 websocketMqttSender
+    name: websocketMqttSender
+    serve-rabbitmq: false

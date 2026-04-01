@@ -2,23 +2,32 @@
 import urllib.request
 import urllib.parse
 import json
+import os
 
 NACOS = "http://127.0.0.1:8848"
 NS = "vts-dev"
+
+# 脚本所在目录 (deploy/) 的上级即项目根目录
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+NACOS_DIR = os.path.join(ROOT, "docs", "nacos")
 
 # 1) No auth needed (NACOS_AUTH_ENABLE=false)
 print("Auth disabled, uploading directly...")
 
 # 2) Upload configs
 configs = [
-    ("blade.yaml", "yaml", "/Users/jong-un/vts-projects/docs/nacos/blade.yaml"),
-    ("blade-dev.yaml", "yaml", "/Users/jong-un/vts-projects/docs/nacos/blade-dev.yaml"),
+    ("blade.yaml",              "yaml", os.path.join(NACOS_DIR, "blade.yaml")),
+    ("blade-dev.yaml",          "yaml", os.path.join(NACOS_DIR, "blade-dev.yaml")),
     # Gateway looks for blade-gateway-dev.yaml; upload .json content under the .yaml dataId
-    ("blade-gateway-dev.yaml", "json", "/Users/jong-un/vts-projects/docs/nacos/routes/blade-gateway-dev.json"),
+    ("blade-gateway-dev.yaml",  "json", os.path.join(NACOS_DIR, "routes", "blade-gateway-dev.json")),
     # trade-websocket Netty WS server config
-    ("trade-websocket-dev.yaml", "yaml", "/Users/jong-un/vts-projects/docs/nacos/trade-websocket-dev.yaml"),
+    ("trade-websocket-dev.yaml","yaml", os.path.join(NACOS_DIR, "trade-websocket-dev.yaml")),
     # trade-listener WebSocket client config
-    ("trade-listener-dev.yaml", "yaml", "/Users/jong-un/vts-projects/docs/nacos/trade-listener-dev.yaml"),
+    ("trade-listener-dev.yaml", "yaml", os.path.join(NACOS_DIR, "trade-listener-dev.yaml")),
+    # blade-email OSS (Cloudflare R2 S3)
+    ("blade-email-dev.yaml",    "yaml", os.path.join(NACOS_DIR, "blade-email-dev.yaml")),
+    # blade-message message type
+    ("blade-message-dev.yaml",  "yaml", os.path.join(NACOS_DIR, "blade-message-dev.yaml")),
 ]
 
 for dataId, typ, path in configs:

@@ -14,7 +14,7 @@ spring:
     nacos:
       config:
         server-addr: 172.31.27.8:8848
-        namespace: mullet-dev
+        namespace: vts-dev
         file-extension: yaml
         shared-configs:
           - data-id: blade.yaml
@@ -23,6 +23,6 @@ spring:
             refresh: true
       discovery:
         server-addr: 172.31.27.8:8848
-        namespace: mullet-dev
+        namespace: vts-dev
         ip: 10.8.0.3
         port: 6300
