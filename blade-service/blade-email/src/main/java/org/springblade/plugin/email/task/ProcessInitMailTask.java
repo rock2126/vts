@@ -1,7 +1,7 @@
 package org.springblade.plugin.email.task;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springblade.core.cache.utils.CacheUtil;
@@ -18,6 +18,7 @@ import org.springblade.plugin.email.model.MailConn;
 import org.springblade.plugin.email.model.MailItem;
 import org.springblade.plugin.email.service.IEmailConfigService;
 import org.springblade.plugin.email.service.IEmailInboxService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springblade.plugin.email.service.IReceiverService;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -35,13 +36,14 @@ import static org.springblade.plugin.email.constant.EmailConstant.UID_KEY;
  */
 @Slf4j
 @Component
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class ProcessInitMailTask {
 
 	private final MailBuilder mailBuilder;
 	private final IEmailInboxService inboxService;
 	private final IEmailConfigService configService;
-	private final OssTemplate ossTemplate;
+	@Autowired(required = false)
+	private OssTemplate ossTemplate;
 
 	/**
 	 * 配置后初始化邮件列表
@@ -51,7 +53,6 @@ public class ProcessInitMailTask {
 		log.info("initInboxTask begin ------------");
 		process(Boolean.FALSE);
 	}
-
 
 	/**
 	 * 读取未读邮件

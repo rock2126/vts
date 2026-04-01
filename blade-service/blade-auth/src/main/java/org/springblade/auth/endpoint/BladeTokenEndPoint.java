@@ -36,11 +36,6 @@ import org.springblade.core.tool.utils.StringUtil;
 import org.springblade.core.tool.utils.WebUtil;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.common.OAuth2AccessToken;
-import org.springframework.security.oauth2.common.OAuth2RefreshToken;
-import org.springframework.security.oauth2.provider.AuthorizationRequest;
-import org.springframework.security.oauth2.provider.ClientDetailsService;
-import org.springframework.security.oauth2.provider.token.TokenStore;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.ModelAndView;
@@ -64,8 +59,6 @@ public class BladeTokenEndPoint {
 
 	private final BladeRedis bladeRedis;
 	private final JwtProperties jwtProperties;
-	private final ClientDetailsService clientDetailsService;
-	private final TokenStore tokenStore;
 
 	/**
 	 * 登录页面
@@ -77,16 +70,11 @@ public class BladeTokenEndPoint {
 	}
 
 	/**
-	 * 授权页面
+	 * 授权页面（简化，无需 OAuth2 客户端详情）
 	 */
 	@GetMapping("/oauth/confirm_access")
 	public ModelAndView confirm(HttpSession session, ModelAndView model) {
-		Object auth = session.getAttribute("authorizationRequest");
-		if (auth != null) {
-			AuthorizationRequest authorizationRequest = (AuthorizationRequest) auth;
-			model.addObject("client", clientDetailsService.loadClientByClientId(authorizationRequest.getClientId()));
-			model.addObject("principal", SecurityContextHolder.getContext().getAuthentication().getPrincipal());
-		}
+		model.addObject("principal", SecurityContextHolder.getContext().getAuthentication().getPrincipal());
 		model.setViewName("confirm");
 		return model;
 	}
@@ -126,16 +114,6 @@ public class BladeTokenEndPoint {
 		// 清空redis保存的token
 		if (user != null && jwtProperties.getState()) {
 			JwtUtil.removeAccessToken(user.getTenantId(), user.getClientId(), String.valueOf(user.getUserId()), token);
-		}
-		// 清空资源服务器保存的token
-		OAuth2AccessToken accessToken = tokenStore.readAccessToken(token);
-		OAuth2RefreshToken refreshToken = null;
-		if (accessToken != null && StringUtil.isNoneBlank(accessToken.getValue())) {
-			refreshToken = accessToken.getRefreshToken();
-			tokenStore.removeAccessToken(accessToken);
-		}
-		if (refreshToken != null && StringUtil.isNoneBlank(refreshToken.getValue())) {
-			tokenStore.removeRefreshToken(refreshToken);
 		}
 		return Kv.create().set("success", "true").set("msg", "success");
 	}

@@ -1,6 +1,9 @@
 server:
   port: 18000
 knife4j:
-  enableAggregation: true
-  cloud:
-    enable: true
+  setting:
+    enableSwaggerModels: false
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    display-operation-id: true

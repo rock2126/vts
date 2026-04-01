@@ -54,7 +54,7 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.security.oauth2.common.exceptions.UserDeniedAuthorizationException;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.trade.payment.LoginUserVO;
@@ -105,7 +105,7 @@ public class BladeUserDetailsServiceImpl implements UserDetailsService {
 		if (!userType.equals("agent")) {
 			R<List<String>> accountListR = userSearchClient.selectUserAccount(new SelectUserAccountVO(username, null));
 			if (!accountListR.isSuccess() || accountListR.getData() == null || accountListR.getData().size() == 0) {
-				throw new UserDeniedAuthorizationException(I18nUtil.language("auth.account_or_password_error"));
+				throw new BadCredentialsException(I18nUtil.language("auth.account_or_password_error"));
 			}
 			username = accountListR.getData().get(0);
 		} else {
@@ -114,10 +114,10 @@ public class BladeUserDetailsServiceImpl implements UserDetailsService {
 			R<LoginUserVO> userInfoVOR = userInfoClient.getUserAccount(userInfoReqDTO);
 			LoginUserVO loginUserVO = userInfoVOR.getData();
 			if (null == loginUserVO || StringUtils.isEmpty(loginUserVO.getUserUid())) {
-				throw new UserDeniedAuthorizationException(I18nUtil.language("auth.account_or_password_error"));
+				throw new BadCredentialsException(I18nUtil.language("auth.account_or_password_error"));
 			}
 			if (loginUserVO.getUserType().equals("1")) {
-				throw new UserDeniedAuthorizationException("此功能仅限代理用户使用，请先联系客服开通代理权限。");
+				throw new BadCredentialsException("此功能仅限代理用户使用，请先联系客服开通代理权限。");
 			}
 			username = loginUserVO.getUserUid();
 		}
@@ -131,11 +131,11 @@ public class BladeUserDetailsServiceImpl implements UserDetailsService {
 		String grantType = request.getParameter(TokenUtil.GRANT_TYPE_KEY);
 		// 判断租户请求头
 		if (StringUtil.isAllBlank(headerTenant, paramTenant)) {
-			throw new UserDeniedAuthorizationException(TokenUtil.TENANT_NOT_FOUND);
+			throw new BadCredentialsException(TokenUtil.TENANT_NOT_FOUND);
 		}
 		// 判断令牌合法性
 		if (!judgeRefreshToken(grantType, request)) {
-			throw new UserDeniedAuthorizationException(TokenUtil.TOKEN_NOT_PERMISSION);
+			throw new BadCredentialsException(TokenUtil.TOKEN_NOT_PERMISSION);
 		}
 		// 指定租户ID
 		String tenantId = StringUtils.isBlank(headerTenant) ? paramTenant : headerTenant;
@@ -143,16 +143,16 @@ public class BladeUserDetailsServiceImpl implements UserDetailsService {
 		int count = getFailCount(tenantId, username, userType);
 		int failCount = Func.toInt(ParamCache.getValue(FAIL_COUNT_VALUE + userType), FAIL_COUNT);
 		if (count >= failCount) {
-			throw new UserDeniedAuthorizationException(TokenUtil.USER_HAS_TOO_MANY_FAILS);
+			throw new BadCredentialsException(TokenUtil.USER_HAS_TOO_MANY_FAILS);
 		}
 		// 获取租户信息
 		R<Tenant> tenant = sysClient.getTenant(tenantId);
 		if (tenant.isSuccess()) {
 			if (TokenUtil.judgeTenant(tenant.getData())) {
-				throw new UserDeniedAuthorizationException(TokenUtil.USER_HAS_NO_TENANT_PERMISSION);
+				throw new BadCredentialsException(TokenUtil.USER_HAS_NO_TENANT_PERMISSION);
 			}
 		} else {
-			throw new UserDeniedAuthorizationException(TokenUtil.USER_HAS_NO_TENANT);
+			throw new BadCredentialsException(TokenUtil.USER_HAS_NO_TENANT);
 		}
 		// 远程调用返回数据
 		R<UserInfo> result;
@@ -177,7 +177,7 @@ public class BladeUserDetailsServiceImpl implements UserDetailsService {
 		if (userType.equals("agent")) {
 			UserInfo userInfo = result.getData();
 			if (null == userInfo) {
-				throw new UserDeniedAuthorizationException(I18nUtil.language("auth.account_or_password_error"));
+				throw new BadCredentialsException(I18nUtil.language("auth.account_or_password_error"));
 			}
 			// 成功则清除登录错误次数
 			delFailCount(tenantId, username, userType);
@@ -214,7 +214,7 @@ public class BladeUserDetailsServiceImpl implements UserDetailsService {
 			}
 			// 用户角色不存在
 			if (Func.isEmpty(userInfo.getRoles())) {
-				throw new UserDeniedAuthorizationException(TokenUtil.USER_HAS_NO_ROLE);
+				throw new BadCredentialsException(TokenUtil.USER_HAS_NO_ROLE);
 			}
 			// 多部门情况下指定单部门
 			if (Func.isNotEmpty(headerDept) && user.getDeptId().contains(headerDept)) {

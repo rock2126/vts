@@ -29,8 +29,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import springfox.documentation.annotations.ApiIgnore;
-
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
@@ -39,7 +37,6 @@ import java.io.IOException;
  *
  * @author Chill
  */
-@ApiIgnore
 @NonDS
 @Slf4j
 @RestController

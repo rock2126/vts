@@ -1,65 +1,37 @@
-knife4j:
-  cloud:
-    routes:
-      - name: 授权模块
-        uri: 192.168.5.202:8000
-        location: /blade-auth/v2/api-docs
-      - name: 系统模块
-        uri: 192.168.5.202:8000
-        location: /blade-system/v2/api-docs
-      - name: 资源模块
-        uri: 192.168.5.202:8000
-        location: /blade-resource/v2/api-docs
-#      - name: 工作台模块
-#        uri: 172.31.26.227:8000
-#        location: /blade-desk/v2/api-docs
-#      - name: 代码生成模块
-#        uri: 172.31.26.227:8000
-#        location: /blade-develop/v2/api-docs
-#      - name: 工作流模块
-#        uri: 172.31.26.227:8000
-#        location: /blade-flow/v2/api-docs
-
-      - name: 日志模块
-        uri: 192.168.5.202:8000
-        location: /blade-log/v2/api-docs
-      - name: 邮件模块
-        uri: 192.168.5.202:8000
-        location: /blade-email/v2/api-docs
-      - name: 消息模块
-        uri: 192.168.5.202:8000
-        location: /blade-message/v2/api-docs
-#      - name: websocket模块
-#        uri: 172.31.26.227:8000
-#        location: /blade-websocket/v2/api-docs
-      - name: License授权模块
-        uri: 192.168.5.202:8000
-        location: /blade-license/v2/api-docs
-
-      - name: 交易核心模块
-        uri: 192.168.5.202:8000
-        location: /trade-core/v2/api-docs
-      - name: CRM业务模块
-        uri: 192.168.5.202:8000
-        location: /trade-crm/v2/api-docs
-      - name: 行情中心模块
-        uri: 192.168.5.202:8000
-        location: /trade-market/v2/api-docs
-      - name: websocke模块
-        uri: 192.168.5.202:8000
-        location: /trade-websocket/v2/api-docs
-      - name: 跟单系统模块
-        uri: 192.168.5.202:8000
-        location: /trade-follow/v2/api-docs
-      - name: 运营系统模块
-        uri: 192.168.5.202:8000
-        location: /trade-operation/v2/api-docs
-      - name: 支付系统模块
-        uri: 192.168.5.202:8000
-        location: /trade-payment/v2/api-docs
-      - name: 代理商系统模块
-        uri: 192.168.5.202:8000
-        location: /trade-agent/v2/api-docs
-      - name: 活动系统模块
-        uri: 192.168.5.202:8000
-        location: /trade-activity/v2/api-docs
+springdoc:
+  swagger-ui:
+    urls:
+      - name: blade-auth
+        url: http://192.168.5.202:8000/blade-auth/v3/api-docs
+      - name: blade-system
+        url: http://192.168.5.202:8000/blade-system/v3/api-docs
+      - name: blade-resource
+        url: http://192.168.5.202:8000/blade-resource/v3/api-docs
+      - name: blade-log
+        url: http://192.168.5.202:8000/blade-log/v3/api-docs
+      - name: blade-email
+        url: http://192.168.5.202:8000/blade-email/v3/api-docs
+      - name: blade-message
+        url: http://192.168.5.202:8000/blade-message/v3/api-docs
+      - name: blade-license
+        url: http://192.168.5.202:8000/blade-license/v3/api-docs
+      - name: blade-license-admin
+        url: http://192.168.5.202:8000/blade-license-admin/v3/api-docs
+      - name: trade-core
+        url: http://192.168.5.202:8000/trade-core/v3/api-docs
+      - name: trade-crm
+        url: http://192.168.5.202:8000/trade-crm/v3/api-docs
+      - name: trade-market
+        url: http://192.168.5.202:8000/trade-market/v3/api-docs
+      - name: trade-websocket
+        url: http://192.168.5.202:8000/trade-websocket/v3/api-docs
+      - name: trade-follow
+        url: http://192.168.5.202:8000/trade-follow/v3/api-docs
+      - name: trade-operation
+        url: http://192.168.5.202:8000/trade-operation/v3/api-docs
+      - name: trade-payment
+        url: http://192.168.5.202:8000/trade-payment/v3/api-docs
+      - name: trade-agent
+        url: http://192.168.5.202:8000/trade-agent/v3/api-docs
+      - name: trade-activity
+        url: http://192.168.5.202:8000/trade-activity/v3/api-docs

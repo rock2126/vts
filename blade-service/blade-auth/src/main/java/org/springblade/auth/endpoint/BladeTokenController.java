@@ -1,0 +1,290 @@
+package org.springblade.auth.endpoint;
+
+import io.jsonwebtoken.Jwts;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import me.zhyd.oauth.model.AuthCallback;
+import me.zhyd.oauth.model.AuthResponse;
+import me.zhyd.oauth.model.AuthUser;
+import me.zhyd.oauth.request.AuthRequest;
+import org.springblade.auth.constant.AuthConstant;
+import org.springblade.auth.service.BladeClientService;
+import org.springblade.auth.service.BladeUserDetails;
+import org.springblade.auth.service.BladeUserDetailsServiceImpl;
+import org.springblade.auth.utils.TokenUtil;
+import org.springblade.common.cache.CacheNames;
+import org.springblade.core.jwt.JwtUtil;
+import org.springblade.core.jwt.props.JwtProperties;
+import org.springblade.core.redis.cache.BladeRedis;
+import org.springblade.core.social.props.SocialProperties;
+import org.springblade.core.social.utils.SocialUtil;
+import org.springblade.core.tenant.annotation.NonDS;
+import org.springblade.core.tool.api.R;
+import org.springblade.core.tool.support.Kv;
+import org.springblade.core.tool.utils.BeanUtil;
+import org.springblade.core.tool.utils.Func;
+import org.springblade.core.tool.utils.StringUtil;
+import org.springblade.core.tool.utils.WebUtil;
+import org.springblade.system.entity.User;
+import org.springblade.system.entity.UserInfo;
+import org.springblade.system.entity.UserOauth;
+import org.springblade.system.feign.IUserClient;
+import org.springframework.http.HttpHeaders;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import jakarta.servlet.http.HttpServletRequest;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.Base64;
+import java.util.Date;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
+
+/**
+ * 自定义 Token 颁发端点（替代 spring-security-oauth2 的 /oauth/token）
+ * 支持 grant_type: captcha / social / refresh_token / password
+ */
+@NonDS
+@Slf4j
+@RestController
+@AllArgsConstructor
+@Tag(name = "Token颁发接口")
+public class BladeTokenController {
+
+	private static final String GRANT_CAPTCHA = "captcha";
+	private static final String GRANT_SOCIAL = "social";
+	private static final String GRANT_REFRESH = "refresh_token";
+	private static final String GRANT_PASSWORD = "password";
+	private static final int AUTH_SUCCESS_CODE = 2000;
+
+	private final BladeClientService bladeClientService;
+	private final BladeUserDetailsServiceImpl userDetailsService;
+	private final BladeRedis bladeRedis;
+	private final IUserClient userClient;
+	private final SocialProperties socialProperties;
+	private final JwtProperties jwtProperties;
+	private final PasswordEncoder passwordEncoder;
+
+	@PostMapping("/oauth/token")
+	@Operation(summary = "Token颁发", description = "grant_type: captcha / social / refresh_token / password")
+	public Kv token(HttpServletRequest request,
+					@RequestParam("grant_type") String grantType,
+					@RequestParam(value = "username", required = false) String username,
+					@RequestParam(value = "password", required = false) String password,
+					@RequestParam(value = "refresh_token", required = false) String refreshToken,
+					@RequestParam(value = "source", required = false) String source,
+					@RequestParam(value = "code", required = false) String code,
+					@RequestParam(value = "state", required = false) String state) {
+
+		// 1. 从 Basic Auth 头获取 client 凭证
+		Map<String, Object> client = authenticateClient(request);
+
+		// 2. 按 grant type 处理
+		return switch (grantType) {
+			case GRANT_CAPTCHA -> handleCaptchaGrant(request, client, username, password);
+			case GRANT_PASSWORD -> handlePasswordGrant(request, client, username, password);
+			case GRANT_SOCIAL -> handleSocialGrant(request, client, source, code, state);
+			case GRANT_REFRESH -> handleRefreshGrant(request, client, refreshToken);
+			default -> throw new BadCredentialsException("Unsupported grant_type: " + grantType);
+		};
+	}
+
+	// --------------------------------------------------
+	// grant type handlers
+	// --------------------------------------------------
+
+	private Kv handleCaptchaGrant(HttpServletRequest request, Map<String, Object> client,
+								  String username, String password) {
+		// 校验验证码
+		String captchaKey = request.getHeader(TokenUtil.CAPTCHA_HEADER_KEY);
+		String captchaCode = request.getHeader(TokenUtil.CAPTCHA_HEADER_CODE);
+		String redisCode = bladeRedis.get(CacheNames.CAPTCHA_KEY + captchaKey);
+		if (!StringUtil.equalsIgnoreCase(redisCode, captchaCode)) {
+			throw new BadCredentialsException(TokenUtil.CAPTCHA_NOT_CORRECT);
+		}
+		bladeRedis.del(CacheNames.CAPTCHA_KEY + captchaKey);
+		return handlePasswordGrant(request, client, username, password);
+	}
+
+	private Kv handlePasswordGrant(HttpServletRequest request, Map<String, Object> client,
+								   String username, String password) {
+		if (StringUtil.isBlank(username) || StringUtil.isBlank(password)) {
+			throw new BadCredentialsException("username and password are required");
+		}
+		// 加载并校验用户（BladeUserDetailsServiceImpl 负责多租户、失败次数等逻辑）
+		UserDetails userDetails;
+		try {
+			userDetails = userDetailsService.loadUserByUsername(username);
+		} catch (UsernameNotFoundException e) {
+			throw new BadCredentialsException(e.getMessage());
+		}
+		if (!passwordEncoder.matches(password, userDetails.getPassword())) {
+			throw new BadCredentialsException("Bad credentials");
+		}
+		return buildTokenResponse(client, (BladeUserDetails) userDetails, getClientId(request));
+	}
+
+	private Kv handleSocialGrant(HttpServletRequest request, Map<String, Object> client,
+								 String sourceParam, String code, String state) {
+		String tenantId = Func.toStr(request.getHeader(TokenUtil.TENANT_HEADER_KEY), TokenUtil.DEFAULT_TENANT_ID);
+		// 匹配别名
+		String resolvedSource = socialProperties.getAlias().getOrDefault(sourceParam, sourceParam);
+
+		AuthRequest authRequest = SocialUtil.getAuthRequest(resolvedSource, socialProperties);
+		AuthCallback callback = new AuthCallback();
+		callback.setCode(code);
+		callback.setState(state);
+		AuthResponse<?> authResponse = authRequest.login(callback);
+		if (authResponse.getCode() != AUTH_SUCCESS_CODE) {
+			throw new BadCredentialsException("social grant failure: " + authResponse.getMsg());
+		}
+		AuthUser authUser = (AuthUser) authResponse.getData();
+
+		UserOauth userOauth = Objects.requireNonNull(BeanUtil.copy(authUser, UserOauth.class));
+		userOauth.setSource(authUser.getSource());
+		userOauth.setTenantId(tenantId);
+		userOauth.setUuid(authUser.getUuid());
+
+		R<UserInfo> result = userClient.userAuthInfo(userOauth);
+		if (!result.isSuccess()) {
+			throw new BadCredentialsException("social grant failure, feign client error");
+		}
+		User user = result.getData().getUser();
+		if (user == null || user.getId() == null) {
+			throw new BadCredentialsException("social grant failure, user is null");
+		}
+
+		BladeUserDetails bladeUserDetails = new BladeUserDetails(
+				user.getId(), tenantId, result.getData().getOauthId(),
+				user.getName(), user.getRealName(), user.getDeptId(), user.getPostId(),
+				user.getRoleId(), Func.join(result.getData().getRoles()),
+				Func.toStr(userOauth.getAvatar(), TokenUtil.DEFAULT_AVATAR),
+				userOauth.getUsername(), AuthConstant.ENCRYPT + user.getPassword(),
+				result.getData().getDetail(), true, true, true, true,
+				AuthorityUtils.commaSeparatedStringToAuthorityList(Func.join(result.getData().getRoles())));
+
+		return buildTokenResponse(client, bladeUserDetails, getClientId(request));
+	}
+
+	private Kv handleRefreshGrant(HttpServletRequest request, Map<String, Object> client, String refreshTokenStr) {
+		if (StringUtil.isBlank(refreshTokenStr)) {
+			throw new BadCredentialsException("refresh_token is required");
+		}
+		// 解析 refresh token
+		var claims = JwtUtil.parseJWT(refreshTokenStr);
+		if (claims == null) {
+			throw new BadCredentialsException("Invalid refresh_token");
+		}
+		String username = claims.getSubject();
+		UserDetails userDetails;
+		try {
+			userDetails = userDetailsService.loadUserByUsername(username);
+		} catch (UsernameNotFoundException e) {
+			throw new BadCredentialsException(e.getMessage());
+		}
+		return buildTokenResponse(client, (BladeUserDetails) userDetails, getClientId(request));
+	}
+
+	// --------------------------------------------------
+	// helpers
+	// --------------------------------------------------
+
+	/**
+	 * 从 Authorization: Basic xxx 头中校验客户端凭证
+	 */
+	private Map<String, Object> authenticateClient(HttpServletRequest request) {
+		String auth = request.getHeader(HttpHeaders.AUTHORIZATION);
+		if (auth == null || !auth.startsWith("Basic ")) {
+			throw new BadCredentialsException("Missing client credentials in Authorization header");
+		}
+		String decoded = new String(Base64.getDecoder().decode(auth.substring(6)), StandardCharsets.UTF_8);
+		int colon = decoded.indexOf(':');
+		if (colon < 0) throw new BadCredentialsException("Invalid Basic Auth header");
+		String clientId = decoded.substring(0, colon);
+		String clientSecret = decoded.substring(colon + 1);
+
+		Map<String, Object> client = bladeClientService.authenticate(clientId, clientSecret);
+		if (client == null) {
+			throw new BadCredentialsException("Invalid client_id or client_secret");
+		}
+		return client;
+	}
+
+	private String getClientId(HttpServletRequest request) {
+		return TokenUtil.getClientIdFromHeader();
+	}
+
+	/**
+	 * 构建 JWT access token + refresh token 并组装响应
+	 */
+	private Kv buildTokenResponse(Map<String, Object> client, BladeUserDetails user, String clientId) {
+		int accessExpiresIn = bladeClientService.getAccessTokenValidity(client);
+		int refreshExpiresIn = bladeClientService.getRefreshTokenValidity(client);
+		String scope = bladeClientService.getScope(client);
+
+		String accessToken = buildJwt(user, clientId, accessExpiresIn, false);
+		String refreshToken = buildJwt(user, clientId, refreshExpiresIn, true);
+
+		// Redis token state tracking
+		if (jwtProperties.getState()) {
+			String tenantId = user.getTenantId();
+			String userId = Func.toStr(user.getUserId());
+			JwtUtil.addAccessToken(tenantId, clientId, userId, accessToken, accessExpiresIn);
+			if (jwtProperties.getSingle()) {
+				JwtUtil.addRefreshToken(tenantId, clientId, userId, refreshToken, refreshExpiresIn);
+			}
+		}
+
+		return Kv.create()
+				.set("access_token", accessToken)
+				.set("token_type", "bearer")
+				.set("refresh_token", refreshToken)
+				.set("expires_in", accessExpiresIn - 1)
+				.set("scope", scope);
+	}
+
+	private String buildJwt(BladeUserDetails user, String clientId, int expiresInSeconds, boolean isRefresh) {
+		Date now = new Date();
+		Date expiry = new Date(now.getTime() + expiresInSeconds * 1000L);
+
+		var builder = Jwts.builder()
+				.id(UUID.randomUUID().toString())
+				.subject(user.getUsername())
+				.issuedAt(now)
+				.expiration(expiry)
+				.signWith(JwtUtil.getSecretKey());
+
+		if (!isRefresh) {
+			// 写入 blade 标准 claims（与 BladeJwtTokenEnhancer 保持一致）
+			builder
+					.claim("client_id", clientId)
+					.claim("user_id", Func.toStr(user.getUserId()))
+					.claim("dept_id", Func.toStr(user.getDeptId()))
+					.claim("post_id", Func.toStr(user.getPostId()))
+					.claim("role_id", Func.toStr(user.getRoleId()))
+					.claim("tenant_id", user.getTenantId())
+					.claim("oauth_id", Func.toStr(user.getOauthId()))
+					.claim("account", user.getAccount())
+					.claim("user_name", user.getUsername())
+					.claim("nick_name", user.getName())
+					.claim("real_name", user.getRealName())
+					.claim("role_name", user.getRoleName())
+					.claim("avatar", user.getAvatar())
+					.claim("detail", user.getDetail())
+					.claim("license", "powered by bladex");
+		}
+		return builder.compact();
+	}
+}

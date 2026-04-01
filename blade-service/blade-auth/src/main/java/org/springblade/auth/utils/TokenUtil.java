@@ -25,8 +25,6 @@ import org.springblade.core.tool.jackson.JsonUtil;
 import org.springblade.core.tool.utils.*;
 import org.springblade.system.entity.Tenant;
 import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.oauth2.common.exceptions.UnapprovedClientAuthenticationException;
-import org.springframework.security.oauth2.common.exceptions.UserDeniedAuthorizationException;
 
 import java.util.Base64;
 import java.util.Calendar;
@@ -102,7 +100,7 @@ public class TokenUtil {
 	public static String[] extractAndDecodeHeader() {
 		String header = WebUtil.getRequest().getHeader(TokenUtil.HEADER_KEY);
 		if (header == null || !header.startsWith(TokenUtil.HEADER_PREFIX)) {
-			throw new UnapprovedClientAuthenticationException("请求头中无client信息");
+			throw new BadCredentialsException("请求头中无client信息");
 		}
 
 		byte[] base64Token = header.substring(6).getBytes(Charsets.UTF_8_NAME);
@@ -163,7 +161,7 @@ public class TokenUtil {
 	 */
 	public static boolean judgeTenant(Tenant tenant) {
 		if (tenant == null || tenant.getId() == null) {
-			throw new UserDeniedAuthorizationException(TokenUtil.USER_HAS_NO_TENANT);
+			throw new BadCredentialsException(TokenUtil.USER_HAS_NO_TENANT);
 		}
 		if (StringUtil.equalsIgnoreCase(tenant.getTenantId(), BladeConstant.ADMIN_TENANT_ID)) {
 			return false;
@@ -175,7 +173,7 @@ public class TokenUtil {
 			expireTime = JsonUtil.parse(decrypt, Tenant.class).getExpireTime();
 		}
 		if (expireTime != null && expireTime.before(DateUtil.now())) {
-			throw new UserDeniedAuthorizationException(TokenUtil.USER_HAS_NO_TENANT_PERMISSION);
+			throw new BadCredentialsException(TokenUtil.USER_HAS_NO_TENANT_PERMISSION);
 		}
 		return false;
 	}
