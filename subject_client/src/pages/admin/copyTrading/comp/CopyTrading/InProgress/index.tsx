@@ -11,7 +11,7 @@ import { ModalLoading } from '@/components/Base/Lottie/Loading'
 import { DEFAULT_PAGE_SIZE } from '@/constants'
 import { useStores } from '@/context/mobxProvider'
 import { IOrder } from '@/models/takers'
-import { getTradeSocialFolloerManagementInProgress, postTradeSocialFolloerClose } from '@/services/api/tradeSocial/follower'
+import { getTradeSocialFollowerManagementInProgress, postTradeSocialFollowerClose } from '@/services/api/tradeSocial/subscriber'
 import { colorTextPrimary } from '@/theme/theme.config'
 import { message } from '@/utils/message'
 import { push } from '@/utils/navigator'
@@ -47,7 +47,7 @@ export default ({ active, toSquare }: { active: boolean; toSquare: VoidFunction 
   const [size, setSize] = useState(DEFAULT_PAGE_SIZE)
   const [current, setCurrent] = useState(1)
 
-  const { run, loading } = useRequest(getTradeSocialFolloerManagementInProgress, {
+  const { run, loading } = useRequest(getTradeSocialFollowerManagementInProgress, {
     manual: true,
     onSuccess(data, params) {
       if (data?.data) {
@@ -87,7 +87,7 @@ export default ({ active, toSquare }: { active: boolean; toSquare: VoidFunction 
     }
 
     setTimeout(() => {
-      postTradeSocialFolloerClose({
+      postTradeSocialFollowerClose({
         followerId
       })
         .then((res) => {

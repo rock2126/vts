@@ -1,6 +1,6 @@
 declare namespace TradeSocialFollower {
   /**
-   * api: getTradeSocialFolloerManagementInProgress / getTradeSocialFolloerManagementEnd
+   * api: getTradeSocialFollowerManagementInProgress / getTradeSocialFollowerManagementEnd
    * 跟单管理 - 进行中 / 已结束
    */
   type ManagementParams = {
@@ -19,7 +19,7 @@ declare namespace TradeSocialFollower {
     // [property: string]: any;
   }
   /**
-   * api: getTradeSocialFolloerManagementInProgress
+   * api: getTradeSocialFollowerManagementInProgress
    * 跟单管理 - 进行中
    */
   type ManagementInProgressItem = {
@@ -60,7 +60,7 @@ declare namespace TradeSocialFollower {
   }
 
   /**
-   * api: getTradeSocialFolloerManagementEnd
+   * api: getTradeSocialFollowerManagementEnd
    * 跟单管理-已结束
    */
   type ManagementEndItem = {
@@ -109,7 +109,7 @@ declare namespace TradeSocialFollower {
   }
 
   /**
-   * api: getTradeSocialFolloerManagementHistory
+   * api: getTradeSocialFollowerManagementHistory
    * 跟单管理 - 历史仓位
    */
   type ManagementHistoryItem = {
@@ -212,7 +212,7 @@ declare namespace TradeSocialFollower {
     [property: string]: any
   }
   /**
-   * api: postTradeSocialFolloerSave
+   * api: postTradeSocialFollowerSave
    * 跟单人 - 申请跟单 （跟单设置）
    */
   type SaveParams = {
@@ -256,7 +256,7 @@ declare namespace TradeSocialFollower {
   }
 
   /**
-   * api: getTradeSocialFolloerHistoryFollowerOrder
+   * api: getTradeSocialFollowerHistoryFollowerOrder
    * 跟单人 - 历史跟单
    */
   type HistoryFollowerOrderItem = {

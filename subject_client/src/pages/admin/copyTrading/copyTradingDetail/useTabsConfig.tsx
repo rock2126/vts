@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react'
 
 import Tags from '@/components/Admin/Tags'
 import { CURRENCY, DEFAULT_PAGE_SIZE } from '@/constants'
-import { getTradeSocialFolloerCurrentFollowerOrder, getTradeSocialFolloerHistoryFollowerOrder } from '@/services/api/tradeSocial/follower'
+import { getTradeSocialFollowerCurrentFollowerOrder, getTradeSocialFollowerHistoryFollowerOrder } from '@/services/api/tradeSocial/subscriber'
 import { formatNum, getColorClass } from '@/utils'
 
 import TabTable from '../comp/TabsTable/Table'
@@ -182,7 +182,7 @@ export const useTabsConfig = ({ followerId, leadId, defaultTabKey }: { followerI
 
   const [loading, setLoading] = useState(false)
 
-  const { run: tab1 } = useRequest(getTradeSocialFolloerCurrentFollowerOrder, {
+  const { run: tab1 } = useRequest(getTradeSocialFollowerCurrentFollowerOrder, {
     manual: true,
     onBefore: () => {
       setLoading(true)
@@ -207,7 +207,7 @@ export const useTabsConfig = ({ followerId, leadId, defaultTabKey }: { followerI
     }
   }, [tabKey, followerId, leadId, size, current])
 
-  const { run: tab2 } = useRequest(getTradeSocialFolloerHistoryFollowerOrder, {
+  const { run: tab2 } = useRequest(getTradeSocialFollowerHistoryFollowerOrder, {
     manual: true,
     onBefore: () => {
       setLoading(true)

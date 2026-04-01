@@ -117,7 +117,7 @@ export default function CopyTradingManagement() {
             </div>
             {/* 操作区 */}
             <div className="flex flex-col gap-3.5">
-              <img src="/img/follow-icon.png" width={270} height={232} />
+              <img src="/img/social-icon.png" width={270} height={232} />
             </div>
           </div>
           {/* 表格数据 */}

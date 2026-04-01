@@ -9,7 +9,7 @@ import { CURRENCY } from '@/constants'
 import { useStores } from '@/context/mobxProvider'
 import { useUpdateSocialStatus } from '@/hooks/useUpdateSocialStatus'
 import { IOrderTakerState } from '@/models/takers'
-import { getTradeSocialFollowerDetail, postTradeSocialFolloerClose } from '@/services/api/tradeSocial/follower'
+import { getTradeSocialFollowerDetail, postTradeSocialFollowerClose } from '@/services/api/tradeSocial/subscriber'
 import { getTradeSocialLeadDetail } from '@/services/api/tradeSocial/lead'
 import { colorTextPrimary } from '@/theme/theme.config'
 import { message } from '@/utils/message'
@@ -171,7 +171,7 @@ export default function copyTradingDetail() {
     }
 
     setTimeout(() => {
-      postTradeSocialFolloerClose({
+      postTradeSocialFollowerClose({
         followerId
       })
         .then((res) => {

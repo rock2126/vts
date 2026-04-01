@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { ModalLoading } from '@/components/Base/Lottie/Loading'
 import { CURRENCY } from '@/constants'
-import { getTradeSocialFollowerDetail, postTradeSocialFolloerSave } from '@/services/api/tradeSocial/follower'
+import { getTradeSocialFollowerDetail, postTradeSocialFollowerSave } from '@/services/api/tradeSocial/subscriber'
 import { getTradeSocialLeadDetail } from '@/services/api/tradeSocial/lead'
 import { formatNum } from '@/utils'
 import { message } from '@/utils/message'
@@ -158,7 +158,7 @@ export default ({ leadId, trigger, open, onOpenChange, onConfirm, followerId, re
       ...values,
       guaranteedAmountRatio: values.guaranteedAmountRatio
     }
-    postTradeSocialFolloerSave(params)
+    postTradeSocialFollowerSave(params)
       .then((res) => {
         if (res.success) {
           onConfirm?.({
@@ -235,7 +235,7 @@ export default ({ leadId, trigger, open, onOpenChange, onConfirm, followerId, re
             )}
             <div className=" w-[227px] h-[202px] bg-[url('/img/modal-bg.png')] bg-[length:100%_100%] flex items-center justify-center -mt-2">
               <div className=" flex flex-col items-center gap-1">
-                <img src="/img/follow-icon.png" width={188} height={150} className="-mt-14" />
+                <img src="/img/social-icon.png" width={188} height={150} className="-mt-14" />
                 <div className="flex flex-row justify-between gap-20">
                   <div className="flex flex-col gap-2 w-24 items-center">
                     <span className=" text-lg leading-5 !font-dingpro-medium text-primary">{formatNum(lead?.profitSharingRatio)}%</span>

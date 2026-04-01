@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 
 import StandardTable, { Instance, IStandardTableProps } from '@/components/Admin/StandardTable'
-import { tradeSocialFollowerHistoryFollowerOrder } from '@/services/api/tradeSocial/follower'
+import { tradeSocialFollowerHistoryFollowerOrder } from '@/services/api/tradeSocial/subscriber'
 
 export default ({
   id,

@@ -9,7 +9,7 @@ import Empty from '@/components/Base/Empty'
 import Iconfont from '@/components/Base/Iconfont'
 import { DEFAULT_PAGE_SIZE } from '@/constants'
 import { useStores } from '@/context/mobxProvider'
-import { getTradeSocialFolloerManagementHistory } from '@/services/api/tradeSocial/follower'
+import { getTradeSocialFollowerManagementHistory } from '@/services/api/tradeSocial/subscriber'
 import { colorTextPrimary } from '@/theme/theme.config'
 
 import TabTable from '../../TabsTable/Table'
@@ -27,7 +27,7 @@ export default ({ active, toSquare }: { active: boolean; toSquare: VoidFunction 
   const [size, setSize] = useState(DEFAULT_PAGE_SIZE)
   const [current, setCurrent] = useState(1)
 
-  const { run, loading } = useRequest(getTradeSocialFolloerManagementHistory, {
+  const { run, loading } = useRequest(getTradeSocialFollowerManagementHistory, {
     manual: true,
     onSuccess(data, params) {
       if (data?.data) {
