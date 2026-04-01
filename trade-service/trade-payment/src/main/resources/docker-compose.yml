@@ -18,7 +18,7 @@ services:
       - ./blade-admin:/data
       - ./blade-admin/logs:/logs
       - ./blade-admin/files:/files
-    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=vts-dev --spring.cloud.nacos.config.namespace=vts-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
     privileged: true
     restart: always
     logging:
@@ -43,7 +43,7 @@ services:
       - ./blade-swagger:/data
       - ./blade-swagger/logs:/logs
       - ./blade-swagger/files:/files
-    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=vts-dev --spring.cloud.nacos.config.namespace=vts-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
     privileged: true
     restart: always
     logging:
@@ -67,7 +67,7 @@ services:
       - ./blade-gateway:/data
       - ./blade-gateway/logs:/logs
       - ./blade-gateway/files:/files
-    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=vts-dev --spring.cloud.nacos.config.namespace=vts-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
     privileged: true
     restart: always
     logging:
@@ -92,7 +92,7 @@ services:
       - ./blade-auth:/data
       - ./blade-auth/logs:/logs
       - ./blade-auth/files:/files
-    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=vts-dev --spring.cloud.nacos.config.namespace=vts-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
     privileged: true
     restart: always
     logging:
@@ -117,7 +117,7 @@ services:
       - ./blade-log:/data
       - ./blade-log/logs:/logs
       - ./blade-log/files:/files
-    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=vts-dev --spring.cloud.nacos.config.namespace=vts-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
     privileged: true
     restart: always
     logging:
@@ -141,7 +141,7 @@ services:
       - ./blade-system:/data
       - ./blade-system/logs:/logs
       - ./blade-system/files:/files
-    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=vts-dev --spring.cloud.nacos.config.namespace=vts-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
     privileged: true
     restart: always
     logging:
@@ -165,7 +165,7 @@ services:
       - ./blade-resource:/data
       - ./blade-resource/logs:/logs
       - ./blade-resource/files:/files
-    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=vts-dev --spring.cloud.nacos.config.namespace=vts-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
     privileged: true
     restart: always
     logging:
@@ -193,7 +193,7 @@ services:
       - ./blade-email:/data
       - ./blade-email/logs:/logs
       - ./blade-email/files:/files
-    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=vts-dev --spring.cloud.nacos.config.namespace=vts-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
     privileged: true
     restart: always
     logging:
@@ -217,7 +217,7 @@ services:
       - ./blade-message:/data
       - ./blade-message/logs:/logs
       - ./blade-message/files:/files
-    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=vts-dev --spring.cloud.nacos.config.namespace=vts-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
     privileged: true
     restart: always
     logging:
@@ -243,7 +243,7 @@ services:
       - ./blade-license:/data
       - ./blade-license/logs:/logs
       - ./blade-license/files:/files
-    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=vts-dev --spring.cloud.nacos.config.namespace=vts-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
     privileged: true
     restart: always
     logging:
@@ -272,7 +272,7 @@ services:
       - ./trade-core:/data
       - ./trade-core/logs:/logs
       - ./trade-core/files:/files
-    command: --spring.profiles.active=prod --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-prod --spring.cloud.nacos.config.namespace=stellux-prod --spring.cloud.nacos.discovery.ip=192.168.5.201
+    command: --spring.profiles.active=prod --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=vts-prod --spring.cloud.nacos.config.namespace=vts-prod --spring.cloud.nacos.discovery.ip=192.168.5.201
     privileged: true
     restart: always
     logging:
@@ -297,7 +297,7 @@ services:
       - ./trade-crm:/data
       - ./trade-crm/logs:/logs
       - ./trade-crm/files:/files
-    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=vts-dev --spring.cloud.nacos.config.namespace=vts-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
     privileged: true
     restart: always
     logging:
@@ -322,7 +322,7 @@ services:
       - ./trade-payment:/data
       - ./trade-payment/logs:/logs
       - ./trade-payment/files:/files
-    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=vts-dev --spring.cloud.nacos.config.namespace=vts-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
     privileged: true
     restart: always
     logging:
@@ -349,7 +349,7 @@ services:
       - ./trade-market:/data
       - ./trade-market/logs:/logs
       - ./trade-market/files:/files
-    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=vts-dev --spring.cloud.nacos.config.namespace=vts-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
     privileged: true
     restart: always
     logging:
@@ -375,7 +375,7 @@ services:
       - ./trade-websocket:/data
       - ./trade-websocket/logs:/logs
       - ./trade-websocket/files:/files
-    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=vts-dev --spring.cloud.nacos.config.namespace=vts-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
     privileged: true
     restart: always
     logging:
@@ -401,7 +401,7 @@ services:
       - ./trade-follow:/data
       - ./trade-follow/logs:/logs
       - ./trade-follow/files:/files
-    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=vts-dev --spring.cloud.nacos.config.namespace=vts-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
     privileged: true
     restart: always
     logging:
@@ -426,7 +426,7 @@ services:
       - ./trade-operation:/data
       - ./trade-operation/logs:/logs
       - ./trade-operation/files:/files
-    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=vts-dev --spring.cloud.nacos.config.namespace=vts-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
     privileged: true
     restart: always
     logging:
@@ -456,7 +456,7 @@ services:
       - ./trade-listener:/data
       - ./trade-listener/logs:/logs
       - ./trade-listener/files:/files
-    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=vts-dev --spring.cloud.nacos.config.namespace=vts-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
     privileged: true
     restart: always
     logging:
@@ -485,7 +485,7 @@ services:
       - ./ds-huobi:/data
       - ./ds-huobi/logs:/logs
       - ./ds-huobi/files:/files
-    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=vts-dev --spring.cloud.nacos.config.namespace=vts-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
     privileged: true
     restart: always
     logging:
@@ -508,7 +508,7 @@ services:
       - ./ds-binance:/data
       - ./ds-binance/logs:/logs
       - ./ds-binance/files:/files
-    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=vts-dev --spring.cloud.nacos.config.namespace=vts-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
     privileged: true
     restart: always
     logging:
@@ -531,7 +531,7 @@ services:
       - ./ds-mt5:/data
       - ./ds-mt5/logs:/logs
       - ./ds-mt5/files:/files
-    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=stellux-dev --spring.cloud.nacos.config.namespace=stellux-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
+    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=vts-dev --spring.cloud.nacos.config.namespace=vts-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
     privileged: true
     restart: always
     logging:

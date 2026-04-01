@@ -1,10 +1,10 @@
 {
   "name": "Stellux",
   "platform": "sux",
-  "websiteUrl": "www.stellux.io",
+  "websiteUrl": "www.vts.io",
   "CLIENT_ID": "StelluxTrader-manager",
-  "CLIENT_SECRET": "stellux_trader_manager_secret",
+  "CLIENT_SECRET": "vts_trader_manager_secret",
   "REGISTER_APP_CODE": "123456",
-  "ws": "wss://websocket-test.stellux.io/websocketServer",
-  "imgDomain": "https://file-test.stellux.io/trade/"
+  "ws": "wss://websocket-test.vts.io/websocketServer",
+  "imgDomain": "https://file-test.vts.io/trade/"
 }

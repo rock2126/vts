@@ -57,7 +57,7 @@ public class PublicApiController {
 	/**
 	 * 获取StelluX网站文章 详情
 	 */
-	@GetMapping("/stellux/website/{id}")
+	@GetMapping("/vts/website/{id}")
 	@ApiOperationSupport(order = 10)
 	@Operation(summary = "获取StelluX网站文章详情", description = "传入id")
 	public R<WebsiteVO> detail(@PathVariable("id") Long id) {
@@ -68,7 +68,7 @@ public class PublicApiController {
 	/**
 	 * 获取StelluX网站文章 列表
 	 */
-	@GetMapping("/stellux/website/list")
+	@GetMapping("/vts/website/list")
 	@ApiOperationSupport(order = 20)
 	@Operation(summary = "获取StelluX网站文章列表", description = "传入")
 	public R<IPage<WebsiteVO>> list(@ApiIgnore @RequestParam Map<String, Object> website, Query query) {

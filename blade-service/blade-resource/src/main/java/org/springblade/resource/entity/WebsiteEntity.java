@@ -33,7 +33,7 @@ import java.io.Serializable;
  * @since 2025-07-09
  */
 @Data
-@TableName("stellux_website")
+@TableName("vts_website")
 @Schema(description = "Website对象")
 public class WebsiteEntity implements Serializable {
 

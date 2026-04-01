@@ -112,7 +112,7 @@
                     <!-- <excludes>null</excludes> 排除的类名(可为空,多个用","分割) -->
                     <libjars>blade-*.jar, trade-*.jar</libjars> <!-- jar/war包lib下要加密jar文件名(可为空,多个用","分割) -->
                     <!-- <classpath>null</classpath> 外部依赖的jar目录，例如/tomcat/lib(可为空,多个用","分割) -->
-                    <password>stellux</password> <!-- 加密打包之后pom.xml会被删除，不用担心在jar包里找到此密码 -->
+                    <password>vts</password> <!-- 加密打包之后pom.xml会被删除，不用担心在jar包里找到此密码 -->
                     <!-- <code>6A694481C2A5925E7739A39C462FDC40D41D8CD98F00B204E9800998ECF8427ED41D8CD98F00B204E9800998ECF8427E</code>--> <!-- 绑定机器码(仅允许再该机器码的服务器上运行) 【现绑定开发环境服务器】-->
                 </configuration>
                 <executions>
