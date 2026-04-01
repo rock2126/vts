@@ -1,4 +1,3 @@
-version: '3'
 services:
 
   ####################################################################################################
@@ -6,7 +5,7 @@ services:
   ####################################################################################################
 
   blade-gateway:
-    image: "192.168.5.200:8866/trade-snapshot/blade-gateway:3.3.1.RELEASE"
+    image: "vts/blade-gateway:3.3.1.RELEASE"
     container_name: "blade-gateway"
     hostname: "blade-gateway"
     environment:
@@ -19,8 +18,8 @@ services:
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
     command:
       -Xms256M -Xmx512M
-      --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
-      --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
+      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
+      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
       --spring.cloud.nacos.discovery.namespace=vts-test
       --spring.cloud.nacos.config.namespace=vts-test
       --spring.profiles.active=test
@@ -35,7 +34,7 @@ services:
         ipv4_address: 172.36.0.61
 
   blade-admin:
-    image: "192.168.5.200:8866/trade-snapshot/blade-admin:3.3.1.RELEASE"
+    image: "vts/blade-admin:3.3.1.RELEASE"
     container_name: "blade-admin"
     hostname: "blade-admin"
     environment:
@@ -48,8 +47,8 @@ services:
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
     command:
       -Xms256M -Xmx512M
-      --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
-      --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
+      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
+      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
       --spring.cloud.nacos.discovery.namespace=vts-test
       --spring.cloud.nacos.config.namespace=vts-test
       --spring.profiles.active=test
@@ -64,7 +63,7 @@ services:
         ipv4_address: 172.36.0.62
 
   blade-auth:
-    image: "192.168.5.200:8866/trade-snapshot/blade-auth:3.3.1.RELEASE"
+    image: "vts/blade-auth:3.3.1.RELEASE"
     container_name: "blade-auth"
     hostname: "blade-auth"
     environment:
@@ -77,8 +76,8 @@ services:
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
     command:
       -Xms256M -Xmx512M
-      --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
-      --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
+      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
+      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
       --spring.cloud.nacos.discovery.namespace=vts-test
       --spring.cloud.nacos.config.namespace=vts-test
       --spring.profiles.active=test
@@ -93,7 +92,7 @@ services:
         ipv4_address: 172.36.0.63
 
   blade-log:
-    image: "192.168.5.200:8866/trade-snapshot/blade-log:3.3.1.RELEASE"
+    image: "vts/blade-log:3.3.1.RELEASE"
     container_name: "blade-log"
     hostname: "blade-log"
     environment:
@@ -106,8 +105,8 @@ services:
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
     command:
       -Xms256M -Xmx512M
-      --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
-      --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
+      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
+      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
       --spring.cloud.nacos.discovery.namespace=vts-test
       --spring.cloud.nacos.config.namespace=vts-test
       --spring.profiles.active=test
@@ -122,7 +121,7 @@ services:
         ipv4_address: 172.36.0.64
 
   blade-resource:
-    image: "192.168.5.200:8866/trade-snapshot/blade-resource:3.3.1.RELEASE"
+    image: "vts/blade-resource:3.3.1.RELEASE"
     container_name: "blade-resource"
     hostname: "blade-resource"
     environment:
@@ -135,8 +134,8 @@ services:
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
     command:
       -Xms256M -Xmx512M
-      --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
-      --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
+      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
+      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
       --spring.cloud.nacos.discovery.namespace=vts-test
       --spring.cloud.nacos.config.namespace=vts-test
       --spring.profiles.active=test
@@ -151,7 +150,7 @@ services:
         ipv4_address: 172.36.0.65
 
   blade-system:
-    image: "192.168.5.200:8866/trade-snapshot/blade-system:3.3.1.RELEASE"
+    image: "vts/blade-system:3.3.1.RELEASE"
     container_name: "blade-system"
     hostname: "blade-system"
     environment:
@@ -164,8 +163,8 @@ services:
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
     command:
       -Xms256M -Xmx512M
-      --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
-      --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
+      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
+      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
       --spring.cloud.nacos.discovery.namespace=vts-test
       --spring.cloud.nacos.config.namespace=vts-test
       --spring.profiles.active=test
@@ -180,7 +179,7 @@ services:
         ipv4_address: 172.36.0.66
 
   blade-email:
-    image: "192.168.5.200:8866/trade-snapshot/blade-email:3.3.1.RELEASE"
+    image: "vts/blade-email:3.3.1.RELEASE"
     container_name: "blade-email"
     hostname: "blade-email"
     environment:
@@ -193,8 +192,8 @@ services:
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
     command:
       -Xms256M -Xmx512M
-      --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
-      --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
+      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
+      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
       --spring.cloud.nacos.discovery.namespace=vts-test
       --spring.cloud.nacos.config.namespace=vts-test
       --spring.profiles.active=test
@@ -209,7 +208,7 @@ services:
         ipv4_address: 172.36.0.67
 
   blade-message:
-    image: "192.168.5.200:8866/trade-snapshot/blade-message:3.3.1.RELEASE"
+    image: "vts/blade-message:3.3.1.RELEASE"
     container_name: "blade-message"
     hostname: "blade-message"
     environment:
@@ -222,8 +221,8 @@ services:
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
     command:
       -Xms256M -Xmx512M
-      --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
-      --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
+      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
+      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
       --spring.cloud.nacos.discovery.namespace=vts-test
       --spring.cloud.nacos.config.namespace=vts-test
       --spring.profiles.active=test
@@ -238,7 +237,7 @@ services:
         ipv4_address: 172.36.0.68
 
   blade-swagger:
-    image: "192.168.5.200:8866/trade-snapshot/blade-swagger:3.3.1.RELEASE"
+    image: "vts/blade-swagger:3.3.1.RELEASE"
     container_name: "blade-swagger"
     hostname: "blade-swagger"
     environment:
@@ -251,8 +250,8 @@ services:
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
     command:
       -Xms256M -Xmx512M
-      --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
-      --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
+      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
+      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
       --spring.cloud.nacos.discovery.namespace=vts-test
       --spring.cloud.nacos.config.namespace=vts-test
       --spring.profiles.active=test
@@ -271,7 +270,7 @@ services:
   ####################################################################################################
 
   trade-core:
-    image: "192.168.5.200:8866/trade-snapshot/trade-core:3.3.1.RELEASE"
+    image: "vts/trade-core:3.3.1.RELEASE"
     container_name: "trade-core"
     hostname: "trade-core"
     environment:
@@ -284,8 +283,8 @@ services:
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
     command:
       -Xms256M -Xmx512M
-      --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
-      --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
+      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
+      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
       --spring.cloud.nacos.discovery.namespace=vts-test
       --spring.cloud.nacos.config.namespace=vts-test
       --spring.profiles.active=test
@@ -302,7 +301,7 @@ services:
         ipv4_address: 172.36.0.80
 
   trade-crm:
-    image: "192.168.5.200:8866/trade-snapshot/trade-crm:3.3.1.RELEASE"
+    image: "vts/trade-crm:3.3.1.RELEASE"
     container_name: "trade-crm"
     hostname: "trade-crm"
     environment:
@@ -315,8 +314,8 @@ services:
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
     command:
       -Xms256M -Xmx512M
-      --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
-      --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
+      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
+      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
       --spring.cloud.nacos.discovery.namespace=vts-test
       --spring.cloud.nacos.config.namespace=vts-test
       --spring.profiles.active=test
@@ -331,7 +330,7 @@ services:
         ipv4_address: 172.36.0.81
 
   trade-market:
-    image: "192.168.5.200:8866/trade-snapshot/trade-market:3.3.1.RELEASE"
+    image: "vts/trade-market:3.3.1.RELEASE"
     container_name: "trade-market"
     hostname: "trade-market"
     environment:
@@ -344,8 +343,8 @@ services:
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
     command:
       -Xms256M -Xmx512M
-      --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
-      --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
+      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
+      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
       --spring.cloud.nacos.discovery.namespace=vts-test
       --spring.cloud.nacos.config.namespace=vts-test
       --spring.profiles.active=test
@@ -362,7 +361,7 @@ services:
         ipv4_address: 172.36.0.82
 
   trade-websocket:
-    image: "192.168.5.200:8866/trade-snapshot/trade-websocket:3.3.1.RELEASE"
+    image: "vts/trade-websocket:3.3.1.RELEASE"
     container_name: "trade-websocket"
     hostname: "trade-websocket"
     environment:
@@ -375,8 +374,8 @@ services:
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
     command:
       -Xms256M -Xmx512M
-      --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
-      --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
+      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
+      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
       --spring.cloud.nacos.discovery.namespace=vts-test
       --spring.cloud.nacos.config.namespace=vts-test
       --spring.profiles.active=test
@@ -393,7 +392,7 @@ services:
         ipv4_address: 172.36.0.83
 
   trade-follow:
-    image: "192.168.5.200:8866/trade-snapshot/trade-follow:3.3.1.RELEASE"
+    image: "vts/trade-follow:3.3.1.RELEASE"
     container_name: "trade-follow"
     hostname: "trade-follow"
     environment:
@@ -406,8 +405,8 @@ services:
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
     command:
       -Xms256M -Xmx512M
-      --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
-      --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
+      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
+      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
       --spring.cloud.nacos.discovery.namespace=vts-test
       --spring.cloud.nacos.config.namespace=vts-test
       --spring.profiles.active=test
@@ -424,7 +423,7 @@ services:
         ipv4_address: 172.36.0.84
 
   trade-operation:
-    image: "192.168.5.200:8866/trade-snapshot/trade-operation:3.3.1.RELEASE"
+    image: "vts/trade-operation:3.3.1.RELEASE"
     container_name: "trade-operation"
     hostname: "trade-operation"
     environment:
@@ -437,8 +436,8 @@ services:
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
     command:
       -Xms256M -Xmx512M
-      --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
-      --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
+      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
+      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
       --spring.cloud.nacos.discovery.namespace=vts-test
       --spring.cloud.nacos.config.namespace=vts-test
       --spring.profiles.active=test
@@ -455,7 +454,7 @@ services:
         ipv4_address: 172.36.0.85
 
   trade-payment:
-    image: "192.168.5.200:8866/trade-snapshot/trade-payment:3.3.1.RELEASE"
+    image: "vts/trade-payment:3.3.1.RELEASE"
     container_name: "trade-payment"
     hostname: "trade-payment"
     environment:
@@ -468,8 +467,8 @@ services:
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
     command:
       -Xms256M -Xmx512M
-      --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
-      --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
+      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
+      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
       --spring.cloud.nacos.discovery.namespace=vts-test
       --spring.cloud.nacos.config.namespace=vts-test
       --spring.profiles.active=test
@@ -486,7 +485,7 @@ services:
         ipv4_address: 172.36.0.86
 
   trade-listener:
-    image: "192.168.5.200:8866/trade-snapshot/trade-listener:3.3.1.RELEASE"
+    image: "vts/trade-listener:3.3.1.RELEASE"
     container_name: "trade-listener"
     hostname: "trade-listener"
     environment:
@@ -499,8 +498,8 @@ services:
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
     command:
       -Xms256M -Xmx512M
-      --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
-      --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
+      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
+      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
       --spring.cloud.nacos.discovery.namespace=vts-test
       --spring.cloud.nacos.config.namespace=vts-test
       --spring.profiles.active=test
@@ -521,7 +520,7 @@ services:
   ####################################################################################################
 
 #  ds-huobi:
-#    image: "192.168.5.200:8866/trade-snapshot/ds-huobi:3.3.1.RELEASE"
+#    image: "vts/ds-huobi:3.3.1.RELEASE"
 #    container_name: "ds-huobi"
 #    hostname: "ds-huobi"
 #    environment:
@@ -534,8 +533,8 @@ services:
 #    #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
 #    command:
 #      -Xms256M -Xmx512M
-#      --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
-#      --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
+#      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
+#      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
 #      --spring.cloud.nacos.discovery.namespace=vts-test
 #      --spring.cloud.nacos.config.namespace=vts-test
 #      --spring.profiles.active=test
@@ -550,7 +549,7 @@ services:
 #        ipv4_address: 172.36.0.203
 
 #  ds-binance:
-#    image: "192.168.5.200:8866/trade-snapshot/ds-binance:3.3.1.RELEASE"
+#    image: "vts/ds-binance:3.3.1.RELEASE"
 #    container_name: "ds-binance"
 #    hostname: "ds-binance"
 #    environment:
@@ -563,8 +562,8 @@ services:
 #    #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
 #    command:
 #      -Xms256M -Xmx512M
-#      --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
-#      --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
+#      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
+#      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
 #      --spring.cloud.nacos.discovery.namespace=vts-test
 #      --spring.cloud.nacos.config.namespace=vts-test
 #      --spring.profiles.active=test
@@ -579,7 +578,7 @@ services:
 #        ipv4_address: 172.36.0.204
 
   ds-mt5:
-    image: "192.168.5.200:8866/trade-snapshot/ds-mt5:3.3.1.RELEASE"
+    image: "vts/ds-mt5:3.3.1.RELEASE"
     container_name: "ds-mt5"
     hostname: "ds-mt5"
     environment:
@@ -592,8 +591,8 @@ services:
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
     command:
       -Xms256M -Xmx512M
-      --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
-      --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
+      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
+      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
       --spring.cloud.nacos.discovery.namespace=vts-test
       --spring.cloud.nacos.config.namespace=vts-test
       --spring.profiles.active=test
@@ -608,7 +607,7 @@ services:
         ipv4_address: 172.36.0.205
 
 #  ds-primexm:
-#    image: "192.168.5.200:8866/trade-snapshot/ds-primexm:3.3.1.RELEASE"
+#    image: "vts/ds-primexm:3.3.1.RELEASE"
 #    container_name: "ds-primexm"
 #    hostname: "ds-primexm"
 #    environment:
@@ -621,8 +620,8 @@ services:
 #    #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
 #    command:
 #      -Xms256M -Xmx512M
-#      --spring.cloud.nacos.config.server-addr=192.168.5.200:8848
-#      --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848
+#      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
+#      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
 #      --spring.cloud.nacos.discovery.namespace=vts-test
 #      --spring.cloud.nacos.config.namespace=vts-test
 #      --spring.profiles.active=test
@@ -641,7 +640,7 @@ services:
   ####################################################################################################
 
   web-trade-system:
-    image: "192.168.5.200:8866/trade-snapshot/web-trade-system:3.3.1.RELEASE"
+    image: "vts/web-trade-system:3.3.1.RELEASE"
     container_name: web-trade-system
     hostname: "web-trade-system"
     environment:
@@ -660,7 +659,9 @@ services:
 
 networks:
   vts_test_net:
+    name: vts_test_net
     driver: bridge
     ipam:
+      driver: default
       config:
         - subnet: 172.36.0.0/16
