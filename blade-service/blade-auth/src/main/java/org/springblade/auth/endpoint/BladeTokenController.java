@@ -33,19 +33,15 @@ import org.springblade.system.entity.UserOauth;
 import org.springblade.system.feign.IUserClient;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.nio.charset.StandardCharsets;
-import java.time.Duration;
 import java.util.Base64;
 import java.util.Date;
 import java.util.Map;
@@ -75,7 +71,6 @@ public class BladeTokenController {
 	private final IUserClient userClient;
 	private final SocialProperties socialProperties;
 	private final JwtProperties jwtProperties;
-	private final PasswordEncoder passwordEncoder;
 
 	@PostMapping("/oauth/token")
 	@Operation(summary = "Token颁发", description = "grant_type: captcha / social / refresh_token / password")
@@ -123,17 +118,14 @@ public class BladeTokenController {
 		if (StringUtil.isBlank(username) || StringUtil.isBlank(password)) {
 			throw new BadCredentialsException("username and password are required");
 		}
-		// 加载并校验用户（BladeUserDetailsServiceImpl 负责多租户、失败次数等逻辑）
+		// 加载用户：密码校验及失败次数统计由 BladeUserDetailsServiceImpl 内部处理
 		UserDetails userDetails;
 		try {
 			userDetails = userDetailsService.loadUserByUsername(username);
 		} catch (UsernameNotFoundException e) {
-			throw new BadCredentialsException(e.getMessage());
+				throw new BadCredentialsException(e.getMessage());
 		}
-		if (!passwordEncoder.matches(password, userDetails.getPassword())) {
-			throw new BadCredentialsException("Bad credentials");
-		}
-		return buildTokenResponse(client, (BladeUserDetails) userDetails, getClientId(request));
+		return buildTokenResponse(client, (BladeUserDetails) userDetails, getClientId(client));
 	}
 
 	private Kv handleSocialGrant(HttpServletRequest request, Map<String, Object> client,
@@ -175,7 +167,7 @@ public class BladeTokenController {
 				result.getData().getDetail(), true, true, true, true,
 				AuthorityUtils.commaSeparatedStringToAuthorityList(Func.join(result.getData().getRoles())));
 
-		return buildTokenResponse(client, bladeUserDetails, getClientId(request));
+		return buildTokenResponse(client, bladeUserDetails, getClientId(client));
 	}
 
 	private Kv handleRefreshGrant(HttpServletRequest request, Map<String, Object> client, String refreshTokenStr) {
@@ -194,7 +186,7 @@ public class BladeTokenController {
 		} catch (UsernameNotFoundException e) {
 			throw new BadCredentialsException(e.getMessage());
 		}
-		return buildTokenResponse(client, (BladeUserDetails) userDetails, getClientId(request));
+		return buildTokenResponse(client, (BladeUserDetails) userDetails, getClientId(client));
 	}
 
 	// --------------------------------------------------
@@ -222,8 +214,8 @@ public class BladeTokenController {
 		return client;
 	}
 
-	private String getClientId(HttpServletRequest request) {
-		return TokenUtil.getClientIdFromHeader();
+	private String getClientId(Map<String, Object> client) {
+		return (String) client.get("client_id");
 	}
 
 	/**
@@ -259,22 +251,23 @@ public class BladeTokenController {
 		Date now = new Date();
 		Date expiry = new Date(now.getTime() + expiresInSeconds * 1000L);
 
+		// tenant_id / client_id / user_id 必须同时写入 refresh token，judgeRefreshToken 依赖这三个 claims
 		var builder = Jwts.builder()
 				.id(UUID.randomUUID().toString())
 				.subject(user.getUsername())
 				.issuedAt(now)
 				.expiration(expiry)
-				.signWith(JwtUtil.getSecretKey());
+				.signWith(JwtUtil.getSecretKey())
+				.claim("tenant_id", user.getTenantId())
+				.claim("client_id", clientId)
+				.claim("user_id", Func.toStr(user.getUserId()));
 
 		if (!isRefresh) {
-			// 写入 blade 标准 claims（与 BladeJwtTokenEnhancer 保持一致）
+			// access token 额外写入 blade 标准 claims（与 BladeJwtTokenEnhancer 保持一致）
 			builder
-					.claim("client_id", clientId)
-					.claim("user_id", Func.toStr(user.getUserId()))
 					.claim("dept_id", Func.toStr(user.getDeptId()))
 					.claim("post_id", Func.toStr(user.getPostId()))
 					.claim("role_id", Func.toStr(user.getRoleId()))
-					.claim("tenant_id", user.getTenantId())
 					.claim("oauth_id", Func.toStr(user.getOauthId()))
 					.claim("account", user.getAccount())
 					.claim("user_name", user.getUsername())

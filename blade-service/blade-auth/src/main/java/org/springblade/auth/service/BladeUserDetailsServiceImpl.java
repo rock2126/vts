@@ -18,8 +18,6 @@ package org.springblade.auth.service;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
-import com.alibaba.nacos.common.utils.StringUtils;
-import com.mysql.cj.log.Log;
 import io.jsonwebtoken.Claims;
 import lombok.AllArgsConstructor;
 import lombok.SneakyThrows;
@@ -56,18 +54,14 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Service;
-import org.springframework.util.CollectionUtils;
 import org.trade.payment.LoginUserVO;
 import org.trade.payment.dto.UserInfoReqDTO;
 import org.trade.payment.feign.IUserInfoClient;
 import org.trade.payment.vo.UserInfoVO;
 
-import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.Duration;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -113,7 +107,7 @@ public class BladeUserDetailsServiceImpl implements UserDetailsService {
 			userInfoReqDTO.setUserName(username);
 			R<LoginUserVO> userInfoVOR = userInfoClient.getUserAccount(userInfoReqDTO);
 			LoginUserVO loginUserVO = userInfoVOR.getData();
-			if (null == loginUserVO || StringUtils.isEmpty(loginUserVO.getUserUid())) {
+			if (null == loginUserVO || StringUtil.isEmpty(loginUserVO.getUserUid())) {
 				throw new BadCredentialsException(I18nUtil.language("auth.account_or_password_error"));
 			}
 			if (loginUserVO.getUserType().equals("1")) {
@@ -138,7 +132,7 @@ public class BladeUserDetailsServiceImpl implements UserDetailsService {
 			throw new BadCredentialsException(TokenUtil.TOKEN_NOT_PERMISSION);
 		}
 		// 指定租户ID
-		String tenantId = StringUtils.isBlank(headerTenant) ? paramTenant : headerTenant;
+		String tenantId = StringUtil.isBlank(headerTenant) ? paramTenant : headerTenant;
 		// 判断登录是否锁定
 		int count = getFailCount(tenantId, username, userType);
 		int failCount = Func.toInt(ParamCache.getValue(FAIL_COUNT_VALUE + userType), FAIL_COUNT);
@@ -182,7 +176,7 @@ public class BladeUserDetailsServiceImpl implements UserDetailsService {
 			// 成功则清除登录错误次数
 			delFailCount(tenantId, username, userType);
 			return new BladeUserDetails(userInfo.getId(),
-				"000000", StringPool.EMPTY, userInfo.getUserName(), userInfo.getUserName(), null, null, null, Func.join(userInfo.getRoles()), Func.toStr(null, TokenUtil.DEFAULT_AVATAR),
+				tenantId, StringPool.EMPTY, userInfo.getUserName(), userInfo.getUserName(), null, null, null, Func.join(userInfo.getRoles()), Func.toStr(null, TokenUtil.DEFAULT_AVATAR),
 				username, AuthConstant.ENCRYPT + userInfo.getPassword(), userInfo.getDetail(), true, true, true, true,
 				AuthorityUtils.commaSeparatedStringToAuthorityList(Func.join(result.getData().getRoles())));
 		}
@@ -191,6 +185,11 @@ public class BladeUserDetailsServiceImpl implements UserDetailsService {
 			UserInfo userInfo = result.getData();
 			if (userInfo == null) throw new UsernameNotFoundException(TokenUtil.USER_NOT_FOUND);
 			User user = userInfo.getUser();
+			// 用户不存在
+			if (user == null || user.getId() == null) {
+				setFailCount(tenantId, username, count, userType);
+				throw new UsernameNotFoundException(TokenUtil.USER_NOT_FOUND);
+			}
 			// 用户已禁用
 			if (user.getStatus() == 0) throw new UsernameNotFoundException(TokenUtil.USER_DISABLED);
 			// 判断用户角色是否可以登录应用ID
@@ -201,11 +200,6 @@ public class BladeUserDetailsServiceImpl implements UserDetailsService {
 			} else {
 				if (clientIdFromHeader.endsWith("client"))
 					throw new UsernameNotFoundException(TokenUtil.USER_NOT_FOUND);
-			}
-			// 用户不存在,但提示用户名与密码错误并锁定账号
-			if (user == null || user.getId() == null) {
-				setFailCount(tenantId, username, count, userType);
-				throw new UsernameNotFoundException(TokenUtil.USER_NOT_FOUND);
 			}
 			// 用户存在但密码错误,超过次数则锁定账号
 			if (grantType != null && !grantType.equals(TokenUtil.REFRESH_TOKEN_KEY) && !user.getPassword().equals(DigestUtil.hex(password))) {
@@ -240,7 +234,8 @@ public class BladeUserDetailsServiceImpl implements UserDetailsService {
 			String key = AuthConstant.LOGIN_COUNT + user.getId();
 			Long longCount = redisTemplate.opsForValue().increment(key, 1);
 			if (longCount == 1) {
-				//首次登录
+				// 首次登录：设置 TTL 防止 Redis 刷新后重复发送欢迎消息
+				redisTemplate.expire(key, 3650, TimeUnit.DAYS);
 				sendLoginMsg(user);
 			}
 			return new BladeUserDetails(user.getId(),
