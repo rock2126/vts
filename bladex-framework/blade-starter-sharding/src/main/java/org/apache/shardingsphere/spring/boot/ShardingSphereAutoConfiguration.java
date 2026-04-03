@@ -30,6 +30,7 @@ import org.apache.shardingsphere.spring.transaction.TransactionTypeScanner;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfigureBefore;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.EnvironmentAware;
@@ -38,6 +39,7 @@ import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Conditional;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
+import org.springblade.core.sharding.props.ShardingProperties;
 
 import javax.sql.DataSource;
 import java.sql.SQLException;
@@ -55,6 +57,7 @@ import java.util.Optional;
 @ComponentScan("org.apache.shardingsphere.spring.boot.converter")
 @EnableConfigurationProperties(SpringBootPropertiesConfiguration.class)
 @AutoConfigureBefore(DataSourceAutoConfiguration.class)
+@ConditionalOnProperty(value = ShardingProperties.PREFIX + ".enabled", havingValue = "true")
 @RequiredArgsConstructor
 public class ShardingSphereAutoConfiguration implements EnvironmentAware {
 
