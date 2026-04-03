@@ -2,6 +2,10 @@
 server:
   port: 6002
 
+spring:
+  messages:
+    basename: i18n/language
+
 # mybatis
 mybatis-plus:
   mapper-locations: classpath:org/trade/**/mapper/*Mapper.xml
