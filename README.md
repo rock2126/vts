@@ -90,6 +90,7 @@ docker-compose -f script/docker-compose/docker-compose_dev.yml up -d
 ### 3. 启动服务
 
 推荐启动顺序：
+
 1. `blade-auth` — 认证服务
 2. `blade-gateway` — API 网关
 3. `blade-system` — 系统服务
@@ -119,8 +120,7 @@ make help             # 查看完整命令列表
 
 | 文档 | 说明 |
 |------|------|
-| [DEVELOPMENT.md](DEVELOPMENT.md) | 开发环境配置、构建说明 |
-| [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) | 部署指南（Docker / JAR / systemd） |
+| [DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md) | 部署指南（Docker / JAR / systemd） |
 
 ## 服务端口一览
 
