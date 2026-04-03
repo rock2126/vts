@@ -2304,6 +2304,7 @@ CREATE TABLE `trade_symbols` (
   `alias` varchar(128) DEFAULT NULL COMMENT '别名',
   `symbol_group_id` bigint(20) DEFAULT NULL COMMENT '品种组ID',
   `symbol_conf_id` bigint(20) DEFAULT NULL COMMENT '配置ID',
+  `sub_symbol` varchar(64) DEFAULT NULL COMMENT '子品种',
   `data_source_code` varchar(64) DEFAULT NULL COMMENT '数据源code',
   `data_source_symbol` varchar(64) DEFAULT NULL COMMENT '数据源symbol',
   `symbol_decimal` int(11) DEFAULT NULL COMMENT '品种小数位',

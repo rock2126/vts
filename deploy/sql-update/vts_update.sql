@@ -438,10 +438,11 @@ INSERT INTO blade_scope_api (id, menu_id, resource_code, scope_name, scope_path,
 INSERT INTO blade_scope_api (id, menu_id, resource_code, scope_name, scope_path, scope_type, remark, create_user, create_dept, create_time, update_user, update_time, status, is_deleted) VALUES(1911672822645755906, 1793182050816131074, 'market:dataSource:subAlias:submit', '行情数据源-订阅别名新增或修改', '/marketApi/dataSource/subAlias/submit', 2, '', 1123598821738675201, 1123598813738675201, '2025-04-14 14:48:13', 1123598821738675201, '2025-04-14 14:49:00', 1, 0);
 INSERT INTO blade_scope_api (id, menu_id, resource_code, scope_name, scope_path, scope_type, remark, create_user, create_dept, create_time, update_user, update_time, status, is_deleted) VALUES(1911672982335492098, 1793182050816131074, 'market:dataSource:subAlias:remove', '行情数据源-订阅别名删除', '/marketApi/dataSource/subAlias/remove', 2, '', 1123598821738675201, 1123598813738675201, '2025-04-14 14:48:51', 1123598821738675201, '2025-04-14 14:49:05', 1, 0);
 
--- 删除数据源code字段
-ALTER TABLE trade_symbols DROP COLUMN data_source_code;
--- 修改交易品种订阅字段
-ALTER TABLE trade_symbols CHANGE data_source_symbol sub_symbol varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '订阅symbol';
+-- [已废弃] 以下两条迁移与当前实际表结构冲突，已注释，勿执行
+-- data_source_code 字段已恢复保留（存储行情源标识如 'mt5'）
+-- sub_symbol 与 data_source_symbol 已同时存在于表中，无需重命名
+-- ALTER TABLE trade_symbols DROP COLUMN data_source_code;
+-- ALTER TABLE trade_symbols CHANGE data_source_symbol sub_symbol varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '订阅symbol';
 
 -- 行情源类型字典
 INSERT INTO blade_dict_biz (id, tenant_id, parent_id, code, dict_key, dict_value, sort, remark, is_sealed, is_deleted) VALUES(1915661941957517314, '000000', 0, 'market_datasource_type', '-1', '行情源类型', 666, '', 0, 0);
