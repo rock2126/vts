@@ -206,7 +206,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
 	 */
 	private List<Menu> tenantPackageMenu(List<Menu> menu) {
 		TenantPackage tenantPackage = SysCache.getTenantPackage(AuthUtil.getTenantId());
-		if (Func.isNotEmpty(tenantPackage) && tenantPackage.getId() > 0L) {
+		if (Func.isNotEmpty(tenantPackage) && tenantPackage.getId() != null && tenantPackage.getId() > 0L) {
 			List<Long> menuIds = Func.toLongList(tenantPackage.getMenuId());
 			menu = menu.stream().filter(x -> menuIds.contains(x.getId())).collect(Collectors.toList());
 		}

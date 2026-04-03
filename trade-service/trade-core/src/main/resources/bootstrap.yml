@@ -5,7 +5,7 @@ spring:
   profiles:
     active: dev
   application:
-    name: blade-trade-core
+    name: trade-core
   cloud:
     # Sentinel 配置
     sentinel:
@@ -28,5 +28,4 @@ spring:
       discovery:
         server-addr: 172.31.27.8:8848
         namespace: vts-dev
-        ip: 10.8.0.3
         port: 6100
