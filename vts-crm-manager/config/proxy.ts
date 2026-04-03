@@ -21,6 +21,11 @@ export default {
       changeOrigin: true,
       pathRewrite: { '^/api/': '/api/' }
     },
+    '/websocketServer': {
+      target: process.env.WS_URL?.replace(/^ws:\/\//, 'http://').replace(/\/websocketServer$/, '') || 'http://localhost:19109',
+      changeOrigin: true,
+      ws: true,
+    },
     // 测试
     '/apis/': {
       target: 'https://uc.pw-pro.com',
