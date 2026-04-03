@@ -37,9 +37,10 @@ public class RequestFilter implements GlobalFilter, Ordered {
 	 */
 	@Override
 	public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
-		// 1. 清洗请求头中from 参数
+		// 1. 清洗请求头中from 参数，并添加网关标识头
 		ServerHttpRequest request = exchange.getRequest().mutate()
 			.headers(httpHeaders -> httpHeaders.remove("X"))
+			.header("Blade-Requested-With", "BladeHttpRequest")
 			.build();
 
 		// 2. 重写StripPrefix

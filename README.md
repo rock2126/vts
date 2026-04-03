@@ -41,16 +41,16 @@ vts-projects/
 │   ├── trade-websocket      # WebSocket 实时推送（9003）
 │   ├── trade-payment        # 支付服务（9004）
 │   ├── trade-agent          # 代理商服务（9005）
-│   ├── trade-crm            # 客户关系管理（9006）
-│   ├── trade-social        # 社交交易服务（9007）
+│   ├── trade-crm            # crm管理（9006）
+│   ├── trade-social         # 社交交易/跟单服务（9007）
 │   ├── trade-operation      # 运营服务（9008）
 │   ├── trade-listener       # 事件监听（9009）
 │   └── trade-activity       # 活动服务（9010）
 ├── trade-service-api/       # 交易服务 API 定义
-├── trade-datasource-jar/    # 数据源适配器（Binance/Huobi/MT5/PrimeXM）
-├── agent-client/            # 代理商前端
-├── vts_manager/         # 管理后台前端
-└── subject_client/          # 用户客户端前端
+├── trade-datasource-jar/    # 数据源适配器（Binance/MT5/PrimeXM）
+├── vts-agent-client/        # 代理商前端
+├── vts-crm-manager/         # 管理后台前端
+└── vts-client/              # 用户客户端前端
 ```
 
 ## 快速开始

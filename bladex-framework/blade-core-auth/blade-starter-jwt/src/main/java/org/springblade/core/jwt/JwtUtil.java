@@ -31,6 +31,7 @@ import io.jsonwebtoken.JwtParser;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
 import org.springblade.core.jwt.enums.SingleLevel;
 import org.springblade.core.jwt.props.JwtProperties;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -47,6 +48,7 @@ import java.util.concurrent.TimeUnit;
  *
  * @author Chill
  */
+@Slf4j
 public class JwtUtil {
 
 	/**
@@ -171,8 +173,8 @@ public class JwtUtil {
 		try {
 			// 直接使用缓存的实例进行解析
 			return getJwtParser().parseSignedClaims(jsonWebToken).getPayload();
-		} catch (JwtException ex) { // 捕获更具体的 JwtException
-			// 在生产环境中，可以根据需要记录日志
+		} catch (JwtException ex) {
+			log.error("JWT parse failed [{}]: {}", ex.getClass().getSimpleName(), ex.getMessage());
 			return null;
 		}
 	}

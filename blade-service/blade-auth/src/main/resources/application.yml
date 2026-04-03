@@ -1,5 +1,7 @@
 # 在使用Spring默认数据源Hikari的情况下配置以下配置项
 spring:
+  messages:
+    basename: i18n/language
   datasource:
     hikari:
       # 自动提交从池中返回的连接
