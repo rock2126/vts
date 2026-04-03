@@ -7,8 +7,9 @@ VALUES(1132486733992468482, '000000', 1, 'minio', 'http://127.0.0.1:9000', 'http
 -- 初始化图片附件
 INSERT INTO blade_attach(id, tenant_id, link, domain_url, name, original_name, extension, attach_size, create_user, create_dept, create_time, update_user, update_time, status, is_deleted)
 VALUES(1, '000000', 'http://${域名}/trade/upload/datasource/mt5.png', 'http://${域名}/trade', 'upload/datasource/mt5.png', 'mt5.png', 'png', 35584, 1123598821738675201, 1123598813738675201, '2025-03-21 10:49:14', 1123598821738675201, '2025-03-21 10:49:14', 1, 0);
-INSERT INTO blade_attach(id, tenant_id, link, domain_url, name, original_name, extension, attach_size, create_user, create_dept, create_time, update_user, update_time, status, is_deleted)
-VALUES(2, '000000', 'http://${域名}/trade/upload/datasource/huobi.png', 'http://${域名}/trade', 'upload/datasource/huobi.png', 'huobi.png', 'png', 7999, 1123598821738675201, 1123598813738675201, '2025-03-21 10:59:43', 1123598821738675201, '2025-03-21 10:59:43', 1, 0);
+-- [已删除] HUOBI 图标附件已废弃，勿添加
+-- INSERT INTO blade_attach(id, tenant_id, link, domain_url, name, original_name, extension, attach_size, create_user, create_dept, create_time, update_user, update_time, status, is_deleted)
+-- VALUES(2, '000000', 'http://${域名}/trade/upload/datasource/huobi.png', 'http://${域名}/trade', 'upload/datasource/huobi.png', 'huobi.png', 'png', 7999, ...);
 INSERT INTO blade_attach(id, tenant_id, link, domain_url, name, original_name, extension, attach_size, create_user, create_dept, create_time, update_user, update_time, status, is_deleted)
 VALUES(3, '000000', 'http://${域名}/trade/upload/datasource/binance.png', 'http://${域名}/trade', 'upload/datasource/binance.png', 'binance.png', 'png', 12798, 1123598821738675201, 1123598813738675201, '2025-03-21 11:00:08', 1123598821738675201, '2025-03-21 11:00:08', 1, 0);
 INSERT INTO blade_attach(id, tenant_id, link, domain_url, name, original_name, extension, attach_size, create_user, create_dept, create_time, update_user, update_time, status, is_deleted)

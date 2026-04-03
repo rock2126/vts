@@ -449,7 +449,8 @@ INSERT INTO blade_dict_biz (id, tenant_id, parent_id, code, dict_key, dict_value
 INSERT INTO blade_dict_biz (id, tenant_id, parent_id, code, dict_key, dict_value, sort, remark, is_sealed, is_deleted) VALUES(1915662545945681922, '000000', 1915661941957517314, 'market_datasource_type', 'PrimeXM', '{"key":"PRIMEXM","param":["host","port","username","password","senderCompId","targetCompId"],"icon":"upload/datasource/primexm.png"}', 1, '', 0, 0);
 INSERT INTO blade_dict_biz (id, tenant_id, parent_id, code, dict_key, dict_value, sort, remark, is_sealed, is_deleted) VALUES(1915663042270257154, '000000', 1915661941957517314, 'market_datasource_type', 'MT5', '{"key":"MT5","param":["host","port","user","password"],"icon":"upload/datasource/mt5.png"}', 2, '', 0, 0);
 INSERT INTO blade_dict_biz (id, tenant_id, parent_id, code, dict_key, dict_value, sort, remark, is_sealed, is_deleted) VALUES(1915663179012956161, '000000', 1915661941957517314, 'market_datasource_type', 'Binance', '{"key":"BINANCE","param":[],"icon":"upload/datasource/binance.png"}', 3, '', 0, 0);
-INSERT INTO blade_dict_biz (id, tenant_id, parent_id, code, dict_key, dict_value, sort, remark, is_sealed, is_deleted) VALUES(1915663381455233025, '000000', 1915661941957517314, 'market_datasource_type', 'Huobi', '{"key":"HUOBI","param":[],"icon":"upload/datasource/huobi.png"}', 4, '', 0, 0);
+-- [已删除] HUOBI 行情源已废弃，勿添加
+-- INSERT INTO blade_dict_biz (...) VALUES(1915663381455233025, ... 'Huobi', ...);
 
 -- 行情源超时切换
 INSERT INTO blade_param (id, param_name, param_key, param_value, remark, create_user, create_dept, create_time, update_user, update_time, status, is_deleted) VALUES(1909158827451846658, '行情源超时切换', 'market.datasource.timeout', '5', NULL, 1123598821738675201, 1123598813738675201, '2025-04-07 16:18:30', 1123598821738675203, '2025-04-21 15:45:41', 1, 0);

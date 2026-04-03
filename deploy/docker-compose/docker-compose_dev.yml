@@ -762,6 +762,22 @@ services:
       vts_dev_net:
         ipv4_address: 172.36.0.180
 
+  web-trade-crm-manager:
+    image: "vts/web-trade-crm-manager:4.7.0.RELEASE"
+    container_name: web-trade-crm-manager
+    hostname: "web-trade-crm-manager"
+    environment:
+      - TZ=Asia/Shanghai
+    ports:
+      - 8090:80
+    volumes:
+      - ./web-trade-crm-manager/nginx.conf:/etc/nginx/nginx.conf:rw
+    privileged: true
+    restart: always
+    networks:
+      vts_dev_net:
+        ipv4_address: 172.36.0.181
+
 
 networks:
   vts_dev_net:

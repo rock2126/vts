@@ -1,5 +1,5 @@
 server:
-  port: 6300
+  port: 6004
 
 spring:
   profiles:
@@ -24,4 +24,4 @@ spring:
       discovery:
         server-addr: 172.31.27.8:8848
         namespace: vts-dev
-        port: 6300
+        port: 6004

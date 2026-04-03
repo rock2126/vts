@@ -7,7 +7,8 @@
 	docker-gateway docker-auth docker-system docker-log docker-admin docker-email docker-message docker-resource docker-swagger \
 	deploy-gateway deploy-auth deploy-system deploy-log deploy-admin deploy-email deploy-message deploy-resource deploy-swagger deploy-blade-services \
 	docker-trade-core docker-trade-crm docker-trade-market docker-trade-websocket docker-trade-social docker-trade-operation docker-trade-payment docker-trade-listener \
-	deploy-trade-core deploy-trade-crm deploy-trade-market deploy-trade-websocket deploy-trade-social deploy-trade-operation deploy-trade-payment deploy-trade-listener deploy-trade-services
+	deploy-trade-core deploy-trade-crm deploy-trade-market deploy-trade-websocket deploy-trade-social deploy-trade-operation deploy-trade-payment deploy-trade-listener deploy-trade-services \
+	build-crm-manager docker-crm-manager deploy-crm-manager
 
 # 默认目标
 .DEFAULT_GOAL := help
@@ -368,6 +369,22 @@ deploy-trade-listener: docker-trade-listener ## 部署 trade-listener（编译+�
 	@docker rm -f trade-listener 2>/dev/null || true
 	@$(DOCKER_COMPOSE) up -d --no-deps --force-recreate trade-listener
 	@echo "$(GREEN)✅ trade-listener 部署完成$(NC)"
+
+# ==================== CRM 前端（vts-crm-manager）====================
+build-crm-manager: ## 构建 vts-crm-manager 前端（npm run build）
+	@echo "$(YELLOW)>>> 构建 vts-crm-manager 前端...$(NC)"
+	@cd vts-crm-manager && NODE_ENV=production npm run build
+	@echo "$(GREEN)✅ vts-crm-manager 前端构建完成$(NC)"
+
+docker-crm-manager: ## 构建 vts-crm-manager Docker 镜像（含 npm build）
+	@echo "$(YELLOW)>>> 构建 vts-crm-manager Docker 镜像...$(NC)"
+	@cd vts-crm-manager && docker build -t vts/web-trade-crm-manager:$(VERSION) .
+	@echo "$(GREEN)✅ vts/web-trade-crm-manager:$(VERSION) 镜像构建完成$(NC)"
+
+deploy-crm-manager: docker-crm-manager ## 部署 vts-crm-manager（构建镜像+重启容器）
+	@docker rm -f web-trade-crm-manager 2>/dev/null || true
+	@$(DOCKER_COMPOSE) up -d --no-deps --force-recreate web-trade-crm-manager
+	@echo "$(GREEN)✅ web-trade-crm-manager 部署完成（http://localhost:8090）$(NC)"
 
 # ==================== Trade 服务全量部署 ====================
 deploy-trade-services: trade-services ## 编译所有 trade-service → 构建镜像 → 重建所有容器
