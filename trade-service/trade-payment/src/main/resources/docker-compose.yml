@@ -472,29 +472,6 @@ services:
   ###=================================  以下为数据源服务模块  =====================================###
   ####################################################################################################
 
-  ds-huobi:
-    build: ds-huobi
-    hostname: "ds-huobi"
-    container_name: "ds-huobi"
-    environment:
-      - TZ=Asia/Shanghai
-    ports:
-      - 8203:8203
-    volumes:
-      - /etc/localtime:/etc/localtime
-      - ./ds-huobi:/data
-      - ./ds-huobi/logs:/logs
-      - ./ds-huobi/files:/files
-    command: --spring.profiles.active=dev --spring.cloud.nacos.config.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.server-addr=192.168.5.200:8848 --spring.cloud.nacos.discovery.namespace=vts-dev --spring.cloud.nacos.config.namespace=vts-dev --spring.cloud.nacos.discovery.ip=192.168.5.201
-    privileged: true
-    restart: always
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "500m"
-        max-file: "3"
-    networks:
-      - blade_net
   ds-binance:
     build: ds-binance
     hostname: "ds-binance"

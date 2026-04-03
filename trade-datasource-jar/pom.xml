@@ -18,7 +18,6 @@
 
     <modules>
         <module>ds-binance-jar</module>
-        <module>ds-huobi-jar</module>
         <module>ds-mt5-jar</module>
         <module>ds-primexm-jar</module>
     </modules>

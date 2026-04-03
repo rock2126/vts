@@ -46,7 +46,7 @@ public class RestartDsJobHandler {
 						if (datasource.getStatus() == UsableStatus.ENABLE) {
 							String dsBean = null;
 							if (datasource.getDsType() == MarketDsEnum.BINANCE) dsBean = "BinanceMarketServiceImpl";
-							else if (datasource.getDsType() == MarketDsEnum.HUOBI) dsBean = "HuobiMarketServiceImpl";
+
 							else if (datasource.getDsType() == MarketDsEnum.MT5) dsBean = "Mt5MarketServiceImpl";
 							else if (datasource.getDsType() == MarketDsEnum.PRIMEXM) dsBean = "PrimexmMarketServiceImpl";
 

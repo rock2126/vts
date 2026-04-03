@@ -63,11 +63,6 @@
         </dependency>
         <dependency>
             <groupId>org.trade</groupId>
-            <artifactId>ds-huobi-jar</artifactId>
-            <version>${revision}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.trade</groupId>
             <artifactId>ds-binance-jar</artifactId>
             <version>${revision}</version>
         </dependency>
