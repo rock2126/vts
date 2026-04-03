@@ -9,6 +9,7 @@ spring:
           discovery:
             locator:
               enabled: true
+              lower-case-service-id: true
     loadbalancer:
       retry:
         enabled: true

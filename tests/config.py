@@ -1,6 +1,5 @@
 # ── 网关 & 服务直连 ──────────────────────────────────────────
 GATEWAY_URL = "http://localhost:8000"
-AUTH_DIRECT_URL = "http://localhost:8100"   # blade-auth 直连（fallback）
 
 # ── OAuth2 客户端 ─────────────────────────────────────────────
 CLIENT_ID = "trade-pc-manager"
