@@ -3,7 +3,11 @@
 
 .PHONY: all clean install compile test package help framework services datasource blade-services trade-services docker-build docker-push docker-pull-images \
 	gateway auth system license license-admin admin develop email log message resource swagger \
-	trade-core trade-market trade-payment trade-activity trade-agent trade-crm trade-social trade-listener trade-operation trade-websocket
+	trade-core trade-market trade-payment trade-activity trade-agent trade-crm trade-social trade-listener trade-operation trade-websocket \
+	docker-gateway docker-auth docker-system docker-log docker-admin docker-email docker-message docker-resource docker-swagger \
+	deploy-gateway deploy-auth deploy-system deploy-log deploy-admin deploy-email deploy-message deploy-resource deploy-swagger deploy-blade-services \
+	docker-trade-core docker-trade-crm docker-trade-market docker-trade-websocket docker-trade-social docker-trade-operation docker-trade-payment docker-trade-listener \
+	deploy-trade-core deploy-trade-crm deploy-trade-market deploy-trade-websocket deploy-trade-social deploy-trade-operation deploy-trade-payment deploy-trade-listener deploy-trade-services
 
 # 默认目标
 .DEFAULT_GOAL := help
@@ -40,6 +44,19 @@ help: ## 显示帮助信息
 	@echo ""
 	@echo "$(YELLOW)blade-service 单服务：$(NC)"
 	@echo "  gateway / auth / system / license / license-admin / admin / develop / email / log / message / resource / swagger"
+	@echo ""
+	@echo "$(YELLOW)blade-service 镜像构建（编译+docker build）：$(NC)"
+	@echo "  docker-gateway / docker-auth / docker-system / docker-log / docker-admin / docker-email / docker-message / docker-resource / docker-swagger"
+	@echo ""
+	@echo "$(YELLOW)blade-service 一键部署（编译+镜像+重建容器）：$(NC)"
+	@echo "  deploy-gateway / deploy-auth / deploy-system / deploy-log / deploy-admin"
+	@echo "  deploy-email / deploy-message / deploy-resource / deploy-swagger"
+	@echo "  deploy-blade-services  ← 全量部署所有 blade-service"
+	@echo ""
+	@echo "$(YELLOW)trade-service 部署：$(NC)"
+	@echo "  deploy-trade-core / deploy-trade-crm / deploy-trade-market / deploy-trade-payment"
+	@echo "  deploy-trade-listener / deploy-trade-operation / deploy-trade-social / deploy-trade-websocket"
+	@echo "  deploy-trade-services  ← 全量部署所有 trade-service"
 	@echo ""
 	@echo "$(YELLOW)trade-service 单服务：$(NC)"
 	@echo "  trade-core / trade-market / trade-payment / trade-activity / trade-agent / trade-crm / trade-social / trade-listener / trade-operation / trade-websocket"
@@ -170,6 +187,201 @@ docker-push: ## 推送 Docker 镜像到仓库
 	@echo "$(YELLOW)>>> 推送 Docker 镜像...$(NC)"
 	@$(MVN) docker:push $(MVN_SETTINGS)
 	@echo "$(GREEN)✅ Docker 镜像推送完成$(NC)"
+
+# ==================== Docker Compose 路径 ====================
+COMPOSE_FILE := deploy/docker-compose/docker-compose_dev.yml
+DOCKER_COMPOSE := docker-compose -f $(COMPOSE_FILE)
+
+# ==================== Blade 服务镜像构建（单服务）====================
+# 用法: make docker-{服务名}   例: make docker-gateway  make docker-auth
+docker-gateway: gateway ## 编译 + 构建 blade-gateway 镜像
+	@cd blade-service/blade-gateway && docker build -t vts/blade-gateway:$(VERSION) .
+	@echo "$(GREEN)✅ vts/blade-gateway:$(VERSION) 镜像构建完成$(NC)"
+
+docker-auth: auth ## 编译 + 构建 blade-auth 镜像
+	@cd blade-service/blade-auth && docker build -t vts/blade-auth:$(VERSION) .
+	@echo "$(GREEN)✅ vts/blade-auth:$(VERSION) 镜像构建完成$(NC)"
+
+docker-system: system ## 编译 + 构建 blade-system 镜像
+	@cd blade-service/blade-system && docker build -t vts/blade-system:$(VERSION) .
+	@echo "$(GREEN)✅ vts/blade-system:$(VERSION) 镜像构建完成$(NC)"
+
+docker-log: log ## 编译 + 构建 blade-log 镜像
+	@cd blade-service/blade-log && docker build -t vts/blade-log:$(VERSION) .
+	@echo "$(GREEN)✅ vts/blade-log:$(VERSION) 镜像构建完成$(NC)"
+
+docker-admin: admin ## 编译 + 构建 blade-admin 镜像
+	@cd blade-service/blade-admin && docker build -t vts/blade-admin:$(VERSION) .
+	@echo "$(GREEN)✅ vts/blade-admin:$(VERSION) 镜像构建完成$(NC)"
+
+docker-email: email ## 编译 + 构建 blade-email 镜像
+	@cd blade-service/blade-email && docker build -t vts/blade-email:$(VERSION) .
+	@echo "$(GREEN)✅ vts/blade-email:$(VERSION) 镜像构建完成$(NC)"
+
+docker-message: message ## 编译 + 构建 blade-message 镜像
+	@cd blade-service/blade-message && docker build -t vts/blade-message:$(VERSION) .
+	@echo "$(GREEN)✅ vts/blade-message:$(VERSION) 镜像构建完成$(NC)"
+
+docker-resource: resource ## 编译 + 构建 blade-resource 镜像
+	@cd blade-service/blade-resource && docker build -t vts/blade-resource:$(VERSION) .
+	@echo "$(GREEN)✅ vts/blade-resource:$(VERSION) 镜像构建完成$(NC)"
+
+docker-swagger: swagger ## 编译 + 构建 blade-swagger 镜像
+	@cd blade-service/blade-swagger && docker build -t vts/blade-swagger:$(VERSION) .
+	@echo "$(GREEN)✅ vts/blade-swagger:$(VERSION) 镜像构建完成$(NC)"
+
+# ==================== Blade 服务一键部署（单服务）====================
+# 编译 → 构建镜像 → docker-compose 重建容器
+# 用法: make deploy-{服务名}   例: make deploy-gateway  make deploy-auth
+
+deploy-gateway: docker-gateway ## 部署 blade-gateway（编译+镜像+重启容器）
+	@docker rm -f blade-gateway 2>/dev/null || true
+	@$(DOCKER_COMPOSE) up -d --no-deps --force-recreate blade-gateway
+	@echo "$(GREEN)✅ blade-gateway 部署完成$(NC)"
+
+deploy-auth: docker-auth ## 部署 blade-auth（编译+镜像+重启容器）
+	@docker rm -f blade-auth 2>/dev/null || true
+	@$(DOCKER_COMPOSE) up -d --no-deps --force-recreate blade-auth
+	@echo "$(GREEN)✅ blade-auth 部署完成$(NC)"
+
+deploy-system: docker-system ## 部署 blade-system（编译+镜像+重启容器）
+	@docker rm -f blade-system 2>/dev/null || true
+	@$(DOCKER_COMPOSE) up -d --no-deps --force-recreate blade-system
+	@echo "$(GREEN)✅ blade-system 部署完成$(NC)"
+
+deploy-log: docker-log ## 部署 blade-log（编译+镜像+重启容器）
+	@docker rm -f blade-log 2>/dev/null || true
+	@$(DOCKER_COMPOSE) up -d --no-deps --force-recreate blade-log
+	@echo "$(GREEN)✅ blade-log 部署完成$(NC)"
+
+deploy-admin: docker-admin ## 部署 blade-admin（编译+镜像+重启容器）
+	@docker rm -f blade-admin 2>/dev/null || true
+	@$(DOCKER_COMPOSE) up -d --no-deps --force-recreate blade-admin
+	@echo "$(GREEN)✅ blade-admin 部署完成$(NC)"
+
+deploy-email: docker-email ## 部署 blade-email（编译+镜像+重启容器）
+	@docker rm -f blade-email 2>/dev/null || true
+	@$(DOCKER_COMPOSE) up -d --no-deps --force-recreate blade-email
+	@echo "$(GREEN)✅ blade-email 部署完成$(NC)"
+
+deploy-message: docker-message ## 部署 blade-message（编译+镜像+重启容器）
+	@docker rm -f blade-message 2>/dev/null || true
+	@$(DOCKER_COMPOSE) up -d --no-deps --force-recreate blade-message
+	@echo "$(GREEN)✅ blade-message 部署完成$(NC)"
+
+deploy-resource: docker-resource ## 部署 blade-resource（编译+镜像+重启容器）
+	@docker rm -f blade-resource 2>/dev/null || true
+	@$(DOCKER_COMPOSE) up -d --no-deps --force-recreate blade-resource
+	@echo "$(GREEN)✅ blade-resource 部署完成$(NC)"
+
+deploy-swagger: docker-swagger ## 部署 blade-swagger（编译+镜像+重启容器）
+	@docker rm -f blade-swagger 2>/dev/null || true
+	@$(DOCKER_COMPOSE) up -d --no-deps --force-recreate blade-swagger
+	@echo "$(GREEN)✅ blade-swagger 部署完成$(NC)"
+
+# ==================== Blade 服务全量部署 ====================
+deploy-blade-services: blade-services ## 编译所有 blade-service → 构建镜像 → 重建所有容器
+	@echo "$(YELLOW)>>> 构建 blade-service 所有镜像...$(NC)"
+	@for svc in blade-gateway blade-auth blade-system blade-log blade-admin blade-email blade-message blade-resource blade-swagger; do \
+		echo "  Building vts/$$svc:$(VERSION)..."; \
+		cd $(CURDIR)/blade-service/$$svc && docker build -t vts/$$svc:$(VERSION) . ; \
+	done
+	@echo "$(YELLOW)>>> 删除旧容器...$(NC)"
+	@docker rm -f blade-gateway blade-auth blade-system blade-log blade-admin blade-email blade-message blade-resource blade-swagger 2>/dev/null || true
+	@echo "$(YELLOW)>>> 重建 blade-service 所有容器...$(NC)"
+	@$(DOCKER_COMPOSE) up -d --no-deps --force-recreate \
+		blade-gateway blade-auth blade-system blade-log blade-admin blade-email blade-message blade-resource blade-swagger
+	@echo "$(GREEN)✅ 所有 blade-service 部署完成$(NC)"
+
+# ==================== Trade 服务镜像构建 ====================
+docker-trade-core: trade-core ## 编译 + 构建 trade-core 镜像
+	@cd trade-service/trade-core && docker build -t vts/trade-core:$(VERSION) .
+	@echo "$(GREEN)✅ vts/trade-core:$(VERSION) 镜像构建完成$(NC)"
+
+docker-trade-crm: trade-crm ## 编译 + 构建 trade-crm 镜像
+	@cd trade-service/trade-crm && docker build -t vts/trade-crm:$(VERSION) .
+	@echo "$(GREEN)✅ vts/trade-crm:$(VERSION) 镜像构建完成$(NC)"
+
+docker-trade-market: trade-market ## 编译 + 构建 trade-market 镜像
+	@cd trade-service/trade-market && docker build -t vts/trade-market:$(VERSION) .
+	@echo "$(GREEN)✅ vts/trade-market:$(VERSION) 镜像构建完成$(NC)"
+
+docker-trade-websocket: trade-websocket ## 编译 + 构建 trade-websocket 镜像
+	@cd trade-service/trade-websocket && docker build -t vts/trade-websocket:$(VERSION) .
+	@echo "$(GREEN)✅ vts/trade-websocket:$(VERSION) 镜像构建完成$(NC)"
+
+docker-trade-social: trade-social ## 编译 + 构建 trade-social 镜像
+	@cd trade-service/trade-social && docker build -t vts/trade-social:$(VERSION) .
+	@echo "$(GREEN)✅ vts/trade-social:$(VERSION) 镜像构建完成$(NC)"
+
+docker-trade-operation: trade-operation ## 编译 + 构建 trade-operation 镜像
+	@cd trade-service/trade-operation && docker build -t vts/trade-operation:$(VERSION) .
+	@echo "$(GREEN)✅ vts/trade-operation:$(VERSION) 镜像构建完成$(NC)"
+
+docker-trade-payment: trade-payment ## 编译 + 构建 trade-payment 镜像
+	@cd trade-service/trade-payment && docker build -t vts/trade-payment:$(VERSION) .
+	@echo "$(GREEN)✅ vts/trade-payment:$(VERSION) 镜像构建完成$(NC)"
+
+docker-trade-listener: trade-listener ## 编译 + 构建 trade-listener 镜像
+	@cd trade-service/trade-listener && docker build -t vts/trade-listener:$(VERSION) .
+	@echo "$(GREEN)✅ vts/trade-listener:$(VERSION) 镜像构建完成$(NC)"
+
+# ==================== Trade 服务一键部署（单服务）====================
+# 用法: make deploy-trade-{服务名}   例: make deploy-trade-crm  make deploy-trade-payment
+
+deploy-trade-core: docker-trade-core ## 部署 trade-core（编译+镜像+重启容器）
+	@docker rm -f trade-core 2>/dev/null || true
+	@$(DOCKER_COMPOSE) up -d --no-deps --force-recreate trade-core
+	@echo "$(GREEN)✅ trade-core 部署完成$(NC)"
+
+deploy-trade-crm: docker-trade-crm ## 部署 trade-crm（编译+镜像+重启容器）
+	@docker rm -f trade-crm 2>/dev/null || true
+	@$(DOCKER_COMPOSE) up -d --no-deps --force-recreate trade-crm
+	@echo "$(GREEN)✅ trade-crm 部署完成$(NC)"
+
+deploy-trade-market: docker-trade-market ## 部署 trade-market（编译+镜像+重启容器）
+	@docker rm -f trade-market 2>/dev/null || true
+	@$(DOCKER_COMPOSE) up -d --no-deps --force-recreate trade-market
+	@echo "$(GREEN)✅ trade-market 部署完成$(NC)"
+
+deploy-trade-websocket: docker-trade-websocket ## 部署 trade-websocket（编译+镜像+重启容器）
+	@docker rm -f trade-websocket 2>/dev/null || true
+	@$(DOCKER_COMPOSE) up -d --no-deps --force-recreate trade-websocket
+	@echo "$(GREEN)✅ trade-websocket 部署完成$(NC)"
+
+deploy-trade-social: docker-trade-social ## 部署 trade-social（编译+镜像+重启容器）
+	@docker rm -f trade-social 2>/dev/null || true
+	@$(DOCKER_COMPOSE) up -d --no-deps --force-recreate trade-social
+	@echo "$(GREEN)✅ trade-social 部署完成$(NC)"
+
+deploy-trade-operation: docker-trade-operation ## 部署 trade-operation（编译+镜像+重启容器）
+	@docker rm -f trade-operation 2>/dev/null || true
+	@$(DOCKER_COMPOSE) up -d --no-deps --force-recreate trade-operation
+	@echo "$(GREEN)✅ trade-operation 部署完成$(NC)"
+
+deploy-trade-payment: docker-trade-payment ## 部署 trade-payment（编译+镜像+重启容器）
+	@docker rm -f trade-payment 2>/dev/null || true
+	@$(DOCKER_COMPOSE) up -d --no-deps --force-recreate trade-payment
+	@echo "$(GREEN)✅ trade-payment 部署完成$(NC)"
+
+deploy-trade-listener: docker-trade-listener ## 部署 trade-listener（编译+镜像+重启容器）
+	@docker rm -f trade-listener 2>/dev/null || true
+	@$(DOCKER_COMPOSE) up -d --no-deps --force-recreate trade-listener
+	@echo "$(GREEN)✅ trade-listener 部署完成$(NC)"
+
+# ==================== Trade 服务全量部署 ====================
+deploy-trade-services: trade-services ## 编译所有 trade-service → 构建镜像 → 重建所有容器
+	@echo "$(YELLOW)>>> 构建 trade-service 所有镜像...$(NC)"
+	@for svc in trade-core trade-crm trade-market trade-websocket trade-social trade-operation trade-payment trade-listener; do \
+		echo "  Building vts/$$svc:$(VERSION)..."; \
+		cd $(CURDIR)/trade-service/$$svc && docker build -t vts/$$svc:$(VERSION) . ; \
+	done
+	@echo "$(YELLOW)>>> 删除旧容器...$(NC)"
+	@docker rm -f trade-core trade-crm trade-market trade-websocket trade-social trade-operation trade-payment trade-listener 2>/dev/null || true
+	@echo "$(YELLOW)>>> 重建 trade-service 所有容器...$(NC)"
+	@$(DOCKER_COMPOSE) up -d --no-deps --force-recreate \
+		trade-core trade-crm trade-market trade-websocket trade-social trade-operation trade-payment trade-listener
+	@echo "$(GREEN)✅ 所有 trade-service 部署完成$(NC)"
 
 # ==================== 快速编译（开发模式） ====================
 quick: ## 快速编译（跳过测试和文档）
