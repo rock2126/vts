@@ -1,11 +1,11 @@
 server:
-  port: 6200
+  port: 6003
 
 spring:
   profiles:
     active: dev
   application:
-    name: blade-trade-market
+    name: trade-market
   cloud:
     sentinel:
       transport:
@@ -24,5 +24,4 @@ spring:
       discovery:
         server-addr: 172.31.27.8:8848
         namespace: vts-dev
-        ip: 10.8.0.3
-        port: 6200
+        port: 6003
