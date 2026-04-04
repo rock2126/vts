@@ -403,7 +403,7 @@
         SELECT
         channel_name,
         symbol,
-        channel_reveal_name,
+        NULL AS channel_reveal_name,
         <if test="dto.timeType != null and dto.timeType.type=='day'">
             DATE(create_time) AS statisticsDate,
         </if>

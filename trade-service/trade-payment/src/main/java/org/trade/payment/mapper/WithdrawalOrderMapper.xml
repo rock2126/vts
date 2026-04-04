@@ -320,7 +320,6 @@
         FROM (
         SELECT
         account,
-        create_time,
         trade_account_id,
         base_currency,
         NULL AS customerWithdrawAmount,
@@ -349,7 +348,6 @@
         UNION ALL
         SELECT
         account,
-        create_time,
         trade_account_id,
         base_currency,
         SUM(CASE WHEN status = 3 THEN base_order_amount ELSE 0 END) AS customerWithdrawAmount, -- 出金金额
@@ -379,7 +377,6 @@
         base_currency,account
         ) AS combined
         GROUP BY trade_account_id,base_currency,account
-        order by create_time desc
     </select>
 
     <select id="selectUserReportCount" resultType="org.trade.payment.vo.UserReportCountVO">
@@ -492,6 +489,7 @@
         </where>
         GROUP BY
         channel_type,
+        channel_name,
         symbol,
         channel_no,
         statisticsDate
@@ -665,6 +663,7 @@
                 <![CDATA[ AND create_time <= #{dto.endTime} ]]>
             </if>
         </where>
+        GROUP BY DATE(create_time), symbol
         UNION ALL
         SELECT
         <if test="dto.timeType != null and dto.timeType.type=='day'">
@@ -695,6 +694,8 @@
                 <![CDATA[ AND create_time <= #{dto.endTime} ]]>
             </if>
         </where>
+        GROUP BY DATE(create_time), symbol
         ) AS combined
+        GROUP BY statisticsDate, symbol
     </select>
 </mapper>

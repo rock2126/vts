@@ -20,6 +20,7 @@ blade:
       base-names:
         - i18n/errors
         - i18n/messages
+        - i18n/language
       # 编码
       encoding: UTF-8
 
