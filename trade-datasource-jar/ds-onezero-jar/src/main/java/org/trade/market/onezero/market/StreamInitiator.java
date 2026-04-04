@@ -13,6 +13,8 @@ import quickfix.MessageCracker;
 import quickfix.*;
 import quickfix.field.*;
 import quickfix.fix44.*;
+import quickfix.fix44.MarketDataRequestReject;
+import quickfix.fix44.QuoteCancel;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -122,6 +124,10 @@ public class StreamInitiator extends MessageCracker implements Application {
             onMessage((MarketDataSnapshotFullRefresh) message, sessionID);
         } else if (type.equals(MarketDataIncrementalRefresh.MSGTYPE)) {
             onMessage((MarketDataIncrementalRefresh) message, sessionID);
+        } else if (type.equals(MarketDataRequestReject.MSGTYPE)) {
+            onMessage((MarketDataRequestReject) message, sessionID);
+        } else if (type.equals(QuoteCancel.MSGTYPE)) {
+            onMessage((QuoteCancel) message, sessionID);
         } else if (type.equals(Logon.MSGTYPE)) {
             onMessage((Logon) message, sessionID);
         } else if (type.equals(Logout.MSGTYPE)) {
@@ -141,6 +147,54 @@ public class StreamInitiator extends MessageCracker implements Application {
 
     public void onMessage(Logout message, SessionID sessionID) {
         log.info("OneZero Logout response: {}", message);
+    }
+
+    /**
+     * 行情数据请求拒绝（35=Y）
+     * OZ 拒绝订阅时回送，例如品种代码无效、重复 MDReqID 等
+     */
+    public void onMessage(MarketDataRequestReject message, SessionID sessionID) {
+        try {
+            String mdReqId = message.isSetMDReqID() ? message.getMDReqID().getValue() : "unknown";
+            String reason  = message.isSetText()    ? message.getText().getValue()    : "";
+            log.warn("OneZero [{}] MarketDataRequestReject (35=Y): MDReqID={} reason={}",
+                datasource, mdReqId, reason);
+        } catch (Exception e) {
+            log.error("OneZero MarketDataRequestReject parse error: {}", e.getMessage());
+        }
+    }
+
+    /**
+     * 报价取消（35=Z）
+     * OZ 主动撤销已发布报价时发送：
+     *   QuoteCancelType=4：取消全部报价 → 清空全部 book
+     *   QuoteCancelType=1：取消指定品种 → 清空对应品种 book
+     */
+    public void onMessage(QuoteCancel message, SessionID sessionID) {
+        try {
+            int cancelType = message.isSetQuoteCancelType() ? message.getQuoteCancelType().getValue() : -1;
+            if (cancelType == 4) {
+                // Cancel All — clear entire order book
+                MarketBookInfo.bidBookMap.clear();
+                MarketBookInfo.askBookMap.clear();
+                log.warn("OneZero [{}] QuoteCancel (35=Z): CancelAll — book cleared", datasource);
+            } else if (cancelType == 1) {
+                // Cancel By Symbol
+                List<Group> entries = message.getGroups(NoQuoteEntries.FIELD);
+                for (Group g : entries) {
+                    if (g.isSetField(Symbol.FIELD)) {
+                        String sym = g.getString(Symbol.FIELD);
+                        MarketBookInfo.bidBookMap.remove(sym);
+                        MarketBookInfo.askBookMap.remove(sym);
+                        log.warn("OneZero [{}] QuoteCancel (35=Z): cleared book for {}", datasource, sym);
+                    }
+                }
+            } else {
+                log.warn("OneZero [{}] QuoteCancel (35=Z) unrecognised type={}: {}", datasource, cancelType, message);
+            }
+        } catch (Exception e) {
+            log.error("OneZero QuoteCancel parse error: {}", e.getMessage());
+        }
     }
 
     /**
@@ -186,6 +240,8 @@ public class StreamInitiator extends MessageCracker implements Application {
             // Full replacement of the book for this symbol
             MarketBookInfo.bidBookMap.put(symbol, newBids);
             MarketBookInfo.askBookMap.put(symbol, newAsks);
+            // Also refresh syncTimeMap — spec: OZ may send W periodically even in incremental mode
+            OnezeroReconnectCron.syncTimeMap.put(datasource, System.currentTimeMillis());
             log.info("OneZero [{}] full refresh: bids={}, asks={}", symbol, newBids.size(), newAsks.size());
             sendSymbolDepthForSymbol(symbol, sendingTime);
 
@@ -235,11 +291,10 @@ public class StreamInitiator extends MessageCracker implements Application {
                         BigDecimal price = group.isSetField(270) ? group.getDecimal(270) : null;
                         BigDecimal size  = group.isSetField(271) ? group.getDecimal(271) : BigDecimal.ZERO;
                         if (price != null && price.compareTo(BigDecimal.ZERO) > 0) {
-                            bookMap.computeIfAbsent(symbol, k -> new ConcurrentHashMap<>());
                             DepthDataDTO dto = new DepthDataDTO();
                             dto.setPrice(price);
                             dto.setAmount(size);
-                            bookMap.get(symbol).put(entryId, dto);
+                            bookMap.computeIfAbsent(symbol, k -> new ConcurrentHashMap<>()).put(entryId, dto);
                             updatedSymbols.add(symbol);
                         }
                     } else if (updateAction == '2') { // Delete
