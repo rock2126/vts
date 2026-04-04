@@ -133,9 +133,17 @@ blade:
       - /datasource/submit
   #安全框架配置
   secure:
+    #非严格模式：允许网关路由前缀匹配（cloud gateway路由前缀会自动被剥离）
+    strict-token: false
     #接口放行
     skip-url:
       - /test/**
+      - /client/**
+      - /trade-crm/crmClient/public/**
+      - /trade-crm/crmClient/register/**
+      - /trade-market/marketApi/public/**
+      - /trade-agent/agent/user/**
+      - /trade-core/coreApi/public/**
     #授权认证配置
     auth:
       - method: ALL
