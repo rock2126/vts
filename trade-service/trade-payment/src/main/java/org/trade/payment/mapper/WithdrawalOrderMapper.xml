@@ -458,7 +458,7 @@
         SELECT
         channel_type,
         channel_name,
-        channel_reveal_name,
+        NULL AS channel_reveal_name,
         symbol,
         <if test="dto.timeType != null and dto.timeType.type=='day'">
             DATE(create_time) AS statisticsDate,
@@ -470,13 +470,13 @@
         SUM(CASE WHEN status = 3 THEN 1 ELSE 0 END) AS successesQuantity,  -- 出金成功数
         SUM(CASE WHEN status = 3 THEN base_handling_fee ELSE 0 END) AS baseHandlingFee,     -- 客户出金手续费
         SUM(CASE WHEN status = 3 THEN receipt_amount ELSE 0 END) AS channelWithdrawAmount,  -- 渠道出金金额
-        SUM(CASE WHEN status = 3 THEN receipt_amount+channel_handling_fee ELSE 0 END) AS channelWithdrawTotalAmount, -- 渠道出金金额合计
-        SUM(CASE WHEN status = 3 THEN channel_handling_fee ELSE 0 END) AS channelWithdrawFee, -- 渠道出金手续费
+        SUM(CASE WHEN status = 3 THEN receipt_amount+channel_base_handling_fee ELSE 0 END) AS channelWithdrawTotalAmount, -- 渠道出金金额合计
+        SUM(CASE WHEN status = 3 THEN channel_base_handling_fee ELSE 0 END) AS channelWithdrawFee, -- 渠道出金手续费
         SUM(CASE WHEN status = 3 THEN order_amount ELSE 0 END) / NULLIF(SUM(CASE WHEN status = 3 THEN base_order_amount ELSE 0 END), 0) AS platformExchangeRate, -- 平台出金汇率
         SUM(CASE WHEN status = 3 THEN base_order_amount ELSE 0 END) AS baseOrderAmount, -- 客户出金金额基准货币
         SUM(CASE WHEN status = 3 THEN base_receipt_amount ELSE 0 END) AS customerReceiptAmount, -- 客户到账金额基准
-        COALESCE(SUM(CASE WHEN status = 3 THEN base_receipt_amount ELSE 0 END), 0) + COALESCE(SUM(CASE WHEN status = 3 THEN channel_handling_fee * channel_exchange_rate ELSE 0 END), 0) AS platformActualAmount,  -- 平台实际出金
-        SUM(CASE WHEN status = 3 THEN channel_handling_fee / channel_exchange_rate ELSE 0 END) AS platformWithdrawFee  -- 平台出金手续费
+        COALESCE(SUM(CASE WHEN status = 3 THEN base_receipt_amount ELSE 0 END), 0) + COALESCE(SUM(CASE WHEN status = 3 THEN channel_base_handling_fee * channel_exchange_rate ELSE 0 END), 0) AS platformActualAmount,  -- 平台实际出金
+        SUM(CASE WHEN status = 3 THEN channel_base_handling_fee / channel_exchange_rate ELSE 0 END) AS platformWithdrawFee  -- 平台出金手续费
         FROM
         payment_withdrawal_order
         <where>
@@ -513,13 +513,13 @@
         SUM(CASE WHEN status = 3 THEN 1 ELSE 0 END) AS successesQuantity,  -- 出金成功数
         SUM(CASE WHEN status = 3 THEN base_handling_fee ELSE 0 END) AS baseHandlingFee,     -- 客户出金手续费
         SUM(CASE WHEN status = 3 THEN receipt_amount ELSE 0 END) AS channelWithdrawAmount,  -- 渠道出金金额
-        SUM(CASE WHEN status = 3 THEN  receipt_amount+channel_handling_fee ELSE 0 END) AS channelWithdrawTotalAmount, -- 渠道出金金额合计
-        SUM(CASE WHEN status = 3 THEN channel_handling_fee ELSE 0 END) AS channelWithdrawFee, -- 渠道出金手续费
+        SUM(CASE WHEN status = 3 THEN  receipt_amount+channel_base_handling_fee ELSE 0 END) AS channelWithdrawTotalAmount, -- 渠道出金金额合计
+        SUM(CASE WHEN status = 3 THEN channel_base_handling_fee ELSE 0 END) AS channelWithdrawFee, -- 渠道出金手续费
         SUM(CASE WHEN status = 3 THEN order_amount ELSE 0 END) / NULLIF(SUM(CASE WHEN status = 3 THEN base_order_amount ELSE 0 END), 0) AS platformExchangeRate, -- 平台出金汇率
         SUM(CASE WHEN status = 3 THEN base_order_amount ELSE 0 END) AS baseOrderAmount, -- 客户出金金额基准货币
         SUM(CASE WHEN status = 3 THEN base_receipt_amount ELSE 0 END) AS customerReceiptAmount, -- 客户到账金额基准
-        COALESCE(SUM(CASE WHEN status = 3 THEN base_receipt_amount ELSE 0 END), 0) + COALESCE(SUM(CASE WHEN status = 3 THEN channel_handling_fee * channel_exchange_rate ELSE 0 END), 0) AS platformActualAmount,  -- 平台实际出金
-        SUM(CASE WHEN status = 3 THEN channel_handling_fee * channel_exchange_rate ELSE 0 END) AS platformWithdrawFee  -- 平台出金手续费
+        COALESCE(SUM(CASE WHEN status = 3 THEN base_receipt_amount ELSE 0 END), 0) + COALESCE(SUM(CASE WHEN status = 3 THEN channel_base_handling_fee * channel_exchange_rate ELSE 0 END), 0) AS platformActualAmount,  -- 平台实际出金
+        SUM(CASE WHEN status = 3 THEN channel_base_handling_fee * channel_exchange_rate ELSE 0 END) AS platformWithdrawFee  -- 平台出金手续费
         FROM
         payment_withdrawal_order
         <where>
@@ -598,7 +598,7 @@
         NULL AS customerDepositFee,
         SUM(CASE WHEN status = 3 THEN base_handling_fee ELSE 0 END) AS customerWithdrawFee,  -- 成功出金手续费
         NULL AS platformDepositFee,
-        SUM(CASE WHEN status = 3 THEN channel_handling_fee/channel_exchange_rate ELSE 0 END) AS platformWithdrawFee,  -- 平台出金手续费
+        SUM(CASE WHEN status = 3 THEN channel_base_handling_fee/channel_exchange_rate ELSE 0 END) AS platformWithdrawFee,  -- 平台出金手续费
         NULL AS depositOrderQuantity,
         COUNT(*) AS withdrawalOrderQuantity, -- 出金订单数量
         SUM(CASE WHEN status = 3 THEN base_receipt_amount ELSE 0 END) AS baseReceiptAmount -- 到账金额
@@ -681,7 +681,7 @@
         NULL AS customerDepositFee,
         SUM(CASE WHEN status = 3 THEN base_handling_fee ELSE 0 END) AS customerWithdrawFee,  -- 成功出金手续费
         NULL AS platformDepositFee,
-        SUM(CASE WHEN status = 3 THEN channel_handling_fee/channel_exchange_rate ELSE 0 END) AS platformWithdrawFee,  -- 平台出金手续费
+        SUM(CASE WHEN status = 3 THEN channel_base_handling_fee/channel_exchange_rate ELSE 0 END) AS platformWithdrawFee,  -- 平台出金手续费
         NULL AS depositOrderQuantity,
         COUNT(*) AS withdrawalOrderQuantity, -- 出金订单数量
         SUM(CASE WHEN status = 3 THEN base_receipt_amount ELSE 0 END) AS baseReceiptAmount -- 到账金额

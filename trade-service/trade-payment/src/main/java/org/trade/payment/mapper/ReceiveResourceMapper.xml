@@ -69,6 +69,7 @@
             AND is_deleted = 0
             AND payment_type = 1
         </where>
+        GROUP BY symbol, base_currency
     </select>
 
 
