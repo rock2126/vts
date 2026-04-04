@@ -226,7 +226,6 @@ public class OnezeroMarketServiceImpl implements IDsMarketService {
 						log.error("{} 订阅交易品种异常 Exception: {}", subKey, e.getMessage());
 					}
 				}
-				stream.initiator.subscribe("ABC");
 				log.info("{} 订阅交易品种：{}", datasource, subscribeStr.toString());
 			}
 		} catch (Exception e) {

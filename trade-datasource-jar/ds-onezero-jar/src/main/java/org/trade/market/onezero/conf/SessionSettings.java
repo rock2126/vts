@@ -41,7 +41,7 @@ public class SessionSettings {
         settings.setString("SenderCompID", targetCompId);
         settings.setString("SocketUseSSL", ssl);
         settings.setString("UseDataDictionary", "Y");
-        settings.setString("DataDictionary", "FIX44-1.7.xml");
+        settings.setString("DataDictionary", "FIX44-1.16.3.xml");
         settings.setString("ResetOnLogon", resetOnLogon);
 
         SessionID sessionId = new SessionID(FixVersions.BEGINSTRING_FIX44, targetCompId, senderCompId);

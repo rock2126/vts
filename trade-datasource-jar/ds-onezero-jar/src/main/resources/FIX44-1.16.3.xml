@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!--
+  OneZero FIX 4.4 Taker API Data Dictionary
+  Spec Version: 1.16.3
+  Session Type: Quoting (port 10319)
+
+  Covers messages used by OZ Quoting session:
+    Admin: Logon, Logout, Heartbeat, TestRequest, ResendRequest, Reject, SequenceReset
+    App:   MarketDataRequest (V), MarketDataSnapshotFullRefresh (W),
+           MarketDataIncrementalRefresh (X), MarketDataRequestReject (Y),
+           SecurityListRequest (x), SecurityList (y)
+-->
+<fix major="4" minor="4">
+  <header>
+    <field name="BeginString" required="Y"/>
+    <field name="BodyLength" required="Y"/>
+    <field name="MsgType" required="Y"/>
+    <field name="SenderCompID" required="Y"/>
+    <field name="TargetCompID" required="Y"/>
+    <field name="MsgSeqNum" required="Y"/>
+    <field name="PossDupFlag" required="N"/>
+    <field name="PossResend" required="N"/>
+    <field name="SendingTime" required="Y"/>
+    <field name="OrigSendingTime" required="N"/>
+  </header>
+
+  <trailer>
+    <field name="CheckSum" required="Y"/>
+  </trailer>
+
+  <messages>
+    <!-- ===== Admin Messages ===== -->
+    <message name="Heartbeat" msgtype="0" msgcat="admin">
+      <field name="TestReqID" required="N"/>
+    </message>
+    <message name="TestRequest" msgtype="1" msgcat="admin">
+      <field name="TestReqID" required="Y"/>
+    </message>
+    <message name="ResendRequest" msgtype="2" msgcat="admin">
+      <field name="BeginSeqNo" required="Y"/>
+      <field name="EndSeqNo" required="Y"/>
+    </message>
+    <message name="Reject" msgtype="3" msgcat="admin">
+      <field name="RefSeqNum" required="Y"/>
+      <field name="RefTagID" required="N"/>
+      <field name="RefMsgType" required="N"/>
+      <field name="SessionRejectReason" required="N"/>
+      <field name="Text" required="N"/>
+    </message>
+    <message name="SequenceReset" msgtype="4" msgcat="admin">
+      <field name="GapFillFlag" required="N"/>
+      <field name="NewSeqNo" required="Y"/>
+    </message>
+    <message name="Logout" msgtype="5" msgcat="admin">
+      <field name="Text" required="N"/>
+    </message>
+    <message name="Logon" msgtype="A" msgcat="admin">
+      <field name="EncryptMethod" required="Y"/>
+      <field name="HeartBtInt" required="Y"/>
+      <field name="ResetSeqNumFlag" required="N"/>
+      <field name="Username" required="N"/>
+      <field name="Password" required="N"/>
+    </message>
+
+    <!-- ===== Application Messages ===== -->
+
+    <!--
+      MarketDataRequest (35=V)
+      OZ spec §3.1 — Subscribe/Unsubscribe
+      NoMDEntryTypes <267> must include both Bid (0) and Offer (1)
+    -->
+    <message name="MarketDataRequest" msgtype="V" msgcat="app">
+      <field name="MDReqID" required="Y"/>
+      <field name="SubscriptionRequestType" required="Y"/>
+      <field name="MarketDepth" required="Y"/>
+      <field name="MDUpdateType" required="N"/>
+      <group name="NoMDEntryTypes" required="Y">
+        <field name="MDEntryType" required="Y"/>
+      </group>
+      <group name="NoRelatedSym" required="Y">
+        <field name="Symbol" required="Y"/>
+      </group>
+    </message>
+
+    <!--
+      MarketDataSnapshotFullRefresh (35=W)
+      OZ spec §3.2 — Full book snapshot
+      QuoteEntryID <299> used as entry ID for full refresh rows
+    -->
+    <message name="MarketDataSnapshotFullRefresh" msgtype="W" msgcat="app">
+      <field name="MDReqID" required="N"/>
+      <field name="Symbol" required="Y"/>
+      <group name="NoMDEntries" required="Y">
+        <field name="MDEntryType" required="Y"/>
+        <field name="MDEntryPx" required="N"/>
+        <field name="MDEntrySize" required="N"/>
+        <field name="QuoteEntryID" required="N"/>
+        <field name="MDEntryDate" required="N"/>
+        <field name="MDEntryTime" required="N"/>
+      </group>
+    </message>
+
+    <!--
+      MarketDataIncrementalRefresh (35=X)
+      OZ spec §3.3 — Incremental updates
+      MDUpdateAction <279>: 0=New, 1=Change, 2=Delete
+      MDEntryID <278>: String key (use to apply New/Change/Delete)
+    -->
+    <message name="MarketDataIncrementalRefresh" msgtype="X" msgcat="app">
+      <field name="MDReqID" required="N"/>
+      <group name="NoMDEntries" required="Y">
+        <field name="MDUpdateAction" required="Y"/>
+        <field name="MDEntryType" required="N"/>
+        <field name="Symbol" required="N"/>
+        <field name="MDEntryID" required="N"/>
+        <field name="MDEntryPx" required="N"/>
+        <field name="MDEntrySize" required="N"/>
+        <field name="MDEntryDate" required="N"/>
+        <field name="MDEntryTime" required="N"/>
+      </group>
+    </message>
+
+    <!--
+      MarketDataRequestReject (35=Y)
+      OZ spec §3.4
+    -->
+    <message name="MarketDataRequestReject" msgtype="Y" msgcat="app">
+      <field name="MDReqID" required="Y"/>
+      <field name="MDReqRejReason" required="N"/>
+      <field name="Text" required="N"/>
+    </message>
+
+    <!--
+      SecurityListRequest (35=x)
+      OZ spec §2.x — Request available symbols
+    -->
+    <message name="SecurityListRequest" msgtype="x" msgcat="app">
+      <field name="SecurityReqID" required="Y"/>
+      <field name="SecurityListRequestType" required="Y"/>
+    </message>
+
+    <!--
+      SecurityList (35=y)
+      OZ spec §2.x — Available symbol list response
+      CFICode <461> used to identify instrument type
+    -->
+    <message name="SecurityList" msgtype="y" msgcat="app">
+      <field name="SecurityReqID" required="N"/>
+      <field name="SecurityResponseID" required="N"/>
+      <field name="SecurityRequestResult" required="N"/>
+      <group name="NoRelatedSym" required="N">
+        <field name="Symbol" required="Y"/>
+        <field name="CFICode" required="N"/>
+        <field name="Currency" required="N"/>
+        <field name="SecurityDesc" required="N"/>
+        <field name="SecurityExchange" required="N"/>
+        <field name="MinTradeVol" required="N"/>
+        <field name="MaxTradeVol" required="N"/>
+      </group>
+    </message>
+  </messages>
+
+  <components/>
+
+  <fields>
+    <!-- Standard FIX Header/Session fields -->
+    <field number="1"   name="Account"                type="STRING"/>
+    <field number="6"   name="AvgPx"                  type="PRICE"/>
+    <field number="8"   name="BeginString"             type="STRING"/>
+    <field number="9"   name="BodyLength"              type="LENGTH"/>
+    <field number="10"  name="CheckSum"                type="STRING"/>
+    <field number="16"  name="EndSeqNo"                type="SEQNUM"/>
+    <field number="26"  name="IOIOther"                type="CHAR"/>
+    <field number="34"  name="MsgSeqNum"               type="SEQNUM"/>
+    <field number="35"  name="MsgType"                 type="STRING"/>
+    <field number="36"  name="NewSeqNo"                type="SEQNUM"/>
+    <field number="43"  name="PossDupFlag"             type="BOOLEAN"/>
+    <field number="45"  name="RefSeqNum"               type="SEQNUM"/>
+    <field number="49"  name="SenderCompID"            type="STRING"/>
+    <field number="52"  name="SendingTime"             type="UTCTIMESTAMP"/>
+    <field number="55"  name="Symbol"                  type="STRING"/>
+    <field number="56"  name="TargetCompID"            type="STRING"/>
+    <field number="57"  name="TargetSubID"             type="STRING"/>
+    <field number="58"  name="Text"                    type="STRING"/>
+    <field number="97"  name="PossResend"              type="BOOLEAN"/>
+    <field number="98"  name="EncryptMethod"            type="INT">
+      <value enum="0" description="NONE"/>
+    </field>
+    <field number="108" name="HeartBtInt"              type="INT"/>
+    <field number="112" name="TestReqID"               type="STRING"/>
+    <field number="122" name="OrigSendingTime"         type="UTCTIMESTAMP"/>
+    <field number="141" name="ResetSeqNumFlag"         type="BOOLEAN"/>
+    <field number="146" name="NoRelatedSym"            type="NUMINGROUP"/>
+    <field number="149" name="URLLink"                 type="STRING"/>
+    <field number="150" name="ExecType"                type="CHAR"/>
+    <field number="262" name="MDReqID"                 type="STRING"/>
+    <field number="263" name="SubscriptionRequestType" type="CHAR">
+      <value enum="0" description="SNAPSHOT"/>
+      <value enum="1" description="SNAPSHOT_PLUS_UPDATES"/>
+      <value enum="2" description="DISABLE_PREVIOUS_SNAPSHOT_PLUS_UPDATE_REQUEST"/>
+    </field>
+    <field number="264" name="MarketDepth"             type="INT"/>
+    <field number="265" name="MDUpdateType"            type="INT">
+      <value enum="0" description="FULL_REFRESH"/>
+      <value enum="1" description="INCREMENTAL_REFRESH"/>
+    </field>
+    <field number="266" name="AggregatedBook"          type="BOOLEAN"/>
+    <field number="267" name="NoMDEntryTypes"          type="NUMINGROUP"/>
+    <field number="268" name="NoMDEntries"             type="NUMINGROUP"/>
+    <field number="269" name="MDEntryType"             type="CHAR">
+      <value enum="0" description="BID"/>
+      <value enum="1" description="OFFER"/>
+      <value enum="2" description="TRADE"/>
+    </field>
+    <field number="270" name="MDEntryPx"               type="PRICE"/>
+    <field number="271" name="MDEntrySize"             type="QTY"/>
+    <field number="272" name="MDEntryDate"             type="UTCDATEONLY"/>
+    <field number="273" name="MDEntryTime"             type="UTCTIMEONLY"/>
+    <field number="278" name="MDEntryID"               type="STRING"/>
+    <field number="279" name="MDUpdateAction"          type="CHAR">
+      <value enum="0" description="NEW"/>
+      <value enum="1" description="CHANGE"/>
+      <value enum="2" description="DELETE"/>
+    </field>
+    <field number="281" name="MDReqRejReason"          type="CHAR">
+      <value enum="0" description="UNKNOWN_SYMBOL"/>
+      <value enum="1" description="DUPLICATE_MDREQID"/>
+      <value enum="2" description="INSUFFICIENT_BANDWIDTH"/>
+      <value enum="3" description="INSUFFICIENT_PERMISSIONS"/>
+      <value enum="4" description="UNSUPPORTED_SUBSCRIPTIONREQUESTTYPE"/>
+      <value enum="5" description="UNSUPPORTED_MARKETDEPTH"/>
+      <value enum="6" description="UNSUPPORTED_MDUPDATETYPE"/>
+      <value enum="7" description="UNSUPPORTED_AGGREGATEDBOOK"/>
+      <value enum="8" description="UNSUPPORTED_MDENTRYTYPE"/>
+    </field>
+    <field number="299" name="QuoteEntryID"            type="STRING"/>
+    <field number="320" name="SecurityReqID"           type="STRING"/>
+    <field number="322" name="SecurityResponseID"      type="STRING"/>
+    <field number="336" name="TradingSessionID"        type="STRING"/>
+    <field number="371" name="RefTagID"                type="INT"/>
+    <field number="372" name="RefMsgType"              type="STRING"/>
+    <field number="373" name="SessionRejectReason"     type="INT"/>
+    <field number="386" name="NoTradingSessions"       type="NUMINGROUP"/>
+    <field number="454" name="NoSecurityAltID"         type="NUMINGROUP"/>
+    <field number="455" name="SecurityAltID"           type="STRING"/>
+    <field number="456" name="SecurityAltIDSource"     type="STRING"/>
+    <field number="461" name="CFICode"                 type="STRING"/>
+    <field number="541" name="MaturityDate"            type="LOCALMKTDATE"/>
+    <field number="553" name="Username"                type="STRING"/>
+    <field number="554" name="Password"                type="STRING"/>
+    <field number="559" name="SecurityListRequestType" type="INT">
+      <value enum="0" description="SYMBOL"/>
+      <value enum="1" description="SECURITYTYPE_AND_OR_CFICODE"/>
+      <value enum="2" description="PRODUCT"/>
+      <value enum="3" description="TRADINGSESSIONID"/>
+      <value enum="4" description="ALL_SECURITIES"/>
+    </field>
+    <field number="560" name="SecurityRequestResult"   type="INT">
+      <value enum="0" description="VALID_REQUEST"/>
+      <value enum="1" description="INVALID_OR_UNSUPPORTED_REQUEST"/>
+      <value enum="2" description="NO_INSTRUMENTS_FOUND"/>
+      <value enum="3" description="NOT_AUTHORIZED_TO_RETRIEVE_INSTRUMENT_DATA"/>
+      <value enum="4" description="INSTRUMENT_DATA_TEMPORARILY_UNAVAILABLE"/>
+      <value enum="5" description="REQUEST_FOR_INSTRUMENT_DATA_NOT_SUPPORTED"/>
+    </field>
+    <field number="562" name="MinTradeVol"             type="QTY"/>
+    <field number="563" name="MaxTradeVol"             type="QTY"/>
+    <field number="15"  name="Currency"                type="CURRENCY"/>
+    <field number="107" name="SecurityDesc"            type="STRING"/>
+    <field number="207" name="SecurityExchange"        type="EXCHANGE"/>
+    <field number="116" name="OnBehalfOfSubID"         type="STRING"/>
+    <field number="129" name="DeliverToSubID"          type="STRING"/>
+    <field number="115" name="OnBehalfOfCompID"        type="STRING"/>
+    <field name="GapFillFlag"  number="123" type="BOOLEAN"/>
+    <field name="BeginSeqNo"   number="7"   type="SEQNUM"/>
+  </fields>
+</fix>
