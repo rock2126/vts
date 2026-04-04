@@ -18,9 +18,12 @@
    - 版本: 7.0+
    - 端口: 6379
 
-4. **RabbitMQ** (消息队列，可选)
+4. **RabbitMQ** (消息队列)
    - 版本: 3.8+
-   - 端口: 5672, 15672
+   - 端口: 5672 (AMQP), 15672 (管理界面)
+
+5. **XXL-Job Admin** (分布式定时任务，可选)
+   - 端口: 8081
 
 ## 二、部署前置步骤：编译所有项目
 
@@ -124,8 +127,11 @@ docker compose down -v
 配置文件位于 `docs/nacos/`，使用脚本一键导入：
 
 ```bash
-# 导入开发环境配置（blade.yaml + blade-dev.yaml + blade-gateway-dev.json）
-python3 deploy/nacos_import.py
+# 导入开发环境配置
+python3 deploy/nacos_import_dev.py
+
+# 导入测试环境配置
+python3 deploy/nacos_import_test.py
 ```
 
 或手动通过 Nacos 控制台 (http://localhost:8848/nacos) 上传：
@@ -284,29 +290,41 @@ journalctl -u blade-gateway -f
 
 ```
 基础设施层:
-  ├─ Nacos (8848)
-  ├─ MySQL (3306)
-  └─ Redis (6379)
+  ├─ vts-nacos  (8848, 9848) - 注册/配置中心
+  ├─ vts-mysql  (3306)       - 数据库
+  ├─ vts-redis  (6379)       - 缓存
+  ├─ vts-rabbitmq (5672, 15672) - 消息队列
+  └─ vts-xxl-job-admin (8081)   - 分布式定时任务
        ↓
 核心服务层:
-  ├─ blade-gateway (8000) - API 网关
-  ├─ blade-auth (8100) - 认证授权
-  └─ blade-system (7003) - 系统管理
+  ├─ blade-gateway  (8000)  - API 网关
+  ├─ blade-auth     (8100)  - 认证授权
+  ├─ blade-system   (8106)  - 系统管理
+  ├─ blade-log      (8103)  - 日志服务
+  ├─ blade-admin    (7002)  - Spring Boot Admin
+  ├─ blade-resource (8010)  - 文件/OSS
+  ├─ blade-email    (8301)  - 邮件服务
+  ├─ blade-message  (8167)  - 消息推送
+  └─ blade-swagger  (18000) - API 聚合文档
        ↓
 业务服务层:
-  ├─ trade-core (9001) - 交易核心
-  ├─ trade-market (9002) - 行情服务
-  ├─ trade-payment (9003) - 支付服务
-  ├─ trade-websocket (9004) - WebSocket
-  ├─ trade-crm (9005) - CRM
-  ├─ trade-agent (9006) - 代理商
-  ├─ trade-operation (9007) - 运营
-  └─ trade-social (9007) - 社交交易/跟单
+  ├─ trade-core      (6001, WebSocket: 20010) - 交易核心
+  ├─ trade-market    (6003, WebSocket: 20030) - 行情服务
+  ├─ trade-payment   (6008, 60081)            - 支付服务
+  ├─ trade-websocket (6004, WS: 19109)        - WebSocket
+  ├─ trade-crm       (6002)                   - CRM
+  ├─ trade-listener  (6005, 20050)            - 事件消费
+  ├─ trade-operation (6007, 60071)            - 运营报表
+  └─ trade-social    (6006, WebSocket: 20060) - 社交交易/跟单
+       ↓
+前端层:
+  ├─ web-trade-system      (8080) - 管理后台
+  └─ web-trade-crm-manager (8090) - CRM 管理端
 ```
 
 **启动顺序**:
 
-1. 基础设施 → 2. 核心服务 → 3. 业务服务
+1. 基础设施 → 2. 核心服务 → 3. 业务服务 → 4. 前端
 
 ---
 
@@ -314,9 +332,20 @@ journalctl -u blade-gateway -f
 
 ### 访问地址
 
-- **API 网关**: <http://localhost:8000>
-- **Nacos 控制台**: <http://localhost:8848/nacos>
-- **Swagger 文档**: <http://localhost:8000/doc.html>
+| 服务 | 地址 | 账号 / 密码 |
+|------|------|-------------|
+| 管理后台 | <http://localhost:8080> | admin / a123456 |
+| CRM 管理端 | <http://localhost:8090> | admin / a123456 |
+| Nacos 控制台 | <http://localhost:8848/nacos> | nacos / nacos |
+| API 网关 / Swagger | <http://localhost:8000/doc.html> | — |
+| Spring Boot Admin | <http://localhost:7002> | — |
+
+**其他内置账号：**
+
+| 账号 | 密码 | 说明 |
+|------|------|------|
+| admin | a123456 | 超级管理员 |
+| manager | manager | 高级经理 |
 
 ### 健康检查接口
 
@@ -427,6 +456,24 @@ spring:
 
 ## 十、数据初始化 / 常用运维 SQL
 
+### 0. 容器名称与 Redis 连接速查
+
+| 容器 | 名称 | 备注 |
+|------|------|------|
+| MySQL | `vts-mysql` | 端口 3306，root/root，库 bladex |
+| Redis | `vts-redis` | 端口 6379，密码 `blade` |
+| Nacos | `vts-nacos` | 端口 8848，nacos/nacos |
+
+```bash
+# 连接 Redis CLI
+docker exec -it vts-redis redis-cli -a blade
+
+# 连接 MySQL CLI
+docker exec -it vts-mysql mysql -uroot -proot bladex
+```
+
+---
+
 ### 1. 给角色批量授权所有菜单
 
 **场景**：初始化部署后，或新增菜单后，需要将全部菜单授权给 `administrator` 角色。
@@ -467,7 +514,44 @@ SELECT ROW_COUNT() AS inserted_count;
 
 ---
 
-### 2. 清除 Redis 租户菜单缓存
+### 2. 给角色授权 API Scope（解决菜单跳转回登录页）
+
+**场景**：某菜单点击后跳回登录页，HTTP 返回 401。根因是该角色缺少 `blade_role_scope` 中的 API 权限记录（BladeX `@PreAuth("hasPermission(...)")`）。
+
+**诊断步骤**：
+
+```sql
+-- 1. 确认角色 ID
+SELECT id, role_name, role_alias FROM blade_role WHERE is_deleted = 0;
+
+-- 2. 查找目标菜单对应的 scope_api 记录
+SELECT id, api_path, scope_name FROM blade_scope_api WHERE scope_name LIKE '%delayUser%';
+
+-- 3. 检查角色是否已有该 scope 授权（scope_category=2 为 API Scope）
+SELECT * FROM blade_role_scope
+WHERE role_id = <ROLE_ID> AND scope_category = 2
+  AND scope_id IN (SELECT id FROM blade_scope_api WHERE scope_name LIKE '%目标功能%');
+```
+
+**修复**：插入缺失的授权行，再清除 Redis 中的 apiScope 缓存：
+
+```sql
+-- 插入缺失的 scope 授权（替换实际 scope_id 和 role_id）
+INSERT INTO blade_role_scope (id, scope_category, scope_id, role_id) VALUES
+  (<NEW_ID_1>, 2, <SCOPE_ID_1>, <ROLE_ID>),
+  (<NEW_ID_2>, 2, <SCOPE_ID_2>, <ROLE_ID>);
+```
+
+```bash
+# 清除对应角色的 apiScope Redis 缓存
+docker exec -i vts-redis redis-cli -a blade KEYS "*apiScope*" \
+  | grep -v Warning \
+  | xargs -r docker exec -i vts-redis redis-cli -a blade DEL
+```
+
+---
+
+### 3. 清除 Redis 租户菜单缓存
 
 **场景**：修改了租户套餐或菜单配置后，Redis 中的旧缓存导致菜单不刷新。
 
@@ -484,4 +568,29 @@ docker exec vts-redis redis-cli -a blade KEYS "blade:sys::menu:auth:routes*" \
 
 ---
 
-最后更新: 2026年4月4日
+---
+
+### 4. 修复 MySQL 字符集排序规则冲突
+
+**场景**：SQL 报错 `Illegal mix of collations (utf8mb4_0900_ai_ci, IMPLICIT) and (utf8mb4_unicode_ci, IMPLICIT)`，通常是旧表用 `utf8mb4_unicode_ci`，新表用 MySQL 8.0 默认的 `utf8mb4_0900_ai_ci`。
+
+```sql
+-- 查看各表的 collation
+SELECT TABLE_NAME, TABLE_COLLATION
+FROM information_schema.TABLES
+WHERE TABLE_SCHEMA = 'bladex'
+ORDER BY TABLE_COLLATION;
+
+-- 统一转换为 utf8mb4_0900_ai_ci（示例：blade_country）
+ALTER TABLE blade_country
+  CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+```
+
+若不方便改表，也可在 JOIN 中加 `COLLATE`：
+
+```xml
+<!-- ClientMapper.xml 示例 -->
+LEFT JOIN blade_country AS co ON c.country = co.abbr COLLATE utf8mb4_0900_ai_ci
+```
+
+最后更新: 2026年4月3日

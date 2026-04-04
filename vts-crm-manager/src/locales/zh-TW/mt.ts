@@ -1173,7 +1173,7 @@ export default {
   'mt.yiduquanbushuju': '已讀取全部數據',
   'mt.jiaoyikaishishijian': '交易開始時間',
   'mt.jiaoyijieshushijian': '交易結束時間',
-  'mt.crmdashboard1': 'CRM運營管理',
+  'mt.crmdashboard1': '運營管理',
   'mt.guanjianzhibiaoqushitu': '關鍵指標趨勢圖',
   'mt.mianbanriqi': '面板日期',
   'mt.jiaoyizhanghuid': '交易賬戶ID',

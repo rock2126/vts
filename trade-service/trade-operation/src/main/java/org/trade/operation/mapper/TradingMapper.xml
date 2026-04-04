@@ -1159,7 +1159,7 @@ ORDER BY tdd.datestr DESC
     </select>
 
     <select id="findAllClientGroup" resultType="org.trade.operation.vo.StatCrmClientGroup">
-        SELECT channel_id as id,channel_name as  group_name, channel_id `code`,channel_id FROM `operation_channel_relayion` GROUP BY channel_id
+        SELECT channel_id as id,channel_name as  group_name, channel_id `code`,channel_id FROM `operation_channel_relayion` GROUP BY channel_id, channel_name
     </select>
 
 </mapper>
