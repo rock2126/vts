@@ -105,17 +105,13 @@
         left join blade_user as u on c.id = u.id
         left join blade_country as co on c.country = co.abbr COLLATE utf8mb4_0900_ai_ci
         LEFT JOIN (
-        SELECT
-        k.client_id,
-        k.status
-        FROM
-        crm_kyc_auth AS k
-        WHERE
-        (k.created_time) = (
-        SELECT MAX(k2.created_time)
-        FROM crm_kyc_auth AS k2
-        WHERE k.client_id = k2.client_id
-        )
+        SELECT client_id, status
+        FROM (
+            SELECT client_id, status,
+                   ROW_NUMBER() OVER (PARTITION BY client_id ORDER BY created_time DESC) AS rn
+            FROM crm_kyc_auth
+        ) ranked
+        WHERE rn = 1
         ) AS k ON c.id = k.client_id
         where u.is_deleted = 0
         <if test="operationId != null and operationId != ''">
