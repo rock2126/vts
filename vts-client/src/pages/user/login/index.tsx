@@ -234,10 +234,11 @@ function Login() {
     }
     // console.log('values===', values)
     const reqFn = isEmailTab ? registerSubmitEmail : registerSubmitPhone
+    const hashedPassword = md5((password || values.password) as string)
     const params = {
       emailOrPhone: username,
       validateCode: values.validateCode,
-      password: md5(values.password as string),
+      password: hashedPassword,
       country: values.country,
       code: getAppRegisterCode(),
       phoneAreaCode: values.phoneAreaCode
@@ -257,7 +258,7 @@ function Login() {
       // 自动登录(无需验证码方式)
       const result = await login({
         username,
-        password: md5(values.password as string),
+        password: hashedPassword,
         phoneAreaCode,
         tenanId: '000000',
         type: 'account',

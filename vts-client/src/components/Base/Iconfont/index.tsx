@@ -18,7 +18,7 @@ export type IconProps = {
   className?: string
   style?: React.CSSProperties
 }
-function Iconfont({ name, width = 24, height = 24, size, color, hoverColor, hoverStyle, className, style, ...res }: IconProps) {
+function Iconfont({ name, width = 24, height = 24, size, color, hoverColor, hoverStyle, className, style, onClick }: IconProps) {
   const hoverClassName = useEmotionCss(({ token }) => {
     if (!hoverColor || !color) {
       return {
@@ -33,8 +33,8 @@ function Iconfont({ name, width = 24, height = 24, size, color, hoverColor, hove
     <svg
       className={cn(`w-[1rem] h-[1rem] overflow-hidden align-[-0.15em]`, hoverClassName, className)}
       style={{ width: size ? size : width, height: size ? size : height, fill: color, ...style }}
+      onClick={onClick}
       aria-hidden={true}
-      {...res}
     >
       <use xlinkHref={`#icon-${name}`}></use>
     </svg>
