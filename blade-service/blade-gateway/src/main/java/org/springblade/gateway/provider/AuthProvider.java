@@ -58,9 +58,8 @@ public class AuthProvider {
 		// VTS 公开接口（无需鉴权）
 		DEFAULT_SKIP_URL.add("/trade-crm/crmClient/public/**");
 		DEFAULT_SKIP_URL.add("/trade-crm/crmClient/register/**");
-		DEFAULT_SKIP_URL.add("/trade-crm/crmClient/validateCode/customPhone");
-		DEFAULT_SKIP_URL.add("/trade-crm/crmClient/validateCode/customEmail");
-		DEFAULT_SKIP_URL.add("/trade-crm/crmClient/validateCode/getPhone");
+		DEFAULT_SKIP_URL.add("/trade-crm/crmClient/validateCode/**");
+		DEFAULT_SKIP_URL.add("/crmClient/validateCode/**");
 		DEFAULT_SKIP_URL.add("/trade-market/marketApi/public/**");
 		DEFAULT_SKIP_URL.add("/trade-agent/agent/user/**");
 		DEFAULT_SKIP_URL.add("/trade-core/coreApi/public/**");

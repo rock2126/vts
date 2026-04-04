@@ -141,9 +141,8 @@ blade:
       - /client/**
       - /trade-crm/crmClient/public/**
       - /trade-crm/crmClient/register/**
-      - /trade-crm/crmClient/validateCode/customPhone
-      - /trade-crm/crmClient/validateCode/customEmail
-      - /trade-crm/crmClient/validateCode/getPhone
+      - /trade-crm/crmClient/validateCode/**
+      - /crmClient/validateCode/**
       - /trade-market/marketApi/public/**
       - /trade-agent/agent/user/**
       - /trade-core/coreApi/public/**
