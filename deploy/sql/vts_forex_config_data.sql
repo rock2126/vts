@@ -76,7 +76,7 @@ WHERE ag.group_code IN ('standard_real', 'ecn_real', 'vip_real', 'standard_demo'
 
 -- ================================================================
 -- 3. 行情数据源配置 (market_datasource)
---    ds_type:        'mt5'|'primexm'|'binance'
+--    ds_type:        'mt5'|'primexm'|'binance'|'onezero'
 --    connect_status: '10'=连接中, '20'=断开
 --    status:         '1'=启用, '0'=禁用
 -- ================================================================
@@ -120,6 +120,19 @@ VALUES
     3,
     '1',
     'Binance加密货币行情源，无需配置，启用后自动订阅',
+    0
+  ),
+  -- OneZero 行情源（FIX 4.4 Taker API，外汇/商品行情）
+  (
+    'OneZero行情源',
+    'onezero4',
+    'onezero',
+    '20',
+    'EURUSD,GBPUSD,USDJPY,AUDUSD,USDCHF,USDCAD,NZDUSD,EURJPY,GBPJPY,EURGBP,EURCHF,EURAUD,GBPAUD,GBPCHF,AUDJPY,AUDNZD,CADJPY,NZDJPY,USDCNH,USDHKD,XAUUSD,XAGUSD,USOIL,UKOIL',
+    '{"host":"taker-conformance-uat.onezero.com","port":10319,"username":"Decode_UAT_Q","password":"8MthBADRzr","senderCompId":"Decode_UAT_Q","targetCompId":"Onezero_UAT_Q","resetOnLogon":"Y","ssl":"Y"}',
+    4,
+    '1',
+    'OneZero FIX 4.4 Taker行情源（外汇+商品），UAT环境，sslVersion=TLSv1.2',
     0
   );
 

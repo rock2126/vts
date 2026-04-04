@@ -593,4 +593,65 @@ ALTER TABLE blade_country
 LEFT JOIN blade_country AS co ON c.country = co.abbr COLLATE utf8mb4_0900_ai_ci
 ```
 
-最后更新: 2026年4月3日
+---
+
+### 5. 批量补全新增 API Scope 授权（解决点击功能页退出登录）
+
+**场景**：新部署或新增接口后，某页面的操作按钮（如「配置」、「详情」）一点就退出登录，网关日志出现 `401`。
+
+**根因**：BladeX `@PreAuth("hasPermission(...)")` 通过 `blade_scope_api` + `blade_role_scope` 联合校验 API 权限。新增的 `blade_scope_api` 记录没有对应授权到角色，导致 401 → 前端误判为 token 失效触发退出。
+
+**诊断**：
+
+```bash
+# 查看网关日志，确认是哪个接口返回 401
+docker logs blade-gateway --since 5m 2>&1 | grep -E "401|403"
+```
+
+```sql
+-- 检查该接口对应的 scope_api 是否已授权给 administrator
+SELECT sa.id, sa.scope_name, sa.scope_path, sa.resource_code,
+       rs.id AS role_scope_id
+FROM blade_scope_api sa
+LEFT JOIN blade_role_scope rs ON rs.scope_id = sa.id AND rs.role_id = 1123598816738675201 AND rs.scope_category = 2
+WHERE sa.scope_path LIKE '%dataSource%'   -- 替换关键词
+ORDER BY rs.id IS NULL DESC;
+-- role_scope_id 为 NULL 的行即未授权
+```
+
+**修复**：将目标模块下所有缺失的 scope 一次性补全：
+
+```sql
+-- 以 dataSource 模块为例，替换 LIKE 条件中的关键词即可复用
+SET @role_id = 1123598816738675201;
+SET @base_id = 1914500000000000000;  -- 需大于 SELECT MAX(id) FROM blade_role_scope
+SET @rownum = 0;
+
+INSERT INTO blade_role_scope (id, scope_category, scope_id, role_id)
+SELECT
+  (@base_id + (@rownum := @rownum + 1)) AS id,
+  2 AS scope_category,
+  sa.id AS scope_id,
+  @role_id AS role_id
+FROM blade_scope_api sa
+WHERE (sa.scope_path LIKE '%dataSource%' OR sa.resource_code LIKE '%dataSource%')
+  AND sa.id NOT IN (
+    SELECT scope_id FROM blade_role_scope WHERE role_id = @role_id AND scope_category = 2
+  );
+
+SELECT ROW_COUNT() AS inserted;
+```
+
+**清缓存**（必须，否则 Redis 中旧授权数据不刷新）：
+
+```bash
+docker exec -i vts-redis redis-cli -a blade KEYS "*apiScope*" \
+  | grep -v Warning \
+  | xargs -r docker exec -i vts-redis redis-cli -a blade DEL
+```
+
+> ⚠️ `@base_id` 需大于 `SELECT MAX(id) FROM blade_role_scope` 的值。每次新增接口后都需执行此操作。
+
+---
+
+最后更新: 2026年4月4日

@@ -20,6 +20,7 @@
         <module>ds-binance-jar</module>
         <module>ds-mt5-jar</module>
         <module>ds-primexm-jar</module>
+        <module>ds-onezero-jar</module>
     </modules>
 
     <dependencies>

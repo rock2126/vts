@@ -193,6 +193,7 @@ public class DatasourceServiceImpl extends ServiceImpl<DatasourceMapper, Datasou
 		if (marketDs == MarketDsEnum.PRIMEXM) dsMarketService = SpringUtil.getBean("PrimexmMarketServiceImpl");
 		else if (marketDs == MarketDsEnum.MT5) dsMarketService = SpringUtil.getBean("Mt5MarketServiceImpl");
 		else if (marketDs == MarketDsEnum.BINANCE) dsMarketService = SpringUtil.getBean("BinanceMarketServiceImpl");
+		else if (marketDs == MarketDsEnum.ONEZERO) dsMarketService = SpringUtil.getBean("OnezeroMarketServiceImpl");
 		Assert.notNull(dsMarketService, I18nUtil.language("validate.not_null","IDsMarketServiceBean"));
 		return dsMarketService;
 	}
