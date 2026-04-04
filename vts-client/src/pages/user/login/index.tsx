@@ -91,6 +91,7 @@ function Login() {
 
   const validateCodeRef = useRef<any>() // 注册、重置密码验证码
   const pwdTipsRef = useRef<any>()
+  const pendingFormRef = useRef<{ password?: string; username?: string; phoneAreaCode?: string; country?: string }>({}) // 注册时暂存表单值，防止表单卸载后丢失
 
   const [captchaInfo, setCaptchaInfo] = useState({} as User.Captcha)
 
@@ -213,6 +214,14 @@ function Login() {
 
   // 获取六位数验证码
   const handleSendValidateCode = async () => {
+    // 在表单可能因 loading 卸载前，先保存所有需要的表单值
+    const formValues = form.getFieldsValue()
+    pendingFormRef.current = {
+      password: formValues.password || password,
+      username: formValues.username || username,
+      phoneAreaCode: formValues.phoneAreaCode || phoneAreaCode,
+      country: formValues.country
+    }
     setShowValidateCodeInput(true)
     setValidateCodeType('REGISTER')
     setTimeout(() => {
@@ -234,18 +243,28 @@ function Login() {
     }
     // console.log('values===', values)
     const reqFn = isEmailTab ? registerSubmitEmail : registerSubmitPhone
-    const hashedPassword = md5((password || values.password) as string)
+    const pending = pendingFormRef.current
+    const rawPassword = pending.password || password || values.password
+    if (!rawPassword) {
+      message.info('error')
+      setLoading(false)
+      return
+    }
+    const hashedPassword = md5(rawPassword)
+    const resolvedUsername = pending.username || username || values.username
+    const resolvedPhoneAreaCode = pending.phoneAreaCode || phoneAreaCode || values.phoneAreaCode
+    const resolvedCountry = pending.country || values.country
     const params = {
-      emailOrPhone: username,
+      emailOrPhone: resolvedUsername,
       validateCode: values.validateCode,
       password: hashedPassword,
-      country: values.country,
+      country: resolvedCountry,
       code: getAppRegisterCode(),
-      phoneAreaCode: values.phoneAreaCode
+      phoneAreaCode: resolvedPhoneAreaCode
     } as User.RegisterParams
 
     if (!isEmailTab) {
-      params.phoneAreaCode = phoneAreaCode
+      params.phoneAreaCode = resolvedPhoneAreaCode
     }
     const res = await reqFn(params)
     setLoading(false)
@@ -257,9 +276,9 @@ function Login() {
 
       // 自动登录(无需验证码方式)
       const result = await login({
-        username,
+        username: resolvedUsername,
         password: hashedPassword,
-        phoneAreaCode,
+        phoneAreaCode: resolvedPhoneAreaCode,
         tenanId: '000000',
         type: 'account',
         grant_type: 'password',
