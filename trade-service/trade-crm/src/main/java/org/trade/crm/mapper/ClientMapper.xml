@@ -116,8 +116,6 @@
         FROM crm_kyc_auth AS k2
         WHERE k.client_id = k2.client_id
         )
-        GROUP BY
-        k.client_id
         ) AS k ON c.id = k.client_id
         where u.is_deleted = 0
         <if test="operationId != null and operationId != ''">
