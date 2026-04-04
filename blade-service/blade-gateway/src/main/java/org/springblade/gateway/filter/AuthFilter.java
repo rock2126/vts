@@ -67,10 +67,7 @@ public class AuthFilter implements GlobalFilter, Ordered {
 		//校验 Token 放行
 		String originalRequestUrl = RequestProvider.getOriginalRequestUrl(exchange);
 		String path = exchange.getRequest().getURI().getPath();
-		boolean skipByPath = isSkip(path);
-		boolean skipByOriginal = isSkip(originalRequestUrl);
-		log.info("AuthFilter path={}, originalUrl={}, skipByPath={}, skipByOriginal={}, defaultSkipUrls={}", path, originalRequestUrl, skipByPath, skipByOriginal, AuthProvider.getDefaultSkipUrl());
-		if (skipByPath || skipByOriginal) {
+		if (isSkip(path) || isSkip(originalRequestUrl)) {
 			return chain.filter(exchange);
 		}
 		//校验 Token 合法性
