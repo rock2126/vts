@@ -103,7 +103,7 @@
         c.*, u.*, u.id as user_id, u.last_login_time, co.*
         from crm_client as c
         left join blade_user as u on c.id = u.id
-        left join blade_country as co on c.country = co.abbr
+        left join blade_country as co on c.country = co.abbr COLLATE utf8mb4_0900_ai_ci
         LEFT JOIN (
         SELECT
         k.client_id,

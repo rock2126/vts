@@ -425,4 +425,63 @@ spring:
 
 ---
 
-最后更新: 2026年4月1日
+## 十、数据初始化 / 常用运维 SQL
+
+### 1. 给角色批量授权所有菜单
+
+**场景**：初始化部署后，或新增菜单后，需要将全部菜单授权给 `administrator` 角色。
+
+```sql
+-- 查询 administrator 角色 ID
+SELECT id, role_name, role_alias FROM blade_role WHERE role_alias = 'administrator' AND is_deleted = 0;
+-- 结果示例：id = 1123598816738675201
+
+-- 查看菜单缺口（执行前先确认缺失数量）
+SELECT 
+  (SELECT COUNT(*) FROM blade_menu WHERE is_deleted=0) AS total_menus,
+  (SELECT COUNT(*) FROM blade_role_menu WHERE role_id=1123598816738675201) AS admin_assigned,
+  (SELECT COUNT(*) FROM blade_menu WHERE is_deleted=0 AND id NOT IN (
+    SELECT menu_id FROM blade_role_menu WHERE role_id=1123598816738675201
+  )) AS missing;
+
+-- 批量插入缺失的菜单权限
+SET @role_id = 1123598816738675201;
+SET @base_id = 1914400000000000000;  -- 确保比现有 max(id) 大
+SET @rownum = 0;
+
+INSERT INTO blade_role_menu (id, menu_id, role_id)
+SELECT 
+  (@base_id + (@rownum := @rownum + 1)) AS id,
+  m.id AS menu_id,
+  @role_id AS role_id
+FROM blade_menu m
+WHERE m.is_deleted = 0
+  AND m.id NOT IN (
+    SELECT menu_id FROM blade_role_menu WHERE role_id = @role_id
+  );
+
+SELECT ROW_COUNT() AS inserted_count;
+```
+
+> ⚠️ **注意**：`@base_id` 需要大于 `SELECT MAX(id) FROM blade_role_menu` 的值，避免主键冲突。
+
+---
+
+### 2. 清除 Redis 租户菜单缓存
+
+**场景**：修改了租户套餐或菜单配置后，Redis 中的旧缓存导致菜单不刷新。
+
+```bash
+# 清除租户套餐缓存（tenant 000000 = 平台默认租户）
+docker exec vts-redis redis-cli -a blade DEL \
+  "blade:sys::tenant:packageId:000000" \
+  "blade:sys::tenant:tenantId:000000"
+
+# 清除所有菜单路由缓存
+docker exec vts-redis redis-cli -a blade KEYS "blade:sys::menu:auth:routes*" \
+  | xargs docker exec -i vts-redis redis-cli -a blade DEL
+```
+
+---
+
+最后更新: 2026年4月4日
