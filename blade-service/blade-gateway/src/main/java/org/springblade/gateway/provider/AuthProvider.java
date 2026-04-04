@@ -55,6 +55,12 @@ public class AuthProvider {
 		DEFAULT_SKIP_URL.add("/manager/check-upload");
 		DEFAULT_SKIP_URL.add("/error/**");
 		DEFAULT_SKIP_URL.add("/assets/**");
+		// VTS 公开接口（无需鉴权）
+		DEFAULT_SKIP_URL.add("/trade-crm/crmClient/public/**");
+		DEFAULT_SKIP_URL.add("/trade-crm/crmClient/register/**");
+		DEFAULT_SKIP_URL.add("/trade-market/marketApi/public/**");
+		DEFAULT_SKIP_URL.add("/trade-agent/agent/user/**");
+		DEFAULT_SKIP_URL.add("/trade-core/coreApi/public/**");
 	}
 
 	/**
