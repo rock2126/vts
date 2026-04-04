@@ -9,6 +9,8 @@ import pytest
 import requests
 
 from tests.config import GATEWAY_URL, BASIC_AUTH, ADMIN_USERNAME, TENANT_ID, HTTP_TIMEOUT
+
+pytestmark = [pytest.mark.auth, pytest.mark.integration]
 from tests.utils.captcha import read_captcha_from_redis
 
 

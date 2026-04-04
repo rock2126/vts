@@ -11,6 +11,8 @@ import websocket
 
 from tests.config import WS_URL, WS_TIMEOUT
 
+pytestmark = [pytest.mark.ws, pytest.mark.integration]
+
 
 class TestWebSocket:
     def test_websocket_visitor_connection(self):

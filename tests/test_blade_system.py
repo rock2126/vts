@@ -9,6 +9,8 @@ import requests
 
 from tests.config import GATEWAY_URL, HTTP_TIMEOUT
 
+pytestmark = [pytest.mark.system, pytest.mark.integration]
+
 USER_INFO_URL = f"{GATEWAY_URL}/blade-system/user/info"
 MENU_ROUTES_URL = f"{GATEWAY_URL}/blade-system/menu/routes"
 

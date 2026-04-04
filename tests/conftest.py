@@ -1,8 +1,9 @@
 """
 公共 pytest fixtures：
-  - captcha_pair       →  (captcha_key, captcha_code)  function scope
-  - access_token       →  str                           session scope
-  - auth_headers       →  dict                          session scope
+  - captcha_pair   →  (captcha_key, captcha_code)  function scope
+  - access_token   →  str                           session scope
+  - auth_headers   →  dict                          session scope
+  - client         →  VTSSession（预注入鉴权）      session scope
 """
 import time
 import pytest
@@ -13,6 +14,7 @@ from tests.config import (
     ADMIN_USERNAME, ADMIN_PASSWORD_MD5, TENANT_ID, HTTP_TIMEOUT,
 )
 from tests.utils.captcha import read_captcha_from_redis
+from tests.utils.http_client import VTSSession
 
 
 # ── 辅助 ─────────────────────────────────────────────────────────────────────
@@ -88,3 +90,15 @@ def auth_headers(access_token: str) -> dict:
         "Blade-Auth": f"bearer {access_token}",
         "Authorization": f"Bearer {access_token}",
     }
+
+
+@pytest.fixture(scope="session")
+def client(auth_headers: dict) -> VTSSession:
+    """
+    Session 级别预鉴权 HTTP 客户端（自动注入 auth_headers，支持网络层重试）。
+
+    用法：
+        def test_something(client: VTSSession):
+            resp = client.get("/blade-system/user/info")
+    """
+    return VTSSession(base_url=GATEWAY_URL, auth_headers=auth_headers)

@@ -8,6 +8,8 @@ import requests
 
 from tests.config import GATEWAY_URL, HTTP_TIMEOUT
 
+pytestmark = [pytest.mark.crm, pytest.mark.integration]
+
 CRM_BASE = f"{GATEWAY_URL}/trade-crm"
 PARAM_URL = f"{CRM_BASE}/crmClient/public/param"
 IS_BIND_URL = f"{CRM_BASE}/crmApi/manager/isBind"
