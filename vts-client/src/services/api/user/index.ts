@@ -14,10 +14,9 @@ export async function getCaptcha() {
 
 // 登录接口
 export async function login(body: User.LoginParams, options?: { [key: string]: any }) {
-  return request<User.LoginResult>('/api/blade-auth/oauth/token', {
+  return request<User.LoginResult>(`/api/blade-auth/oauth/token?${stringify(body)}`, {
     method: 'POST',
     needToken: false,
-    data: stringify(body),
     ...(options || {})
   })
 }
@@ -30,9 +29,8 @@ export async function refreshToken() {
     scope: 'all',
     refresh_token: userInfo?.refresh_token
   }
-  return request<User.UserInfo>('/api/blade-auth/oauth/token', {
-    method: 'POST',
-    data: stringify(body)
+  return request<User.UserInfo>(`/api/blade-auth/oauth/token?${stringify(body)}`, {
+    method: 'POST'
   }).then((res) => {
     if (res?.access_token) {
       setLocalUserInfo(res)
