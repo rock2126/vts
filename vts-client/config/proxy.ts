@@ -25,8 +25,8 @@ export default {
       changeOrigin: true,
       pathRewrite: { '^/api/': '/' },
     },
-    '/ws': {
-      target: process.env.WS_URL?.replace(/^ws:\/\//, 'http://').replace(/\/ws$/, '') || 'http://localhost:19109',
+    '/websocketServer': {
+      target: process.env.WS_URL?.replace(/^ws:\/\//, 'http://').replace(/\/websocketServer$/, '') || 'http://localhost:19109',
       changeOrigin: true,
       ws: true,
     }

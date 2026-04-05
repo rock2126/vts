@@ -1,1 +1,1 @@
-var wsUrl = 'ws://localhost:8080/ws';
+var wsUrl = 'ws://localhost:8080/websocketServer';
