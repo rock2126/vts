@@ -134,7 +134,7 @@ export const errorConfig: RequestConfig = {
       const CLIENT_ID = env.CLIENT_ID
       const CLIENT_SECRET = env.CLIENT_SECRET
       const headers: any = {
-        'Content-Type': 'x-www-form-urlencoded',
+        'Content-Type': 'application/x-www-form-urlencoded',
         Language: getLocaleForBackend(),
         'Tenant-Id': '000000', // 默认的租户ID
         ...config.headers
