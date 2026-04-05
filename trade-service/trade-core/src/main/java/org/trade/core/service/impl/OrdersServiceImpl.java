@@ -568,7 +568,7 @@ public class OrdersServiceImpl extends ServiceImpl<OrdersMapper, OrdersEntity> i
 	 */
 	@Async
 	@Override
-	public Boolean takeProfitOrStopLoss(Long tradeAccountId, Long accountGroupId, Long bagOrderId, String symbol,
+	public void takeProfitOrStopLoss(Long tradeAccountId, Long accountGroupId, Long bagOrderId, String symbol,
 										BigDecimal takeProfit, BigDecimal stopLoss, BigDecimal bagOrderVolume,
 										TradeDirection bagOrderDirection, BagOrderStatus bagOrderStatus, Boolean isEdit) {
 		if (bagOrderId != null) {
@@ -650,7 +650,6 @@ public class OrdersServiceImpl extends ServiceImpl<OrdersMapper, OrdersEntity> i
 				}
 			}
 		}
-		return true;
 	}
 
 	/**

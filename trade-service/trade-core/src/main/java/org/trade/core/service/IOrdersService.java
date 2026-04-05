@@ -94,7 +94,7 @@ public interface IOrdersService extends IService<OrdersEntity> {
 	 * @param isEdit
 	 * @return
 	 */
-	Boolean takeProfitOrStopLoss(Long tradeAccountId, Long accountGroupId, Long bagOrderId, String symbol,
+	void takeProfitOrStopLoss(Long tradeAccountId, Long accountGroupId, Long bagOrderId, String symbol,
 								 BigDecimal takeProfit, BigDecimal stopLoss, BigDecimal bagOrderVolume,
 								 TradeDirection bagOrderDirection, BagOrderStatus bagOrderStatus, Boolean isEdit);
 

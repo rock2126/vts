@@ -140,6 +140,32 @@ services:
       vts_test_net:
         ipv4_address: 172.36.0.15
 
+  vts-minio:
+    image: minio/minio:latest
+    container_name: vts-minio-test
+    hostname: vts-minio
+    environment:
+      - TZ=Asia/Shanghai
+      - MINIO_ROOT_USER=minioadmin
+      - MINIO_ROOT_PASSWORD=minioadmin
+    privileged: true
+    restart: always
+    ports:
+      - "9000:9000"   # API 端口
+      - "9001:9001"   # 控制台端口
+    volumes:
+      - ./data/test/minio:/data
+    command: server --console-address ":9001" /data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9000/minio/health/live || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      vts_test_net:
+        ipv4_address: 172.36.0.16
+
   vts-xxl-job-admin:
     image: xuxueli/xxl-job-admin:2.4.1
     container_name: vts-xxl-job-admin-test
