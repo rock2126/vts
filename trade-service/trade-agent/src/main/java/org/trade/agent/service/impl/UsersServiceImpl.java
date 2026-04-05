@@ -563,7 +563,7 @@ public class UsersServiceImpl extends ServiceImpl<UsersMapper, UsersEntity> impl
 		if (null == code) {
 			throw new IllegalArgumentException("验证验过期");
 		}
-		if (!userRegsiterDTO.getCheckCode().equals("888888")) {
+		if (!userRegsiterDTO.getCheckCode().equals("123456")) {
 			throw new IllegalArgumentException("验证码输入不正确");
 		}
 		//通过邀请码去邀请链接表找到邀请码对应的代理商id
@@ -680,7 +680,7 @@ public class UsersServiceImpl extends ServiceImpl<UsersMapper, UsersEntity> impl
 		if (null == code) {
 			throw new IllegalArgumentException("验证验过期");
 		}
-		if (!userRegsiterDTO.getCheckCode().equals("888888")) {
+		if (!userRegsiterDTO.getCheckCode().equals("123456")) {
 			throw new IllegalArgumentException("验证码输入不正确");
 		}
 		//通过邀请码去邀请链接表找到邀请码对应的代理商id
@@ -736,7 +736,7 @@ public class UsersServiceImpl extends ServiceImpl<UsersMapper, UsersEntity> impl
 		if (null == code) {
 			throw new IllegalArgumentException("验证验过期");
 		}
-		if (!modifyPwdDTO.getCheckCode().equals("888888")) {
+		if (!modifyPwdDTO.getCheckCode().equals("123456")) {
 			throw new IllegalArgumentException("验证码输入不正确");
 		}
 		ClientSaveReqVO clientSaveReqVO = new ClientSaveReqVO();
