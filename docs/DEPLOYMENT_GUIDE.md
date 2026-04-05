@@ -654,4 +654,49 @@ docker exec -i vts-redis redis-cli -a blade KEYS "*apiScope*" \
 
 ---
 
-最后更新: 2026年4月4日
+---
+
+### 6. 交易账户号段 & 客户组规划
+
+**场景**：手动向 `trade_account` 插入初始账户，或规划新账户号段时参考。
+
+#### 账户号段设计规则
+
+| 号段前缀 | 账户类型 | account_group_id | 说明 |
+|----------|----------|-----------------|------|
+| `1XXXXXXXX` | 真实账户 - Standard | 1 | 真实入金账户 |
+| `2XXXXXXXX` | 真实账户 - ECN | 2 | 真实入金账户 |
+| `3XXXXXXXX` | 真实账户 - VIP | 3 | 真实入金账户 |
+| `4XXXXXXXX` | 模拟账户 - Standard Demo | 4 | 模拟演示账户，初始余额 $10,000 |
+
+#### 客户组 → 账户组映射关系
+
+注册时依据 `crm_client_group.account_group_id` 自动创建对应账户：
+
+| 客户组名称 | code | account_group_id | 真实账户组 | 模拟账户组 |
+|-----------|------|-----------------|-----------|-----------|
+| Standard | `STANDARD` | 1 | Standard (id=1) | Standard Demo (id=4, $10k) |
+| ECN | `ECN` | 2 | ECN (id=2) | Standard Demo (id=4, $10k) |
+| VIP | `VIP` | 3 | VIP (id=3) | Standard Demo (id=4, $10k) |
+| Default（测试/开发） | `123456` | 1 | Standard (id=1) | Standard Demo (id=4, $10k) |
+
+> `trade_account_group.is_simulate=0` 为真实账户，`is_simulate=1` 为模拟账户。  
+> 所有客户组共享同一个模拟账户组 Standard Demo (id=4)。
+
+#### 初始化示例（手动插入测试账户）
+
+```sql
+-- 为客户 client_id=1775376544697000999 插入真实账户（Standard）
+INSERT INTO trade_account (id, client_id, account_group_id, name, money, status, is_deleted, create_time, update_time)
+VALUES (110000001, 1775376544697000999, 1, 'Standard', 0.00, '1', 0, NOW(), NOW());
+
+-- 为同一客户插入模拟账户（Standard Demo）
+INSERT INTO trade_account (id, client_id, account_group_id, name, money, status, is_deleted, create_time, update_time)
+VALUES (410000001, 1775376544697000999, 4, 'Standard Demo', 10000.00, '1', 0, NOW(), NOW());
+```
+
+> ⚠️ 正常情况下账户由注册流程自动创建：`ClientRegisterApiController.clientSave()` → `accountClient.addAccount()`，根据 `crm_client_group.account_group_id` 分配账户组。
+
+---
+
+最后更新: 2026年4月5日

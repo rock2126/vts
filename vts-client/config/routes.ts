@@ -186,44 +186,51 @@ export default [
     access: 'canAdmin', // 权限配置
     component: './admin/record'
   },
+  // 交易（跳转至交易终端，由 WebLayout 渲染）
+  {
+    path: '/:lng/trade',
+    name: 'trade',
+    icon: 'icon-caidan-jiaoyi',
+    access: 'canAdmin',
+    layout: false,
+    hideChildrenInMenu: true,
+    component: './web/trade'
+  },
   // 跟单管理
-  // {
-  //   path: '/:lng/copy-trading',
-  //   access: 'canAdmin', // 权限配置
-  //   name: 'copyTrading',
-  //   icon: 'icon-gendanguanli',
-  //   component: './admin/copyTrading'
-  // },
-  // {
-  //   path: '/:lng/copy-trading/management',
-  //   access: 'canAdmin', // 权限配置
-  //   component: './admin/copyTrading/copyTradingManagement'
-  //   // hideInMenu: true,
-  //   // menuRender: false // 当前路由不展示菜单
-  // },
-  // {
-  //   path: '/:lng/copy-trading/detail/:id',
-  //   access: 'canAdmin', // 权限配置
-  //   component: './admin/copyTrading/copyTradingDetail'
-  //   // hideInMenu: true,
-  //   // menuRender: false // 当前路由不展示菜单
-  // },
-  // {
-  //   path: '/:lng/copy-trading/take-detail/:id',
-  //   access: 'canAdmin', // 权限配置
-  //   component: './admin/copyTrading/takeDetail'
-  //   // hideInMenu: true,
-  //   // menuRender: false // 当前路由不展示菜单
-  // },
-  // {
-  //   path: '/:lng/copy-trading/apply',
-  //   access: 'canAdmin', // 权限配置
-  //   component: './admin/copyTrading/apply',
-  //   hideInMenu: true,
-  //   menuRender: false, // 当前路由不展示菜单
-  //   headerRender: true,
-  //   layout: false // 关闭页面布局，使用自定义布局
-  // },
+  {
+    path: '/:lng/copy-trading',
+    access: 'canAdmin', // 权限配置
+    name: 'copyTrading',
+    icon: 'icon-gendanguanli',
+    component: './admin/copyTrading'
+  },
+  {
+    path: '/:lng/copy-trading/management',
+    access: 'canAdmin', // 权限配置
+    component: './admin/copyTrading/copyTradingManagement',
+    hideInMenu: true
+  },
+  {
+    path: '/:lng/copy-trading/detail/:id',
+    access: 'canAdmin', // 权限配置
+    component: './admin/copyTrading/copyTradingDetail',
+    hideInMenu: true
+  },
+  {
+    path: '/:lng/copy-trading/take-detail/:id',
+    access: 'canAdmin', // 权限配置
+    component: './admin/copyTrading/takeDetail',
+    hideInMenu: true
+  },
+  {
+    path: '/:lng/copy-trading/apply',
+    access: 'canAdmin', // 权限配置
+    component: './admin/copyTrading/apply',
+    hideInMenu: true,
+    menuRender: false, // 当前路由不展示菜单
+    headerRender: true,
+    layout: false // 关闭页面布局，使用自定义布局
+  },
   {
     path: '/:lng/setting',
     name: 'setting',
