@@ -60,6 +60,13 @@ public class RabbitMqConstant {
 
 	public final static String TRADE_ORDER_ACTIVITY_QUEUE = "queue.trade.order-activity";
 
+	/*********************************** WS 账户/订单同步推送 ***********************************/
+
+	/** WS同步交换机 */
+	public final static String WS_SYNC_EXCHANGE = "wsSyncExchange";
+	/** WS交易同步队列（账户余额、持仓等推送给 trade-websocket） */
+	public final static String WS_TRADE_SYNC_QUEUE = "queue.ws.trade-sync";
+
 	/*********************************** SMS 短信 ***********************************/
 
 	/** 短信交换机 */
