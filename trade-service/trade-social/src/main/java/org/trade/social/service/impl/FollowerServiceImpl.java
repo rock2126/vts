@@ -103,7 +103,7 @@ public class FollowerServiceImpl extends ServiceImpl<FollowerMapper, FollowerEnt
 
 		AssertUtils.assertTrue(leadEntity != null, "带单人不存在");
 
-		AssertUtils.assertTrue(leadEntity.getMaxSupportCount() > getInProgressFollowerNumber(vo.getLeadId()), "带单人限制已满");
+		AssertUtils.assertTrue(leadEntity.getMaxSupportCount() != null && leadEntity.getMaxSupportCount() > getInProgressFollowerNumber(vo.getLeadId()), "带单人限制已满");
 
 		AssertUtils.assertTrue(getAssetScaleTotal(vo.getLeadId()).add(tradeAccount.getMoney()).compareTo(leadEntity.getAssetScale()) > 0, "带单人资产规模已满");
 

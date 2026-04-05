@@ -107,7 +107,7 @@ public class ApplicationServiceImpl implements IApplicationService {
 		AccountGroupEntity accountGroupEntity = otherMapper.getAccountGroupById(leadEntity.getAccountGroupId());
 		vo.setGroupCode(accountGroupEntity.getGroupCode());
 		Integer followerNumber = Math.toIntExact(followerService.getInProgressFollowerNumber(leadEntity.getId()));
-		if (leadEntity.getMaxSupportCount() <= followerNumber) {
+		if (leadEntity.getMaxSupportCount() != null && leadEntity.getMaxSupportCount() <= followerNumber) {
 			vo.setStatus(LeadStatusEnum.FULL.getValue());
 		} else {
 			vo.setStatus(LeadStatusEnum.AVAILABLE.getValue());
@@ -659,7 +659,7 @@ public class ApplicationServiceImpl implements IApplicationService {
 			vo.setTradeAccountId(leadEntity.getTradeAccountId());
 			vo.setTags(leadEntity.getTags());
 
-			if (leadEntity.getMaxSupportCount() <= followerNumber) {
+			if (leadEntity.getMaxSupportCount() != null && leadEntity.getMaxSupportCount() <= followerNumber) {
 				vo.setStatus(LeadStatusEnum.FULL.getValue());
 			} else {
 				vo.setStatus(LeadStatusEnum.AVAILABLE.getValue());

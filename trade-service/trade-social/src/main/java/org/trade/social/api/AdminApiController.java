@@ -70,7 +70,7 @@ public class AdminApiController {
         List<LeadEntity> leadEntities = leadService.list(new QueryWrapper<LeadEntity>().eq("client_id", lead.getClientId())
                 .eq("open_flag", FlagEnum.TRUE.getValue()).eq("audit_status", LeadAuditStatusEnum.APPROVED.getValue()).eq("enabled_flag", FlagEnum.FALSE.getValue()));
 		Set<Long> ids = leadEntities.stream().map(LeadEntity::getAccountGroupId).collect(Collectors.toSet());
-		List<AccountGroupEntity> accountGroupEntities = otherMapper.listAccountGroupByIds(ids);
+		List<AccountGroupEntity> accountGroupEntities = ids.isEmpty() ? java.util.Collections.emptyList() : otherMapper.listAccountGroupByIds(ids);
 		Map<Long, AccountGroupEntity> accountGroupEntityMap = accountGroupEntities.stream().collect(Collectors.toMap(AccountGroupEntity::getId, entity -> entity));
 
 

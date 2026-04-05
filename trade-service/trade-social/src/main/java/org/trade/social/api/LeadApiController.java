@@ -179,7 +179,7 @@ public class LeadApiController {
 			    .eq("enabled_flag", FlagEnum.FALSE.getValue()));
         List<LeadVO> leadVOS = new ArrayList<>();
         Set<Long> ids = leadEntities.stream().map(LeadEntity::getAccountGroupId).collect(Collectors.toSet());
-        List<AccountGroupEntity> accountGroupEntities = otherMapper.listAccountGroupByIds(ids);
+        List<AccountGroupEntity> accountGroupEntities = ids.isEmpty() ? java.util.Collections.emptyList() : otherMapper.listAccountGroupByIds(ids);
         Map<Long, AccountGroupEntity> accountGroupEntityMap = accountGroupEntities.stream().collect(Collectors.toMap(AccountGroupEntity::getId, entity -> entity));
 
         for (LeadEntity leadEntity : leadEntities) {
