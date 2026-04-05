@@ -857,6 +857,7 @@ CREATE TABLE `crm_client` (
   `is_kyc_auth` int(1) DEFAULT '0' COMMENT '是否KYC认证',
   `kyc_auth_id` bigint(20) DEFAULT NULL COMMENT 'KYC身份认证ID',
   `remark` varchar(255) DEFAULT NULL COMMENT '备注',
+  `biz_token` varchar(256) DEFAULT NULL COMMENT 'bizToken',
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='客户';
 /*!40101 SET character_set_client = @saved_cs_client */;

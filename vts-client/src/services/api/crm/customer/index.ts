@@ -41,7 +41,11 @@ export async function getClientDetail(params: API.IdParam) {
     if (res.data?.accountList?.length) {
       res.data.accountList = res.data.accountList.map((item) => {
         if (item.synopsis) {
-          item.synopsis = JSON.parse(item.synopsis as any)
+          try {
+            item.synopsis = JSON.parse(item.synopsis as any)
+          } catch (e) {
+            item.synopsis = []
+          }
           // 兼容旧数据
           if (!Array.isArray(item.synopsis)) {
             item.synopsis = []
