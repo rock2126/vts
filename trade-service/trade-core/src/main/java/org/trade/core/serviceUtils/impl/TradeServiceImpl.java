@@ -21,6 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springblade.common.constant.RabbitMqConstant;
 import org.springblade.common.constant.RedisKey;
 import org.trade.core.dto.BagOrderCreateDTO;
 import org.trade.core.dto.MarketPriceDTO;
@@ -80,6 +81,8 @@ public class TradeServiceImpl implements ITradeService {
 	private IOrderListenerClient orderListenerClient;
 	@Autowired
 	private ISysClient sysClient;
+	@Autowired
+	private RabbitTemplate rabbitTemplate;
 
 	/** -------------------------------------------------------- 成交记录 start -------------------------------------------------------- */
 
@@ -948,9 +951,8 @@ public class TradeServiceImpl implements ITradeService {
 			ordersMapper.updateById(order);
 
 			// 发送消息队列(跟单-创建订单信息)，除止盈止损单
-			// TODO 注释跟单FOLLOW
-//			if (order.getType() != OrderType.STOP_LOSS_ORDER && order.getType() != OrderType.TAKE_PROFIT_ORDER)
-//				rabbitTemplate.convertAndSend(RabbitMqConstant.FOLLOW_CREATE_ORDER_QUEUE, JSON.toJSONString(order));
+			if (order.getType() != OrderType.STOP_LOSS_ORDER && order.getType() != OrderType.TAKE_PROFIT_ORDER)
+				rabbitTemplate.convertAndSend(RabbitMqConstant.FOLLOW_CREATE_ORDER_QUEUE, JSON.toJSONString(order));
 		}
 	}
 
