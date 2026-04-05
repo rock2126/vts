@@ -48,7 +48,6 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Date;
 import java.util.List;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
@@ -65,11 +64,6 @@ public class MarketServiceImpl implements IMarketService {
 
 	public static ThreadPoolExecutor sendMarketThreadPool = new ThreadPoolExecutor(
 		5, 10, 100, TimeUnit.SECONDS, new LinkedBlockingQueue<>(10000));
-
-	/** 深度推送节流：记录每个 symbol+accountGroupId 上次发送时间戳（ms），限流 200ms 一次 */
-	private final ConcurrentHashMap<String, Long> depthLastSentMs = new ConcurrentHashMap<>();
-	/** 深度推送节流间隔（毫秒） */
-	private static final long DEPTH_THROTTLE_MS = 200L;
 
 	@Autowired
 	private BladeRedis bladeRedis;
@@ -448,10 +442,6 @@ public class MarketServiceImpl implements IMarketService {
 		}
 	}
 
-	/**
-	 * 发送深度 MQTT（QoS 0 — 高频推送，可丢弃旧帧）
-	 * 每个 symbol+accountGroupId 最多 200ms 发送一次（throttle），旧帧直接丢弃
-	 */
 	private void sendDepthMqtt(Long ts, String dataSource, List<DepthDataDTO> bids, List<DepthDataDTO> asks, String tradeSymbol, Long accountGroupId) {
 		// header :消息请求头
 		TopicHeader topicHeader = new TopicHeader(ts+"", "000000", null, "depth");
@@ -464,17 +454,8 @@ public class MarketServiceImpl implements IMarketService {
 			bladeRedis.getHashOps().put(RedisKey.MARKET_SPREAD_DEPTH, tradeSymbol + "-" + accountGroupId, JSON.toJSONString(symbolDepthDTO));
 		}
 
-		// 节流：每个 symbol+accountGroupId 最多 DEPTH_THROTTLE_MS 毫秒发送一次，超频直接丢弃旧帧
-		String throttleKey = tradeSymbol + "-" + accountGroupId;
-		long now = System.currentTimeMillis();
-		Long last = depthLastSentMs.get(throttleKey);
-		if (last != null && now - last < DEPTH_THROTTLE_MS) {
-			return; // 丢弃旧帧，等待下一帧
-		}
-		depthLastSentMs.put(throttleKey, now);
-
-		// 推送深度到 mqtt — 使用独立 depth topic，QoS 0（可丢）
+		// 推送深度到 mqtt
 		String receiveTopic = MqttUtil.getRealTopic("message_topic_depth", "");
-		MqttProducerService.sendToMqtt(receiveTopic, 0, JSON.toJSONString(new TopicPackageData(topicHeader, symbolDepthDTO)));
+		MqttProducerService.sendToMqtt("000000", receiveTopic, new TopicPackageData(topicHeader, symbolDepthDTO));
 	}
 }

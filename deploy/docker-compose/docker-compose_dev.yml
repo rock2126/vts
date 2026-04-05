@@ -27,11 +27,11 @@ services:
       - ./data/nacos/logs:/home/nacos/logs
       - ./data/nacos/data:/home/nacos/data
     healthcheck:
-      test: ["CMD-SHELL", "curl -sf http://localhost:8848/nacos/actuator/health || exit 1"]
+      test: ["CMD-SHELL", "curl -sf http://localhost:8848/nacos/actuator/health && bash -c 'echo > /dev/tcp/localhost/9848' 2>/dev/null || exit 1"]
       interval: 10s
       timeout: 5s
-      retries: 15
-      start_period: 40s
+      retries: 20
+      start_period: 60s
     networks:
       vts_dev_net:
         ipv4_address: 172.36.0.10

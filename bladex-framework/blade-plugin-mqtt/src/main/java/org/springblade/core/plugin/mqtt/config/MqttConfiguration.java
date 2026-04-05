@@ -144,7 +144,6 @@ public class MqttConfiguration {
 
 		options.setKeepAliveInterval(props.getKeepAliveInterval());
 		options.setAutomaticReconnect(props.getAutomaticReconnect());
-		options.setMaxInflight(props.getMaxInflight());
 		log.info("MQTT插件，初始化，MqttConnectOptions参数={}", clientId, Func.toJson(options.getDebug()));
 
 		DefaultMqttPahoClientFactory factory = new DefaultMqttPahoClientFactory();
