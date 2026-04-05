@@ -43,7 +43,7 @@ public class AuthHandler extends ChannelInboundHandlerAdapter {
 					// 从协议头中获取，取数组第二位
 					String secWebsocketProtocol = request.headers().get("Sec-WebSocket-Protocol");
 					if (Func.isNotEmpty(secWebsocketProtocol) && Func.toStrArray(secWebsocketProtocol).length >= 2) {
-						token = Func.toStrArray(secWebsocketProtocol)[1];
+						token = Func.toStrArray(secWebsocketProtocol)[1].trim();
 					}
 				}
 			}
