@@ -486,6 +486,10 @@ ALTER TABLE crm_client_group CHANGE withdrawal_limit_money withdrawal_limit_mone
 ALTER TABLE crm_client_group ADD withdrawal_limit_cycle INT NULL COMMENT '出金判断周期';
 ALTER TABLE crm_client_group CHANGE withdrawal_limit_cycle withdrawal_limit_cycle INT NULL COMMENT '出金判断周期' AFTER withdrawal_limit_money;
 
+-- trade_money_records 资金变更记录表新增订单号字段
+ALTER TABLE trade_money_records ADD COLUMN order_no varchar(255) DEFAULT NULL COMMENT '订单号';
+ALTER TABLE trade_money_records CHANGE order_no order_no varchar(255) DEFAULT NULL COMMENT '订单号' AFTER new_balance;
+
 -- VTS 网站内容
 CREATE TABLE `vts_website` (
   `id` bigint(64) NOT NULL COMMENT 'ID',
