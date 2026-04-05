@@ -146,6 +146,7 @@ blade:
       - /trade-market/marketApi/public/**
       - /trade-agent/agent/user/**
       - /trade-core/coreApi/public/**
+      - /wsFeign/**
     #授权认证配置
     auth:
       - method: ALL
