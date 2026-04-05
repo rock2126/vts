@@ -1,1 +1,1 @@
-var wsUrl = 'wss://websocket-test.vts.io/websocketServer';
+var wsUrl = 'ws://localhost:8080/ws';

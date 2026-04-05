@@ -5,7 +5,7 @@
   "CLIENT_SECRET_PC": "trade-pc-client-secret",
   "CLIENT_ID_H5": "trade-h5-client",
   "CLIENT_SECRET_H5": "trade-h5-client-secret",
-  "ws": "wss://websocket.vts.io/websocketServer",
+  "ws": "wss://websocket.vts.io/ws",
   "imgDomain": "https://file.vts.io/trade/",
   "domain": "https://client.vts.io",
   "REGISTER_MODULE": true,
