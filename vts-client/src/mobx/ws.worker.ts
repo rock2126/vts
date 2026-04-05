@@ -100,10 +100,12 @@ self.addEventListener('message', (event) => {
     // 当前选择的账户信息
     case 'SYNC_CURRENT_ACCOUNT_INFO':
       currentAccountInfo = data?.currentAccountInfo || {}
+      syncCalcData()
       break
     // 持仓单列表
     case 'SYNC_POSITION_LIST':
       positionList = data?.positionList || []
+      syncCalcData()
       break
     // 全部品种列表map，校验汇率品种用到
     case 'SYNC_ALL_SYMBOL_MAP':
