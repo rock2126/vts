@@ -454,7 +454,90 @@ spring:
 
 ---
 
-## 十、数据初始化 / 常用运维 SQL
+## 十、网关架构说明（nginx + blade-gateway 双层）
+
+### 架构分层
+
+生产环境流量路径：
+
+```
+公网客户端
+    │  HTTPS
+    ▼
+  nginx（外层）            ← 连接层
+    │  HTTP
+    ▼
+blade-gateway（内层）     ← 业务路由层
+    │  HTTP / gRPC
+    ▼
+各微服务（blade-system / trade-core / trade-payment …）
+```
+
+### 职责划分
+
+| 层 | 职责 |
+|---|---|
+| **nginx（外层）** | SSL/TLS 终止、静态资源托管、多实例负载均衡、WebSocket Upgrade 头处理、慢客户端缓冲、防 DDoS/限速、零中断重启 |
+| **blade-gateway（内层）** | 路由转发、Token/OAuth2 身份验证、鉴权、灰度路由、Sentinel 限流、请求/响应日志追踪 |
+
+### 为什么需要两层？
+
+1. **SSL 卸载**：nginx 做 HTTPS→HTTP，blade-gateway 只处理内网明文 HTTP，无需在 Java 代码中管理证书和 TLS 握手。
+
+2. **慢客户端保护**：nginx 先缓冲慢速客户端的完整请求体，再一次性转发给 gateway。避免客户端上传慢（如移动网络）时长期占用 gateway 的 Reactor 线程资源。
+
+3. **多 gateway 实例负载均衡**：生产环境部署多个 blade-gateway 实例时，nginx 做第一层负载均衡（轮询/IP hash）；blade-gateway 内部再通过 Ribbon/LoadBalancer 路由到各微服务实例。
+
+4. **WebSocket 稳定性**：nginx 对 `Upgrade: websocket` / `Connection: Upgrade` 头有完整支持，长连接保活、断线重连比 Spring WebFlux（Reactor Netty）更成熟可靠。
+
+5. **静态资源**：前端 dist 包直接由 nginx 服务（sendfile 零拷贝），不经过 JVM，延迟更低、CPU 占用更小。
+
+6. **零中断发布**：升级 blade-gateway 时，nginx 可先摘流（`upstream` 权重降为 0），等新实例健康后再切流，整个过程对客户端无感知。
+
+### nginx 参考配置片段
+
+```nginx
+upstream blade_gateway {
+    server 172.36.0.61:8000 weight=1;
+    keepalive 64;
+}
+
+server {
+    listen 443 ssl;
+    server_name your-domain.com;
+
+    ssl_certificate     /etc/nginx/ssl/your.crt;
+    ssl_certificate_key /etc/nginx/ssl/your.key;
+
+    # 静态资源（前端 dist）
+    location / {
+        root /var/www/vts-client/dist;
+        try_files $uri $uri/ /index.html;
+    }
+
+    # API 转发给 blade-gateway
+    location /api/ {
+        proxy_pass http://blade_gateway/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # WebSocket 转发
+    location /websocketServer {
+        proxy_pass http://blade_gateway;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_read_timeout 3600s;
+    }
+}
+```
+
+---
+
+## 十一、数据初始化 / 常用运维 SQL
 
 ### 0. 容器名称与 Redis 连接速查
 
@@ -699,4 +782,4 @@ VALUES (410000001, 1775376544697000999, 4, 'Standard Demo', 10000.00, '1', 0, NO
 
 ---
 
-最后更新: 2026年4月5日
+最后更新: 2026年4月6日
