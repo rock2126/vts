@@ -30,6 +30,7 @@ function AccountDropdown({ theme }: IProps) {
       }}
     >
       <Dropdown
+        trigger={['click']}
         placement="topRight"
         dropdownRender={(origin) => {
           return (
