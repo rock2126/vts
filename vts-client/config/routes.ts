@@ -187,12 +187,13 @@ export default [
     component: './admin/record'
   },
   // 交易（跳转至交易终端，由 WebLayout 渲染）
+  // 注：layout:false 的路由会被 ProLayout 从菜单中排除，故不加 layout:false
+  // 点击后 React Router 会匹配位置更靠前的 WebLayout 子路由，正确渲染交易终端
   {
     path: '/:lng/trade',
     name: 'trade',
     icon: 'icon-caidan-jiaoyi',
     access: 'canAdmin',
-    layout: false,
     hideChildrenInMenu: true,
     component: './web/trade'
   },
