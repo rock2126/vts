@@ -2,6 +2,13 @@
 server:
   port: 6001
 
+# 国际化消息配置
+spring:
+  messages:
+    basename: "i18n/language,i18n/messages,i18n/errors"
+    encoding: UTF-8
+    use-code-as-default-message: true
+
 # mybatis
 mybatis-plus:
   mapper-locations: classpath:org/trade/**/mapper/*Mapper.xml

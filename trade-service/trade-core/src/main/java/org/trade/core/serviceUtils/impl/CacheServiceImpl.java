@@ -50,7 +50,7 @@ public class CacheServiceImpl implements ICacheService {
 	private IStaticCacheClient staticCacheClient;
 
 	@Override
-	@Cacheable(cacheNames = RedisKey.ACCOUNT_INFO, key = "#accountId", unless = "#result == null")
+	@Cacheable(cacheNames = RedisKey.ACCOUNT_INFO, key = "#accountId", condition = "#accountId != null", unless = "#result == null")
 	public String cacheAccount(Long accountId) {
 		AccountEntity account = accountMapper.selectById(accountId);
 		if (account == null || (account != null && account.getIsDeleted())) {
@@ -91,7 +91,7 @@ public class CacheServiceImpl implements ICacheService {
 	 * @return
 	 */
 	@Override
-	@Cacheable(cacheNames = RedisKey.ACCOUNT_GROUP_INFO, key = "#accountGroupId", unless = "#result == null")
+	@Cacheable(cacheNames = RedisKey.ACCOUNT_GROUP_INFO, key = "#accountGroupId", condition = "#accountGroupId != null", unless = "#result == null")
 	public String cacheAccountGroup(Long accountGroupId) {
 		AccountGroupEntity accountGroup = accountGroupMapper.selectById(accountGroupId);
 		if (accountGroup == null || (accountGroup != null && accountGroup.getIsDeleted())) {
@@ -110,7 +110,7 @@ public class CacheServiceImpl implements ICacheService {
 	}
 
 	@Override
-	@Cacheable(cacheNames = RedisKey.SYMBOL_INFO, key = "#symbol", unless = "#result == null")
+	@Cacheable(cacheNames = RedisKey.SYMBOL_INFO, key = "#symbol", condition = "#symbol != null", unless = "#result == null")
 	public String cacheSymbol(String symbol) {
 		QueryWrapper<SymbolsEntity> queryWrapper = new QueryWrapper<>();
 		queryWrapper.eq("symbol", symbol);
