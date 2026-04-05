@@ -43,7 +43,7 @@
             JOIN mysql.help_topic b ON b.help_topic_id &lt; length(td.symbols) - length(REPLACE(td.symbols, ',', '')) + 1
             where td.status = "1"
         ) ds
-        cross join view_symbol_path vsp on vsp.symbol_path like REPLACE(ds.symbol_path_str, '*', '%') or vsp.symbol = ds.symbols
+        cross join view_symbol_path vsp on vsp.symbol_path like REPLACE(ds.symbol_path_str, '*', '%') or vsp.symbol = ds.symbol_path_str
         left join market_datasource_sub_alias dsa on dsa.datasource_id = ds.id and dsa.alias = COALESCE(vsp.sub_symbol, vsp.symbol)
         where vsp.is_deleted = 0 and vsp.status = 1
         <if test="datasource != null">

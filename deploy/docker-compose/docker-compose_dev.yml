@@ -119,6 +119,28 @@ services:
       vts_dev_net:
         ipv4_address: 172.36.0.13
 
+  vts-emqx:
+    image: emqx/emqx:5.4.1
+    container_name: vts-emqx
+    hostname: vts-emqx
+    environment:
+      - TZ=Asia/Shanghai
+      - EMQX_MQTT__ALLOW_ANONYMOUS=true
+    privileged: true
+    restart: always
+    ports:
+      - "1883:1883"
+      - "18083:18083"
+    healthcheck:
+      test: ["CMD-SHELL", "emqx ping || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      vts_dev_net:
+        ipv4_address: 172.36.0.15
+
   vts-xxl-job-admin:
     image: xuxueli/xxl-job-admin:2.4.1
     container_name: vts-xxl-job-admin

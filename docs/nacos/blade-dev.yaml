@@ -75,6 +75,14 @@ blade:
       #url: jdbc:yasdb://127.0.0.1:1688/BLADEX
       #username: BLADEX
       #password: BLADEX
+  #MQTT 消息总线配置
+  plugin:
+    mqtt:
+      enabled: true
+      host: tcp://vts-emqx:1883
+      user: ''
+      passwd: ''
+      env-prefix: dev
 
 #XXL-Job 分布式任务调度配置
 xxl:
