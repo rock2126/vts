@@ -46,7 +46,7 @@ export const DEFAULT_LOCALE = 'zh-TW'
 // 貨幣
 export const SOURCE_CURRENCY = 'USD'
 export const CURRENCY = 'USDT'
-export const CURRENT_YEAR = 2024
+export const CURRENT_YEAR = new Date().getFullYear()
 export const DEFAULT_CURRENCY_DECIMAL = 2 // 默认货币精度
 
 // 分页默认值
