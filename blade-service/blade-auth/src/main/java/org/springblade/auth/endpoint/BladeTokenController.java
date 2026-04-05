@@ -244,7 +244,21 @@ public class BladeTokenController {
 				.set("token_type", "bearer")
 				.set("refresh_token", refreshToken)
 				.set("expires_in", accessExpiresIn - 1)
-				.set("scope", scope);
+				.set("scope", scope)
+				.set("user_id", Func.toStr(user.getUserId()))
+				.set("account", user.getAccount())
+				.set("tenant_id", user.getTenantId())
+				.set("client_id", clientId)
+				.set("role_id", Func.toStr(user.getRoleId()))
+				.set("dept_id", Func.toStr(user.getDeptId()))
+				.set("post_id", Func.toStr(user.getPostId()))
+				.set("user_name", user.getUsername())
+				.set("nick_name", user.getName())
+				.set("real_name", user.getRealName())
+				.set("role_name", user.getRoleName())
+				.set("avatar", user.getAvatar())
+				.set("detail", user.getDetail())
+				.set("license", "powered by bladex");
 	}
 
 	private String buildJwt(BladeUserDetails user, String clientId, int expiresInSeconds, boolean isRefresh) {
