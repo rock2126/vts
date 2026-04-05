@@ -28,7 +28,7 @@
     "lint:fix": "eslint --fix --cache --ext .js,.jsx,.ts,.tsx --format=pretty ./src ",
     "lint:js": "eslint --cache --ext .js,.jsx,.ts,.tsx --format=pretty ./src",
     "lint:prettier": "prettier -c --write \"**/**.{js,jsx,tsx,ts,less,md,json}\" --end-of-line auto",
-    "prepare": "husky install",
+    "prepare": "cd .. && husky install vts-client/.husky",
     "prettier": "prettier -c --write \"**/**.{js,jsx,tsx,ts,less,md,json}\"",
     "preview": "max preview --port 8000",
     "start:mock": "cross-env REACT_APP_ENV=dev MOCK=1 UMI_ENV=dev max dev",
