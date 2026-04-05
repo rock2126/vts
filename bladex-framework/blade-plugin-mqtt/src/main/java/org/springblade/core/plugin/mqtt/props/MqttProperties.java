@@ -76,5 +76,10 @@ public class MqttProperties {
 	 */
 	private int qos = 1;
 
+	/**
+	 * 最大在途消息数（默认 10，行情场景需调大）
+	 */
+	private int maxInflight = 1000;
+
 }
 

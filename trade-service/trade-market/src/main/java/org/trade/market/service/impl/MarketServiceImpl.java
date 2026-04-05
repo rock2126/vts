@@ -48,6 +48,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Date;
 import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
@@ -64,6 +65,10 @@ public class MarketServiceImpl implements IMarketService {
 
 	public static ThreadPoolExecutor sendMarketThreadPool = new ThreadPoolExecutor(
 		5, 10, 100, TimeUnit.SECONDS, new LinkedBlockingQueue<>(10000));
+
+	/** depth 推送节流间隔（毫秒），避免 MQTT Too many publishes */
+	private static final long DEPTH_THROTTLE_MS = 200L;
+	private final ConcurrentHashMap<String, Long> depthLastSentMs = new ConcurrentHashMap<>();
 
 	@Autowired
 	private BladeRedis bladeRedis;
@@ -454,8 +459,14 @@ public class MarketServiceImpl implements IMarketService {
 			bladeRedis.getHashOps().put(RedisKey.MARKET_SPREAD_DEPTH, tradeSymbol + "-" + accountGroupId, JSON.toJSONString(symbolDepthDTO));
 		}
 
-		// 推送深度到 mqtt
-		String receiveTopic = MqttUtil.getRealTopic("message_topic_depth", "");
-		MqttProducerService.sendToMqtt("000000", receiveTopic, new TopicPackageData(topicHeader, symbolDepthDTO));
+		// 推送深度到 mqtt（节流：同 symbol 最多每 200ms 推一次，QoS 0 避免积压）
+		String depthKey = (tradeSymbol != null ? tradeSymbol : "_") + "-" + accountGroupId;
+		long now = System.currentTimeMillis();
+		Long lastSent = depthLastSentMs.get(depthKey);
+		if (lastSent == null || now - lastSent >= DEPTH_THROTTLE_MS) {
+			depthLastSentMs.put(depthKey, now);
+			String receiveTopic = MqttUtil.getRealTopic("message_topic_depth", "");
+			MqttProducerService.sendToMqtt("000000", receiveTopic, 0, new TopicPackageData(topicHeader, symbolDepthDTO));
+		}
 	}
 }
