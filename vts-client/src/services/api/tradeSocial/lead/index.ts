@@ -1,8 +1,8 @@
 import { request } from '@/utils/request'
 
-// 带单人-跟单广场
+// 带单人-发现广场
 export async function getTradeSocialLeadPlaza(params?: TradeSocialLead.LeadPlazaParams & API.PageParam) {
-  return request<API.Response<API.PageResult<TradeSocialLead.LeadPlazaItem>>>('/api/trade-social/socialApi/lead/lead_plaza', {
+  return request<API.Response<API.PageResult<TradeSocialLead.LeadPlazaItem>>>('/api/trade-social/socialApi/lead/discovery', {
     method: 'GET',
     params
   })
@@ -16,10 +16,10 @@ export async function addTraadeFollowLead(body: TradeSocialLead.LeadSaveParams) 
   })
 }
 
-// /trade-social/socialApi/lead/lead_managements
+// /trade-social/socialApi/lead/managements
 // 带单人-带单管理
 export async function getTradeSocialLeadManagements(params: { clientId: string | number } & API.PageParam) {
-  return request<API.Response<API.PageResult<TradeSocialLead.LeadManagementsItem>>>('/api/trade-social/socialApi/lead/lead_managements', {
+  return request<API.Response<API.PageResult<TradeSocialLead.LeadManagementsItem>>>('/api/trade-social/socialApi/lead/managements', {
     method: 'GET',
     params
   })

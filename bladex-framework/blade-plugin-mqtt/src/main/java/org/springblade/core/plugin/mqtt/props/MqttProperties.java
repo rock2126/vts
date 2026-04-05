@@ -76,4 +76,10 @@ public class MqttProperties {
 	 */
 	private int qos = 1;
 
+	/**
+	 * 生产者最大并发飞行消息数，默认 1000
+	 * Paho 默认为 10，高频行情推送场景需要调大
+	 */
+	private int maxInflight = 1000;
+
 }

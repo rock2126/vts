@@ -116,8 +116,8 @@ public class LeadApiController {
         return R.data(applicationService.getLeadSymbolStatistics(id, startDatetime, endDatetime));
     }
 
-    @GetMapping("/lead_plaza")
-    @Operation(summary = "带单人-跟单广场")
+    @GetMapping("/discovery")
+    @Operation(summary = "带单人-发现广场")
     public R<IPage<LeadPlazaVO>> getLeadPlaza(Query query, @Parameter(description = "当前交易账户", required = true) @NotNull @RequestParam Long tradeAccountId,
                                               @Parameter(description = "开始时间", required = true) @NotNull @RequestParam LocalDate startDate,
                                               @Parameter(description = "结束时间", required = true) @NotNull @RequestParam LocalDate endDate, String groupName) {
@@ -146,7 +146,7 @@ public class LeadApiController {
         return R.data(page.setRecords(followerService.listFollower(page, leadId)));
     }
 
-    @GetMapping("/lead_managements")
+    @GetMapping("/managements")
     @Operation(summary = "带单人-带单管理")
     public R<IPage<LeadManagementVO>> listLeadManagement(Query query, Long clientId) {
         IPage page = Condition.getPage(query);

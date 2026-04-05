@@ -50,6 +50,7 @@ blade:
       user: ''
       passwd: ''
       env-prefix: test
+      max-inflight: 1000
 
 #XXL-Job 分布式任务调度配置
 xxl:
