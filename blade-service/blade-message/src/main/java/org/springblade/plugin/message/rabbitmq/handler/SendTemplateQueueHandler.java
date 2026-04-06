@@ -45,7 +45,8 @@ public class SendTemplateQueueHandler {
 			}
 			// 通知 MQ 消息已被成功消费,可以ACK了
 			channel.basicAck(deliveryTag, false);
-		} catch (IOException e) {
+		} catch (Exception e) {
+			log.error("发送模版消息失败，重新入队重试: {}", templateMessageStr, e);
 			try {
 				// 处理失败,重新压入MQ
 				channel.basicRecover();
