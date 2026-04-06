@@ -16,13 +16,23 @@ spring:
   cloud:
     sentinel:
       eager: true
+    openfeign:
+      okhttp:
+        enabled: true
+      httpclient:
+        enabled: false
+      client:
+        config:
+          default:
+            connectTimeout: 5000
+            readTimeout: 30000
   devtools:
     restart:
       log-condition-evaluation-delta: false
     livereload:
       port: 23333
 
-#feign配置
+#feign配置（兼容旧版本属性）
 feign:
   sentinel:
     enabled: true
@@ -112,6 +122,10 @@ blade:
   #redis序列化方式
   redis:
     serializer-type: protostuff
+  #http连接池配置 - TTL设为30s，避免Undertow 60s idle超时导致OkHttp连接变为stale
+  http:
+    time-to-live: 30
+    time-unit: SECONDS
   #日志配置
   log:
     request:

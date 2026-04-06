@@ -207,7 +207,8 @@ public class ClientServiceImpl extends ServiceImpl<ClientMapper, ClientEntity> i
 			userInfoR = userClient.userInfo("000000", uid);
 			Assert.notNull(userInfoR, I18nUtil.language("validate.not_null", "userInfoR"));
 			Assert.isTrue(userInfoR.isSuccess(), I18nUtil.language("validate.not_null", "userInfo"));
-		} while (userInfoR.getData() != null);
+			// null-to-empty Jackson配置会将null数据序列化为{}，故需检查UserInfo.user字段而非data本身
+		} while (userInfoR.getData() != null && userInfoR.getData().getUser() != null);
 		Assert.notNull(uid, I18nUtil.language("crm.create_user_uid_fail"));
 
 		// 保存客户
