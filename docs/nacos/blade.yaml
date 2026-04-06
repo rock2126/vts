@@ -121,6 +121,8 @@ blade:
       skip-url:
         - /blade-desk/notice/list
         - /blade-chat/weixin/**
+        - /client/user-info
+        - /client/**
       #开启错误日志入库
       error-log: true
   #xss配置
