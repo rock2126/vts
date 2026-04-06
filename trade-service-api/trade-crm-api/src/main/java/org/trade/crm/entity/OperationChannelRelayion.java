@@ -1,5 +1,7 @@
 package org.trade.crm.entity;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -12,6 +14,9 @@ import java.util.Date;
 @TableName("operation_channel_relayion")
 @Schema(description = "渠道关系表")
 public class OperationChannelRelayion {
+
+	@TableId(value = "id", type = IdType.ASSIGN_ID)
+	private Long id;
 
 	@Schema(description = "用户ID")
 	private Long clientId;
