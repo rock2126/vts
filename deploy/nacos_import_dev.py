@@ -31,8 +31,8 @@ print("Auth disabled, uploading directly...\n")
 configs = [
     ("blade.yaml",              "yaml", os.path.join(NACOS_DIR, "blade.yaml")),
     ("blade-dev.yaml",          "yaml", os.path.join(NACOS_DIR, "blade-dev.yaml")),
-    # Gateway looks for blade-gateway-dev.yaml; upload .json content under the .yaml dataId
-    ("blade-gateway-dev.yaml",  "json", os.path.join(NACOS_DIR, "routes", "blade-gateway-dev.json")),
+    # DynamicRouteServiceListener fetches blade-gateway-dev.json via raw Nacos API
+    ("blade-gateway-dev.json",  "json", os.path.join(NACOS_DIR, "routes", "blade-gateway-dev.json")),
     # trade-websocket Netty WS server config
     ("trade-websocket-dev.yaml","yaml", os.path.join(NACOS_DIR, "trade-websocket-dev.yaml")),
     # trade-listener WebSocket client config

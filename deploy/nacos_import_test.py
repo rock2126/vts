@@ -36,7 +36,7 @@ configs = [
     ("blade.yaml",               "yaml", os.path.join(NACOS_DIR, "blade.yaml")),
     ("blade-test.yaml",          "yaml", os.path.join(NACOS_DIR, "blade-test.yaml")),
     # Gateway route config（内容为 JSON，dataId 为 .yaml 后缀匹配 bootstrap）
-    ("blade-gateway-test.yaml",  "json", os.path.join(NACOS_DIR, "routes", "blade-gateway-test.json")),
+    ("blade-gateway-test.json",  "json", os.path.join(NACOS_DIR, "routes", "blade-gateway-test.json")),
     # trade-websocket Netty WS server config
     ("trade-websocket-test.yaml","yaml", os.path.join(NACOS_DIR, "trade-websocket-test.yaml")),
     # trade-listener WebSocket client config

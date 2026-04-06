@@ -65,7 +65,8 @@ public class DynamicRouteServiceListener {
 	 */
 	private void dynamicRouteServiceListener() {
 		try {
-			String dataId = NacosConstant.dataId(bladeProperties.getName(), bladeProperties.getEnv(), NacosConstant.NACOS_CONFIG_JSON_FORMAT);
+			// Use plain dataId (no optional:nacos: prefix) for raw Nacos ConfigService API
+			String dataId = bladeProperties.getName() + "-" + bladeProperties.getEnv() + "." + NacosConstant.NACOS_CONFIG_JSON_FORMAT;
 			String group = nacosConfigProperties.getGroup();
 			Properties properties = new Properties();
 			properties.setProperty(PropertyKeyConst.SERVER_ADDR, nacosDiscoveryProperties.getServerAddr());
