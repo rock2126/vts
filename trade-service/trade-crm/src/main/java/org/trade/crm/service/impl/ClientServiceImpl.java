@@ -284,13 +284,13 @@ public class ClientServiceImpl extends ServiceImpl<ClientMapper, ClientEntity> i
 	}
 
 	private void saveChannel(ClientSaveVO clientSaveVO) {
-		OperationChannelRelayion channelRelayion = new OperationChannelRelayion();
-		channelRelayion.setChannelId(clientSaveVO.getChannelId());
-		channelRelayion.setChannelName(clientSaveVO.getChannelName());
 		if (StringUtils.isEmpty(clientSaveVO.getChannelId()) || StringUtils.isEmpty(clientSaveVO.getChannelName())) {
 			clientSaveVO.setChannelId(123456l);
 			clientSaveVO.setChannelName("Google");
 		}
+		OperationChannelRelayion channelRelayion = new OperationChannelRelayion();
+		channelRelayion.setChannelId(clientSaveVO.getChannelId());
+		channelRelayion.setChannelName(clientSaveVO.getChannelName());
 		channelRelayion.setClientId(clientSaveVO.getId());
 		channelRelayion.setCreateTime(new Date());
 		operationChannelRelayionMapper.insert(channelRelayion);
