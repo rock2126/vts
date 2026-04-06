@@ -5,6 +5,7 @@ netty:
     port: 19109
     path: /ws
     allIdleTimeSeconds: 200
+    heartbeatTimeSeconds: 300
     bossGroupNum: 1
     workGroupNum: 4
     enableEventCallback: false

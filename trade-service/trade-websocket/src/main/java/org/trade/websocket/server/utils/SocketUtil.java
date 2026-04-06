@@ -232,7 +232,7 @@ public class SocketUtil {
 	}
 
 	/**
-	 * 发送单个消息
+	 * 发送单个消息，同时刷新 session 心跳时间戳，防止服务端主动推送时被心跳检测误判为超时下线
 	 *
 	 * @param channel
 	 * @param data
@@ -240,6 +240,11 @@ public class SocketUtil {
 	public static void sendMessage(Channel channel, Object data) {
 		log.debug("WS Server，客户端[{}]，消息发送，消息内容[{}]", Session.buildId(channel), Func.toJson(data));
 		channel.writeAndFlush(new TextWebSocketFrame(JsonUtil.toJson(data)));
+		// 服务端推送数据视为有效通信，刷新心跳时间戳避免被误判超时
+		Session session = sessionManager.findBySessionId(Session.buildId(channel));
+		if (session != null) {
+			session.setLastCommunicateTimeStamp(System.currentTimeMillis());
+		}
 	}
 
 	/**
