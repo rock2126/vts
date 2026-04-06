@@ -203,10 +203,10 @@ const _AccoutList = ({
   useEffect(() => {
     setLoading(true)
     fetchUserInfo(false)
-      .then(() => {
-        const accountList = currentUser?.accountList
+      .then((res) => {
+        const accountList = res?.accountList
         if (!accountList) return // Check if accountList is undefined
-        setCurrentAccountList(currentUser?.accountList || [])
+        setCurrentAccountList(res?.accountList || [])
       })
       .finally(() => {
         setLoading(false)

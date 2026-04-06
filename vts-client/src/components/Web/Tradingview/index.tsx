@@ -56,6 +56,8 @@ const Tradingview = (props: any, ref: any) => {
   const bgGradientEndColor = '#161A1E'
 
   const loadingTimer = useRef<any>(null)
+  const paramsRef = useRef(params)
+  paramsRef.current = params // Always reflect latest params in callbacks
 
   // 清理函数
   const clean = () => {
@@ -74,9 +76,13 @@ const Tradingview = (props: any, ref: any) => {
     // 先清理之前的实例
     clean()
 
+    // Use paramsRef.current to always get the latest params, avoiding stale closure
+    const currentParams = paramsRef.current
+    if (!currentParams.symbol) return // Guard: don't init without a symbol
+
     const showBottomMACD = 1 // 1 展示 2 隐藏
     const chartType = 1 as ChartStyle
-    const theme = params.theme
+    const theme = currentParams.theme
 
     // 切换主题删除本地缓存，避免切换主题颜色闪动
     const defaultBgColor = theme === 'dark' ? ThemeConst.black : ThemeConst.white
@@ -85,7 +91,7 @@ const Tradingview = (props: any, ref: any) => {
     }
 
     // 注意：这里只初始化一次，后面不在通过params更新，需要使用对应的方法动态更新，否则需要重载页面才可以使用params
-    const widgetOptions = getWidgetOpts(params, chartContainerRef.current, datafeedParams)
+    const widgetOptions = getWidgetOpts(currentParams, chartContainerRef.current, datafeedParams)
     const tvWidget = new widget(widgetOptions)
 
     // 延迟400ms设置loading状态，避免图表闪烁
@@ -142,7 +148,7 @@ const Tradingview = (props: any, ref: any) => {
       // }
 
       // 设置k线柱样式
-      setChartStyleProperties({ colorType: params.colorType, isDark, tvWidget })
+      setChartStyleProperties({ colorType: currentParams.colorType, isDark, tvWidget })
 
       // 通过api设置overview样式
       applyOverrides({
