@@ -163,6 +163,7 @@ blade:
       - /trade-agent/agent/user/**
       - /trade-core/coreApi/public/**
       - /wsFeign/**
+      - /coreFeign/**
     #授权认证配置
     auth:
       - method: ALL

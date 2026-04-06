@@ -245,19 +245,19 @@ public class ClientServiceImpl extends ServiceImpl<ClientMapper, ClientEntity> i
 				R<String> stringR = accountGroupClient.getAccountGroup(clientSaveVO.getAccountGroupId());
 				AccountGroupEntity accountGroupEntity = com.alibaba.fastjson2.JSON.parseObject(stringR.getData(), AccountGroupEntity.class);
 				R<AccountEntity> accountR = accountClient.addAccount(new AccountCreateVO(clientEntity.getId(), accountGroupEntity.getId(), accountGroupEntity.getGroupName(), null));
-				if (accountR.isSuccess())
+				if (accountR.isSuccess() && accountR.getData() != null) {
 					log.info("客户ID：{}，创建真实账户成功：{}", clientEntity.getId(), JSON.toJSONString(accountR.getData()));
-				else log.error("客户ID：{}，创建真实账户失败：{}", clientEntity.getId(), JSON.toJSONString(accountR));
-				clientSaveVO.setId(accountR.getData().getClientId());
+					clientSaveVO.setId(accountR.getData().getClientId());
+				} else log.error("客户ID：{}，创建真实账户失败：{}", clientEntity.getId(), JSON.toJSONString(accountR));
 			} else {
 				List<AccountGroupVO> realAgList = clientAccountGroup(clientEntity.getId(), false);// 真实
 				if (!realAgList.isEmpty()) {
 					AccountGroupVO realAg = realAgList.get(0);
 					R<AccountEntity> accountR = accountClient.addAccount(new AccountCreateVO(clientEntity.getId(), realAg.getId(), realAg.getGroupName(), null));
-					if (accountR.isSuccess())
+					if (accountR.isSuccess() && accountR.getData() != null) {
 						log.info("客户ID：{}，创建真实账户成功：{}", clientEntity.getId(), JSON.toJSONString(accountR.getData()));
-					else log.error("客户ID：{}，创建真实账户失败：{}", clientEntity.getId(), JSON.toJSONString(accountR));
-					clientSaveVO.setId(accountR.getData().getClientId());
+						clientSaveVO.setId(accountR.getData().getClientId());
+					} else log.error("客户ID：{}，创建真实账户失败：{}", clientEntity.getId(), JSON.toJSONString(accountR));
 				}
 			}
 			saveChannel(clientSaveVO);
