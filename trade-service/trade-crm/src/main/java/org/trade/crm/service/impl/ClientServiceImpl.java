@@ -248,7 +248,10 @@ public class ClientServiceImpl extends ServiceImpl<ClientMapper, ClientEntity> i
 				if (accountR.isSuccess() && accountR.getData() != null) {
 					log.info("客户ID：{}，创建真实账户成功：{}", clientEntity.getId(), JSON.toJSONString(accountR.getData()));
 					clientSaveVO.setId(accountR.getData().getClientId());
-				} else log.error("客户ID：{}，创建真实账户失败：{}", clientEntity.getId(), JSON.toJSONString(accountR));
+				} else {
+					log.error("客户ID：{}，创建真实账户失败：{}", clientEntity.getId(), JSON.toJSONString(accountR));
+					throw new IllegalArgumentException("注册失败,请稍候再试");
+				}
 			} else {
 				List<AccountGroupVO> realAgList = clientAccountGroup(clientEntity.getId(), false);// 真实
 				if (!realAgList.isEmpty()) {
@@ -257,7 +260,10 @@ public class ClientServiceImpl extends ServiceImpl<ClientMapper, ClientEntity> i
 					if (accountR.isSuccess() && accountR.getData() != null) {
 						log.info("客户ID：{}，创建真实账户成功：{}", clientEntity.getId(), JSON.toJSONString(accountR.getData()));
 						clientSaveVO.setId(accountR.getData().getClientId());
-					} else log.error("客户ID：{}，创建真实账户失败：{}", clientEntity.getId(), JSON.toJSONString(accountR));
+					} else {
+						log.error("客户ID：{}，创建真实账户失败：{}", clientEntity.getId(), JSON.toJSONString(accountR));
+						throw new IllegalArgumentException("注册失败,请稍候再试");
+					}
 				}
 			}
 			saveChannel(clientSaveVO);
