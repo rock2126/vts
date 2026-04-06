@@ -66,7 +66,7 @@ public class Stream {
 		try {
 			session.start();
 			waitSession();
-			return true;
+			return session.isLoggedOn();
 		} catch (ConfigError e) {
 			log.error("异常 Exception: ", e);
 			return false;
