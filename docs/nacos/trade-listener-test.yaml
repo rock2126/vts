@@ -4,3 +4,8 @@ listener:
     conf:
       uri: ws://trade-websocket:19109/ws
       accountToken: default_token
+
+blade:
+  secure:
+    skip-url:
+      - /listenerFeign/**
