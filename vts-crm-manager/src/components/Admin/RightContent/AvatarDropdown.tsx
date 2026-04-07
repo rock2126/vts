@@ -22,7 +22,20 @@ export type GlobalHeaderRightProps = {
 export const AvatarName = () => {
   const { initialState } = useModel('@@initialState')
   const { currentUser } = initialState || {}
-  return <span className="anticon mx-1 font-pf-bold text-sm text-gray">{currentUser?.nick_name || currentUser?.user_name}</span>
+  const displayName =
+    (currentUser as any)?.account ||
+    (currentUser as any)?.user_name ||
+    (currentUser as any)?.nick_name ||
+    (currentUser as any)?.realName ||
+    (currentUser as any)?.real_name
+  const rawRole = (currentUser as any)?.role_name || (currentUser as any)?.roleName
+  const displayRole = rawRole ? rawRole.split(',')[0] : undefined
+  return (
+    <span className="anticon mx-1 font-pf-bold text-sm text-gray">
+      {displayName}
+      {displayRole && <span className="ml-1 text-xs text-gray-400">{displayRole}</span>}
+    </span>
+  )
 }
 
 export const AvatarDropdown: React.FC<GlobalHeaderRightProps> = ({ menu, children }) => {

@@ -32,6 +32,7 @@ export async function getUserInfo() {
       push('/user/login')
       return {}
     }
+    return res
   })
 }
 
