@@ -27,8 +27,8 @@ public class SessionSettings {
         this.port = port;
         this.username = username;
         this.password = password;
-        this.senderCompId = targetCompId;
-        this.targetCompId = senderCompId;
+        this.senderCompId = senderCompId;  // our CompID (e.g. Decode_UAT_Q)
+        this.targetCompId = targetCompId;  // OZ CompID (e.g. Onezero_UAT_Q)
         this.resetOnLogon = resetOnLogon;
         this.ssl = ssl;
 
@@ -38,13 +38,13 @@ public class SessionSettings {
         settings.setString("EndTime", "00:00:00");
         settings.setLong("HeartBtInt", 30);
         settings.setLong("ReconnectInterval", 30);
-        settings.setString("SenderCompID", targetCompId);
+        settings.setString("SenderCompID", senderCompId);
         settings.setString("SocketUseSSL", ssl);
         settings.setString("UseDataDictionary", "Y");
         settings.setString("DataDictionary", "FIX44-1.16.3.xml");
         settings.setString("ResetOnLogon", resetOnLogon);
 
-        SessionID sessionId = new SessionID(FixVersions.BEGINSTRING_FIX44, targetCompId, senderCompId);
+        SessionID sessionId = new SessionID(FixVersions.BEGINSTRING_FIX44, senderCompId, targetCompId);
         settings.setString(sessionId, "SocketConnectHost", host);
         settings.setLong(sessionId, "SocketConnectPort", port);
         settings.setString(sessionId, "FileStorePath", "/logs/fix/session/" + senderCompId);

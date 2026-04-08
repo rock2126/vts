@@ -46,6 +46,8 @@ public class StreamInitiator extends MessageCracker implements Application {
     private final String target;
     private SessionID sessionId = null;
     private int id = 1;
+    /** Symbols permanently denied by OZ (insufficient permissions) — skipped for re-subscription this session */
+    private final Set<String> denied = ConcurrentHashMap.newKeySet();
 
     public StreamInitiator(String datasource, String fixUsername, String fixPassword, String sender, String target) {
         super();
@@ -151,14 +153,34 @@ public class StreamInitiator extends MessageCracker implements Application {
 
     /**
      * 行情数据请求拒绝（35=Y）
-     * OZ 拒绝订阅时回送，例如品种代码无效、重复 MDReqID 等
+     * OZ 拒绝订阅时回送：品种无效、重复 MDReqID 或权限不足（reason=3）
+     * 对权限不足的品种加入 denied 黑名单，本 session 不再重订阅
      */
     public void onMessage(MarketDataRequestReject message, SessionID sessionID) {
         try {
             String mdReqId = message.isSetMDReqID() ? message.getMDReqID().getValue() : "unknown";
-            String reason  = message.isSetText()    ? message.getText().getValue()    : "";
-            log.warn("OneZero [{}] MarketDataRequestReject (35=Y): MDReqID={} reason={}",
-                datasource, mdReqId, reason);
+            String text    = message.isSetText()    ? message.getText().getValue()    : "";
+            log.warn("OneZero [{}] MarketDataRequestReject (35=Y): MDReqID={} text={}",
+                datasource, mdReqId, text);
+            // Blacklist symbols with insufficient permissions (OZ reason=3)
+            String lower = text.toLowerCase();
+            if (lower.contains("insufficient") || lower.contains("not authorized") || lower.contains("permission")) {
+                // MDReqID format is "{symbol}-{id}" — extract symbol
+                int dash = mdReqId.lastIndexOf('-');
+                if (dash > 0) {
+                    String sym = mdReqId.substring(0, dash);
+                    if (denied.add(sym)) {
+                        log.warn("OneZero [{}] symbol {} blacklisted — OZ denied permissions, skipping this session", datasource, sym);
+                    }
+                }
+                // Also parse text: "Insufficient permissions for symbol: XXX"
+                if (text.contains("symbol:")) {
+                    String sym = text.substring(text.indexOf("symbol:") + 7).trim();
+                    if (!sym.isEmpty() && denied.add(sym)) {
+                        log.warn("OneZero [{}] symbol {} blacklisted (from text) — OZ denied permissions", datasource, sym);
+                    }
+                }
+            }
         } catch (Exception e) {
             log.error("OneZero MarketDataRequestReject parse error: {}", e.getMessage());
         }
@@ -359,9 +381,14 @@ public class StreamInitiator extends MessageCracker implements Application {
 
     private void doSubscribe(String[] symbols, char subType) {
         for (String symbol : symbols) {
+            // Skip denied symbols when subscribing (not when unsubscribing)
+            if (subType == '1' && denied.contains(symbol)) {
+                log.debug("OneZero [{}] skipping denied symbol: {}", datasource, symbol);
+                continue;
+            }
             try {
                 MarketDataRequest req = new MarketDataRequest(
-                    new MDReqID(String.valueOf(id++)),
+                    new MDReqID(symbol + "-" + id++),  // per-symbol unique MDReqID
                     new SubscriptionRequestType(subType),
                     new MarketDepth(0)
                 );
