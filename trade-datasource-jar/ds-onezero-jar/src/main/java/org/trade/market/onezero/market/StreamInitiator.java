@@ -244,8 +244,8 @@ public class StreamInitiator extends MessageCracker implements Application {
                 List<Group> groups = message.getGroups(268);
                 int fallback = 0;
                 for (Group group : groups) {
-                    char entryType = (char) group.getInt(269); // MDEntryType
-                    if (entryType != '0' && entryType != '1') continue; // skip Trade
+                    char entryType = group.getChar(MDEntryType.FIELD); // MDEntryType
+                    if (entryType != MDEntryType.BID && entryType != MDEntryType.OFFER) continue; // skip Trade
                     BigDecimal price = group.isSetField(270) ? group.getDecimal(270) : null;
                     BigDecimal size  = group.isSetField(271) ? group.getDecimal(271) : BigDecimal.ZERO;
                     if (price == null || price.compareTo(BigDecimal.ZERO) <= 0) continue;
@@ -254,8 +254,8 @@ public class StreamInitiator extends MessageCracker implements Application {
                     DepthDataDTO dto = new DepthDataDTO();
                     dto.setPrice(price);
                     dto.setAmount(size);
-                    if (entryType == '0') newBids.put(entryId, dto);
-                    else                  newAsks.put(entryId, dto);
+                    if (entryType == MDEntryType.BID) newBids.put(entryId, dto);
+                    else                               newAsks.put(entryId, dto);
                 }
             }
 
@@ -264,7 +264,11 @@ public class StreamInitiator extends MessageCracker implements Application {
             MarketBookInfo.askBookMap.put(symbol, newAsks);
             // Also refresh syncTimeMap — spec: OZ may send W periodically even in incremental mode
             OnezeroReconnectCron.syncTimeMap.put(datasource, System.currentTimeMillis());
-            log.info("OneZero [{}] full refresh: bids={}, asks={}", symbol, newBids.size(), newAsks.size());
+            if (!newBids.isEmpty() || !newAsks.isEmpty()) {
+                log.info("OneZero [{}] full refresh: bids={}, asks={}", symbol, newBids.size(), newAsks.size());
+            } else {
+                log.debug("OneZero [{}] full refresh: empty book (reset)", symbol);
+            }
             sendSymbolDepthForSymbol(symbol, sendingTime);
 
         } catch (Exception e) {
@@ -298,18 +302,18 @@ public class StreamInitiator extends MessageCracker implements Application {
 
             for (Group group : groups) {
                 try {
-                    char updateAction = (char) group.getInt(279); // MDUpdateAction
-                    char entryType   = (char) group.getInt(269); // MDEntryType
-                    String symbol    = group.getString(55);       // Symbol
-                    String entryId   = group.getString(278);      // MDEntryID
+                    char updateAction = group.getChar(MDUpdateAction.FIELD); // MDUpdateAction
+                    char entryType   = group.getChar(MDEntryType.FIELD);     // MDEntryType
+                    String symbol    = group.getString(55);                   // Symbol
+                    String entryId   = group.getString(278);                  // MDEntryID
 
                     // Only handle Bid(0) and Offer(1); ignore Trade(2)
-                    if (entryType != '0' && entryType != '1') continue;
+                    if (entryType != MDEntryType.BID && entryType != MDEntryType.OFFER) continue;
 
                     ConcurrentHashMap<String, ConcurrentHashMap<String, DepthDataDTO>> bookMap =
-                        (entryType == '0') ? MarketBookInfo.bidBookMap : MarketBookInfo.askBookMap;
+                        (entryType == MDEntryType.BID) ? MarketBookInfo.bidBookMap : MarketBookInfo.askBookMap;
 
-                    if (updateAction == '0' || updateAction == '1') { // New or Change
+                    if (updateAction == MDUpdateAction.NEW || updateAction == MDUpdateAction.CHANGE) { // New or Change
                         BigDecimal price = group.isSetField(270) ? group.getDecimal(270) : null;
                         BigDecimal size  = group.isSetField(271) ? group.getDecimal(271) : BigDecimal.ZERO;
                         if (price != null && price.compareTo(BigDecimal.ZERO) > 0) {
@@ -319,7 +323,7 @@ public class StreamInitiator extends MessageCracker implements Application {
                             bookMap.computeIfAbsent(symbol, k -> new ConcurrentHashMap<>()).put(entryId, dto);
                             updatedSymbols.add(symbol);
                         }
-                    } else if (updateAction == '2') { // Delete
+                    } else if (updateAction == MDUpdateAction.DELETE) { // Delete
                         // Per spec: ignore Delete for unknown MDEntryID
                         ConcurrentHashMap<String, DepthDataDTO> book = bookMap.get(symbol);
                         if (book != null && book.containsKey(entryId)) {
@@ -392,7 +396,7 @@ public class StreamInitiator extends MessageCracker implements Application {
                     new SubscriptionRequestType(subType),
                     new MarketDepth(0)
                 );
-                req.set(new MDUpdateType(MDUpdateType.INCREMENTAL_REFRESH));
+                req.set(new MDUpdateType(MDUpdateType.FULL_REFRESH));
 
                 // NoMDEntryTypes = 2 (spec required: both Bid and Offer)
                 Group bidType = new Group(NoMDEntryTypes.FIELD, MDEntryType.FIELD);
