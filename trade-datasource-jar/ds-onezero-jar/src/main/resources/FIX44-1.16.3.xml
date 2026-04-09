@@ -73,7 +73,7 @@
       <field name="MDReqID" required="Y"/>
       <field name="SubscriptionRequestType" required="Y"/>
       <field name="MarketDepth" required="Y"/>
-      <field name="MDUpdateType" required="N"/>
+      <field name="MDUpdateType" required="Y"/>
       <group name="NoMDEntryTypes" required="Y">
         <field name="MDEntryType" required="Y"/>
       </group>
@@ -94,7 +94,10 @@
         <field name="MDEntryType" required="Y"/>
         <field name="MDEntryPx" required="N"/>
         <field name="MDEntrySize" required="N"/>
+        <field name="QuoteCondition" required="N"/>
         <field name="QuoteEntryID" required="N"/>
+        <field name="SettlDate" required="N"/>
+        <field name="MaturityDate" required="N"/>
         <field name="MDEntryDate" required="N"/>
         <field name="MDEntryTime" required="N"/>
       </group>
@@ -116,6 +119,8 @@
         <field name="MDEntryPx" required="N"/>
         <field name="MDEntrySize" required="N"/>
         <field name="QuoteCondition" required="N"/>
+        <field name="SettlDate" required="N"/>
+        <field name="MaturityDate" required="N"/>
         <field name="MDEntryDate" required="N"/>
         <field name="MDEntryTime" required="N"/>
       </group>
@@ -223,6 +228,7 @@
       <value enum="1" description="CHANGE"/>
       <value enum="2" description="DELETE"/>
     </field>
+    <field number="64"  name="SettlDate"               type="LOCALMKTDATE"/>
     <field number="276" name="QuoteCondition"         type="CHAR"/>
     <field number="281" name="MDReqRejReason"          type="CHAR">
       <value enum="0" description="UNKNOWN_SYMBOL"/>
