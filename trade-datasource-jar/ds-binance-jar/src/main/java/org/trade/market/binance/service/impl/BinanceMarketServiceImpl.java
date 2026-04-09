@@ -132,7 +132,9 @@ public class BinanceMarketServiceImpl implements IDsMarketService {
 		// 删除连接信息
 		BinanceConnectStart.marketMap.remove(datasource);
 		BinanceConnectStart.infoMap.remove(datasource);
-		BinanceReconnectCron.syncTimeMap.remove(datasource);
+		// 删除该 datasource 下所有品种的 syncTime
+		String prefix = datasource + "-";
+		BinanceReconnectCron.syncTimeMap.keySet().removeIf(k -> k.startsWith(prefix));
 	}
 
 	/**
@@ -169,7 +171,8 @@ public class BinanceMarketServiceImpl implements IDsMarketService {
 				int connectId = streamClient.partialDepthStream(symbol, binanceConnectInfo.getLevels(), binanceConnectInfo.getSpeed(), ((event) -> {
 					try {
 						SymbolDepthDTO depth = formatDepth(event);
-						BinanceReconnectCron.syncTimeMap.put(datasource, System.currentTimeMillis());
+						// 按品种粒度更新 syncTime，避免其他品种数据掩盖当前品种的流中断
+						BinanceReconnectCron.syncTimeMap.put(symbolKey, System.currentTimeMillis());
 						//  验证数据源是否禁用
 						if (StaticCacheInfo.dsOnOffMap.containsKey(datasource) && StaticCacheInfo.dsOnOffMap.get(datasource)) {
 							Long timestamp = System.currentTimeMillis();
