@@ -137,6 +137,18 @@
     </message>
 
     <!--
+      QuoteCancel (35=Z)
+      OZ spec — Cancel specific or all quotes
+    -->
+    <message name="QuoteCancel" msgtype="Z" msgcat="app">
+      <field name="QuoteID" required="Y"/>
+      <field name="QuoteCancelType" required="Y"/>
+      <group name="NoQuoteEntries" required="N">
+        <field name="Symbol" required="N"/>
+      </group>
+    </message>
+
+    <!--
       SecurityListRequest (35=x)
       OZ spec §2.x — Request available symbols
     -->
@@ -275,7 +287,13 @@
     <field number="563" name="MaxTradeVol"             type="QTY"/>
     <field number="15"  name="Currency"                type="CURRENCY"/>
     <field number="107" name="SecurityDesc"            type="STRING"/>
+    <field number="117" name="QuoteID"                 type="STRING"/>
     <field number="207" name="SecurityExchange"        type="EXCHANGE"/>
+    <field number="295" name="NoQuoteEntries"          type="NUMINGROUP"/>
+    <field number="298" name="QuoteCancelType"         type="INT">
+      <value enum="1" description="CANCEL_FOR_SYMBOL"/>
+      <value enum="4" description="CANCEL_ALL_QUOTES"/>
+    </field>
     <field number="116" name="OnBehalfOfSubID"         type="STRING"/>
     <field number="129" name="DeliverToSubID"          type="STRING"/>
     <field number="115" name="OnBehalfOfCompID"        type="STRING"/>
