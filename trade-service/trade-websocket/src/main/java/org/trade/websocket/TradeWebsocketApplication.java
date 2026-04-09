@@ -19,12 +19,14 @@ package org.trade.websocket;
 import org.springblade.common.constant.AppNameConstant;
 import org.springblade.core.cloud.client.BladeCloudApplication;
 import org.springblade.core.launch.BladeApplication;
+import org.springframework.scheduling.annotation.EnableAsync;
 
 /**
  * Desk启动器
  *
  * @author Chill
  */
+@EnableAsync
 @BladeCloudApplication
 public class TradeWebsocketApplication {
 
