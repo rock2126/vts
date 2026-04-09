@@ -40,6 +40,8 @@ public class SessionSettings {
         settings.setLong("ReconnectInterval", 30);
         settings.setString("SenderCompID", senderCompId);
         settings.setString("SocketUseSSL", ssl);
+        settings.setString("UseSNI", "Y");
+        settings.setString("EnabledProtocols", "TLSv1.2");
         settings.setString("UseDataDictionary", "Y");
         settings.setString("DataDictionary", "FIX44-1.16.3.xml");
         settings.setString("ResetOnLogon", resetOnLogon);

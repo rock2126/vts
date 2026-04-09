@@ -111,10 +111,11 @@
       <group name="NoMDEntries" required="Y">
         <field name="MDUpdateAction" required="Y"/>
         <field name="MDEntryType" required="N"/>
-        <field name="Symbol" required="N"/>
         <field name="MDEntryID" required="N"/>
+        <field name="Symbol" required="N"/>
         <field name="MDEntryPx" required="N"/>
         <field name="MDEntrySize" required="N"/>
+        <field name="QuoteCondition" required="N"/>
         <field name="MDEntryDate" required="N"/>
         <field name="MDEntryTime" required="N"/>
       </group>
@@ -222,6 +223,7 @@
       <value enum="1" description="CHANGE"/>
       <value enum="2" description="DELETE"/>
     </field>
+    <field number="276" name="QuoteCondition"         type="CHAR"/>
     <field number="281" name="MDReqRejReason"          type="CHAR">
       <value enum="0" description="UNKNOWN_SYMBOL"/>
       <value enum="1" description="DUPLICATE_MDREQID"/>

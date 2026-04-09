@@ -525,7 +525,8 @@ export const getEnum = () => {
     DataSourceType: {
       PRIMEXM: { text: 'PRIMEXM', icon: '/img/primex-icon.png' },
       MT5: { text: 'MT5', icon: '/img/mt5-icon.png' },
-      BINANCE: { text: 'BINANCE', icon: '/img/bian-icon.png' }
+      BINANCE: { text: 'BINANCE', icon: '/img/bian-icon.png' },
+      ONEZERO: { text: 'ONEZERO', icon: '/img/onezero-icon.png' }
     },
     // k线历史报价状态
     KlineHistoryPriceStatus: {

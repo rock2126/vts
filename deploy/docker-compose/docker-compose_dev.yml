@@ -603,6 +603,8 @@ services:
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
     volumes:
       - ./logs/trade-market:/logs
+    extra_hosts:
+      - "taker-conformance-uat.onezero.com:host-gateway"
     expose:
       - "6003"
       - "20030"
