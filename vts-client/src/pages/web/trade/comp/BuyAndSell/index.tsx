@@ -35,8 +35,7 @@ export default observer(
 
     const OrderTypeItems: Array<{ key: ITradeTabsOrderType; label: string }> = [
       { key: 'MARKET_ORDER', label: intl.formatMessage({ id: 'mt.shijiadan' }) },
-      { key: 'LIMIT_ORDER', label: intl.formatMessage({ id: 'mt.xianjiadan' }) },
-      { key: 'STOP_LIMIT_ORDER', label: intl.formatMessage({ id: 'mt.tingsundan' }) }
+      { key: 'LIMIT_ORDER', label: intl.formatMessage({ id: 'mt.xianjiadan' }) }
     ]
 
     // 重写方法
@@ -78,11 +77,12 @@ export default observer(
           <Tabs
             items={OrderTypeItems}
             centered
-            activeKey={orderType}
+            activeKey={orderType === 'STOP_LIMIT_ORDER' ? 'LIMIT_ORDER' : orderType}
             tabBarGutter={lng === 'zh-TW' ? 50 : 45}
             className="max-xl:pl-3"
             onChange={(key) => {
               startTransition(() => {
+                // 切换到限价单时默认限价模式（非停损模式）
                 trade.setOrderType(key as ITradeTabsOrderType)
                 // 重置买卖类型
                 trade.setBuySell('BUY')
