@@ -1,12 +1,12 @@
 # VTS LP 对冲（飞单）架构说明
 
-> 最后更新：2026-04-02
+> 最后更新：2026-04-10
 
 ---
 
-## 一、当前状态：纯 B-Book（无飞单）
+## 一、当前状态：A-Book 飞单已实现（OneZero + PrimexM）
 
-VTS 目前是**完全内化的撮合引擎（B-Book）**，客户订单在系统内部直接成交，不路由到任何外部流动性提供商（LP）。
+VTS 支持 **A-Book 对冲路由**：当账户组配置为 `A_BOOK` 时，客户订单在内部 B-Book 成交后，自动同步发往 LP（OneZero 或 PrimexM）进行对冲，执行回报异步回写到订单记录。
 
 ```
 客户下单
@@ -17,23 +17,58 @@ trade-core（内部引擎）
    ├── 校验保证金、交易时间、品种状态
    ├── 生成 OrdersEntity（成交记录）
    └── 生成 BagOrderEntity（持仓头寸）
+   │
+   ├── [B_BOOK] 直接返回 ✅（默认）
+   │
+   └── [A_BOOK] → IHedgeClient.submitHedge(HedgeOrderVO)
+              │  POST /tradeMarket/hedge/submit
+              ▼
+        trade-market（HedgeApiController）
+              │
+              ├── OZ: OnezeroMarketServiceImpl.placeOrder()
+              │       → StreamInitiator.sendOrder()
+              │       → FIX NewOrderSingle (D) → OneZero
+              │
+              └── PXM: PrimexmMarketServiceImpl.placeOrder()
+                      → StreamInitiator.sendOrder()
+                      → FIX NewOrderSingle (D) → PrimexM
 
-❌ 无 A-Book 路由，无 NewOrderSingle 发往任何 LP
+ExecutionReport (8) 回报 → IHedgeResultListener → HedgeResultListenerImpl
+   → POST /coreFeign/orders/hedgeCallback → trade-core
+   → 更新 OrdersEntity: lpOrderId, lpName, hedgeStatus, lpExecPrice
 ```
 
-### B-Book 的关键代码位置
+### A-Book 关键代码位置
 
 | 组件 | 文件 | 说明 |
 |------|------|------|
 | 下单入口 | `trade-core/.../feign/TradeClientImpl.java` | `POST /tradeClient/createOrder` |
-| 内部成交 | `trade-core/.../service/impl/OrdersServiceImpl.java` | 加锁 → 读价 → 校验 → 成交 |
-| 成交记录 | `trade-core/.../service/impl/TradeServiceImpl.java` | 生成 `tradeRecords` |
-| 从 Redis 读价 | `trade-core/.../serviceUtils/impl/RedisServiceImpl.java` | `MARKET_SPREAD_PRICE` hash |
-| 飞单（FAIL）触发 | `trade-core/.../mq/TradeOrderQueueHandler.java` | 内部异常 → `OrderStatus.FAIL` |
+| A/B 路由判断 | `trade-core/.../service/impl/OrdersServiceImpl.java` | `saveTradeData()` 后检查 `bookType` |
+| 飞单 Feign | `trade-market-api/.../feign/IHedgeClient.java` | `POST /tradeMarket/hedge/submit` |
+| 对冲接口 | `trade-market/.../api/HedgeApiController.java` | 分发到对应 LP 服务 |
+| 回调接口 | `trade-core/.../feign/OrdersClientImpl.java` | `POST /coreFeign/orders/hedgeCallback` |
+| 回报监听器 | `trade-market/.../service/impl/HedgeResultListenerImpl.java` | 解析 ExecutionReport |
+| OZ 发单 | `ds-onezero-jar/.../market/StreamInitiator.java` | `sendOrder()` + `onMessage(ExecutionReport)` |
+| PXM 发单 | `ds-primexm-jar/.../market/StreamInitiator.java` | `sendOrder()` + `onMessage(ExecutionReport)` |
 
-### 飞单（FAIL）状态触发原因
+### 账户组配置
 
-VTS 中的"飞单"含义为**订单执行失败**，并非对冲路由，触发条件如下：
+```sql
+-- 账户组字段
+ALTER TABLE trade_account_group ADD COLUMN book_type      VARCHAR(1)  DEFAULT 'B' COMMENT 'B=B-Book, A=A-Book';
+ALTER TABLE trade_account_group ADD COLUMN hedge_datasource VARCHAR(32) COMMENT '对冲数据源: ONEZERO / PRIMEXM';
+
+-- 订单对冲字段
+ALTER TABLE trade_orders ADD COLUMN lp_order_id   VARCHAR(64)    COMMENT 'LP 分配的订单 ID（Tag 37）';
+ALTER TABLE trade_orders ADD COLUMN lp_name       VARCHAR(32)    COMMENT 'LP 名称（ONEZERO/PRIMEXM）';
+ALTER TABLE trade_orders ADD COLUMN hedge_status  VARCHAR(16)    COMMENT '对冲状态: NONE/SENT/FILLED/REJECTED/PARTIAL';
+ALTER TABLE trade_orders ADD COLUMN lp_exec_price DECIMAL(20,6)  COMMENT 'LP 成交价格（Tag 31）';
+ALTER TABLE trade_orders ADD COLUMN lp_response   TEXT           COMMENT 'LP 原始回报内容';
+```
+
+### B-Book 飞单（FAIL）状态触发原因（与 A-Book 无关）
+
+VTS 中的 `OrderStatus.FAIL` 含义为**订单执行失败**（非对冲路由），触发条件如下：
 
 | 检查点 | 错误码 |
 |--------|--------|
@@ -47,20 +82,26 @@ VTS 中的"飞单"含义为**订单执行失败**，并非对冲路由，触发�
 
 ## 二、行情数据源现状
 
-虽然 VTS 不进行 A-Book 路由，但**行情数据**由外部 LP 提供，通过 `trade-market` 服务接入后写入 Redis。
+**行情数据**由外部 LP 提供，通过 `trade-market` 服务接入后写入 Redis。OZ / PXM 行情通道同时也承载 A-Book 飞单的交易执行（下单/撤单）。
 
-### IDsMarketService 接口（仅行情，无下单）
+### IDsMarketService 接口（行情 + 下单)
 
 ```java
+// 连接管理
 void startConnect(String datasource);
 void reConnect(String datasource);
 void closeConnect(String datasource);
 Boolean isConnect(String datasource);
+// 行情订阅
 void subSymbol(String datasource, String symbol);
 void subAllSymbol(String datasource);
 void unsubSymbol(String datasource, String symbol);
 void unsubAllSymbol(String datasource);
-// ❌ 无 placeOrder / sendOrder / closeOrder
+// A-Book 下单（default 抛 UnsupportedOperationException，OZ/PXM 各自 override）
+default String placeOrder(HedgeOrderVO vo);       // NewOrderSingle (D)
+default boolean cancelOrder(HedgeCancelVO vo);    // OrderCancelRequest (F)
+// LP 产品查询
+default List<String> querySymbols(String datasource); // 来自 SecurityList (y)
 ```
 
 ### 支持的行情数据源
@@ -69,22 +110,22 @@ void unsubAllSymbol(String datasource);
 |--------|------|--------|------|------|
 | **PrimexM** | `PRIMEXM` | `PrimexmMarketServiceImpl` | FIX 4.4 | 使用 QuickFIX/J，接收 `MassQuote` + `MarketDataSnapshotFullRefresh` |
 | **MT5** | `MT5` | `Mt5MarketServiceImpl` | MT5 API | 通过 `MT5API.Subscribe()` 接收 tick |
+| **OneZero** | `ONEZERO` | `OnezeroMarketServiceImpl` | FIX 4.4 | 使用 QuickFIX/J，接收 `MarketDataSnapshotFullRefresh` + `MarketDataIncrementalRefresh` |
 | Binance | `BINANCE` | `BinanceMarketServiceImpl` | WebSocket | 加密货币现货行情 |
-| Huobi | `HUOBI` | `HuobiMarketServiceImpl` | WebSocket | 加密货币现货行情 |
 
 激活的数据源由 **Nacos** 中 `trade-market` 服务配置决定（`datasource` 相关字段）。
 
 ### 行情链路
 
 ```
-LP（PXM / MT5 / Binance / Huobi）
+LP（OZ / PXM / MT5 / Binance）
    │ FIX / WS / API
    ▼
 trade-market（DatasourceServiceImpl 工厂路由）
+   ├── OnezeroMarketServiceImpl  — FIX 行情
    ├── PrimexmMarketServiceImpl  — FIX MassQuote 解析
    ├── Mt5MarketServiceImpl      — MT5 tick 接收
-   ├── BinanceMarketServiceImpl  — WS 行情
-   └── HuobiMarketServiceImpl    — WS 行情
+   └── BinanceMarketServiceImpl  — WS 行情
    │
    ▼
 MarketServiceImpl（过滤 + 加点差 + 加权合并）
@@ -98,22 +139,22 @@ trade-core 下单时读取报价
 
 ---
 
-## 三、OneZero（OZ）— 同时支持行情和交易
+## 三、OneZero（OZ）— 行情 + 交易双通道 ✅
 
-OneZero 是 VTS 规划的另一个 LP 连接，与 PrimexM 的区别在于：**OneZero 同时提供行情数据通道和交易执行通道**。
+OneZero 是 VTS 接入的第一个支持 A-Book 的 LP，同时提供**行情数据通道和交易执行通道**。
 
 ### OneZero FIX 4.4 Taker API 能力
 
 参考文档：`docs/onezero-fix-4.4-taker-api-zh.md`（ESP 1.16.3）
 
-| 功能模块 | FIX 消息类型 | 说明 |
-|----------|-------------|------|
-| **行情订阅** | `MarketDataRequest (V)` → `MarketDataSnapshotFullRefresh (W)` / `MarketDataIncrementalRefresh (X)` | 全量 + 增量行情更新 |
-| **报价取消** | `QuoteCancel (Z)` | 取消现有报价订阅 |
-| **新建单** | `NewOrderSingle (D)` | 市价单、限价单、IOC、FOK |
-| **执行回报** | `ExecutionReport (8)` | 成交确认、拒绝回报 |
-| **撤单** | `OrderCancelRequest (F)` → `ExecutionReport (8)` / `OrderCancelReject (9)` | 撤销未成交挂单 |
-| **产品查询** | `SecurityListRequest (x)` → `SecurityList (y)` | 品种列表和合约信息 |
+| 功能模块 | FIX 消息类型 | VTS 状态 |
+|----------|-------------|---------|
+| **行情订阅** | `MarketDataRequest (V)` → `MarketDataSnapshotFullRefresh (W)` / `MarketDataIncrementalRefresh (X)` | ✅ 已实现 |
+| **报价取消** | `QuoteCancel (Z)` | ✅ 已实现 |
+| **新建单（飞单）** | `NewOrderSingle (D)` | ✅ 已实现 |
+| **执行回报** | `ExecutionReport (8)` | ✅ 已实现 |
+| **撤单** | `OrderCancelRequest (F)` → `ExecutionReport (8)` / `OrderCancelReject (9)` | ✅ 已实现 |
+| **产品查询** | `SecurityListRequest (x)` → `SecurityList (y)` | ✅ 已实现 |
 
 ### OneZero 支持的订单类型
 
@@ -138,7 +179,7 @@ OneZero 是 VTS 规划的另一个 LP 连接，与 PrimexM 的区别在于：**O
 |-----|--------|------|
 | 37 | OrderID | LP 分配的订单 ID |
 | 39 | OrdStatus | `0`=New, `1`=PartialFill, `2`=Filled, `8`=Rejected |
-| 150 | ExecType | `0`=New, `F`=Trade（成交）, `8`=Rejected |
+| 150 | ExecType | `0`=New, `2`=Fill（成交）, `F`=Trade（部分 LP 用）, `1`=PartialFill, `8`=Rejected |
 | 31 | LastPx | 成交价格 |
 | 32 | LastQty | 成交数量 |
 | 58 | Text | 拒绝原因文本 |
@@ -147,116 +188,138 @@ OneZero 是 VTS 规划的另一个 LP 连接，与 PrimexM 的区别在于：**O
 
 ## 四、PrimexM（PXM）对比 OneZero
 
-| 能力 | PrimexM (VTS 当前) | OneZero |
-|------|-------------------|---------|
+| 能力 | PrimexM | OneZero |
+|------|---------|---------|
 | 行情数据（Market Data） | ✅ `MassQuote` + `MarketDataSnapshot` | ✅ `MarketDataSnapshot` + `IncrementalRefresh` |
 | 增量行情 | ✅ `MassQuote`（FIX 4.4 扩展） | ✅ `MarketDataIncrementalRefresh (X)` |
 | ESP 报价通道 | ✅ | ✅ |
-| **新建单（飞单/对冲）** | ❌ 未实现 | ✅ `NewOrderSingle (D)` |
-| **成交回报** | ❌ 未实现 | ✅ `ExecutionReport (8)` |
-| **撤单** | ❌ 未实现 | ✅ `OrderCancelRequest (F)` |
-| 产品查询 | ❌ 未实现 | ✅ `SecurityListRequest (x)` |
+| **新建单（飞单/对冲）** | ✅ `NewOrderSingle (D)` | ✅ `NewOrderSingle (D)` |
+| **成交回报** | ✅ `ExecutionReport (8)` | ✅ `ExecutionReport (8)` |
+| **撤单** | ✅ `OrderCancelRequest (F)` | ✅ `OrderCancelRequest (F)` |
+| **产品查询** | ✅ `SecurityListRequest (x)` | ✅ `SecurityListRequest (x)` |
 
 ---
 
-## 五、增加 A-Book 飞单能力（开发规划）
+## 五、A-Book 飞单实现细节
 
-若需在 VTS 中实现将客户订单对冲到 LP（A-Book 路由），需要以下改造：
+### 5.1 新增枚举 / 实体字段
 
-### 5.1 数据源层（ds-primexm-jar 或新建 ds-onezero-jar）
+| 类 | 包 | 说明 |
+|----|----|------|
+| `BookType` | `trade-core-api/enums` | `B_BOOK` / `A_BOOK` |
+| `HedgeStatus` | `trade-core-api/enums` | `NONE` / `SENT` / `FILLED` / `REJECTED` / `PARTIAL` |
+| `AccountGroupEntity` | `trade-core-api/entity` | 新增 `bookType`、`hedgeDatasource` 字段 |
+| `OrdersEntity` | `trade-core-api/entity` | 新增 `lpOrderId`、`lpName`、`hedgeStatus`、`lpExecPrice`、`lpResponse` |
+| `HedgeCallbackDTO` | `trade-core-api/dto` | LP 回调数据传输对象 |
+| `IOrdersClient` | `trade-core-api/feign` | 新增 `POST /coreFeign/orders/hedgeCallback` |
 
-**Option A：扩展 PXM jar（如 PXM 支持交易通道）**
+### 5.2 trade-market-api 扩展
 
-在 `PrimexmMarketServiceImpl` 和 `StreamInitiator` 中增加：
+| 类 | 说明 |
+|----|------|
+| `HedgeOrderVO` | 飞单请求对象（orderId, symbol, buySell, qty, price, datasource） |
+| `IHedgeClient` | Feign 接口 → `POST /tradeMarket/hedge/submit` |
+| `IDsMarketService` | 新增 `default String placeOrder(HedgeOrderVO)` |
+| `IHedgeResultListener` | 回报回调接口 `onExecutionReport(...)` |
+
+### 5.3 trade-market 实现层
 
 ```java
-// 1. StreamInitiator 增加发送 NewOrderSingle
-public String placeOrder(String clOrdId, String symbol, String side,
-                          double qty, double price, String ordType) {
-    Message newOrder = new NewOrderSingle();
-    newOrder.setField(new ClOrdID(clOrdId));
-    newOrder.setField(new Symbol(symbol));
-    newOrder.setField(new Side(side.equals("BUY") ? Side.BUY : Side.SELL));
-    newOrder.setField(new OrderQty(qty));
-    newOrder.setField(new Price(price));
-    newOrder.setField(new OrdType(OrdType.PREVIOUSLY_QUOTED));  // Type D
-    newOrder.setField(new TimeInForce(TimeInForce.IMMEDIATE_OR_CANCEL));
-    Session.sendToTarget(newOrder, sessionID);
+// HedgeApiController — 接收 trade-core 的飞单请求
+// POST /tradeMarket/hedge/submit
+public R<String> submitHedge(@RequestBody HedgeOrderVO vo) {
+    IDsMarketService svc = datasourceService.getDsMarketService(ds.getDsType());
+    String clOrdId = svc.placeOrder(vo);
+    return R.data(clOrdId);
+}
+
+// HedgeResultListenerImpl — 将 ExecutionReport 结果异步回传 trade-core
+@Override
+public void onExecutionReport(Long tradeOrderId, String lpOrderId, String clOrdId,
+        BigDecimal execPrice, int hedgeStatus, String rejectReason, String rawMessage) {
+    HedgeCallbackDTO dto = new HedgeCallbackDTO();
+    dto.setOrderId(tradeOrderId);
+    dto.setLpOrderId(lpOrderId); dto.setClOrdId(clOrdId);
+    dto.setExecPrice(execPrice); dto.setHedgeStatus(hedgeStatus);
+    dto.setRejectReason(rejectReason); dto.setRawResponse(rawMessage);
+    ordersClient.hedgeCallback(dto);
+}
+```
+
+### 5.4 ds-onezero-jar / ds-primexm-jar 发单实现
+
+两个模块均实现了相同的接口（以 OZ 为例）：
+
+```java
+// StreamInitiator.sendOrder(HedgeOrderVO) — 发 FIX NewOrderSingle
+// - clOrdId 格式："{datasource}-{seq}" 例如 "oz1-12345"
+// - OrdType=D（Previously Quoted）+ TimeInForce=3（IOC）
+public String sendOrder(HedgeOrderVO vo) {
+    String clOrdId = datasource + "-" + clOrdSeq.incrementAndGet();
+    clOrdToOrderId.put(clOrdId, vo.getOrderId());
+    clOrdToVO.put(clOrdId, vo);
+    orderIdToClOrdId.put(vo.getOrderId(), clOrdId);
+    // 构建并发送 NewOrderSingle ...
     return clOrdId;
 }
 
-// 2. onMessage(ExecutionReport, SessionID) 处理成交回报
-@Override
+// StreamInitiator.onMessage(ExecutionReport) — 解析回报并回调
+// ExecType '2'=Fill 或 'F'=Trade → hedgeStatus=2（FILLED）
+// ExecType '8'=Rejected              → hedgeStatus=3（REJECTED）
+// ExecType '1'=PartialFill           → hedgeStatus=4（PARTIAL），计算 remaining 重发
 public void onMessage(ExecutionReport message, SessionID sessionID) {
-    char execType = message.getExecType().getValue();       // Tag 150
-    if (execType == ExecType.TRADE) {
-        String orderId = message.getOrderID().getValue();   // Tag 37
-        double lastPx  = message.getLastPx().getValue();    // Tag 31
-        // 回调通知 trade-core 成交完成
-    } else if (execType == ExecType.REJECTED) {
-        String reason = message.getText().getValue();       // Tag 58
-        // 通知 trade-core 订单被拒绝 → 触发 OrderStatus.FAIL
+    char execType = message.getExecType().getValue();
+    if (execType == ExecType.FILL || execType == ExecType.TRADE) {
+        // 通知 trade-core 成交
+        listener.onExecutionReport(tradeOrderId, lpOrderId, clOrdId, execPrice, 2, null, raw);
     }
 }
+
+// StreamInitiator.cancelOrder(Long orderId, String clOrdId) — 发 OrderCancelRequest
+// 通过 clOrdId 或 orderIdToClOrdId 反查，发 FIX 35=F
 ```
 
-**Option B：新建 ds-onezero-jar**
-
-参考 `ds-primexm-jar` 结构，创建独立模块，实现 OneZero FIX 4.4 Taker API 的完整行情 + 交易双通道。
-
-### 5.2 接口层扩展（IDsMarketService）
+### 5.5 trade-core 路由逻辑
 
 ```java
-// 新增下单接口
-String placeOrder(String datasource, OrderRequest request);
-void   closeOrder(String datasource, String lpOrderId, String symbol, double qty);
-void   cancelOrder(String datasource, String clOrdId);
-
-// 成交回报回调
-void   onExecutionReport(String datasource, ExecutionReportEvent event);
-```
-
-### 5.3 实体层（OrdersEntity）
-
-需增加 LP 对冲相关字段：
-
-```sql
-ALTER TABLE trade_orders ADD COLUMN lp_order_id    VARCHAR(64) COMMENT 'LP 分配的订单 ID（Tag 37）';
-ALTER TABLE trade_orders ADD COLUMN lp_name        VARCHAR(32) COMMENT 'LP 名称（ONEZERO/PRIMEXM）';
-ALTER TABLE trade_orders ADD COLUMN hedge_status   TINYINT     COMMENT '对冲状态: 0=未对冲, 1=已发送, 2=已成交, 3=拒绝';
-ALTER TABLE trade_orders ADD COLUMN lp_exec_price  DECIMAL(20,6) COMMENT 'LP 成交价格';
-ALTER TABLE trade_orders ADD COLUMN lp_response    TEXT        COMMENT 'LP 原始回报内容';
-```
-
-### 5.4 业务层路由（trade-core）
-
-在 `OrdersServiceImpl#tradeOrder()` 中增加 A/B-Book 路由判断：
-
-```java
-// 根据账户组配置决定路由
-if (accountGroup.getBookType() == BookType.A_BOOK) {
-    // A-Book: 发往 LP
-    String clOrdId = dsMarketService.placeOrder(datasource, orderRequest);
+// OrdersServiceImpl — 成交后判断 A/B Book（开仓和平仓均触发）
+BookType effectiveBookType = (symConf != null && symConf.getBookType() != null)
+    ? symConf.getBookType() : accountGroup.getBookType();  // 品种 > 账户组 fallback
+String effectiveDatasource = ...;
+if (BookType.A_BOOK.equals(effectiveBookType)
+        && effectiveDatasource != null
+        && order.getType() == OrderType.MARKET_ORDER) {
     order.setHedgeStatus(HedgeStatus.SENT);
-    order.setLpName(datasource);
-    // 等待 ExecutionReport 回调后更新状态
-} else {
-    // B-Book: 内部成交（当前逻辑）
-    tradeService.tradeRecordsCreate(...);
+    updateById(order);
+    HedgeOrderVO hedgeVO = new HedgeOrderVO();
+    hedgeVO.setDatasource(effectiveDatasource);
+    hedgeVO.setOrderId(order.getId());
+    hedgeVO.setSymbol(order.getSymbol());
+    hedgeVO.setBuySell(order.getBuySell().name());  // 平仓单方向与开仓相反
+    hedgeVO.setQty(order.getOrderVolume());
+    hedgeVO.setPrice(order.getTradePrice());
+    hedgeClient.submitHedge(hedgeVO);  // 不阻塞客户响应
 }
 ```
 
-### 改造优先级建议
+> **平仓飞单行为**：判断条件中**没有** `executeOrderId == null` 的过滤，因此**平仓单同样触发飞单**：
+> - 客户开仓 BUY → LP 收到 `NewOrderSingle Side=BUY`
+> - 客户平仓（方向取反 SELL）→ LP 收到 `NewOrderSingle Side=SELL`
+>
+> LP 双向均收到对冲单，头寸在 LP 端自动轧差（净持仓 = 0）。
+> 仅限 `OrderType.MARKET_ORDER`；限价开仓/平仓（`LIMIT_ORDER`）不触发飞单。
 
-| 步骤 | 优先级 | 工作量 |
-|------|--------|--------|
-| 1. 新建 ds-onezero-jar（行情通道） | 高 | 中（参考 ds-primexm-jar） |
-| 2. ds-onezero-jar 增加交易通道 | 高 | 中（参考本文 §5.1） |
-| 3. OrdersEntity 增加 LP 字段 + Migration | 高 | 低 |
-| 4. IDsMarketService 接口扩展 | 高 | 低 |
-| 5. trade-core A/B-Book 路由逻辑 | 高 | 高 |
-| 6. 账户组 BookType 配置（Nacos/DB） | 中 | 低 |
-| 7. trade-operation 对冲报表 | 低 | 中 |
+### 5.6 已实现功能清单
+
+| 功能 | 状态 | 实现说明 |
+|------|------|------|
+| 开仓飞单 | ✅ 已实现 | `MARKET_ORDER + A_BOOK` → `hedgeClient.submitHedge()` → `NewOrderSingle (D)` 发往 LP |
+| 平仓飞单 | ✅ 已实现 | 同开仓路径，平仓方向取反，LP 收到反向单轧差头寸 |
+| 撤单（OrderCancelRequest） | ✅ 已实现 | `HedgeCancelVO` + `IHedgeClient.cancelHedge` + `HedgeApiController./cancel` + `StreamInitiator.cancelOrder()` + `onMessage(OrderCancelReject)` |
+| 部分成交（PartialFill）处理 | ✅ 已实现 | `StreamInitiator.onMessage(ExecutionReport)` 检测 `ExecType.PARTIAL_FILL`，计算 `remaining = origQty - cumQty`，重发新 `sendOrder(retryVO)` |
+| ExecType 兼容性 | ✅ 已实现 | 同时处理 `'2'=Fill`（FIX 4.4 标准）和 `'F'=Trade`（部分 LP 扩展），均映射为 `HedgeStatus.FILLED` |
+| 对冲报表 | ✅ 已实现 | `trade-operation` 新增 `HedgeReportApiController` + `IHedgeReportService` + `HedgeReportServiceImpl`，查询 `WHERE lp_name IS NOT NULL`，接口：`GET /operationApi/hedge/report` |
+| 品种维度 A/B 配置 | ✅ 已实现 | `SymbolsEntity` 新增 `bookType` + `hedgeDatasource` 字段；`OrdersServiceImpl` 先检查品种级别配置，再 fallback 到账户组 |
 
 ---
 

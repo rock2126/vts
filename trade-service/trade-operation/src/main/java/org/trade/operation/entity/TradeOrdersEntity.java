@@ -145,4 +145,21 @@ public class TradeOrdersEntity {
 
 	@Schema(description = "品种小数位")
 	private Integer symbolDecimal;
+
+	// A-Book 对冲字段
+	@Schema(description = "LP 订单ID")
+	private String lpOrderId;
+
+	@Schema(description = "LP 名称/数据源编码")
+	private String lpName;
+
+	@Schema(description = "对冲状态")
+	private String hedgeStatus;
+
+	@Schema(description = "LP 成交价格")
+	@JsonSerialize(using = BigDecimalSerialize.class)
+	private BigDecimal lpExecPrice;
+
+	@Schema(description = "LP 返回原始报文")
+	private String lpResponse;
 }

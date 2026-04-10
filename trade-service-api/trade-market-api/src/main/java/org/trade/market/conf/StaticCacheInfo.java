@@ -1,6 +1,5 @@
 package org.trade.market.conf;
 
-import io.swagger.models.auth.In;
 import org.trade.market.entity.DatasourceEntity;
 
 import java.math.BigDecimal;
@@ -12,7 +11,6 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class StaticCacheInfo {
 
-	/** TODO trade-market 行情中心配置同步 */
 	/** 行情源配置信息 */
 	public static ConcurrentHashMap<String, DatasourceEntity> dsConfMap = new ConcurrentHashMap<>();
 	/** 行情源排序 */
@@ -21,7 +19,6 @@ public class StaticCacheInfo {
 	public static ConcurrentHashMap<String, Boolean> dsOnOffMap = new ConcurrentHashMap<>();
 
 
-	/** TODO trade-core 交易核心配置同步 */
 	/** 订阅品种信息 */
 	public static ConcurrentHashMap<String, List<String>> subscribeSymbolMap = new ConcurrentHashMap<>();
 	/** 交易品种配置信息 */
@@ -32,7 +29,10 @@ public class StaticCacheInfo {
 	public static ConcurrentHashMap<String, Boolean> priceTimeOnOffMap = new ConcurrentHashMap<>();
 
 
-	/** TODO trade-market 行情中心推送价格监听 */
+	/** 各行情源（datasource）从 LP 查询到的可交易品种列表 */
+	public static ConcurrentHashMap<String, List<String>> dsSymbolListMap = new ConcurrentHashMap<>();
+
+
 	/** 行情源品种上一次接收的报价 */
 	public static ConcurrentHashMap<String, String> lastDsPriceMap = new ConcurrentHashMap<>();
 	/** 交易品种上一次推送价格的时间 */
@@ -43,7 +43,6 @@ public class StaticCacheInfo {
 	public static ConcurrentHashMap<String, Integer> symbolDsSortMap = new ConcurrentHashMap<>();
 
 
-	/** TODO trade-market 行情中心报价过滤 */
 	/** 交易品种报价过滤上一次存储Bid价格的数据 */
 	public static ConcurrentHashMap<String, BigDecimal> filterLastSymbolBidMap = new ConcurrentHashMap<>();
 	/** 交易品种报价过滤次数 */

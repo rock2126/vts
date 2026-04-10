@@ -16,6 +16,8 @@ import org.trade.market.onezero.cron.OnezeroReconnectCron;
 import org.trade.market.onezero.market.Stream;
 import org.trade.market.service.IDsMarketService;
 import org.trade.market.service.IMarketService;
+import org.trade.market.vo.HedgeCancelVO;
+import org.trade.market.vo.HedgeOrderVO;
 
 import java.util.*;
 
@@ -232,4 +234,34 @@ public class OnezeroMarketServiceImpl implements IDsMarketService {
 			log.error("{} 订阅全部交易品种异常 Exception: {}", datasource, e.getMessage());
 		}
 	}
+
+        /**
+         * A-Book 飞单：向 OneZero 发送对冲订单
+         */
+        @Override
+        public String placeOrder(HedgeOrderVO vo) {
+                String datasource = vo.getDatasource();
+                Stream stream = OnezeroConnectStart.marketMap.get(datasource);
+                if (stream == null || !isConnect(datasource)) {
+                        log.error("OneZero [{}] placeOrder failed — not connected", datasource);
+                        return null;
+                }
+                log.info("OneZero [{}] placeOrder: orderId={} symbol={} side={} qty={} price={}",
+                        datasource, vo.getOrderId(), vo.getSymbol(), vo.getBuySell(), vo.getQty(), vo.getPrice());
+                return stream.initiator.sendOrder(vo);
+        }
+
+        /**
+         * A-Book 撤单：向 OneZero 发送撤单请求
+         */
+        @Override
+        public boolean cancelOrder(HedgeCancelVO vo) {
+                String datasource = vo.getDatasource();
+                Stream stream = OnezeroConnectStart.marketMap.get(datasource);
+                if (stream == null || !isConnect(datasource)) {
+                        log.error("OneZero [{}] cancelOrder failed — not connected", datasource);
+                        return false;
+                }
+                return stream.initiator.cancelOrder(vo.getOrderId(), vo.getClOrdId());
+        }
 }

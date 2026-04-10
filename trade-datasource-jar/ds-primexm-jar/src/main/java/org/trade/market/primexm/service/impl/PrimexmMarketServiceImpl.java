@@ -16,6 +16,8 @@ import org.trade.market.primexm.cron.PrimexmReconnectCron;
 import org.trade.market.primexm.market.Stream;
 import org.trade.market.service.IDsMarketService;
 import org.trade.market.service.IMarketService;
+import org.trade.market.vo.HedgeCancelVO;
+import org.trade.market.vo.HedgeOrderVO;
 
 import java.util.*;
 
@@ -237,5 +239,35 @@ public class PrimexmMarketServiceImpl implements IDsMarketService {
 		} catch (Exception e) {
 			log.error("{} 订阅全部交易品种异常 Exception: {}", datasource, e.getMessage());
 		}
+	}
+
+	/**
+	 * A-Book 飞单：向 PrimexM 发送对冲订单
+	 */
+	@Override
+	public String placeOrder(HedgeOrderVO vo) {
+			String datasource = vo.getDatasource();
+			Stream stream = PrimexmConnectStart.marketMap.get(datasource);
+			if (stream == null || !isConnect(datasource)) {
+					log.error("PrimexM [{}] placeOrder failed — not connected", datasource);
+					return null;
+			}
+			log.info("PrimexM [{}] placeOrder: orderId={} symbol={} side={} qty={} price={}",
+					datasource, vo.getOrderId(), vo.getSymbol(), vo.getBuySell(), vo.getQty(), vo.getPrice());
+			return stream.initiator.sendOrder(vo);
+	}
+
+	/**
+	 * A-Book 撤单：向 PrimexM 发送撤单请求
+	 */
+	@Override
+	public boolean cancelOrder(HedgeCancelVO vo) {
+			String datasource = vo.getDatasource();
+			Stream stream = PrimexmConnectStart.marketMap.get(datasource);
+			if (stream == null || !isConnect(datasource)) {
+					log.error("PrimexM [{}] cancelOrder failed — not connected", datasource);
+					return false;
+			}
+			return stream.initiator.cancelOrder(vo.getOrderId(), vo.getClOrdId());
 	}
 }

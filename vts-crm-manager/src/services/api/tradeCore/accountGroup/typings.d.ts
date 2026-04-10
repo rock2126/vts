@@ -78,6 +78,14 @@ declare namespace AccountGroup {
     isSimulate: boolean
     /**简介配置 */
     synopsis?: string
+    /**
+     * 账本类型
+     */
+    bookType?: string
+    /**
+     * 对冲数据源
+     */
+    hedgeDatasource?: string
   }
   // 交易账户组关联产品配置 修改
   type UpdateAccountGroupConfig = {
@@ -421,6 +429,14 @@ declare namespace AccountGroup {
     isSimulate?: boolean
     /**简介配置 */
     synopsis?: SynopsisConf[]
+    /**
+     * 账本类型
+     */
+    bookType?: string
+    /**
+     * 对冲数据源
+     */
+    hedgeDatasource?: string
   }
   // 这里的字段前端自己定义的，以字符串存储在synopsis字段中
   type SynopsisConf = {

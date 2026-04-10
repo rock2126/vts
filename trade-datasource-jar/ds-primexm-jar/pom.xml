@@ -29,6 +29,12 @@
             <artifactId>quickfixj-messages-all</artifactId>
             <version>${quickfixj.version}</version>
         </dependency>
+        <!-- A-Book 对冲接口（HedgeOrderVO, IDsMarketService.placeOrder, IHedgeResultListener） -->
+        <dependency>
+            <groupId>org.trade</groupId>
+            <artifactId>trade-market-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
     </dependencies>
 
 </project>

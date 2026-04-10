@@ -33,6 +33,13 @@ export default forwardRef(({ style, onFieldsChange, onValuesChange, initialValue
     form.setFieldsValue(initialValues)
   }, [initialValues])
 
+  // 同步 initialValues 到 formData，确保编辑模式下条件渲染正确
+  useEffect(() => {
+    if (initialValues) {
+      setFormData((prev: any) => ({ ...prev, ...initialValues }))
+    }
+  }, [initialValues])
+
   return (
     <Form
       onFinish={async (values) => {
@@ -139,6 +146,20 @@ export default forwardRef(({ style, onFieldsChange, onValuesChange, initialValue
           {/* 注意：输入框，该组创建的交易账户自动拥有的初始金额（仅模拟组有该输入框） */}
           {isDemoAccount && <ProFormDigit required name="defaultDeposit" label={intl.formatMessage({ id: 'mt.morenrujin' })} />}
           <ProFormText name="remark" label={intl.formatMessage({ id: 'mt.beizhu' })} />
+          {/* A/B Book 路由类型 */}
+          <ProFormSelect
+            name="bookType"
+            label="Book 类型"
+            options={[
+              { label: 'B-Book', value: 'B_BOOK' },
+              { label: 'A-Book', value: 'A_BOOK' }
+            ]}
+            initialValue="B_BOOK"
+          />
+          {/* 仅 A-Book 显示对冲数据源 */}
+          {formData.bookType === 'A_BOOK' && (
+            <ProFormText name="hedgeDatasource" label="对冲数据源" placeholder="如：oz1 / pxm1" />
+          )}
         </div>
       </div>
     </Form>

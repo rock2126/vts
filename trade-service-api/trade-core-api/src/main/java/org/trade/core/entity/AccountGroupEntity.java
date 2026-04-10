@@ -26,6 +26,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import org.trade.core.enums.AccountFundTransfer;
+import org.trade.core.enums.BookType;
 import org.trade.core.enums.OrderMode;
 import org.trade.core.enums.UsableAdvanceCharge;
 import org.trade.core.enums.UsableStatus;
@@ -154,5 +155,17 @@ public class AccountGroupEntity implements Serializable {
 	 */
 	@Schema(description = "是否删除", hidden = true)
 	private Boolean isDeleted;
+
+	/**
+	 * A/B-Book 路由类型（默认 B_BOOK）
+	 */
+	@Schema(description = "A/B-Book 路由类型 B=B-Book A=A-Book")
+	private BookType bookType;
+
+	/**
+	 * 对冲 LP 数据源编码（A-Book 时有效，对应 market_datasource.code）
+	 */
+	@Schema(description = "对冲 LP 数据源编码，例如 oz1")
+	private String hedgeDatasource;
 
 }

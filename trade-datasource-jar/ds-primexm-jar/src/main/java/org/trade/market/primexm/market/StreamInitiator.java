@@ -6,7 +6,9 @@ import org.springblade.core.tool.utils.SpringUtil;
 import org.springframework.util.StopWatch;
 import org.trade.market.conf.StaticCacheInfo;
 import org.trade.market.primexm.cron.PrimexmReconnectCron;
+import org.trade.market.service.IHedgeResultListener;
 import org.trade.market.service.IMarketService;
+import org.trade.market.vo.HedgeOrderVO;
 import org.springblade.common.dto.DepthDataDTO;
 import org.springblade.common.dto.SymbolDepthDTO;
 import quickfix.Message;
@@ -22,6 +24,8 @@ import java.time.ZoneOffset;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -38,9 +42,18 @@ public class StreamInitiator extends MessageCracker implements Application {
     private SessionID sessionId = null;
     private int id = 1;
 
+    /** A-Book: ClOrdID sequence counter */
+    private final AtomicLong clOrdSeq = new AtomicLong(System.currentTimeMillis());
+    /** A-Book: map clOrdId → trade-core orderId (for ExecutionReport callback) */
+    public final ConcurrentHashMap<String, Long> clOrdToOrderId = new ConcurrentHashMap<>();
+    /** A-Book: map clOrdId → original HedgeOrderVO (for PartialFill resend) */
+    public final ConcurrentHashMap<String, HedgeOrderVO> clOrdToVO = new ConcurrentHashMap<>();
+    /** A-Book: map orderId → current clOrdId (reverse lookup for cancel) */
+    public final ConcurrentHashMap<Long, String> orderIdToClOrdId = new ConcurrentHashMap<>();
+
     public StreamInitiator(String datasource, String fixUsername, String fixPassword, String sender, String target) {
         super();
-		this.datasource = datasource;
+        this.datasource = datasource;
         this.fixUsername = fixUsername;
         this.fixPassword = fixPassword;
         this.sender = sender;
@@ -56,6 +69,8 @@ public class StreamInitiator extends MessageCracker implements Application {
     public void onLogon(final SessionID sessionID) {
 		log.info("Login: {}", sessionID);
         sessionId = sessionID;
+		// 登录后自动查询 LP 可交易品种列表
+		requestSecurityList();
     }
 
     @Override
@@ -119,14 +134,21 @@ public class StreamInitiator extends MessageCracker implements Application {
         String type = message.getHeader().getString(MsgType.FIELD);
         if (type.equals(MassQuote.MSGTYPE)) {
 			onMessage((MassQuote) message, sessionID);
-        } if (type.equals(MarketDataSnapshotFullRefresh.MSGTYPE)) {
+        } else if (type.equals(MarketDataSnapshotFullRefresh.MSGTYPE)) {
 			onMessage((MarketDataSnapshotFullRefresh) message, sessionID);
+        } else if (type.equals(ExecutionReport.MSGTYPE)) {
+            onMessage((ExecutionReport) message, sessionID);
+        } else if (type.equals(OrderCancelReject.MSGTYPE)) {
+            onMessage((OrderCancelReject) message, sessionID);
+        } else if (type.equals(SecurityList.MSGTYPE)) {
+            onMessage((SecurityList) message, sessionID);
         } else if (type.equals(Logon.MSGTYPE)) {
 			onMessage((Logon) message, sessionID);
         } else if (type.equals(Logout.MSGTYPE)) {
 			onMessage((Logout) message, sessionID);
-        } else
+        } else {
             onMessage(message, sessionID);
+        }
     }
 
 	@Override
@@ -385,25 +407,238 @@ public class StreamInitiator extends MessageCracker implements Application {
 	}
 
 	/**
-	 * 发送深度数据
-	 * @param datasource
-	 * @param MDReqID
-	 * @param sendingTime
-	 * @param bidList
-	 * @param askList
+	 * A-Book 飞单：发送 NewOrderSingle (35=D) 到 PrimexM LP
+	 *
+	 * @param vo 对冲订单 VO（含 orderId、symbol、buySell、qty、price、datasource）
+	 * @return clOrdId 客户订单 ID（用于追踪回报）
 	 */
-	private void sendSymbolDepth(String datasource, String MDReqID, LocalDateTime sendingTime, List<DepthDataDTO> bidList, List<DepthDataDTO> askList) {
-		// 验证数据源是否禁用、交易品种是否是报价时间和假期
-		if (StaticCacheInfo.dsOnOffMap.containsKey(datasource) && StaticCacheInfo.dsOnOffMap.get(datasource)) {
-			try {
-				Instant sendingTimeInstant = sendingTime.toInstant(ZoneOffset.UTC);
-				long timestamp = sendingTimeInstant.toEpochMilli();
-				// 发送MQTT
-				getMarketService().sendPriceBook(new SymbolDepthDTO(timestamp, datasource + "-" + MarketBookInfo.symbolMap.get(MDReqID), null, null, askList, bidList));
-			} catch (Exception e) {
-				log.error("{} 发送深度数据错误: {}",datasource, e);
-				e.printStackTrace();
+	public String sendOrder(HedgeOrderVO vo) {
+		if (sessionId == null) {
+			log.error("PrimexM [{}] sendOrder failed — not connected", datasource);
+			return null;
+		}
+		String clOrdId = datasource + "-" + clOrdSeq.incrementAndGet();
+		try {
+			NewOrderSingle order = new NewOrderSingle(
+				new ClOrdID(clOrdId),
+				new Side("BUY".equalsIgnoreCase(vo.getBuySell()) ? Side.BUY : Side.SELL),
+				new TransactTime(),
+				new OrdType(OrdType.PREVIOUSLY_QUOTED)
+			);
+			order.set(new Symbol(vo.getSymbol()));
+			order.set(new OrderQty(vo.getQty().doubleValue()));
+			order.set(new Price(vo.getPrice().doubleValue()));
+			order.set(new TimeInForce(TimeInForce.IMMEDIATE_OR_CANCEL));
+			order.setField(new BidPx(vo.getPrice().doubleValue()));
+			order.setField(new OfferPx(vo.getPrice().doubleValue()));
+
+			clOrdToOrderId.put(clOrdId, vo.getOrderId());
+			clOrdToVO.put(clOrdId, vo);
+			orderIdToClOrdId.put(vo.getOrderId(), clOrdId);
+			Session.sendToTarget(order, sender, target);
+			log.info("PrimexM [{}] NewOrderSingle sent: clOrdId={} symbol={} side={} qty={} price={}",
+				datasource, clOrdId, vo.getSymbol(), vo.getBuySell(), vo.getQty(), vo.getPrice());
+		} catch (Exception e) {
+			clOrdToOrderId.remove(clOrdId);
+			clOrdToVO.remove(clOrdId);
+			orderIdToClOrdId.remove(vo.getOrderId());
+			log.error("PrimexM [{}] sendOrder error: {}", datasource, e.getMessage(), e);
+			return null;
+		}
+		return clOrdId;
+	}
+
+	/**
+	 * A-Book 撤单：发送 OrderCancelRequest (35=F) 到 PrimexM LP
+	 *
+	 * @param orderId  trade-core 订单 ID（用于反查 clOrdId）
+	 * @param clOrdId  可选，若非 null 则直接使用；否则从 orderIdToClOrdId 反查
+	 */
+	public boolean cancelOrder(Long orderId, String clOrdId) {
+		if (sessionId == null) {
+			log.error("PrimexM [{}] cancelOrder failed — not connected", datasource);
+			return false;
+		}
+		String resolvedClOrdId = clOrdId != null ? clOrdId : orderIdToClOrdId.get(orderId);
+		if (resolvedClOrdId == null) {
+			log.warn("PrimexM [{}] cancelOrder: no active clOrdId for orderId={}", datasource, orderId);
+			return false;
+		}
+		HedgeOrderVO origVO = clOrdToVO.get(resolvedClOrdId);
+		try {
+			OrderCancelRequest cancelReq = new OrderCancelRequest(
+				new OrigClOrdID(resolvedClOrdId),
+				new ClOrdID(datasource + "-X" + clOrdSeq.incrementAndGet()),
+				new Side(origVO != null && "BUY".equalsIgnoreCase(origVO.getBuySell()) ? Side.BUY : Side.SELL),
+				new TransactTime()
+			);
+			if (origVO != null) {
+				cancelReq.set(new Symbol(origVO.getSymbol()));
 			}
+			Session.sendToTarget(cancelReq, sender, target);
+			log.info("PrimexM [{}] OrderCancelRequest sent: origClOrdId={} orderId={}", datasource, resolvedClOrdId, orderId);
+			return true;
+		} catch (Exception e) {
+			log.error("PrimexM [{}] cancelOrder error: {}", datasource, e.getMessage(), e);
+			return false;
 		}
 	}
-}
+
+	/**
+	 * A-Book: 处理 ExecutionReport (35=8) — 成交/拒绝回报
+	 */
+	public void onMessage(ExecutionReport message, SessionID sessionID) {
+		try {
+			String clOrdId   = message.isSetClOrdID()  ? message.getClOrdID().getValue()  : null;
+			String lpOrderId = message.isSetOrderID()   ? message.getOrderID().getValue()  : null;
+			char   execType  = message.isSetExecType()  ? message.getExecType().getValue() : '\0';
+			BigDecimal execPrice = message.isSetLastPx() ? BigDecimal.valueOf(message.getLastPx().getValue()) : null;
+			String rejectReason  = message.isSetText()   ? message.getText().getValue()    : null;
+
+			log.info("PrimexM [{}] ExecutionReport: clOrdId={} lpOrderId={} execType={} execPrice={}",
+				datasource, clOrdId, lpOrderId, execType, execPrice);
+
+			if (clOrdId == null) return;
+			Long tradeOrderId = clOrdToOrderId.get(clOrdId);
+			if (tradeOrderId == null) return;
+
+			int hedgeStatus;
+			if (execType == ExecType.FILL || execType == ExecType.TRADE) { // '2'=Fill / 'F'=Trade
+				hedgeStatus = 2;
+				clOrdToOrderId.remove(clOrdId);
+				clOrdToVO.remove(clOrdId);
+				orderIdToClOrdId.remove(tradeOrderId);
+			} else if (execType == ExecType.REJECTED) {
+				hedgeStatus = 3;
+				clOrdToOrderId.remove(clOrdId);
+				clOrdToVO.remove(clOrdId);
+				orderIdToClOrdId.remove(tradeOrderId);
+			} else if (execType == ExecType.PARTIAL_FILL) {
+				hedgeStatus = 4;
+				// 计算剩余量并重新发单
+				try {
+					BigDecimal cumQty = message.isSetField(CumQty.FIELD)
+						? BigDecimal.valueOf(message.getField(new CumQty()).getValue()) : BigDecimal.ZERO;
+					HedgeOrderVO origVO = clOrdToVO.get(clOrdId);
+					if (origVO != null) {
+						BigDecimal remaining = origVO.getQty().subtract(cumQty);
+						if (remaining.compareTo(BigDecimal.ZERO) > 0) {
+							HedgeOrderVO retryVO = new HedgeOrderVO();
+							retryVO.setDatasource(origVO.getDatasource());
+							retryVO.setOrderId(origVO.getOrderId());
+							retryVO.setSymbol(origVO.getSymbol());
+							retryVO.setBuySell(origVO.getBuySell());
+							retryVO.setQty(remaining);
+							retryVO.setPrice(origVO.getPrice());
+							// 移除旧 clOrdId 后重新发单
+							clOrdToOrderId.remove(clOrdId);
+							clOrdToVO.remove(clOrdId);
+							String newClOrdId = sendOrder(retryVO);
+							log.info("PrimexM [{}] PartialFill resend: orderId={} cumQty={} remaining={} newClOrdId={}",
+								datasource, tradeOrderId, cumQty, remaining, newClOrdId);
+						}
+					}
+				} catch (Exception pe) {
+					log.warn("PrimexM [{}] PartialFill resend error: {}", datasource, pe.getMessage());
+				}
+			} else {
+				log.debug("PrimexM [{}] ExecutionReport ignored: execType={}", datasource, execType);
+				return;
+			}
+
+			try {
+				IHedgeResultListener listener = SpringUtil.getBean(IHedgeResultListener.class);
+				listener.onExecutionReport(tradeOrderId, lpOrderId, clOrdId,
+					execPrice, hedgeStatus, rejectReason, message.toString(), datasource);
+			} catch (Exception e) {
+				log.error("PrimexM [{}] hedge callback error for orderId={}: {}", datasource, tradeOrderId, e.getMessage(), e);
+			}
+		} catch (Exception e) {
+			log.error("PrimexM ExecutionReport parse error: {}", e.getMessage(), e);
+		}
+	}
+
+	/**
+	 * A-Book: 处理 OrderCancelReject (35=9) — LP 拒绝我方撤单
+	 */
+	public void onMessage(OrderCancelReject message, SessionID sessionID) {
+		try {
+			String clOrdId     = message.isSetClOrdID()     ? message.getClOrdID().getValue()     : "?";
+			String origClOrdId = message.isSetOrigClOrdID() ? message.getOrigClOrdID().getValue() : "?";
+			String reason      = message.isSetText()         ? message.getText().getValue()         : "";
+			log.warn("PrimexM [{}] OrderCancelReject: clOrdId={} origClOrdId={} reason={}",
+				datasource, clOrdId, origClOrdId, reason);
+		} catch (Exception e) {
+			log.error("PrimexM OrderCancelReject parse error: {}", e.getMessage(), e);
+		}
+	}
+
+	/**
+	 * 发送深度数据
+         */
+        private void sendSymbolDepth(String datasource, String MDReqID, LocalDateTime sendingTime, List<DepthDataDTO> bidList, List<DepthDataDTO> askList) {
+                // 验证数据源是否禁用、交易品种是否是报价时间和假期
+                if (StaticCacheInfo.dsOnOffMap.containsKey(datasource) && StaticCacheInfo.dsOnOffMap.get(datasource)) {
+                        try {
+                                Instant sendingTimeInstant = sendingTime.toInstant(ZoneOffset.UTC);
+                                long timestamp = sendingTimeInstant.toEpochMilli();
+                                // 发送MQTT
+                                getMarketService().sendPriceBook(new SymbolDepthDTO(timestamp, datasource + "-" + MarketBookInfo.symbolMap.get(MDReqID), null, null, askList, bidList));
+                        } catch (Exception e) {
+                                log.error("{} 发送深度数据错误: {}",datasource, e);
+                                e.printStackTrace();
+                        }
+                }
+        }
+
+	/**
+	 * 产品查询：发送 SecurityListRequest (35=x) 到 PrimexM
+	 * SecurityListRequestType=4 表示查询全部可交易品种
+	 */
+	public void requestSecurityList() {
+		if (sessionId == null) {
+			log.warn("PrimexM [{}] requestSecurityList: not connected", datasource);
+			return;
+		}
+		try {
+			SecurityListRequest req = new SecurityListRequest(
+				new SecurityReqID(datasource + "-seclist"),
+				new SecurityListRequestType(SecurityListRequestType.ALL_SECURITIES)
+			);
+			Session.sendToTarget(req, sender, target);
+			log.info("PrimexM [{}] SecurityListRequest sent", datasource);
+		} catch (Exception e) {
+			log.error("PrimexM [{}] requestSecurityList error: {}", datasource, e.getMessage(), e);
+		}
+	}
+
+	/**
+	 * 产品查询响应：处理 SecurityList (35=y)
+	 * 解析可交易品种列表并缓存到 StaticCacheInfo.dsSymbolListMap
+	 */
+	public void onMessage(SecurityList message, SessionID sessionID) {
+		try {
+			int result = message.isSetSecurityRequestResult()
+				? message.getSecurityRequestResult().getValue() : -1;
+			if (result != 0) {
+				log.warn("PrimexM [{}] SecurityList result={} (non-zero = error)", datasource, result);
+				return;
+			}
+			List<String> symbols = new java.util.ArrayList<>();
+			if (message.isSetNoRelatedSym()) {
+				List<Group> groups = message.getGroups(NoRelatedSym.FIELD);
+				for (Group g : groups) {
+					if (g.isSetField(Symbol.FIELD)) {
+						symbols.add(g.getString(Symbol.FIELD));
+					}
+				}
+			}
+			StaticCacheInfo.dsSymbolListMap.put(datasource, symbols);
+			log.info("PrimexM [{}] SecurityList received: {} symbols", datasource, symbols.size());
+			if (log.isDebugEnabled()) {
+				log.debug("PrimexM [{}] symbols: {}", datasource, symbols);
+			}
+		} catch (Exception e) {
+			log.error("PrimexM SecurityList parse error: {}", e.getMessage(), e);
+		}
+	}}

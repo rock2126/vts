@@ -28,7 +28,6 @@ import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import org.trade.core.enums.*;
 import org.trade.core.serialize.BigDecimalSerialize;
-
 import java.io.Serializable;
 
 /**
@@ -224,6 +223,39 @@ public class OrdersEntity implements Serializable {
 	@Schema(description = "完成时间")
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
 	private Date finishTime;
+
+	// ============================= A-Book 对冲字段 ===========================
+
+	/**
+	 * LP 分配的订单 ID（ExecutionReport Tag 37）
+	 */
+	@Schema(description = "LP 分配的订单 ID")
+	private String lpOrderId;
+
+	/**
+	 * LP 名称（ONEZERO / PRIMEXM 等）
+	 */
+	@Schema(description = "LP 名称")
+	private String lpName;
+
+	/**
+	 * 对冲状态
+	 */
+	@Schema(description = "对冲状态 0=未对冲 1=已发送 2=已成交 3=拒绝 4=部分成交")
+	private HedgeStatus hedgeStatus;
+
+	/**
+	 * LP 成交价格（ExecutionReport Tag 31）
+	 */
+	@Schema(description = "LP 成交价格")
+	@JsonSerialize(using = BigDecimalSerialize.class)
+	private BigDecimal lpExecPrice;
+
+	/**
+	 * LP 原始回报（JSON 存储，调试用）
+	 */
+	@Schema(description = "LP 原始回报内容")
+	private String lpResponse;
 
 	/**
 	 * 日志输出

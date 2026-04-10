@@ -6,6 +6,9 @@ import org.springblade.core.tool.utils.SpringUtil;
 import org.trade.market.conf.StaticCacheInfo;
 import org.trade.market.onezero.cron.OnezeroReconnectCron;
 import org.trade.market.service.IMarketService;
+import org.trade.market.service.IHedgeResultListener;
+import org.trade.market.vo.HedgeCancelVO;
+import org.trade.market.vo.HedgeOrderVO;
 import org.springblade.common.dto.DepthDataDTO;
 import org.springblade.common.dto.SymbolDepthDTO;
 import quickfix.Message;
@@ -23,8 +26,10 @@ import java.time.ZoneOffset;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 
 /**
@@ -49,6 +54,15 @@ public class StreamInitiator extends MessageCracker implements Application {
     /** Symbols permanently denied by OZ (insufficient permissions) — skipped for re-subscription this session */
     private final Set<String> denied = ConcurrentHashMap.newKeySet();
 
+	/** A-Book: ClOrdID sequence counter */
+	private final AtomicLong clOrdSeq = new AtomicLong(System.currentTimeMillis());
+	/** A-Book: map clOrdId → trade-core orderId (for ExecutionReport callback) */
+	public final ConcurrentHashMap<String, Long> clOrdToOrderId = new ConcurrentHashMap<>();
+	/** A-Book: map clOrdId → original HedgeOrderVO (for PartialFill resend) */
+	public final ConcurrentHashMap<String, HedgeOrderVO> clOrdToVO = new ConcurrentHashMap<>();
+	/** A-Book: map orderId → current clOrdId (reverse lookup for cancel) */
+	public final ConcurrentHashMap<Long, String> orderIdToClOrdId = new ConcurrentHashMap<>();
+
     public StreamInitiator(String datasource, String fixUsername, String fixPassword, String sender, String target) {
         super();
         this.datasource = datasource;
@@ -67,6 +81,8 @@ public class StreamInitiator extends MessageCracker implements Application {
     public void onLogon(final SessionID sessionID) {
         log.info("OneZero Login: {}", sessionID);
         sessionId = sessionID;
+        // 登录后自动查询 LP 可交易品种列表
+        requestSecurityList();
     }
 
     @Override
@@ -130,6 +146,12 @@ public class StreamInitiator extends MessageCracker implements Application {
             onMessage((MarketDataRequestReject) message, sessionID);
         } else if (type.equals(QuoteCancel.MSGTYPE)) {
             onMessage((QuoteCancel) message, sessionID);
+        } else if (type.equals(ExecutionReport.MSGTYPE)) {
+            onMessage((ExecutionReport) message, sessionID);
+        } else if (type.equals(OrderCancelReject.MSGTYPE)) {
+            onMessage((OrderCancelReject) message, sessionID);
+        } else if (type.equals(SecurityList.MSGTYPE)) {
+            onMessage((SecurityList) message, sessionID);
         } else if (type.equals(Logon.MSGTYPE)) {
             onMessage((Logon) message, sessionID);
         } else if (type.equals(Logout.MSGTYPE)) {
@@ -137,10 +159,6 @@ public class StreamInitiator extends MessageCracker implements Application {
         } else {
             onMessage(message, sessionID);
         }
-    }
-
-    @Override
-    public void onMessage(Message message, SessionID sessionID) {
     }
 
     public void onMessage(Logon message, SessionID sessionID) {
@@ -443,6 +461,237 @@ public class StreamInitiator extends MessageCracker implements Application {
             } catch (Exception e) {
                 log.error("OneZero {} send depth error: {}", datasource + "-" + symbol, e.getMessage());
             }
+        }
+    }
+
+    // ============================= A-Book 飞单支持 =============================
+
+    /**
+     * A-Book: 向 OneZero 发送 NewOrderSingle (35=D)
+     * OrdType=D (Previously Quoted), TimeInForce=3 (IOC)
+     *
+     * @param vo 对冲订单 VO（含 orderId、symbol、buySell、qty、price）
+     * @return clOrdId 客户订单 ID（用于追踪回报）
+     */
+    public String sendOrder(HedgeOrderVO vo) {
+        if (sessionId == null) {
+            log.error("OneZero [{}] sendOrder failed — not connected", datasource);
+            return null;
+        }
+        String clOrdId = datasource + "-" + clOrdSeq.incrementAndGet();
+        try {
+            NewOrderSingle order = new NewOrderSingle(
+                new ClOrdID(clOrdId),
+                new Side("BUY".equalsIgnoreCase(vo.getBuySell()) ? Side.BUY : Side.SELL),
+                new TransactTime(),
+                new OrdType(OrdType.PREVIOUSLY_QUOTED)
+            );
+            order.set(new Symbol(vo.getSymbol()));
+            order.set(new OrderQty(vo.getQty().doubleValue()));
+            order.set(new Price(vo.getPrice().doubleValue()));
+            order.set(new TimeInForce(TimeInForce.IMMEDIATE_OR_CANCEL));
+            // OZ spec: BidPx (132) and OfferPx (133) from ESP quote
+            order.setField(new BidPx(vo.getPrice().doubleValue()));
+            order.setField(new OfferPx(vo.getPrice().doubleValue()));
+
+            clOrdToOrderId.put(clOrdId, vo.getOrderId());
+            clOrdToVO.put(clOrdId, vo);
+            orderIdToClOrdId.put(vo.getOrderId(), clOrdId);
+            Session.sendToTarget(order, sender, target);
+            log.info("OneZero [{}] NewOrderSingle sent: clOrdId={} symbol={} side={} qty={} price={}",
+                datasource, clOrdId, vo.getSymbol(), vo.getBuySell(), vo.getQty(), vo.getPrice());
+        } catch (Exception e) {
+            clOrdToOrderId.remove(clOrdId);
+            clOrdToVO.remove(clOrdId);
+            orderIdToClOrdId.remove(vo.getOrderId());
+            log.error("OneZero [{}] sendOrder error: {}", datasource, e.getMessage(), e);
+            return null;
+        }
+        return clOrdId;
+    }
+
+    /**
+     * A-Book 撤单：发送 OrderCancelRequest (35=F) 到 OneZero LP
+     *
+     * @param orderId  trade-core 订单 ID（用于反查 clOrdId）
+     * @param clOrdId  可选，若非 null 则直接使用；否则从 orderIdToClOrdId 反查
+     */
+    public boolean cancelOrder(Long orderId, String clOrdId) {
+        if (sessionId == null) {
+            log.error("OneZero [{}] cancelOrder failed — not connected", datasource);
+            return false;
+        }
+        String resolvedClOrdId = clOrdId != null ? clOrdId : orderIdToClOrdId.get(orderId);
+        if (resolvedClOrdId == null) {
+            log.warn("OneZero [{}] cancelOrder: no active clOrdId for orderId={}", datasource, orderId);
+            return false;
+        }
+        HedgeOrderVO origVO = clOrdToVO.get(resolvedClOrdId);
+        try {
+            OrderCancelRequest cancelReq = new OrderCancelRequest(
+                new OrigClOrdID(resolvedClOrdId),
+                new ClOrdID(datasource + "-X" + clOrdSeq.incrementAndGet()),
+                new Side(origVO != null && "BUY".equalsIgnoreCase(origVO.getBuySell()) ? Side.BUY : Side.SELL),
+                new TransactTime()
+            );
+            if (origVO != null) {
+                cancelReq.set(new Symbol(origVO.getSymbol()));
+            }
+            Session.sendToTarget(cancelReq, sender, target);
+            log.info("OneZero [{}] OrderCancelRequest sent: origClOrdId={} orderId={}", datasource, resolvedClOrdId, orderId);
+            return true;
+        } catch (Exception e) {
+            log.error("OneZero [{}] cancelOrder error: {}", datasource, e.getMessage(), e);
+            return false;
+        }
+    }
+
+    /**
+     * A-Book: 处理 ExecutionReport (35=8)
+     * ExecType=F → 成交; ExecType=8 → 拒绝
+     */
+    public void onMessage(ExecutionReport message, SessionID sessionID) {
+        try {
+            String clOrdId   = message.isSetClOrdID()  ? message.getClOrdID().getValue()  : null;
+            String lpOrderId = message.isSetOrderID()   ? message.getOrderID().getValue()  : null;
+            char   execType  = message.isSetExecType()  ? message.getExecType().getValue() : '\0';
+            char   ordStatus = message.isSetOrdStatus() ? message.getOrdStatus().getValue(): '\0';
+
+            BigDecimal execPrice = message.isSetLastPx() ? BigDecimal.valueOf(message.getLastPx().getValue()) : null;
+            String rejectReason  = message.isSetText()   ? message.getText().getValue()    : null;
+
+            log.info("OneZero [{}] ExecutionReport: clOrdId={} lpOrderId={} execType={} ordStatus={} execPrice={}",
+                datasource, clOrdId, lpOrderId, execType, ordStatus, execPrice);
+
+            if (clOrdId == null) return;
+
+            Long tradeOrderId = clOrdToOrderId.get(clOrdId);
+            if (tradeOrderId == null) {
+                // Not our order (market data heartbeat etc.)
+                return;
+            }
+
+            int hedgeStatus;
+            if (execType == ExecType.FILL || execType == ExecType.TRADE) { // '2'=Fill / 'F'=Trade
+                hedgeStatus = 2;
+                clOrdToOrderId.remove(clOrdId);
+                clOrdToVO.remove(clOrdId);
+                orderIdToClOrdId.remove(tradeOrderId);
+            } else if (execType == ExecType.REJECTED) {    // '8' = rejected
+                hedgeStatus = 3;
+                clOrdToOrderId.remove(clOrdId);
+                clOrdToVO.remove(clOrdId);
+                orderIdToClOrdId.remove(tradeOrderId);
+            } else if (execType == ExecType.PARTIAL_FILL) {// partial
+                hedgeStatus = 4;
+                // 计算剩余量并重新发单
+                try {
+                    BigDecimal cumQty = message.isSetField(CumQty.FIELD)
+                        ? BigDecimal.valueOf(message.getField(new CumQty()).getValue()) : BigDecimal.ZERO;
+                    HedgeOrderVO origVO = clOrdToVO.get(clOrdId);
+                    if (origVO != null) {
+                        BigDecimal remaining = origVO.getQty().subtract(cumQty);
+                        if (remaining.compareTo(BigDecimal.ZERO) > 0) {
+                            HedgeOrderVO retryVO = new HedgeOrderVO();
+                            retryVO.setDatasource(origVO.getDatasource());
+                            retryVO.setOrderId(origVO.getOrderId());
+                            retryVO.setSymbol(origVO.getSymbol());
+                            retryVO.setBuySell(origVO.getBuySell());
+                            retryVO.setQty(remaining);
+                            retryVO.setPrice(origVO.getPrice());
+                            // 移除旧 clOrdId 后重新发单
+                            clOrdToOrderId.remove(clOrdId);
+                            clOrdToVO.remove(clOrdId);
+                            String newClOrdId = sendOrder(retryVO);
+                            log.info("OneZero [{}] PartialFill resend: orderId={} cumQty={} remaining={} newClOrdId={}",
+                                datasource, tradeOrderId, cumQty, remaining, newClOrdId);
+                        }
+                    }
+                } catch (Exception pe) {
+                    log.warn("OneZero [{}] PartialFill resend error: {}", datasource, pe.getMessage());
+                }
+            } else {
+                log.debug("OneZero [{}] ExecutionReport ignored: execType={}", datasource, execType);
+                return;
+            }
+
+            // Callback to trade-core via IHedgeResultListener bean (implemented in trade-market)
+            try {
+                IHedgeResultListener listener = SpringUtil.getBean(IHedgeResultListener.class);
+                listener.onExecutionReport(tradeOrderId, lpOrderId, clOrdId,
+                    execPrice, hedgeStatus, rejectReason, message.toString(), datasource);
+            } catch (Exception e) {
+                log.error("OneZero [{}] hedge callback error for orderId={}: {}", datasource, tradeOrderId, e.getMessage(), e);
+            }
+        } catch (Exception e) {
+            log.error("OneZero ExecutionReport parse error: {}", e.getMessage(), e);
+        }
+    }
+
+    /**
+     * A-Book: 处理 OrderCancelReject (35=9) — LP 拒绝我方撤单
+     */
+    public void onMessage(OrderCancelReject message, SessionID sessionID) {
+        try {
+            String clOrdId     = message.isSetClOrdID()     ? message.getClOrdID().getValue()     : "?";
+            String origClOrdId = message.isSetOrigClOrdID() ? message.getOrigClOrdID().getValue() : "?";
+            String reason      = message.isSetText()         ? message.getText().getValue()         : "";
+            log.warn("OneZero [{}] OrderCancelReject: clOrdId={} origClOrdId={} reason={}",
+                datasource, clOrdId, origClOrdId, reason);
+        } catch (Exception e) {
+            log.error("OneZero OrderCancelReject parse error: {}", e.getMessage(), e);
+        }
+    }
+
+    /**
+     * 产品查询：发送 SecurityListRequest (35=x) 到 OneZero
+     * SecurityListRequestType=4 表示查询全部可交易品种
+     */
+    public void requestSecurityList() {
+        if (sessionId == null) {
+            log.warn("OneZero [{}] requestSecurityList: not connected", datasource);
+            return;
+        }
+        try {
+            SecurityListRequest req = new SecurityListRequest(
+                new SecurityReqID(datasource + "-seclist"),
+                new SecurityListRequestType(SecurityListRequestType.ALL_SECURITIES)
+            );
+            Session.sendToTarget(req, sender, target);
+            log.info("OneZero [{}] SecurityListRequest sent", datasource);
+        } catch (Exception e) {
+            log.error("OneZero [{}] requestSecurityList error: {}", datasource, e.getMessage(), e);
+        }
+    }
+
+    /**
+     * 产品查询响应：处理 SecurityList (35=y)
+     * 解析可交易品种列表并缓存到 StaticCacheInfo.dsSymbolListMap
+     */
+    public void onMessage(SecurityList message, SessionID sessionID) {
+        try {
+            int result = message.isSetSecurityRequestResult()
+                ? message.getSecurityRequestResult().getValue() : -1;
+            if (result != 0) {
+                log.warn("OneZero [{}] SecurityList result={} (non-zero = error)", datasource, result);
+                return;
+            }
+            List<String> symbols = new java.util.ArrayList<>();
+            if (message.isSetNoRelatedSym()) {
+                List<Group> groups = message.getGroups(NoRelatedSym.FIELD);
+                for (Group g : groups) {
+                    if (g.isSetField(Symbol.FIELD)) {
+                        symbols.add(g.getString(Symbol.FIELD));
+                    }
+                }
+            }
+            StaticCacheInfo.dsSymbolListMap.put(datasource, symbols);
+            log.info("OneZero [{}] SecurityList received: {} symbols", datasource, symbols.size());
+            if (log.isDebugEnabled()) {
+                log.debug("OneZero [{}] symbols: {}", datasource, symbols);
+            }
+        } catch (Exception e) {
+            log.error("OneZero SecurityList parse error: {}", e.getMessage(), e);
         }
     }
 }

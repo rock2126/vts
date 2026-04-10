@@ -42,4 +42,12 @@ public interface TradeOrdersMapper extends BaseMapper<TradeOrdersEntity> {
 	 */
 	List<OperationActiveUserReportMonthEntity> getActiveUserCount(@Param("currentMonth") String currentMonth);
 
+	/**
+	 * A-Book 对冲报表
+	 * @param page
+	 * @param map
+	 * @return
+	 */
+	List<TradeOrdersEntity> hedgeReportPage(@Param("page") IPage page, @Param("map") Map map);
+
 }

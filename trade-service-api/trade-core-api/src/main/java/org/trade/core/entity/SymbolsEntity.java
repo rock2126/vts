@@ -27,6 +27,8 @@ import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import org.trade.core.enums.UsableStatus;
 
+import org.trade.core.enums.BookType;
+
 import java.io.Serializable;
 
 /**
@@ -107,5 +109,19 @@ public class SymbolsEntity implements Serializable {
 //	@JsonIgnore
 	@Schema(description = "是否删除", hidden = true)
 	private Boolean isDeleted;
+
+	// ============================= A-Book 品种维度路由覆盖 ===========================
+
+	/**
+	 * 品种级别 Book 类型，覆盖账户组配置（null = 继承账户组配置）
+	 */
+	@Schema(description = "Book 类型 A=A-Book B=B-Book（null=继承账户组）")
+	private BookType bookType;
+
+	/**
+	 * 品种级别对冲数据源，覆盖账户组配置（null = 继承账户组配置）
+	 */
+	@Schema(description = "对冲数据源编码（null=继承账户组）")
+	private String hedgeDatasource;
 
 }
