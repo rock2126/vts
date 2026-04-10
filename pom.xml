@@ -309,7 +309,7 @@
         <repository>
             <id>github</id>
             <name>GitHub Packages</name>
-            <url>https://maven.pkg.github.com/jong-un-1/vts-projects</url>
+            <url>https://maven.pkg.github.com/jokerrr8/vts-project</url>
             <snapshots>
                 <enabled>true</enabled>
             </snapshots>
