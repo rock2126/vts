@@ -78,7 +78,7 @@ export default observer(
             items={OrderTypeItems}
             centered
             activeKey={orderType === 'STOP_LIMIT_ORDER' ? 'LIMIT_ORDER' : orderType}
-            tabBarGutter={lng === 'zh-TW' ? 50 : 45}
+            tabBarGutter={lng === 'zh-TW' ? 120 : 100}
             className="max-xl:pl-3"
             onChange={(key) => {
               startTransition(() => {

@@ -791,18 +791,18 @@ VALUES (410000001, 1775376544697000999, 4, 'Standard Demo', 10000.00, '1', 0, NO
 | 项目 | 值 |
 |------|------|
 | 地址 | `ec2-user@13.215.120.134` |
-| 密钥 | `~/.ssh/id_ed25519_bifu` |
+| 密钥 | `~/.ssh/id_ed25519_vts` |
 | 目标 | `147.160.254.6` |
 
 ### 启动端口转发
 
 ```bash
 # 测试连接
-ssh -o ConnectTimeout=8 -o StrictHostKeyChecking=no -i ~/.ssh/id_ed25519_bifu ec2-user@13.215.120.134 "echo ok"
+ssh -o ConnectTimeout=8 -o StrictHostKeyChecking=no -i ~/.ssh/id_ed25519_vts ec2-user@13.215.120.134 "echo ok"
 
 # 启动隧道（10319 + 10320）
-ssh -N -f -i ~/.ssh/id_ed25519_bifu -L 10320:147.160.254.6:10320 ec2-user@13.215.120.134 && \
-ssh -N -f -i ~/.ssh/id_ed25519_bifu -L 10319:147.160.254.6:10319 ec2-user@13.215.120.134 && \
+ssh -N -f -i ~/.ssh/id_ed25519_vts -L 10320:147.160.254.6:10320 ec2-user@13.215.120.134 && \
+ssh -N -f -i ~/.ssh/id_ed25519_vts -L 10319:147.160.254.6:10319 ec2-user@13.215.120.134 && \
 echo "tunnels started"
 ```
 
