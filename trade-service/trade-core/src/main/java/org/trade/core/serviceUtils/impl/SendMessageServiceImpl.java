@@ -100,7 +100,7 @@ public class SendMessageServiceImpl implements ISendMessageService {
 		jsonParam.put("tradeDirection", tradeDirection.getName());
 		jsonParam.put("tradeAccountId", tradeAccountId);
 		jsonParam.put("userUid", user.getAccount());
-		jsonParam.put("price", price);
+		jsonParam.put("price", price != null ? price.stripTrailingZeros().toPlainString() : "");
 		TemplateMessageVO templateMessage = new TemplateMessageVO(clientId, MessagePushEnum.DELEGATED.getCode(), jsonParam.toJSONString());
 		rabbitTemplate.convertAndSend(RabbitMqConstant.MESSAGE_SEND_TEMPLATE_QUEUE, JSON.toJSONString(templateMessage));
 		if (!StringUtils.isEmpty(user.getEmail())) {
