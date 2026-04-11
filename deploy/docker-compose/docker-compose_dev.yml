@@ -955,6 +955,7 @@ services:
       - 8080:80
     volumes:
       - ./web-trade-system/config.js:/usr/share/nginx/html/config.js:rw
+      - ./web-trade-system/platform/config.json:/usr/share/nginx/html/platform/config.json:rw
       - ./web-trade-system/nginx.conf:/etc/nginx/nginx.conf:rw
     privileged: true
     restart: always

@@ -1,0 +1,21 @@
+{
+  "name": "VTS",
+  "websiteUrl": "www.vts.io",
+  "CLIENT_ID_PC": "trade-pc-client",
+  "CLIENT_SECRET_PC": "trade-pc-client-secret",
+  "CLIENT_ID_H5": "trade-h5-client",
+  "CLIENT_SECRET_H5": "trade-h5-client-secret",
+  "ws": "ws://localhost:8080/websocketServer",
+  "imgDomain": "https://file.vts.io/trade/",
+  "domain": "http://localhost:8080",
+  "REGISTER_MODULE": true,
+  "SKIP_KYC_STEP_ONE": true,
+  "ID_CARD_ONLY": true,
+  "SHOW_QUOTE_CATEGORY_ALL_TAB": true,
+  "HIDE_ACCOUNT_TRANSFER": false,
+  "HIDE_CREATE_ACCOUNT": false,
+  "HIDE_ACCOUNT_RENAME": false,
+  "DEBUG": false,
+  "HIDE_SWITCH_LANGUAGE": false,
+  "KYC_FACE": false
+}
