@@ -840,12 +840,23 @@ docker exec -i vts-mysql mysql -uroot -proot bladex \
   < deploy/sql/forex_trading_hours_dst_fix.sql
 ```
 
-**3. 清除 Redis 行情缓存**（必须，否则旧值继续生效）：
+**3. 清除 Redis 行情缓存并重启 trade-core**（必须，否则旧值继续生效）：
 
 ```bash
+# 清除行情符号配置缓存
 docker exec vts-redis redis-cli -a blade DEL \
   "market:symbol:conf" "trade:group-symbol:conf"
+
+# 重启 trade-core，触发 InitRedisConfig 重新从 DB 读取并填充 market:symbol:conf
+# ⚠️ 若省略此步，market:symbol:conf 缺失会导致所有品种行情停止推送到前端！
+docker restart trade-core
 ```
+
+> **为什么需要重启 trade-core？**  
+> `market:symbol:conf` 中的 `tradeTimeConf` 存储每个品种的逐日价格时段（如 `{start:295, end:1440}`），  
+> 由 `trade-core` 的 `InitRedisConfig` 启动时从 DB 读入并写入 Redis。  
+> 删除该 key 后，若不重启 trade-core，`trade-market` 的 `priceTimeOnOffMap` 将为空，  
+> 导致所有品种判断为「休市」，行情数据不再推送到 WebSocket 前端。
 
 ---
 

@@ -854,6 +854,7 @@ public class TradeServiceImpl implements ITradeService {
 		if (order.getOrderVolume().compareTo(order.getTradingVolume() == null ? BigDecimal.ZERO : order.getTradingVolume()) == 0) {
 			order.setStatus(OrderStatus.FINISH);
 			order.setFinishTime(new Date());
+			order.setTradePrice(tradeType == TradeType.IN ? openPrice : closePrice);
 		} else {
 			order.setStatus(OrderStatus.ENTRUST);
 			order.setTradePrice(tradeType == TradeType.IN ? openPrice : closePrice);
