@@ -105,11 +105,11 @@ public class MarketServiceImpl implements IMarketService {
 					String newPrice = firstBid + "," + symbolDepthDTO.getBids().get(0).getAmount() + "," + firstAsk + "," + symbolDepthDTO.getAsks().get(0).getAmount();
 					boolean lastVary = !(StaticCacheInfo.lastDsPriceMap.get(dataSourceSymbol) != null && StaticCacheInfo.lastDsPriceMap.get(dataSourceSymbol).equals(newPrice));
 					StaticCacheInfo.lastDsPriceMap.put(dataSourceSymbol, newPrice);
-					// 发送源数据报价至WS
-					if (lastVary) sendPriceFeign(timestamp, dataSourceSymbol,
-							firstBid, symbolDepthDTO.getBids().get(0).getAmount(), firstAsk, symbolDepthDTO.getAsks().get(0).getAmount(), lastVary, null, null);
+					// 发送源数据报价至WS (已改用MQTT通道，Feign调用注释掉)
+					// if (lastVary) sendPriceFeign(timestamp, dataSourceSymbol,
+					// 		firstBid, symbolDepthDTO.getBids().get(0).getAmount(), firstAsk, symbolDepthDTO.getAsks().get(0).getAmount(), lastVary, null, null);
 					// 发送源数据深度至WS
-					sendDepthFeign(timestamp, dataSourceSymbol, symbolDepthDTO.getBids(), symbolDepthDTO.getAsks(), null, null);
+					// sendDepthFeign(timestamp, dataSourceSymbol, symbolDepthDTO.getBids(), symbolDepthDTO.getAsks(), null, null);
 
 					String priceBook = JSON.toJSONString(symbolDepthDTO);
 					// 将行情分发给订阅的交易品种, 加点差后发送至MQTT
