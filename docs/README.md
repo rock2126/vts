@@ -782,6 +782,73 @@ VALUES (410000001, 1775376544697000999, 4, 'Standard Demo', 10000.00, '1', 0, NO
 
 ---
 
+### 7. 外汇交易品种夏/冬令时切换（DST）
+
+**场景**：美国、欧洲、英国每年两次夏/冬令时切换，导致交易品种的开收市时间（GMT+8）偏移；需更新 `trade_symbol_conf` 表并清除 Redis 行情缓存。
+
+**脚本位置**：`deploy/sql/forex_trading_hours_dst_fix.sql`
+
+#### 涵盖品种（29 个，按组分类）
+
+| 组 | 品种 | DST 时区 |
+|----|------|----------|
+| **A** | 20 外汇对 + USOIL + NAS100/US30/US500/JPN225 | 美国 EDT/EST |
+| **B** | XAUUSD、XAGUSD | 美国 EDT/EST |
+| **C** | GER30 | 欧洲 CEST/CET |
+| **C** | UKOIL | 英国 BST/GMT |
+| 静态 | CHA50、HK50（中国/港，不观测 DST） | — |
+| 静态 | BTC/ETH/LTC/DOGE/SOL（24/7） | — |
+
+#### 时间值对照（单位：分钟，GMT+8）
+
+| 组 | 模式 | mon_open | break_close | sat_close |
+|----|------|----------|-------------|-----------|
+| A (外汇/指数) | 夏令 EDT | 360 (6:00) | 295 (4:55) | 295 |
+| A (外汇/指数) | 冬令 EST | 420 (7:00) | 355 (5:55) | 355 |
+| B (XAU/XAG) | 夏令 EDT | 360 (6:00) | 300 (5:00) | 300 |
+| B (XAU/XAG) | 冬令 EST | 420 (7:00) | 360 (6:00) | 360 |
+| C GER30 | 夏令 CEST | 390 (6:30) | 180 (3:00) | 180 |
+| C GER30 | 冬令 CET | 450 (7:30) | 240 (4:00) | 240 |
+| C UKOIL | 夏令 BST | 435 (7:15) | 235 (3:55) | 235 |
+| C UKOIL | 冬令 GMT | 495 (8:15) | 295 (4:55) | 295 |
+
+#### 切换日历
+
+> ⚠️ **美国与欧洲/英国 DST 切换日期不同，需分两次执行！**
+
+| 日期 | 操作 | 变量 |
+|------|------|------|
+| 2026-10-25 | 欧洲/英国切冬令 | `SET @eu_dst_mode = 'winter'` |
+| 2026-11-01 | 美国切冬令 | `SET @dst_mode = 'winter'` |
+| 2027-03-14 | 美国切夏令 | `SET @dst_mode = 'summer'` |
+| 2027-03-28 | 欧洲/英国切夏令 | `SET @eu_dst_mode = 'summer'` |
+
+#### 执行步骤
+
+**1. 编辑脚本，在文件开头设置当前模式**：
+
+```sql
+-- deploy/sql/forex_trading_hours_dst_fix.sql
+SET @dst_mode = 'summer';       -- 美国：'summer'(EDT) 或 'winter'(EST)
+SET @eu_dst_mode = 'summer';    -- 欧洲/英国：'summer'(CEST/BST) 或 'winter'(CET/GMT)
+```
+
+**2. 执行脚本**：
+
+```bash
+docker exec -i vts-mysql mysql -uroot -proot bladex \
+  < deploy/sql/forex_trading_hours_dst_fix.sql
+```
+
+**3. 清除 Redis 行情缓存**（必须，否则旧值继续生效）：
+
+```bash
+docker exec vts-redis redis-cli -a blade DEL \
+  "market:symbol:conf" "trade:group-symbol:conf"
+```
+
+---
+
 ## OneZero FIX 本地代理
 
 通过 EC2 跳板机将 OneZero FIX 端口转发到本地。
@@ -815,4 +882,4 @@ echo "tunnels started"
 
 ---
 
-最后更新: 2026年4月9日
+最后更新: 2026年4月11日
