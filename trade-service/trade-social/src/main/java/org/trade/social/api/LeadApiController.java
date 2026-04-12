@@ -19,6 +19,7 @@ import org.trade.social.entity.FollowerEntity;
 import org.trade.social.entity.LeadEntity;
 import org.trade.social.mapper.OtherMapper;
 import org.trade.social.service.*;
+import org.trade.social.service.ILeadRatingService;
 import org.trade.social.util.AssertUtils;
 import org.trade.social.vo.admin.LeadVO;
 import org.trade.social.vo.detail.*;
@@ -53,6 +54,8 @@ public class LeadApiController {
     private ILeadOrdersService leadOrdersService;
     @Autowired
     private OtherMapper otherMapper;
+    @Autowired
+    private ILeadRatingService leadRatingService;
 
     @PostMapping("/save")
     @Operation(summary = "带单人-新增")
@@ -229,5 +232,12 @@ public class LeadApiController {
     @GetMapping("/test2")
     public void test2(@Parameter(description = "交易账户Id", required = true) @NotNull @RequestParam Long id){
         applicationService.outOrderHandler(otherMapper.getByOrderId(id));
+    }
+
+    @GetMapping("/key_metrics")
+    @Operation(summary = "带单人-关键指标（夏普比率/恢复系数/收益波动率/最大回撤/分期收益率）")
+    public R<LeadKeyMetricsVO> getKeyMetrics(
+            @Parameter(description = "带单人Id", required = true) @NotNull @RequestParam Long leadId) {
+        return R.data(leadRatingService.getKeyMetrics(leadId));
     }
 }

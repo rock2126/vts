@@ -822,5 +822,14 @@ export default {
   'mt.shangchuanzhaopianbuyaochaoguo': 'Không được vượt quá {value}',
   'mt.banbengengxin': 'Cập nhật phiên bản',
   'mt.banbengengxintips': 'Đã phát hiện phiên bản mới, vui lòng làm mới trang',
-  'mt.tixiantuihui': 'Hoàn trả rút tiền'
+  'mt.tixiantuihui': 'Hoàn trả rút tiền',
+  'mt.guanjianzhibiao': 'Chỉ số chính',
+  'mt.shouyibodonglu': 'Biến động lợi nhuận',
+  'mt.hufuxishu': 'Hệ số phục hồi',
+  'mt.xiapubilv': 'Tỷ lệ Sharpe',
+  'mt.zuidahuiche': 'Rút vốn tối đa',
+  'mt.shouyibodongluDesc': 'Biến động lợi nhuận là độ lệch chuẩn được hóa năm của lợi nhuận trong một khoảng thời gian.',
+  'mt.hufuxishuDesc': 'Hệ số phục hồi = Tổng lợi nhuận / Rút vốn tối đa. Giá trị cao hơn cho thấy khả năng phục hồi tốt hơn.',
+  'mt.xiapubilvDesc': 'Tỷ lệ Sharpe đo lường lợi nhuận điều chỉnh rủi ro. Công thức: (Lợi nhuận năm - Lãi suất phi rủi ro) / Biến động năm.',
+  'mt.zuidahuicheDesc': 'Rút vốn tối đa đo mức giảm lớn nhất từ đỉnh xuống đáy trong khoảng thời gian xác định.',
 }

@@ -20,6 +20,7 @@ import Cumulative from '../comp/CardContainer/Cumulative'
 import { Performance } from '../comp/CardContainer/Performance'
 import Preferences from '../comp/CardContainer/Preferences'
 import { Introduction } from '../comp/Introduction'
+import KeyMetrics from '../comp/KeyMetrics'
 import TabsTable from '../comp/TabsTable'
 import TakeDatas from '../comp/TakeDatas'
 import TakeSettingModal from '../comp/TakeSettingModal'
@@ -318,6 +319,9 @@ export default function TakeDetail() {
               gap="gap-16"
             />
           </div>
+
+          {/* 关键指标 */}
+          {id && <KeyMetrics leadId={id} />}
 
           {/* 帶單表現，累計盈虧，交易偏好 */}
           <div className=" grid xl:grid-cols-3 sm:grid-cols-1 items-start gap-5  ">

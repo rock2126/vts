@@ -2055,5 +2055,16 @@ export default {
   'mt.qingxuanzezhenshijiaoyi': '选择真实交易账户组',
   'mt.qingxuanzemonijiaoyi': '选择模拟交易账户组',
   'mt.huodongxiangqing': '活动详情',
-  'mt.jiaoyidanhao': '交易订单号'
+  'mt.jiaoyidanhao': '交易订单号',
+  'mt.guanjianzhibiao': '关键指标',
+  'mt.shouyibodonglu': '收益波动率',
+  'mt.hufuxishu': '恢复系数',
+  'mt.xiapubilv': '夏普比率',
+  'mt.zuidahuiche': '最大回撤',
+  'mt.shouyibodongluDesc': '收益波动率是交易者年化回报的标准差，显示其价格可能上涨或下跌的范围。如果价格在短时间内快速波动，创出新高和新低，则收益波动率也会随之上升。',
+  'mt.hufuxishuDesc': '恢复系数指标是以「总捯益(盈亏)＇最大回撤」计算，算出相对于回撤可期待的恢复(recovery)。数值越大，代表从回撤中恢复的可能性越高。',
+  'mt.xiapubilvDesc': '夏普比率是用来衡量投资组合风险调整后收益率的指标。一般来说，夏普比率越高，表示投资组合在单位风险下获得的收益越高。夏普比率的计算公式为：(投资组合年化收益率-无风险利率)/投资组合年化波动率。',
+  'mt.zuidahuicheDesc': '最大回撤是衡量投资组合或资产在特定时期内从高点到低点的最大跌幅的指标。它可以帮助投资者评估投资的风险和波动性。最大回撤的计算方法是以投资组合或资产价值的高点为基准，计算其后期价值的最大跌幅百分比。',
+  'mt.jinbannian': '近半年',
+  'mt.jinyinian': '近一年',
 }

@@ -9,12 +9,28 @@ export const useOverview = ({ id }: { id: string | undefined }) => {
   // 时间區間
   const timeRangeOptions = [
     {
+      value: '7',
+      label: <FormattedMessage id="mt.yizhou" />
+    },
+    {
       value: '14',
       label: <FormattedMessage id="mt.liangzhou" />
     },
     {
       value: '30',
       label: <FormattedMessage id="mt.yiyue" />
+    },
+    {
+      value: '90',
+      label: <FormattedMessage id="mt.sanyue" />
+    },
+    {
+      value: '180',
+      label: <FormattedMessage id="mt.liuyue" />
+    },
+    {
+      value: '365',
+      label: <FormattedMessage id="mt.yinian" />
     }
   ]
 

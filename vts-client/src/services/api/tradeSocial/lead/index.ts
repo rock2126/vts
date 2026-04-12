@@ -158,3 +158,12 @@ export async function tradeSocialAccountFollowStatus(params: { tradeAccountId: s
     params
   })
 }
+
+// /trade-social/socialApi/lead/key_metrics
+// 带单人 - 关键指标（夏普比率/恢复系数/收益波动率/最大回撤/分期收益率）
+export async function tradeSocialLeadKeyMetrics(params: { leadId: string | number }) {
+  return request<API.Response<TradeSocialLead.LeadKeyMetricsItem>>('/api/trade-social/socialApi/lead/key_metrics', {
+    method: 'GET',
+    params
+  })
+}

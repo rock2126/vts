@@ -2055,5 +2055,16 @@ export default {
   'mt.qingxuanzezhenshijiaoyi': '选择真实交易账户组',
   'mt.qingxuanzemonijiaoyi': '选择模拟交易账户组',
   'mt.huodongxiangqing': '活动详情',
-  'mt.jiaoyidanhao': '交易订单号'
+  'mt.jiaoyidanhao': '交易订单号',
+  'mt.guanjianzhibiao': '關鍵指標',
+  'mt.shouyibodonglu': '收益波動率',
+  'mt.hufuxishu': '恢復係數',
+  'mt.xiapubilv': '夏普比率',
+  'mt.zuidahuiche': '最大回撤',
+  'mt.shouyibodongluDesc': '收益波動率是交易者年化回報的標準差，顯示其價格可能上漲或下跌的範圍。',
+  'mt.hufuxishuDesc': '恢復係數＝總損益 ÷ 最大回撤。值越大表示從回撤中恢復的可能性越高。',
+  'mt.xiapubilvDesc': '夏普比率衡量風險調整後收益。公式：(年化收益率-無風險利率)/年化波動率。',
+  'mt.zuidahuicheDesc': '最大回撤衡量特定期間內從高點到低點最大跌幅，幫助評估投資風險。',
+  'mt.jinbannian': '近半年',
+  'mt.jinyinian': '近一年',
 }

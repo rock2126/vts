@@ -804,4 +804,30 @@ declare namespace TradeSocialLead {
     tradeAccountId?: number
     [property: string]: any
   }
+
+  type LeadKeyMetricsItem = {
+    /** 总收益率(%) */
+    totalReturn?: number
+    /** 近一周收益率(%) */
+    returnWeek?: number
+    /** 近一月收益率(%) */
+    returnMonth?: number
+    /** 近一季度收益率(%) */
+    returnQuarter?: number
+    /** 近半年收益率(%) */
+    returnHalfYear?: number
+    /** 近一年收益率(%) */
+    returnYear?: number
+    /** 最大回撤(%) */
+    maxDrawdown?: number
+    /** 夏普比率 */
+    sharpeRatio?: number
+    /** 恢复系数 */
+    recoveryFactor?: number
+    /** 收益波动率(%, 年化) */
+    volatility?: number
+    /** 胜率(%) */
+    winRate?: number
+    [property: string]: any
+  }
 }

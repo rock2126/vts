@@ -565,4 +565,19 @@ declare namespace TradeSocialLead {
     tradeAccountId?: number
     [property: string]: any
   }
+
+  type LeadKeyMetricsItem = {
+    totalReturn?: number
+    returnWeek?: number
+    returnMonth?: number
+    returnQuarter?: number
+    returnHalfYear?: number
+    returnYear?: number
+    maxDrawdown?: number
+    sharpeRatio?: number
+    recoveryFactor?: number
+    volatility?: number
+    winRate?: number
+    [property: string]: any
+  }
 }

@@ -11,7 +11,10 @@ export default function FilterSelect({ defaultValue = '14', onChange }: { defaul
   const items = [
     { label: <FormattedMessage id="mt.jinyizhou" />, key: '7' },
     { label: <FormattedMessage id="mt.jinliangzhou" />, key: '14' },
-    { label: <FormattedMessage id="mt.jinyigeyue" />, key: '30' }
+    { label: <FormattedMessage id="mt.jinyigeyue" />, key: '30' },
+    { label: <FormattedMessage id="mt.jinsanyue" />, key: '90' },
+    { label: <FormattedMessage id="mt.jinbannian" />, key: '180' },
+    { label: <FormattedMessage id="mt.jinyinian" />, key: '365' }
   ]
   const selectInfo = items.find((item) => item.key === activeKey)
 

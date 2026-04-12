@@ -1,9 +1,11 @@
 import { ProCard, ProFormSwitch } from '@ant-design/pro-components'
 import { FormattedMessage, useParams } from '@umijs/max'
 import { useState } from 'react'
+import { ExclamationCircleOutlined } from '@ant-design/icons'
 
 import Cumulative from './comp/Cumulative'
 import FilterSelect from './comp/FilterSelect'
+import KeyMetrics from './comp/KeyMetrics'
 import Performance from './comp/Performance'
 import PieChart from './comp/PieChart'
 import { useOverview } from './comp/useOverview'
@@ -182,6 +184,27 @@ export default function Overview({ children }: IProps) {
         >
           <PieChart datas={symbolStatistics} />
         </ProCard>
+        {id && (
+          <ProCard
+            bordered
+            colSpan={{
+              xs: 24,
+              sm: 12,
+              md: 12,
+              lg: 12,
+              xl: 7,
+              xxl: 7
+            }}
+            title={
+              <span className="text-primary text-xl font-semibold flex items-center gap-1.5">
+                <FormattedMessage id="mt.guanjianzhibiao" />
+                <ExclamationCircleOutlined className="text-gray-400 text-base cursor-pointer" />
+              </span>
+            }
+          >
+            <KeyMetrics leadId={id} />
+          </ProCard>
+        )}
       </ProCard>
     </ProCard>
   )

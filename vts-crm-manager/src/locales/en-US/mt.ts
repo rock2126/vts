@@ -2066,5 +2066,16 @@ export default {
   'mt.qingxuanzezhenshijiaoyi': 'Select Real Account Group',
   'mt.qingxuanzemonijiaoyi': 'Select Demo Account Group',
   'mt.huodongxiangqing': 'Activity Details',
-  'mt.jiaoyidanhao': 'Trade Order No'
+  'mt.jiaoyidanhao': 'Trade Order No',
+  'mt.guanjianzhibiao': 'Key Metrics',
+  'mt.shouyibodonglu': 'Volatility',
+  'mt.hufuxishu': 'Recovery Factor',
+  'mt.xiapubilv': 'Sharpe Ratio',
+  'mt.zuidahuiche': 'Max Drawdown',
+  'mt.shouyibodongluDesc': 'Volatility is the annualized standard deviation of a trader\'s returns over a given period, showing how much the price may rise or fall.',
+  'mt.hufuxishuDesc': 'The recovery factor is Total Profit divided by Max Drawdown. A higher value indicates a greater likelihood of recovering from drawdown.',
+  'mt.xiapubilvDesc': 'The Sharpe Ratio measures risk-adjusted returns. Higher is better. Formula: (Annualized Return - Risk-Free Rate) / Annualized Volatility.',
+  'mt.zuidahuicheDesc': 'Maximum Drawdown measures the largest drop from peak to trough in a specific period, helping assess investment risk.',
+  'mt.jinbannian': 'Last 6 Months',
+  'mt.jinyinian': 'Last 1 Year',
 }
