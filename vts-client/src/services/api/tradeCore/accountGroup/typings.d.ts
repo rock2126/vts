@@ -90,6 +90,8 @@ declare namespace AccountGroup {
     tag?: string
     /**账户属性缩写便签 */
     abbr?: string
+    /**交易平台标识，如 MT4 / MT5 */
+    platform?: string
     /**动态描述列表 */
     list?: Array<{ title: string; content: string }>
   }

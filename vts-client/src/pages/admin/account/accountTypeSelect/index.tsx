@@ -99,11 +99,12 @@ function AccountList() {
             return (
               <div
                 className={classNames(
-                  'w-[360px] h-[344px] border-[2px] rounded-lg px-[26px] relative cursor-pointer',
+                  'w-[360px] border-[2px] rounded-lg px-[26px] relative cursor-pointer flex flex-col',
                   isActive ? 'border-blue' : 'border-gray-150'
                 )}
                 style={{
-                  background: isActive ? `linear-gradient(180deg, #DCECFF 0%, #FFFFFF 40%)` : '#fff'
+                  background: isActive ? `linear-gradient(180deg, #DCECFF 0%, #FFFFFF 40%)` : '#fff',
+                  minHeight: 344
                 }}
                 key={idx}
                 onClick={() => {
@@ -117,7 +118,7 @@ function AccountList() {
                   className="absolute left-[-2px] top-0"
                 />
                 <div className="h-[60px] flex items-center justify-end">
-                  {/* 标签 */}
+                  {/* 标签（建议 / 稳定 / 专业） */}
                   {synopsis?.tag && (
                     <div className="flex items-center justify-end">
                       <div className="text-white text-sm bg-brand rounded px-3 py-[3px] truncate max-w-[200px]">{synopsis?.tag}</div>
@@ -126,21 +127,36 @@ function AccountList() {
                 </div>
                 <div>
                   <div className="pb-[14px] text-primary text-[24px] font-bold truncate">{synopsis?.name || item?.groupName}</div>
-                  <div className=" flex gap-2 items-center">
-                    {' '}
-                    <div className="text-secondary text-sm line-clamp-2 break-all">{synopsis?.remark}</div>
-                    <AccountTag code={item.groupCode} size="auto"></AccountTag>
+                  <div className="text-secondary text-sm line-clamp-2 break-all mb-3">{synopsis?.remark}</div>
+                  {/* 账户类型标签：abbr (STP/NEO/RAW/USC) + 平台 (MT4/MT5) */}
+                  <div className="flex gap-2 items-center">
+                    <AccountTag code={item.groupCode} size="auto" />
+                    {synopsis?.platform && (
+                      <span
+                        className="text-xs font-normal px-1 rounded flex items-center justify-center h-5 text-white whitespace-nowrap"
+                        style={{ background: synopsis.platform === 'MT4' ? '#5b21b6' : '#111827' }}
+                      >
+                        {synopsis.platform}
+                      </span>
+                    )}
                   </div>
                 </div>
                 <div className="border-b border-[#dadada40] my-5"></div>
-                <div>
-                  {(synopsis?.list || []).slice(0, 3).map((v, index) => (
-                    <div className="flex items-center justify-between pb-7" key={index}>
-                      <div className="text-base text-secondary truncate w-[140px]">{v.title}</div>
-                      <div className="text-base text-primary font-semibold truncate w-[140px] text-end">{v.content}</div>
+                {/* 规格列表：2列网格 */}
+                <div className="grid grid-cols-2 gap-x-4 gap-y-5 flex-1">
+                  {(synopsis?.list || []).slice(0, 4).map((v, index) => (
+                    <div key={index}>
+                      <div className="text-sm text-secondary mb-1">{v.title}</div>
+                      <div className="text-base text-primary font-semibold">{v.content}</div>
                     </div>
                   ))}
                 </div>
+                {/* 支持跟单底栏 */}
+                {item.enableConnect && (
+                  <div className="mt-4 -mx-[26px] px-[26px] py-3 bg-yellow-50 border-t border-yellow-200 rounded-b-lg text-sm text-yellow-700">
+                    ◆ <FormattedMessage id="mt.zhanghuzhichigedna" defaultMessage="本帐户支持跟单" />
+                  </div>
+                )}
               </div>
             )
           })}

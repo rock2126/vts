@@ -22,33 +22,59 @@ INSERT INTO trade_account_group
    enable_connect, enable_trade, enable_isolated, enable_qphbcfjy,
    is_simulate, status, synopsis, remark, is_deleted)
 VALUES
-  -- id=1: Standard 真实账户（浮动点差，1:400杠杆）
-  ('standard_real',  'Standard',      'USD', 2,
-   '10', '10', 0.00000000, 30,
+  -- 标准帐户：STP + MT5，建议，支持跟单，最低50 USD
+  ('stp_mt5_real', '标准帐户', 'USD', 2,
+   '10', '10', 50.00000000, 30,
    '20', 100, 50,
    1, 1, 0, 0,
-   0, '1', 'Standard真实账户 - 浮动点差 1:400杠杆', NULL, 0),
+   0, '1',
+   '[{"language":"zh-CN","name":"标准帐户","remark":"最热门！适合所有交易者的理想帐户","tag":"建议","abbr":"STP","platform":"MT5","list":[{"title":"最低入金金额","content":"50 USD"},{"title":"点差","content":"0.20 起"},{"title":"杠杆比例","content":"1:200"},{"title":"手续费","content":"无手续费"}]},{"language":"en-US","name":"Standard Account","remark":"The most popular account, ideal for all traders","tag":"Recommended","abbr":"STP","platform":"MT5","list":[{"title":"Min. Deposit","content":"50 USD"},{"title":"Spread","content":"From 0.20"},{"title":"Leverage","content":"1:200"},{"title":"Commission","content":"No Commission"}]},{"language":"zh-TW","name":"標準帳戶","remark":"最熱門！適合所有交易者的理想帳戶","tag":"建議","abbr":"STP","platform":"MT5","list":[{"title":"最低入金金額","content":"50 USD"},{"title":"點差","content":"0.20 起"},{"title":"槓桿比例","content":"1:200"},{"title":"手續費","content":"無手續費"}]}]',
+   '标准STP账户，MT5平台', 0),
 
-  -- id=2: ECN 真实账户（极窄原始点差+手续费，1:200杠杆）
-  ('ecn_real',       'ECN',           'USD', 2,
+  -- 经典帐户：NEO + MT4，稳定
+  ('neo_mt4_real', '经典帐户', 'USD', 2,
+   '10', '10', 50.00000000, 30,
+   '20', 100, 50,
+   0, 1, 0, 0,
+   0, '1',
+   '[{"language":"zh-CN","name":"经典帐户","remark":"新上线！使用经典MT4交易账户","tag":"稳定","abbr":"NEO","platform":"MT4","list":[{"title":"最低入金金额","content":"50 USD"},{"title":"点差","content":"0.20 起"},{"title":"杠杆比例","content":"1:200"},{"title":"手续费","content":"无手续费"}]},{"language":"en-US","name":"Classic Account","remark":"New! Classic MT4 trading account","tag":"Stable","abbr":"NEO","platform":"MT4","list":[{"title":"Min. Deposit","content":"50 USD"},{"title":"Spread","content":"From 0.20"},{"title":"Leverage","content":"1:200"},{"title":"Commission","content":"No Commission"}]},{"language":"zh-TW","name":"經典帳戶","remark":"新上線！使用經典MT4交易賬戶","tag":"穩定","abbr":"NEO","platform":"MT4","list":[{"title":"最低入金金額","content":"50 USD"},{"title":"點差","content":"0.20 起"},{"title":"槓桿比例","content":"1:200"},{"title":"手續費","content":"無手續費"}]}]',
+   '经典NEO账户，MT4平台', 0),
+
+  -- 裸点账户：RAW + MT5，专业，最低 2000 USD（限时开放 0 USD）
+  ('raw_mt5_real', '裸点账户', 'USD', 2,
    '10', '10', 0.00000000, 30,
    '20', 100, 50,
-   1, 1, 0, 0,
-   0, '1', 'ECN真实账户 - 原始点差+佣金 1:200杠杆', NULL, 0),
+   0, 1, 0, 0,
+   0, '1',
+   '[{"language":"zh-CN","name":"裸点账户","remark":"适合专业投资者的低成本账户","tag":"专业","abbr":"RAW","platform":"MT5","list":[{"title":"最低入金金额","content":"限时开放"},{"title":"点差","content":"0.00 起"},{"title":"杠杆比例","content":"1:200"},{"title":"手续费","content":"最高3.50USD"}]},{"language":"en-US","name":"Raw Account","remark":"Low-cost account for professional traders","tag":"Professional","abbr":"RAW","platform":"MT5","list":[{"title":"Min. Deposit","content":"Limited Offer"},{"title":"Spread","content":"From 0.00"},{"title":"Leverage","content":"1:200"},{"title":"Commission","content":"Up to $3.50"}]},{"language":"zh-TW","name":"裸點賬戶","remark":"適合專業投資者的低成本賬戶","tag":"專業","abbr":"RAW","platform":"MT5","list":[{"title":"最低入金金額","content":"限時開放"},{"title":"點差","content":"0.00 起"},{"title":"槓桿比例","content":"1:200"},{"title":"手續費","content":"最高3.50USD"}]}]',
+   '裸点RAW账户，MT5平台', 0),
 
-  -- id=3: VIP 真实账户（优惠点差，1:500杠杆）
-  ('vip_real',       'VIP',           'USD', 2,
-   '10', '10', 0.00000000, 30,
+  -- 美分帐户 MT5：USC + MT5
+  ('usc_mt5_real', '美分帐户', 'USC', 2,
+   '10', '10', 50.00000000, 30,
    '20', 100, 50,
-   1, 1, 0, 0,
-   0, '1', 'VIP真实账户 - 优惠点差 1:500杠杆', NULL, 0),
+   0, 1, 0, 0,
+   0, '1',
+   '[{"language":"zh-CN","name":"美分帐户","remark":"采用微手数的标准帐户","abbr":"USC","platform":"MT5","list":[{"title":"最低入金金额","content":"50 USD"},{"title":"点差","content":"0.20 起"},{"title":"杠杆比例","content":"1:200"},{"title":"手续费","content":"无手续费"}]},{"language":"en-US","name":"Cent Account","remark":"Standard account with micro lots","abbr":"USC","platform":"MT5","list":[{"title":"Min. Deposit","content":"50 USD"},{"title":"Spread","content":"From 0.20"},{"title":"Leverage","content":"1:200"},{"title":"Commission","content":"No Commission"}]},{"language":"zh-TW","name":"美分帳戶","remark":"採用微手數的標準帳戶","abbr":"USC","platform":"MT5","list":[{"title":"最低入金金額","content":"50 USD"},{"title":"點差","content":"0.20 起"},{"title":"槓桿比例","content":"1:200"},{"title":"手續費","content":"無手續費"}]}]',
+   '美分USC账户，MT5平台', 0),
 
-  -- id=4: Standard 模拟账户（虚拟资金练习）
-  ('standard_demo',  'Standard Demo', 'USD', 2,
+  -- 美分帐户 MT4：USC + MT4
+  ('usc_mt4_real', '美分帐户(MT4)', 'USC', 2,
+   '10', '10', 50.00000000, 30,
+   '20', 100, 50,
+   0, 1, 0, 0,
+   0, '1',
+   '[{"language":"zh-CN","name":"美分帐户","remark":"采用微手数的标准帐户","abbr":"USC","platform":"MT4","list":[{"title":"最低入金金额","content":"50 USD"},{"title":"点差","content":"0.20 起"},{"title":"杠杆比例","content":"1:500"},{"title":"手续费","content":"无手续费"}]},{"language":"en-US","name":"Cent Account","remark":"Standard account with micro lots","abbr":"USC","platform":"MT4","list":[{"title":"Min. Deposit","content":"50 USD"},{"title":"Spread","content":"From 0.20"},{"title":"Leverage","content":"1:500"},{"title":"Commission","content":"No Commission"}]},{"language":"zh-TW","name":"美分帳戶","remark":"採用微手數的標準帳戶","abbr":"USC","platform":"MT4","list":[{"title":"最低入金金額","content":"50 USD"},{"title":"點差","content":"0.20 起"},{"title":"槓桿比例","content":"1:500"},{"title":"手續費","content":"無手續費"}]}]',
+   '美分USC账户，MT4平台', 0),
+
+  -- 标准模拟账户（Demo）
+  ('stp_mt5_demo', '标准帐户(模拟)', 'USD', 2,
    '10', '10', 10000.00000000, 30,
    '20', 100, 50,
    1, 1, 0, 0,
-   1, '1', 'Standard模拟账户 - 虚拟资金练习', NULL, 0);
+   1, '1',
+   '[{"language":"zh-CN","name":"标准帐户","remark":"最热门！适合所有交易者的理想帐户","abbr":"STP","platform":"MT5","list":[{"title":"模拟资金","content":"10,000 USD"},{"title":"点差","content":"0.20 起"},{"title":"杠杆比例","content":"1:200"},{"title":"手续费","content":"无手续费"}]},{"language":"en-US","name":"Standard Account","remark":"The most popular account, ideal for all traders","abbr":"STP","platform":"MT5","list":[{"title":"Virtual Funds","content":"10,000 USD"},{"title":"Spread","content":"From 0.20"},{"title":"Leverage","content":"1:200"},{"title":"Commission","content":"No Commission"}]},{"language":"zh-TW","name":"標準帳戶","remark":"最熱門！適合所有交易者的理想帳戶","abbr":"STP","platform":"MT5","list":[{"title":"模擬資金","content":"10,000 USD"},{"title":"點差","content":"0.20 起"},{"title":"槓桿比例","content":"1:200"},{"title":"手續費","content":"無手續費"}]}]',
+   '标准模拟账户，MT5平台', 0);
 
 -- ================================================================
 -- 2. 账户组品种配置 (trade_account_group_symbols)
@@ -72,7 +98,7 @@ CROSS JOIN (
   FROM trade_symbols
   WHERE is_deleted = 0
 ) ts
-WHERE ag.group_code IN ('standard_real', 'ecn_real', 'vip_real', 'standard_demo');
+WHERE ag.group_code IN ('stp_mt5_real', 'neo_mt4_real', 'raw_mt5_real', 'usc_mt5_real', 'usc_mt4_real', 'stp_mt5_demo');
 
 -- ================================================================
 -- 3. 行情数据源配置 (market_datasource)
@@ -216,13 +242,17 @@ SELECT
   0
 FROM trade_account_group tg
 JOIN (
-  SELECT 'standard_real' AS group_code, 'Standard客户组'   AS map_group_name, 'STANDARD'        AS map_code, '10' AS map_kyc_auth, '20' AS map_register_way, 'usdt_trc20,bank_wire' AS map_pay_way, 'usdt_trc20_wd' AS map_withdrawal_way, 'Standard账户组客户，支持邮箱注册、上传KYC' AS map_remark
+  SELECT 'stp_mt5_real'  AS group_code, 'Standard客户组'   AS map_group_name, 'STANDARD'  AS map_code, '10' AS map_kyc_auth, '20' AS map_register_way, 'usdt_trc20,bank_wire' AS map_pay_way, 'usdt_trc20_wd' AS map_withdrawal_way, '标准STP账户客户组' AS map_remark
   UNION ALL
-  SELECT 'ecn_real',       'ECN客户组',        'ECN',            '10', '20', 'usdt_trc20,bank_wire', 'usdt_trc20_wd', 'ECN账户组客户，适合专业交易员'
+  SELECT 'neo_mt4_real',  'Classic客户组',    'NEO',      '10', '20', 'usdt_trc20,bank_wire', 'usdt_trc20_wd', '经典NEO账户客户组'
   UNION ALL
-  SELECT 'vip_real',       'VIP客户组',        'VIP',            '10', '20', 'usdt_trc20,bank_wire', 'usdt_trc20_wd', 'VIP账户组客户，专属优惠服务'
+  SELECT 'raw_mt5_real',  'Raw客户组',        'RAW',      '10', '20', 'usdt_trc20,bank_wire', 'usdt_trc20_wd', '裸点RAW账户客户组'
   UNION ALL
-  SELECT 'standard_demo',  'Demo体验组',       'DEMO',           '0',  '20', 'usdt_trc20',          NULL,            '模拟账户体验组，无需KYC，不支持出金'
+  SELECT 'usc_mt5_real',  'Cent MT5客户组',   'USC_MT5',  '10', '20', 'usdt_trc20,bank_wire', 'usdt_trc20_wd', '美分账户MT5客户组'
+  UNION ALL
+  SELECT 'usc_mt4_real',  'Cent MT4客户组',   'USC_MT4',  '10', '20', 'usdt_trc20,bank_wire', 'usdt_trc20_wd', '美分账户MT4客户组'
+  UNION ALL
+  SELECT 'stp_mt5_demo',  'Demo体验组',       'DEMO',     '0',  '20', 'usdt_trc20',           NULL,            '模拟账户体验组，无需KYC，不支持出金'
 ) ag ON tg.group_code = ag.group_code;
 
 -- ================================================================
