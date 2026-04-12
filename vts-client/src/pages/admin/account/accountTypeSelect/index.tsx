@@ -91,8 +91,8 @@ function AccountList() {
 
   const renderCardList = () => {
     return (
-      <div className={classNames('flex items-center overflow-x-auto overflow-y-hidden flex-nowrap pb-10', className)}>
-        <div className="flex items-center gap-x-5">
+      <div className={classNames('flex items-stretch overflow-x-auto overflow-y-hidden flex-nowrap pb-10', className)}>
+        <div className="flex items-stretch gap-x-5">
           {(currentAccountList || []).map((item, idx) => {
             const isActive = item.id === current?.id
             const synopsis = getAccountSynopsisByLng(item.synopsis)
