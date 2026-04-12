@@ -28,7 +28,7 @@ export const LanguageMap: Record<string, any> = {
   'zh-TW': {
     key: 'zh-TW',
     label: 'ZH',
-    name: '繁体中文',
+    name: '繁體中文',
     icon: '🇨🇳',
     flagIcon: '/img/webapp/ft_icon.png'
   },

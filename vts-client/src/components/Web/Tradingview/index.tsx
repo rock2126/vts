@@ -159,7 +159,7 @@ const Tradingview = (props: any, ref: any) => {
       })
 
       // 添加水印LOGO
-      createWatermarkLogo(isDark)
+      // createWatermarkLogo(isDark)
 
       // tvWidget.headerReady().then(() => {
       // 	const button = tvWidget.createButton();
