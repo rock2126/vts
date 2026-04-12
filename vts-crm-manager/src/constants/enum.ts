@@ -4,7 +4,8 @@ import { gray, red, yellow } from '@/theme/theme.config'
 
 export enum Language {
   'en-US' = 'en-US', // 英语
-  'zh-TW' = 'zh-TW' // 台湾繁体
+  'zh-TW' = 'zh-TW', // 台湾繁体
+  'zh-CN' = 'zh-CN' // 简体中文
 }
 export const LanguageMap: Record<string, any> = {
   'en-US': {
@@ -16,6 +17,11 @@ export const LanguageMap: Record<string, any> = {
     key: 'zh-TW',
     label: '繁體中文',
     icon: '🇨🇳'
+  },
+  'zh-CN': {
+    key: 'zh-CN',
+    label: '简体中文',
+    icon: '🇨🇳'
   }
 }
 
@@ -23,13 +29,14 @@ export const getLngOptions = () => {
   return Object.values(LanguageMap).map((item) => ({ ...item, value: item.key }))
 }
 
-export type ILanguage = 'en-US' | 'zh-TW'
+export type ILanguage = 'en-US' | 'zh-TW' | 'zh-CN'
 
-export const SUPPORTED_LANGUAGES = ['zh-TW', 'en-US']
+export const SUPPORTED_LANGUAGES = ['zh-TW', 'zh-CN', 'en-US']
 
 // 传给后台的值，转化一下
 export const LanuageTransformMap: Record<ILanguage, string> = {
   'zh-TW': 'zh-TW',
+  'zh-CN': 'zh-CN',
   'en-US': 'en-US'
 }
 
@@ -39,6 +46,7 @@ export const getLocaleForBackend = () => LanuageTransformMap[getMaxLocale() as I
 export const getTradingViewLng = () => {
   const langMap = {
     'zh-TW': 'zh_TW', // 中文繁体
+    'zh-CN': 'zh', // 中文简体
     'en-US': 'en' // 英文
   }
 
