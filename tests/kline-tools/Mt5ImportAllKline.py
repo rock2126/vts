@@ -124,8 +124,8 @@ def parse_filename_metadata(filename: str, keep_m: bool) -> Tuple[str, str, str,
         raise ValueError(f"文件名不符合预期格式: {base}")
 
     symbol = m.group("symbol")
-    if not keep_m and symbol.endswith("m"):
-        symbol = symbol[:-1]
+    if not keep_m and symbol.lower().endswith(".m"):
+        symbol = symbol[:-2]
 
     tf_tag = m.group("tf").upper()
     kline_type = TIMEFRAME_MAP.get(tf_tag)
