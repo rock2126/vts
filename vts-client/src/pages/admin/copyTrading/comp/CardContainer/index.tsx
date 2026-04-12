@@ -30,7 +30,7 @@ export const CardContainer = ({ title, subtitle, defaultValue, onChange, options
         <span className=" text-xl text-primary font-medium">{title}</span>
         {options && (
           <Select
-            style={{ width: 68, height: 24 }}
+            style={{ width: 80, height: 24 }}
             value={value}
             onChange={handleOnChange}
             options={options}

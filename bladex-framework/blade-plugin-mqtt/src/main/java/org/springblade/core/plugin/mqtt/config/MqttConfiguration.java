@@ -21,6 +21,8 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.integration.annotation.IntegrationComponentScan;
 import org.springframework.integration.annotation.MessagingGateway;
 import org.springframework.integration.annotation.ServiceActivator;
@@ -50,6 +52,7 @@ import static org.springblade.core.plugin.mqtt.constant.MqttConstant.TOPIC_SEPAR
 @Slf4j
 @Data
 @Configuration("mqttConfiguration")
+@EnableScheduling
 @RequiredArgsConstructor
 @IntegrationComponentScan
 @EnableConfigurationProperties(MqttProperties.class) //开启使用映射实体对象
@@ -258,5 +261,25 @@ public class MqttConfiguration {
 	@Bean
 	public MqttUCLockHandle uniqueConsumptionLock(BladeRedis redis) {
 		return new MqttUCLockHandle(redis);
+	}
+
+	/**
+	 * 定时检测 MQTT 消费者连接状态，断线时自动重启 adapter
+	 */
+	@Scheduled(fixedDelayString = "${blade.plugin.mqtt.healthCheckInterval:30000}")
+	public void mqttConsumerHealthCheck() {
+		if (adapter == null) {
+			return;
+		}
+		if (!adapter.isRunning()) {
+			log.warn("MQTT 消费者 adapter 已断开，尝试自动重连...");
+			try {
+				adapter.stop();
+				adapter.start();
+				log.info("MQTT 消费者 adapter 重连成功");
+			} catch (Exception e) {
+				log.error("MQTT 消费者 adapter 重连失败: {}", e.getMessage());
+			}
+		}
 	}
 }

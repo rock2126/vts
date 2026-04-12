@@ -66,7 +66,12 @@ public class MqttProperties {
 	/**
 	 * 自动重连
 	 */
-	private Boolean automaticReconnect = Boolean.FALSE;
+	private Boolean automaticReconnect = Boolean.TRUE;
+
+	/**
+	 * 消费者断线后自动重连间隔，单位：毫秒，默认 10 秒
+	 */
+	private long recoveryInterval = 10000;
 
 	/**
 	 * 消息接收策略，0/1/2，
