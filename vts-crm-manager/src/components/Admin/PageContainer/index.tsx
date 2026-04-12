@@ -99,7 +99,7 @@ export default function PageContainer({
     .at(-1)
     ?.pathname?.split('/')
     .filter((v) => v)
-    .filter((item) => !['zh-TW', 'en-US'].includes(item))
+    .filter((item) => !['zh-TW', 'zh-CN', 'en-US'].includes(item))
   const parentName = lastRoute?.[0]
   const subMenuName = lastRoute?.join('.')
   let [searchParams, setSearchParams] = useSearchParams()

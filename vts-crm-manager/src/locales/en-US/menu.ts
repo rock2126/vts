@@ -40,7 +40,7 @@ export default {
   'menu.copy-trading.project': 'Project Management',
   'menu.copy-trading.take': 'Lead Trading Management',
   'menu.copy-trading.list': 'Copy Trading Management',
-  'menu.crms': 'CRM',
+  'menu.crms': 'Operational Management',
   'menu.crms.dashboard': 'Operational Data',
   'menu.crms.product-rank': 'Trading Product Rankings',
   'menu.crms.user-rank': 'User Trading Rankings',

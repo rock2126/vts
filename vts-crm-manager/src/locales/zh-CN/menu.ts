@@ -41,6 +41,7 @@ export default {
   'menu.copy-trading.take': '带单管理',
   'menu.copy-trading.list': '跟单管理',
   'menu.crms': '运营管理',
+  'menu.crms.list': '列表',
   'menu.crms.dashboard': '运营数据',
   'menu.crms.product-rank': '交易产品排名',
   'menu.crms.user-rank': '用户交易排名',

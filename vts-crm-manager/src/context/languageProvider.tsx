@@ -1,6 +1,7 @@
 import { getLocale, history, setLocale } from '@umijs/max'
 import { ConfigProvider, setDefaultConfig } from 'antd-mobile'
 import enUS from 'antd-mobile/es/locales/en-US'
+import zhCN from 'antd-mobile/es/locales/zh-CN'
 import zhTW from 'antd-mobile/es/locales/zh-TW'
 import { createContext, useContext, useEffect, useState } from 'react'
 
@@ -33,6 +34,7 @@ export const LanguageProvider = ({ children }: IProps): JSX.Element => {
   const getAntdMobileLocale = (lng: ILanguage) => {
     return {
       'zh-TW': zhTW,
+      'zh-CN': zhCN,
       'en-US': enUS
     }[lng]
   }
