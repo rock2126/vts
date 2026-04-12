@@ -1,0 +1,21 @@
+export default {
+  'menu.myAccount': '我的账户',
+  'menu.deposit': '入金',
+  'menu.depositProcess': '入金流程',
+  'menu.withdrawal': '出金',
+  'menu.depositAndwithdrawalRecord': '出入金记录',
+  'menu.copyTrading': '跟单',
+  'menu.setting': '设置',
+  'menu.depositWaiting': '入金待审核',
+  'menu.depositWait': '入金等待',
+  'menu.withdrawalWaiting': '出金待审核',
+  'menu.withdrawalProcess': '出金流程',
+  'menu.withdrawalPreview': '出金预览',
+  'menu.withdrawalWait': '出金等待',
+  'menu.depositOtc': '入金流程',
+  'menu.depositOtcWait': '入金等待',
+  'menu.depositOtcProcess': '入金流程',
+  'menu.depositOtcPreview': '入金预览',
+  'menu.recordPayment': '出入金记录',
+  'menu.trade': '交易'
+}

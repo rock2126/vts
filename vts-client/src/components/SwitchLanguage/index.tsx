@@ -44,14 +44,16 @@ export default function SwitchLanguage({ isAdmin = true, isTrade = false, theme 
       const localeObj = LanguageMap[key]
       return {
         key,
-        style: { minWidth: '160px', color: 'var(--color-text-primary)' },
+        style: { minWidth: '180px', color: 'var(--color-text-primary)' },
         label: (
-          <>
-            <span role="img" style={{ marginRight: '8px' }}>
-              {localeObj?.icon || '🌐'}
-            </span>
-            {localeObj?.label || 'en-US'}
-          </>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            {localeObj?.flagIcon ? (
+              <img src={localeObj.flagIcon} style={{ width: 22, height: 16, borderRadius: 2, objectFit: 'cover', flexShrink: 0 }} />
+            ) : (
+              <span role="img">{localeObj?.icon || '🌐'}</span>
+            )}
+            {localeObj?.name || localeObj?.label || key}
+          </span>
         )
       }
     })

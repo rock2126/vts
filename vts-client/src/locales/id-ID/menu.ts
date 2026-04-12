@@ -1,0 +1,21 @@
+export default {
+  'menu.myAccount': 'Akun Saya',
+  'menu.deposit': 'Setor Dana',
+  'menu.depositProcess': 'Proses Setor Dana',
+  'menu.withdrawal': 'Tarik Dana',
+  'menu.depositAndwithdrawalRecord': 'Riwayat Transaksi',
+  'menu.copyTrading': 'Copy Trading',
+  'menu.setting': 'Pengaturan',
+  'menu.depositWaiting': 'Menunggu Setor Dana',
+  'menu.depositWait': 'Tunggu Setor Dana',
+  'menu.withdrawalWaiting': 'Menunggu Penarikan',
+  'menu.withdrawalProcess': 'Proses Penarikan',
+  'menu.withdrawalPreview': 'Pratinjau Penarikan',
+  'menu.withdrawalWait': 'Tunggu Penarikan',
+  'menu.depositOtc': 'Proses Setor Dana',
+  'menu.depositOtcWait': 'Menunggu Setor Dana',
+  'menu.depositOtcProcess': 'Proses Setor Dana',
+  'menu.depositOtcPreview': 'Pratinjau Setor Dana',
+  'menu.recordPayment': 'Catat Pembayaran',
+  'menu.trade': 'Trading'
+}

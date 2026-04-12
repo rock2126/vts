@@ -50,9 +50,13 @@
     "Green": "Xanh",
     "Red": "Đỏ",
     "language": {
-      "zh-TW": "繁体中文",
-      "en-US": "English",
-      "vi-VN": "Tiếng Việt"
+      "zh-TW": "Tiếng Trung phồn thể",
+      "zh-CN": "Tiếng Trung giản thể",
+      "en-US": "Tiếng Anh",
+      "vi-VN": "Tiếng Việt",
+      "id-ID": "Tiếng Indonesia",
+      "th-TH": "Tiếng Thái",
+      "ms-MY": "Tiếng Mã Lai"
     },
     "Loading": "Đang tải",
     "Push Settings": "Cài đặt đẩy",

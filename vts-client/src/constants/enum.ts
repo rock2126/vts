@@ -4,43 +4,89 @@ import { getIntl, getLocale as getMaxLocale } from '@umijs/max'
 export enum Language {
   'en-US' = 'en-US', // 英语
   'zh-TW' = 'zh-TW', // 台湾繁体
-  'vi-VN' = 'vi-VN' // 越南语
+  'zh-CN' = 'zh-CN', // 简体中文
+  'vi-VN' = 'vi-VN', // 越南语
+  'id-ID' = 'id-ID', // 印尼语
+  'th-TH' = 'th-TH', // 泰语
+  'ms-MY' = 'ms-MY' // 马来语
 }
 export const LanguageMap: Record<string, any> = {
   'en-US': {
     key: 'en-US',
     label: 'EN',
-    icon: '🇺🇸'
+    name: 'English',
+    icon: '🇺🇸',
+    flagIcon: '/img/webapp/en_icon.png'
   },
   'vi-VN': {
     key: 'vi-VN',
     label: 'VN',
-    icon: '🇻🇳'
+    name: 'Tiếng Việt',
+    icon: '🇻🇳',
+    flagIcon: '/img/webapp/vn_icon.png'
   },
   'zh-TW': {
     key: 'zh-TW',
     label: 'ZH',
-    icon: '🇨🇳'
+    name: '繁体中文',
+    icon: '🇨🇳',
+    flagIcon: '/img/webapp/ft_icon.png'
+  },
+  'zh-CN': {
+    key: 'zh-CN',
+    label: 'CN',
+    name: '简体中文',
+    icon: '🇨🇳',
+    flagIcon: '/img/webapp/cn_icon.png'
+  },
+  'id-ID': {
+    key: 'id-ID',
+    label: 'ID',
+    name: 'Indonesia',
+    icon: '🇮🇩',
+    flagIcon: '/img/webapp/id_icon.png'
+  },
+  'th-TH': {
+    key: 'th-TH',
+    label: 'TH',
+    name: 'ภาษาไทย',
+    icon: '🇹🇭',
+    flagIcon: '/img/webapp/th_icon.png'
+  },
+  'ms-MY': {
+    key: 'ms-MY',
+    label: 'MY',
+    name: 'Melayu',
+    icon: '🇲🇾',
+    flagIcon: '/img/webapp/my_icon.png'
   }
 }
 
-export type ILanguage = 'en-US' | 'zh-TW' | 'vi-VN'
+export type ILanguage = 'en-US' | 'zh-TW' | 'zh-CN' | 'vi-VN' | 'id-ID' | 'th-TH' | 'ms-MY'
 
-export const SUPPORTED_LANGUAGES = ['zh-TW', 'en-US', 'vi-VN']
+export const SUPPORTED_LANGUAGES = ['zh-TW', 'zh-CN', 'en-US', 'vi-VN', 'id-ID', 'th-TH', 'ms-MY']
 
 // 传给后台的值，转化一下
 export const LanuageTransformMap: Record<ILanguage, string> = {
   'zh-TW': 'zh-TW',
+  'zh-CN': 'zh-CN',
   'en-US': 'en-US',
-  'vi-VN': 'vi-VN'
+  'vi-VN': 'vi-VN',
+  'id-ID': 'id-ID',
+  'th-TH': 'th-TH',
+  'ms-MY': 'ms-MY'
 }
 
 // 获取k线对应的语言
 export const getTradingViewLng = () => {
   const langMap = {
     'zh-TW': 'zh_TW', // 中文繁体
+    'zh-CN': 'zh', // 中文简体
     'en-US': 'en', // 英文
-    'vi-VN': 'vi' // 越南语
+    'vi-VN': 'vi', // 越南语
+    'id-ID': 'id_ID', // 印尼语
+    'th-TH': 'th', // 泰语
+    'ms-MY': 'ms_MY' // 马来语
   }
 
   return langMap[getMaxLocale() as ILanguage] || 'en'

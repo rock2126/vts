@@ -53,9 +53,13 @@
     "Green": "Green",
     "Red": "Red",
     "language": {
-      "zh-TW": "繁体中文",
+      "zh-TW": "Traditional Chinese",
+      "zh-CN": "Simplified Chinese",
       "en-US": "English",
-      "vi-VN": "Tiếng Việt"
+      "vi-VN": "Vietnamese",
+      "id-ID": "Indonesian",
+      "th-TH": "Thai",
+      "ms-MY": "Malay"
     },
     "Loading": "Loading",
     "Push Settings": "Notification settings Settings",

@@ -56,7 +56,11 @@ export const LngList = ({ list }: { list: IlistItemProps[] }) => {
           const icon = {
             'en-US': '/img/webapp/en_icon.png',
             'zh-TW': '/img/webapp/ft_icon.png',
-            'vi-VN': '/img/webapp/vn_icon.png'
+            'zh-CN': '/img/webapp/cn_icon.png',
+            'vi-VN': '/img/webapp/vn_icon.png',
+            'id-ID': '/img/webapp/id_icon.png',
+            'th-TH': '/img/webapp/th_icon.png',
+            'ms-MY': '/img/webapp/my_icon.png'
           }[item.value as string]
 
           return (

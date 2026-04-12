@@ -71,7 +71,7 @@ export default function PageContainer({
     .at(-1)
     ?.pathname?.split('/')
     .filter((v) => v)
-    .filter((item) => !['zh-TW', 'en-US', 'vi-VN'].includes(item))
+    .filter((item) => !['zh-TW', 'zh-CN', 'en-US', 'vi-VN', 'id-ID', 'th-TH', 'ms-MY'].includes(item))
 
   const backPath = lastRoute
     ?.filter((v) => v)

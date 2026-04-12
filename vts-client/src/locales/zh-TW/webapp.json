@@ -54,8 +54,12 @@
     "Red": "紅",
     "language": {
       "zh-TW": "繁體中文",
+      "zh-CN": "簡體中文",
       "en-US": "English",
-      "vi-VN": "Tiếng Việt"
+      "vi-VN": "Tiếng Việt",
+      "id-ID": "Indonesia",
+      "th-TH": "ภาษาไทย",
+      "ms-MY": "Melayu"
     },
     "Loading": "加載中",
     "Push Settings": "推送設置",
