@@ -164,7 +164,7 @@ test: ## 运行所有测试
 
 # ==================== Docker 相关 ====================
 DAOCLOUD_MIRROR := docker.m.daocloud.io
-DOCKER_BUILD_PROXY := http://host.docker.internal:7890
+DOCKER_BUILD_PROXY := http://host.docker.internal:64182
 
 docker-pull-images: ## 通过 DaoCloud 拉取基础镜像
 	@echo "$(YELLOW)>>> 拉取基础镜像 (DaoCloud 加速)...$(NC)"
