@@ -7,9 +7,11 @@ import { useEffect, useRef } from 'react'
 import { ModalLoading } from '@/components/Base/Lottie/Loading'
 import { useStores } from '@/context/mobxProvider'
 import { useTheme } from '@/context/themeProvider'
+import { useCurrentQuote } from '@/hooks/useCurrentQuote'
 import usePageVisibility from '@/hooks/usePageVisibility'
 import useSyncDataToWorker from '@/hooks/useSyncDataToWorker'
 import { cn } from '@/utils/cn'
+import { formatNum } from '@/utils'
 import { push } from '@/utils/navigator'
 import { STORAGE_GET_TRADE_THEME, STORAGE_SET_TRADE_PAGE_SHOW_TIME } from '@/utils/storage'
 
@@ -36,7 +38,9 @@ export default observer(() => {
   const networkState = useNetwork()
   const isOnline = networkState.online
 
-  useTitle(`${trade.activeSymbolName} | ${getIntl().formatMessage({ id: 'menu.trade' })}`)
+  const activeQuote = useCurrentQuote(trade.activeSymbolName)
+  const bidPrice = activeQuote?.bid ? `${formatNum(activeQuote.bid)} ` : ''
+  useTitle(`${bidPrice}${trade.activeSymbolName} | ${getIntl().formatMessage({ id: 'menu.trade' })}`)
 
   // 同步数据到worker线程
   useSyncDataToWorker()

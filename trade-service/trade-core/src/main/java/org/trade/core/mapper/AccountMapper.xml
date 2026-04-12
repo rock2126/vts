@@ -124,6 +124,7 @@
         <if test="classify != null and classify != ''">
             and vsp.classify = #{classify}
         </if>
+        ORDER BY vsp.sort_num ASC
     </select>
 
     <!-- 账号统计 TODO 没有统计出入金 -->
