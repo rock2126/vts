@@ -250,7 +250,7 @@
             </where>
         </if>
         ) as combined_results
-        ORDER BY create_time desc;
+        ORDER BY create_time desc
     </select>
 
     <!--CRM入金订单统计-->
@@ -424,7 +424,7 @@
             </where>
         </if>
         ) as combined_results
-        ORDER BY create_time desc;
+        ORDER BY create_time desc
 
     </select>
 </mapper>
