@@ -320,9 +320,6 @@ export default function TakeDetail() {
             />
           </div>
 
-          {/* 关键指标 */}
-          {id && <KeyMetrics leadId={id} />}
-
           {/* 帶單表現，累計盈虧，交易偏好 */}
           <div className=" grid xl:grid-cols-3 sm:grid-cols-1 items-start gap-5  ">
             <CardContainer
@@ -363,6 +360,10 @@ export default function TakeDetail() {
               <Preferences datas={symbolStatistics} />
             </CardContainer>
           </div>
+
+          {/* 关键指标 */}
+          {id && <KeyMetrics leadId={id} />}
+
           {/* 表格数据 */}
           <div className="mt-9 border border-gray-150 rounded-2xl px-5 bg-white">
             <TabsTable items={tabs} onChange={onChange} />

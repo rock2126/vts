@@ -37,7 +37,7 @@ export const useOverview = ({ id }: { id: string | undefined }) => {
   // 使用 dayjs 获取今天
   const endDatetime = dayjs()
 
-  const [dateRange1, setDateRange1] = useState('14')
+  const [dateRange1, setDateRange1] = useState('7')
   const { data: statistics, run: getStatistics } = useRequest(tradeSocialStatistics, {
     manual: true
   })
@@ -51,7 +51,7 @@ export const useOverview = ({ id }: { id: string | undefined }) => {
     })
   }, [dateRange1])
 
-  const [dateRange2, setDateRange2] = useState('14')
+  const [dateRange2, setDateRange2] = useState('7')
   const { data: profitStatistics, run: getProfitStatistics } = useRequest(tradeSocialProfitStatistics, {
     manual: true
   })
@@ -66,7 +66,7 @@ export const useOverview = ({ id }: { id: string | undefined }) => {
   }, [dateRange2])
 
   // 交易偏好
-  const [dateRange3, setDateRange3] = useState('14')
+  const [dateRange3, setDateRange3] = useState('7')
   /**
    * [{
       profit: 12334,

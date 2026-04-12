@@ -158,6 +158,8 @@ blade:
       - /trade-crm/crmClient/public/**
       - /trade-crm/crmClient/register/**
       - /trade-crm/crmClient/validateCode/**
+      - /crmClient/public/**
+      - /crmClient/register/**
       - /crmClient/validateCode/**
       - /trade-market/marketApi/public/**
       - /trade-agent/agent/user/**
