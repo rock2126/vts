@@ -126,7 +126,9 @@ export const getBrowerLng = () => {
   const browerLng = navigator.language?.toLocaleLowerCase()
 
   let locationLng = 'en-US'
-  if (['zh-cn', 'zh-hk', 'zh-tw'].includes(browerLng)) {
+  if (['zh-cn'].includes(browerLng)) {
+    locationLng = 'zh-CN'
+  } else if (['zh-hk', 'zh-tw'].includes(browerLng)) {
     locationLng = 'zh-TW'
   }
   return {
