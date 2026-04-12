@@ -40,16 +40,8 @@
 #property version   "2.00"
 #property script_show_inputs
 
-// 外汇主要品种
-input string   InpSymbols = "EURUSD,GBPUSD,USDJPY,AUDUSD,USDCHF,USDCAD,NZDUSD,"
-                             "EURJPY,GBPJPY,EURGBP,EURCHF,EURAUD,GBPAUD,GBPCHF,"
-                             "AUDJPY,AUDNZD,CADJPY,NZDJPY,USDCNH,USDHKD,"
-                             // 贵金属/商品
-                             "XAUUSD,XAGUSD,USOIL,UKOIL,"
-                             // 加密货币
-                             "BTC,ETH,LTC,DOGE,SOL,"
-                             // 股指
-                             "HK50,NAS100,US30,US500,JPN225,GER30,CHA50"; // 品种列表（逗号分隔）
+// 外汇(20) + 贵金属/商品(4) + 加密货币(5) + 股指(7) + 美股(6) = 42个品种
+input string   InpSymbols = "EURUSD,GBPUSD,USDJPY,AUDUSD,USDCHF,USDCAD,NZDUSD,EURJPY,GBPJPY,EURGBP,EURCHF,EURAUD,GBPAUD,GBPCHF,AUDJPY,AUDNZD,CADJPY,NZDJPY,USDCNH,USDHKD,XAUUSD,XAGUSD,USOIL,UKOIL,BTCUSD,ETHUSD,LTCUSD,DOGEUSD,XRPUSD,HK50,NAS100,DOWJ30,SPX500,JP225,DAX40,CNA50,TSLA.NAS,NVDA.NAS,MSFT.NAS,GOOG.NAS,AAPL.NAS,AMZN.NAS";
 input string   InpPeriods = "1M,5M,15M,30M,1H,4H,1D,1W,1MN";        // 周期（支持: 1M,5M,15M,30M,1H,4H,1D,1W,1MN）
 input datetime Start_Time = D'2026.03.17 00:00';
 input datetime End_Time   = D'2026.03.18 10:00';
