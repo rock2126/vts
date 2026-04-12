@@ -546,7 +546,7 @@ export default {
   'mt.dangqiangensuirenshu': '現在のコピートレーダー数',
   'mt.ruzhutianshu': '参加日数',
   'mt.daidanbaozhengjinyue': 'リードトレード証拠金残高',
-  'mt.guanlizichanguimo': '管理資産規模',
+  'mt.guanlizichanguimo': '帯単規模',
   'mt.fenrunbili': '利益分配比率',
   'mt.shenqingchengweidaidanyuan': 'リードトレーダーになる申請',
   'mt.qugendan': 'コピーへ',

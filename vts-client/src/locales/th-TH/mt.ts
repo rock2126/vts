@@ -528,7 +528,7 @@ export default {
   'mt.dangqiangensuirenshu': 'ผู้ Copy ปัจจุบัน',
   'mt.ruzhutianshu': 'วันที่เข้าร่วม',
   'mt.daidanbaozhengjinyue': 'ยอด Margin Lead Trade',
-  'mt.guanlizichanguimo': 'ขนาดสินทรัพย์ที่จัดการ',
+  'mt.guanlizichanguimo': 'ขนาดนำเทรด',
   'mt.fenrunbili': 'อัตราส่วนแบ่งกำไร',
   'mt.shenqingchengweidaidanyuan': 'สมัครเป็น Lead Trader',
   'mt.qugendan': 'ไป Copy',

@@ -496,7 +496,7 @@ export default {
   'mt.dangqiangensuirenshu': 'Pengikut saat ini',
   'mt.ruzhutianshu': 'Hari bergabung',
   'mt.daidanbaozhengjinyue': 'Saldo margin trader',
-  'mt.guanlizichanguimo': 'Skala aset yang dikelola',
+  'mt.guanlizichanguimo': 'Skala Lead',
   'mt.fenrunbili': 'Rasio bagi hasil',
   'mt.shenqingchengweidaidanyuan': 'Lamar menjadi trader',
   'mt.qugendan': 'Copy sekarang',

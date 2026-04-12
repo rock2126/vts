@@ -543,7 +543,7 @@ export default {
   'mt.dangqiangensuirenshu': 'Số Người Sao Chép Hiện Tại',
   'mt.ruzhutianshu': 'Số Ngày Tham Gia',
   'mt.daidanbaozhengjinyue': 'Số Dư Ký Quỹ Giao Dịch Dẫn Dắt',
-  'mt.guanlizichanguimo': 'Quy Mô Tài Sản Quản Lý',
+  'mt.guanlizichanguimo': 'Quy Mô Dẫn Lệnh',
   'mt.fenrunbili': 'Tỷ Lệ Chia Lợi Nhuận',
   'mt.shenqingchengweidaidanyuan': 'Đăng Ký Trở Thành Nhà Giao Dịch Dẫn Dắt',
   'mt.qugendan': 'Đi Sao Chép',

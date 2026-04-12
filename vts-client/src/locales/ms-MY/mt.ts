@@ -528,7 +528,7 @@ export default {
   'mt.dangqiangensuirenshu': 'Penyalin Semasa',
   'mt.ruzhutianshu': 'Hari Bergabung',
   'mt.daidanbaozhengjinyue': 'Baki Margin Lead Trade',
-  'mt.guanlizichanguimo': 'Skala Aset Diuruskan',
+  'mt.guanlizichanguimo': 'Skala Lead',
   'mt.fenrunbili': 'Nisbah Perkongsian Keuntungan',
   'mt.shenqingchengweidaidanyuan': 'Mohon Menjadi Lead Trader',
   'mt.qugendan': 'Pergi Copy',
