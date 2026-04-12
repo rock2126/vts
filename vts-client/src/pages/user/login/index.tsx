@@ -336,8 +336,7 @@ function Login() {
                 submitText: isLoginTab ? intl.formatMessage({ id: 'mt.denglu' }) : <span>{intl.formatMessage({ id: 'mt.lijizhuce' })}</span>
               },
               submitButtonProps: {
-                style: { height: 48, width: '100%' },
-                disabled: !username || !password
+                style: { height: 48, width: '100%' }
               }
             }}
             onFinish={async (values) => {
