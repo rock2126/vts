@@ -8,28 +8,30 @@ export const useOverview = ({ id }: { id: string | undefined }) => {
   // 使用 dayjs 获取今天
   const endDatetime = dayjs()
 
-  const [dateRange1, setDateRange1] = useState('14')
+  const [dateRange1, setDateRange1] = useState('7')
   /**
    * data:
    * averageProfitRate: 0,
    * earningRateTotal: 0,
    * followerProfit: 0,
    * leadProfit: 0,
-   * retracementRate: 0,
+  * assetScaleTotal: 0,
+  * avgHoldingSeconds: 0,
+  * lastTradeTime: '',
    * winRate: 0
    */
   const { data: statistics, run: getStatistics } = useRequest(tradeSocialStatistics, {
     manual: true
   })
 
-  const [dateRange2, setDateRange2] = useState('14')
+  const [dateRange2, setDateRange2] = useState('7')
   // data: {earningRates: [{ date: '05.01', earningRate: 1}...], profitAmounts: [{date: '05.01', profitAmount: 6}...]}
   const { data: profitStatistics, run: getProfitStatistics } = useRequest(tradeSocialProfitStatistics, {
     manual: true
   })
 
   // 交易偏好
-  const [dateRange3, setDateRange3] = useState('14')
+  const [dateRange3, setDateRange3] = useState('7')
   // data: { tradeCount: 89, symbol: 'BTCUSDT', profit: 1234, rate: 88 }[]
   const { data: symbolStatistics, run: getSymbolStatistics } = useRequest(tradeSocialSymbolStatistics, {
     manual: true

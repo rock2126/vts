@@ -7,6 +7,7 @@ import org.springblade.common.serialize.BigDecimalSerialize;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Data
 public class LeadStatisticsVO implements Serializable {
@@ -34,5 +35,15 @@ public class LeadStatisticsVO implements Serializable {
 	@Schema(description = "平均每笔收益率")
 	@JsonSerialize(using = BigDecimalSerialize.class)
 	private BigDecimal averageProfitRate;
+
+	@Schema(description = "带单规模")
+	@JsonSerialize(using = BigDecimalSerialize.class)
+	private BigDecimal assetScaleTotal;
+
+	@Schema(description = "平均持仓周期(秒)")
+	private Long avgHoldingSeconds;
+
+	@Schema(description = "最后一次交易时间")
+	private LocalDateTime lastTradeTime;
 
 }

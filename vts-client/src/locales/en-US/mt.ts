@@ -546,7 +546,7 @@ export default {
   'mt.dangqiangensuirenshu': 'Current Copiers',
   'mt.ruzhutianshu': 'Days Joined',
   'mt.daidanbaozhengjinyue': 'Lead Trade Margin Balance',
-  'mt.guanlizichanguimo': 'Managed Asset Scale',
+  'mt.guanlizichanguimo': 'Lead Scale',
   'mt.fenrunbili': 'Profit Share Ratio',
   'mt.shenqingchengweidaidanyuan': 'Apply to Become a Lead Trader',
   'mt.qugendan': 'Go to Copy',
@@ -863,4 +863,6 @@ export default {
   'mt.sanyue': '3M',
   'mt.liuyue': '6M',
   'mt.yinian': '1Y',
+  'mt.pingjunchicangzhouqi': 'Average Holding Period',
+  'mt.shangcijiaoyi': 'Last Trade',
 }

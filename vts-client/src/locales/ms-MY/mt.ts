@@ -832,4 +832,6 @@ export default {
   'mt.sanyue': '3 Bulan',
   'mt.liuyue': '6 Bulan',
   'mt.yinian': '1 Tahun',
+  'mt.pingjunchicangzhouqi': 'Tempoh Pegangan Purata',
+  'mt.shangcijiaoyi': 'Dagangan Terakhir',
 }

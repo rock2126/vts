@@ -8,8 +8,20 @@ import { useEffect, useRef } from 'react'
 import CountUp from 'react-countup'
 
 type IProps = {
-  datas: Record<string, any>
+  datas: TradeSocialLead.TradeSocialLeadStatisticsItem
   time?: string
+}
+
+const formatHoldingDuration = (seconds?: number) => {
+  if (seconds === null || seconds === undefined || Number.isNaN(Number(seconds)) || seconds <= 0) {
+    return '--'
+  }
+  const total = Math.floor(seconds)
+  const day = Math.floor(total / 86400)
+  const hour = Math.floor((total % 86400) / 3600)
+  const minute = Math.floor((total % 3600) / 60)
+  const second = total % 60
+  return `${day}天${hour}小时${minute}分钟${second}秒`
 }
 
 // const formatter: StatisticProps['formatter'] = (value, props) => (
@@ -35,19 +47,7 @@ const formatter: StatisticProps['formatter'] = (value, props) => {
  */
 export default ({ time, datas }: IProps) => {
   const delay = 0.15
-
-  // // 平均每笔收益率
-  // const averageProfitRate = datas?.averageProfitRate || 10
-  // // 总收益率
-  // const earningRateTotal = datas?.earningRateTotal || 10
-  // // 跟单盈亏
-  // const followerProfit = datas?.followerProfit || 10
-  // // 带单盈亏
-  // const leadProfit = datas?.leadProfit || 10
-  // // 回撤率
-  // const retracementRate = datas?.retracementRate || 10
-  // // 胜率
-  // const winRate = datas?.winRate || 10
+  const winRate = Number(datas?.winRate ?? 0)
 
   useEffect(() => {
     console.log('Daidanbiaoxian time:', time)
@@ -91,7 +91,7 @@ export default ({ time, datas }: IProps) => {
         <span className=" absolute -bottom-1 left-8">
           <Statistic
             title={<></>}
-            value={datas.winRate}
+            value={winRate}
             formatter={(val) => formatter(val, { suffix: '%' } as FormatConfig)}
             valueRender={(val) => <span className="text-xl font-medium text-black !font-dingpro-medium">{val}</span>}
           />
@@ -108,13 +108,13 @@ export default ({ time, datas }: IProps) => {
           <div
             className="bg-green flex-shrink-0 h-3 lv rounded"
             style={{
-              width: `calc(${Math.round((datas.winRate / 100) * 100)}% + 2rem) `
+              width: `calc(${Math.round((winRate / 100) * 100)}% + 2rem) `
             }}
           ></div>
           <div
             className="h-3 bg-red flex-shrink-0 hon rounded"
             style={{
-              width: `calc(${100 - Math.round((datas.winRate / 100) * 100)}% + 2rem)`
+              width: `calc(${100 - Math.round((winRate / 100) * 100)}% + 2rem)`
             }}
           ></div>
         </div>
@@ -130,8 +130,29 @@ export default ({ time, datas }: IProps) => {
           <span>
             <Statistic
               title={<></>}
-              value={datas.earningRateTotal}
+              value={datas?.earningRateTotal}
               formatter={(val) => formatter(val, { suffix: '%', delay: 1 * delay } as FormatConfig)}
+              valueStyle={{
+                fontSize: '1rem',
+                lineHeight: '1.25rem',
+                fontWeight: 500,
+                color: 'rgb(17 14 35 / var(--tw-text-opacity))'
+              }}
+            />
+          </span>
+        </div>
+
+        {/* 带单规模 */}
+        <div className="flex flex-row w-full justify-between items-center">
+          <span className=" text-sm text-gray-600">
+            <FormattedMessage id="mt.guanlizichanguimo" />
+            (USD)
+          </span>
+          <span>
+            <Statistic
+              title={<></>}
+              value={datas?.assetScaleTotal}
+              formatter={(val) => formatter(val, { delay: 2 * delay } as FormatConfig)}
               valueStyle={{
                 fontSize: '1rem',
                 lineHeight: '1.25rem',
@@ -151,8 +172,8 @@ export default ({ time, datas }: IProps) => {
           <span>
             <Statistic
               title={<></>}
-              value={datas.leadProfit}
-              formatter={(val) => formatter(val, { prefix: '+', delay: 2 * delay } as FormatConfig)}
+              value={datas?.leadProfit}
+              formatter={(val) => formatter(val, { prefix: '+', delay: 3 * delay } as FormatConfig)}
               valueStyle={{
                 fontSize: '1rem',
                 lineHeight: '1.25rem',
@@ -171,8 +192,8 @@ export default ({ time, datas }: IProps) => {
           <span>
             <Statistic
               title={<></>}
-              value={datas.followerProfit}
-              formatter={(val) => formatter(val, { prefix: '+', delay: 3 * delay } as FormatConfig)}
+              value={datas?.followerProfit}
+              formatter={(val) => formatter(val, { prefix: '+', delay: 4 * delay } as FormatConfig)}
               valueStyle={{
                 fontSize: '1rem',
                 lineHeight: '1.25rem',
@@ -183,24 +204,20 @@ export default ({ time, datas }: IProps) => {
           </span>
         </div>
 
-        {/*回撤率 */}
+        {/* 平均持仓周期 */}
         <div className="flex flex-row w-full justify-between items-center">
           <span className=" text-sm text-gray-600">
-            <FormattedMessage id="mt.huichelv" />
+            <FormattedMessage id="mt.pingjunchicangzhouqi" />
           </span>
-          <span>
-            <Statistic
-              title={<></>}
-              value={datas.retracementRate}
-              formatter={(val) => formatter(val, { suffix: '%', delay: 4 * delay } as FormatConfig)}
-              valueStyle={{
-                fontSize: '1rem',
-                lineHeight: '1.25rem',
-                fontWeight: 500,
-                color: 'rgb(17 14 35 / var(--tw-text-opacity))'
-              }}
-            />
+          <span className="text-base font-medium text-primary">{formatHoldingDuration(datas?.avgHoldingSeconds)}</span>
+        </div>
+
+        {/* 最后一次交易时间 */}
+        <div className="flex flex-row w-full justify-between items-center">
+          <span className=" text-sm text-gray-600">
+            <FormattedMessage id="mt.shangcijiaoyi" />
           </span>
+          <span className="text-base font-medium text-primary">{datas?.lastTradeTime || '--'}</span>
         </div>
 
         {/* 平均每筆收益率 */}
@@ -211,8 +228,8 @@ export default ({ time, datas }: IProps) => {
           <span>
             <Statistic
               title={<></>}
-              value={datas.averageProfitRate}
-              formatter={(val) => formatter(val, { suffix: '%', delay: 5 * delay } as FormatConfig)}
+              value={datas?.averageProfitRate}
+              formatter={(val) => formatter(val, { suffix: '%', delay: 7 * delay } as FormatConfig)}
               valueStyle={{
                 fontSize: '1rem',
                 lineHeight: '1.25rem',

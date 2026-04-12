@@ -333,6 +333,14 @@ declare namespace TradeSocialLead {
    */
   type TradeSocialLeadStatisticsItem = {
     /**
+     * 平均持仓周期(秒)
+     */
+    avgHoldingSeconds?: number
+    /**
+     * 带单规模
+     */
+    assetScaleTotal?: number
+    /**
      * 平均每笔收益率
      */
     averageProfitRate?: number
@@ -349,9 +357,9 @@ declare namespace TradeSocialLead {
      */
     leadProfit?: number
     /**
-     * 回撤率
+     * 最后一次交易时间
      */
-    retracementRate?: number
+    lastTradeTime?: string
     /**
      * 胜率
      */

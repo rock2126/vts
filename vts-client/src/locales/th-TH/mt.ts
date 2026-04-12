@@ -832,4 +832,6 @@ export default {
   'mt.sanyue': '3 เดือน',
   'mt.liuyue': '6 เดือน',
   'mt.yinian': '1 ปี',
+  'mt.pingjunchicangzhouqi': 'รอบเวลาถือครองเฉลี่ย',
+  'mt.shangcijiaoyi': 'การเทรดล่าสุด',
 }

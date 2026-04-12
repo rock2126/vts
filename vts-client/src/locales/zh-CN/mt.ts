@@ -535,7 +535,7 @@ export default {
   'mt.dangqiangensuirenshu': '当前跟随人数',
   'mt.ruzhutianshu': '入驻天数',
   'mt.daidanbaozhengjinyue': '带单保证金余额',
-  'mt.guanlizichanguimo': '管理资产规模',
+  'mt.guanlizichanguimo': '带单规模',
   'mt.fenrunbili': '分润比例',
   'mt.shenqingchengweidaidanyuan': '申请成为带单员',
   'mt.qugendan': '去跟单',
@@ -853,4 +853,6 @@ export default {
   'mt.sanyue': '三月',
   'mt.liuyue': '六月',
   'mt.yinian': '一年',
+  'mt.pingjunchicangzhouqi': '平均持仓周期',
+  'mt.shangcijiaoyi': '上次交易',
 }

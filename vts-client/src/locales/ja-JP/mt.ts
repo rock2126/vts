@@ -863,4 +863,6 @@ export default {
   'mt.sanyue': '3ヶ月',
   'mt.liuyue': '6ヶ月',
   'mt.yinian': '1年',
+  'mt.pingjunchicangzhouqi': '平均保有期間',
+  'mt.shangcijiaoyi': '前回取引',
 }

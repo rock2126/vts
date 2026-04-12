@@ -854,4 +854,6 @@ export default {
   'mt.sanyue': '3 Tháng',
   'mt.liuyue': '6 Tháng',
   'mt.yinian': '1 Năm',
+  'mt.pingjunchicangzhouqi': 'Chu kỳ giữ lệnh trung bình',
+  'mt.shangcijiaoyi': 'Giao dịch gần nhất',
 }

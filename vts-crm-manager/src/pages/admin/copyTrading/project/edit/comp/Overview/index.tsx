@@ -1,7 +1,7 @@
+import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { ProCard, ProFormSwitch } from '@ant-design/pro-components'
 import { FormattedMessage, useParams } from '@umijs/max'
 import { useState } from 'react'
-import { ExclamationCircleOutlined } from '@ant-design/icons'
 
 import Cumulative from './comp/Cumulative'
 import FilterSelect from './comp/FilterSelect'
@@ -108,12 +108,6 @@ export default function Overview({ children }: IProps) {
                 (USD)
               </span>
               <span className="text-green text-base font-semibold">+124</span>
-            </div>
-            <div className="flex items-center justify-between mb-6">
-              <span className="text-secondary text-sm">
-                <FormattedMessage id="mt.huichelv" />
-              </span>
-              <span className="text-primary text-base font-semibold">12.2%</span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-secondary text-sm">

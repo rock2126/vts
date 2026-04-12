@@ -5,7 +5,7 @@ import { useState } from 'react'
 import Dropdown from '@/components/Base/Dropdown'
 import { gray } from '@/theme/theme.config'
 
-export default function FilterSelect({ defaultValue = '14', onChange }: { defaultValue?: string; onChange?: (value: string) => void }) {
+export default function FilterSelect({ defaultValue = '7', onChange }: { defaultValue?: string; onChange?: (value: string) => void }) {
   const [activeKey, setActiveKey] = useState(defaultValue)
 
   const items = [

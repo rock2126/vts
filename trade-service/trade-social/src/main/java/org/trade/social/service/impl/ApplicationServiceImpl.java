@@ -122,6 +122,32 @@ public class ApplicationServiceImpl implements IApplicationService {
 		LeadStatisticsVO vo = new LeadStatisticsVO();
 
 		List<LeadOrdersEntity> ordersEntities = leadOrdersService.listProfit(leadId, startDatetime, endDatetime);
+		vo.setAssetScaleTotal(getAssetScaleTotal(leadId));
+		vo.setLastTradeTime(ordersEntities.stream().map(LeadOrdersEntity::getCreateTime).max(LocalDateTime::compareTo).orElse(null));
+
+		Map<Long, LocalDateTime> inOrderCreateTimeMap = leadOrdersService.list(
+			new QueryWrapper<LeadOrdersEntity>()
+				.eq("lead_id", leadId)
+				.eq("in_out", TradeType.IN.getCode())
+		).stream()
+			.filter(o -> o.getBagOrderId() != null && o.getCreateTime() != null)
+			.collect(Collectors.toMap(LeadOrdersEntity::getBagOrderId, LeadOrdersEntity::getCreateTime, (a, b) -> a));
+
+		long totalHoldingSeconds = 0L;
+		long holdingPairCount = 0L;
+		for (LeadOrdersEntity outOrder : ordersEntities) {
+			if (outOrder.getBagOrderId() == null || outOrder.getCreateTime() == null) {
+				continue;
+			}
+			LocalDateTime inTime = inOrderCreateTimeMap.get(outOrder.getBagOrderId());
+			if (inTime == null || outOrder.getCreateTime().isBefore(inTime)) {
+				continue;
+			}
+			totalHoldingSeconds += java.time.Duration.between(inTime, outOrder.getCreateTime()).getSeconds();
+			holdingPairCount++;
+		}
+		vo.setAvgHoldingSeconds(holdingPairCount > 0 ? totalHoldingSeconds / holdingPairCount : 0L);
+
 		Integer bagCount = ordersEntities.size();
 		Long successProfitCount = ordersEntities.stream().filter(o -> o.getProfit().compareTo(BigDecimal.ZERO) > 0).count();
 		boolean isZero = new BigDecimal(bagCount).equals(BigDecimal.ZERO) || new BigDecimal(successProfitCount).equals(BigDecimal.ZERO);

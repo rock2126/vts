@@ -537,7 +537,7 @@ export default {
   'mt.dangqiangensuirenshu': '當前跟隨人數',
   'mt.ruzhutianshu': '入駐天數',
   'mt.daidanbaozhengjinyue': '帶單保證金餘額',
-  'mt.guanlizichanguimo': '管理資產規模',
+  'mt.guanlizichanguimo': '帶單規模',
   'mt.fenrunbili': '分潤比例',
   'mt.shenqingchengweidaidanyuan': '申請成為帶單員',
   'mt.qugendan': '去跟單',
@@ -852,7 +852,11 @@ export default {
   'mt.shouyibodongluDesc': '收益波动率是指交易者在特定期間內年化回報的標準差，顕示其價格可能上漲或下跌的範圍。如果交易者价格在短時間內快速波动，創出新高和新低，收益波动率也會隨之上升。',
   'mt.hufuxishuDesc': '恢復係數指標是以「總損益(盈虧)＇最大回撤」計算，算出相對於回撤可期待的恢復(recovery)。數値越大，代表從回撤中恢復的可能性越高。',
   'mt.xiapubilvDesc': '夏普比率是用來衡量投資組合風險調整後收益率的指標。一般來說，夏普比率越高，表示投資組合在單位風險下獲得的收益越高。夏普比率＝(年化收益率-無風険利率)/年化波动率。',
-  'mt.zuidahuicheDesc': '最大回撤是衡量投資組合威資產在特定期間內從高點到低點的最大跌幅的指標。它可以幫助投資者評估投資的風險和波动性。',  'mt.yizhou': '一週',
+  'mt.zuidahuicheDesc': '最大回撤是衡量投資組合威資產在特定期間內從高點到低點的最大跌幅的指標。它可以幫助投資者評估投資的風險和波动性。',
+  'mt.yizhou': '一週',
   'mt.sanyue': '三月',
   'mt.liuyue': '六月',
-  'mt.yinian': '一年',}
+  'mt.yinian': '一年',
+  'mt.pingjunchicangzhouqi': '平均持倉週期',
+  'mt.shangcijiaoyi': '上次交易',
+}
