@@ -115,7 +115,7 @@ VALUES
     'mt51',
     'mt5',
     '20',
-    'EURUSD,GBPUSD,USDJPY,AUDUSD,USDCHF,USDCAD,NZDUSD,EURJPY,GBPJPY,EURGBP,EURCHF,EURAUD,GBPAUD,GBPCHF,AUDJPY,AUDNZD,CADJPY,NZDJPY,USDCNH,USDHKD,XAUUSD,XAGUSD,USOIL,UKOIL,BTC,ETH,LTC,DOGE,SOL,HK50,NAS100,US30,US500,JPN225,GER30,CHA50',
+    'EURUSD,GBPUSD,USDJPY,AUDUSD,USDCHF,USDCAD,NZDUSD,EURJPY,GBPJPY,EURGBP,EURCHF,EURAUD,GBPAUD,GBPCHF,AUDJPY,AUDNZD,CADJPY,NZDJPY,USDCNH,USDHKD,XAUUSD,XAGUSD,USOIL,UKOIL,BTCUSD,ETHUSD,LTCUSD,DOGEUSD,XRPUSD,HK50,NAS100,DOWJ30,SPX500,JP225,DAX40,CNA50,TSLA.NAS,NVDA.NAS,MSFT.NAS,GOOG.NAS,AAPL.NAS,AMZN.NAS',
     '{"host":"mt5.example.com","port":443,"login":"12345","password":"placeholder_please_update"}',
     1,
     '1',
@@ -198,19 +198,26 @@ VALUES
   ('mt51', 'USOIL',   'WTI Crude Oil',  'USD', 'USD', 2, '1'),
   ('mt51', 'UKOIL',   'Brent Crude Oil','USD', 'USD', 2, '1'),
   -- === 加密货币 ===
-  ('mt51', 'BTC',   'Bitcoin',        'BTC',  'USD', 2, '1'),
-  ('mt51', 'ETH',   'Ethereum',       'ETH',  'USD', 2, '1'),
-  ('mt51', 'LTC',   'Litecoin',       'LTC',  'USD', 2, '1'),
-  ('mt51', 'DOGE',  'Dogecoin',       'DOGE', 'USD', 5, '1'),
-  ('mt51', 'SOL',   'Solana',         'SOL',  'USD', 2, '1'),
+  ('mt51', 'BTCUSD',   'Bitcoin/USD',    'BTC',  'USD', 2, '1'),
+  ('mt51', 'ETHUSD',   'Ethereum/USD',   'ETH',  'USD', 2, '1'),
+  ('mt51', 'LTCUSD',   'Litecoin/USD',   'LTC',  'USD', 2, '1'),
+  ('mt51', 'DOGEUSD',  'Dogecoin/USD',   'DOGE', 'USD', 5, '1'),
+  ('mt51', 'XRPUSD',   'Ripple/USD',     'XRP',  'USD', 5, '1'),
   -- === 股指 ===
   ('mt51', 'HK50',   'Hang Seng 50',  'HKD', 'USD', 0, '1'),
   ('mt51', 'NAS100', 'Nasdaq 100',    'USD', 'USD', 1, '1'),
-  ('mt51', 'US30',   'Dow Jones 30',  'USD', 'USD', 0, '1'),
-  ('mt51', 'US500',  'S&P 500',       'USD', 'USD', 2, '1'),
-  ('mt51', 'JPN225', 'Nikkei 225',    'JPY', 'USD', 0, '1'),
-  ('mt51', 'GER30',  'DAX 30',        'EUR', 'USD', 2, '1'),
-  ('mt51', 'CHA50',  'China A50',     'CNH', 'USD', 0, '1');
+  ('mt51', 'DOWJ30', 'Dow Jones 30',  'USD', 'USD', 0, '1'),
+  ('mt51', 'SPX500', 'S&P 500',       'USD', 'USD', 2, '1'),
+  ('mt51', 'JP225',  'Nikkei 225',    'JPY', 'USD', 0, '1'),
+  ('mt51', 'DAX40',  'DAX 40',        'EUR', 'USD', 2, '1'),
+  ('mt51', 'CNA50',  'China A50',     'CNH', 'USD', 0, '1'),
+  -- === 美股 ===
+  ('mt51', 'TSLA.NAS', 'Tesla',        'USD', 'USD', 2, '1'),
+  ('mt51', 'NVDA.NAS', 'NVIDIA',       'USD', 'USD', 2, '1'),
+  ('mt51', 'MSFT.NAS', 'Microsoft',    'USD', 'USD', 2, '1'),
+  ('mt51', 'GOOG.NAS', 'Alphabet',     'USD', 'USD', 2, '1'),
+  ('mt51', 'AAPL.NAS', 'Apple',        'USD', 'USD', 2, '1'),
+  ('mt51', 'AMZN.NAS', 'Amazon',       'USD', 'USD', 2, '1');
 
 -- ================================================================
 -- 5. CRM客户组 (crm_client_group)

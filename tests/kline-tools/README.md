@@ -292,6 +292,44 @@ kline/AUDUSD/1H/AUDUSD_1H_202603080000_202603120300.csv
 
 ---
 
+## 批量导入（全部 CSV 文件）
+
+将 MT5 导出的 `kline/` 目录中所有文件批量导入 MySQL：
+
+```bash
+cd /path/to/kline-tools
+
+find kline -name "*.csv" | sort | while read f; do
+  python3 Mt5ImportAllKline.py "$f" \
+    --target mysql --input-time mt5 \
+    --host localhost --port 3306 --user root --password root --database bladex \
+    --apply
+done 2>&1 | grep -E "MySQL 导入完成|Error|Traceback" | tee /tmp/kline_import.log
+
+echo "=== 导入完成 ==="
+echo "成功: $(grep -c '导入完成' /tmp/kline_import.log) 个文件"
+```
+
+**验证导入结果：**
+
+```sql
+-- 查看各品种各时间刻度的数据量
+SELECT symbol, kline_type, COUNT(*) AS cnt,
+       MIN(FROM_UNIXTIME(kline_time/1000)) AS min_dt,
+       MAX(FROM_UNIXTIME(kline_time/1000)) AS max_dt
+FROM market_symbol_kline
+GROUP BY symbol, kline_type
+ORDER BY symbol, kline_type;
+
+-- 汇总统计
+SELECT COUNT(*) AS total_rows,
+       COUNT(DISTINCT symbol) AS symbols,
+       COUNT(DISTINCT kline_type) AS kline_types
+FROM market_symbol_kline;
+```
+
+---
+
 ## 完整参数说明
 
 ### 通用参数
