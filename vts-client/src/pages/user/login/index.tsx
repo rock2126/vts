@@ -386,13 +386,6 @@ function Login() {
               hiddenBottomLine
               items={tabs}
             />
-            {/* <div className="flex items-center justify-between w-full pb-2">
-          <span>{!isEmailTab ? <FormattedMessage id="common.shoujihaoma" /> : <FormattedMessage id="common.dianziyouxiang" />}</span>
-          <span className="cursor-pointer text-blue" onClick={() => setIsEmailTab(!isEmailTab)}>
-            {isEmailTab ? <FormattedMessage id="common.shoujihaoma" /> : <FormattedMessage id="common.dianziyouxiang" />}
-          </span>
-        </div> */}
-
             {/* 选择国家地区 */}
             {!isLoginTab && <SelectCountryFormItem form={form} defaultAreaCode={defaultAreaCode} />}
 
@@ -405,7 +398,25 @@ function Login() {
                 }}
                 placeholder={intl.formatMessage({ id: 'mt.shurudianziyouxiang' })}
                 required={false}
-                label={<FormattedMessage id="common.dianziyouxiang" />}
+                label={
+                  !oneWay ? (
+                    <div className="flex items-center justify-between w-full">
+                      <FormattedMessage id="common.dianziyouxiang" />
+                      <span
+                        className="cursor-pointer text-sm font-normal"
+                        style={{ color: '#f0a500' }}
+                        onClick={() => {
+                          setIsEmailTab(false)
+                          form.resetFields(['username'])
+                        }}
+                      >
+                        <FormattedMessage id="common.shoujihaoma" />
+                      </span>
+                    </div>
+                  ) : (
+                    <FormattedMessage id="common.dianziyouxiang" />
+                  )
+                }
                 rules={[
                   {
                     required: true,
@@ -421,8 +432,25 @@ function Login() {
               <PhoneSelectFormItem
                 names={['username', 'phoneAreaCode']}
                 form={form}
-                label={<FormattedMessage id="common.shoujihaoma" />}
-                // required={false}
+                label={
+                  !oneWay ? (
+                    <div className="flex items-center justify-between w-full">
+                      <FormattedMessage id="common.shoujihaoma" />
+                      <span
+                        className="cursor-pointer text-sm font-normal"
+                        style={{ color: '#f0a500' }}
+                        onClick={() => {
+                          setIsEmailTab(true)
+                          form.resetFields(['username', 'phoneAreaCode'])
+                        }}
+                      >
+                        <FormattedMessage id="common.dianziyouxiang" />
+                      </span>
+                    </div>
+                  ) : (
+                    <FormattedMessage id="common.shoujihaoma" />
+                  )
+                }
               />
             )}
             <ProFormText.Password
