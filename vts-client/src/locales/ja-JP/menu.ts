@@ -1,0 +1,21 @@
+export default {
+  'menu.myAccount': 'マイアカウント',
+  'menu.deposit': '入金',
+  'menu.depositProcess': '入金手続き',
+  'menu.withdrawal': '出金',
+  'menu.depositAndwithdrawalRecord': '取引履歴',
+  'menu.copyTrading': 'コピートレード',
+  'menu.setting': '設定',
+  'menu.depositWaiting': '入金待ち',
+  'menu.depositWait': '入金待ち',
+  'menu.withdrawalWaiting': '出金待ち',
+  'menu.withdrawalProcess': '出金手続き',
+  'menu.withdrawalPreview': '出金確認',
+  'menu.withdrawalWait': '出金待ち',
+  'menu.depositOtc': '入金手続き',
+  'menu.depositOtcWait': '入金待ち',
+  'menu.depositOtcProcess': '入金手続き',
+  'menu.depositOtcPreview': '入金確認',
+  'menu.recordPayment': '支払い記録',
+  'menu.trade': '取引'
+}

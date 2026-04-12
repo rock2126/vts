@@ -8,7 +8,8 @@ export enum Language {
   'vi-VN' = 'vi-VN', // 越南语
   'id-ID' = 'id-ID', // 印尼语
   'th-TH' = 'th-TH', // 泰语
-  'ms-MY' = 'ms-MY' // 马来语
+  'ms-MY' = 'ms-MY', // 马来语
+  'ja-JP' = 'ja-JP' // 日语
 }
 export const LanguageMap: Record<string, any> = {
   'en-US': {
@@ -29,8 +30,8 @@ export const LanguageMap: Record<string, any> = {
     key: 'zh-TW',
     label: 'ZH',
     name: '繁體中文',
-    icon: '🇨🇳',
-    flagIcon: '/img/webapp/ft_icon.png'
+    icon: '�🇾',
+    flagIcon: '/img/webapp/my_icon.png'
   },
   'zh-CN': {
     key: 'zh-CN',
@@ -59,12 +60,19 @@ export const LanguageMap: Record<string, any> = {
     name: 'Melayu',
     icon: '🇲🇾',
     flagIcon: '/img/webapp/my_icon.png'
+  },
+  'ja-JP': {
+    key: 'ja-JP',
+    label: 'JP',
+    name: '日本語',
+    icon: '🇯🇵',
+    flagIcon: '/img/webapp/jp_icon.png'
   }
 }
 
-export type ILanguage = 'en-US' | 'zh-TW' | 'zh-CN' | 'vi-VN' | 'id-ID' | 'th-TH' | 'ms-MY'
+export type ILanguage = 'en-US' | 'zh-TW' | 'zh-CN' | 'vi-VN' | 'id-ID' | 'th-TH' | 'ms-MY' | 'ja-JP'
 
-export const SUPPORTED_LANGUAGES = ['zh-TW', 'zh-CN', 'en-US', 'vi-VN', 'id-ID', 'th-TH', 'ms-MY']
+export const SUPPORTED_LANGUAGES = ['zh-TW', 'zh-CN', 'en-US', 'vi-VN', 'id-ID', 'th-TH', 'ms-MY', 'ja-JP']
 
 // 传给后台的值，转化一下
 export const LanuageTransformMap: Record<ILanguage, string> = {
@@ -74,7 +82,8 @@ export const LanuageTransformMap: Record<ILanguage, string> = {
   'vi-VN': 'vi-VN',
   'id-ID': 'id-ID',
   'th-TH': 'th-TH',
-  'ms-MY': 'ms-MY'
+  'ms-MY': 'ms-MY',
+  'ja-JP': 'ja-JP'
 }
 
 // 获取k线对应的语言
@@ -86,7 +95,8 @@ export const getTradingViewLng = () => {
     'vi-VN': 'vi', // 越南语
     'id-ID': 'id_ID', // 印尼语
     'th-TH': 'th', // 泰语
-    'ms-MY': 'ms_MY' // 马来语
+    'ms-MY': 'ms_MY', // 马来语
+    'ja-JP': 'ja' // 日语
   }
 
   return langMap[getMaxLocale() as ILanguage] || 'en'
