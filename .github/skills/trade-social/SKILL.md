@@ -10,16 +10,27 @@ description: "VTS 社交交易（trade-social）服务开发指南。Use when: �
 ```
 trade-service/trade-social/
   src/main/java/org/trade/social/
-    api/               ← REST 控制器（后台）
-    service/           ← 业务接口
-    service/impl/      ← 业务实现
+    api/               ← REST 控制器（后台管理接口）
+    controller/        ← REST 控制器（部分前台/通用接口）
+    service/           ← 业务接口（IXxxService）
+    service/impl/      ← 业务实现（XxxServiceImpl）
     mapper/            ← MyBatis Plus Mapper
-    entity/            ← JPA 实体
+                       ← resources/mapper/*.xml（复杂 SQL）
+    entity/            ← JPA 实体（extend TenantEntity / BaseEntity）
     dto/               ← 请求 DTO
-    vo/                ← 响应 VO
-    feign/             ← 跨服务 Feign 客户端
-    mq/                ← MQ 消费者/生产者
+    vo/                ← 响应 VO（vo/admin/, vo/detail/, vo/save/）
+    constants/         ← 常量定义（不用魔法数字）
+    excel/             ← FastExcel 导出模型
+    handler/           ← 特殊业务处理器
+    task/              ← 定时任务（用 task/ 不是 job/）
+    config/            ← Spring @Configuration 配置类
+    config/converter/  ← 类型转换器
+    exception/         ← 自定义异常类
+    wrapper/           ← 结果装配器
+    util/              ← 工具类
 ```
+
+**注意**：trade-social 使用 `task/` 存放定时任务（不是 `job/`），使用 `constants/` 存常量（不是 `enums/`）。
 
 ## 标准开发流程
 
@@ -71,6 +82,7 @@ public boolean createFollow(FollowAddDTO dto) {
 ## 注意事项
 
 - 金额字段用 `BigDecimal`
-- 状态枚举定义在 `enums/` 目录，不用魔法数字
-- MQ 消息类型定义在 `dto/` 中，序列化用 Jackson
-- Excel 导出用 `cn.idev.excel.*`（不用 easyexcel）
+- 常量定义在 `constants/` 目录，不用魔法数字（trade-social 无 `enums/` 目录）
+- 定时任务放 `task/` 目录，不是 `job/`
+- Excel 导出用 `cn.idev.excel.*`（不用 easyexcel / com.alibaba.excel）
+- trade-social **没有** `feign/` 和 `mq/` 目录，跨服务调用通过 HTTP client 实现

@@ -7,24 +7,24 @@ description: "VTS 本地运维操作（Docker Compose）。Use when: 启动/停�
 
 ## Docker Compose 基础设施
 
-配置目录：`script/docker-compose/`
-环境文件：`script/docker-compose/.env`
+配置目录：`deploy/docker-compose/`
+环境文件：`deploy/docker-compose/.env.dev`（开发）/ `.env.test`（测试）/ `.env.prod`（生产）
 
 ```bash
 # 启动开发环境（Nacos + MySQL + Redis）
-docker-compose -f script/docker-compose/docker-compose_dev.yml up -d
+docker compose --env-file deploy/docker-compose/.env.dev -f deploy/docker-compose/docker-compose_dev.yml up -d
 
 # 停止
-docker-compose -f script/docker-compose/docker-compose_dev.yml down
+docker compose --env-file deploy/docker-compose/.env.dev -f deploy/docker-compose/docker-compose_dev.yml down
 
 # 查看状态
-docker-compose -f script/docker-compose/docker-compose_dev.yml ps
+docker compose --env-file deploy/docker-compose/.env.dev -f deploy/docker-compose/docker-compose_dev.yml ps
 
 # 查看特定服务日志
-docker-compose -f script/docker-compose/docker-compose_dev.yml logs -f blade-gateway
+docker compose --env-file deploy/docker-compose/.env.dev -f deploy/docker-compose/docker-compose_dev.yml logs -f blade-gateway
 
 # 重启某个服务
-docker-compose -f script/docker-compose/docker-compose_dev.yml restart blade-auth
+docker compose --env-file deploy/docker-compose/.env.dev -f deploy/docker-compose/docker-compose_dev.yml restart blade-auth
 ```
 
 ---
@@ -49,13 +49,14 @@ docker-compose -f script/docker-compose/docker-compose_dev.yml restart blade-aut
 make docker-build
 
 # 构建单个服务
-mvn clean package docker:build -Ddocker.namespace=vts -pl blade-service/blade-gateway -am
+mvn clean package -pl blade-service/blade-gateway -am -DskipTests
+docker build -t vts/blade-gateway:4.7.0.RELEASE blade-service/blade-gateway/
 
-# 推送镜像到 registry（192.168.5.200:8866）
+# 推送镜像
 make docker-push
 ```
 
-镜像命名格式：`vts/{service}:3.3.1.RELEASE`
+镜像命名格式：`vts/{service}:4.7.0.RELEASE`
 
 ---
 
@@ -96,7 +97,7 @@ docker logs vts-mysql --tail=50
 ```bash
 # 重新构建并重启
 make docker-build
-docker-compose -f script/docker-compose/docker-compose_dev.yml up -d --force-recreate blade-gateway
+docker compose --env-file deploy/docker-compose/.env.dev -f deploy/docker-compose/docker-compose_dev.yml up -d --force-recreate blade-gateway
 ```
 
 ---

@@ -21,6 +21,7 @@ tools: [read, edit, search]
 
 ### Step 1 — 读取现有结构
 - 读取 `{service}/src/main/java/org/trade/{service}/` 目录结构
+  （blade-service 路径为 `blade-service/{service}/src/main/java/org/springblade/{service}/`）
 - 读取一个已有 Controller，了解路由前缀（如 `tradePaymentApi/deposit`）
 - 读取相关 Entity，确认表字段
 - 读取 Service 接口，了解现有方法签名
@@ -49,7 +50,7 @@ IPage<XxxPageVO> selectXxxPage(IPage<XxxPageVO> page, @Param("dto") XxxQueryDTO 
 - 金额用 `BigDecimal`
 
 ### Step 5 — 实现 Controller
-在 `api/XxxApiController.java` 追加方法：
+在 `api/XxxApiController.java` 添加方法（trade-service 用 `api/`，部分服务同时有 `controller/` 和 `api/`）：
 ```java
 @PostMapping("/create")
 @Operation(summary = "新建XXX")
@@ -62,7 +63,15 @@ public R<Long> create(@Valid @RequestBody XxxAddDTO dto) {
 ### Step 6 — 提示编译验证
 提示用户执行：
 ```bash
-make trade-{service}    # 或 make {service}
+# trade-service 单服务
+make trade-{service}        # e.g. make trade-payment, make trade-crm, make trade-social
+
+# blade-service 单服务
+make {service}              # e.g. make gateway, make auth, make system
+
+# 或编译并构建镜像
+make docker-trade-{service} # e.g. make docker-trade-payment
+make docker-{service}       # e.g. make docker-gateway
 ```
 
 ## 约束
@@ -70,3 +79,4 @@ make trade-{service}    # 或 make {service}
 - Excel import 用 `cn.idev.excel.*`
 - 字段策略用 `FieldStrategy.ALWAYS`
 - API 文档注解用 Springdoc v3（`@Tag`, `@Operation`），不用 Swagger 2
+- 无 `feign/`、`mq/` 目录的服务不需要强行创建，按需添加

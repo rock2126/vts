@@ -18,17 +18,28 @@ command=$(echo "$input" | python3 -c "import sys,json; d=json.load(sys.stdin); p
 
 # Destructive patterns to intercept
 PATTERNS=(
-  "kubectl.*delete"
-  "kubectl.*--force"
-  "make k8s-delete"
-  "make docker-clean"
+  # Git destructive
   "git.*reset.*--hard"
   "git.*push.*--force"
+  "git.*clean.*-f"
+  # File system
   "rm -rf"
+  # Database
   "drop table"
   "DROP TABLE"
   "truncate"
   "TRUNCATE"
+  # Docker Compose: stopping/removing environments
+  "docker.compose.*down"
+  "docker-compose.*down"
+  "docker rm -f"
+  "docker rmi"
+  # Make: deep clean or full env teardown
+  "make clean-all"
+  "make docker-clean"
+  # MySQL direct destructive operations
+  "mysql.*-e.*drop"
+  "mysql.*-e.*truncate"
 )
 
 reason=""

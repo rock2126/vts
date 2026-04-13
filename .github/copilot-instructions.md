@@ -19,7 +19,7 @@
 - **语言/框架**: Java 17 + Spring Boot + BladeX 4.7.0
 - **构建工具**: Maven 3 + `make` 封装
 - **版本**: `4.7.0.RELEASE`
-- **前端**: React + TypeScript（`vts-client/`）
+- **前端**: React + TypeScript（`vts-client/` 客户端、`vts-crm-manager/` 后台运营管理）
 
 ### 技术栈
 
@@ -36,6 +36,8 @@
 | API 文档 | Knife4j + Springdoc（@Tag/@Operation） |
 | 跨服务调用 | Spring Cloud Feign |
 | 本地部署 | Docker Compose（`deploy/docker-compose/`） |
+| 前端框架 | UmiJS 4 + Ant Design 5 + Ant Design Pro Components |
+| 前端状态 | ahooks + UmiJS model plugin |
 
 ---
 
@@ -72,7 +74,8 @@ vts/
 │   └── trade-websocket/       # WebSocket 实时推送
 ├── trade-service-api/         # trade-service Feign 接口
 ├── trade-datasource-jar/      # 交易数据源封装
-├── vts-client/          # 前端（React/TypeScript）
+├── vts-client/          # 客户端前端（React/TypeScript + UmiJS + Ant）
+├── vts-crm-manager/     # 后台前端（React/TypeScript + UmiJS + Ant）
 └── deploy/
     ├── docker-compose/        # 本地开发 Docker Compose
     └── sql/                   # SQL 脚本
@@ -288,5 +291,5 @@ private String fieldName;
 ## Docker 镜像
 
 - **namespace**: `vts`
-- 镜像名格式：`vts/{service}:3.3.1.RELEASE`
-- 镜像示例：`vts/blade-gateway:3.3.1.RELEASE`、`vts/trade-payment:3.3.1.RELEASE`
+- 镜像名格式：`vts/{service}:4.7.0.RELEASE`
+- 镜像示例：`vts/blade-gateway:4.7.0.RELEASE`、`vts/trade-payment:4.7.0.RELEASE`

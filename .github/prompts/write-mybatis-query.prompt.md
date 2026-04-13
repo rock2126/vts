@@ -1,5 +1,5 @@
 ---
-description: "为 VTS 服务生成 MyBatis Plus Mapper + XML 查询 + Service 层实现。提供服务名、表名和查询需求。"
+description: "为 VTS 服务生成 MyBatis Plus Mapper 方法 + XML 实现 + Service 层调用。提供服务名、表名和查询需求。触发词: mapper 查询, 写查询, 分页查询, 复杂 SQL, mybatis, mapper xml"
 argument-hint: "服务名、表名、查询描述 (e.g. trade-payment, trade_deposit_order, 按 userId 分页查询状态为 processing 的入金订单)"
 agent: "agent"
 tools: [read, edit, search]

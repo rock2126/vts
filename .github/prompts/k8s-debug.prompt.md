@@ -16,13 +16,13 @@ tools: [execute, read, search]
 ### Step 1 — 容器基本状态
 ```bash
 docker ps | grep $SERVICE
-docker-compose -f script/docker-compose/docker-compose_dev.yml ps $SERVICE
+docker compose --env-file deploy/docker-compose/.env.dev -f deploy/docker-compose/docker-compose_dev.yml ps $SERVICE
 ```
 检查：STATE（Up/Exit/Restarting）、运行时长。
 
 ### Step 2 — 查看容器日志
 ```bash
-docker-compose -f script/docker-compose/docker-compose_dev.yml logs --tail=100 $SERVICE
+docker compose --env-file deploy/docker-compose/.env.dev -f deploy/docker-compose/docker-compose_dev.yml logs --tail=100 $SERVICE
 ```
 重点识别：
 - `Connection refused` → 依赖服务（Nacos/MySQL/Redis）未就绪
@@ -34,7 +34,7 @@ docker-compose -f script/docker-compose/docker-compose_dev.yml logs --tail=100 $
 ### Step 3 — 基础设施检查
 ```bash
 # Nacos
-curl -s http://localhost:8848/actuator/health
+curl -s http://localhost:8848/nacos/actuator/health
 
 # MySQL
 docker ps | grep mysql
@@ -60,7 +60,7 @@ docker images | grep $SERVICE
 ```bash
 make trade-$SERVICE   # 或 make $SERVICE
 make docker-build
-docker-compose -f script/docker-compose/docker-compose_dev.yml up -d --force-recreate $SERVICE
+docker compose --env-file deploy/docker-compose/.env.dev -f deploy/docker-compose/docker-compose_dev.yml up -d --force-recreate $SERVICE
 ```
 
 ## 诊断结论格式

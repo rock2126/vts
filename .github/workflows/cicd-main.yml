@@ -6,8 +6,9 @@ on:
     paths:
       - 'blade-service/**'
       - 'trade-service/**'
+      - 'bladex-framework/**'
       - 'pom.xml'
-      - 'docker-compose-full.yml'
+      - 'deploy/docker-compose/docker-compose_prod.yml'
   pull_request:
     branches: [ main ]
   workflow_dispatch:
@@ -18,7 +19,7 @@ env:
   GCE_INSTANCE: vts-main
   GCE_ZONE: asia-east1-b
   REGISTRY: gcr.io
-  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  IMAGE_VERSION: 4.7.0.RELEASE
 
 jobs:
   build:
@@ -40,66 +41,63 @@ jobs:
             port: 7002
           - name: blade-system
             path: blade-service/blade-system
-            port: 8010
+            port: 8106
           - name: blade-resource
             path: blade-service/blade-resource
-            port: 8012
+            port: 8010
           - name: blade-log
             path: blade-service/blade-log
-            port: 8030
-          - name: blade-develop
-            path: blade-service/blade-develop
-            port: 8020
+            port: 8103
           - name: blade-swagger
             path: blade-service/blade-swagger
-            port: 8021
+            port: 18000
           - name: blade-message
             path: blade-service/blade-message
-            port: 8022
+            port: 8164
           - name: blade-email
             path: blade-service/blade-email
-            port: 8023
+            port: 8301
           # Trade 核心服务
           - name: trade-core
             path: trade-service/trade-core
-            port: 9001
-          - name: trade-market
-            path: trade-service/trade-market
-            port: 9002
-          - name: trade-websocket
-            path: trade-service/trade-websocket
-            port: 9003
-          - name: trade-payment
-            path: trade-service/trade-payment
-            port: 9004
-          - name: trade-agent
-            path: trade-service/trade-agent
-            port: 9005
+            port: 6001
           - name: trade-crm
             path: trade-service/trade-crm
-            port: 9006
+            port: 6002
+          - name: trade-market
+            path: trade-service/trade-market
+            port: 6003
+          - name: trade-websocket
+            path: trade-service/trade-websocket
+            port: 6004
           - name: trade-listener
             path: trade-service/trade-listener
-            port: 9009
+            port: 6005
           - name: trade-social
             path: trade-service/trade-social
-            port: 9007
+            port: 6006
           - name: trade-operation
             path: trade-service/trade-operation
-            port: 9008
+            port: 6007
+          - name: trade-payment
+            path: trade-service/trade-payment
+            port: 6008
           - name: trade-activity
             path: trade-service/trade-activity
-            port: 9010
+            port: 6009
+          - name: trade-agent
+            path: trade-service/trade-agent
+            port: 1001
       fail-fast: false
     
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Set up JDK 8
+      - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
-          java-version: '8'
+          java-version: '17'
           distribution: 'zulu'
           cache: 'maven'
 
@@ -128,45 +126,19 @@ jobs:
       - name: Configure Docker for GCR
         run: gcloud auth configure-docker gcr.io
 
-      - name: Build Docker image
+      - name: Build and Push Docker image
         working-directory: ${{ matrix.service.path }}
         run: |
-          # 查找 JAR 文件
-          JAR_FILE=$(find target -name "*.jar" -not -name "*-sources.jar" | head -n 1)
-          
-          if [ -z "$JAR_FILE" ]; then
-            echo "❌ JAR file not found, skipping..."
-            exit 1
-          fi
-          
-          echo "Found JAR: $JAR_FILE"
-          
-          # 创建 Dockerfile
-          cat > Dockerfile <<'EOF'
-          FROM registry.cn-hangzhou.aliyuncs.com/zhengqing/openjdk:8-jre-alpine
-          LABEL maintainer="vts-team"
-
-          WORKDIR /app
-
-          COPY target/*.jar /app/app.jar
-
-          ENV TZ=Asia/Shanghai
-          RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
-
-          ENV JAVA_OPTS="-Xms512m -Xmx1024m -XX:+UseG1GC -XX:MaxGCPauseMillis=200"
-
-          ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar /app/app.jar"]
-          EOF
-
-          # 构建并推送
           IMAGE_NAME="${{ env.REGISTRY }}/${{ env.GCP_PROJECT_ID }}/${{ matrix.service.name }}"
           
           docker build \
             -t $IMAGE_NAME:${{ github.sha }} \
+            -t $IMAGE_NAME:${{ env.IMAGE_VERSION }} \
             -t $IMAGE_NAME:latest \
             .
           
           docker push $IMAGE_NAME:${{ github.sha }}
+          docker push $IMAGE_NAME:${{ env.IMAGE_VERSION }}
           docker push $IMAGE_NAME:latest
           
           echo "✅ ${{ matrix.service.name }} built and pushed"
@@ -189,10 +161,15 @@ jobs:
       - name: Set up Cloud SDK
         uses: google-github-actions/setup-gcloud@v2
 
-      - name: Upload docker-compose file
+      - name: Upload docker-compose and env files
         run: |
-          gcloud compute scp docker-compose-full.yml \
+          gcloud compute scp deploy/docker-compose/docker-compose_prod.yml \
             ${{ env.GCE_INSTANCE }}:~/docker-compose.yml \
+            --zone=${{ env.GCE_ZONE }} \
+            --project=${{ env.GCP_PROJECT_ID }} \
+            --tunnel-through-iap
+          gcloud compute scp deploy/docker-compose/.env.prod \
+            ${{ env.GCE_INSTANCE }}:~/.env \
             --zone=${{ env.GCE_ZONE }} \
             --project=${{ env.GCP_PROJECT_ID }} \
             --tunnel-through-iap
