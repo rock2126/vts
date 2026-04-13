@@ -420,8 +420,10 @@ export const copyContent = (cotVal: any, title = getIntl().formatMessage({ id: '
 export function toFixed(val: any, num = 2, isTruncateDecimal = true) {
   let value = val || 0
   let precision = num
-  // 防止精度过大
-  if (precision >= 10) {
+  // 防止精度越界（toFixed 要求 0~100）
+  if (precision < 0 || isNaN(precision)) {
+    precision = 0
+  } else if (precision >= 10) {
     precision = 10
   }
   value = parseFloat(value)

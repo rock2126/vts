@@ -478,7 +478,7 @@ export function getCurrentQuote(currentSymbolName?: string) {
   const symbolNewPrice = currentSymbol.symbolNewPrice // 第一口报价信息，只加载一次，不会实时跳动，需要使用ws的覆盖
   const quoteTimeStamp = currentQuote?.priceData?.id || symbolNewPrice?.id // 行情时间戳
 
-  const digits = Number(currentSymbol?.symbolDecimal || 2) // 小数位，默认2
+  const digits = Math.max(0, Number(currentSymbol?.symbolDecimal) || 2) // 小数位，默认2
   // ask是买价，切记ask买价一般都比bid卖价高：卖盘买价（相对于卖价是高价） 加了点差的价格
   let ask = toFixed(Number(currentQuote?.priceData?.sell || symbolNewPrice?.sell || 0), digits, false)
   // bid是卖价：买盘卖价（相对于买价是低价） 没有加点差的价格
@@ -555,7 +555,7 @@ export function getCurrentQuoteV2(
   const symbolNewPrice = currentSymbol.symbolNewPrice // 第一口报价信息，只加载一次，不会实时跳动，需要使用ws的覆盖
   const quoteTimeStamp = currentQuote?.priceData?.id || symbolNewPrice?.id // 行情时间戳
 
-  const digits = Number(currentSymbol?.symbolDecimal || 2) // 小数位，默认2
+  const digits = Math.max(0, Number(currentSymbol?.symbolDecimal) || 2) // 小数位，默认2
   // ask是买价，切记ask买价一般都比bid卖价高：卖盘买价（相对于卖价是高价） 加了点差的价格
   let ask = toFixed(Number(currentQuote?.priceData?.sell || symbolNewPrice?.sell || 0), digits, false)
   // bid是卖价：买盘卖价（相对于买价是低价） 没有加点差的价格
