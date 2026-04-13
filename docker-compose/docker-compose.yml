@@ -1,0 +1,370 @@
+services:
+
+  ####################################################################################################
+  ###=================================  以下为BladeX服务模块  ========================================###
+  ####################################################################################################
+
+  blade-gateway:
+    image: "vts/blade-gateway:4.7.0.RELEASE"
+    hostname: "blade-gateway"
+    container_name: "blade-gateway"
+    environment:
+      - TZ=Asia/Shanghai
+    command:
+      - --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      - --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      - --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./logs/blade-gateway:/logs
+    privileged: true
+    restart: always
+    network_mode: "host"
+
+  blade-admin:
+    image: "vts/blade-admin:4.7.0.RELEASE"
+    hostname: "blade-admin"
+    container_name: "blade-admin"
+    environment:
+      - TZ=Asia/Shanghai
+    command:
+      - --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      - --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      - --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./logs/blade-admin:/logs
+    privileged: true
+    restart: always
+    network_mode: "host"
+
+  blade-auth:
+    image: "vts/blade-auth:4.7.0.RELEASE"
+    hostname: "blade-auth"
+    container_name: "blade-auth"
+    environment:
+      - TZ=Asia/Shanghai
+    command:
+      - --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      - --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      - --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./logs/blade-auth:/logs
+    privileged: true
+    restart: always
+    network_mode: "host"
+
+  blade-log:
+    image: "vts/blade-log:4.7.0.RELEASE"
+    hostname: "blade-log"
+    container_name: "blade-log"
+    environment:
+      - TZ=Asia/Shanghai
+    command:
+      - --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      - --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      - --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./logs/blade-log:/logs
+    privileged: true
+    restart: always
+    network_mode: "host"
+
+  blade-resource:
+    image: "vts/blade-resource:4.7.0.RELEASE"
+    hostname: "blade-resource"
+    container_name: "blade-resource"
+    environment:
+      - TZ=Asia/Shanghai
+    command:
+      - --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      - --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      - --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./logs/blade-resource:/logs
+    privileged: true
+    restart: always
+    network_mode: "host"
+
+  blade-system:
+    image: "vts/blade-system:4.7.0.RELEASE"
+    hostname: "blade-system"
+    container_name: "blade-system"
+    environment:
+      - TZ=Asia/Shanghai
+    command:
+      - --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      - --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      - --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./logs/blade-system:/logs
+    privileged: true
+    restart: always
+    network_mode: "host"
+
+  blade-email:
+    image: "vts/blade-email:4.7.0.RELEASE"
+    hostname: "blade-email"
+    container_name: "blade-email"
+    environment:
+      - TZ=Asia/Shanghai
+    command:
+      - --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      - --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      - --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./logs/blade-email:/logs
+    privileged: true
+    restart: always
+    network_mode: "host"
+
+  blade-message:
+    image: "vts/blade-message:4.7.0.RELEASE"
+    hostname: "blade-message"
+    container_name: "blade-message"
+    environment:
+      - TZ=Asia/Shanghai
+    command:
+      - --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      - --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      - --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./logs/blade-message:/logs
+    privileged: true
+    restart: always
+    network_mode: "host"
+
+  blade-swagger:
+    image: "vts/blade-swagger:4.7.0.RELEASE"
+    hostname: "blade-swagger"
+    container_name: "blade-swagger"
+    environment:
+      - TZ=Asia/Shanghai
+    command:
+      - --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      - --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      - --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./logs/blade-swagger:/logs
+    privileged: true
+    restart: always
+    network_mode: "host"
+
+  ####################################################################################################
+  ###=================================  以下为交易平台服务模块  ======================================###
+  ####################################################################################################
+
+  trade-core:
+    image: "vts/trade-core:4.7.0.RELEASE"
+    hostname: "trade-core"
+    container_name: "trade-core"
+    environment:
+      - TZ=Asia/Shanghai
+    command:
+      - --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      - --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      - --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./logs/trade-core:/logs
+    privileged: true
+    restart: always
+    network_mode: "host"
+
+  trade-crm:
+    image: "vts/trade-crm:4.7.0.RELEASE"
+    hostname: "trade-crm"
+    container_name: "trade-crm"
+    environment:
+      - TZ=Asia/Shanghai
+    command:
+      - --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      - --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      - --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./logs/trade-crm:/logs
+    privileged: true
+    restart: always
+    network_mode: "host"
+
+  trade-market:
+    image: "vts/trade-market:4.7.0.RELEASE"
+    hostname: "trade-market"
+    container_name: "trade-market"
+    environment:
+      - TZ=Asia/Shanghai
+    command:
+      - --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      - --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      - --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./logs/trade-market:/logs
+    privileged: true
+    restart: always
+    network_mode: "host"
+
+  trade-websocket:
+    image: "vts/trade-websocket:4.7.0.RELEASE"
+    hostname: "trade-websocket"
+    container_name: "trade-websocket"
+    environment:
+      - TZ=Asia/Shanghai
+    command:
+      - --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      - --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      - --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./logs/trade-websocket:/logs
+    privileged: true
+    restart: always
+    network_mode: "host"
+
+  trade-social:
+    image: "vts/trade-social:4.7.0.RELEASE"
+    hostname: "trade-social"
+    container_name: "trade-social"
+    environment:
+      - TZ=Asia/Shanghai
+    command:
+      - --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      - --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      - --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./logs/trade-social:/logs
+    privileged: true
+    restart: always
+    network_mode: "host"
+
+  trade-operation:
+    image: "vts/trade-operation:4.7.0.RELEASE"
+    hostname: "trade-operation"
+    container_name: "trade-operation"
+    environment:
+      - TZ=Asia/Shanghai
+    command:
+      - --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      - --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      - --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./logs/trade-operation:/logs
+    privileged: true
+    restart: always
+    network_mode: "host"
+
+  trade-payment:
+    image: "vts/trade-payment:4.7.0.RELEASE"
+    hostname: "trade-payment"
+    container_name: "trade-payment"
+    environment:
+      - TZ=Asia/Shanghai
+    command:
+      - --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      - --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      - --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./logs/trade-payment:/logs
+    privileged: true
+    restart: always
+    network_mode: "host"
+
+  trade-listener:
+    image: "vts/trade-listener:4.7.0.RELEASE"
+    hostname: "trade-listener"
+    container_name: "trade-listener"
+    environment:
+      - TZ=Asia/Shanghai
+    command:
+      - --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      - --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      - --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./logs/trade-listener:/logs
+    privileged: true
+    restart: always
+    network_mode: "host"
+
+  trade-activity:
+    image: "vts/trade-activity:4.7.0.RELEASE"
+    hostname: "trade-activity"
+    container_name: "trade-activity"
+    environment:
+      - TZ=Asia/Shanghai
+    command:
+      - --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      - --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      - --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./logs/trade-activity:/logs
+    privileged: true
+    restart: always
+    network_mode: "host"
+
+  trade-agent:
+    image: "vts/trade-agent:4.7.0.RELEASE"
+    hostname: "trade-agent"
+    container_name: "trade-agent"
+    environment:
+      - TZ=Asia/Shanghai
+    command:
+      - --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      - --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      - --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./logs/trade-agent:/logs
+    privileged: true
+    restart: always
+    network_mode: "host"

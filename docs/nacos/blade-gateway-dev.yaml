@@ -2,126 +2,252 @@
   {
     "id": "desk-route",
     "order": 0,
-    "predicates": [{"name": "Path", "args": {"pattern": "/blade-desk/**"}}],
+    "predicates": [
+      {
+        "name": "Path",
+        "args": {
+          "pattern": "/blade-desk/**"
+        }
+      }
+    ],
     "filters": [],
     "uri": "lb://blade-desk-me"
   },
   {
     "id": "example-route",
     "order": 0,
-    "predicates": [{"name": "Path", "args": {"pattern": "/example"}}],
+    "predicates": [
+      {
+        "name": "Path",
+        "args": {
+          "pattern": "/example"
+        }
+      }
+    ],
     "filters": [],
     "uri": "http://www.example.com"
   },
   {
     "id": "blade-message-route",
     "order": 0,
-    "predicates": [{"name": "Path", "args": {"pattern": "/blade-message/**"}}],
+    "predicates": [
+      {
+        "name": "Path",
+        "args": {
+          "pattern": "/blade-message/**"
+        }
+      }
+    ],
     "filters": [],
     "uri": "lb://blade-message"
   },
   {
     "id": "blade-admin-route",
     "order": 0,
-    "predicates": [{"name": "Path", "args": {"pattern": "/blade-admin/**"}}],
+    "predicates": [
+      {
+        "name": "Path",
+        "args": {
+          "pattern": "/blade-admin/**"
+        }
+      }
+    ],
     "filters": [],
     "uri": "lb://blade-admin"
   },
   {
     "id": "blade-swagger-route",
     "order": 0,
-    "predicates": [{"name": "Path", "args": {"pattern": "/blade-swagger/**"}}],
+    "predicates": [
+      {
+        "name": "Path",
+        "args": {
+          "pattern": "/blade-swagger/**"
+        }
+      }
+    ],
     "filters": [],
     "uri": "lb://blade-swagger"
   },
   {
     "id": "blade-log-route",
     "order": 0,
-    "predicates": [{"name": "Path", "args": {"pattern": "/blade-log/**"}}],
+    "predicates": [
+      {
+        "name": "Path",
+        "args": {
+          "pattern": "/blade-log/**"
+        }
+      }
+    ],
     "filters": [],
     "uri": "lb://blade-log"
   },
   {
     "id": "blade-system-route",
     "order": 0,
-    "predicates": [{"name": "Path", "args": {"pattern": "/blade-system/**"}}],
+    "predicates": [
+      {
+        "name": "Path",
+        "args": {
+          "pattern": "/blade-system/**"
+        }
+      }
+    ],
     "filters": [],
     "uri": "lb://blade-system"
   },
   {
     "id": "blade-auth-route",
     "order": 0,
-    "predicates": [{"name": "Path", "args": {"pattern": "/blade-auth/**"}}],
+    "predicates": [
+      {
+        "name": "Path",
+        "args": {
+          "pattern": "/blade-auth/**"
+        }
+      }
+    ],
     "filters": [],
     "uri": "lb://blade-auth"
   },
   {
     "id": "blade-resource-route",
     "order": 0,
-    "predicates": [{"name": "Path", "args": {"pattern": "/blade-resource/**"}}],
+    "predicates": [
+      {
+        "name": "Path",
+        "args": {
+          "pattern": "/blade-resource/**"
+        }
+      }
+    ],
     "filters": [],
     "uri": "lb://blade-resource"
   },
   {
     "id": "blade-email-route",
     "order": 0,
-    "predicates": [{"name": "Path", "args": {"pattern": "/blade-email/**"}}],
+    "predicates": [
+      {
+        "name": "Path",
+        "args": {
+          "pattern": "/blade-email/**"
+        }
+      }
+    ],
     "filters": [],
     "uri": "lb://blade-email"
   },
   {
     "id": "trade-crm-route",
     "order": 0,
-    "predicates": [{"name": "Path", "args": {"pattern": "/trade-crm/**"}}],
+    "predicates": [
+      {
+        "name": "Path",
+        "args": {
+          "pattern": "/trade-crm/**"
+        }
+      }
+    ],
     "filters": [],
     "uri": "lb://trade-crm"
   },
   {
     "id": "trade-core-route",
     "order": 0,
-    "predicates": [{"name": "Path", "args": {"pattern": "/trade-core/**"}}],
+    "predicates": [
+      {
+        "name": "Path",
+        "args": {
+          "pattern": "/trade-core/**"
+        }
+      }
+    ],
     "filters": [],
     "uri": "lb://trade-core"
   },
   {
     "id": "trade-market-route",
     "order": 0,
-    "predicates": [{"name": "Path", "args": {"pattern": "/trade-market/**"}}],
+    "predicates": [
+      {
+        "name": "Path",
+        "args": {
+          "pattern": "/trade-market/**"
+        }
+      }
+    ],
     "filters": [],
     "uri": "lb://trade-market"
   },
   {
     "id": "trade-payment-route",
     "order": 0,
-    "predicates": [{"name": "Path", "args": {"pattern": "/trade-payment/**"}}],
+    "predicates": [
+      {
+        "name": "Path",
+        "args": {
+          "pattern": "/trade-payment/**"
+        }
+      }
+    ],
     "filters": [],
     "uri": "lb://trade-payment"
   },
   {
     "id": "trade-listener-route",
     "order": 0,
-    "predicates": [{"name": "Path", "args": {"pattern": "/trade-listener/**"}}],
+    "predicates": [
+      {
+        "name": "Path",
+        "args": {
+          "pattern": "/trade-listener/**"
+        }
+      }
+    ],
     "filters": [],
     "uri": "lb://trade-listener"
   },
   {
     "id": "trade-social-route",
     "order": 0,
-    "predicates": [{"name": "Path", "args": {"pattern": "/trade-social/**"}}],
+    "predicates": [
+      {
+        "name": "Path",
+        "args": {
+          "pattern": "/trade-social/**"
+        }
+      }
+    ],
     "filters": [],
     "uri": "lb://trade-social"
   },
   {
     "id": "trade-operation-route",
     "order": 0,
-    "predicates": [{"name": "Path", "args": {"pattern": "/trade-operation/**"}}],
+    "predicates": [
+      {
+        "name": "Path",
+        "args": {
+          "pattern": "/trade-operation/**"
+        }
+      }
+    ],
     "filters": [],
     "uri": "lb://trade-operation"
   },
   {
     "id": "trade-websocket-route",
     "order": 0,
-    "predicates": [{"name": "Path", "args": {"pattern": "/trade-websocket/**"}}],
+    "predicates": [
+      {
+        "name": "Path",
+        "args": {
+          "pattern": "/trade-websocket/**"
+        }
+      }
+    ],
     "filters": [],
     "uri": "lb://trade-websocket"
   }
