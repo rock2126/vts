@@ -513,3 +513,14 @@ INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `so
 VALUES ('1942877427503808517', '1942877427503808514', 'website_delete', '删除', 'delete', '/api/vts/website/remove', 'delete', 3, 2, 3, 1, NULL, 0);
 INSERT INTO `blade_menu`(`id`, `parent_id`, `code`, `name`, `alias`, `path`, `source`, `sort`, `category`, `action`, `is_open`, `remark`, `is_deleted`)
 VALUES ('1942877427503808518', '1942877427503808514', 'website_view', '查看', 'view', '/resource/website/view', 'file-text', 4, 2, 2, 1, NULL, 0);
+
+-- 修复美股品种 symbol_conf_id 为空导致 trade-core 启动 NPE 问题【2026-04-14】
+-- trade_symbols 里6个美股品种缺少 symbol_conf_id，导致账户组品种配置也为 NULL，启动时 NPE
+UPDATE trade_symbols SET symbol_conf_id = 1848202215108427778
+WHERE symbol IN ('TSLA.NAS','NVDA.NAS','MSFT.NAS','GOOG.NAS','AAPL.NAS','AMZN.NAS')
+  AND symbol_conf_id IS NULL;
+
+UPDATE trade_account_group_symbols SET symbol_conf_id = 1848202215108427778
+WHERE symbols IN ('TSLA.NAS','NVDA.NAS','MSFT.NAS','GOOG.NAS','AAPL.NAS','AMZN.NAS')
+  AND symbol_conf_id IS NULL
+  AND is_deleted = 0;
