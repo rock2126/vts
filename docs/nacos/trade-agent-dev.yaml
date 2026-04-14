@@ -1,0 +1,12 @@
+# trade-agent 开发环境配置
+# 数据源/Redis/RabbitMQ 从公共 blade-dev.yaml 继承，无需重复配置
+
+register:
+  code: 123456
+  # 注册方式：1=手机，2=邮箱
+  type: 2
+
+blade:
+  secure:
+    skip-url:
+      - /agentApi/**
