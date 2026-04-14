@@ -22,11 +22,11 @@ export default function SelectCountryFormItem({ form, height = 49, placeholder, 
   useEffect(() => {
     // validateNonEmptyFields(form)
     if (option?.['data-item']) {
-      const label = intl.locale === 'zh-TW' ? option['data-item'].nameCn : option['data-item'].nameEn
+      const label = intl.locale === 'zh-CN' ? option['data-item'].nameCn : intl.locale === 'zh-TW' ? (option['data-item'].nameTw || option['data-item'].nameCn) : option['data-item'].nameEn
       form.setFieldValue('countryName', label)
       form.setFieldValue('country', option['data-item']?.abbr) // 国家简称
     } else if (defaultAreaCode) {
-      form.setFieldValue('countryName', intl.locale === 'zh-TW' ? defaultAreaCode?.nameCn : defaultAreaCode?.nameEn || '')
+      form.setFieldValue('countryName', intl.locale === 'zh-CN' ? defaultAreaCode?.nameCn : intl.locale === 'zh-TW' ? (defaultAreaCode?.nameTw || defaultAreaCode?.nameCn) : defaultAreaCode?.nameEn || '')
       form.setFieldValue('country', defaultAreaCode?.abbr || '')
     }
   }, [intl.locale, option, defaultAreaCode])

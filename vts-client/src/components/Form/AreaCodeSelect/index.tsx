@@ -57,7 +57,7 @@ export default function AreaCodeSelect({
     ?.map((v: AreaCodeItem) => {
       const areaNameZh = v.nameCn
       const areaName = v.nameEn
-      const label = lng === 'zh-TW' ? areaNameZh : areaName || areaNameZh
+      const label = lng === 'zh-CN' ? areaNameZh : lng === 'zh-TW' ? (v.nameTw || areaNameZh) : areaName || areaNameZh
       return {
         ...v,
         label,
@@ -183,11 +183,11 @@ export default function AreaCodeSelect({
           renderSelectItem={({ items, selectedLabel }) => {
             // @ts-ignore
             const item = options?.find((v: AreaCodeItem) => {
-              const label = lng === 'zh-TW' ? v.nameCn : v.nameEn
+              const label = lng === 'zh-CN' ? v.nameCn : lng === 'zh-TW' ? (v.nameTw || v.nameCn) : v.nameEn
               return label === selectedLabel
             }) as AreaCodeItem
 
-            const label = lng === 'zh-TW' ? item?.nameCn : item?.nameEn
+            const label = lng === 'zh-CN' ? item?.nameCn : lng === 'zh-TW' ? (item?.nameTw || item?.nameCn) : item?.nameEn
             return <span className="text-main">{item.areaCode}</span>
           }}
           showSearch
