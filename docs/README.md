@@ -922,10 +922,31 @@ docker restart trade-core
 # 测试连接
 ssh -o ConnectTimeout=8 -o StrictHostKeyChecking=no -i ~/.ssh/id_ed25519_vts ec2-user@13.215.120.134 "echo ok"
 
-# 启动隧道（10319 + 10320）
-ssh -N -f -i ~/.ssh/id_ed25519_vts -L 10320:147.160.254.6:10320 ec2-user@13.215.120.134 && \
-ssh -N -f -i ~/.ssh/id_ed25519_vts -L 10319:147.160.254.6:10319 ec2-user@13.215.120.134 && \
+# 重建隧道（先杀旧进程，再启动 10319 + 10320）
+pkill -f "ssh.*10320:147.160.254.6:10320.*13.215.120.134" || true
+pkill -f "ssh.*10319:147.160.254.6:10319.*13.215.120.134" || true
+
+ssh -N -f -i ~/.ssh/id_ed25519_vts \
+  -o ExitOnForwardFailure=yes \
+  -o ServerAliveInterval=30 \
+  -o ServerAliveCountMax=3 \
+  -o StrictHostKeyChecking=no \
+  -L 10320:147.160.254.6:10320 \
+  ec2-user@13.215.120.134 && \
+ssh -N -f -i ~/.ssh/id_ed25519_vts \
+  -o ExitOnForwardFailure=yes \
+  -o ServerAliveInterval=30 \
+  -o ServerAliveCountMax=3 \
+  -o StrictHostKeyChecking=no \
+  -L 10319:147.160.254.6:10319 \
+  ec2-user@13.215.120.134 && \
 echo "tunnels started"
+
+# 本地验活
+lsof -nP -iTCP:10319 -sTCP:LISTEN
+lsof -nP -iTCP:10320 -sTCP:LISTEN
+nc -zvw2 127.0.0.1 10319
+nc -zvw2 127.0.0.1 10320
 ```
 
 ### 端口说明
