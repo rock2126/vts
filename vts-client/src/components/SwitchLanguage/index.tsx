@@ -44,14 +44,9 @@ export default function SwitchLanguage({ isAdmin = true, isTrade = false, theme 
       const localeObj = LanguageMap[key]
       return {
         key,
-        style: { minWidth: '180px', color: 'var(--color-text-primary)' },
+        style: { minWidth: '140px', padding: '2px 12px', color: 'var(--color-text-primary)' },
         label: (
           <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            {localeObj?.flagIcon ? (
-              <img src={localeObj.flagIcon} style={{ width: 22, height: 16, borderRadius: 2, objectFit: 'cover', flexShrink: 0 }} />
-            ) : (
-              <span role="img">{localeObj?.icon || '🌐'}</span>
-            )}
             {localeObj?.name || localeObj?.label || key}
           </span>
         )

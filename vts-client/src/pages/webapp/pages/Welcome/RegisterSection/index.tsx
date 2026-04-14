@@ -243,7 +243,7 @@ const _Section: ForwardRefRenderFunction<TypeSection, Props> = (
           }}
         >
           <TextField
-            value={areaCodeItem ? `${locale === 'zh-TW' ? areaCodeItem?.nameCn : areaCodeItem?.nameEn}` : ''}
+            value={areaCodeItem ? `${locale === 'zh-CN' ? areaCodeItem?.nameCn : locale === 'zh-TW' ? (areaCodeItem?.nameTw || areaCodeItem?.nameCn) : areaCodeItem?.nameEn}` : ''}
             label={t('pages.login.Residence Country')}
             height={50}
             readOnly

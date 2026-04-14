@@ -34,7 +34,7 @@ const renderList = (listData: Common.AreaCodeItem[], onPress: (item: Common.Area
       {listData.map((item: Common.AreaCodeItem, index: number) => {
         // const title = locale === 'zh-TW' ? item.nameCn : item.nameEn
         // const isActive = current.id === item.id
-        const title = locale === 'zh-TW' ? `${item.nameCn} ${item.areaCode} ` : `${item.nameEn} ${item.areaCode}`
+        const title = locale === 'zh-CN' ? `${item.nameCn} ${item.areaCode}` : locale === 'zh-TW' ? `${item.nameTw || item.nameCn} ${item.areaCode}` : `${item.nameEn} ${item.areaCode}`
 
         const isActive = current.id === item.id
         // @ts-ignore
@@ -93,7 +93,7 @@ const Children = observer(
 
       return (
         list?.filter((item) => {
-          const title = locale === 'zh-TW' ? item.nameCn : item.nameEn
+          const title = locale === 'zh-CN' ? item.nameCn : locale === 'zh-TW' ? (item.nameTw || item.nameCn) : item.nameEn
           return title.toLowerCase().includes(searchValue.toLowerCase()) || item.areaCode.toLowerCase().includes(searchValue.toLowerCase())
         }) ?? []
       )
