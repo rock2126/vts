@@ -191,7 +191,7 @@ docker-push: ## 推送 Docker 镜像到仓库
 
 # ==================== Docker Compose 路径 ====================
 COMPOSE_FILE := deploy/docker-compose/docker-compose_dev.yml
-DOCKER_COMPOSE := docker-compose -f $(COMPOSE_FILE)
+DOCKER_COMPOSE := docker compose -p vts-projects -f $(COMPOSE_FILE)
 
 # ==================== Blade 服务镜像构建（单服务）====================
 # 用法: make docker-{服务名}   例: make docker-gateway  make docker-auth
