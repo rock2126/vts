@@ -219,6 +219,18 @@ VALUES
   ('mt51', 'AAPL.NAS', 'Apple',        'USD', 'USD', 2, '1'),
   ('mt51', 'AMZN.NAS', 'Amazon',       'USD', 'USD', 2, '1');
 
+-- 初始化后将美股排序调整到列表最后
+UPDATE trade_symbols
+SET sort_num = CASE symbol
+  WHEN 'TSLA.NAS' THEN 308
+  WHEN 'NVDA.NAS' THEN 309
+  WHEN 'MSFT.NAS' THEN 310
+  WHEN 'GOOG.NAS' THEN 311
+  WHEN 'AAPL.NAS' THEN 312
+  WHEN 'AMZN.NAS' THEN 313
+END
+WHERE symbol IN ('TSLA.NAS','NVDA.NAS','MSFT.NAS','GOOG.NAS','AAPL.NAS','AMZN.NAS');
+
 -- ================================================================
 -- 5. CRM客户组 (crm_client_group)
 --    kyc_auth:      '0'=无认证, '10'=上传信息审核
