@@ -110,7 +110,7 @@
         select distinct vsp.*, sc.*, ag.id as account_group_id from trade_account_group ag
         left join trade_account_group_symbols ags on ag.id = ags.account_group_id and ags.is_deleted = 0
         cross join view_symbol_path vsp on vsp.symbol_path like REPLACE(ags.symbols, '*', '%') or vsp.symbol = ags.symbols
-        left join trade_symbol_conf as sc on ags.symbol_conf_id = sc.id and ags.is_default = 0
+        left join trade_symbol_conf as sc on ags.symbol_conf_id = sc.id
         where vsp.is_deleted = 0 and vsp.status != '0' AND ag.is_deleted = 0
         <if test="accountGroupId != null">
             and ag.id = #{accountGroupId}
