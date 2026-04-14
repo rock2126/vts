@@ -799,6 +799,74 @@ services:
       vts_dev_net:
         ipv4_address: 172.36.0.87
 
+  trade-activity:
+    image: "vts/trade-activity:4.7.0.RELEASE"
+    container_name: "trade-activity"
+    hostname: "trade-activity"
+    environment:
+      - TZ=Asia/Shanghai
+      - SPRING_PROFILES_ACTIVE=dev
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
+      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
+    depends_on:
+      vts-nacos:
+        condition: service_healthy
+      vts-mysql:
+        condition: service_healthy
+      vts-redis:
+        condition: service_healthy
+      vts-rabbitmq:
+        condition: service_healthy
+    privileged: true
+    restart: always
+    volumes:
+      - ./logs/trade-activity:/logs
+    expose:
+      - "6009"
+      - "20090"
+    ports:
+      - 6009:6009
+      - 20090:20090
+    networks:
+      vts_dev_net:
+        ipv4_address: 172.36.0.88
+
+  trade-agent:
+    image: "vts/trade-agent:4.7.0.RELEASE"
+    container_name: "trade-agent"
+    hostname: "trade-agent"
+    environment:
+      - TZ=Asia/Shanghai
+      - SPRING_PROFILES_ACTIVE=dev
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
+      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
+    depends_on:
+      vts-nacos:
+        condition: service_healthy
+      vts-mysql:
+        condition: service_healthy
+      vts-redis:
+        condition: service_healthy
+      vts-rabbitmq:
+        condition: service_healthy
+    privileged: true
+    restart: always
+    volumes:
+      - ./logs/trade-agent:/logs
+    expose:
+      - "6010"
+      - "20100"
+    ports:
+      - 6010:6010
+      - 20100:20100
+    networks:
+      vts_dev_net:
+        ipv4_address: 172.36.0.89
+
   ####################################################################################################
   ###=================================  以下为数据源服务模块  =====================================###
   ####################################################################################################
