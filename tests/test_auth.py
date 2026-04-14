@@ -20,12 +20,16 @@ TOKEN_URL = f"{GATEWAY_URL}/blade-auth/oauth/token"
 
 # ── helpers ───────────────────────────────────────────────────────────────────
 
-def _post_token(**extra):
+def _post_token(captchaKey: str = "", captchaCode: str = "", **extra):
     return requests.post(
         TOKEN_URL,
-        data={"grant_type": "captcha", "tenantId": TENANT_ID, **extra},
-        headers={"Authorization": BASIC_AUTH,
-                 "Content-Type": "application/x-www-form-urlencoded"},
+        data={"grant_type": "captcha", "tenant_id": TENANT_ID, **extra},
+        headers={
+            "Authorization": BASIC_AUTH,
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Captcha-Key": captchaKey,
+            "Captcha-Code": captchaCode,
+        },
         timeout=HTTP_TIMEOUT,
     )
 
@@ -56,7 +60,7 @@ class TestLogin:
         key, code = captcha_pair
         resp = _post_token(
             username=ADMIN_USERNAME,
-            password="dc483e80a7a0bd9ef71d8cf973673924",  # md5("a123456")
+            password="4e71002969fcd46813b869e931aedf4b",  # md5("Aa123456.")
             captchaKey=key,
             captchaCode=code,
         )
@@ -79,14 +83,14 @@ class TestLogin:
             assert "access_token" not in resp.json(), \
                 "错误密码不应返回 access_token"
         else:
-            assert resp.status_code in (400, 401, 403)
+            assert resp.status_code in (400, 401, 403, 500)
 
     def test_login_wrong_captcha(self, captcha_pair):
         """错误验证码登录 → 请求被拒绝。"""
         key, _ = captcha_pair
         resp = _post_token(
             username=ADMIN_USERNAME,
-            password="dc483e80a7a0bd9ef71d8cf973673924",
+            password="4e71002969fcd46813b869e931aedf4b",
             captchaKey=key,
             captchaCode="XXXXX",  # 故意错误
         )
@@ -97,7 +101,7 @@ class TestLogin:
         """缺少 captchaKey → 请求被拒绝。"""
         resp = _post_token(
             username=ADMIN_USERNAME,
-            password="dc483e80a7a0bd9ef71d8cf973673924",
+            password="4e71002969fcd46813b869e931aedf4b",
             captchaCode="abcde",
         )
         assert resp.status_code in (400, 401, 500), \

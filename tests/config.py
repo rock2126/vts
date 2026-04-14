@@ -30,7 +30,7 @@ BASIC_AUTH = os.getenv(
 ADMIN_USERNAME = os.getenv("VTS_ADMIN_USERNAME", "admin")
 ADMIN_PASSWORD_MD5 = os.getenv(
     "VTS_ADMIN_PASSWORD_MD5",
-    "dc483e80a7a0bd9ef71d8cf973673924",  # md5("a123456")
+    "4e71002969fcd46813b869e931aedf4b",  # md5("Aa123456.")
 )
 TENANT_ID = os.getenv("VTS_TENANT_ID", "000000")
 

@@ -252,7 +252,11 @@ public class ManagerServiceImpl extends ServiceImpl<ManagerMapper, ManagerEntity
 	@Override
 	public Boolean userId(Long userId) {
 		R<User> userR= userClient.userInfoById(userId);
-		if(userR.getData().getGoogleStatus().equals(1)){
+		if(userR.getData() == null) {
+			return false;
+		}
+		Integer googleStatus = userR.getData().getGoogleStatus();
+		if(googleStatus != null && googleStatus.equals(1)){
 			return true;
 		}
 		return false;

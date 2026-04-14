@@ -40,15 +40,15 @@ def _login(base_url: str, captcha_key: str, captcha_code: str) -> str:
         f"{base_url}/blade-auth/oauth/token",
         data={
             "grant_type": "captcha",
-            "tenantId": TENANT_ID,
+            "tenant_id": TENANT_ID,
             "username": ADMIN_USERNAME,
             "password": ADMIN_PASSWORD_MD5,
-            "captchaKey": captcha_key,
-            "captchaCode": captcha_code,
         },
         headers={
             "Authorization": BASIC_AUTH,
             "Content-Type": "application/x-www-form-urlencoded",
+            "Captcha-Key": captcha_key,
+            "Captcha-Code": captcha_code,
         },
         timeout=HTTP_TIMEOUT,
     )
