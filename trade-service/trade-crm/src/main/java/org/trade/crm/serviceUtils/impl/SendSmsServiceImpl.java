@@ -151,9 +151,9 @@ public class SendSmsServiceImpl implements ISendSmsService {
 	}
 
 	@Override
-	public void sendRegisterMsg(String uid,Long userId) {
+	public void sendRegisterMsg(String emailOrPhone, Long userId) {
 		JSONObject jsonParam = new JSONObject();
-		jsonParam.put("userUid", uid);
+		jsonParam.put("userUid", emailOrPhone);
 		TemplateMessageVO templateMessage = new TemplateMessageVO(userId, MessagePushEnum.REGISTER.getCode(), jsonParam.toJSONString());
 		rabbitTemplate.convertAndSend(RabbitMqConstant.MESSAGE_SEND_TEMPLATE_QUEUE, JSON.toJSONString(templateMessage));
 	}

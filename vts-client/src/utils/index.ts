@@ -464,6 +464,34 @@ export function truncateDecimal(number: any, digits?: number) {
  * @param num 左右字符保留多少位展示
  * @returns
  */
+/**
+ * 脱敏展示手机号/邮箱/account
+ * - 手机号（>=7位纯数字或含区号）：137****8888
+ * - 邮箱：abc***@example.com
+ * - 其他：前后各保留 num 位
+ */
+export function maskUserIdentifier(phone?: string, email?: string, account?: string): string {
+  if (phone) {
+    // 仅取纯数字部分做脱敏（支持带区号如+86）
+    const digits = phone.replace(/\D/g, '')
+    if (digits.length >= 7) {
+      return digits.slice(0, 3) + '****' + digits.slice(-4)
+    }
+    return phone
+  }
+  if (email) {
+    const atIdx = email.indexOf('@')
+    if (atIdx > 1) {
+      const local = email.slice(0, atIdx)
+      const domain = email.slice(atIdx)
+      const visible = local.length <= 3 ? local[0] : local.slice(0, 3)
+      return visible + '***' + domain
+    }
+    return email
+  }
+  return account ? String(account) : ''
+}
+
 export function hiddenCenterPartStr(str: any, num = 6) {
   if (!str) return ''
   const reg = new RegExp(`^(.{${num}}).*(.{${num}})$`)

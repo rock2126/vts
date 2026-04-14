@@ -35,5 +35,5 @@ public interface ISendSmsService {
 	 */
 	void sendKycAuthMsg(KycAuthEntity kycAuth);
 
-	void sendRegisterMsg(String uid,Long userId);
+	void sendRegisterMsg(String emailOrPhone, Long userId);
 }

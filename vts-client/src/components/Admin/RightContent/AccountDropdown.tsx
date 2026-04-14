@@ -4,7 +4,7 @@ import { ConfigProvider, Dropdown } from 'antd'
 import { observer } from 'mobx-react'
 
 import Iconfont from '@/components/Base/Iconfont'
-import { copyContent, hiddenCenterPartStr } from '@/utils'
+import { copyContent, maskUserIdentifier } from '@/utils'
 import { onLogout, push } from '@/utils/navigator'
 
 import useKycAuth from '@/hooks/useKycAuth'
@@ -40,11 +40,11 @@ function AccountDropdown({ theme }: IProps) {
                   <img src="/img/user-icon.png" width={40} height={40} />
                   <div className="flex flex-col pl-[14px]">
                     <span className="text-primary font-semibold">
-                      HI,{hiddenCenterPartStr(currentUser?.userInfo?.account, 6)}
+                      HI,{maskUserIdentifier(currentUser?.userInfo?.phone, currentUser?.userInfo?.email, currentUser?.userInfo?.account)}
                       <span
                         className="pl-1 cursor-pointer"
                         onClick={() => {
-                          copyContent(currentUser?.userInfo?.account)
+                          copyContent(currentUser?.userInfo?.phone || currentUser?.userInfo?.email || currentUser?.userInfo?.account)
                         }}
                       >
                         <CopyOutlined style={{ fontSize: 14 }} />

@@ -249,7 +249,11 @@ public class BladeUserDetailsServiceImpl implements UserDetailsService {
 
 	private void sendLoginMsg(User user) {
 		JSONObject jsonParam = new JSONObject();
-		jsonParam.put("userUid", user.getAccount());
+		// 优先显示手机号，其次邮箱，最后用 account
+		String displayId = !StringUtil.isEmpty(user.getPhone()) ? user.getPhone()
+				: !StringUtil.isEmpty(user.getEmail()) ? user.getEmail()
+				: user.getAccount();
+		jsonParam.put("userUid", displayId);
 		TemplateMessageVO templateMessage = new TemplateMessageVO(user.getId(), MessagePushEnum.LOGIN.getCode(), jsonParam.toJSONString());
 		rabbitTemplate.convertAndSend(RabbitMqConstant.MESSAGE_SEND_TEMPLATE_QUEUE, JSON.toJSONString(templateMessage));
 		if(!StringUtil.isEmpty(user.getEmail())){

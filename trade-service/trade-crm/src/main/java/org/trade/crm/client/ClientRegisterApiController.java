@@ -97,7 +97,7 @@ public class ClientRegisterApiController extends BladeController {
 		// 发送邮件信息
 		sendEmailService.emailRegisterSuccess(clientSave.getEmail(), uid);
 		//发站内信消息
-		sendSmsService.sendRegisterMsg(uid,clientSave.getId());
+		sendSmsService.sendRegisterMsg(clientSave.getEmail(), clientSave.getId());
 		return R.status(uid != null);
 	}
 
@@ -135,7 +135,7 @@ public class ClientRegisterApiController extends BladeController {
 		// 发送短信信息
 		//sendSmsService.smsRegisterSuccess(clientSave.getPhoneAreaCode(), clientSave.getPhone(), uid);
 		//发站内信消息
-		sendSmsService.sendRegisterMsg(uid,clientSave.getId());
+		sendSmsService.sendRegisterMsg(clientSave.getPhone(), clientSave.getId());
 		return R.status(uid != null);
 	}
 
