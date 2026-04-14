@@ -3,5 +3,5 @@
 | 项目 | 值 |
 |------|---|
 | SSH  | `ubuntu@95.40.93.57` |
-| SSH Key | `mullet-solana.pem` |
+| SSH Key | `vts-solana.pem` |
 
