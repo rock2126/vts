@@ -45,4 +45,5 @@ deploy/docker-compose/data/redis/data/
 deploy/docker-compose/data/rabbitmq/data/
 deploy/docker-compose/data/minio/
 
-tests/kline-tools/kline/
+deploy/kline-tools/kline/
+tests/**/__pycache__/
