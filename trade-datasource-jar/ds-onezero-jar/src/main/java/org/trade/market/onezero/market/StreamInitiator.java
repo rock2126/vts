@@ -107,6 +107,10 @@ public class StreamInitiator extends MessageCracker implements Application {
     @Override
     public void fromAdmin(final Message message, final SessionID sessionID) {
         log.info("OneZero FromAdmin: {}", message);
+        // Update syncTimeMap on any admin message (Heartbeat/TestRequest/Logon/Logout).
+        // Critical for trade-only sessions (e.g. onezero5, symbols=null) that never receive
+        // market data (35=W/35=X), so the reconnect cron does not falsely force-disconnect them.
+        OnezeroReconnectCron.syncTimeMap.put(datasource, System.currentTimeMillis());
     }
 
     @Override
