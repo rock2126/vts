@@ -12,13 +12,13 @@
 | TC | 用例 | 品种 | 方向 | 类型 | LP 订单ID | 成交价 | 结果 |
 |----|------|------|------|------|----------|--------|------|
 | TC-01 | 品种查询 | — | — | — | — | — | ⚠️ data=[] (onezero4断线) |
-| TC-02 | 市价买单 | EURUSD | BUY | Market | 279524 | 1.12353 | ✅ status=2 |
-| TC-03 | 市价卖单 | EURUSD | SELL | Market | 279526 | 1.12353 | ✅ status=2 |
-| TC-04 | 限价单(挂单) | EURUSD | BUY | Limit@1.10000 | 279528 | — | ✅ ordType=LIMIT，停在PendingNew |
-| TC-05 | 撤销挂单 | EURUSD | — | Cancel | 279528 | — | ✅ execType=4, status=3 |
+| TC-02 | 市价买单 | EURUSD | BUY | Market | 279572 | 1.12356 | ✅ status=2 |
+| TC-03 | 市价卖单 | EURUSD | SELL | Market | 279573 | 1.12354 | ✅ status=2 |
+| TC-04 | 限价单(挂单) | EURUSD | BUY | Limit@1.10000 | 279574 | — | ✅ ordType=LIMIT，停在PendingNew |
+| TC-05 | 撤销挂单 | EURUSD | — | Cancel | 279574 | — | ✅ execType=4, status=3 |
 | TC-06 | 撤单(已成交订单) | EURUSD | — | Cancel | — | — | ✅ CancelReject, skip callback (正确) |
 | TC-07 | 撤单(无效clOrdId) | EURUSD | — | Cancel | — | — | ✅ CancelReject, skip callback |
-| TC-08 | 市价买单 | GBPUSD | BUY | Market | 279537 | 1.90951 | ✅ status=2 |
+| TC-08 | 市价买单 | GBPUSD | BUY | Market | 279575 | 1.9099 | ✅ status=2 |
 
 ---
 
@@ -42,7 +42,7 @@ docker logs trade-market 2>&1 | grep -E "Login|DISCONNECT|onezero4|onezero5" | t
 
 | 会话 | 用途 | 端口 | 实测状态 |
 |------|------|------|---------|
-| `onezero5` (`FIX.4.4-Decode_UAT_T-Onezero_UAT_T`) | 交易（下单） | 10320 | ✅ Logged In（2026-04-15 04:44:37） |
+| `onezero5` (`FIX.4.4-Decode_UAT_T-Onezero_UAT_T`) | 交易（下单） | 10320 | ✅ Logged In（2026-04-15 05:08:11） |
 | `onezero4` (`FIX.4.4-Decode_UAT_Q-Onezero_UAT_Q`) | 行情（订阅） | 10319 | ❌ DISCONNECT（END_OF_STREAM，服务端 SSL reject） |
 "UAT quote session (Decode_UAT_Q → Onezero_UAT_Q, port 10319) TLS handshake fails immediately with SSLException: Improper close state. The trade session (Decode_UAT_T, port 10320) connects successfully with identical SSL config. Please check UAT quote endpoint status."
 ---
@@ -425,26 +425,26 @@ echo "=== Test Complete ==="
 ### TC-02: BUY EURUSD 10000 市价成交
 
 ```
-INFO  StreamInitiator         : OneZero [onezero5] NewOrderSingle sent: clOrdId=onezero5-1776228276172 symbol=EURUSD side=BUY qty=10000 ordType=MARKET price=null
-INFO  StreamInitiator         : OneZero [onezero5] ExecutionReport: clOrdId=onezero5-1776228276172 lpOrderId=279524 execType=A ordStatus=A execPrice=null
-INFO  StreamInitiator         : OneZero [onezero5] ExecutionReport: clOrdId=onezero5-1776228276172 lpOrderId=279524 execType=F ordStatus=2 execPrice=1.12353
-INFO  LpResultListenerImpl    : HedgeResultListener: orderId=9991101 lpOrderId=279524 clOrdId=onezero5-1776228276172 status=2 execPrice=1.12353 reject=null datasource=onezero5
+INFO  StreamInitiator         : OneZero [onezero5] NewOrderSingle sent: clOrdId=onezero5-1776229689577 symbol=EURUSD side=BUY qty=10000 ordType=MARKET price=null
+INFO  StreamInitiator         : OneZero [onezero5] ExecutionReport: clOrdId=onezero5-1776229689577 lpOrderId=279572 execType=A ordStatus=A execPrice=null
+INFO  StreamInitiator         : OneZero [onezero5] ExecutionReport: clOrdId=onezero5-1776229689577 lpOrderId=279572 execType=F ordStatus=2 execPrice=1.12356
+INFO  LpResultListenerImpl    : LpResultListener: orderId=9992001 lpOrderId=279572 clOrdId=onezero5-1776229689577 status=2 execPrice=1.12356 reject=null datasource=onezero5
 ```
 
 ### TC-03: SELL EURUSD 10000 市价成交
 
 ```
-INFO  StreamInitiator         : OneZero [onezero5] NewOrderSingle sent: clOrdId=onezero5-1776228276173 symbol=EURUSD side=SELL qty=10000 ordType=MARKET price=null
-INFO  StreamInitiator         : OneZero [onezero5] ExecutionReport: clOrdId=onezero5-1776228276173 lpOrderId=279526 execType=A ordStatus=A execPrice=null
-INFO  StreamInitiator         : OneZero [onezero5] ExecutionReport: clOrdId=onezero5-1776228276173 lpOrderId=279526 execType=F ordStatus=2 execPrice=1.12353
-INFO  LpResultListenerImpl    : HedgeResultListener: orderId=9991102 lpOrderId=279526 clOrdId=onezero5-1776228276173 status=2 execPrice=1.12353 reject=null datasource=onezero5
+INFO  StreamInitiator         : OneZero [onezero5] NewOrderSingle sent: clOrdId=onezero5-1776229689578 symbol=EURUSD side=SELL qty=10000 ordType=MARKET price=null
+INFO  StreamInitiator         : OneZero [onezero5] ExecutionReport: clOrdId=onezero5-1776229689578 lpOrderId=279573 execType=A ordStatus=A execPrice=null
+INFO  StreamInitiator         : OneZero [onezero5] ExecutionReport: clOrdId=onezero5-1776229689578 lpOrderId=279573 execType=F ordStatus=2 execPrice=1.12354
+INFO  LpResultListenerImpl    : LpResultListener: orderId=9992002 lpOrderId=279573 clOrdId=onezero5-1776229689578 status=2 execPrice=1.12354 reject=null datasource=onezero5
 ```
 
 ### TC-04: BUY EURUSD Limit@1.10000（限价挂单，停在PendingNew）
 
 ```
-INFO  StreamInitiator         : OneZero [onezero5] NewOrderSingle sent: clOrdId=onezero5-1776228276174 symbol=EURUSD side=BUY qty=10000 ordType=LIMIT price=1.10000
-INFO  StreamInitiator         : OneZero [onezero5] ExecutionReport: clOrdId=onezero5-1776228276174 lpOrderId=279528 execType=A ordStatus=A execPrice=null
+INFO  StreamInitiator         : OneZero [onezero5] NewOrderSingle sent: clOrdId=onezero5-1776229689579 symbol=EURUSD side=BUY qty=10000 ordType=LIMIT price=1.10000
+INFO  StreamInitiator         : OneZero [onezero5] ExecutionReport: clOrdId=onezero5-1776229689579 lpOrderId=279574 execType=A ordStatus=A execPrice=null
 # (此后无更多 ExecReport，订单挂在 LP 等待行情触及 1.10000)
 ```
 
@@ -453,17 +453,17 @@ INFO  StreamInitiator         : OneZero [onezero5] ExecutionReport: clOrdId=onez
 ### TC-05: 撤销活跃限价单（execType=4, status=3）
 
 ```
-INFO  StreamInitiator      : OneZero [onezero5] OrderCancelRequest sent: origClOrdId=onezero5-1776228276174 orderId=9991201
-INFO  StreamInitiator      : OneZero [onezero5] ExecutionReport: clOrdId=onezero5-1776228276174 lpOrderId=279528 execType=4 ordStatus=4 execPrice=null
-INFO  LpResultListenerImpl : HedgeResultListener: orderId=9991201 lpOrderId=279528 clOrdId=onezero5-1776228276174 status=3 execPrice=null reject=Failed to fill any volume from liquidity sources. datasource=onezero5
+INFO  StreamInitiator      : OneZero [onezero5] OrderCancelRequest sent: origClOrdId=onezero5-1776229689579 orderId=9992003
+INFO  StreamInitiator      : OneZero [onezero5] ExecutionReport: clOrdId=onezero5-1776229689579 lpOrderId=279574 execType=4 ordStatus=4 execPrice=null
+INFO  LpResultListenerImpl : LpResultListener: orderId=9992003 lpOrderId=279574 clOrdId=onezero5-1776229689579 status=3 execPrice=null reject=Failed to fill any volume from liquidity sources. datasource=onezero5
 ```
 
 ### TC-06: 撤单（已成交订单 → CancelReject, skip callback）
 
 ```
-INFO  StreamInitiator  : OneZero [onezero5] OrderCancelRequest sent: origClOrdId=onezero5-1776228276172 orderId=9991101
-WARN  StreamInitiator  : OneZero [onezero5] OrderCancelReject: clOrdId=onezero5-X1776228276176 origClOrdId=onezero5-1776228276172 cxlRejReason=1 ordStatus=0 text=
-WARN  StreamInitiator  : OneZero [onezero5] OrderCancelReject: no active orderId for origClOrdId=onezero5-1776228276172, skip callback
+INFO  StreamInitiator  : OneZero [onezero5] OrderCancelRequest sent: origClOrdId=onezero5-1776229689577 orderId=9992001
+WARN  StreamInitiator  : OneZero [onezero5] OrderCancelReject: clOrdId=onezero5-X1776229689581 origClOrdId=onezero5-1776229689577 cxlRejReason=1 ordStatus=0 text=
+WARN  StreamInitiator  : OneZero [onezero5] OrderCancelReject: no active orderId for origClOrdId=onezero5-1776229689577, skip callback
 ```
 
 > TC-02 已成交（`status=2`），`clOrdId` 已从活跃 map 清除。撤单反查不到 `tradeOrderId`，`skip callback` 是正确行为，不是 bug。
@@ -472,17 +472,17 @@ WARN  StreamInitiator  : OneZero [onezero5] OrderCancelReject: no active orderId
 
 ```
 INFO  StreamInitiator  : OneZero [onezero5] OrderCancelRequest sent: origClOrdId=onezero5-0000000000000 orderId=9999999
-WARN  StreamInitiator  : OneZero [onezero5] OrderCancelReject: clOrdId=onezero5-X1776228276177 origClOrdId=onezero5-0000000000000 cxlRejReason=1 ordStatus=0 text=
+WARN  StreamInitiator  : OneZero [onezero5] OrderCancelReject: clOrdId=onezero5-X1776229689582 origClOrdId=onezero5-0000000000000 cxlRejReason=1 ordStatus=0 text=
 WARN  StreamInitiator  : OneZero [onezero5] OrderCancelReject: no active orderId for origClOrdId=onezero5-0000000000000, skip callback
 ```
 
 ### TC-08: BUY GBPUSD 10000 市价成交
 
 ```
-INFO  StreamInitiator         : OneZero [onezero5] NewOrderSingle sent: clOrdId=onezero5-1776228276178 symbol=GBPUSD side=BUY qty=10000 ordType=MARKET price=null
-INFO  StreamInitiator         : OneZero [onezero5] ExecutionReport: clOrdId=onezero5-1776228276178 lpOrderId=279537 execType=A ordStatus=A execPrice=null
-INFO  StreamInitiator         : OneZero [onezero5] ExecutionReport: clOrdId=onezero5-1776228276178 lpOrderId=279537 execType=F ordStatus=2 execPrice=1.90951
-INFO  LpResultListenerImpl    : HedgeResultListener: orderId=9991401 lpOrderId=279537 clOrdId=onezero5-1776228276178 status=2 execPrice=1.90951 reject=null datasource=onezero5
+INFO  StreamInitiator         : OneZero [onezero5] NewOrderSingle sent: clOrdId=onezero5-1776229689583 symbol=GBPUSD side=BUY qty=10000 ordType=MARKET price=null
+INFO  StreamInitiator         : OneZero [onezero5] ExecutionReport: clOrdId=onezero5-1776229689583 lpOrderId=279575 execType=A ordStatus=A execPrice=null
+INFO  StreamInitiator         : OneZero [onezero5] ExecutionReport: clOrdId=onezero5-1776229689583 lpOrderId=279575 execType=F ordStatus=2 execPrice=1.9099
+INFO  LpResultListenerImpl    : LpResultListener: orderId=9992008 lpOrderId=279575 clOrdId=onezero5-1776229689583 status=2 execPrice=1.9099 reject=null datasource=onezero5
 ```
 
 ---
@@ -499,4 +499,4 @@ INFO  LpResultListenerImpl    : HedgeResultListener: orderId=9991401 lpOrderId=2
 | CancelReject 处理正确 | 已成交/未知订单的撤单被拒后记录 WARN + skip callback（正确行为，避免重复回调）|
 | hedgeStatus=5 语义 | 仅在订单仍挂（active map）但 LP 拒绝撤单时触发；已成交订单清除后 skip |
 | 多品种支持 | EURUSD / GBPUSD 均可正常成交 |
-| 类名重命名 | `HedgeResultListenerImpl` → `LpResultListenerImpl`，接口 `IHedgeResultListener` → `ILpResultListener` |
+| 类名/字段重命名 | `HedgeResultListenerImpl` → `LpResultListenerImpl`，`hedgeStatus` → `lpStatus`，`HedgeReport*` → `LpReport*` |

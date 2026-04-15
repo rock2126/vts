@@ -98,6 +98,13 @@ public class DatasourceEntity implements Serializable {
 	private String remark;
 
 	/**
+	 * 品种列表来源数据源代码（为空则使用自身）
+	 * 用于交易专用会话（如 onezero5）指向其行情会话（如 onezero4）获取品种列表
+	 */
+	@Schema(description = "品种列表来源数据源代码（为空则使用自身）")
+	private String symbolSource;
+
+	/**
 	 * 状态
 	 */
 	@Schema(description = "状态")

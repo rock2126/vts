@@ -29,7 +29,7 @@ import java.util.List;
 @AllArgsConstructor
 @RequestMapping("tradeMarket/hedge")
 @Tag(name = "A-Book 对冲订单")
-public class HedgeApiController extends BladeController {
+public class LpApiController extends BladeController {
 
     private final IDatasourceService datasourceService;
 
@@ -84,6 +84,8 @@ public class HedgeApiController extends BladeController {
             return R.fail("datasource not found: " + datasource);
         }
         IDsMarketService dsMarketService = datasourceService.getDsMarketService(ds.getDsType());
-        return R.data(dsMarketService.querySymbols(datasource));
+        // 若配置了 symbolSource，则从关联的行情数据源读取品种列表（例如 onezero5 → onezero4）
+        String symbolKey = ds.getSymbolSource() != null ? ds.getSymbolSource() : datasource;
+        return R.data(dsMarketService.querySymbols(symbolKey));
     }
 }
