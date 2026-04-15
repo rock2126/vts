@@ -472,9 +472,12 @@ public class StreamInitiator extends MessageCracker implements Application {
 
     /**
      * A-Book: 向 OneZero 发送 NewOrderSingle (35=D)
-     * OrdType=D (Previously Quoted), TimeInForce=3 (IOC)
+     * OrdType=1 (Market), TimeInForce=3 (IOC)
      *
-     * @param vo 对冲订单 VO（含 orderId、symbol、buySell、qty、price）
+     * OZ 规范：Market+IOC 无需 QuoteID 和 Price；
+     * Previously Quoted (OrdType=D) 需要 QuoteID<117>（我方无法提供），故改用 Market。
+     *
+     * @param vo 对冲订单 VO（含 orderId、symbol、buySell、qty）
      * @return clOrdId 客户订单 ID（用于追踪回报）
      */
     public String sendOrder(HedgeOrderVO vo) {
@@ -488,22 +491,18 @@ public class StreamInitiator extends MessageCracker implements Application {
                 new ClOrdID(clOrdId),
                 new Side("BUY".equalsIgnoreCase(vo.getBuySell()) ? Side.BUY : Side.SELL),
                 new TransactTime(),
-                new OrdType(OrdType.PREVIOUSLY_QUOTED)
+                new OrdType(OrdType.MARKET)
             );
             order.set(new Symbol(vo.getSymbol()));
             order.set(new OrderQty(vo.getQty().doubleValue()));
-            order.set(new Price(vo.getPrice().doubleValue()));
             order.set(new TimeInForce(TimeInForce.IMMEDIATE_OR_CANCEL));
-            // OZ spec: BidPx (132) and OfferPx (133) from ESP quote
-            order.setField(new BidPx(vo.getPrice().doubleValue()));
-            order.setField(new OfferPx(vo.getPrice().doubleValue()));
 
             clOrdToOrderId.put(clOrdId, vo.getOrderId());
             clOrdToVO.put(clOrdId, vo);
             orderIdToClOrdId.put(vo.getOrderId(), clOrdId);
             Session.sendToTarget(order, sender, target);
-            log.info("OneZero [{}] NewOrderSingle sent: clOrdId={} symbol={} side={} qty={} price={}",
-                datasource, clOrdId, vo.getSymbol(), vo.getBuySell(), vo.getQty(), vo.getPrice());
+            log.info("OneZero [{}] NewOrderSingle sent: clOrdId={} symbol={} side={} qty={}",
+                datasource, clOrdId, vo.getSymbol(), vo.getBuySell(), vo.getQty());
         } catch (Exception e) {
             clOrdToOrderId.remove(clOrdId);
             clOrdToVO.remove(clOrdId);
@@ -576,17 +575,17 @@ public class StreamInitiator extends MessageCracker implements Application {
             }
 
             int hedgeStatus;
-            if (execType == ExecType.FILL || execType == ExecType.TRADE) { // '2'=Fill / 'F'=Trade
+            if (execType == ExecType.FILL && ordStatus == OrdStatus.FILLED) { // ExecType=F + OrdStatus=2: full fill
                 hedgeStatus = 2;
                 clOrdToOrderId.remove(clOrdId);
                 clOrdToVO.remove(clOrdId);
                 orderIdToClOrdId.remove(tradeOrderId);
-            } else if (execType == ExecType.REJECTED) {    // '8' = rejected
+            } else if (execType == ExecType.REJECTED) {    // ExecType=8: rejected
                 hedgeStatus = 3;
                 clOrdToOrderId.remove(clOrdId);
                 clOrdToVO.remove(clOrdId);
                 orderIdToClOrdId.remove(tradeOrderId);
-            } else if (execType == ExecType.PARTIAL_FILL) {// partial
+            } else if (execType == ExecType.FILL && ordStatus == OrdStatus.PARTIALLY_FILLED) { // ExecType=F + OrdStatus=1: partial fill
                 hedgeStatus = 4;
                 // 计算剩余量并重新发单
                 try {
