@@ -182,11 +182,14 @@ public class StreamInitiator extends MessageCracker implements Application {
         try {
             String mdReqId = message.isSetMDReqID() ? message.getMDReqID().getValue() : "unknown";
             String text    = message.isSetText()    ? message.getText().getValue()    : "";
-            log.warn("OneZero [{}] MarketDataRequestReject (35=Y): MDReqID={} text={}",
-                datasource, mdReqId, text);
-            // Blacklist symbols with insufficient permissions (OZ reason=3)
+            char mdReqRejReason = message.isSetMDReqRejReason() ? message.getMDReqRejReason().getValue() : '\0';
+            log.warn("OneZero [{}] MarketDataRequestReject (35=Y): MDReqID={} reason={} text={}",
+                datasource, mdReqId, mdReqRejReason, text);
+            // Blacklist symbols with insufficient permissions:
+            // OZ reason=3 (INSUFFICIENT_PERMISSIONS) or text keywords (fallback for non-standard rejections)
             String lower = text.toLowerCase();
-            if (lower.contains("insufficient") || lower.contains("not authorized") || lower.contains("permission")) {
+            if (mdReqRejReason == '3'
+                    || lower.contains("insufficient") || lower.contains("not authorized") || lower.contains("permission")) {
                 // MDReqID format is "{symbol}-{id}" — extract symbol
                 int dash = mdReqId.lastIndexOf('-');
                 if (dash > 0) {
@@ -644,9 +647,12 @@ public class StreamInitiator extends MessageCracker implements Application {
         try {
             String clOrdId     = message.isSetClOrdID()     ? message.getClOrdID().getValue()     : "?";
             String origClOrdId = message.isSetOrigClOrdID() ? message.getOrigClOrdID().getValue() : "?";
-            String reason      = message.isSetText()         ? message.getText().getValue()         : "";
-            log.warn("OneZero [{}] OrderCancelReject: clOrdId={} origClOrdId={} reason={}",
-                datasource, clOrdId, origClOrdId, reason);
+            int    cxlRejReason = message.isSetCxlRejReason()  ? message.getCxlRejReason().getValue()  : -1;
+            char   ordStatus    = message.isSetOrdStatus()     ? message.getOrdStatus().getValue()     : '\0';
+            String text         = message.isSetText()           ? message.getText().getValue()           : "";
+            // cxlRejReason: 0=too late, 1=unknown order, 3=pending cancel/replace, 99=other
+            log.warn("OneZero [{}] OrderCancelReject: clOrdId={} origClOrdId={} cxlRejReason={} ordStatus={} text={}",
+                datasource, clOrdId, origClOrdId, cxlRejReason, ordStatus, text);
         } catch (Exception e) {
             log.error("OneZero OrderCancelReject parse error: {}", e.getMessage(), e);
         }
