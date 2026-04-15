@@ -1,6 +1,7 @@
 package org.trade.operation.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
@@ -153,8 +154,9 @@ public class TradeOrdersEntity {
 	@Schema(description = "LP 名称/数据源编码")
 	private String lpName;
 
-	@Schema(description = "对冲状态")
-	private String hedgeStatus;
+	@Schema(description = "LP 执行状态")
+	@TableField("hedge_status")
+	private String lpStatus;
 
 	@Schema(description = "LP 成交价格")
 	@JsonSerialize(using = BigDecimalSerialize.class)

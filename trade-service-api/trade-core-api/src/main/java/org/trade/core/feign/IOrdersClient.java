@@ -43,7 +43,7 @@ public interface IOrdersClient {
 	 * LP 执行回报回调（A-Book 对冲结果通知）
 	 * trade-market → trade-core
 	 */
-	@PostMapping(API_PREFIX + "/hedgeCallback")
-	R<Boolean> hedgeCallback(@RequestBody LpCallbackDTO dto);
+	@PostMapping(API_PREFIX + "/lpCallback")
+	R<Boolean> lpCallback(@RequestBody LpCallbackDTO dto);
 
 }

@@ -11,7 +11,7 @@ import java.util.Date;
  */
 @Data
 @Schema(description = "对冲报表查询参数")
-public class HedgeReportQueryDTO {
+public class LpReportQueryDTO {
 
 	@Schema(description = "交易品种")
 	private String symbol;
@@ -20,7 +20,7 @@ public class HedgeReportQueryDTO {
 	private String lpName;
 
 	@Schema(description = "对冲状态")
-	private String hedgeStatus;
+	private String lpStatus;
 
 	@Schema(description = "开始时间")
 	@DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")

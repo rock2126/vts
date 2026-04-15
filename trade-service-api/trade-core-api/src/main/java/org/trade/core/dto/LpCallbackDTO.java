@@ -31,9 +31,9 @@ public class LpCallbackDTO {
 	private BigDecimal execPrice;
 
 	/**
-	 * 对冲状态: 2=成交 3=拒绝/超时 4=部分成交 5=撤单被拒(订单仍活跃)
+	 * LP 执行状态: 2=成交 3=拒绝/超时 4=部分成交 5=撤单被拒(订单仍活跃)
 	 */
-	private Integer hedgeStatus;
+	private Integer lpStatus;
 
 	/**
 	 * 拒绝原因（Tag 58）

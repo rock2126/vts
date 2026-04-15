@@ -584,19 +584,19 @@ public class StreamInitiator extends MessageCracker implements Application {
                 return;
             }
 
-            int hedgeStatus;
+            int lpStatus;
             if (execType == ExecType.TRADE && ordStatus == OrdStatus.FILLED) { // ExecType=F (TRADE) + OrdStatus=2: full fill
-                hedgeStatus = 2;
+                lpStatus = 2;
                 clOrdToOrderId.remove(clOrdId);
                 clOrdToVO.remove(clOrdId);
                 orderIdToClOrdId.remove(tradeOrderId);
             } else if (execType == ExecType.REJECTED) {    // ExecType=8: rejected
-                hedgeStatus = 3;
+                lpStatus = 3;
                 clOrdToOrderId.remove(clOrdId);
                 clOrdToVO.remove(clOrdId);
                 orderIdToClOrdId.remove(tradeOrderId);
             } else if (execType == ExecType.TRADE && ordStatus == OrdStatus.PARTIALLY_FILLED) { // ExecType=F (TRADE) + OrdStatus=1: partial fill
-                hedgeStatus = 4;
+                lpStatus = 4;
                 // 计算剩余量并重新发单
                 try {
                     BigDecimal cumQty = message.isSetField(CumQty.FIELD)
@@ -624,7 +624,7 @@ public class StreamInitiator extends MessageCracker implements Application {
                     log.warn("OneZero [{}] PartialFill resend error: {}", datasource, pe.getMessage());
                 }
             } else if (execType == ExecType.CANCELED) { // ExecType=4: canceled/timeout (IOC expired)
-                hedgeStatus = 3;
+                lpStatus = 3;
                 clOrdToOrderId.remove(clOrdId);
                 clOrdToVO.remove(clOrdId);
                 orderIdToClOrdId.remove(tradeOrderId);
@@ -634,13 +634,13 @@ public class StreamInitiator extends MessageCracker implements Application {
                 return;
             }
 
-            // Callback to trade-core via IHedgeResultListener bean (implemented in trade-market)
+            // Callback to trade-core via ILpResultListener bean (implemented in trade-market)
             try {
                 ILpResultListener listener = SpringUtil.getBean(ILpResultListener.class);
                 listener.onExecutionReport(tradeOrderId, lpOrderId, clOrdId,
-                    execPrice, hedgeStatus, rejectReason, message.toString(), datasource);
+                    execPrice, lpStatus, rejectReason, message.toString(), datasource);
             } catch (Exception e) {
-                log.error("OneZero [{}] hedge callback error for orderId={}: {}", datasource, tradeOrderId, e.getMessage(), e);
+                log.error("OneZero [{}] LP callback error for orderId={}: {}", datasource, tradeOrderId, e.getMessage(), e);
             }
         } catch (Exception e) {
             log.error("OneZero ExecutionReport parse error: {}", e.getMessage(), e);
@@ -649,7 +649,7 @@ public class StreamInitiator extends MessageCracker implements Application {
 
     /**
      * A-Book: 处理 OrderCancelReject (35=9) — LP 拒绝我方撤单
-     * 撤单失败说明订单在 LP 侧仍处于活跃状态，需通知 trade-core (hedgeStatus=5)
+     * 撤单失败说明订单在 LP 侧仍处于活跃状态，需通知 trade-core (lpStatus=5)
      */
     public void onMessage(OrderCancelReject message, SessionID sessionID) {
         try {
@@ -668,7 +668,7 @@ public class StreamInitiator extends MessageCracker implements Application {
                 log.warn("OneZero [{}] OrderCancelReject: no active orderId for origClOrdId={}, skip callback", datasource, origClOrdId);
                 return;
             }
-            // Notify trade-core: cancel was rejected, order still live at LP (hedgeStatus=5)
+            // Notify trade-core: cancel was rejected, order still live at LP (lpStatus=5)
             String rejectReason = "CancelReject cxlRejReason=" + cxlRejReason + (text.isEmpty() ? "" : " text=" + text);
             try {
                 ILpResultListener listener = SpringUtil.getBean(ILpResultListener.class);

@@ -4,11 +4,11 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.trade.operation.dto.HedgeReportQueryDTO;
+import org.trade.operation.dto.LpReportQueryDTO;
 import org.trade.operation.entity.TradeOrdersEntity;
 import org.trade.operation.mapper.TradeOrdersMapper;
-import org.trade.operation.service.IHedgeReportService;
-import org.trade.operation.vo.HedgeReportVO;
+import org.trade.operation.service.ILpReportService;
+import org.trade.operation.vo.LpReportVO;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -17,25 +17,25 @@ import java.util.Map;
  * A-Book 对冲报表服务实现
  */
 @Service
-public class HedgeReportServiceImpl implements IHedgeReportService {
+public class LpReportServiceImpl implements ILpReportService {
 
 	@Autowired
 	private TradeOrdersMapper tradeOrdersMapper;
 
 	@Override
-	public IPage<HedgeReportVO> hedgeReportPage(IPage<HedgeReportVO> page, HedgeReportQueryDTO dto) {
+	public IPage<LpReportVO> lpReportPage(IPage<LpReportVO> page, LpReportQueryDTO dto) {
 		Map<String, Object> map = new HashMap<>();
 		map.put("symbol", dto.getSymbol());
 		map.put("lpName", dto.getLpName());
-		map.put("hedgeStatus", dto.getHedgeStatus());
+		map.put("lpStatus", dto.getLpStatus());
 		map.put("startDate", dto.getStartDate());
 		map.put("endDate", dto.getEndDate());
 
 		IPage<TradeOrdersEntity> entityPage = new Page<>(page.getCurrent(), page.getSize());
-		entityPage.setRecords(tradeOrdersMapper.hedgeReportPage(entityPage, map));
+		entityPage.setRecords(tradeOrdersMapper.lpReportPage(entityPage, map));
 
 		return entityPage.convert(entity -> {
-			HedgeReportVO vo = new HedgeReportVO();
+			LpReportVO vo = new LpReportVO();
 			vo.setId(entity.getId());
 			vo.setClientId(entity.getClientId());
 			vo.setName(entity.getName());
@@ -47,7 +47,7 @@ public class HedgeReportServiceImpl implements IHedgeReportService {
 			vo.setTradePrice(entity.getTradePrice());
 			vo.setLpOrderId(entity.getLpOrderId());
 			vo.setLpName(entity.getLpName());
-			vo.setHedgeStatus(entity.getHedgeStatus());
+			vo.setLpStatus(entity.getLpStatus());
 			vo.setLpExecPrice(entity.getLpExecPrice());
 			vo.setLpResponse(entity.getLpResponse());
 			vo.setCreateTime(entity.getCreateTime());

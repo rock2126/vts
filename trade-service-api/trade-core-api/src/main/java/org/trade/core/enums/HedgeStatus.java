@@ -9,7 +9,7 @@ import lombok.Getter;
  */
 @Getter
 @AllArgsConstructor
-public enum HedgeStatus {
+public enum LpStatus {
 
 	NONE(0,    "未对冲"),
 	SENT(1,    "已发送"),

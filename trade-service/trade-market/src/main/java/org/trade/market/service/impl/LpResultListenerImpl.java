@@ -22,25 +22,25 @@ public class LpResultListenerImpl implements ILpResultListener {
 
     @Override
     public void onExecutionReport(Long tradeOrderId, String lpOrderId, String clOrdId,
-                                   BigDecimal execPrice, int hedgeStatus, String rejectReason, String rawMessage,
+                                   BigDecimal execPrice, int lpStatus, String rejectReason, String rawMessage,
                                    String datasource) {
-        log.info("HedgeResultListener: orderId={} lpOrderId={} clOrdId={} status={} execPrice={} reject={} datasource={}",
-                tradeOrderId, lpOrderId, clOrdId, hedgeStatus, execPrice, rejectReason, datasource);
+        log.info("LpResultListener: orderId={} lpOrderId={} clOrdId={} status={} execPrice={} reject={} datasource={}",
+                tradeOrderId, lpOrderId, clOrdId, lpStatus, execPrice, rejectReason, datasource);
 
         LpCallbackDTO dto = new LpCallbackDTO();
         dto.setOrderId(tradeOrderId);
         dto.setLpOrderId(lpOrderId);
         dto.setClOrdId(clOrdId);
         dto.setExecPrice(execPrice);
-        dto.setHedgeStatus(hedgeStatus);
+        dto.setLpStatus(lpStatus);
         dto.setRejectReason(rejectReason);
         dto.setRawResponse(rawMessage);
         dto.setDatasource(datasource);
 
         try {
-            ordersClient.hedgeCallback(dto);
+            ordersClient.lpCallback(dto);
         } catch (Exception e) {
-            log.error("HedgeResultListener.hedgeCallback failed for orderId={}: {}", tradeOrderId, e.getMessage(), e);
+            log.error("LpResultListener.lpCallback failed for orderId={}: {}", tradeOrderId, e.getMessage(), e);
         }
     }
 }

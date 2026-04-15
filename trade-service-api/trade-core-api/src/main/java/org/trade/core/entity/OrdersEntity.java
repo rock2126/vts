@@ -239,10 +239,11 @@ public class OrdersEntity implements Serializable {
 	private String lpName;
 
 	/**
-	 * 对冲状态
+	 * LP 执行状态
 	 */
-	@Schema(description = "对冲状态 0=未对冲 1=已发送 2=已成交 3=拒绝 4=部分成交")
-	private HedgeStatus hedgeStatus;
+	@Schema(description = "LP 执行状态 0=未对冲 1=已发送 2=已成交 3=拒绝 4=部分成交")
+	@TableField("hedge_status")
+	private LpStatus lpStatus;
 
 	/**
 	 * LP 成交价格（ExecutionReport Tag 31）

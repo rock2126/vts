@@ -152,8 +152,8 @@
        ]]>
     </select>
 
-    <!-- A-Book 对冲报表 -->
-    <select id="hedgeReportPage" resultType="org.trade.operation.entity.TradeOrdersEntity">
+    <!-- A-Book LP 报表 -->
+    <select id="lpReportPage" resultType="org.trade.operation.entity.TradeOrdersEntity">
         SELECT t1.id, t1.symbol, t1.buy_sell, t1.order_volume, t1.trade_price, t1.create_time,
                t1.lp_order_id, t1.lp_name, t1.hedge_status, t1.lp_exec_price, t1.lp_response,
                t2.client_id, t2.name, t3.group_name
@@ -164,7 +164,7 @@
           AND t3.is_simulate = 0
         <if test="map.symbol != null">AND t1.symbol = #{map.symbol}</if>
         <if test="map.lpName != null">AND t1.lp_name = #{map.lpName}</if>
-        <if test="map.hedgeStatus != null">AND t1.hedge_status = #{map.hedgeStatus}</if>
+        <if test="map.lpStatus != null">AND t1.hedge_status = #{map.lpStatus}</if>
         <if test="map.startDate != null"><![CDATA[AND t1.create_time >= #{map.startDate}]]></if>
         <if test="map.endDate != null"><![CDATA[AND t1.create_time <= #{map.endDate}]]></if>
         ORDER BY t1.create_time DESC

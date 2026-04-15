@@ -502,19 +502,19 @@ public class StreamInitiator extends MessageCracker implements Application {
 			Long tradeOrderId = clOrdToOrderId.get(clOrdId);
 			if (tradeOrderId == null) return;
 
-			int hedgeStatus;
+			int lpStatus;
 			if (execType == ExecType.FILL || execType == ExecType.TRADE) { // '2'=Fill / 'F'=Trade
-				hedgeStatus = 2;
+				lpStatus = 2;
 				clOrdToOrderId.remove(clOrdId);
 				clOrdToVO.remove(clOrdId);
 				orderIdToClOrdId.remove(tradeOrderId);
 			} else if (execType == ExecType.REJECTED) {
-				hedgeStatus = 3;
+				lpStatus = 3;
 				clOrdToOrderId.remove(clOrdId);
 				clOrdToVO.remove(clOrdId);
 				orderIdToClOrdId.remove(tradeOrderId);
 			} else if (execType == ExecType.PARTIAL_FILL) {
-				hedgeStatus = 4;
+				lpStatus = 4;
 				// 计算剩余量并重新发单
 				try {
 					BigDecimal cumQty = message.isSetField(CumQty.FIELD)
@@ -549,7 +549,7 @@ public class StreamInitiator extends MessageCracker implements Application {
 			try {
 				ILpResultListener listener = SpringUtil.getBean(ILpResultListener.class);
 				listener.onExecutionReport(tradeOrderId, lpOrderId, clOrdId,
-					execPrice, hedgeStatus, rejectReason, message.toString(), datasource);
+					execPrice, lpStatus, rejectReason, message.toString(), datasource);
 			} catch (Exception e) {
 				log.error("PrimexM [{}] hedge callback error for orderId={}: {}", datasource, tradeOrderId, e.getMessage(), e);
 			}

@@ -543,7 +543,7 @@ public class OrdersServiceImpl extends ServiceImpl<OrdersMapper, OrdersEntity> i
 						&& effectiveDatasource != null
 						&& order.getType() == OrderType.MARKET_ORDER) {
 					try {
-						order.setHedgeStatus(HedgeStatus.SENT);
+						order.setLpStatus(LpStatus.SENT);
 						updateById(order);
 						HedgeOrderVO hedgeVO = new HedgeOrderVO();
 						hedgeVO.setDatasource(effectiveDatasource);

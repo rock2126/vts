@@ -7,7 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RestController;
 import org.trade.core.dto.LpCallbackDTO;
 import org.trade.core.entity.OrdersEntity;
-import org.trade.core.enums.HedgeStatus;
+import org.trade.core.enums.LpStatus;
 import org.trade.core.service.IOrdersService;
 import org.trade.core.service.ITradeRecordsService;
 import org.trade.core.vo.CollectTradeAmountParamVO;
@@ -41,23 +41,23 @@ public class OrdersClientImpl implements IOrdersClient {
          * A-Book 对冲结果回调：更新订单 LP 字段
          */
         @Override
-        public R<Boolean> hedgeCallback(LpCallbackDTO dto) {
-                log.info("hedgeCallback: orderId={} lpOrderId={} clOrdId={} status={} execPrice={}",
-                        dto.getOrderId(), dto.getLpOrderId(), dto.getClOrdId(), dto.getHedgeStatus(), dto.getExecPrice());
+        public R<Boolean> lpCallback(LpCallbackDTO dto) {
+                log.info("lpCallback: orderId={} lpOrderId={} clOrdId={} status={} execPrice={}",
+                        dto.getOrderId(), dto.getLpOrderId(), dto.getClOrdId(), dto.getLpStatus(), dto.getExecPrice());
 
                 OrdersEntity order = ordersService.getById(dto.getOrderId());
                 if (order == null) {
-                        log.warn("hedgeCallback: order not found id={}", dto.getOrderId());
+                        log.warn("lpCallback: order not found id={}", dto.getOrderId());
                         return R.fail("order not found: " + dto.getOrderId());
                 }
 
-                HedgeStatus status = Arrays.stream(HedgeStatus.values())
-                        .filter(s -> s.getCode() == dto.getHedgeStatus())
+                LpStatus status = Arrays.stream(LpStatus.values())
+                        .filter(s -> s.getCode() == dto.getLpStatus())
                         .findFirst()
-                        .orElse(HedgeStatus.NONE);
+                        .orElse(LpStatus.NONE);
 
                 order.setLpOrderId(dto.getLpOrderId());
-                order.setHedgeStatus(status);
+                order.setLpStatus(status);
                 order.setLpExecPrice(dto.getExecPrice());
                 order.setLpResponse(dto.getRawResponse());
                 if (dto.getDatasource() != null) {
@@ -65,7 +65,7 @@ public class OrdersClientImpl implements IOrdersClient {
                 }
 
                 boolean updated = ordersService.updateById(order);
-                log.info("hedgeCallback updated orderId={} status={} result={}", dto.getOrderId(), status, updated);
+                log.info("lpCallback updated orderId={} status={} result={}", dto.getOrderId(), status, updated);
                 return R.data(updated);
         }
 

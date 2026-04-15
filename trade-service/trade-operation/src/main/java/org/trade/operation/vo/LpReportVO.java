@@ -17,7 +17,7 @@ import java.util.Date;
  */
 @Data
 @Schema(description = "对冲报表")
-public class HedgeReportVO {
+public class LpReportVO {
 
 	@JsonSerialize(using = ToStringSerializer.class)
 	@Schema(description = "订单ID")
@@ -57,7 +57,7 @@ public class HedgeReportVO {
 	private String lpName;
 
 	@Schema(description = "对冲状态")
-	private String hedgeStatus;
+	private String lpStatus;
 
 	@Schema(description = "LP 成交价格")
 	@JsonSerialize(using = BigDecimalSerialize.class)

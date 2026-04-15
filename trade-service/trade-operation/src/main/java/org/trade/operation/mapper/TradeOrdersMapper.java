@@ -48,6 +48,6 @@ public interface TradeOrdersMapper extends BaseMapper<TradeOrdersEntity> {
 	 * @param map
 	 * @return
 	 */
-	List<TradeOrdersEntity> hedgeReportPage(@Param("page") IPage page, @Param("map") Map map);
+	List<TradeOrdersEntity> lpReportPage(@Param("page") IPage page, @Param("map") Map map);
 
 }
