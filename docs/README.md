@@ -956,6 +956,35 @@ nc -zvw2 127.0.0.1 10320
 | `10320` | `147.160.254.6:10320` | OneZero FIX Trade |
 | `10319` | `147.160.254.6:10319` | OneZero FIX Quote |
 
+### ⚠️ 重要：同一 CompID Pair 不允许并发连接
+
+**OZ FIX 协议规定：同一个 `SenderCompID → TargetCompID` pair 在同一时刻只允许一个并发连接。**
+
+- 若已有一个客户端以 `Decode_UAT_Q → Onezero_UAT_Q` 登录，再发起第二个相同 CompID 的 Logon，LP 会**立即关闭新连接（END_OF_STREAM），不返回任何 Logout 消息**。
+- Trade 通道（`Decode_UAT_T → Onezero_UAT_T`）同理。
+
+**典型排查场景**：
+
+| 现象 | 可能原因 |
+|------|---------|
+| Quote 会话发出 Logon 后即 END_OF_STREAM，Trade 正常 | 另一套服务（如 bifu pushgw/orion）已占用 `Decode_UAT_Q` 会话 |
+| 两个会话都反复 END_OF_STREAM | 快速重连循环触发 LP 侧保护，需等待一段时间再重试 |
+
+**排查命令**（通过跳板机查看 LP 侧活跃连接）：
+
+```bash
+ssh -i ~/.ssh/id_ed25519_vts ec2-user@13.215.120.134 \
+  "netstat -tn 2>/dev/null | grep -E '10319|10320'"
+# ESTABLISHED = 有其他客户端正在占用该通道
+# TIME_WAIT   = 最近断开，LP 尚未完全释放连接
+```
+
+**解决方案**：
+
+1. **停止已连接的其他服务**，再启动本服务。
+2. **申请第二套 UAT CompID**（如 `Decode_UAT_Q2 / Onezero_UAT_Q2`），VTS 与 go 各用一套。
+3. **统一由单一服务接入 LP**，其他服务通过内部接口消费行情/报单。
+
 ---
 
-最后更新: 2026年4月11日
+最后更新: 2026年4月15日
