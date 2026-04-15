@@ -6,7 +6,7 @@ import org.springblade.core.tool.utils.SpringUtil;
 import org.springframework.util.StopWatch;
 import org.trade.market.conf.StaticCacheInfo;
 import org.trade.market.primexm.cron.PrimexmReconnectCron;
-import org.trade.market.service.IHedgeResultListener;
+import org.trade.market.service.ILpResultListener;
 import org.trade.market.service.IMarketService;
 import org.trade.market.vo.HedgeOrderVO;
 import org.springblade.common.dto.DepthDataDTO;
@@ -547,7 +547,7 @@ public class StreamInitiator extends MessageCracker implements Application {
 			}
 
 			try {
-				IHedgeResultListener listener = SpringUtil.getBean(IHedgeResultListener.class);
+				ILpResultListener listener = SpringUtil.getBean(ILpResultListener.class);
 				listener.onExecutionReport(tradeOrderId, lpOrderId, clOrdId,
 					execPrice, hedgeStatus, rejectReason, message.toString(), datasource);
 			} catch (Exception e) {

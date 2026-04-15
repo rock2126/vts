@@ -5,7 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springblade.core.tool.api.R;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RestController;
-import org.trade.core.dto.HedgeCallbackDTO;
+import org.trade.core.dto.LpCallbackDTO;
 import org.trade.core.entity.OrdersEntity;
 import org.trade.core.enums.HedgeStatus;
 import org.trade.core.service.IOrdersService;
@@ -41,7 +41,7 @@ public class OrdersClientImpl implements IOrdersClient {
          * A-Book 对冲结果回调：更新订单 LP 字段
          */
         @Override
-        public R<Boolean> hedgeCallback(HedgeCallbackDTO dto) {
+        public R<Boolean> hedgeCallback(LpCallbackDTO dto) {
                 log.info("hedgeCallback: orderId={} lpOrderId={} clOrdId={} status={} execPrice={}",
                         dto.getOrderId(), dto.getLpOrderId(), dto.getClOrdId(), dto.getHedgeStatus(), dto.getExecPrice());
 

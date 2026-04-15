@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.trade.core.dto.BagOrderStopOutDTO;
-import org.trade.core.dto.HedgeCallbackDTO;
+import org.trade.core.dto.LpCallbackDTO;
 import org.trade.core.dto.ListenerFinshDTO;
 import org.trade.core.entity.OrdersEntity;
 import org.trade.core.vo.CollectTradeAmountParamVO;
@@ -44,6 +44,6 @@ public interface IOrdersClient {
 	 * trade-market → trade-core
 	 */
 	@PostMapping(API_PREFIX + "/hedgeCallback")
-	R<Boolean> hedgeCallback(@RequestBody HedgeCallbackDTO dto);
+	R<Boolean> hedgeCallback(@RequestBody LpCallbackDTO dto);
 
 }

@@ -3,9 +3,9 @@ package org.trade.market.service.impl;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.trade.core.dto.HedgeCallbackDTO;
+import org.trade.core.dto.LpCallbackDTO;
 import org.trade.core.feign.IOrdersClient;
-import org.trade.market.service.IHedgeResultListener;
+import org.trade.market.service.ILpResultListener;
 
 import java.math.BigDecimal;
 
@@ -16,7 +16,7 @@ import java.math.BigDecimal;
 @Slf4j
 @Service
 @AllArgsConstructor
-public class HedgeResultListenerImpl implements IHedgeResultListener {
+public class LpResultListenerImpl implements ILpResultListener {
 
     private final IOrdersClient ordersClient;
 
@@ -27,7 +27,7 @@ public class HedgeResultListenerImpl implements IHedgeResultListener {
         log.info("HedgeResultListener: orderId={} lpOrderId={} clOrdId={} status={} execPrice={} reject={} datasource={}",
                 tradeOrderId, lpOrderId, clOrdId, hedgeStatus, execPrice, rejectReason, datasource);
 
-        HedgeCallbackDTO dto = new HedgeCallbackDTO();
+        LpCallbackDTO dto = new LpCallbackDTO();
         dto.setOrderId(tradeOrderId);
         dto.setLpOrderId(lpOrderId);
         dto.setClOrdId(clOrdId);

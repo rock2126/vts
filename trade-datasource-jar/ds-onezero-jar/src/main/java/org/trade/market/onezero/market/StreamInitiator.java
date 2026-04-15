@@ -6,7 +6,7 @@ import org.springblade.core.tool.utils.SpringUtil;
 import org.trade.market.conf.StaticCacheInfo;
 import org.trade.market.onezero.cron.OnezeroReconnectCron;
 import org.trade.market.service.IMarketService;
-import org.trade.market.service.IHedgeResultListener;
+import org.trade.market.service.ILpResultListener;
 import org.trade.market.vo.HedgeCancelVO;
 import org.trade.market.vo.HedgeOrderVO;
 import org.springblade.common.dto.DepthDataDTO;
@@ -489,23 +489,30 @@ public class StreamInitiator extends MessageCracker implements Application {
             return null;
         }
         String clOrdId = datasource + "-" + clOrdSeq.incrementAndGet();
+        boolean isLimit = vo.getPrice() != null && vo.getPrice().compareTo(BigDecimal.ZERO) > 0;
         try {
             NewOrderSingle order = new NewOrderSingle(
                 new ClOrdID(clOrdId),
                 new Side("BUY".equalsIgnoreCase(vo.getBuySell()) ? Side.BUY : Side.SELL),
                 new TransactTime(),
-                new OrdType(OrdType.MARKET)
+                new OrdType(isLimit ? OrdType.LIMIT : OrdType.MARKET)
             );
             order.set(new Symbol(vo.getSymbol()));
             order.set(new OrderQty(vo.getQty().doubleValue()));
-            order.set(new TimeInForce(TimeInForce.IMMEDIATE_OR_CANCEL));
+            if (isLimit) {
+                order.set(new Price(vo.getPrice().doubleValue()));
+                order.set(new TimeInForce(TimeInForce.GOOD_TILL_CANCEL));
+            } else {
+                order.set(new TimeInForce(TimeInForce.IMMEDIATE_OR_CANCEL));
+            }
 
             clOrdToOrderId.put(clOrdId, vo.getOrderId());
             clOrdToVO.put(clOrdId, vo);
             orderIdToClOrdId.put(vo.getOrderId(), clOrdId);
             Session.sendToTarget(order, sender, target);
-            log.info("OneZero [{}] NewOrderSingle sent: clOrdId={} symbol={} side={} qty={}",
-                datasource, clOrdId, vo.getSymbol(), vo.getBuySell(), vo.getQty());
+            log.info("OneZero [{}] NewOrderSingle sent: clOrdId={} symbol={} side={} qty={} ordType={} price={}",
+                datasource, clOrdId, vo.getSymbol(), vo.getBuySell(), vo.getQty(),
+                isLimit ? "LIMIT" : "MARKET", isLimit ? vo.getPrice() : null);
         } catch (Exception e) {
             clOrdToOrderId.remove(clOrdId);
             clOrdToVO.remove(clOrdId);
@@ -629,7 +636,7 @@ public class StreamInitiator extends MessageCracker implements Application {
 
             // Callback to trade-core via IHedgeResultListener bean (implemented in trade-market)
             try {
-                IHedgeResultListener listener = SpringUtil.getBean(IHedgeResultListener.class);
+                ILpResultListener listener = SpringUtil.getBean(ILpResultListener.class);
                 listener.onExecutionReport(tradeOrderId, lpOrderId, clOrdId,
                     execPrice, hedgeStatus, rejectReason, message.toString(), datasource);
             } catch (Exception e) {
@@ -642,6 +649,7 @@ public class StreamInitiator extends MessageCracker implements Application {
 
     /**
      * A-Book: 处理 OrderCancelReject (35=9) — LP 拒绝我方撤单
+     * 撤单失败说明订单在 LP 侧仍处于活跃状态，需通知 trade-core (hedgeStatus=5)
      */
     public void onMessage(OrderCancelReject message, SessionID sessionID) {
         try {
@@ -653,6 +661,22 @@ public class StreamInitiator extends MessageCracker implements Application {
             // cxlRejReason: 0=too late, 1=unknown order, 3=pending cancel/replace, 99=other
             log.warn("OneZero [{}] OrderCancelReject: clOrdId={} origClOrdId={} cxlRejReason={} ordStatus={} text={}",
                 datasource, clOrdId, origClOrdId, cxlRejReason, ordStatus, text);
+
+            // Look up trade-core orderId via origClOrdId (the original order's ClOrdID)
+            Long tradeOrderId = clOrdToOrderId.get(origClOrdId);
+            if (tradeOrderId == null) {
+                log.warn("OneZero [{}] OrderCancelReject: no active orderId for origClOrdId={}, skip callback", datasource, origClOrdId);
+                return;
+            }
+            // Notify trade-core: cancel was rejected, order still live at LP (hedgeStatus=5)
+            String rejectReason = "CancelReject cxlRejReason=" + cxlRejReason + (text.isEmpty() ? "" : " text=" + text);
+            try {
+                ILpResultListener listener = SpringUtil.getBean(ILpResultListener.class);
+                listener.onExecutionReport(tradeOrderId, null, origClOrdId,
+                    null, 5, rejectReason, message.toString(), datasource);
+            } catch (Exception e) {
+                log.error("OneZero [{}] OrderCancelReject callback error for orderId={}: {}", datasource, tradeOrderId, e.getMessage(), e);
+            }
         } catch (Exception e) {
             log.error("OneZero OrderCancelReject parse error: {}", e.getMessage(), e);
         }

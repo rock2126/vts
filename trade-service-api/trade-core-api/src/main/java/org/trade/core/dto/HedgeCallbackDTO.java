@@ -8,7 +8,7 @@ import java.math.BigDecimal;
  * trade-market → trade-core
  */
 @Data
-public class HedgeCallbackDTO {
+public class LpCallbackDTO {
 
 	/**
 	 * trade-core 原始订单 ID
@@ -31,7 +31,7 @@ public class HedgeCallbackDTO {
 	private BigDecimal execPrice;
 
 	/**
-	 * 对冲状态: 2=成交 3=拒绝 4=部分成交
+	 * 对冲状态: 2=成交 3=拒绝/超时 4=部分成交 5=撤单被拒(订单仍活跃)
 	 */
 	private Integer hedgeStatus;
 
