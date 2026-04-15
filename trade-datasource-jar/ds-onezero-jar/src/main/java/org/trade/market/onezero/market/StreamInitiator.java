@@ -578,7 +578,7 @@ public class StreamInitiator extends MessageCracker implements Application {
             }
 
             int hedgeStatus;
-            if (execType == ExecType.FILL && ordStatus == OrdStatus.FILLED) { // ExecType=F + OrdStatus=2: full fill
+            if (execType == ExecType.TRADE && ordStatus == OrdStatus.FILLED) { // ExecType=F (TRADE) + OrdStatus=2: full fill
                 hedgeStatus = 2;
                 clOrdToOrderId.remove(clOrdId);
                 clOrdToVO.remove(clOrdId);
@@ -588,7 +588,7 @@ public class StreamInitiator extends MessageCracker implements Application {
                 clOrdToOrderId.remove(clOrdId);
                 clOrdToVO.remove(clOrdId);
                 orderIdToClOrdId.remove(tradeOrderId);
-            } else if (execType == ExecType.FILL && ordStatus == OrdStatus.PARTIALLY_FILLED) { // ExecType=F + OrdStatus=1: partial fill
+            } else if (execType == ExecType.TRADE && ordStatus == OrdStatus.PARTIALLY_FILLED) { // ExecType=F (TRADE) + OrdStatus=1: partial fill
                 hedgeStatus = 4;
                 // 计算剩余量并重新发单
                 try {
