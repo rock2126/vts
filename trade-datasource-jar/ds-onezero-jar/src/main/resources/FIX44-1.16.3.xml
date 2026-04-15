@@ -18,6 +18,8 @@
     <field name="SenderCompID" required="Y"/>
     <field name="TargetCompID" required="Y"/>
     <field name="MsgSeqNum" required="Y"/>
+    <field name="SenderSubID" required="N"/>
+    <field name="OnBehalfOfCompID" required="N"/>
     <field name="PossDupFlag" required="N"/>
     <field name="PossResend" required="N"/>
     <field name="SendingTime" required="Y"/>
@@ -96,6 +98,10 @@
         <field name="MDEntrySize" required="N"/>
         <field name="QuoteCondition" required="N"/>
         <field name="QuoteEntryID" required="N"/>
+        <field name="MDEntryOriginator" required="N"/>
+        <field name="OZQuoteOrigSendingTime" required="N"/>
+        <field name="OZQuoteIsImmediatelySent" required="N"/>
+        <field name="AggressorSide" required="N"/>
         <field name="SettlDate" required="N"/>
         <field name="MaturityDate" required="N"/>
         <field name="MDEntryDate" required="N"/>
@@ -119,6 +125,10 @@
         <field name="MDEntryPx" required="N"/>
         <field name="MDEntrySize" required="N"/>
         <field name="QuoteCondition" required="N"/>
+        <field name="MDEntryOriginator" required="N"/>
+        <field name="OZQuoteOrigSendingTime" required="N"/>
+        <field name="OZQuoteIsImmediatelySent" required="N"/>
+        <field name="AggressorSide" required="N"/>
         <field name="SettlDate" required="N"/>
         <field name="MaturityDate" required="N"/>
         <field name="MDEntryDate" required="N"/>
@@ -195,6 +205,21 @@
       <field name="OZLastContraBroker" required="N"/>
       <field name="OZLastContraTradePrice" required="N"/>
       <field name="OZLastContraLegRefID" required="N"/>
+      <!-- v1.16.3 regulatory fields -->
+      <group name="NoPartyIDs" required="N">
+        <field name="PartyID" required="N"/>
+        <field name="PartyIDSource" required="N"/>
+        <field name="PartyRole" required="N"/>
+        <group name="NoPartySubIDs" required="N">
+          <field name="PartySubID" required="N"/>
+          <field name="PartySubIDType" required="N"/>
+        </group>
+      </group>
+      <group name="NoRegulatoryTradeIDs" required="N">
+        <field name="RegulatoryTradeID" required="N"/>
+        <field name="RegulatoryTradeIDSource" required="N"/>
+        <field name="RegulatoryTradeIDType" required="N"/>
+      </group>
     </message>
 
     <!--
@@ -219,6 +244,8 @@
       <field name="ClOrdID" required="Y"/>
       <field name="OrdStatus" required="Y"/>
       <field name="CxlRejReason" required="Y"/>
+      <field name="CxlRejResponseTo" required="Y"/>
+      <field name="TransactTime" required="Y"/>
       <field name="Text" required="N"/>
     </message>
 
@@ -385,6 +412,26 @@
     <field number="115" name="OnBehalfOfCompID"        type="STRING"/>
     <field name="GapFillFlag"  number="123" type="BOOLEAN"/>
     <field name="BeginSeqNo"   number="7"   type="SEQNUM"/>
+    <!-- Header fields -->
+    <field number="50"  name="SenderSubID"              type="STRING"/>
+    <!-- OZ proprietary quote fields (v1.16.1+) -->
+    <field number="282" name="MDEntryOriginator"        type="STRING"/>
+    <field number="8898" name="OZQuoteOrigSendingTime"  type="UTCTIMESTAMP"/>
+    <field number="8899" name="OZQuoteIsImmediatelySent" type="BOOLEAN"/>
+    <field number="2446" name="AggressorSide"           type="CHAR"/>
+    <!-- v1.16.3 regulatory/party fields -->
+    <field number="434" name="CxlRejResponseTo"         type="CHAR"/>
+    <field number="447" name="PartyIDSource"            type="CHAR"/>
+    <field number="448" name="PartyID"                  type="STRING"/>
+    <field number="452" name="PartyRole"                type="INT"/>
+    <field number="453" name="NoPartyIDs"               type="NUMINGROUP"/>
+    <field number="523" name="PartySubID"               type="STRING"/>
+    <field number="802" name="NoPartySubIDs"            type="NUMINGROUP"/>
+    <field number="803" name="PartySubIDType"           type="INT"/>
+    <field number="1903" name="RegulatoryTradeID"       type="STRING"/>
+    <field number="1905" name="RegulatoryTradeIDSource" type="STRING"/>
+    <field number="1906" name="RegulatoryTradeIDType"   type="INT"/>
+    <field number="1907" name="NoRegulatoryTradeIDs"    type="NUMINGROUP"/>
     <!-- Trade message fields -->
     <field number="11"  name="ClOrdID"                type="STRING"/>
     <field number="14"  name="CumQty"                 type="QTY"/>

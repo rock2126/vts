@@ -392,7 +392,7 @@ public class StreamInitiator extends MessageCracker implements Application {
     }
 
     /**
-     * Subscribe to market data (incremental refresh, one request per symbol)
+     * Subscribe to market data (full refresh / MDUpdateType=0, one request per symbol)
      *
      * OZ spec requires NoMDEntryTypes <267> = 2 (both Bid and Offer must be declared)
      */
@@ -613,8 +613,14 @@ public class StreamInitiator extends MessageCracker implements Application {
                 } catch (Exception pe) {
                     log.warn("OneZero [{}] PartialFill resend error: {}", datasource, pe.getMessage());
                 }
+            } else if (execType == ExecType.CANCELED) { // ExecType=4: canceled/timeout (IOC expired)
+                hedgeStatus = 3;
+                clOrdToOrderId.remove(clOrdId);
+                clOrdToVO.remove(clOrdId);
+                orderIdToClOrdId.remove(tradeOrderId);
             } else {
-                log.debug("OneZero [{}] ExecutionReport ignored: execType={}", datasource, execType);
+                // ExecType=A (PendingNew), ExecType=0 (New/Accepted), ExecType=I (OrderStatus) — informational
+                log.debug("OneZero [{}] ExecutionReport informational: execType={} ordStatus={}", datasource, execType, ordStatus);
                 return;
             }
 
