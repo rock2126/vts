@@ -151,7 +151,7 @@ under the License.
     <!-- GitHub Packages for vts-projects dependencies -->
     <server>
         <id>github</id>
-        <username>jong-un-1</username>
+      <username>jokerrr8</username>
         <password>${env.GITHUB_TOKEN}</password>
     </server>
   </servers>
@@ -180,7 +180,7 @@ under the License.
         <id>aliyun-repos</id>
         <name>Aliyun Public Repository</name>
         <url>https://maven.aliyun.com/repository/public</url>        
-        <mirrorOf>*,!bladex,!gpr-sava,!gpr-json-iterator</mirrorOf>
+        <mirrorOf>*,!bladex,!gpr-sava,!gpr-json-iterator,!github</mirrorOf>
     </mirror>
 
   </mirrors>
