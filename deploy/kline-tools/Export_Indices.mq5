@@ -1,73 +1,44 @@
 //+------------------------------------------------------------------+
-//|                     Export_Indices.mq5                           |
+//|                    Export_Indices.mq5                            |
 //+------------------------------------------------------------------+
 #property copyright "Jong"
-#property version   "1.00"
+#property version   "2.00"
 #property script_show_inputs
 
-input string   InpSymbols = "AUS200,CNA50,DAX40,DOWJ30,EUSTX50,FR40,FTSE100,HK50,JP225,NAS100,SPX500";
-input string   InpPeriods = "1M,5M,15M,30M,1H,4H,1D,1W,1MN";
-input datetime Start_Time = D'2024.06.23 00:00';
-input datetime End_Time   = D'2026.06.23 00:00';
-input int      InpWarmupSeconds = 15;
+// 股指
+input string   InpSymbols = "HK50,NAS100,US30,US500,JPN225,GER30,CHA50"; // 品种列表（逗号分隔）
+input string   InpPeriods = "1M,5M,15M,30M,1H,4H,1D,1W,1MN";        // 周期（支持: 1M,5M,15M,30M,1H,4H,1D,1W,1MN）
+input datetime Start_Time = D'2024.06.17 00:00';
+input datetime End_Time   = D'2026.06.23 10:00';
 
 void OnStart()
 {
     string symbols[], periods[];
     int symbolCount = StringSplit(InpSymbols, ',', symbols);
     int periodCount = StringSplit(InpPeriods, ',', periods);
-    if(symbolCount <= 0 || periodCount <= 0) {
-        Print("Invalid symbols or periods configuration");
-        return;
-    }
-
-    for(int s = 0; s < symbolCount; s++) {
-        string sym0 = symbols[s];
-        StringTrimLeft(sym0);
-        StringTrimRight(sym0);
-        SymbolSelect(sym0, true);
-    }
-
-    Print("Index symbols activated: ", symbolCount,
-          ", waiting ", InpWarmupSeconds, " seconds for history sync...");
-    Sleep(InpWarmupSeconds * 1000);
+    if(symbolCount <= 0 || periodCount <= 0) { Print("错误: 品种或周期配置不正确"); return; }
 
     string timeRange = TimeToFileName(Start_Time) + "_" + TimeToFileName(End_Time);
     for(int s = 0; s < symbolCount; s++) {
-        string sym = symbols[s];
-        StringTrimLeft(sym);
-        StringTrimRight(sym);
-
+        string sym = symbols[s]; StringTrimLeft(sym); StringTrimRight(sym);
         for(int p = 0; p < periodCount; p++) {
-            string pStr = periods[p];
-            StringTrimLeft(pStr);
-            StringTrimRight(pStr);
-
+            string pStr = periods[p]; StringTrimLeft(pStr); StringTrimRight(pStr);
             ENUM_TIMEFRAMES tf = StringToTimeframe(pStr);
-            if(tf == PERIOD_CURRENT && pStr != "CURRENT") {
-                Print("Skip invalid timeframe: ", pStr);
-                continue;
-            }
-
+            if(tf == PERIOD_CURRENT && pStr != "CURRENT") { Print("跳过无效周期: ", pStr); continue; }
             string fileName = StringFormat("kline\\%s\\%s\\%s_%s_%s.csv", sym, pStr, sym, pStr, timeRange);
             ExportFullData(sym, tf, fileName);
         }
     }
-
-    Print("======= Index export finished =======");
+    Print("======= 批量导出任务全部结束 =======");
 }
 
-ENUM_TIMEFRAMES StringToTimeframe(string periodText)
+ENUM_TIMEFRAMES StringToTimeframe(string p)
 {
-    if(periodText == "1M")  return PERIOD_M1;
-    if(periodText == "5M")  return PERIOD_M5;
-    if(periodText == "15M") return PERIOD_M15;
-    if(periodText == "30M") return PERIOD_M30;
-    if(periodText == "1H")  return PERIOD_H1;
-    if(periodText == "4H")  return PERIOD_H4;
-    if(periodText == "1D")  return PERIOD_D1;
-    if(periodText == "1W")  return PERIOD_W1;
-    if(periodText == "1MN") return PERIOD_MN1;
+    if(p=="1M")  return PERIOD_M1;  if(p=="5M")  return PERIOD_M5;
+    if(p=="15M") return PERIOD_M15; if(p=="30M") return PERIOD_M30;
+    if(p=="1H")  return PERIOD_H1;  if(p=="4H")  return PERIOD_H4;
+    if(p=="1D")  return PERIOD_D1;  if(p=="1W")  return PERIOD_W1;
+    if(p=="1MN") return PERIOD_MN1;
     return PERIOD_CURRENT;
 }
 
@@ -75,58 +46,28 @@ void ExportFullData(string symbol, ENUM_TIMEFRAMES period, string fileName)
 {
     MqlRates rates[];
     ArraySetAsSeries(rates, false);
+    int copied = CopyRates(symbol, period, Start_Time, End_Time, rates);
+    if(copied <= 0) { Print("无法获取 ", symbol, " (", EnumToString(period), ") 数据，跳过"); return; }
 
-    if(!SymbolSelect(symbol, true)) {
-        Print("Symbol not found, skip: ", symbol);
-        return;
-    }
-
-    int copied = -1;
-    for(int attempt = 0; attempt < 150; attempt++) {
-        copied = CopyRates(symbol, period, Start_Time, End_Time, rates);
-        if(copied > 0) {
-            break;
+    int fh = FileOpen(fileName, FILE_WRITE|FILE_CSV|FILE_ANSI, ',');
+    if(fh != INVALID_HANDLE) {
+        FileWrite(fh, "<DATE>","<TIME>","<OPEN>","<HIGH>","<LOW>","<CLOSE>","<TICKVOL>","<VOL>","<SPREAD>");
+        for(int i = 0; i < copied; i++) {
+            FileWrite(fh,
+                TimeToString(rates[i].time, TIME_DATE),
+                TimeToString(rates[i].time, TIME_MINUTES|TIME_SECONDS),
+                DoubleToString(rates[i].open, 5), DoubleToString(rates[i].high, 5),
+                DoubleToString(rates[i].low, 5),  DoubleToString(rates[i].close, 5),
+                (string)rates[i].tick_volume, (string)rates[i].real_volume, (string)rates[i].spread
+            );
         }
-        if((bool)SeriesInfoInteger(symbol, period, SERIES_SYNCHRONIZED)) {
-            break;
-        }
-        Sleep(200);
+        FileClose(fh);
+        Print("成功: ", fileName, " [", copied, "行]");
     }
-
-    if(copied <= 0) {
-        Print("No data for ", symbol, " (", EnumToString(period), "), skip");
-        return;
-    }
-
-    int digits = (int)SymbolInfoInteger(symbol, SYMBOL_DIGITS);
-    int fh = FileOpen(fileName, FILE_WRITE | FILE_CSV | FILE_ANSI, ',');
-    if(fh == INVALID_HANDLE) {
-        Print("Cannot open file: ", fileName);
-        return;
-    }
-
-    FileWrite(fh, "<DATE>", "<TIME>", "<OPEN>", "<HIGH>", "<LOW>", "<CLOSE>", "<TICKVOL>", "<VOL>", "<SPREAD>");
-    for(int i = 0; i < copied; i++) {
-        FileWrite(fh,
-            TimeToString(rates[i].time, TIME_DATE),
-            TimeToString(rates[i].time, TIME_MINUTES | TIME_SECONDS),
-            DoubleToString(rates[i].open, digits),
-            DoubleToString(rates[i].high, digits),
-            DoubleToString(rates[i].low, digits),
-            DoubleToString(rates[i].close, digits),
-            (string)rates[i].tick_volume,
-            (string)rates[i].real_volume,
-            (string)rates[i].spread
-        );
-    }
-    FileClose(fh);
-
-    Print("Success: ", fileName, " [", copied, " rows]");
 }
 
 string TimeToFileName(datetime dt)
 {
-    MqlDateTime mdt;
-    TimeToStruct(dt, mdt);
+    MqlDateTime mdt; TimeToStruct(dt, mdt);
     return StringFormat("%04d%02d%02d%02d%02d", mdt.year, mdt.mon, mdt.day, mdt.hour, mdt.min);
 }
