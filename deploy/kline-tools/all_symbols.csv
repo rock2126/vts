@@ -1,0 +1,132 @@
+<SYMBOL>,<DESCRIPTION>,<PATH>
+AUDUSD,Australian Dollar vs US Dollar,Forex\AUDUSD
+EURUSD,Euro vs US Dollar,Forex\EURUSD
+GBPUSD,Great British Pound vs US Dollar,Forex\GBPUSD
+USDCAD,US Dollar vs Canadian Dollar,Forex\USDCAD
+USDCHF,US Dollar vs Swiss Franc,Forex\USDCHF
+USDJPY,US Dollar vs Japanese Yen,Forex\USDJPY
+AUDCAD,Australian Dollar vs Canadian Dollar,Forex\AUDCAD
+AUDCHF,Australian Dollar vs Swiss Franc,Forex\AUDCHF
+AUDJPY,Australian Dollar vs Japanese Yen,Forex\AUDJPY
+AUDNZD,Australian Dollar vs New Zealand Dollar,Forex\AUDNZD
+CADCHF,Canadian Dollar vs Swiss Franc,Forex\CADCHF
+CADJPY,Canadian Dollar vs Japanese Yen,Forex\CADJPY
+CHFJPY,Swiss Franc vs Japanese Yen,Forex\CHFJPY
+EURAUD,Euro vs Australian Dollar,Forex\EURAUD
+EURCAD,Euro vs Canadian Dollar,Forex\EURCAD
+EURCHF,Euro vs Swiss Franc,Forex\EURCHF
+EURGBP,Euro vs Great British Pound,Forex\EURGBP
+EURNZD,Euro vs New Zealand Dollar,Forex\EURNZD
+GBPAUD,Great British Pound vs Australian Dollar,Forex\GBPAUD
+GBPCAD,Great British Pound vs Canadian Dollar,Forex\GBPCAD
+GBPCHF,Great British Pound vs Swiss Franc,Forex\GBPCHF
+GBPJPY,Great British Pound vs Japanese Yen,Forex\GBPJPY
+GBPNZD,Great British Pound vs New Zealand Dollar,Forex\GBPNZD
+NZDCAD,New Zealand Dollar vs Canadian Dollar,Forex\NZDCAD
+NZDCHF,New Zealand Dollar vs Swiss Franc,Forex\NZDCHF
+USDCNH,US Dollar vs Chinese Yuan,Forex\USDCNH
+AUDSGD,Australia Dollar vs Singapore Dollar,Forex\AUDSGD
+CADSGD,Canadian Dollar vs Singapore Dollar,Forex\CADSGD
+CHFSGD,Swiss Franc vs Singapore Dollar,Forex\CHFSGD
+EURJPY,Euro vs Japanese Yen,Forex\EURJPY
+EURSGD,Euro vs Singapore Dollar,Forex\EURSGD
+GBPSGD,Great British Pound vs Singapore Dollar,Forex\GBPSGD
+NZDUSD,New Zealand Dollar vs US Dollar,Forex\NZDUSD
+USDHKD,US Dollar vs Hong Kong Dollar,Forex\USDHKD
+USDSGD,US Dollar vs Singapore Dollar,Forex\USDSGD
+NZDJPY,New Zealand Dollar vs Japanese Yen,Forex\NZDJPY
+EURNOK,Euro vs Norwegian Krone,Forex\EURNOK
+EURSEK,Euro vs Swedish Krona,Forex\EURSEK
+GBPNOK,Great British Pound vs Norwegian Krone,Forex\GBPNOK
+NZDSGD,New Zealand Dollar vs Singapore Dollar,Forex\NZDSGD
+SGDJPY,Singapore Dollar vs Japanese Yen,Forex\SGDJPY
+USDMXN,US Dollar vs Mexican Peso,Forex\USDMXN
+USDNOK,US Dollar vs Norwegian Krone,Forex\USDNOK
+USDSEK,US Dollar vs Swedish Krona,Forex\USDSEK
+USDUSC,US Dollar vs US Cent,Forex\USDUSC
+USDDCC,US Dollar vs Decode Yuan,Forex\USDDCC
+XAUUSD,Spot Gold 100oz,Metal\XAUUSD
+XAUEUR,Spot Gold EUR 100oz,Metal\XAUEUR
+XAGUSD,Spot Silver 5000oz,Metal\XAGUSD
+XPDUSD,Palladium vs US Dollar,Metal\XPDUSD
+XPTUSD,Platinum vs US Dollar,Metal\XPTUSD
+PAXUSD,PAX Gold vs US Dollar,Metal\PAXUSD
+XAUTUSD,Tether Gold vs US Dollar,Metal\XAUTUSD
+UKOIL,Crude Oil Brent,Commodities\UKOIL
+USOIL,Crude Oil West Texas,Commodities\USOIL
+AUS200,Australia 200 Index,Index\AUS200
+CNA50,China A50 Index,Index\CNA50
+DAX40,German 40 Index,Index\DAX40
+DOWJ30,US Wall Street 30 Index,Index\DOWJ30
+EUSTX50,Euro Stoxx 50 Index,Index\EUSTX50
+FR40,France 40 Index,Index\FR40
+FTSE100,UK 100 Index,Index\FTSE100
+HK50,Hong Kong 50 Index,Index\HK50
+JP225,Japan 225 Index,Index\JP225
+NAS100,US Tech 100 Index,Index\NAS100
+SPX500,US SPX 500 Index,Index\SPX500
+BTCUSD,Bitcoin vs US Dollar,Crypto\BTCUSD
+ETHUSD,Ethereum vs US Dollar,Crypto\ETHUSD
+LTCUSD,Litecoin vs US Dollar,Crypto2\LTCUSD
+XRPUSD,Ripple vs US Dollar,Crypto2\XRPUSD
+DOGEUSD,Dogecoin vs US Dollar,Crypto2\DOGEUSD
+ADAUSD,Cardano vs US Dollar,Crypto2\ADAUSD
+BCHUSD,Bitcoin Cash vs US Dollar,Crypto2\BCHUSD
+BNBUSD,Binance Coin vs US Dollar,Crypto2\BNBUSD
+DOTUSD,Polkadot vs US Dollar,Crypto2\DOTUSD
+LNKUSD,Chainlink vs US Dollar,Crypto2\LNKUSD
+UNIUSD,Uniswap vs US Dollar,Crypto2\UNIUSD
+XLMUSD,Stellar Lumens vs US Dollar,Crypto2\XLMUSD
+XTZUSD,Tezos vs US Dollar,Crypto2\XTZUSD
+MSFT.NAS,Microsoft - Stock CFD,Stocks(US)\MSFT.NAS
+NVDA.NAS,Nvidia - Stock CFD,Stocks(US)\NVDA.NAS
+AAPL.NAS,Apple Inc. - Stock CFD,Stocks(US)\AAPL.NAS
+AMZN.NAS,Amazon - Stock CFD,Stocks(US)\AMZN.NAS
+META.NAS,Meta Platforms - Stock CFD,Stocks(US)\META.NAS
+AVGO.NAS,Broadcom - Stock CFD,Stocks(US)\AVGO.NAS
+GOOG.NAS,Alphabet Inc. (Class C) - Stock CFD,Stocks(US)\GOOG.NAS
+BRKB.NYS,Berkshire Hathaway B - Stock CFD,Stocks(US)\BRKB.NYS
+TSLA.NAS,Tesla, Inc. - Stock CFD,Stocks(US)\TSLA.NAS
+WMT.NAS,Walmart - Stock CFD,Stocks(US)\WMT.NAS
+JPM.NYS,JPMorgan Chase - Stock CFD,Stocks(US)\JPM.NYS
+LLY.NYS,Lilly (Eli) - Stock CFD,Stocks(US)\LLY.NYS
+V.NYS,Visa Inc. - Stock CFD,Stocks(US)\V.NYS
+ORCL.NYS,Oracle Corporation - Stock CFD,Stocks(US)\ORCL.NYS
+NFLX.NAS,Netflix - Stock CFD,Stocks(US)\NFLX.NAS
+MA.NYS,Mastercard - Stock CFD,Stocks(US)\MA.NYS
+XOM.NYS,ExxonMobil - Stock CFD,Stocks(US)\XOM.NYS
+COST.NAS,Costco - Stock CFD,Stocks(US)\COST.NAS
+PG.NYS,Procter & Gamble - Stock CFD,Stocks(US)\PG.NYS
+JNJ.NYS,Johnson & Johnson - Stock CFD,Stocks(US)\JNJ.NYS
+GOOGL.NAS,Alphabet Inc. Class A,Stocks(US)\GOOGL.NAS
+PLTR.NAS,Palantir Technologies Inc. Class A,Stocks(US)\PLTR.NAS
+ABBV.NYS,AbbVie Inc.,Stocks(US)\ABBV.NYS
+BAC.NYS,Bank of America Corporation,Stocks(US)\BAC.NYS
+HD.NYS,Home Depot, Inc. (The),Stocks(US)\HD.NYS
+AMD.NAS,Advanced Micro Devices, Inc.,Stocks(US)\AMD.NAS
+GE.NYS,General Electric Company,Stocks(US)\GE.NYS
+CSCO.NAS,Cisco Systems, Inc.,Stocks(US)\CSCO.NAS
+KO.NYS,Coca-Cola Company (The),Stocks(US)\KO.NYS
+CVX.NYS,Chevron Corporation,Stocks(US)\CVX.NYS
+UNH.NYS,UnitedHealth Group Incorporated (DE),Stocks(US)\UNH.NYS
+IBM.NYS,International Business Machines Corporation,Stocks(US)\IBM.NYS
+CAT.NYS,Caterpillar, Inc.,Stocks(US)\CAT.NYS
+WFC.NYS,Wells Fargo & Company,Stocks(US)\WFC.NYS
+MS.NYS,Morgan Stanley,Stocks(US)\MS.NYS
+MU.NAS,Micron Technology, Inc.,Stocks(US)\MU.NAS
+MRK.NYS,Merck & Company, Inc. (new),Stocks(US)\MRK.NYS
+AXP.NYS,American Express Company,Stocks(US)\AXP.NYS
+GS.NYS,Goldman Sachs Group, Inc. (The),Stocks(US)\GS.NYS
+PM.NYS,Philip Morris International Inc,Stocks(US)\PM.NYS
+TMUS.NAS,T-Mobile US, Inc.,Stocks(US)\TMUS.NAS
+RTX.NYS,RTX Corporation,Stocks(US)\RTX.NYS
+CRM.NYS,Salesforce, Inc.,Stocks(US)\CRM.NYS
+APP.NAS,Applovin Corporation Class A,Stocks(US)\APP.NAS
+ABT.NYS,Abbott Laboratories,Stocks(US)\ABT.NYS
+TMO.NYS,Thermo Fisher Scientific Inc,Stocks(US)\TMO.NYS
+MCD.NYS,McDonald's Corporation,Stocks(US)\MCD.NYS
+AMAT.NAS,Applied Materials, Inc.,Stocks(US)\AMAT.NAS
+INTC.NAS,Intel Corporation,Stocks(US)\INTC.NAS
+PEP.NAS,PepsiCo, Inc.,Stocks(US)\PEP.NAS
+GAUCNH,GOLD (grams) vs Chinese Yuan,Metal1\GAUCNH
+XAUCNH,GOLD vs Chinese Yuan,Metal2\XAUCNH

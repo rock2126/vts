@@ -16,8 +16,25 @@
 ## 文件说明
 
 | 文件 | 说明 |
-|------|------|
+| ---- | ---- |
 | `Mt5ImportAllKline.py` | 主工具（支持 MySQL / S3 / R2） |
+| `Export_Metals_Commodities.mq5` | 贵金属/商品批量导出脚本 |
+| `Export_Crypto.mq5` | 加密货币批量导出脚本 |
+| `Export_Indices.mq5` | 股指批量导出脚本 |
+| `Export_US_Stocks.mq5` | 美股批量导出脚本 |
+
+### 现成的 4 个分类导出脚本
+
+如果不想维护一个超长 `InpSymbols`，可以直接使用仓库里拆好的 4 个脚本：
+
+| 脚本 | 默认品种 |
+| ---- | -------- |
+| `Export_Metals_Commodities.mq5` | 黄金、白银、钯金、铂金、PAX Gold、Tether Gold、原油、人民币金 |
+| `Export_Crypto.mq5` | BTC、ETH、LTC、XRP、DOGE、ADA、BCH、BNB、DOT、LINK、UNI、XLM、XTZ |
+| `Export_Indices.mq5` | AUS200、CNA50、DAX40、DOWJ30、EUSTX50、FR40、FTSE100、HK50、JP225、NAS100、SPX500 |
+| `Export_US_Stocks.mq5` | README 中配置的 50 个美股 CFD/股票代码 |
+
+4 个脚本的导出逻辑完全一致，只是默认 `InpSymbols` 不同。若经纪商品种名与默认值不一致，先运行 `ListAllSymbols`，再按 `all_symbols.csv` 中的真实名称修改对应脚本。
 
 ---
 
@@ -36,15 +53,17 @@
 //+------------------------------------------------------------------+
 //|                    MultiSymbol_MultiPeriod_Exporter.mq5          |
 //+------------------------------------------------------------------+
-#property copyright "Winston"
+#property copyright "Jong"
 #property version   "2.00"
 #property script_show_inputs
 
-// 外汇(20) + 贵金属/商品(4) + 加密货币(5) + 股指(7) + 美股(6) = 42个品种
-input string   InpSymbols = "EURUSD,GBPUSD,USDJPY,AUDUSD,USDCHF,USDCAD,NZDUSD,EURJPY,GBPJPY,EURGBP,EURCHF,EURAUD,GBPAUD,GBPCHF,AUDJPY,AUDNZD,CADJPY,NZDJPY,USDCNH,USDHKD,XAUUSD,XAGUSD,USOIL,UKOIL,BTCUSD,ETHUSD,LTCUSD,DOGEUSD,XRPUSD,HK50,NAS100,DOWJ30,SPX500,JP225,DAX40,CNA50,TSLA.NAS,NVDA.NAS,MSFT.NAS,GOOG.NAS,AAPL.NAS,AMZN.NAS";
+// 外汇(46) + 贵金属/商品(11) + 加密货币(13) + 股指(11) + 美股(50) = 131个品种
+// 注意: 品种名称因经纪商而异(如部分商品/股指/股票带后缀)，无法获取数据的品种会自动跳过
+// 以下为按 ListAllSymbols 导出的 all_symbols.csv 核对后的实际可用品种
+input string   InpSymbols = "AUDUSD,EURUSD,GBPUSD,USDCAD,USDCHF,USDJPY,AUDCAD,AUDCHF,AUDJPY,AUDNZD,CADCHF,CADJPY,CHFJPY,EURAUD,EURCAD,EURCHF,EURGBP,EURNZD,GBPAUD,GBPCAD,GBPCHF,GBPJPY,GBPNZD,NZDCAD,NZDCHF,USDCNH,AUDSGD,CADSGD,CHFSGD,EURJPY,EURSGD,GBPSGD,NZDUSD,USDHKD,USDSGD,NZDJPY,EURNOK,EURSEK,GBPNOK,NZDSGD,SGDJPY,USDMXN,USDNOK,USDSEK,USDUSC,USDDCC,XAUUSD,XAUEUR,XAGUSD,XPDUSD,XPTUSD,PAXUSD,XAUTUSD,UKOIL,USOIL,AUS200,CNA50,DAX40,DOWJ30,EUSTX50,FR40,FTSE100,HK50,JP225,NAS100,SPX500,BTCUSD,ETHUSD,LTCUSD,XRPUSD,DOGEUSD,ADAUSD,BCHUSD,BNBUSD,DOTUSD,LNKUSD,UNIUSD,XLMUSD,XTZUSD,MSFT.NAS,NVDA.NAS,AAPL.NAS,AMZN.NAS,META.NAS,AVGO.NAS,GOOG.NAS,BRKB.NYS,TSLA.NAS,WMT.NAS,JPM.NYS,LLY.NYS,V.NYS,ORCL.NYS,NFLX.NAS,MA.NYS,XOM.NYS,COST.NAS,PG.NYS,JNJ.NYS,GOOGL.NAS,PLTR.NAS,ABBV.NYS,BAC.NYS,HD.NYS,AMD.NAS,GE.NYS,CSCO.NAS,KO.NYS,CVX.NYS,UNH.NYS,IBM.NYS,CAT.NYS,WFC.NYS,MS.NYS,MU.NAS,MRK.NYS,AXP.NYS,GS.NYS,PM.NYS,TMUS.NAS,RTX.NYS,CRM.NYS,APP.NAS,ABT.NYS,TMO.NYS,MCD.NYS,AMAT.NAS,INTC.NAS,PEP.NAS,GAUCNH,XAUCNH";
 input string   InpPeriods = "1M,5M,15M,30M,1H,4H,1D,1W,1MN";        // 周期（支持: 1M,5M,15M,30M,1H,4H,1D,1W,1MN）
-input datetime Start_Time = D'2026.03.17 00:00';
-input datetime End_Time   = D'2026.03.18 10:00';
+input datetime Start_Time = D'2024.06.23 00:00';   // 两年前
+input datetime End_Time   = D'2026.06.23 00:00';   // 至今
 
 void OnStart()
 {
@@ -52,6 +71,15 @@ void OnStart()
     int symbolCount = StringSplit(InpSymbols, ',', symbols);
     int periodCount = StringSplit(InpPeriods, ',', periods);
     if(symbolCount <= 0 || periodCount <= 0) { Print("错误: 品种或周期配置不正确"); return; }
+
+    // 关键: 开跑前先一次性激活全部品种，让后台并行预下载历史。
+    // 否则像加密/美股这类默认不在"市场报价"的品种，要等导出时才临时下载，逐个超时被跳过。
+    for(int s = 0; s < symbolCount; s++) {
+        string sym0 = symbols[s]; StringTrimLeft(sym0); StringTrimRight(sym0);
+        SymbolSelect(sym0, true);
+    }
+    Print("已激活 ", symbolCount, " 个品种，等待后台预下载历史(15 秒)...");
+    Sleep(15000);
 
     string timeRange = TimeToFileName(Start_Time) + "_" + TimeToFileName(End_Time);
     for(int s = 0; s < symbolCount; s++) {
@@ -81,8 +109,25 @@ void ExportFullData(string symbol, ENUM_TIMEFRAMES period, string fileName)
 {
     MqlRates rates[];
     ArraySetAsSeries(rates, false);
-    int copied = CopyRates(symbol, period, Start_Time, End_Time, rates);
+
+    // 1) 激活品种：默认不在"市场报价"里的(美股/加密/部分股指)必须先 select 才能取数
+    if(!SymbolSelect(symbol, true)) { Print("品种不存在，跳过: ", symbol); return; }
+
+    // 2) 历史异步下载：按"同步状态"智能等待
+    //    - 取到数据 → 立即返回
+    //    - 仍在与服务器同步(下载中) → 继续等，最多约 30 秒
+    //    - 已同步但该范围确实无数据 → 立即跳过，不空等
+    int copied = -1;
+    for(int attempt = 0; attempt < 150; attempt++) {
+        copied = CopyRates(symbol, period, Start_Time, End_Time, rates);
+        if(copied > 0) break;
+        if((bool)SeriesInfoInteger(symbol, period, SERIES_SYNCHRONIZED)) break;
+        Sleep(200);
+    }
     if(copied <= 0) { Print("无法获取 ", symbol, " (", EnumToString(period), ") 数据，跳过"); return; }
+
+    // 3) 按品种实际精度输出(JPY=3、股指/加密各异)，不再写死 5 位
+    int digits = (int)SymbolInfoInteger(symbol, SYMBOL_DIGITS);
 
     int fh = FileOpen(fileName, FILE_WRITE|FILE_CSV|FILE_ANSI, ',');
     if(fh != INVALID_HANDLE) {
@@ -91,8 +136,8 @@ void ExportFullData(string symbol, ENUM_TIMEFRAMES period, string fileName)
             FileWrite(fh,
                 TimeToString(rates[i].time, TIME_DATE),
                 TimeToString(rates[i].time, TIME_MINUTES|TIME_SECONDS),
-                DoubleToString(rates[i].open, 5), DoubleToString(rates[i].high, 5),
-                DoubleToString(rates[i].low, 5),  DoubleToString(rates[i].close, 5),
+                DoubleToString(rates[i].open, digits), DoubleToString(rates[i].high, digits),
+                DoubleToString(rates[i].low, digits),  DoubleToString(rates[i].close, digits),
                 (string)rates[i].tick_volume, (string)rates[i].real_volume, (string)rates[i].spread
             );
         }
@@ -127,6 +172,51 @@ MQL5/Files/
 
 > **MT5 数据目录位置：** 菜单 **文件 → 打开数据目录** 即可找到。  
 > `FileOpen` 使用反斜杠路径，MQL5 会自动创建不存在的子目录。
+
+---
+
+## 排查：导出后发现品种少了？
+
+`CopyRates` 只返回 MT5 能取到数据的品种，**取不到的会静默跳过、不报错**（编译通过 ≠ 数据导出成功）。最常见原因是**经纪商的品种名跟脚本里写的不一致**——比如黄金叫 `GOLD` 而非 `XAUUSD`，标普叫 `US500` 而非 `SPX500`，美股后缀不是 `.NAS` 等。
+
+> 现象：导出目录里只剩外汇对，XAU / 加密货币 / 股指 / 美股 全部消失 → 基本就是名字对不上。
+
+### 第一步：导出经纪商全部可用品种名
+
+新建脚本 `ListAllSymbols`，编译后拖到任意图表运行，会把经纪商**所有品种名 + 描述**写到 `MQL5/Files/all_symbols.csv`：
+
+```mql5
+//+------------------------------------------------------------------+
+//|                    ListAllSymbols.mq5                            |
+//|  导出经纪商全部可用品种名称，用于核对 InpSymbols 配置             |
+//+------------------------------------------------------------------+
+#property copyright "Winston"
+#property version   "1.00"
+
+void OnStart()
+{
+    int total = SymbolsTotal(false);   // false = 包含未在"市场报价"窗口显示的全部品种
+    int fh = FileOpen("all_symbols.csv", FILE_WRITE|FILE_CSV|FILE_ANSI, ',');
+    if(fh == INVALID_HANDLE) { Print("无法创建文件"); return; }
+
+    FileWrite(fh, "<SYMBOL>", "<DESCRIPTION>", "<PATH>");
+    for(int i = 0; i < total; i++) {
+        string name = SymbolName(i, false);
+        FileWrite(fh,
+            name,
+            SymbolInfoString(name, SYMBOL_DESCRIPTION),
+            SymbolInfoString(name, SYMBOL_PATH));   // 如 "Forex\EURUSD"、"Metals\GOLD"
+    }
+    FileClose(fh);
+    Print("共 ", total, " 个品种，已写入 MQL5/Files/all_symbols.csv");
+}
+```
+
+### 第二步：核对并修正 `InpSymbols`
+
+打开 `all_symbols.csv`，按 `<PATH>` 列（如 `Metals\`、`Crypto\`、`Indices\`、`Stocks\`）找到黄金、加密货币、股指、美股的**真实名称**，再回到导出脚本把 `InpSymbols` 里对应的名字改成经纪商实际使用的写法。改完重新运行导出脚本即可。
+
+> 提示：导出脚本已内置 `SymbolSelect(symbol, true)` + 重试等待，会自动激活未在"市场报价"中的品种并等历史下载完成。若个别品种仍取不到，多半是该品种在此账户下确实无历史数据（核对 `all_symbols.csv` 确认名称无误即可）。
 
 ---
 
