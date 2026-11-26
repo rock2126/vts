@@ -14,8 +14,12 @@
 .DEFAULT_GOAL := help
 
 # Java 17 配置
-export JAVA_HOME := /Users/jong-un/.sdkman/candidates/java/17.0.9-zulu
+# Prefer the caller's JAVA_HOME. When it is unset, use the java executable on PATH.
+JAVA_HOME ?=
+ifneq ($(strip $(JAVA_HOME)),)
+export JAVA_HOME
 export PATH := $(JAVA_HOME)/bin:$(PATH)
+endif
 
 # Maven 配置
 MVN := mvn
