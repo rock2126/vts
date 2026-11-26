@@ -131,12 +131,6 @@ under the License.
       <passphrase>optional; leave empty if not used.</passphrase>
     </server>
     -->
-
-
-
-
-	
-
     <server>
         <id>gpr-sava</id>
         <username>fywgithub</username>
