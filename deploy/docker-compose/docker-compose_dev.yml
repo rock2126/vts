@@ -871,10 +871,10 @@ services:
   ###=================================  以下为数据源服务模块  =====================================###
   ####################################################################################################
 
-#  ds-huobi:
-#    image: "vts/trade-snapshot/ds-huobi:4.7.0.RELEASE"
-#    container_name: "ds-huobi"
-#    hostname: "ds-huobi"
+#  ds-onezero:
+#    image: "vts/trade-snapshot/ds-onezero:4.7.0.RELEASE"
+#    container_name: "ds-onezero"
+#    hostname: "ds-onezero"
 #    environment:
 #      - TZ=Asia/Shanghai
 #      - SPRING_PROFILES_ACTIVE=dev
@@ -896,7 +896,7 @@ services:
 #      --spring.cloud.nacos.config.namespace=vts-dev
 #      --spring.profiles.active=test
 #    volumes:
-#      - ./logs/ds-huobi:/logs
+#      - ./logs/ds-onezero:/logs
 #    expose:
 #      - "8203"
 #    ports:

@@ -50,9 +50,9 @@ public interface AppNameConstant {
 	String TRADE_LISTENER = "trade-listener";
 
 	/**
-	 * 火币数据源模块名
+	 * OneZero数据源模块名
 	 */
-	String DS_HUOBI = "ds-huobi";
+	String DS_ONEZERO = "ds-onezero";
 	/**
 	 * 币安数据源模块名
 	 */
