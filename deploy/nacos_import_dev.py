@@ -24,13 +24,43 @@ for i, arg in enumerate(sys.argv[1:]):
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 NACOS_DIR = os.path.join(ROOT, "docs", "nacos")
 
+# Keep local Nacos calls independent of the host proxy configuration.
+opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
+def open_url(request):
+    return opener.open(request)
+
 print(f"Nacos: {NACOS}  Namespace: {NS}")
 print("Auth disabled, uploading directly...\n")
+
+# Create the development namespace when it does not exist yet.
+namespace_request = urllib.request.Request(f"{NACOS}/nacos/v1/console/namespaces")
+with open_url(namespace_request) as response:
+    namespaces = json.loads(response.read())
+if not any(item.get("namespace") == NS for item in namespaces.get("data", [])):
+    namespace_data = urllib.parse.urlencode({
+        "customNamespaceId": NS,
+        "namespaceName": "VTS Development",
+        "namespaceDesc": "Local development",
+    }).encode()
+    namespace_request = urllib.request.Request(
+        f"{NACOS}/nacos/v1/console/namespaces",
+        data=namespace_data,
+        method="POST",
+    )
+    with open_url(namespace_request) as response:
+        if response.read().decode().strip() != "true":
+            raise RuntimeError("Failed to create the vts-dev Nacos namespace")
 
 # Upload configs
 configs = [
     ("blade.yaml",              "yaml", os.path.join(NACOS_DIR, "blade.yaml")),
     ("blade-dev.yaml",          "yaml", os.path.join(NACOS_DIR, "blade-dev.yaml")),
+    ("blade-admin-dev.yaml",    "yaml", os.path.join(NACOS_DIR, "blade-admin-dev.yaml")),
+    ("blade-gateway-dev.yaml",  "yaml", os.path.join(NACOS_DIR, "blade-gateway-dev.yaml")),
+    ("blade-resource-dev.yaml", "yaml", os.path.join(NACOS_DIR, "blade-resource-dev.yaml")),
+    ("blade-swagger-dev.yaml",  "yaml", os.path.join(NACOS_DIR, "blade-swagger-dev.yaml")),
     # DynamicRouteServiceListener fetches blade-gateway-dev.json via raw Nacos API
     ("blade-gateway-dev.json",  "json", os.path.join(NACOS_DIR, "routes", "blade-gateway-dev.json")),
     # trade-websocket Netty WS server config
@@ -41,6 +71,8 @@ configs = [
     ("blade-email-dev.yaml",    "yaml", os.path.join(NACOS_DIR, "blade-email-dev.yaml")),
     # blade-message message type
     ("blade-message-dev.yaml",  "yaml", os.path.join(NACOS_DIR, "blade-message-dev.yaml")),
+    ("trade-activity-dev.yaml", "yaml", os.path.join(NACOS_DIR, "trade-activity-dev.yaml")),
+    ("trade-agent-dev.yaml",    "yaml", os.path.join(NACOS_DIR, "trade-agent-dev.yaml")),
 ]
 
 for dataId, typ, path in configs:
@@ -55,7 +87,7 @@ for dataId, typ, path in configs:
         "content": content,
     }).encode()
     req = urllib.request.Request(f"{NACOS}/nacos/v1/cs/configs", data=data, method="POST")
-    with urllib.request.urlopen(req) as r:
+    with open_url(req) as r:
         resp = r.read().decode()
     status = "OK" if resp.strip() == "true" else f"WARN({resp.strip()})"
     print(f"  [{status}] {dataId}")
@@ -63,7 +95,7 @@ for dataId, typ, path in configs:
 # Verify
 print()
 req = urllib.request.Request(f"{NACOS}/nacos/v1/console/namespaces")
-with urllib.request.urlopen(req) as r:
+with open_url(req) as r:
     ns_data = json.loads(r.read())
 for ns in ns_data.get("data", []):
     if ns["namespace"] == NS:
