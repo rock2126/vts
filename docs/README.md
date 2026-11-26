@@ -27,6 +27,21 @@
 
 ## 二、部署前置步骤：编译所有项目
 
+### Maven 依赖来源
+
+Maven 构建只使用公开仓库和仓库内的 `bladex-framework` 源码，不依赖私有 GitHub Packages。构建前只需要安装项目自带的第三方 JAR。
+
+```bash
+make install-deps
+make all
+```
+
+GitHub Actions 使用公开 Maven 镜像。GHCR 镜像发布使用 Actions 自带的 `GITHUB_TOKEN`，不需要额外的 Maven Token。
+
+生产部署工作流还需要配置环境 Secret `DEPLOY_HOST`、`DEPLOY_USER`、`DEPLOY_DIR` 和 `DEPLOY_SSH_KEY`。手动运行 `VTS CI/CD` 并勾选 `deploy` 后，工作流会登录 GHCR、上传 Compose 文件并重启远程服务。
+
+开发环境使用 `deploy/nacos_import_dev.py`，测试环境使用 `deploy/nacos_import_test.py`。两个脚本都会创建命名空间、上传全部环境配置，并绕过本机代理访问本地 Nacos。
+
 > ⚠️ **无论选择哪种部署方式，必须先完整编译所有项目，才能构建镜像或运行 JAR 包。**
 
 ### 编译顺序
