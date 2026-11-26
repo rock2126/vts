@@ -1045,11 +1045,6 @@
                 <enabled>false</enabled>
             </snapshots>
         </repository>
-        <repository>
-            <id>bladex</id>
-            <name>BladeX Release Repository</name>
-            <url>https://center.javablade.com/api/packages/blade/maven</url>
-        </repository>
     </repositories>
     <pluginRepositories>
         <pluginRepository>
@@ -1061,19 +1056,6 @@
             </snapshots>
         </pluginRepository>
     </pluginRepositories>
-
-    <distributionManagement>
-        <repository>
-            <id>bladex</id>
-            <name>BladeX Release Repository</name>
-            <url>https://center.javablade.com/api/packages/blade/maven</url>
-        </repository>
-        <snapshotRepository>
-            <id>bladex</id>
-            <name>BladeX Snapshot Repository</name>
-            <url>https://center.javablade.com/api/packages/blade/maven</url>
-        </snapshotRepository>
-    </distributionManagement>
 
     <profiles>
         <profile>

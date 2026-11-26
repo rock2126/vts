@@ -305,22 +305,6 @@
             </snapshots>
         </repository>
 
-        <!-- GitHub Packages for misc dependencies -->
-        <repository>
-            <id>github</id>
-            <name>GitHub Packages</name>
-            <url>https://maven.pkg.github.com/jokerrr8/vts-project</url>
-            <snapshots>
-                <enabled>true</enabled>
-            </snapshots>
-        </repository>
-
-<!--        <repository>-->
-<!--            <id>bladex</id>-->
-<!--            <name>BladeX Release Repository</name>-->
-<!--            <url>https://center.javablade.com/api/packages/blade/maven</url>-->
-<!--        </repository>-->
-
     </repositories>
     <pluginRepositories>
         <pluginRepository>
