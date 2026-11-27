@@ -37,16 +37,15 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-          cache: maven
 
-      - name: Install bundled Maven dependencies
-        run: make MVN="mvn -B -s $GITHUB_WORKSPACE/.mvn/settings.xml" install-deps
-
-      - name: Build BladeX framework
-        run: mvn -s .mvn/settings.xml -f bladex-framework/pom.xml clean install -DskipTests -Dmaven.test.skip=true -Dmaven.javadoc.skip=true
-
-      - name: Build backend services
-        run: mvn -s .mvn/settings.xml clean package -DskipTests -Dmaven.test.skip=true -Dmaven.javadoc.skip=true -T 4C
+      - name: Build BladeX framework and backend services
+        env:
+          VTS_PACKAGES_USER: ${{ github.actor }}
+          VTS_PACKAGES_TOKEN: ${{ github.token }}
+        run: |
+          repo=$(mktemp -d "$RUNNER_TEMP/vts-maven.XXXXXX")
+          mvn -Dmaven.repo.local="$repo" -s .mvn/settings.xml -f bladex-framework/pom.xml clean install -Dmaven.test.skip=true -Dmaven.javadoc.skip=true
+          mvn -Dmaven.repo.local="$repo" -s .mvn/settings.xml clean package -Dmaven.test.skip=true -Dmaven.javadoc.skip=true -T 4C
 
       - name: Set up Node.js and pnpm
         uses: actions/setup-node@v4

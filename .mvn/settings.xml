@@ -110,6 +110,11 @@ under the License.
    | Authentication profiles can be used whenever maven must make a connection to a remote server.
    |-->
   <servers>
+    <server>
+      <id>vts-private-deps</id>
+      <username>${env.VTS_PACKAGES_USER}</username>
+      <password>${env.VTS_PACKAGES_TOKEN}</password>
+    </server>
     <!-- server
      | Specifies the authentication information to use when connecting to a particular server, identified by
      | a unique name within the system (referred to by the 'id' attribute below).
@@ -157,7 +162,7 @@ under the License.
         <id>aliyun-repos</id>
         <name>Aliyun Public Repository</name>
         <url>https://maven.aliyun.com/repository/public</url>        
-        <mirrorOf>*</mirrorOf>
+        <mirrorOf>*,!vts-private-deps</mirrorOf>
     </mirror>
 
   </mirrors>
@@ -184,6 +189,15 @@ under the License.
    |
    |-->
   <profiles>
+    <profile>
+      <id>vts-private-deps</id>
+      <activation><activeByDefault>true</activeByDefault></activation>
+      <repositories><repository>
+        <id>vts-private-deps</id>
+        <url>https://maven.pkg.github.com/rock2126/vts</url>
+        <snapshots><enabled>false</enabled></snapshots>
+      </repository></repositories>
+    </profile>
     <!-- profile
      | Specifies a set of introductions to the build process, to be activated using one or more of the
      | mechanisms described above. For inheritance purposes, and to activate profiles via <activatedProfiles/>

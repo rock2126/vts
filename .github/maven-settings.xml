@@ -5,6 +5,11 @@
           http://maven.apache.org/xsd/settings-1.0.0.xsd">
   
   <servers>
+    <server>
+      <id>vts-private-deps</id>
+      <username>${env.VTS_PACKAGES_USER}</username>
+      <password>${env.VTS_PACKAGES_TOKEN}</password>
+    </server>
   </servers>
 
   <mirrors>
@@ -13,8 +18,19 @@
       <id>aliyun-repos</id>
       <name>Aliyun Maven Mirror</name>
       <url>https://maven.aliyun.com/repository/public</url>
-      <mirrorOf>*</mirrorOf>
+      <mirrorOf>*,!vts-private-deps</mirrorOf>
     </mirror>
   </mirrors>
 
+  <profiles>
+    <profile>
+      <id>vts-private-deps</id>
+      <activation><activeByDefault>true</activeByDefault></activation>
+      <repositories><repository>
+        <id>vts-private-deps</id>
+        <url>https://maven.pkg.github.com/rock2126/vts</url>
+        <snapshots><enabled>false</enabled></snapshots>
+      </repository></repositories>
+    </profile>
+  </profiles>
 </settings>
