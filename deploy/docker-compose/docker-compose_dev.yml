@@ -576,6 +576,7 @@ services:
     container_name: "trade-market"
     hostname: "trade-market"
     environment:
+      - SPRING_CLOUD_SENTINEL_TRANSPORT_DASHBOARD=${SENTINEL_DASHBOARD:-}
       - TZ=Asia/Shanghai
       - SPRING_PROFILES_ACTIVE=dev
       - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
@@ -587,7 +588,7 @@ services:
       - SPRING_REDIS_PORT=6379
       - SPRING_REDIS_PASSWORD=blade
       # 代理配置（用于访问 Binance 等外部 WebSocket）
-      - JAVA_OPTS=-Xms512m -Xmx1024m -XX:+UseG1GC -XX:MaxGCPauseMillis=200 --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.invoke=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.base/java.util.concurrent=ALL-UNNAMED --add-opens java.base/java.io=ALL-UNNAMED --add-opens java.base/java.net=ALL-UNNAMED --add-opens java.base/java.math=ALL-UNNAMED --add-opens java.base/java.text=ALL-UNNAMED --add-opens java.management/sun.management=ALL-UNNAMED -Dhttps.proxyHost=host.docker.internal -Dhttps.proxyPort=64182 -Dhttp.proxyHost=host.docker.internal -Dhttp.proxyPort=64182 -Dhttp.nonProxyHosts="localhost|127.0.0.1|vts-nacos|vts-mysql|vts-redis|vts-rabbitmq|vts-emqx|172.36.*|172.31.*"
+      - JAVA_OPTS=-Xms512m -Xmx1024m -XX:+UseG1GC -XX:MaxGCPauseMillis=200 --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.invoke=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.base/java.util.concurrent=ALL-UNNAMED --add-opens java.base/java.io=ALL-UNNAMED --add-opens java.base/java.net=ALL-UNNAMED --add-opens java.base/java.math=ALL-UNNAMED --add-opens java.base/java.text=ALL-UNNAMED --add-opens java.management/sun.management=ALL-UNNAMED -Dhttps.proxyHost=host.docker.internal -Dhttps.proxyPort=64182 -Dhttp.proxyHost=host.docker.internal -Dhttp.proxyPort=64182 -Dhttp.nonProxyHosts=localhost|127.0.0.1|vts-*|172.36.*|172.31.*
     depends_on:
       vts-nacos:
         condition: service_healthy
@@ -620,6 +621,7 @@ services:
     container_name: "trade-websocket"
     hostname: "trade-websocket"
     environment:
+      - SPRING_CLOUD_SENTINEL_TRANSPORT_DASHBOARD=${SENTINEL_DASHBOARD:-}
       - TZ=Asia/Shanghai
       - SPRING_PROFILES_ACTIVE=dev
       - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
