@@ -13,7 +13,7 @@
       "w": 1120,
       "h": 1120,
       "u": "platform/img/lottie/",
-      "p": "lottie-logo.png",
+      "p": "lottie-logo.png?v=329bf0ec",
       "e": 0
     },
     {
@@ -10662,6 +10662,7 @@
       "ty": 0,
       "nm": "外层",
       "refId": "comp_0",
+      "cl": "loading-orbit",
       "sr": 1,
       "ks": {
         "o": {

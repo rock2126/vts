@@ -5,6 +5,7 @@ import Lottie from 'lottie-react'
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
 
 import { observer } from 'mobx-react'
+import { getEnv } from '@/env'
 import Modal from '../../Modal'
 import animationData from './loading.json'
 
@@ -27,6 +28,7 @@ function Loading({ width = 400, height = 400 }: IProps) {
     <>
       {animationData && (
         <Lottie
+          className={/^(lex|vts)$/i.test(getEnv().name || '') ? 'lex-loading' : undefined}
           animationData={animationData}
           renderer="svg"
           autoplay={true}
