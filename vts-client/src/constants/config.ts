@@ -8,5 +8,5 @@ export const CONFIG_URL = '/platform/config.js'
 export const getAppRegisterCode = () => {
   const code = STORAGE_GET_REGISTER_CODE()
 
-  return code || '123456'
+  return code || 'STANDARD'
 }

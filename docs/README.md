@@ -807,10 +807,8 @@ docker exec -i vts-redis redis-cli -a blade KEYS "*apiScope*" \
 | 账户类型 | group_code | abbr | 平台 | 标签 | 特点 |
 |---------|-----------|------|------|------|------|
 | 标准帐户 | `stp_mt5_real` | STP | MT5 | 建议 | 最热门，适合所有交易者，支持跟单 |
-| 经典帐户 | `neo_mt4_real` | NEO | MT4 | 稳定 | 经典 MT4 平台，稳定可靠 |
 | 裸点账户 | `raw_mt5_real` | RAW | MT5 | 专业 | 原始点差 + 手续费，适合专业投资者 |
 | 美分帐户 | `usc_mt5_real` | USC | MT5 | — | 微手数，低门槛入门 |
-| 美分帐户(MT4) | `usc_mt4_real` | USC | MT4 | — | 微手数，MT4 平台，最大杠杆 1:500 |
 | 标准模拟 | `stp_mt5_demo` | STP | MT5 | — | 虚拟 $10,000 资金，免费练习 |
 
 ---
@@ -839,10 +837,8 @@ docker exec -i vts-redis redis-cli -a blade KEYS "*apiScope*" \
 | 号段前缀 | 账户类型 | group_code | 说明 |
 |----------|---------|------------|------|
 | `1XXXXXXXX` | 标准帐户（真实） | `stp_mt5_real` | STP + MT5，真实入金账户 |
-| `2XXXXXXXX` | 经典帐户（真实） | `neo_mt4_real` | NEO + MT4，真实入金账户 |
 | `3XXXXXXXX` | 裸点账户（真实） | `raw_mt5_real` | RAW + MT5，真实入金账户 |
 | `4XXXXXXXX` | 美分帐户 MT5（真实） | `usc_mt5_real` | USC + MT5，真实入金账户 |
-| `5XXXXXXXX` | 美分帐户 MT4（真实） | `usc_mt4_real` | USC + MT4，真实入金账户 |
 | `9XXXXXXXX` | 标准模拟 | `stp_mt5_demo` | 虚拟资金练习，初始余额 $10,000 |
 
 ---
@@ -854,10 +850,8 @@ docker exec -i vts-redis redis-cli -a blade KEYS "*apiScope*" \
 | 客户组名称 | code | group_code | 真实账户组 | 模拟账户组 |
 |-----------|------|-----------|-----------|-----------|
 | Standard 客户组 | `STANDARD` | `stp_mt5_real` | 标准帐户 STP/MT5 | 标准模拟 ($10k) |
-| Classic 客户组 | `NEO` | `neo_mt4_real` | 经典帐户 NEO/MT4 | 标准模拟 ($10k) |
 | Raw 客户组 | `RAW` | `raw_mt5_real` | 裸点账户 RAW/MT5 | 标准模拟 ($10k) |
 | Cent MT5 客户组 | `USC_MT5` | `usc_mt5_real` | 美分帐户 USC/MT5 | 标准模拟 ($10k) |
-| Cent MT4 客户组 | `USC_MT4` | `usc_mt4_real` | 美分帐户 USC/MT4 | 标准模拟 ($10k) |
 | Demo 体验组 | `DEMO` | `stp_mt5_demo` | — | 标准模拟 ($10k) |
 
 > `trade_account_group.is_simulate=0` 为真实账户，`is_simulate=1` 为模拟账户。  
