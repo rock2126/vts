@@ -14,7 +14,7 @@ public class PackEncrypt
 //ORIGINAL LINE: internal PackEncrypt(byte[] cryptKey)
 	public PackEncrypt(byte[] cryptKey)
 	{
-		CryptKey = cryptKey;
+		CryptKey = cryptKey.clone();
 	}
 
 	public final void EncryptPacket(OutBuf buf)
@@ -23,7 +23,7 @@ public class PackEncrypt
 		{
 			byte b = buf.List.get(i);
 			buf.List.set(i, (byte) ((byte)buf.List.get(i) ^ (byte)(((EncryptByte & 0xFF) + (CryptKey[EncryptIndex % CryptKey.length] & 0xFF)) & 0xFF)));
-			EncryptIndex++;
+			EncryptIndex = (EncryptIndex + 1) % CryptKey.length;
 			EncryptByte = b;
 		}
 	}

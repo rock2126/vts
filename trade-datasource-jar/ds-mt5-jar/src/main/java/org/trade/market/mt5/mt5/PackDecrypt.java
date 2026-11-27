@@ -1,32 +1,34 @@
 package org.trade.market.mt5.mt5;
 
-public class PackDecrypt
-{
-//C# TO JAVA CONVERTER WARNING: Unsigned integer types have no direct equivalent in Java:
-//ORIGINAL LINE: byte DecryptByte = 0;
-	private byte DecryptByte = 0;
-	private int DecryptIndex = 0;
-//C# TO JAVA CONVERTER WARNING: Unsigned integer types have no direct equivalent in Java:
-//ORIGINAL LINE: byte[] CryptKey;
-	private byte[] CryptKey;
-
-//C# TO JAVA CONVERTER WARNING: Unsigned integer types have no direct equivalent in Java:
-//ORIGINAL LINE: internal PackDecrypt(byte[] cryptKey)
-	public PackDecrypt(byte[] cryptKey)
-	{
-		CryptKey = cryptKey;
-	}
-
-//C# TO JAVA CONVERTER WARNING: Unsigned integer types have no direct equivalent in Java:
-//ORIGINAL LINE: internal byte[] Decrypt(byte[] bytes)
-	public final byte[] Decrypt(byte[] bytes)
-	{
-		for (int i = 0; i < bytes.length; i++)
-		{
-			bytes[i] ^= (byte)(((DecryptByte & 0xFF) + (CryptKey[DecryptIndex % CryptKey.length] & 0xFF)) & 0xFF);
-			DecryptIndex++;
-			DecryptByte = bytes[i];
-		}
-		return bytes;
-	}
+/** Portexa rolling payload decoder; state advances across frames, independently of outbound state. */
+public class PackDecrypt {
+    private byte previous;
+    private int offset;
+    private final byte[] table;
+    public PackDecrypt(byte[] key) { table=key.clone(); }
+    public final byte[] Decrypt(byte[] data) { return Decrypt(data,false); }
+    public final byte[] Decrypt(byte[] data, boolean compressed) {
+        int size=data.length, split=compressed && size>=2 ? (size+1)/2 : size;
+        byte[] result=data.clone(); byte backward=0;
+        for(int i=size-1;i>=split;i--) {
+            backward=(byte)((backward^data[i])-table[(offset+i)%table.length]);
+            result[i-1]=backward;
+        }
+        byte prev=previous;
+        for(int i=0;i<split;i++) {
+            prev=(byte)((table[(offset+i)%table.length]+prev)^data[i]); result[i]=prev;
+        }
+        if(split<size) {
+            result[size-1]=0;
+            if(prev==backward) prev=0;
+            else for(int i=split;i<size;i++) {
+                byte oldBackward=backward; backward=result[i];
+                prev=(byte)((byte)(table[(offset+i)%table.length]+oldBackward)
+                    ^ (byte)(table[(offset+i)%table.length]+prev) ^ backward);
+                result[i]=prev;
+            }
+        }
+        offset=(offset+size)%table.length; previous=prev;
+        return result;
+    }
 }

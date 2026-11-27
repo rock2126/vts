@@ -419,36 +419,13 @@ class BitReaderQuotes
 		return result;
 	}
 
-//C# TO JAVA CONVERTER WARNING: Unsigned integer types have no direct equivalent in Java:
-//ORIGINAL LINE: internal void SkipRecords(ulong mask, ulong startFlag)
-	public final void SkipRecords(long mask, long startFlag)
-	{
-		startFlag <<= 1;
-		if ((mask < startFlag))
-		{
-			return;
+	boolean skipFields(long fields) {
+		RefObject<byte[]> ignored = new RefObject<>();
+		while (fields != 0) {
+			if (!GetRecord(Long.BYTES, ignored))
+				return false;
+			fields &= fields - 1;
 		}
-		while (startFlag != 0)
-		{
-			if (startFlag > 0x8000000000000000L)
-			{
-				break;
-			}
-			if ((startFlag & mask) != 0)
-			{
-//C# TO JAVA CONVERTER WARNING: Unsigned integer types have no direct equivalent in Java:
-//ORIGINAL LINE: byte[] buf;
-				byte[] buf = null;
-				RefObject<byte[]> tempRef_buf = new RefObject<byte[]>(buf);
-//C# TO JAVA CONVERTER WARNING: Unsigned integer types have no direct equivalent in Java:
-//ORIGINAL LINE: GetRecord(8, out buf);
-				GetRecord(8, tempRef_buf);
-			buf = tempRef_buf.argValue;
-//C# TO JAVA CONVERTER WARNING: Unsigned integer types have no direct equivalent in Java:
-//ORIGINAL LINE: ulong value = BitConverter.ToUInt64(buf, 0);
-				long value = BitConverter.ToUInt64(buf, 0);
-			}
-			startFlag <<= 1;
-		}
+		return true;
 	}
 }

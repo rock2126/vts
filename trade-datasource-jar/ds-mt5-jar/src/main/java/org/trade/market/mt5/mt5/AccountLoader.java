@@ -19,8 +19,6 @@ public class AccountLoader
 		QuoteClient = qc;
 		CmdHandler = cmdHandler;
 		Connection = connection;
-		QuoteClient.Symbols.Groups.clear();
-		QuoteClient.Symbols.Sessions.clear();
 		QuoteClient.Orders.Opened.clear();
 	}
 
@@ -85,12 +83,13 @@ public class AccountLoader
 						break;
 				}
 			}
-			QuoteClient.GotAccountInfo = true;
 			Connection.SendPacket((byte)0xA, new OutBuf());
+			QuoteClient.GotAccountInfo = true;
+			CmdHandler.initialSync.complete(null);
 		}
 		catch (Exception ex)
 		{
-			CmdHandler.AccountLoaderException = ex;
+			CmdHandler.initialSync.completeExceptionally(ex);
 			QuoteClient.OnConnectCall(ex, ConnectProgress.Exception);
 		}
 	}
@@ -290,58 +289,42 @@ public class AccountLoader
 		}
 	}
 
-	private void LoadSymbols(InBuf buf) throws ConnectException {
+	void LoadSymbols(InBuf buf) throws ConnectException {
 		Log.trace("LoadSymbols");
 		buf.SymBuild = Connection.SymBuild;
-		LoadSymBase(buf);
+		Symbols update = new Symbols();
+		LoadSymBase(buf, update);
 		if (Connection.SymBuild >= 4072)
 			LoadSymXX4072(buf);
-		Msg status = Msg.forValue(buf.Int());
-		if (status == Msg.OK)
-		{
-			Log.trace("DeleteDuplicatedSymbols");
-			//DeleteDuplicatedSymbols();
-			return;
-		}
-		if (status != Msg.DONE)
-		{
-			throw new RuntimeException(status.toString());
-		}
-		if (Connection.SymBuild <= 1891)
-		{
-			throw new UnsupportedOperationException("SymBuild <= 1891");
-		}
-		int num = buf.Int();
-		QuoteClient.Symbols.Infos = new SymbolInfo[num];
-		for (int i = 0; i < num; i++)
-		{
-			//var size = Marshal.SizeOf(typeof(SymbolInfo));
-			//var bytes = buf.Bytes(size);
-			SymbolInfo si = UDT.ReadStruct(buf, new SymbolInfo());
-			QuoteClient.Symbols.Infos[i] = si;
-			//size = Marshal.SizeOf(typeof(SymGroup));
-			//bytes = buf.Bytes(size);
-			SymGroup gr = UDT.ReadStruct(buf, new SymGroup());
-			QuoteClient.Symbols.Groups.put(si.Name, gr);
-			QuoteClient.Symbols.Sessions.put(si.Name, LoadSessions(buf));
-			//size = Marshal.SizeOf(typeof(C54));
-			//bytes = buf.Bytes(size);
-			C54 sc54 = UDT.ReadStruct(buf, new C54());
-		}
-//		if (QuoteClient.Symbols.Groups.values().size() < 100 && QuoteClient.Symbols.SymGroups.length < 100)
-//			for(SymGroup main : QuoteClient.Symbols.Groups.values())
-//			{
-//				for (SymGroup slave : QuoteClient.Symbols.SymGroups)
-//				{
-//					String regex = slave.GroupName.replace("\\", "\\\\").replace("*", ".*");
-//					Pattern pattern = Pattern.compile(regex);
-//					Matcher matcher = pattern.matcher(main.GroupName);
-//					if (matcher.matches())
-//						main.CopyValues(slave);
-//				}
-//			}
-		LoadRemoveList(buf);
+
+		int status = buf.Int();
+		if (status == Msg.DONE.getValue())
+			LoadSymbolRecords(buf, update);
+		else if (status != Msg.OK.getValue())
+			throw new IllegalStateException("Unexpected symbol catalog status " + status);
+
 		LoadSymbolSets(buf);
+		Symbols current = QuoteClient.Symbols;
+		current.Base = update.Base;
+		current.SymGroups = update.SymGroups;
+		if (update.Infos != null) {
+			current.Groups = update.Groups;
+			current.Sessions = update.Sessions;
+			current.Infos = update.Infos;
+		}
+	}
+
+	private void LoadSymbolRecords(InBuf buf, Symbols update) {
+		int count = buf.Int();
+		update.Infos = new SymbolInfo[count];
+		for (int i = 0; i < count; i++) {
+			SymbolInfo info = buf.Struct(new SymbolInfo());
+			update.Infos[i] = info;
+			update.Groups.put(info.Name, buf.Struct(new SymGroup()));
+			update.Sessions.put(info.Name, LoadSessions(buf));
+			buf.Struct(new C54());
+		}
+		LoadRemoveList(buf);
 	}
 
 	void LoadSymXX4072(InBuf buf)
@@ -369,22 +352,16 @@ public class AccountLoader
 
 	private void LoadSymbolSets(InBuf buf)
 	{
-		Msg status = Msg.forValue(buf.Int());
-		if (status == Msg.OK)
-		{
+		int status = buf.Int();
+		if (status == Msg.OK.getValue())
 			return;
-		}
-		if (status != Msg.DONE)
-		{
-			throw new RuntimeException(status.toString());
-		}
-		int num = buf.Int();
-		for (int i = 0; i < num; i++)
-		{
-			//var size = Marshal.SizeOf(typeof(SymbolSet));
-			//var bytes = buf.Bytes(size);
-			SymbolSet ss = UDT.ReadStruct(buf, new SymbolSet());
-		}
+		if (status != Msg.DONE.getValue())
+			throw new IllegalStateException("Unexpected symbol set status " + status);
+		int count = buf.Int();
+		if (count < 0)
+			throw new IllegalStateException("Negative symbol set count " + count);
+		for (int i = 0; i < count; i++)
+			buf.Struct(new SymbolSet());
 	}
 
 	private SymbolSessions LoadSessions(InBuf buf)
@@ -416,7 +393,7 @@ public class AccountLoader
 		return ss;
 	}
 
-	private void LoadSymBase(InBuf buf) throws ConnectException {
+	private void LoadSymBase(InBuf buf, Symbols update) throws ConnectException {
 		short build = Connection.SymBuild;
 		if (build <= 1495)
 			throw new ConnectException("SymBuild: " + Connection.SymBuild);//return LoadBuild1495(pBufMan);
@@ -442,12 +419,12 @@ public class AccountLoader
 			throw new ConnectException("SymBuild: " + Connection.SymBuild);
 			//return;
 		}
-		LoadLastBuild(buf);
+		LoadLastBuild(buf, update);
 	}
 
-	private void LoadLastBuild(InBuf buf)
+	private void LoadLastBuild(InBuf buf, Symbols update)
 	{
-		QuoteClient.Symbols.Base = UDT.ReadStruct(buf, new SymBaseInfo());
+		update.Base = UDT.ReadStruct(buf, new SymBaseInfo());
 		int num = buf.Int();
 		SymGroup[] ar = new SymGroup[num];
 		for (int i = 0; i < num; i++)
@@ -455,7 +432,7 @@ public class AccountLoader
 			SymGroup gr = UDT.ReadStruct(buf, new SymGroup());
 			ar[i] = gr;
 		}
-		QuoteClient.Symbols.SymGroups = ar;
+		update.SymGroups = ar;
 		num = buf.Int();
 		if (num > 0)
 		{

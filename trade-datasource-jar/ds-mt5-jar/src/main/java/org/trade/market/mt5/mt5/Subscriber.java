@@ -271,7 +271,8 @@ class Subscriber
 			{
 				rec.Volume = volume * 100000000 + volumeEx;
 			}
-			br.SkipRecords(rec.UpdateMask, 0x100);
+			if (!br.skipFields(rec.UpdateMask & ~0x1FFL))
+				break;
 			br.AlignBitPosition(1);
 			org.trade.market.mt5.mt5.SymbolInfo info = QuoteClient.Symbols.GetInfo(rec.Id);
 			Quote quote;
@@ -521,13 +522,12 @@ class Subscriber
 					break;
 				else
 					rec.PriceChange = lr.argValue;
-			if ((rec.UpdateMask & 0x4000000) != 0)
+			rec.TimeMs = rec.Time * 1000;
+			if ((rec.UpdateMask & 0x4000000) != 0) {
 				if (!br.GetLong(lr))
-				{
-					rec.TimeMs += rec.Time * 1000;
 					break;
-				} else
-					rec.TimeMs = rec.Time * 1000;
+				rec.TimeMs += lr.argValue;
+			}
 			if ((rec.UpdateMask & 0x10000000) != 0)
 				if (!br.GetLong(lr))
 					break;
@@ -540,7 +540,7 @@ class Subscriber
 				if (!br.GetLong(lr))
 					break;
 
-			if ((rec.UpdateMask & 0x80000000) != 0)
+			if ((rec.UpdateMask & 0x80000000L) != 0)
 				if (!br.GetLong(lr))
 					break;
 
@@ -581,21 +581,14 @@ class Subscriber
 					break;
 
 
-			br.SkipRecords(rec.UpdateMask, 0x10000000000L);
-			if ((rec.UpdateMask & 0x4000000000000000L) != 0)
-			{
-				long mask;
-				if (!br.GetULong(lr))
-					break;
-				br.SkipRecords(lr.argValue, 0);
-			}
-			if ((rec.UpdateMask & 0x8000000000000000L) != 0)
-			{
-				long mask;
-				if (!br.GetULong(lr))
-					break;
-				br.SkipRecords(lr.argValue, 0);
-			}
+			// Bits 41..61 describe trailing fields. Bits 62 and 63 introduce nested masks.
+			long trailingFields = (rec.UpdateMask & 0x3FFFFFFFFFFFFFFFL) >>> 41;
+			if (!br.skipFields(trailingFields))
+				break;
+			if ((rec.UpdateMask & (1L << 62)) != 0 && (!br.GetULong(lr) || !br.skipFields(lr.argValue)))
+				break;
+			if ((rec.UpdateMask & (1L << 63)) != 0 && (!br.GetULong(lr) || !br.skipFields(lr.argValue)))
+				break;
 			br.AlignBitPosition(1);
 			SymbolInfo info;
 			try

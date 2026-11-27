@@ -6,6 +6,7 @@ import org.trade.market.mt5.mt5.TimeoutException;
 
 import java.util.Arrays;
 import java.util.LinkedList;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 class Connector
@@ -96,22 +97,31 @@ class Connector
 
 	public final void stop() {
 		stop.set(true);
+		CmdHandler cmd = QC.CmdHandler;
+		if (cmd != null && !cmd.initialSync.isDone())
+			cmd.stop();
 	}
 
 	private void ConnectToAccount() throws Exception {
 		Connection con = new Connection(QC);
 		con.Login(false, QC.Log); // login
 		CmdHandler cmd = new CmdHandler(QC);
-		cmd.StartCmdHandler(con);
 		QC.Connection = con;
 		QC.CmdHandler = cmd;
-		while (QC.GotAccountInfo == false) {
-			if (stop.get()) {
-				break;
-			}
-			if (cmd.AccountLoaderException != null)
-				throw cmd.AccountLoaderException;
-			Thread.sleep(1);
+		cmd.StartCmdHandler(con);
+		if (stop.get())
+			cmd.stop();
+		try {
+			cmd.initialSync.get();
+		} catch (ExecutionException ex) {
+			cmd.stop();
+			con.Close();
+			throw new ConnectException("MT5 initial synchronization failed", ex.getCause());
+		} catch (InterruptedException ex) {
+			cmd.stop();
+			con.Close();
+			Thread.currentThread().interrupt();
+			throw ex;
 		}
 	}
 }

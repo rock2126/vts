@@ -12,6 +12,9 @@ import java.util.*;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 public class MT5API {
+    /** Local extension 28 computation; callers may supply another verified implementation. */
+    public ChallengeSolver ChallengeSolver = TerminalChallengeWorker.fromEnvironment();
+
 
 	public ArrayList<String> LoginIdExServerUrls = new ArrayList<String>(Arrays.asList("http://loginid-mt5.mtapi.io"));
 
@@ -36,7 +39,7 @@ public class MT5API {
 	{
 		return ServerDetails.getValue();
 	}
-	boolean TimeoutDuringConnect;
+	volatile boolean TimeoutDuringConnect;
 	String Guid = "1288942f-aadb-4d98-8cc1-c06f33730d76";
 	public int LoginIdWebServerTimeout = 10000;
 	/**
@@ -558,7 +561,7 @@ public class MT5API {
 	public final boolean Connected() {
 		if (CmdHandler == null)
 			return false;
-		if (GotAccountInfo == false)
+		if (!GotAccountInfo || !CmdHandler.initialSync.isDone() || CmdHandler.initialSync.isCompletedExceptionally())
 			return false;
 		if (CmdHandler.Stop)
 			return false;
@@ -573,7 +576,7 @@ public class MT5API {
 		return CmdHandler.getRunning();
 	}
 
-	public boolean GotAccountInfo = false;
+	public volatile boolean GotAccountInfo = false;
 
 
 //C# TO JAVA CONVERTER TODO TASK: There is no preprocessor in Java:
@@ -586,7 +589,7 @@ public class MT5API {
 	public Logger Log;
 	public LocalDateTime Time = LocalDateTime.MIN;
 
-	CmdHandler CmdHandler;
+	volatile CmdHandler CmdHandler;
 	Connection Connection;
 	Subscriber Subscriber;
 	OpnedClosedOrders Orders;

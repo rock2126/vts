@@ -6,19 +6,20 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.concurrent.CompletableFuture;
 
 ///#define TRIAL
 
 
 class CmdHandler
 {
-    public Exception AccountLoaderException = null;
+	final CompletableFuture<Void> initialSync = new CompletableFuture<>();
     private MT5API QuoteClient;
 	private Logger Log;
 	public Thread Thread;
 
 
-	boolean Stop = false;
+	volatile boolean Stop = false;
 	private boolean Stoped = false;
 
 	private LocalDateTime LastPing = LocalDateTime.MIN;
@@ -43,7 +44,7 @@ class CmdHandler
 
 	public final boolean getRunning()
 	{
-		return Thread.isAlive() && Stop == false;
+		return Thread != null && Thread.isAlive() && !Stop;
 	}
 
 	private HashMap<Byte, ArrayList<Byte>> Packets = new HashMap<Byte, ArrayList<Byte>>();
@@ -134,17 +135,18 @@ class CmdHandler
 						break;
 				}
 				if (Duration.between(LastPing, LocalDateTime.now()).getSeconds() > 10) {
-					QuoteClient.Connection.SendPacket((byte) 0xA, new OutBuf());
+					con.SendPacket((byte) 0xA, new OutBuf());
 					LastPing = LocalDateTime.now();
 				}
 			}
-			Stop = true;
+			stop();
 			con.Disconnect();
 			QuoteClient.OnDisconnect(null);
 		}
 		catch (Exception ex) {
-			Log.exception(ex);
+			initialSync.completeExceptionally(ex);
 			Stop = true;
+			Log.exception(ex);
 			QuoteClient.OnDisconnect(ex);
 			try {
 				con.Close();
@@ -155,7 +157,7 @@ class CmdHandler
 
 	public final void StopCmdHandler()
 	{
-		Stop = true;
+		stop();
 	}
 
 	private void ParseResult(InBuf buf)
@@ -165,5 +167,7 @@ class CmdHandler
 
 	public void stop() {
 		Stop = true;
+		if (!initialSync.isDone())
+			initialSync.completeExceptionally(new ConnectException("Connection stopped during initial synchronization"));
 	}
 }

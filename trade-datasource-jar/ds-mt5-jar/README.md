@@ -1,0 +1,54 @@
+# MT5 原生 TCP 认证
+
+此模块的活动登录链路移植自 [Portexa](https://github.com/AuYuHui/Portexa) 的
+`packages/mt5/internal/protocol/{handshake,crypto,wire,sync,challenge}.go`。
+参考本地干净源码版本：`fdfcd244c6a03fc7d25b9631638e56d60b326ae9`。
+MIT 声明随 JAR 打包在 `META-INF/LICENSE-Portexa`。
+
+## 已接入的流程
+
+- 原生 Java Socket 直连；251 / sequence 1 的 128 字节扩展握手，客户端 build 6300、最低服务端 build 5916。
+- 252 / sequence 2 的 268 字节账户证明：兼容 MD5 continuation 和 SHA-256，密码使用 UTF-16LE。
+- 每次连接使用 SecureRandom 生成实例随机数和客户端挑战；使用常量时间比较校验服务端 SHA-256 证明。
+- 校验状态、报文类型、序号、标志、长度及扩展边界；认证失败关闭连接，不降级到旧登录或跳过证明。
+- 证明通过后以 AES-256-CBC / 零 IV / 无填充派生 256 字节会话表；收发方向分别保留滚动状态，包括压缩入站报文的反向还原。
+- 首次同步从 sequence 3 开始，包含扩展 28 确认及完整市场目录请求；继续交由现有 AccountLoader / Subscriber 处理。
+
+此移植覆盖认证与首次同步请求构建，未移植 Portexa 的看板、存储、统计、历史查询 API，亦未新增交易写入协议。
+现有账户、合约和报价解析器继续使用；服务端 build 用于选择现代解析布局，并非旧认证里的独立 TradeBuild / SymBuild 协商字段。
+本地模拟测试不能证明所有券商的记录布局兼容，需对目标服务器进行实际同步与订阅验证。
+
+## 扩展 28 的本地计算依赖
+
+Portexa 的这一部分也依赖本地 compute worker 和匹配的 MT5 终端映像，Go SDK 本身没有实现该算法。
+Java 使用同样的进程输入输出协议，不调用 HTTP 解码服务。
+本模块已包含 [worker 源码和项目内构建说明](native/mt5-worker/README.md)，默认读取该目录下的 `compute` 和 `terminal-image`。也可以按 Portexa 的 [worker 构建说明](https://github.com/AuYuHui/Portexa/blob/main/docs/product-start.md#mt5-采集运行依赖) 准备相互匹配的 worker / image，然后设置：
+
+```sh
+export MT5_COMPUTE_WORKER=/absolute/path/to/compute
+export MT5_TERMINAL_IMAGE=/absolute/path/to/MetaTrader5Terminal
+```
+
+也可在调用 `Connect()` 前注入本地实现：
+
+```java
+client.ChallengeSolver = new TerminalChallengeWorker(workerPath, terminalImagePath);
+// 自定义 ChallengeSolver 返回原始 uint64 结果（用 Java long 保存位模式）。
+// login、build、服务器挑战前缀的 XOR 由 Connection 执行。
+```
+
+缺少扩展 28、worker / image 缺失、worker 失败或超时均终止登录同步。
+worker 构建源码已包含在项目中；已编译 worker 和终端映像仍需准备，不会打入 JAR。仅完成认证不能视为账户同步完成。
+凭据要求非零账号和 1–32 个 UTF-16 code unit 的密码，拒绝 NUL 和无效代理对。
+服务端证明验证的是密码派生材料，不能替代独立核验目标服务器地址。
+
+## 验证
+
+从仓库根目录运行：
+
+```sh
+mvn -pl trade-datasource-jar/ds-mt5-jar -am test
+```
+
+测试使用本地 TCP 模拟服务端和临时 worker，覆盖成功认证、证明错误、拒绝状态、版本过低、序号错误、截断报文、异常扩展、加密同步请求，以及 Portexa / 标准 AES 测试向量。
+没有使用真实交易账号进行联调。

@@ -13,13 +13,15 @@ public class BuildRec extends FromBufReader //sizeof 0x20 c
 //ORIGINAL LINE: public byte[] SignData;
  public byte[] SignData; //8
 	/*[FieldOffset(0x18)]*/ /*[MarshalAsAttribute(UnmanagedType.ByValArray, SizeConst = 4)]*/ public short[] LastBuild; //0x18
+	int statusValue;
 	@Override
 	public Object ReadFromBuf(InBuf buf)
 	{
 		int endInd = buf.Ind + 32;
 		BuildRec st = new BuildRec(); //sizeof 0x20 c();
 		st.s0 = BitConverter.ToInt16(buf.Bytes(2), 0);
-		st.StatusCode = Msg.forValue(BitConverter.ToInt32(buf.Bytes(4), 0));
+		st.statusValue = buf.Int();
+		st.StatusCode = Msg.forValue(st.statusValue);
 		st.Build = BitConverter.ToInt16(buf.Bytes(2), 0);
 //C# TO JAVA CONVERTER WARNING: Unsigned integer types have no direct equivalent in Java:
 //ORIGINAL LINE: st.SignData = new byte[16];
