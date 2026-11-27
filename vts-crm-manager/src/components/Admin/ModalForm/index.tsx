@@ -1,6 +1,6 @@
-import { ModalForm as ProModalForm,ModalFormProps } from '@ant-design/pro-components'
+import { ModalForm as ProModalForm, ModalFormProps } from '@ant-design/pro-components'
+import type { TabsProps } from 'antd'
 import { Form } from 'antd'
-import { TabBarExtraContent } from 'rc-tabs/lib/interface'
 import { useEffect, useState } from 'react'
 
 import { SaveButton } from '@/components/Base/Button'
@@ -13,7 +13,7 @@ interface IProps<T, U> extends ModalFormProps<T, U> {
   onChangeTab?: (activeKey: string, activeLabel: string) => void
   tabBarStyle?: React.CSSProperties
   contentStyle?: React.CSSProperties
-  tabBarExtraContent?: TabBarExtraContent
+  tabBarExtraContent?: TabsProps['tabBarExtraContent']
   /**@name 隐藏tabbar下划线  */
   hiddenTabbarLine?: boolean
   title?: React.ReactNode

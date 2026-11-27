@@ -27,9 +27,10 @@ export default defineConfig({
    * @doc https://umijs.org/docs/api/config#hash
    */
   hash: true,
+  esbuildMinifyIIFE: true,
 
   plugins: [
-    require.resolve('./plugins/versions.ts'),
+    require.resolve('./plugins/versions.ts')
     // '@alitajs/sentry'
   ],
 

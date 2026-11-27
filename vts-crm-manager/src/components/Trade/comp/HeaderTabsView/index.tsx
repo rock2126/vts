@@ -32,6 +32,7 @@ function HeaderTabsView() {
   })
 
   const extraWidth = {
+    'zh-CN': '920px',
     'zh-TW': '920px',
     'en-US': '900px'
   }[lng]

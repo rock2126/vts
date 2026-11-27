@@ -1,6 +1,6 @@
 import { getIntl } from '@umijs/max'
 import type { TreeDataNode as AntTreeDataNode, TreeProps } from 'antd'
-import { Input,Tree as AntTree } from 'antd'
+import { Input, Tree as AntTree } from 'antd'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { getEnv } from '@/env'
