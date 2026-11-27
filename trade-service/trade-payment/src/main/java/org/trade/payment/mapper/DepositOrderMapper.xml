@@ -401,7 +401,7 @@
 
     <select id="selectChannelDepositReportPage" resultType="org.trade.payment.vo.ChannelDepositReportPageVO">
         SELECT
-        channel_name,
+        MAX(channel_name) AS channel_name,
         symbol,
         NULL AS channel_reveal_name,
         <if test="dto.timeType != null and dto.timeType.type=='day'">
@@ -441,8 +441,11 @@
         channel_type,
         symbol,
         channel_no,
-        DATE(create_time)
-        order by create_time desc
+        <choose>
+            <when test="dto.timeType != null and dto.timeType.type=='month'">DATE_FORMAT(create_time, '%Y-%m')</when>
+            <otherwise>DATE(create_time)</otherwise>
+        </choose>
+        order by MAX(create_time) desc
     </select>
 
 

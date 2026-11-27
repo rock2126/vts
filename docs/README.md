@@ -27,6 +27,38 @@
 
 ## 二、部署前置步骤：编译所有项目
 
+### OrbStack 开发环境连通性
+
+客户端和 CRM 入口分别为 `http://localhost:8080` 和 `http://localhost:8090`，两者的 `/api/` 经容器网络转发至网关。网关宿主机端口默认 `18080`，可用 `VTS_GATEWAY_PORT` 覆盖。MinIO 首次部署从固定版本源码构建。
+
+导入旧版交易库后，在仓库根目录启动 MySQL 客户端，选中本地 `bladex` 数据库，执行 `SOURCE deploy/sql/dev_symbol_sort.sql` 以更新品种排序字段和视图。
+
+本地 `bladex` 完成业务表结构迁移后，可运行 `docker --context orbstack exec vts-mysql sh /opt/vts-seed.sh` 补充发布包中的品种、行情和通知模板。脚本需要现有业务库，不会随 MySQL 重启自动执行。账户组、交易日历等业务配置须单独核对，避免重复导入。
+
+### Cloudflare Tunnel 固定开发域名
+
+在 Cloudflare 托管的 DNS 区域内选择两个子域名。先在 Zero Trust → Access 为两个开发入口设置仅允许团队成员的策略，再到 Networks → Tunnels 创建名为 `vts-orbstack` 的 Cloudflared Tunnel。为同一 Tunnel 添加两条 Published application routes。
+
+| 域名示例 | Service | HTTP Host Header |
+|---|---|---|
+| `vts-dev.example.com` | `http://web-trade-system:80` | `localhost` |
+| `crm-dev.example.com` | `http://web-trade-crm-manager:80` | `localhost` |
+
+将客户端 `deploy/docker-compose/web-trade-system/platform/config.json` 的 `domain` 和 `ws` 分别设为实际的 `https://<客户端域名>` 和 `wss://<客户端域名>/websocketServer`。CRM 使用的运行配置也需指向其公网 HTTPS/WSS 入口。
+
+在 macOS 终端仅复制 Tunnel Token 到剪贴板，然后从仓库根目录运行：
+
+```bash
+mkdir -p -m 700 ~/.cloudflared
+(umask 077 && pbpaste > ~/.cloudflared/vts-tunnel.token)
+chmod 600 ~/.cloudflared/vts-tunnel.token
+printf '' | pbcopy
+export TUNNEL_UID=$(id -u)
+docker --context orbstack compose -f deploy/docker-compose/cloudflare-tunnel.yml up -d
+```
+
+在 Tunnel 状态变为 Healthy 后，用外网浏览器登录 Access，从两个域名分别访问 `/api/blade-auth/actuator/health`。核对状态为 `UP`，并在浏览器网络面板确认 `/websocketServer` 使用 `wss` 且握手返回 `101`。域名绑定随同一命名 Tunnel 保留，访问服务需要 Mac 和 OrbStack 在线。
+
 ### Maven 依赖来源
 
 达梦 JDBC 两个版本、Kingbase JDBC、`ojdbc17` 以及其余 7 个内部制品均由 Maven 解析。私有制品仓库固定为 `rock2126/vts`。

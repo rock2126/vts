@@ -58,6 +58,9 @@ services:
       - ./data/mysql/data:/var/lib/mysql
       - ./data/mysql/logs:/var/log/mysql
       - ../../docs/sql/mysql:/docker-entrypoint-initdb.d
+      - ../../deploy/release-1.1.0/sql:/opt/vts-release-sql:ro
+      - ../../deploy/sql:/opt/vts-sql:ro
+      - ./mysql-init/20-vts-seed.sh:/opt/vts-seed.sh:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
       interval: 10s
@@ -142,23 +145,23 @@ services:
         ipv4_address: 172.36.0.15
 
   vts-minio:
-    image: minio/minio:latest
+    build: ./minio
+    image: vts/minio:2025-10-15
     container_name: vts-minio
     hostname: vts-minio
     environment:
       - TZ=Asia/Shanghai
       - MINIO_ROOT_USER=minioadmin
       - MINIO_ROOT_PASSWORD=minioadmin
-    privileged: true
     restart: always
     ports:
-      - "9000:9000"   # API 端口
-      - "9001:9001"   # 控制台端口
+      - "127.0.0.1:9000:9000"   # API 端口
+      - "127.0.0.1:9001:9001"   # 控制台端口
     volumes:
       - ./data/minio:/data
     command: server --console-address ":9001" /data
     healthcheck:
-      test: ["CMD-SHELL", "curl -sf http://localhost:9000/minio/health/live || exit 1"]
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9000/minio/health/live"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -216,7 +219,7 @@ services:
     expose:
       - "8000"
     ports:
-      - 8000:8000
+      - "127.0.0.1:${VTS_GATEWAY_PORT:-18080}:8000"
     networks:
       vts_dev_net:
         ipv4_address: 172.36.0.61
@@ -460,7 +463,7 @@ services:
     expose:
       - "8167"
     ports:
-      - 8167:8167
+      - 8167:8164
     networks:
       vts_dev_net:
         ipv4_address: 172.36.0.68
@@ -863,7 +866,7 @@ services:
       - "6010"
       - "20100"
     ports:
-      - 6010:6010
+      - 6010:1001
       - 20100:20100
     networks:
       vts_dev_net:
@@ -1025,6 +1028,7 @@ services:
       - 8080:80
     volumes:
       - ./web-trade-system/config.js:/usr/share/nginx/html/config.js:rw
+      - ./web-trade-system/config.js:/usr/share/nginx/html/platform/config.js:ro
       - ./web-trade-system/platform/config.json:/usr/share/nginx/html/platform/config.json:rw
       - ./web-trade-system/nginx.conf:/etc/nginx/nginx.conf:rw
     privileged: true

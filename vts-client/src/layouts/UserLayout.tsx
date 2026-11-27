@@ -55,7 +55,7 @@ export default function UserLayout() {
             <FormattedMessage id="mt.fengxianjinggao" />
             :Digital asset trading is an emerging industry with bright prospects, but it also co
             <br />
-            <span>{ENV.name} © {new Date().getFullYear()} Cookie Preferences</span>
+            <span>{ENV.name === 'VTS' ? 'Lex' : ENV.name} © {new Date().getFullYear()} Cookie Preferences</span>
           </div>
         </div>
       </div>

@@ -21,6 +21,8 @@ blade:
   mybatis-plus:
     sql-log: true
 spring:
+  messages:
+    basename: i18n/language
   jackson:
     serialization:
       write-big-decimal-as-plain: true

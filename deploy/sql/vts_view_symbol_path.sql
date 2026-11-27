@@ -1,4 +1,4 @@
-CREATE VIEW view_symbol_path
+CREATE OR REPLACE VIEW view_symbol_path
 AS
 select s.*,
 concat_ws('/',sg10.group_name,sg9.group_name,sg8.group_name,sg7.group_name,sg6.group_name,

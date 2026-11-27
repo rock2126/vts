@@ -499,14 +499,6 @@
 
     <select id="selectChannelWithdrawalReportCount" resultType="org.trade.payment.vo.ChannelWithdrawalReportPageVO">
         SELECT
-        channel_type,
-        symbol,
-        <if test="dto.timeType != null and dto.timeType.type=='day'">
-            DATE(create_time) AS statisticsDate,
-        </if>
-        <if test="dto.timeType != null and dto.timeType.type=='month'">
-            DATE_FORMAT(create_time, '%Y-%m') AS statisticsDate,  -- 转换为年月格式
-        </if>
         COUNT(*) AS orderQuantity,              -- 出金订单数
         SUM(CASE WHEN status = 3 THEN 1 ELSE 0 END) AS successesQuantity,  -- 出金成功数
         SUM(CASE WHEN status = 3 THEN base_handling_fee ELSE 0 END) AS baseHandlingFee,     -- 客户出金手续费

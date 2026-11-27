@@ -1,0 +1,19 @@
+name: vts-tunnel
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    user: "${TUNNEL_UID:?set TUNNEL_UID to the token file owner's uid}"
+    command: tunnel --no-autoupdate run --token-file /run/secrets/tunnel_token
+    secrets:
+      - tunnel_token
+    networks:
+      - vts_dev_net
+
+secrets:
+  tunnel_token:
+    file: ${HOME}/.cloudflared/vts-tunnel.token
+
+networks:
+  vts_dev_net:
+    external: true

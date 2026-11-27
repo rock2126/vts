@@ -254,7 +254,7 @@
                 LEFT JOIN `trade_account_group` t4 ON t3.account_group_id = t4.id
                 WHERE t4.is_simulate = 0  AND t2.type = '10' AND DATE_FORMAT(t2.`create_time`, '%Y-%m-%d') = DATE_FORMAT(td.fastATime, '%Y-%m-%d') AND td.client_id = t3.client_id
                 ) fast_a_money,
-            @rank := @rank + 1 AS rank FROM (
+            @rank := @rank + 1 AS `rank` FROM (
 
                 SELECT t1.id AS client_id, t1.account AS account, ocr1.channel_id,t1.create_time,t1.real_name,
 
