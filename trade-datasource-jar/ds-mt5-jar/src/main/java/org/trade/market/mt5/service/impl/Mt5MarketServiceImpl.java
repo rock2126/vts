@@ -88,7 +88,7 @@ public class Mt5MarketServiceImpl implements IDsMarketService {
 							connect.setDatasource(datasourceEntity.getCode());
 							connect.setHost(jsonConf.getString("host"));
 							connect.setPort(jsonConf.getInteger("port"));
-							connect.setUser(jsonConf.getLong("user"));
+							connect.setUser(jsonConf.getLong("login"));
 							connect.setPassword(jsonConf.getString("password"));
 						}
 					}
