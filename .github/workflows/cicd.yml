@@ -86,6 +86,10 @@ jobs:
       - name: Build and publish service images
         run: |
           set -eu
+          # Frontend images copy the compiled dist directories only.
+          rm -rf -- vts-client/node_modules vts-crm-manager/node_modules
+          pnpm store prune
+          df -h .
 
           build_image() {
             image="$1"
@@ -96,7 +100,10 @@ jobs:
               docker buildx build --push -t "$target" -t "$latest" "$context"
             else
               docker buildx build --load -t "$target" "$context"
+              docker image rm "$target"
             fi
+            docker builder prune --force --all
+            df -h .
           }
 
           for service in blade-gateway blade-admin blade-auth blade-log blade-resource blade-system blade-email blade-message blade-swagger; do
