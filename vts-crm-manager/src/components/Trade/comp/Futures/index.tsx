@@ -1,3 +1,4 @@
+import { platformAssetUrl } from '@/utils/platformAsset'
 import { CloseOutlined } from '@ant-design/icons'
 import { FormattedMessage } from '@umijs/max'
 import { Button } from 'antd'
@@ -95,7 +96,7 @@ function Futures({ trigger, style }: IProps) {
       <div style={{ ...style }} className="relative h-full px-[37px] max-xl:rounded-t-[16px] xl:py-[26px]">
         <div className="absolute left-8 flex w-[92%] justify-between">
           <div
-            style={{ backgroundImage: `url(/platform/img/kline-water-logo.png)` }}
+            style={{ backgroundImage: `url(${platformAssetUrl('img/kline-water-logo.png')})` }}
             className="relative top-0 h-[92px] w-[328px] bg-cover bg-no-repeat opacity-50"
           />
           <div style={{ backgroundImage: 'url(/img/heyue-mask.png)' }} className="h-[180px] w-[227px] bg-cover bg-no-repeat" />

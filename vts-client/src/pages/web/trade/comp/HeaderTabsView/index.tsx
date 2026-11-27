@@ -30,11 +30,7 @@ function HeaderTabsView() {
     setShowSidebar(false)
   })
 
-  const extraWidth = {
-    'zh-TW': '920px',
-    'en-US': '900px',
-    'vi-VN': '900px'
-  }[lng]
+  const extraWidth = lng === 'zh-TW' || lng === 'zh-CN' ? '920px' : '900px'
 
   if (getPathname() !== '/trade') {
     return null

@@ -1,6 +1,6 @@
 import ReactECharts from 'echarts-for-react'
 import { useEffect, useRef, useState } from 'react'
-import { useIntl } from 'umi'
+import { useIntl } from '@umijs/max'
 
 // https://git.hust.cc/echarts-for-react/
 function KycStepPie({ step }: { step: number }) {

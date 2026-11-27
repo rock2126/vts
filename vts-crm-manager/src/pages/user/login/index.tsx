@@ -1,4 +1,5 @@
 /* eslint-disable simple-import-sort/imports */
+import { platformAssetUrl } from '@/utils/platformAsset'
 import { LoginForm, ProFormText } from '@ant-design/pro-components'
 import { useEmotionCss } from '@ant-design/use-emotion-css'
 import { FormattedMessage, useIntl, useModel, useSearchParams } from '@umijs/max'
@@ -16,9 +17,12 @@ import { push } from '@/utils/navigator'
 import { setLocalUserInfo } from '@/utils/storage'
 import { observer } from 'mobx-react'
 import GoogleAuth from './GoogleAuth'
+import styles from './login.module.less'
 
 function Login() {
   const ENV = getEnv()
+  const isLex = /^(vts|lex)$/i.test(ENV.name || '')
+  const brand = isLex ? 'LEX' : ENV.name
   const intl = useIntl()
   const { initialState, setInitialState } = useModel('@@initialState')
   const [captchaInfo, setCaptchaInfo] = useState({} as User.Captcha)
@@ -118,25 +122,17 @@ function Login() {
   }
 
   return (
-    <div className="flex items-center h-full w-full">
-      <div
-        className="flex items-end flex-1 h-full bg-no-repeat bg-[size:100%_100%]"
-        style={{
-          backgroundImage: 'url(/platform/img/login-bg.png)'
-        }}
-      >
-        <div className="pl-10 pb-10">
-          <div className="max-w-[68%] text-white font-bold text-[28px] leading-[40px]">
-            Implementing liquidity automation with {ENV?.name} Enterprise
-          </div>
-          <div className="text-white text-base pt-2">{ENV?.websiteUrl}</div>
-        </div>
+    <main className={styles.page}>
+      <div className={`${styles.art} ${isLex ? styles.lexArt : ''}`}>
+        <img src={platformAssetUrl('img/login-bg.png')} alt={brand} />
       </div>
-      <div className="w-[36%] relative h-full flex items-center justify-center flex-col">
-        {isBindGoogleAuth && (
-          <div className="absolute top-[22px] -left-2 flex items-center xl:w-1300 w-1120 mx-4">
-            <div
-              className="rounded-full cursor-pointer flex items-center"
+      <section className={styles.panel}>
+        <header className={styles.toolbar}>
+          <img className={styles.compactLogo} src={platformAssetUrl('img/logo-small.png')} alt={brand} />
+          {isBindGoogleAuth && (
+            <button
+              type="button"
+              className={styles.back}
               onClick={() => {
                 // 返回上一步
                 setIsBindGoogleAuth(false)
@@ -147,21 +143,20 @@ function Login() {
               <span className="text-[20px] font-pf-bold">
                 <FormattedMessage id="mt.fanhuidenglu" />
               </span>
-            </div>
-          </div>
-        )}
-        <div className="absolute top-0 right-3">
+            </button>
+          )}
           <SwitchLanguage />
-        </div>
-        <div className="flex items-center justify-center">
+        </header>
+        <div className={styles.form}>
           <LoginForm
             title={intl.formatMessage({ id: 'mt.loginTitle' })}
-            subTitle={intl.formatMessage({ id: 'mt.loginSubTitle' })}
+            subTitle={intl.formatMessage({ id: 'mt.loginSubTitle' }, { name: brand })}
             rootClassName={className}
-            contentStyle={{
-              width: 380
+            contentStyle={{ width: '100%', minWidth: 0 }}
+            submitter={isBindGoogleAuth ? false : {
+              searchConfig: { submitText: intl.formatMessage({ id: 'mt.denglu' }) },
+              submitButtonProps: isLex ? { style: { backgroundColor: '#B9F641', borderColor: '#B9F641', color: '#152014' } } : undefined
             }}
-            submitter={isBindGoogleAuth ? false : { searchConfig: { submitText: intl.formatMessage({ id: 'mt.denglu' }) } }}
             onFinish={async (values) => {
               await handleSubmit(values as User.LoginParams)
             }}
@@ -226,11 +221,11 @@ function Login() {
             {isBindGoogleAuth && <GoogleAuth />}
           </LoginForm>
         </div>
-        <footer className="flex items-center text-sm text-[#5C5C5C] absolute bottom-7 left-[50%] translate-x-[-50%]">
-          {intl.formatMessage({ id: 'mt.baoquanxinxi' }, { name: ENV?.name })}
+        <footer className={styles.footer}>
+          {intl.formatMessage({ id: 'mt.baoquanxinxi' }, { name: isLex ? 'Lex' : brand, year: new Date().getFullYear() })}
         </footer>
-      </div>
-    </div>
+      </section>
+    </main>
   )
 }
 

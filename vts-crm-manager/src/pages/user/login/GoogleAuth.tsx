@@ -40,7 +40,7 @@ function GoogleAuth() {
 
   return (
     <div>
-      <div className="bg-[#F8FBFD] rounded-xl px-[60px] pt-[52px] pb-[42px] w-[418px] mb-[53px]">
+      <div className="bg-[#F8FBFD] rounded-xl px-3 sm:px-6 pt-[52px] pb-[42px] w-full mb-[53px]">
         <div className="flex flex-col items-center justify-center">
           <img src="/img/auth2.png" className="size-[78px]" />
           <div className="pb-[4px] text-[22px] font-pf-bold">Google Authenticator</div>

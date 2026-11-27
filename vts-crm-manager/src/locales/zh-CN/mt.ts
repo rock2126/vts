@@ -692,13 +692,13 @@ export default {
   // ======= 资产管理 结束 =========
 
   // ======= 登录模块 开始 =========
-  'mt.loginTitle': 'Welcome back',
-  'mt.loginSubTitle': 'Log in the Compose Enterprise',
+  'mt.loginTitle': '欢迎回来',
+  'mt.loginSubTitle': '登录 {name} 管理后台',
   'mt.shuruyonghuming': '输入用户名',
   'mt.shurumima': '输入密码',
   'mt.denglu': '登录',
   'mt.dengluchenggong': '登录成功',
-  'mt.baoquanxinxi': 'Powered by {name}  | @ All rights reserved',
+  'mt.baoquanxinxi': '{name} © {year}',
   'mt.tuxingyanzhengma': '图形验证码',
   'mt.shuruyanzhengma': '输入验证码',
   // ======= 登录模块 结束 =========

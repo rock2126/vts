@@ -694,12 +694,12 @@ export default {
 
   // ======= 登录模块 开始 =========
   'mt.loginTitle': 'Welcome back',
-  'mt.loginSubTitle': 'Log in to the Compose Enterprise',
+  'mt.loginSubTitle': 'Sign in to {name} CRM',
   'mt.shuruyonghuming': 'Enter Username',
   'mt.shurumima': 'Enter Password',
   'mt.denglu': 'Login',
   'mt.dengluchenggong': 'Login Successful',
-  'mt.baoquanxinxi': 'Powered by {name}  | © All rights reserved',
+  'mt.baoquanxinxi': '{name} © {year}',
   'mt.tuxingyanzhengma': 'Captcha',
   'mt.shuruyanzhengma': 'Enter Verification Code',
   // ======= 登录模块 结束 =========

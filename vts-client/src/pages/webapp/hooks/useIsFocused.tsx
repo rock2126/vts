@@ -1,5 +1,5 @@
 import { useDebugValue, useEffect, useState } from 'react'
-import { history, useLocation } from 'umi'
+import { history, useLocation } from '@umijs/max'
 
 /**
  * Hook to get the current focus state of the page. Returns `true` if the current route is focused, otherwise `false`.

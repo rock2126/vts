@@ -1,3 +1,4 @@
+import { platformAssetUrl } from '@/utils/platformAsset'
 import { useModel } from '@umijs/max'
 
 import { cn } from '@/utils/cn'
@@ -7,7 +8,7 @@ export default function Logo() {
   const { sidebarCollapsed } = useModel('global')
   return (
     <img
-      src={sidebarCollapsed ? '/platform/img/logo-small.png' : '/platform/img/pc-logo.svg'}
+      src={platformAssetUrl(sidebarCollapsed ? 'img/logo-small.png' : 'img/pc-logo.svg')}
       alt="logo"
       onClick={() => push('/')}
       className={cn(sidebarCollapsed ? '!h-[30px] !w-[30px]' : '!h-[70px] w-[230px]')}

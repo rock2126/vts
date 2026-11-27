@@ -1,4 +1,4 @@
-import { IApi } from 'umi'
+import { IApi } from '@umijs/max'
 import path from 'path'
 import { readFileSync, writeFileSync } from 'fs'
 

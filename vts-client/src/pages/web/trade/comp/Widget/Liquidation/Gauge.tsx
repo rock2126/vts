@@ -1,7 +1,7 @@
 import ReactECharts from 'echarts-for-react'
 import { observer } from 'mobx-react'
 import { useEffect, useRef, useState } from 'react'
-import { useIntl } from 'umi'
+import { useIntl } from '@umijs/max'
 
 import { useStores } from '@/context/mobxProvider'
 

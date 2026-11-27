@@ -694,13 +694,13 @@ export default {
   // ======= 資產管理 結束 =========
 
   // ======= 登錄模塊 開始 =========
-  'mt.loginTitle': 'Welcome back',
-  'mt.loginSubTitle': 'Log in the Compose Enterprise',
+  'mt.loginTitle': '歡迎回來',
+  'mt.loginSubTitle': '登入 {name} 管理後台',
   'mt.shuruyonghuming': '輸入用戶名',
   'mt.shurumima': '輸入密碼',
   'mt.denglu': '登錄',
   'mt.dengluchenggong': '登錄成功',
-  'mt.baoquanxinxi': 'Powered by {name}  | @ All rights reserved',
+  'mt.baoquanxinxi': '{name} © {year}',
   'mt.tuxingyanzhengma': '圖形驗證碼',
   'mt.shuruyanzhengma': '輸入驗證碼',
   // ======= 登錄模塊 結束 =========

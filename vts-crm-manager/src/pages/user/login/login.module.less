@@ -1,0 +1,99 @@
+/* The dashboard scales the body for dense tables. The login grid uses viewport breakpoints. */
+body:has(.page) {
+  zoom: 1 !important;
+}
+
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(420px, 1fr);
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: auto;
+  background: #fff;
+}
+
+.art {
+  position: sticky;
+  top: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #17221c;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.lexArt img {
+  position: absolute;
+  top: 50%;
+  height: auto;
+  transform: translateY(-50%);
+  mask-image: linear-gradient(to bottom, transparent, black 22%, black 82%, transparent);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: min-content;
+  padding: 12px clamp(20px, 4vw, 68px) 24px;
+  background: #fff;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-height: 56px;
+}
+
+.compactLogo {
+  display: none;
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  margin-right: auto;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: auto;
+  white-space: nowrap;
+}
+
+.form {
+  width: min(100%, 380px);
+  margin: auto;
+  padding: 32px 0;
+
+  :global(.ant-pro-form-login-container) {
+    padding: 0;
+    overflow: visible;
+  }
+
+  :global(.ant-pro-form-login-header) {
+    height: auto;
+    line-height: 1.25;
+  }
+}
+
+.footer {
+  padding-top: 12px;
+  text-align: center;
+  font-size: 13px;
+  color: #5c5c5c;
+}
+
+@media (max-width: 760px) {
+  .page { grid-template-columns: minmax(0, 1fr); }
+  .art { display: none; }
+  .compactLogo { display: block; }
+  .panel { padding: 12px clamp(16px, 5vw, 36px) 20px; }
+}

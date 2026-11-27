@@ -1,3 +1,4 @@
+import { platformAssetUrl } from '@/utils/platformAsset'
 import { Settings as LayoutSettings } from '@ant-design/pro-components'
 import { history, Link, Navigate, RunTimeLayoutConfig, useModel } from '@umijs/max'
 import { ClickToComponent } from 'click-to-react-component'
@@ -383,7 +384,7 @@ export const rootContainer = (container: JSX.Element) => {
 
           {/* pwa配置 */}
           {/* <link ref="manifest" href="/platform/manifest.json" /> */}
-          <link rel="shortcut icon" href="/platform/favicon.ico" />
+          <link rel="shortcut icon" href={platformAssetUrl('favicon.ico')} />
 
           {/* meta标签 */}
           <meta name="application-name" content={ENV?.name} />

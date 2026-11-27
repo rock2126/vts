@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { platformAssetUrl } from '@/utils/platformAsset'
 import { stores } from '@/context/mobxProvider'
 import { ChartStyle, IChartingLibraryWidget, ThemeName, TOverrides } from '@/libs/charting_library'
 import { isPC } from '@/utils'
@@ -169,7 +170,7 @@ export function setCSSCustomProperty(props: { tvWidget: IChartingLibraryWidget; 
 export function createWatermarkLogo(isDark?: boolean) {
   const chartContainer = document.getElementById('tradingview')
   const logo = document.createElement('img')
-  logo.src = isDark ? '/platform/img/kline-water-logo.png' : '/platform/img/kline-water-logo.png' // 替换为您的 LOGO 路径
+  logo.src = platformAssetUrl('img/kline-water-logo.png')
   logo.style.position = 'absolute'
   logo.style.bottom = '240px' // 调整位置
   logo.style.left = '70px' // 调整位置
