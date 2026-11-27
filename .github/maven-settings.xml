@@ -13,12 +13,10 @@
   </servers>
 
   <mirrors>
-    <!-- 阿里云公开仓库镜像 -->
     <mirror>
-      <id>aliyun-repos</id>
-      <name>Aliyun Maven Mirror</name>
-      <url>https://maven.aliyun.com/repository/public</url>
-      <mirrorOf>*,!vts-private-deps</mirrorOf>
+      <id>ci-central</id>
+      <url>https://repo.maven.apache.org/maven2</url>
+      <mirrorOf>external:*,!vts-private-deps,!ci-central</mirrorOf>
     </mirror>
   </mirrors>
 
@@ -27,6 +25,10 @@
       <id>vts-private-deps</id>
       <activation><activeByDefault>true</activeByDefault></activation>
       <repositories><repository>
+        <id>ci-central</id>
+        <url>https://repo.maven.apache.org/maven2</url>
+        <snapshots><enabled>false</enabled></snapshots>
+      </repository><repository>
         <id>vts-private-deps</id>
         <url>https://maven.pkg.github.com/rock2126/vts</url>
         <snapshots><enabled>false</enabled></snapshots>

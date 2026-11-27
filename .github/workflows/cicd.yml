@@ -38,14 +38,24 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Cache frequently used public Maven dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.m2/repository/org/springframework
+            ~/.m2/repository/org/apache
+            ~/.m2/repository/com/fasterxml
+            ~/.m2/repository/io/netty
+          key: maven-public-${{ runner.os }}-jdk17-${{ hashFiles('**/pom.xml', '.github/maven-settings.xml') }}
+          restore-keys: maven-public-${{ runner.os }}-jdk17-
+
       - name: Build BladeX framework and backend services
         env:
           VTS_PACKAGES_USER: ${{ github.actor }}
           VTS_PACKAGES_TOKEN: ${{ github.token }}
         run: |
-          repo=$(mktemp -d "$RUNNER_TEMP/vts-maven.XXXXXX")
-          mvn -Dmaven.repo.local="$repo" -s .mvn/settings.xml -f bladex-framework/pom.xml clean install -Dmaven.test.skip=true -Dmaven.javadoc.skip=true
-          mvn -Dmaven.repo.local="$repo" -s .mvn/settings.xml clean package -Dmaven.test.skip=true -Dmaven.javadoc.skip=true -T 4C
+          mvn -B -ntp -s .github/maven-settings.xml -f bladex-framework/pom.xml clean install -Dmaven.test.skip=true -Dmaven.javadoc.skip=true
+          mvn -B -ntp -s .github/maven-settings.xml clean package -Dmaven.test.skip=true -Dmaven.javadoc.skip=true -T 4C
 
       - name: Set up Node.js and pnpm
         uses: actions/setup-node@v4

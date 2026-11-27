@@ -44,7 +44,7 @@ publish misc/cregis-java-sdk-3.0.0.pom misc/cregis-java-sdk-3.0.0.pom
 publish misc/cregis-sdk-core-3.0.0.jar misc/cregis-sdk-core-3.0.0.pom
 ```
 
-CI 从当前仓库的 GitHub Packages 读取依赖，自动使用 `github.actor` 和 `github.token`。框架和后端共用本次运行新建的 Maven 本地仓库。开发机设置 `VTS_PACKAGES_USER` 和具备 `read:packages` 权限的 `VTS_PACKAGES_TOKEN` 后执行 `make all`。
+CI 优先从 Maven Central 下载公开依赖，缺失的制品再从当前仓库的 GitHub Packages 读取，使用 `github.actor` 和 `github.token` 认证。框架和后端共用 runner 的 Maven 本地仓库，Actions 跨运行缓存 Spring、Apache、FasterXML 和 Netty 的依赖目录。开发机设置 `VTS_PACKAGES_USER` 和具备 `read:packages` 权限的 `VTS_PACKAGES_TOKEN` 后执行 `make all`。
 
 生产部署工作流还需要配置环境 Secret `DEPLOY_HOST`、`DEPLOY_USER`、`DEPLOY_DIR` 和 `DEPLOY_SSH_KEY`。手动运行 `VTS CI/CD` 并勾选 `deploy` 后，工作流会登录 GHCR、上传 Compose 文件并重启远程服务。
 
