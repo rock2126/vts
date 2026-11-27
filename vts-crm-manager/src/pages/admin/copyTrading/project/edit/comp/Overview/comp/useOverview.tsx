@@ -15,9 +15,9 @@ export const useOverview = ({ id }: { id: string | undefined }) => {
    * earningRateTotal: 0,
    * followerProfit: 0,
    * leadProfit: 0,
-  * assetScaleTotal: 0,
-  * avgHoldingSeconds: 0,
-  * lastTradeTime: '',
+   * assetScaleTotal: 0,
+   * avgHoldingSeconds: 0,
+   * lastTradeTime: '',
    * winRate: 0
    */
   const { data: statistics, run: getStatistics } = useRequest(tradeSocialStatistics, {

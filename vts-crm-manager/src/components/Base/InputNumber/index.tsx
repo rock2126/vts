@@ -257,42 +257,39 @@ function InputNumber(props: IProps) {
               classNames?.input,
               disabled && 'cursor-not-allowed'
             )}
-            onChange={(e: any) => {
-              const text = e.target.value
-              console.log('changed', text)
-              let newText = text !== '' && text.substr(0, 1) === '.' ? '' : text
-              newText = newText.replace(/^0+[0-9]+/g, '0') //不能以0开头输入
-              newText = newText.replace(/[^\d.]/g, '') //清除"数字"和"."以外的字符
-              newText = newText.replace(/\.{2,}/g, '.') //只保留第一个, 清除多余的
-              newText = newText.replace('.', '$#$').replace(/\./g, '').replace('$#$', '.')
-              newText = regInput(newText, precision)
-
-              if (!isTruthy(newText)) {
-                setFocus(false)
-              } else {
-                setFocus(true)
-              }
-
-              if (onChange) {
-                onChange(newText)
-              } else {
-                // 不能超过最大值
-                if (max && newText > max) {
-                  onSetInputValue(max)
-                  return
-                }
-                onSetInputValue(newText)
-              }
-            }}
             name={name}
             disabled={disabled}
-            filedConfig={{
-              style: { marginBottom: 0, flex: 1, lineHeight: `${height}px` },
-              className: disabled ? 'bg-[--input-disabled-bg] cursor-not-allowed' : ''
-            }}
-            allowClear={false}
-            addonBefore={inputValue && addonBefore ? <span className="text-xs text-secondary pl-3">{addonBefore}</span> : undefined}
+            style={{ marginBottom: 0, flex: 1, lineHeight: `${height}px` }}
             fieldProps={{
+              onChange: (e) => {
+                const text = e.target.value
+                console.log('changed', text)
+                let newText = text !== '' && text.substr(0, 1) === '.' ? '' : text
+                newText = newText.replace(/^0+[0-9]+/g, '0') //不能以0开头输入
+                newText = newText.replace(/[^\d.]/g, '') //清除"数字"和"."以外的字符
+                newText = newText.replace(/\.{2,}/g, '.') //只保留第一个, 清除多余的
+                newText = newText.replace('.', '$#$').replace(/\./g, '').replace('$#$', '.')
+                newText = regInput(newText, precision)
+
+                if (!isTruthy(newText)) {
+                  setFocus(false)
+                } else {
+                  setFocus(true)
+                }
+
+                if (onChange) {
+                  onChange(newText)
+                } else {
+                  // 不能超过最大值
+                  if (max !== undefined && newText !== '' && Number(newText) > max) {
+                    onSetInputValue(max)
+                    return
+                  }
+                  onSetInputValue(newText)
+                }
+              },
+              allowClear: false,
+              addonBefore: inputValue && addonBefore ? <span className="text-xs text-secondary pl-3">{addonBefore}</span> : undefined,
               onBlurCapture: () => {
                 // 失去焦点时候 如果用户输入的是1. 没有输入完整，去掉.
                 if (inputValue && String(inputValue).endsWith('.')) {
@@ -301,13 +298,11 @@ function InputNumber(props: IProps) {
                 }
               },
               ref: inputRef,
-              controls: false,
               maxLength: 12,
               autoFocus: false,
               max,
               min,
               value: inputValue,
-              precision: hiddenPrecision ? undefined : precision,
               onFocus: () => {
                 setFocus(true)
                 onFocus?.()
@@ -318,13 +313,10 @@ function InputNumber(props: IProps) {
               },
               autoComplete: 'off',
               addonAfter: unit && <span className="text-xs font-normal text-weak">{unit}</span>,
-              // @ts-ignore
-              styles: { border: 'none', input: { height } },
+              style: { border: 'none' },
+              styles: { input: { height } },
               className: `custom-inputnumber ${classNames?.input}`, // @hack处理 样式在globals.scss中添加
-              classNames: { input: classNames?.input, wrapper: 'flex items-center justify-between px-[10px]' },
-              // class: classNames?.input, // 设置input-number组件input输入框样式
-              classes: { affixWrapper: '!border-none focus:!shadow-none focus-within:!shadow-none' }
-              // classNames: { input: classNames?.input, wrapper: 'flex items-center justify-between px-[10px]' }
+              classNames: { input: classNames?.input }
             }}
           />
           {showAddMinus && direction === 'row' && AddIcon}

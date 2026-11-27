@@ -54,8 +54,8 @@ export default {
   'mt.shujuyuan': '資料源',
   'mt.peizhicanshuxinxi': '配置參數資訊',
   'mt.canshu': '參數',
-    'mt.pingjunchicangzhouqi': '平均持倉週期',
-    'mt.shangcijiaoyi': '上次交易',
+  'mt.pingjunchicangzhouqi': '平均持倉週期',
+  'mt.shangcijiaoyi': '上次交易',
   'mt.zhi': '值',
   'mt.qingshurucanshu': '請輸入參數',
   'mt.qingshuruzhi': '請輸入值',
@@ -2069,5 +2069,5 @@ export default {
   'mt.xiapubilvDesc': '夏普比率衡量風險調整後收益。公式：(年化收益率-無風險利率)/年化波動率。',
   'mt.zuidahuicheDesc': '最大回撤衡量特定期間內從高點到低點最大跌幅，幫助評估投資風險。',
   'mt.jinbannian': '近半年',
-  'mt.jinyinian': '近一年',
+  'mt.jinyinian': '近一年'
 }

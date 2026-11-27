@@ -49,7 +49,7 @@ export default function KeyMetrics({ leadId }: IProps) {
 
   const formatValue = (key: MetricKey) => {
     const raw = data?.[METRIC_VALUE_KEYS[key]]
-    if (raw == null) return '--'
+    if (raw === null || raw === undefined) return '--'
     const num = Number(raw)
     return isNaN(num) ? '--' : `${num.toFixed(4)}${METRIC_SUFFIX[key]}`
   }
@@ -59,11 +59,7 @@ export default function KeyMetrics({ leadId }: IProps) {
       <div className="flex flex-col gap-3">
         {/* Metrics list */}
         {METRIC_KEYS.map((key) => (
-          <div
-            key={key}
-            className="flex items-center justify-between cursor-pointer hover:opacity-80"
-            onClick={() => handleRowClick(key)}
-          >
+          <div key={key} className="flex items-center justify-between cursor-pointer hover:opacity-80" onClick={() => handleRowClick(key)}>
             <span className="text-sm text-secondary">
               <FormattedMessage id={`mt.${key}`} />
             </span>
@@ -84,11 +80,10 @@ export default function KeyMetrics({ leadId }: IProps) {
         <div className="flex items-center gap-4 border-b border-gray-100 mb-4 flex-wrap">
           {METRIC_KEYS.map((key) => (
             <button
+              type="button"
               key={key}
               className={`pb-3 text-sm whitespace-nowrap border-b-2 transition-colors ${
-                activeKey === key
-                  ? 'border-primary text-primary font-medium'
-                  : 'border-transparent text-secondary'
+                activeKey === key ? 'border-primary text-primary font-medium' : 'border-transparent text-secondary'
               }`}
               onClick={() => setActiveKey(key)}
             >
