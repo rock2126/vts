@@ -29,14 +29,22 @@
 
 ### Maven 依赖来源
 
-Maven 构建只使用公开仓库和仓库内的 `bladex-framework` 源码，不依赖私有 GitHub Packages。构建前只需要安装项目自带的第三方 JAR。
+达梦 JDBC 两个版本、Kingbase JDBC、`ojdbc17` 以及其余 7 个内部制品均由 Maven 解析。私有制品仓库固定为 `rock2126/vts`。
+
+内部托管许可确认后，在独立的私有 GitHub 仓库发布其余制品。先发布 `com.cregis:cregis-java-sdk:3.0.0` 的父 POM，再逐个发布获准的 JAR。发布者使用单独的写包凭据。以下命令从项目根目录运行，`VTS_PACKAGES_REPO` 为目标 `owner/repository`，`VTS_PACKAGES_USER` 和 `VTS_PACKAGES_TOKEN` 由凭据管理器注入。
 
 ```bash
-make install-deps
-make all
+repo_url="https://maven.pkg.github.com/${VTS_PACKAGES_REPO:?}"
+publish() {
+  mvn -s .mvn/settings.xml org.apache.maven.plugins:maven-deploy-plugin:3.1.4:deploy-file \
+    -DrepositoryId=vts-private-deps -Durl="$repo_url" -Dfile="$1" -DpomFile="$2" -DgeneratePom=false
+}
+publish misc/cregis-java-sdk-3.0.0.pom misc/cregis-java-sdk-3.0.0.pom
+# 对已获准的 JAR 逐一执行，例如：
+publish misc/cregis-sdk-core-3.0.0.jar misc/cregis-sdk-core-3.0.0.pom
 ```
 
-GitHub Actions 使用公开 Maven 镜像。GHCR 镜像发布使用 Actions 自带的 `GITHUB_TOKEN`，不需要额外的 Maven Token。
+CI 从当前仓库的 GitHub Packages 读取依赖，自动使用 `github.actor` 和 `github.token`。框架和后端共用本次运行新建的 Maven 本地仓库。开发机设置 `VTS_PACKAGES_USER` 和具备 `read:packages` 权限的 `VTS_PACKAGES_TOKEN` 后执行 `make all`。
 
 生产部署工作流还需要配置环境 Secret `DEPLOY_HOST`、`DEPLOY_USER`、`DEPLOY_DIR` 和 `DEPLOY_SSH_KEY`。手动运行 `VTS CI/CD` 并勾选 `deploy` 后，工作流会登录 GHCR、上传 Compose 文件并重启远程服务。
 

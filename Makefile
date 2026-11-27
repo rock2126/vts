@@ -88,11 +88,7 @@ install-deps: ## 安装项目所需的第三方依赖到本地Maven仓库
 	@cd misc && $(MVN) install:install-file -Dfile=cregis-sdk-core-3.0.0.jar -DgroupId=com.cregis -DartifactId=cregis-sdk-core -Dversion=3.0.0 -Dpackaging=jar -DpomFile=cregis-sdk-core-3.0.0.pom
 	@cd misc && $(MVN) install:install-file -Dfile=cregis-sdk-spring-boot-starter-3.0.0.jar -DgroupId=com.cregis -DartifactId=cregis-sdk-spring-boot-starter -Dversion=3.0.0 -Dpackaging=jar -DpomFile=cregis-sdk-spring-boot-starter-3.0.0.pom
 	@cd misc && $(MVN) install:install-file -Dfile=ojdbc7-12.2.0.1.jar -DgroupId=com.oracle -DartifactId=ojdbc7 -Dversion=12.2.0.1 -Dpackaging=jar -DpomFile=ojdbc7-12.2.0.1.pom
-	@cd misc && $(MVN) install:install-file -Dfile=ojdbc17-23.8.0.25.04.jar -DgroupId=com.oracle.database.jdbc -DartifactId=ojdbc17 -Dversion=23.8.0.25.04 -Dpackaging=jar -DpomFile=ojdbc17-23.8.0.25.04.pom
 	@cd misc && $(MVN) install:install-file -Dfile=yasdb-jdbc-21.1.0.4.8.jar -DgroupId=com.yashandb.jdbc -DartifactId=yasdb-jdbc -Dversion=21.1.0.4.8 -Dpackaging=jar -DpomFile=yasdb-jdbc-21.1.0.4.8.pom
-	@cd misc && $(MVN) install:install-file -Dfile=DmJdbcDriver18-8.1.2.141.jar -DgroupId=com.dameng -DartifactId=DmJdbcDriver18 -Dversion=8.1.2.141 -Dpackaging=jar -DpomFile=DmJdbcDriver18-8.1.2.141.pom
-	@cd misc && $(MVN) install:install-file -Dfile=DmJdbcDriver18-8.1.3.62.jar -DgroupId=com.dameng -DartifactId=DmJdbcDriver18 -Dversion=8.1.3.62 -Dpackaging=jar -DpomFile=DmJdbcDriver18-8.1.3.62.pom
-	@cd misc && $(MVN) install:install-file -Dfile=kingbase8-9.0.1.jre7.jar -DgroupId=cn.com.kingbase -DartifactId=kingbase8 -Dversion=9.0.1.jre7 -Dpackaging=jar -DpomFile=kingbase8-9.0.1.jre7.pom
 	@cd misc && $(MVN) install:install-file -Dfile=qcloudsms-java-1.0.8.jar -DgroupId=com.github.qcloudsms -DartifactId=qcloudsms-java -Dversion=1.0.8 -Dpackaging=jar -DpomFile=qcloudsms-java-1.0.8.pom
 	@echo "$(GREEN)✅ 前置依赖安装完成$(NC)"
 	@echo ""
