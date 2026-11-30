@@ -69,7 +69,7 @@ public class RechargeAddressServiceImpl extends ServiceImpl<RechargeAddressMappe
 		queryWrapperAddress.eq("symbol", channelConfigEntity.getSymbol());
 		queryWrapperAddress.eq("channel_no", channelConfigEntity.getChannelNo());
 		queryWrapperAddress.eq("is_deleted", 0);
-		queryWrapperAddress.eq("wallet_id",channelConfigEntity.getChannelMenchantNo()+channelConfigEntity.getChannelApiKey());
+		queryWrapperAddress.eq("wallet_id",org.trade.payment.common.PaymentValidation.walletId(channelConfigEntity));
 		List<RechargeAddressEntity> rechargeAddressEntityList = super.getBaseMapper().selectList(queryWrapperAddress);
 		if (!CollectionUtils.isEmpty(rechargeAddressEntityList) && null != rechargeAddressEntityList.get(0)) {
 			return rechargeAddressEntityList.get(0);

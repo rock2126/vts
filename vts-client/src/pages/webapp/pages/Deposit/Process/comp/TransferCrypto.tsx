@@ -112,29 +112,35 @@ function TransferCrypto({ form, handleTimeout }: IProps, ref: any) {
           <div className="text-sm text-primary font-medium mb-3">
             <FormattedMessage id="mt.chongbidizhierweima" />
           </div>
-          <div className={cn('opacity-10 cursor-not-allowed', address && 'opacity-100 cursor-pointer')}>
+          <div className={cn('cursor-default', address && 'cursor-pointer')}>
             <div ref={qrRef}>
-              <QRCodeCanvas
-                value={address}
-                size={180}
-                fgColor="#000000"
-                bgColor="#ffffff"
-                level="H"
-                imageSettings={{
-                  src: '/img/saomiao.svg',
-                  height: 30,
-                  width: 30,
-                  excavate: true,
-                  x: undefined,
-                  y: undefined
-                }}
-                style={{
-                  margin: '10px auto',
-                  padding: '8px',
-                  backgroundColor: '#ffffff',
-                  borderRadius: '8px'
-                }}
-              />
+              {address ? (
+                <QRCodeCanvas
+                  value={address}
+                  size={180}
+                  fgColor="#000000"
+                  bgColor="#ffffff"
+                  level="H"
+                  imageSettings={{
+                    src: '/img/saomiao.svg',
+                    height: 30,
+                    width: 30,
+                    excavate: true,
+                    x: undefined,
+                    y: undefined
+                  }}
+                  style={{
+                    margin: '10px auto',
+                    padding: '8px',
+                    backgroundColor: '#ffffff',
+                    borderRadius: '8px'
+                  }}
+                />
+              ) : (
+                <div className="flex items-center justify-center w-[180px] min-h-[180px] text-sm text-secondary text-center p-4">
+                  <FormattedMessage id="mt.depositAddressPending" defaultMessage="Click Continue to request your deposit address" />
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -158,7 +164,10 @@ function TransferCrypto({ form, handleTimeout }: IProps, ref: any) {
           <ProFormText
             name="address"
             disabled
-            placeholder="--"
+            placeholder={intl.formatMessage({
+              id: 'mt.depositAddressPending',
+              defaultMessage: 'Click Continue to request your deposit address'
+            })}
             fieldProps={{
               size: 'small',
               style: {

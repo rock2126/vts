@@ -1,4 +1,8 @@
 export default {
+  'mt.depositAddressPending': '点击继续后获取充值地址',
+  'mt.depositAddressUnavailable': '未获取到充值地址，请联系客服',
+  'mt.depositRequestFailed': '入金订单获取失败，请重试',
+
   'mt.wanshanzhanghuziliao': '您好！请完善账户资料，以便进行{value}',
   'mt.shoucirujin': '首次入金',
   'mt.shoucichujin': '首次出金',

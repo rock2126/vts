@@ -37,6 +37,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.trade.payment.common.IWsMsgTypeService;
 import org.trade.payment.common.PaymentMessageService;
+import org.trade.payment.common.CregisCallbackVerifier;
 import org.trade.payment.conf.YmlConfig;
 import org.trade.payment.context.MessageSaveResult;
 import org.trade.payment.dto.CallbackRechargeLogDTO;
@@ -75,6 +76,8 @@ public class CallbackLogApiController extends BladeController {
 
 	private final YmlConfig ymlConfig;
 
+	private final CregisCallbackVerifier callbackVerifier;
+
 	@Resource
 	private DepositOrderJobHandler depositOrderJobHandler;
 
@@ -91,16 +94,9 @@ public class CallbackLogApiController extends BladeController {
 	@Operation(summary = "提币回调", description = "传入callbackWithdrawalLogVO")
 	@RedisLock(value = PaymentLockConstant.WITHDARWAL_LOCK, param = "#callbackWithdrawalLogDTO.third_party_id")
 	public String withdrawal(@RequestBody CallbackWithdrawalLogDTO callbackWithdrawalLogDTO, HttpServletRequest request) {
-		log.info("验签前充值回调报文={}",JSON.toJSONString(callbackWithdrawalLogDTO));
-		String apiKey = request.getParameter("apiKey");
-		//地址白名单
-		String ipAddress = IpUtils.getClientIp(request);
-		Map<String, Object> paramsMap = voToMapConverter.convertToMap(callbackWithdrawalLogDTO);
-		paramsMap.remove("sign");
-		String sign = SignUtil.doSign(paramsMap, apiKey);
-		if (!sign.equals(callbackWithdrawalLogDTO.getSign()) || !ymlConfig.getChannelIpAddress().equals(ipAddress)) {
-			return ERROR;
-		}
+        if (!callbackVerifier.verify(voToMapConverter.convertToMap(callbackWithdrawalLogDTO), IpUtils.getClientIp(request))) {
+            return ERROR;
+        }
 		MessageSaveResult messageSaveResult = paymentMessageService.dealMessage(PaymentChannelCode.CREGIS,
 			PaymentMessageType.CREGIS_WITHDRAWAL, JSON.toJSONString(callbackWithdrawalLogDTO));
 		return SUCCESS;
@@ -111,17 +107,9 @@ public class CallbackLogApiController extends BladeController {
 	@Operation(summary = "充值地址回调", description = "传入callbackRechargeLogDTO")
 	@RedisLock(value = PaymentLockConstant.RECHARGE_LOCK, param = "#callbackRechargeLogDTO.txid")
 	public String recharge(@RequestBody CallbackRechargeLogDTO callbackRechargeLogDTO, HttpServletRequest request) {
-		log.info("验签前提现回调报文={}",JSON.toJSONString(callbackRechargeLogDTO));
-		//apikey拼在回调地址中，因为现在是支持多钱包，用不同钱包的APIKEY
-		String apiKey = request.getParameter("apiKey");
-		String ipAddress = IpUtils.getClientIp(request);
-		Map<String, Object> paramsMap = voToMapConverter.convertToMap(callbackRechargeLogDTO);
-		paramsMap.remove("sign");
-		String sign = SignUtil.doSign(paramsMap, apiKey);
-		//地址白名单
-		if (!sign.equals(callbackRechargeLogDTO.getSign()) || !ymlConfig.getChannelIpAddress().equals(ipAddress)) {
-			return ERROR;
-		}
+        if (!callbackVerifier.verify(voToMapConverter.convertToMap(callbackRechargeLogDTO), IpUtils.getClientIp(request))) {
+            return ERROR;
+        }
 		MessageSaveResult messageSaveResult = paymentMessageService.dealMessage(PaymentChannelCode.CREGIS,
 			PaymentMessageType.CREGIS_RECHARGE, JSON.toJSONString(callbackRechargeLogDTO));
 		return SUCCESS;

@@ -6,6 +6,7 @@ import { useState } from 'react'
 import ProFormSelect from '@/components/Admin/Form/ProFormSelect'
 import SelectSuffixIcon from '@/components/Base/SelectSuffixIcon'
 import { formatNum, toFixed } from '@/utils'
+import { isOwnedDepositAccountId, normalizeDepositAccountId } from '@/utils/depositAccount'
 import { getAccountSynopsisByLng } from '@/utils/business'
 import { InfoCircleOutlined } from '@ant-design/icons'
 
@@ -20,12 +21,12 @@ export default function TransferToFormSelectItem({ form }: IProps) {
   const { initialState } = useModel('@@initialState')
 
   const currentUser = initialState?.currentUser
-  const accountList = (currentUser?.accountList || []).filter((v) => !v.isSimulate) // 真实账号
+  const accountList = (currentUser?.accountList || []).filter((v) => !v.isSimulate && normalizeDepositAccountId(v.id)) // 真实账号
 
   // const fromAccountId = Form.useWatch('fromAccountId', form) // 转出
   const toAccountId = Form.useWatch('toAccountId', form) // 转入
   // const fromAccountInfo = accountList.find((item) => item.id === fromAccountId) // 转出账号信息
-  const toAccountInfo = accountList.find((item) => item.id === toAccountId) // 转入账号信息
+  const toAccountInfo = accountList.find((item) => normalizeDepositAccountId(item.id) === toAccountId) // 转入账号信息
 
   // 当前账户占用的保证金 = 逐仓保证金 + 全仓保证金（可用保证金）
   const occupyMargin = Number(toFixed(Number(toAccountInfo?.margin || 0) + Number(toAccountInfo?.isolatedMargin || 0)))
@@ -71,7 +72,7 @@ export default function TransferToFormSelectItem({ form }: IProps) {
                   setOpen(false)
                 }}
                 className={classNames('cursor-pointer rounded-lg border border-gray-150 pb-[6px] pt-[11px] hover:bg-[#f5f5f5]', {
-                  'bg-[#f5f5f5]': item.id === toAccountId
+                  'bg-[#f5f5f5]': normalizeDepositAccountId(item.id) === toAccountId
                 })}
               >
                 <div className="flex w-full py-2 ml-[10px]">{item.label}</div>
@@ -88,7 +89,7 @@ export default function TransferToFormSelectItem({ form }: IProps) {
               // setTimeout(() => {
               //   form.validateFields(['fromAccountId'])
               // }, 300)
-              if (!toAccountId) {
+              if (!isOwnedDepositAccountId(value, accountList)) {
                 return Promise.reject(intl.formatMessage({ id: 'mt.xuanzezhuanruzhanghao' }))
               }
               // if (toAccountId === fromAccountId) {
@@ -102,7 +103,7 @@ export default function TransferToFormSelectItem({ form }: IProps) {
           const synopsis = getAccountSynopsisByLng(item?.synopsis)
           return {
             ...item,
-            value: item.id,
+            value: normalizeDepositAccountId(item.id),
             label: (
               <div className="flex justify-between w-full">
                 {synopsis?.abbr && (

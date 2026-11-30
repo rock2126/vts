@@ -43,7 +43,7 @@ export async function submitDepositCertificate(body: { id: string; certificateUr
 
 // /trade-payment/paymentClient/deposit/getOrderDetail
 // 入金訂單詳情
-export async function getDepositOrderDetail(params?: { id?: string; channelId?: string }) {
+export async function getDepositOrderDetail(params?: { id?: string; channelId?: string; tradeAccountId?: string }) {
   return request<API.Response<Wallet.GenerateDepositOrderDetailResult>>('/api/trade-payment/paymentClient/deposit/getOrderDetail', {
     method: 'GET',
     params,
@@ -54,7 +54,7 @@ export async function getDepositOrderDetail(params?: { id?: string; channelId?: 
 // /trade-payment/paymentClient/withdrawal/getOrderDetail
 // /trade-payment/paymentClient/withdrawl/getOrderDetail
 // 出金訂單詳情
-export async function getWithdrawalOrderDetail(params?: { id?: string; channelId?: string }) {
+export async function getWithdrawalOrderDetail(params?: { id?: string; channelId?: string; tradeAccountId?: string }) {
   return request<API.Response<Wallet.GenerateWithdrawalOrderDetailResult>>('/api/trade-payment/paymentClient/withdrawl/getOrderDetail', {
     method: 'GET',
     params

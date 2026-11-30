@@ -51,38 +51,35 @@ public class CregisCallbackLogPluginServiceImpl extends ServiceImpl<CallbackLogM
 	@Resource
 	private IDepositOrderService depositOrderService;
 
+	@Resource
+	private org.trade.payment.service.CallbackInboxService callbackInboxService;
+
 
 	@Override
 	public MessageSaveResult parseAndSaveMessage(String messageType, String dataBody) {
-		CallbackLogEntity callbackLogEntity = new CallbackLogEntity();
-		MessageSaveResult messageSaveResult = new MessageSaveResult();
-		if (PaymentMessageType.CREGIS_RECHARGE.getCode().equals(messageType)) {
-			//以下是充币流程处理
-			callbackLogEntity.setCallbackType(1);
-			//数据转换
-			CallbackRechargeLogDTO cllbackRechargeLogVO = JSONUtil.toBean(dataBody, CallbackRechargeLogDTO.class);
-			//调用充值服务处理流程
-			depositOrderService.depositOrderHandler(cllbackRechargeLogVO);
-		} else if (PaymentMessageType.CREGIS_WITHDRAWAL.getCode().equals(messageType)) {
-			//以下是提币逻辑处理
-			callbackLogEntity.setCallbackType(2);
-			//数据转换
-			CallbackWithdrawalLogDTO callbackWithdrawalLogDTO = JSONUtil.toBean(dataBody, CallbackWithdrawalLogDTO.class);
-			//提币流程处理
-			withdrawalOrderService.withdrawalOrderHandler(callbackWithdrawalLogDTO);
-		}
-		// 组装数据并返回结果
-		callbackLogEntity.setDataBody(dataBody);
-		messageSaveResult.setCallbackLogEntity(callbackLogEntity);
-		messageSaveResult.setSuccess(true);
-		super.save(callbackLogEntity);
+        CallbackLogEntity callbackLogEntity = callbackInboxService.receive(messageType, dataBody);
+        MessageSaveResult messageSaveResult = new MessageSaveResult();
+        messageSaveResult.setCallbackLogEntity(callbackLogEntity);
+        messageSaveResult.setSuccess(true);
 		return messageSaveResult;
 	}
 
 
 	@Override
+	@org.springframework.transaction.annotation.Transactional(rollbackFor = Exception.class)
 	public void handle(CallbackLogEntity callbackLogEntity) {
-		callbackLogEntity.setStatus(2);
-		super.updateById(callbackLogEntity);
+        CallbackLogEntity stored = super.getOne(new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<CallbackLogEntity>()
+            .eq("id", callbackLogEntity.getId()).last("FOR UPDATE"));
+        if (stored.getStatus() != null && stored.getStatus() == 2) return;
+        if (stored.getCallbackType() == 1) {
+            depositOrderService.depositOrderHandler(JSONUtil.toBean(stored.getDataBody(), CallbackRechargeLogDTO.class));
+        } else if (stored.getCallbackType() == 2) {
+            withdrawalOrderService.withdrawalOrderHandler(JSONUtil.toBean(stored.getDataBody(), CallbackWithdrawalLogDTO.class));
+        } else {
+            throw new IllegalArgumentException("不支持的支付回调类型");
+        }
+        stored.setStatus(2);
+        stored.setUpdateTime(new java.util.Date());
+        if (!super.updateById(stored)) throw new IllegalStateException("回调状态保存失败");
 	}
 }

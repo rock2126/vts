@@ -1,5 +1,7 @@
 CREATE TABLE `payment_callback_log` (
   `id` bigint(20) NOT NULL COMMENT '主健ID',
+  `event_key` char(64) CHARACTER SET ascii COLLATE ascii_bin DEFAULT NULL,
+  `retry_count` int NOT NULL DEFAULT 0,
   `callback_type` tinyint(4) DEFAULT NULL COMMENT '1为充值回调，2为提币回调,3为订单回调',
   `channel_no` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL COMMENT '渠道编号',
   `order_no` varchar(128) DEFAULT NULL COMMENT '订单号标识',
@@ -15,7 +17,8 @@ CREATE TABLE `payment_callback_log` (
   `create_time` timestamp NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
   `update_time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   `is_deleted` int(1) NOT NULL DEFAULT '0' COMMENT '是否删除',
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_callback_event` (`event_key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='充提提币订单回调日志表';
 
 
@@ -219,6 +222,8 @@ CREATE TABLE `payment_receive_resource` (
 
 CREATE TABLE `payment_recharge_address` (
   `id` bigint(20) NOT NULL COMMENT '主健ID',
+  `wallet_id` varchar(255) DEFAULT NULL,
+  `trade_account_id` bigint DEFAULT NULL,
   `symbol` varchar(255) DEFAULT NULL COMMENT '币种标识',
   `channel_no` varchar(255) DEFAULT NULL COMMENT '支付通道编号（用于区分是哪个链的钱包地址)',
   `user_id` bigint(20) DEFAULT NULL COMMENT '用户ID',
@@ -267,6 +272,7 @@ CREATE TABLE `payment_withdrawal_bank` (
 
 CREATE TABLE `payment_withdrawal_order` (
   `id` bigint(20) NOT NULL COMMENT '主健ID',
+  `funds_status` tinyint NOT NULL DEFAULT 1 COMMENT '0扣款待核对，1扣款已确认',
   `order_no` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL COMMENT '订单编号',
   `channel_order_no` varchar(128) DEFAULT NULL COMMENT '渠道订单编号',
   `user_id` bigint(20) DEFAULT NULL COMMENT '用户ID',
@@ -309,4 +315,23 @@ CREATE TABLE `payment_withdrawal_order` (
   `is_deleted` int(1) DEFAULT '0' COMMENT '是否删除',
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='出金订单管理表';
+
+
+-- Apply before deploying trade-core and trade-payment. No credentials, rates, or money are changed.
+CREATE TABLE IF NOT EXISTS trade_payment_posting (
+  order_no varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  operation_type varchar(16) NOT NULL,
+  account_id bigint NOT NULL,
+  amount decimal(24,8) NOT NULL,
+  completed tinyint NOT NULL DEFAULT 0,
+  create_time timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (order_no, operation_type)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='支付资金操作幂等凭据，与余额变更同事务';
+
+CREATE TABLE IF NOT EXISTS payment_deposit_receipt (
+  receipt_key char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  order_no varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  create_time timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (receipt_key)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='链上入金交易与业务订单绑定';
 

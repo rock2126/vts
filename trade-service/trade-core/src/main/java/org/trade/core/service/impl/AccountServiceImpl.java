@@ -384,7 +384,8 @@ public class AccountServiceImpl extends ServiceImpl<AccountMapper, AccountEntity
 	 * @return
 	 */
 	private AccountEntity moneyChange(Long accountId, MoneyRecordsType moneyRecordsType, BigDecimal money, String remark, String operationUser, String orderNo) {
-		AccountEntity account = super.getById(accountId);
+		AccountEntity account = super.getOne(new QueryWrapper<AccountEntity>().eq("id", accountId).last("FOR UPDATE"));
+		Assert.notNull(account, "交易账户不存在");
 		// 金额为负数，资金变更类型为：结余、划转、提现、跟单分润，判断余额是否充足
 		if (money.compareTo(BigDecimal.ZERO) < 0 &&
 			(moneyRecordsType == MoneyRecordsType.TRANSFER || moneyRecordsType == MoneyRecordsType.BALANCE

@@ -74,6 +74,8 @@ import org.trade.operation.feign.IOperationChannelClient;
 import org.trade.operation.util.DateUtil;
 import org.trade.operation.vo.OperationChannelRelayionVO;
 import org.trade.payment.common.IWsMsgTypeService;
+import org.trade.payment.common.PaymentValidation;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.trade.payment.constant.KeyConstant;
 import org.trade.payment.constant.PaymentLockConstant;
 import org.trade.payment.dto.*;
@@ -118,6 +120,12 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 
 	@Autowired
 	private CregisClient cregisClient;
+
+	@Autowired
+	private AddressAllocationService addressAllocationService;
+
+	@Autowired
+	private JdbcTemplate jdbc;
 
 	@Autowired
 	private IDictClient dictClient;
@@ -220,16 +228,20 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 		DepositOrderResultVO depositOrderResultVO = new DepositOrderResultVO();
 		//校验是否是自己的交易账户ID
 		R<AccountEntity> accountEntityR = accountClient.getAccount(depositOrderAddDTO.getTradeAccountId());
-		if (!accountEntityR.getData().getClientId().equals(AuthUtil.getUserId())) {
+		if (accountEntityR == null || !accountEntityR.isSuccess() || accountEntityR.getData() == null
+			|| !Objects.equals(accountEntityR.getData().getClientId(), AuthUtil.getUserId())) {
 			throw new IllegalArgumentException("帳號異常,請重新登入");
 		}
 		//查询渠道配置信息
 		ChannelConfigEntity channelConfigEntity = channelConfigService.getById(depositOrderAddDTO.getChannelId());
-		Assert.isTrue(null != channelConfigEntity || channelConfigEntity.getStatus().getStatus().intValue() ==
-			ChannelStatusEnum.OPEN.getStatus().intValue(), I18nUtil.language("validate.not_null"));
+		PaymentValidation.channel(channelConfigEntity);
+		if (channelConfigEntity.getPaymentType() == ChanelPaymentTypeEnum.CHAIN) {
+			PaymentValidation.cregis(channelConfigEntity);
+		}
 		Date currentTime = new Date();
 		//订单汇率
 		ExchangeRateEntity exchangeRateEntity = exchangeRateService.getById(channelConfigEntity.getExchangeRateId());
+		PaymentValidation.rate(exchangeRateEntity);
 		R<String> stringR = accountGroupClient.getAccountGroup(accountEntityR.getData().getAccountGroupId());
 		AccountGroupEntity accountGroupEntity = JSON.parseObject(stringR.getData(), AccountGroupEntity.class);
 		//同一渠道同一用户组创建的订单，订单失效后，可以再次调用，直接返回已存在的信息
@@ -296,7 +308,7 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 			log.info("支付订单入金结果={}", JSON.toJSON(depositOrderResultVO));
 		} else if (channelConfigEntity.getPaymentType().equals(ChanelPaymentTypeEnum.CHAIN)) {
 			RechargeAddressEntity rechargeAddressEntity = null;
-			Boolean addSaveFlag = false;
+
 			try {
 				DepositOrderEntity depositOrderEntityQry = this.getDepositOrderByParam(depositOrderAddDTO);
 				if (null != depositOrderEntityQry) {
@@ -309,19 +321,15 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 					Assert.isTrue(addressInnerResult.isOk(), I18nUtil.language("validate.not_null"));
 					return depositOrderResultVO;
 				}
-				//创建失败，钱包数量超出，去充值钱包地址表找可用的address
-				rechargeAddressEntity = rechargeAddressService.getAddress(channelConfigEntity);
-				if (null == rechargeAddressEntity) {
-					Result<ProjectAddress> result = cregisClient.addressCreate(channelConfigEntity.getChannelApiUrl(), channelConfigEntity.getChannelMenchantNo(), channelConfigEntity.getChannelApiKey(), channelConfigEntity.getChannelNoValue(), callBackUrl + "?apiKey=" + channelConfigEntity.getChannelApiKey(), channelConfigEntity.getChannelNo());
-					if (result.isOk()) {
-						addSaveFlag = true;
-						ProjectAddress projectAddress = result.getData();
-						rechargeAddressEntity = new RechargeAddressEntity();
-						rechargeAddressEntity.setWalletId(channelConfigEntity.getChannelMenchantNo() + channelConfigEntity.getChannelApiKey());
-						rechargeAddressEntity.setAddress(projectAddress.getAddress());
-					}
-				}
-				Assert.isTrue(null != rechargeAddressEntity, I18nUtil.language("payment.channel_error"));
+                rechargeAddressEntity = addressAllocationService.allocate(channelConfigEntity,
+                    AuthUtil.getUserId(), depositOrderAddDTO.getTradeAccountId(), callBackUrl);
+                final Long allocatedId = rechargeAddressEntity.getId();
+                org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
+                    new org.springframework.transaction.support.TransactionSynchronization() {
+                        @Override public void afterCompletion(int status) {
+                            if (status != STATUS_COMMITTED) addressAllocationService.release(allocatedId);
+                        }
+                    });
 				depositOrderEntity.setOrderAmount(BigDecimal.ZERO);
 				//汇差收取百分比存储
 				depositOrderEntity.setCreateTime(currentTime);
@@ -329,7 +337,7 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 				String qrCode = QRCodeGenerator.generateQRCodeImage(rechargeAddressEntity.getAddress());
 				depositOrderEntity.setQrCode(qrCode);
 				depositOrderEntity.setReleaseStatus(1);
-				rechargeAddressService.saveRechargeAddress(depositOrderEntity, rechargeAddressEntity);
+
 				super.saveOrUpdate(depositOrderEntity);
 				currentTime = new Date();
 				depositOrderResultVO.setCreateTime(currentTime);
@@ -338,21 +346,14 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 				depositOrderResultVO.setQrCode(qrCode);
 			} catch (Exception e) {
 				//如果有异常，调链上的钱包地址确保先保存
-				if (addSaveFlag) {
-					handleSaveFailure(new RechargeAddressEntity());
+				if (rechargeAddressEntity != null && rechargeAddressEntity.getId() != null) {
+					addressAllocationService.release(rechargeAddressEntity.getId());
 				}
 				throw new IllegalArgumentException(e.getMessage());
 			}
 		}
 		sendDelayedMessage(depositOrderEntity.getOrderNo(), depositOrderResultVO.getCanncelOrderTime() * 60 * 1000 - 3000);
 		return depositOrderResultVO;
-	}
-
-	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	public void handleSaveFailure(RechargeAddressEntity rechargeAddressEntity) {
-		rechargeAddressEntity.setStatus(0);
-		rechargeAddressEntity.setCreateTime(new Date());
-		rechargeAddressService.saveOrUpdate(rechargeAddressEntity);
 	}
 
 
@@ -613,6 +614,8 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 	private DepositOrderEntity getDepositOrderByParam(DepositOrderAddDTO depositOrderVO) {
 		QueryWrapper<DepositOrderEntity> queryOrderWrapper = new QueryWrapper<>();
 		queryOrderWrapper.eq("channel_id", depositOrderVO.getChannelId());
+		Assert.notNull(depositOrderVO.getTradeAccountId(), "请选择转入交易账户");
+		queryOrderWrapper.eq("trade_account_id", depositOrderVO.getTradeAccountId());
 		queryOrderWrapper.eq("user_id", AuthUtil.getUserId());
 		queryOrderWrapper.eq("release_status", 1);
 		DepositOrderEntity depositOrderEntityQry = super.getOne(queryOrderWrapper);
@@ -622,8 +625,10 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 	public DepositOrderEntity getOtcDepositOrderByParam(DepositOrderAddDTO depositOrderVO) {
 		QueryWrapper<DepositOrderEntity> queryOrderWrapper = new QueryWrapper<>();
 		queryOrderWrapper.eq("channel_id", depositOrderVO.getChannelId());
+		Assert.notNull(depositOrderVO.getTradeAccountId(), "请选择转入交易账户");
+		queryOrderWrapper.eq("trade_account_id", depositOrderVO.getTradeAccountId());
 		queryOrderWrapper.eq("user_id", AuthUtil.getUserId());
-		//queryOrderWrapper.eq("trade_account_id", depositOrderVO.getTradeAccountId());
+
 		queryOrderWrapper.eq("release_status", ReleaseStatusEnum.OCCUPY.getStatus());
 		DepositOrderEntity depositOrderEntityQry = super.getOne(queryOrderWrapper);
 		return depositOrderEntityQry;
@@ -703,7 +708,7 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 		queryWrapper.in("status", Arrays.asList(1, 3));
 		queryWrapper.eq("order_no", orderNo);
 		DepositOrderEntity depositOrderEntity = super.getOne(queryWrapper);
-		Assert.isTrue(null != depositOrderEntity, I18nUtil.language("payment.deposit_order_not_found"));
+		Assert.isTrue(depositOrderEntity != null && Objects.equals(depositOrderEntity.getUserId(), AuthUtil.getUserId()), I18nUtil.language("payment.deposit_order_not_found"));
 		DepositOrderDetailVO depositOrderVO = new DepositOrderDetailVO();
 		BeanUtils.copyProperties(depositOrderEntity, depositOrderVO);
 		depositOrderVO.setReceiptAmount(depositOrderEntity.getBaseReceiptAmount());
@@ -718,9 +723,10 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 	}
 
 	@Override
+	@Transactional(rollbackFor = Exception.class)
 	public void depositOrderHandler(CallbackRechargeLogDTO callbackRechargeLogDTO) {
 		DepositOrderEntity depositOrderEntity = depositOrder(callbackRechargeLogDTO);
-		if (null == depositOrderEntity) {
+		if (depositOrderEntity == null || depositOrderEntity.getStatus() != DOrdrderSatusEnum.SUCCESS) {
 			return;
 		}
 		//发送活动通知
@@ -732,15 +738,39 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 	@Transactional(rollbackFor = Exception.class)
 	public DepositOrderEntity depositOrder(CallbackRechargeLogDTO callbackRechargeLogDTO) {
 		log.info("充值币开始处理数据入参={}", JSON.toJSON(callbackRechargeLogDTO));
-		//充值回调成功更新充值成功
+        Assert.notNull(callbackRechargeLogDTO.getStatus(), "缺少充值回调状态");
+        if (org.springframework.util.StringUtils.hasText(callbackRechargeLogDTO.getTxid())) {
+            var previous = jdbc.queryForList("SELECT order_no FROM payment_deposit_receipt WHERE receipt_key = ?",
+                String.class, receiptKey(callbackRechargeLogDTO));
+            if (!previous.isEmpty()) return null;
+            var historical = jdbc.queryForList("SELECT order_no FROM payment_deposit_order WHERE txid = ? "
+                + "AND channel_no = ? AND channel_no_value = ? AND status = ? LIMIT 1", String.class,
+                callbackRechargeLogDTO.getTxid(), callbackRechargeLogDTO.getCurrency(), callbackRechargeLogDTO.getChain_id(),
+                DOrdrderSatusEnum.SUCCESS.getStatus());
+            if (!historical.isEmpty()) return null;
+        }
+        //充值回调成功更新充值成功
 		QueryWrapper<DepositOrderEntity> queryWrapper = new QueryWrapper<>();
 		queryWrapper.eq("status", "1");
 		queryWrapper.eq("address", callbackRechargeLogDTO.getAddress());
 		queryWrapper.eq("release_status", ReleaseStatusEnum.OCCUPY);
 		queryWrapper.eq("channel_no", callbackRechargeLogDTO.getCurrency());
+		queryWrapper.eq("channel_no_value", callbackRechargeLogDTO.getChain_id());
+		queryWrapper.last("FOR UPDATE");
 		DepositOrderEntity depositOrderEntity = super.getOne(queryWrapper);
 		//处理待支付状态的订单
 		if (null == depositOrderEntity || depositOrderEntity.getStatus().getStatus().intValue() != DOrdrderSatusEnum.WAIT.getStatus().intValue()) {
+			throw new IllegalArgumentException("到账通知未匹配有效入金订单，请人工核对");
+		}
+		ChannelConfigEntity callbackChannel = channelConfigService.getById(depositOrderEntity.getChannelId());
+		Assert.isTrue(callbackChannel != null && Objects.equals(callbackChannel.getChannelMenchantNo(), callbackRechargeLogDTO.getPid()), "回调项目与订单不一致");
+		Assert.isTrue(callbackRechargeLogDTO.getStatus() != null && (callbackRechargeLogDTO.getStatus() == 1 || callbackRechargeLogDTO.getStatus() == 2), "不支持的充值回调状态");
+		if (callbackRechargeLogDTO.getStatus() == 2) {
+			depositOrderEntity.setStatus(DOrdrderSatusEnum.FAIL);
+			depositOrderEntity.setReleaseStatus(ReleaseStatusEnum.IDLE.getStatus());
+			Assert.isTrue(super.updateById(depositOrderEntity), "入金订单更新失败");
+			rechargeAddressService.update(new UpdateWrapper<RechargeAddressEntity>().eq("address", depositOrderEntity.getAddress())
+				.eq("channel_no", depositOrderEntity.getChannelNo()).eq("wallet_id", PaymentValidation.walletId(callbackChannel)).set("status", 0));
 			return null;
 		}
 		//入金兑换汇率(基准汇率*（1+汇差）
@@ -750,6 +780,7 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 		depositOrderEntity.setReceiptTime(new Date());
 		depositOrderEntity.setChannelOrderNo(callbackRechargeLogDTO.getCid());
 		BigDecimal orderAmount = new BigDecimal(callbackRechargeLogDTO.getAmount());
+		Assert.isTrue(orderAmount.signum() > 0, "充值金额必须大于零");
 		depositOrderEntity.setOrderAmount(orderAmount);
 		//基准货币手续费
 		//渠道到账金额法币转计价货币
@@ -758,7 +789,7 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 		depositOrderEntity.setBaseHandlingFee(baseHandlingFee);
 		depositOrderEntity.setHandlingFee(baseHandlingFee.multiply(exchangeRate));
 		//汇差收取费用USD
-		BigDecimal baseExchangeDifferenceAmount = depositOrderEntity.getExchangeDifferencePercentage().multiply(baseOrderAmount).divide(BigDecimal.valueOf(100), 8, RoundingMode.DOWN).setScale(8, RoundingMode.DOWN);
+		BigDecimal baseExchangeDifferenceAmount = (depositOrderEntity.getExchangeDifferencePercentage() == null ? BigDecimal.ZERO : depositOrderEntity.getExchangeDifferencePercentage()).multiply(baseOrderAmount).divide(BigDecimal.valueOf(100), 8, RoundingMode.DOWN).setScale(8, RoundingMode.DOWN);
 		//计算到账金额
 		depositOrderEntity.setBaseReceiptAmount(baseOrderAmount.subtract(baseHandlingFee).setScale(8, RoundingMode.DOWN));
 		//法币到账金额
@@ -778,6 +809,7 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 		queryWrapperAddress.eq("status", "1");
 		queryWrapperAddress.eq("address", callbackRechargeLogDTO.getAddress());
 		queryWrapperAddress.eq("channel_no", callbackRechargeLogDTO.getCurrency());
+		queryWrapperAddress.eq("wallet_id", PaymentValidation.walletId(callbackChannel));
 		RechargeAddressEntity rechargeAddressEntity = rechargeAddressService.getOne(queryWrapperAddress);
 		if (null != rechargeAddressEntity) {
 			rechargeAddressEntity.setStatus(0);
@@ -810,6 +842,13 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 			//入金成功发送站内信
 			sendMessage(depositOrderEntity);
 		}
+        Assert.hasText(callbackRechargeLogDTO.getTxid(), "到账通知缺少交易哈希");
+        String receiptKey = receiptKey(callbackRechargeLogDTO);
+        jdbc.update("INSERT INTO payment_deposit_receipt (receipt_key, order_no) VALUES (?, ?) "
+            + "ON DUPLICATE KEY UPDATE receipt_key = receipt_key", receiptKey, depositOrderEntity.getOrderNo());
+        String creditedOrder = jdbc.queryForObject("SELECT order_no FROM payment_deposit_receipt WHERE receipt_key = ? FOR UPDATE",
+            String.class, receiptKey);
+        Assert.isTrue(Objects.equals(creditedOrder, depositOrderEntity.getOrderNo()), "链上交易已关联其他入金订单，请人工核对");
 		//结算手续费，上账USD
 		PayAccountChangeVO payAccountChangeVO = new PayAccountChangeVO();
 		payAccountChangeVO.setType(MoneyRecordsType.DEPOSIT);
@@ -818,7 +857,7 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 		payAccountChangeVO.setRemark(depositOrderEntity.getRemark());
 		payAccountChangeVO.setOrderNo(depositOrderEntity.getOrderNo());
 		R<AccountEntity> booleanR = accountClient.payAccountChange(payAccountChangeVO);
-		Assert.isTrue(booleanR.getData() != null, I18nUtil.language("payment.service.error"));
+		Assert.isTrue(booleanR != null && booleanR.isSuccess() && booleanR.getData() != null, I18nUtil.language("payment.service.error"));
 		WsMsgVO wsMsgVO = new WsMsgVO();
 		wsMsgVO.setUserId(depositOrderEntity.getUserId());
 		Map<String, Object> result = new HashMap<>();
@@ -830,6 +869,11 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 		return depositOrderEntity;
 	}
 
+
+    private static String receiptKey(CallbackRechargeLogDTO callback) {
+        return cn.hutool.crypto.digest.DigestUtil.sha256Hex(callback.getPid() + ":" + callback.getChain_id() + ":"
+            + callback.getCurrency() + ":" + callback.getTxid() + ":" + callback.getAddress());
+    }
 
 	@Async
 	private void sendMessage(DepositOrderEntity depositOrderEntity) {
@@ -1053,7 +1097,7 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 			log.info("入金审核上账入参={}", JSON.toJSON(payAccountChangeVO));
 			R<AccountEntity> booleanR = accountClient.payAccountChange(payAccountChangeVO);
 			log.info("入金审核上账结果={}", JSON.toJSON(booleanR));
-			Assert.isTrue(booleanR.getData() != null, I18nUtil.language("payment.service.error"));
+			Assert.isTrue(booleanR != null && booleanR.isSuccess() && booleanR.getData() != null, I18nUtil.language("payment.service.error"));
 			depositOrderEntity.setBaseReceiptAmount(baseReceiptAmount);
 			sendMessage(depositOrderEntity);
 		} else if (depositOrderReviewDTO.getCertificateStatus().equals(CertificateSatusEnum.FAIL)) {
@@ -1105,6 +1149,7 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 	public Boolean submitCertificate(DepositOrderCertificateAddDTO depositOrderAddDTO) {
 		log.info("客户端提交入金凭证入参={}", JSON.toJSON(depositOrderAddDTO));
 		DepositOrderEntity depositOrderEntity = super.getById(depositOrderAddDTO.getId());
+		Assert.isTrue(depositOrderEntity != null && Objects.equals(depositOrderEntity.getUserId(), AuthUtil.getUserId()), "入金订单不存在");
 		depositOrderEntity.setCertificateStatus(CertificateSatusEnum.SUBMIT);
 		depositOrderEntity.setCertificateUrl(depositOrderAddDTO.getCertificateUrl());
 		//释放收款资源,如果超时未提交，可能是释放了，就不需要再释放了
@@ -1121,7 +1166,8 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 	@RedisLock(value = PaymentLockConstant.CANNCEL_DEPOSITORDER, param = "#depositOrderCancelDTO.id")
 	public Boolean cancelDepositOrdder(DepositOrderCancelDTO depositOrderCancelDTO) {
 		log.info("取消订单入参={}", JSON.toJSON(depositOrderCancelDTO));
-		DepositOrderEntity depositOrderEntity = baseMapper.selectById(depositOrderCancelDTO.getId());
+		DepositOrderEntity depositOrderEntity = super.getOne(new QueryWrapper<DepositOrderEntity>().eq("id", depositOrderCancelDTO.getId()).last("FOR UPDATE"));
+		Assert.isTrue(depositOrderEntity != null && Objects.equals(depositOrderEntity.getUserId(), AuthUtil.getUserId()), "入金订单不存在");
 		//成功或者失败的不能再取消
 		if (depositOrderEntity.getStatus().equals(DOrdrderSatusEnum.FAIL) || depositOrderEntity.getStatus().equals(DOrdrderSatusEnum.SUCCESS)) {
 			return Boolean.TRUE;
@@ -1187,6 +1233,7 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 			DepositOrderAddDTO depositOrderAddDTO = new DepositOrderAddDTO();
 			depositOrderAddDTO.setUserId(AuthUtil.getUserId());
 			depositOrderAddDTO.setChannelId(orderSearchDTO.getChannelId());
+			depositOrderAddDTO.setTradeAccountId(orderSearchDTO.getTradeAccountId());
 			DepositOrderEntity depositOrderEntityQry = this.getOtcDepositOrderByParam(depositOrderAddDTO);
 			if (null != depositOrderEntityQry) {
 				BeanUtils.copyProperties(depositOrderEntityQry, depositOrderVO);
@@ -1196,7 +1243,7 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 			}
 		} else if (!StringUtils.isEmpty(orderSearchDTO.getId())) {
 			DepositOrderEntity depositOrderEntity = super.getById(orderSearchDTO.getId());
-			Assert.isTrue(null != depositOrderEntity, I18nUtil.language("payment.deposit_order_not_found"));
+			Assert.isTrue(depositOrderEntity != null && Objects.equals(depositOrderEntity.getUserId(), AuthUtil.getUserId()), I18nUtil.language("payment.deposit_order_not_found"));
 			BeanUtils.copyProperties(depositOrderEntity, depositOrderVO);
 			depositOrderVO.setCanncelOrderTime(time);
 			depositOrderVO.setBaseOrderAmount(depositOrderEntity.getBaseReceiptAmount());

@@ -46,3 +46,9 @@ SELECT (SELECT COALESCE(MAX(id),0) FROM market_symbol)+ROW_NUMBER() OVER(ORDER B
 FROM market_seed s WHERE NOT EXISTS (SELECT 1 FROM market_symbol m WHERE m.data_source_code=s.data_source_code AND m.symbol=s.symbol);
 SQL
 } | run_mysql bladex
+
+# Payment safety schema (idempotent; no channel credentials or exchange rates).
+run_mysql bladex < /opt/vts-sql/payment_safety_20261130.sql
+
+# Required by OrdersEntity for all accounts, including demo B-Book orders.
+run_mysql bladex < /opt/vts-sql/abook_hedge_migration.sql

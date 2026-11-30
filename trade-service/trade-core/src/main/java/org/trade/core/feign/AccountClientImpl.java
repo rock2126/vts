@@ -18,6 +18,7 @@ import org.springblade.common.constant.RedisKey;
 import org.trade.core.entity.AccountEntity;
 import org.trade.core.enums.AccountStatus;
 import org.trade.core.service.IAccountService;
+import org.trade.core.service.PaymentPostingService;
 import org.trade.core.serviceUtils.ICacheService;
 import org.trade.core.vo.AccountUnsealSocialVO;
 import org.trade.core.vo.SocialProfitVO;
@@ -40,6 +41,8 @@ public class AccountClientImpl implements IAccountClient {
 	private IAccountService accountService;
 	@Autowired
 	private BladeRedis bladeRedis;
+	@Autowired
+	private PaymentPostingService paymentPostingService;
 
 	/**
 	 * 支付账户金额
@@ -49,8 +52,7 @@ public class AccountClientImpl implements IAccountClient {
 	@Override
 	@PostMapping(API_PREFIX + "/payAccountChange")
 	public R<AccountEntity> payAccountChange(@RequestBody PayAccountChangeVO payAccountChangeVO) {
-		AccountEntity accountEntity = accountService.accountChangeLock(payAccountChangeVO.getAccountId(), payAccountChangeVO.getType(),
-			payAccountChangeVO.getMoney(), payAccountChangeVO.getRemark(), "payment", payAccountChangeVO.getOrderNo());
+		AccountEntity accountEntity = paymentPostingService.post(payAccountChangeVO);
 		return R.data(accountEntity);
 	}
 

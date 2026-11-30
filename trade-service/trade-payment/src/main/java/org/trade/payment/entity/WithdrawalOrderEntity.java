@@ -47,6 +47,9 @@ public class WithdrawalOrderEntity {
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 
+	@Schema(description = "扣款确认：0待核对，1已扣款")
+	private Integer fundsStatus;
+
 	/**
 	 * 订单编号
 	 */

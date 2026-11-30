@@ -63,6 +63,9 @@ public class AuthProvider {
 		DEFAULT_SKIP_URL.add("/trade-market/marketApi/public/**");
 		DEFAULT_SKIP_URL.add("/trade-agent/agent/user/**");
 		DEFAULT_SKIP_URL.add("/trade-core/coreApi/public/**");
+		// Cregis verifies these two webhooks with its own signature and source IP.
+		DEFAULT_SKIP_URL.add("/trade-payment/paymentApi/callbackLog/recharge");
+		DEFAULT_SKIP_URL.add("/trade-payment/paymentApi/callbackLog/withdrawal");
 	}
 
 	/**

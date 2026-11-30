@@ -38,5 +38,8 @@ public class OrderSearchDTO {
 	@Schema(description = "渠道ID")
 	private Long channelId;
 
+	@Schema(description = "转入交易账户ID")
+	private Long tradeAccountId;
+
 
 }

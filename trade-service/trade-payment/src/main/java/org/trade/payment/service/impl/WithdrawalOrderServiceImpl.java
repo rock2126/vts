@@ -66,6 +66,8 @@ import org.trade.crm.entity.KycAuthEntity;
 import org.trade.crm.vo.UserDetailVO;
 import org.trade.operation.vo.OperationChannelRelayionVO;
 import org.trade.payment.constant.KeyConstant;
+import org.trade.payment.common.PaymentValidation;
+import org.springframework.web.util.UriComponentsBuilder;
 import org.trade.payment.constant.MockConstant;
 import org.trade.payment.constant.PaymentLockConstant;
 import org.trade.payment.dto.*;
@@ -98,6 +100,12 @@ public class WithdrawalOrderServiceImpl extends ServiceImpl<WithdrawalOrderMappe
 
 	@Autowired
 	private CregisClient cregisClient;
+
+	@Resource
+	private org.trade.payment.service.WithdrawalDraftService withdrawalDraftService;
+
+	@Resource
+	private org.trade.payment.service.PayoutSubmissionService payoutSubmissionService;
 
 	@Value("${callback.withdrawal.uri}")
 	private String callBackUrl;
@@ -164,15 +172,16 @@ public class WithdrawalOrderServiceImpl extends ServiceImpl<WithdrawalOrderMappe
 	@Transactional(rollbackFor = Exception.class)
 	@RedisLock(value = PaymentLockConstant.CREATE_WITHDRWAL_ORDER, param = "#withdrawalOrderAddDTO.tradeAccountId")
 	public WithdrawalOrderResultVO createWithdrawalOrder(WithdrawalOrderAddDTO withdrawalOrderAddDTO) {
-		log.info("提币出金入参={},{}", JSON.toJSON(withdrawalOrderAddDTO), AuthUtil.getUserId());
+        Assert.isTrue(withdrawalOrderAddDTO.getBaseOrderAmount() != null && withdrawalOrderAddDTO.getBaseOrderAmount().signum() > 0, "提现金额必须大于零");
+		log.info("提币出金请求: accountId={}, userId={}", withdrawalOrderAddDTO.getTradeAccountId(), AuthUtil.getUserId());
 		R<AccountEntity> accountEntityR = accountClient.getAccount(withdrawalOrderAddDTO.getTradeAccountId());
 		//校验是否是自己的交易账户ID
-		if (!accountEntityR.getData().getClientId().equals(AuthUtil.getUserId())) {
+		if (accountEntityR == null || !accountEntityR.isSuccess() || accountEntityR.getData() == null || !Objects.equals(accountEntityR.getData().getClientId(), AuthUtil.getUserId())) {
 			throw new IllegalArgumentException("帳號異常,請重新登入");
 		}
 		//KYC认证判断
 		R<ClientEntity> clientEntityR = clientService.getClientInfo(AuthUtil.getUserId());
-		Assert.isTrue(clientEntityR.getData() != null || clientEntityR.getData().getIsKycAuth() && clientEntityR.getData().getIsBaseAuth(), I18nUtil.language("payment.keyc_error"));
+		Assert.isTrue(clientEntityR != null && clientEntityR.isSuccess() && clientEntityR.getData() != null && Boolean.TRUE.equals(clientEntityR.getData().getIsKycAuth()) && Boolean.TRUE.equals(clientEntityR.getData().getIsBaseAuth()), I18nUtil.language("payment.keyc_error"));
 		//调用账号密码校验接口
 		PasswordSubmitVO passwordSubmitVO = new PasswordSubmitVO();
 		passwordSubmitVO.setUserId(AuthUtil.getUserId());
@@ -181,13 +190,12 @@ public class WithdrawalOrderServiceImpl extends ServiceImpl<WithdrawalOrderMappe
 		Assert.isTrue(r.getData(), I18nUtil.language("payment.password_error"));
 		//获取渠道信息
 		ChannelConfigEntity channelConfigEntity = channelConfigService.getById(withdrawalOrderAddDTO.getChannelId());
-		Assert.isTrue(null != channelConfigEntity || channelConfigEntity.getStatus().getStatus().intValue() ==
-			ChannelStatusEnum.OPEN.getStatus().intValue(), I18nUtil.language("validate.not_null"));
+		PaymentValidation.channel(channelConfigEntity);
+		if (channelConfigEntity.getPaymentType() == ChanelPaymentTypeEnum.CHAIN) PaymentValidation.cregis(channelConfigEntity);
 
 		//校验手机验证码
 		R<User> userR = userClient.userInfoById(AuthUtil.getUserId());
 
-		log.info("请求用户信息结果={}", JSON.toJSON(userR));
 
 		R<String> paramValue = sysClient.getParamValue("trade.recharge");
 		String codeType=paramValue.getData();
@@ -198,12 +206,12 @@ public class WithdrawalOrderServiceImpl extends ServiceImpl<WithdrawalOrderMappe
 			validateCode = (Integer) redisTemplate.opsForValue().get(KeyConstant.CODE_KEY_PREFIX + KeyConstant.VALIDATE_CODE_PHONE + userR.getData().getPhone());
 		}
 		Integer inputPhone = Integer.valueOf(withdrawalOrderAddDTO.getPhoneCode());
-		log.info("查到的手机号{},验证码={},交易账号={},用户ID={}", userR.getData().getPhone(), validateCode, withdrawalOrderAddDTO.getTradeAccountId(), AuthUtil.getUserId());
 		Assert.isTrue(!StringUtils.isEmpty(validateCode), I18nUtil.language("payment.code_error"));
 		Assert.isTrue(inputPhone.equals(validateCode) || ((!smsOpen) && inputPhone.equals(MockConstant.MOCK_CODE)),
 			I18nUtil.language("payment.phone_verification_code_error"));
 		//获取汇率
 		ExchangeRateEntity exchangeRateEntity = exchangeRateService.getById(channelConfigEntity.getExchangeRateId());
+		PaymentValidation.rate(exchangeRateEntity);
 		//临时性使用，后续订单号生成使用数据库号段或者美团leaf改进的雪花分片算法实现
 		String orderNo = NumbersUtils.createUUIDNo(NumberType.W);
 		WithdrawalOrderEntity withdrawalOrderEntity = new WithdrawalOrderEntity();
@@ -306,10 +314,22 @@ public class WithdrawalOrderServiceImpl extends ServiceImpl<WithdrawalOrderMappe
 			//渠道手续费
 			withdrawalOrderEntity.setChannelHandlingFee(getChannelHandlingFee(channelConfigEntity, baseReceiptAmount).multiply(channelConfigEntity.getChannelExchangeRate()));
 		}
-		super.saveOrUpdate(withdrawalOrderEntity);
-		//生成提币订单，调资金服务扣减资金
+        WithdrawalOrderEntity pending = super.getOne(new QueryWrapper<WithdrawalOrderEntity>()
+            .eq("trade_account_id", withdrawalOrderAddDTO.getTradeAccountId())
+            .eq("status", WOrdrderSatusEnum.WAIT.getStatus()).eq("funds_status", 0));
+        if (pending != null) {
+            Assert.isTrue(Objects.equals(pending.getChannelId(), withdrawalOrderEntity.getChannelId())
+                && pending.getBaseOrderAmount().compareTo(withdrawalOrderEntity.getBaseOrderAmount()) == 0
+                && Objects.equals(pending.getAddress(), withdrawalOrderEntity.getAddress()),
+                "存在扣款结果待核对的提现申请，请先核对原申请");
+            withdrawalOrderEntity = pending;
+        } else {
+            Assert.isTrue(accountEntityR.getData().getMoney().compareTo(withdrawalOrderEntity.getBaseOrderAmount()) >= 0, I18nUtil.language("payment.money.error"));
+            withdrawalDraftService.save(withdrawalOrderEntity);
+        }
+        //生成提币订单，调资金服务扣减资金
 		AccountEntity accountEntity = accountEntityR.getData();
-		Assert.isTrue(accountEntity.getMoney().compareTo(withdrawalOrderEntity.getBaseReceiptAmount()) > 0, I18nUtil.language("payment.money.error"));
+		Assert.isTrue(pending != null || accountEntity.getMoney().compareTo(withdrawalOrderEntity.getBaseOrderAmount()) >= 0, I18nUtil.language("payment.money.error"));
 		PayAccountChangeVO payAccountChangeVO = new PayAccountChangeVO();
 		payAccountChangeVO.setType(MoneyRecordsType.WITHDRAWAL);
 		payAccountChangeVO.setAccountId(withdrawalOrderAddDTO.getTradeAccountId());
@@ -319,12 +339,13 @@ public class WithdrawalOrderServiceImpl extends ServiceImpl<WithdrawalOrderMappe
 		log.info("出金扣钱入参={}", JSON.toJSON(payAccountChangeVO));
 		R<AccountEntity> booleanR = accountClient.payAccountChange(payAccountChangeVO);
 		log.info("出金扣钱结果={}", JSON.toJSON(booleanR));
-		if (!booleanR.isSuccess()) {
-			throw new IllegalArgumentException(booleanR.getMsg());
+		if (booleanR == null || !booleanR.isSuccess() || booleanR.getData() == null) {
+			throw new IllegalArgumentException("提现扣款未确认，请核对原申请");
 		}
 		//更新出金余额
 		withdrawalOrderEntity.setBalance(booleanR.getData().getMoney());
-		super.saveOrUpdate(withdrawalOrderEntity);
+		withdrawalOrderEntity.setFundsStatus(1);
+		Assert.isTrue(super.updateById(withdrawalOrderEntity), "提现扣款确认保存失败");
 		WithdrawalOrderResultVO withdrawalOrderResultVO = new WithdrawalOrderResultVO();
 		withdrawalOrderResultVO.setId(withdrawalOrderEntity.getId());
 		return withdrawalOrderResultVO;
@@ -382,8 +403,16 @@ public class WithdrawalOrderServiceImpl extends ServiceImpl<WithdrawalOrderMappe
 	@RedisLock(value = PaymentLockConstant.APPROVAL, param = "#withdrawalOrderApprovalVO.id")
 	public Boolean approval(WithdrawalOrderApprovalVO withdrawalOrderApprovalVO) {
 		log.info("提币审核入参={}", JSON.toJSON(withdrawalOrderApprovalVO));
-		//数据校验
-		WithdrawalOrderEntity withdrawalOrderEntity = super.getById(withdrawalOrderApprovalVO.getId());
+        WithdrawalOrderEntity candidate = super.getById(withdrawalOrderApprovalVO.getId());
+        Assert.notNull(candidate, "提现订单不存在");
+        if (candidate.getPaymentType() == ChanelPaymentTypeEnum.CHAIN && withdrawalOrderApprovalVO.getApprovalType() == ApprovalEnum.PASS) {
+            return payoutSubmissionService.submit(candidate.getId(), withdrawalOrderApprovalVO.getRemark(), AuthUtil.getUserAccount(), callBackUrl);
+        }
+        //数据校验
+        WithdrawalOrderEntity withdrawalOrderEntity = super.getOne(new QueryWrapper<WithdrawalOrderEntity>().eq("id", withdrawalOrderApprovalVO.getId()).last("FOR UPDATE"));
+		Assert.notNull(withdrawalOrderEntity, "提现订单不存在");
+		Assert.isTrue(Integer.valueOf(1).equals(withdrawalOrderEntity.getFundsStatus()), "提现扣款尚未确认，请先核对");
+		Assert.isTrue(withdrawalOrderEntity.getStatus() == WOrdrderSatusEnum.WAIT, "提现订单已审核，不能重复处理");
 		ChannelConfigEntity channelConfigEntity = channelConfigService.getById(withdrawalOrderEntity.getChannelId());
 		withdrawalOrderEntity.setRemark(withdrawalOrderApprovalVO.getRemark());
 		withdrawalOrderEntity.setApprover(AuthUtil.getUserAccount());
@@ -412,26 +441,6 @@ public class WithdrawalOrderServiceImpl extends ServiceImpl<WithdrawalOrderMappe
 				withdrawalBankEntity.setId(null != withdrawalBankEntityUpdate ? withdrawalBankEntityUpdate.getId() : null);
 				withdrawalBankService.saveOrUpdate(withdrawalBankEntity);
 				sendMessage(withdrawalOrderEntity,withdrawalOrderEntity.getBaseOrderAmount());
-			} else if (withdrawalOrderEntity.getPaymentType().equals(ChanelPaymentTypeEnum.CHAIN)) {
-				String currency = channelConfigEntity.getChannelNo();
-				try {
-					int scale = 2;
-					if (currency.equals("USDC-TRC20")) {
-						scale = 6;
-					}
-					String amount = withdrawalOrderEntity.getReceiptAmount().setScale(scale, RoundingMode.DOWN).toString();
-					log.info("渠道提币请求入参:url={},pid={},apiKey={},address={},currency={},amount={},thirdPartyId={},callbackUrl={},remark={}", channelConfigEntity.getChannelApiUrl(), channelConfigEntity.getChannelMenchantNo(), channelConfigEntity.getChannelApiKey(), withdrawalOrderEntity.getAddress(), amount, currency, withdrawalOrderEntity.getOrderNo(), callBackUrl + "?apiKey=" + channelConfigEntity.getChannelApiKey(), channelConfigEntity.getChannelNo());
-					Result<Payout> result = cregisClient.payout(channelConfigEntity.getChannelApiUrl(), channelConfigEntity.getChannelMenchantNo(), channelConfigEntity.getChannelApiKey(), withdrawalOrderEntity.getAddress(), currency, amount, withdrawalOrderEntity.getOrderNo(), callBackUrl + "?apiKey=" + channelConfigEntity.getChannelApiKey(), channelConfigEntity.getChannelNo());
-					log.info("渠道提币请求结果={}", JSON.toJSON(result));
-					if (!result.isOk()) {
-						throw new IllegalArgumentException("请求三方支付接口失败" + result.getMsg());
-					}
-					Payout payout = result.getData();
-					withdrawalOrderEntity.setChannelOrderNo(payout.getCid().toString());
-				} catch (Exception e) {
-					log.error("审核提币失败={}，原因", e.getMessage());
-					throw new IllegalArgumentException("支付异常" + e.getMessage());
-				}
 			}
 			super.updateById(withdrawalOrderEntity);
 		} else if (withdrawalOrderApprovalVO.getApprovalType().getStatus() == ApprovalEnum.FAIL.getStatus()) {
@@ -448,7 +457,7 @@ public class WithdrawalOrderServiceImpl extends ServiceImpl<WithdrawalOrderMappe
 			log.info("提币退回资金入参={}", JSON.toJSON(payAccountChangeVO));
 			R<AccountEntity> booleanR = accountClient.payAccountChange(payAccountChangeVO);
 			log.info("提币退回资金结果={}", JSON.toJSON(booleanR));
-			Assert.isTrue(booleanR.getData() != null, I18nUtil.language("payment.service.error"));
+			Assert.isTrue(booleanR != null && booleanR.isSuccess() && booleanR.getData() != null, I18nUtil.language("payment.service.error"));
 			sendMessage(withdrawalOrderEntity,withdrawalOrderEntity.getBaseOrderAmount());
 		}
 		log.info("提币审核成功={}", Boolean.TRUE);
@@ -519,11 +528,19 @@ public class WithdrawalOrderServiceImpl extends ServiceImpl<WithdrawalOrderMappe
 	}
 
 	@Override
+	@Transactional(rollbackFor = Exception.class)
 	public void withdrawalOrderHandler(CallbackWithdrawalLogDTO callbackWithdrawalLogDTO) {
 		QueryWrapper<WithdrawalOrderEntity> queryWrapper = new QueryWrapper<>();
 		queryWrapper.eq("order_no", callbackWithdrawalLogDTO.getThird_party_id());
 		queryWrapper.eq("is_deleted", 0);
-		WithdrawalOrderEntity withdrawalOrderEntity = this.getBaseMapper().selectOne(queryWrapper);
+		queryWrapper.last("FOR UPDATE");
+		WithdrawalOrderEntity withdrawalOrderEntity = super.getOne(queryWrapper);
+		Assert.notNull(withdrawalOrderEntity, "提币回调未匹配订单，请人工核对");
+		ChannelConfigEntity callbackChannel = channelConfigService.getById(withdrawalOrderEntity.getChannelId());
+		Assert.isTrue(callbackChannel != null && Objects.equals(callbackChannel.getChannelMenchantNo(), callbackWithdrawalLogDTO.getPid())
+			&& Objects.equals(callbackChannel.getChannelNoValue(), callbackWithdrawalLogDTO.getChain_id())
+			&& Objects.equals(callbackChannel.getChannelNo(), callbackWithdrawalLogDTO.getCurrency()), "提币回调渠道与订单不一致");
+		Assert.isTrue(Arrays.asList(2, 4, 6, 7).contains(callbackWithdrawalLogDTO.getStatus()), "不支持的提币回调状态");
 		//处理过的数据不重复处理
 		if (withdrawalOrderEntity.getStatus().getStatus().intValue() != WOrdrderSatusEnum.WITHDRAW.getStatus().intValue()) {
 			return;
@@ -534,11 +551,11 @@ public class WithdrawalOrderServiceImpl extends ServiceImpl<WithdrawalOrderMappe
 			PayAccountChangeVO payAccountChangeVO = new PayAccountChangeVO();
 			payAccountChangeVO.setType(MoneyRecordsType.BACK);
 			payAccountChangeVO.setAccountId(withdrawalOrderEntity.getTradeAccountId());
-			payAccountChangeVO.setMoney(withdrawalOrderEntity.getBaseOrderAmount().negate());
+			payAccountChangeVO.setMoney(withdrawalOrderEntity.getBaseOrderAmount());
 			payAccountChangeVO.setRemark(withdrawalOrderEntity.getRemark());
 			payAccountChangeVO.setOrderNo(withdrawalOrderEntity.getOrderNo());
 			R<AccountEntity> booleanR = accountClient.payAccountChange(payAccountChangeVO);
-			Assert.isTrue(booleanR.getData() != null, I18nUtil.language("payment.service.error"));
+			Assert.isTrue(booleanR != null && booleanR.isSuccess() && booleanR.getData() != null, I18nUtil.language("payment.service.error"));
 			sendMessage(withdrawalOrderEntity,withdrawalOrderEntity.getBaseReceiptAmount());
 		}
 		WOrdrderSatusEnum status = convertStatus(callbackWithdrawalLogDTO.getStatus());

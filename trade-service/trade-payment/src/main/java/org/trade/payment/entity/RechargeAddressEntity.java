@@ -49,6 +49,10 @@ public class RechargeAddressEntity {
 	@Schema(description = "钱包唯一ID")
 	private String walletId;
 
+	private Long userId;
+
+	private Long tradeAccountId;
+
 	@Schema(description = "支付通道编号")
 	private String channelNo;
 

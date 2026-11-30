@@ -229,7 +229,20 @@ SELECT
   '000000',
   ag.map_group_name,
   ag.map_code,
-  CAST(tg.id AS CHAR),
+  CASE
+    WHEN ag.map_code = 'STANDARD' THEN (
+      SELECT GROUP_CONCAT(id ORDER BY id)
+      FROM trade_account_group
+      WHERE group_code IN ('stp_mt5_real', 'raw_mt5_real', 'usc_mt5_real', 'stp_mt5_demo')
+        AND is_deleted = 0
+    )
+    WHEN tg.is_simulate = 0 THEN CONCAT(tg.id, ',', (
+      SELECT demo.id FROM trade_account_group demo
+      WHERE demo.group_code = 'stp_mt5_demo' AND demo.is_simulate = 1 AND demo.is_deleted = 0
+      ORDER BY demo.id LIMIT 1
+    ))
+    ELSE CAST(tg.id AS CHAR)
+  END,
   ag.map_kyc_auth,
   ag.map_register_way,
   ag.map_pay_way,

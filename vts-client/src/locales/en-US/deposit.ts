@@ -1,4 +1,8 @@
 export default {
+  'mt.depositAddressPending': 'Click Continue to request your deposit address',
+  'mt.depositAddressUnavailable': 'No deposit address was returned. Please contact support.',
+  'mt.depositRequestFailed': 'Unable to load the deposit order. Please try again.',
+
   'mt.wanshanzhanghuziliao': 'Hello! Please complete your account information {value}',
   'mt.shoucirujin': 'to proceed with your first deposit.',
   'mt.shoucichujin': 'to proceed with your first withdrawal.',

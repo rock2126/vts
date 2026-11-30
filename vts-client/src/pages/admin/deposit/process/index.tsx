@@ -9,10 +9,13 @@ import PageContainer from '@/components/Admin/PageContainer'
 import Iconfont from '@/components/Base/Iconfont'
 import { stores, useStores } from '@/context/mobxProvider'
 import { generateDepositOrder, getDepositOrderDetail } from '@/services/api/wallet'
+import { message } from '@/utils/message'
 
 import Button from '@/components/Base/Button'
 import { useLoading } from '@/context/loadingProvider'
 import { validateNonEmptyFields } from '@/utils/form'
+import useDepositAccount from '@/hooks/useDepositAccount'
+import { isOwnedDepositAccountId } from '@/utils/depositAccount'
 import { push } from '@/utils/navigator'
 import { appendHideParamIfNeeded } from '@/utils/request'
 import { observer } from 'mobx-react'
@@ -32,7 +35,7 @@ function DepositProcess() {
   const method = params?.method as string
 
   const [searchParams] = useSearchParams()
-  const tradeAccountId = searchParams.get('tradeAccountId') as string
+  const tradeAccountId = searchParams.get('tradeAccountId')
 
   const methodId = Form.useWatch('methodId', form)
   const amount = Form.useWatch('amount', form)
@@ -56,7 +59,7 @@ function DepositProcess() {
   }, [depositMethodInitialized, intl.locale])
 
   const methodInfo = useMemo(() => {
-    return methods.find((item) => item.id === methodId)
+    return methods.find((item) => String(item.id) === String(methodId))
   }, [methodId, methods])
 
   useEffect(() => {
@@ -69,6 +72,8 @@ function DepositProcess() {
   const currentUser = initialState?.currentUser
   const { trade, ws } = useStores()
   const { currentAccountInfo } = trade
+  const accountList = currentUser?.accountList || []
+  const initialToAccountId = useDepositAccount(form, tradeAccountId, currentAccountInfo.id, accountList)
 
   const [step, setStep] = useState(0)
 
@@ -77,54 +82,85 @@ function DepositProcess() {
   const { showLoading, hideLoading } = useLoading()
   const [orderId, setOrderId] = useState(-1)
 
+  const depositRequestInFlight = useRef(false)
+  useEffect(() => {
+    form.setFieldsValue({ address: '', createTime: undefined, canncelOrderTime: undefined })
+    setOrderId(-1)
+    setStep(0)
+  }, [form, methodId, toAccountId])
+
   const handleSubmit0 = async () => {
-    form.validateFields().then((values) => {
+    if (depositRequestInFlight.current) return
+    depositRequestInFlight.current = true
+    try {
+      const values = await form.validateFields()
       setLoading(true)
-      // showLoading()
-      getDepositOrderDetail({ channelId: values.methodId })
-        .then((res) => {
-          if (res.success && res.data?.id) {
-            setOrderId(res.data.id)
-            // TODO: 生成充值地址
-            form.setFieldValue('address', res.data?.address)
-            form.setFieldValue('createTime', res.data?.createTime)
-            form.setFieldValue('canncelOrderTime', res.data?.canncelOrderTime)
-
-            continueModalRef.current?.show()
-            setLoading(false)
-            return
-          }
-
-          generateDepositOrder({
-            tradeAccountId: values.toAccountId,
-            channelId: values.methodId,
-            baseOrderAmount: values.amount
+      const existing = await getDepositOrderDetail({ channelId: String(values.methodId), tradeAccountId: String(values.toAccountId) })
+      if (!existing.success)
+        throw new Error(
+          existing.msg ||
+            intl.formatMessage({ id: 'mt.depositRequestFailed', defaultMessage: 'Unable to load the deposit order. Please try again.' })
+        )
+      const unchanged = () =>
+        String(form.getFieldValue('methodId')) === String(values.methodId) &&
+        String(form.getFieldValue('toAccountId')) === String(values.toAccountId)
+      if (!unchanged()) return
+      if (existing.data?.id) {
+        if (methodInfo?.paymentType !== 'OTC' && !existing.data.address)
+          throw new Error(
+            intl.formatMessage({
+              id: 'mt.depositAddressUnavailable',
+              defaultMessage: 'No deposit address was returned. Please contact support.'
+            })
+          )
+        setOrderId(existing.data.id)
+        form.setFieldsValue({
+          address: existing.data.address,
+          createTime: existing.data.createTime,
+          canncelOrderTime: existing.data.canncelOrderTime
+        })
+        continueModalRef.current?.show()
+        return
+      }
+      const created = await generateDepositOrder({
+        tradeAccountId: values.toAccountId,
+        channelId: values.methodId,
+        baseOrderAmount: values.amount
+      })
+      if (!unchanged()) return
+      if (!created.success || !created.data?.id)
+        throw new Error(
+          created.msg ||
+            intl.formatMessage({ id: 'mt.depositRequestFailed', defaultMessage: 'Unable to load the deposit order. Please try again.' })
+        )
+      if (methodInfo?.paymentType === 'OTC') {
+        push(`/deposit/otc/${created.data?.id}?backUrl=/deposit/process/${values.methodId}`)
+        return
+      }
+      if (!created.data.address)
+        throw new Error(
+          intl.formatMessage({
+            id: 'mt.depositAddressUnavailable',
+            defaultMessage: 'No deposit address was returned. Please contact support.'
           })
-            .then((res) => {
-              if (res.success) {
-                if (methodInfo?.paymentType === 'OTC') {
-                  push(`/deposit/otc/${res.data?.id}?backUrl=/deposit/process/${values.methodId}`)
-                  return
-                }
-
-                setOrderId(res.data?.id || -1)
-
-                // TODO: 生成充值地址
-                form.setFieldValue('address', res.data?.address)
-                form.setFieldValue('createTime', res.data?.createTime)
-                form.setFieldValue('canncelOrderTime', res.data?.canncelOrderTime)
-
-                setStep(1)
-              }
-            })
-            .finally(() => {
-              setLoading(false)
-            })
-        })
-        .finally(() => {
-          hideLoading()
-        })
-    })
+        )
+      setOrderId(created.data.id)
+      form.setFieldsValue({
+        address: created.data.address,
+        createTime: created.data.createTime,
+        canncelOrderTime: created.data.canncelOrderTime
+      })
+      setStep(1)
+    } catch (error: any) {
+      if (!error?.errorFields)
+        message.info(
+          error?.message ||
+            intl.formatMessage({ id: 'mt.depositRequestFailed', defaultMessage: 'Unable to load the deposit order. Please try again.' })
+        )
+    } finally {
+      depositRequestInFlight.current = false
+      setLoading(false)
+    }
   }
 
   const [loading, setLoading] = useState(false)
@@ -187,7 +223,8 @@ function DepositProcess() {
     }
   }, [methodInfo, amount])
 
-  const disabled = loading || !methodId || !toAccountId || (methodInfo?.paymentType === 'OTC' && !amount) || !valid
+  const disabled =
+    loading || !methodId || !isOwnedDepositAccountId(toAccountId, accountList) || (methodInfo?.paymentType === 'OTC' && !amount) || !valid
 
   const resolveMsg = useCallback(
     (data: CustomEvent) => {
@@ -249,7 +286,7 @@ function DepositProcess() {
             }}
             initialValues={{
               methodId: method,
-              toAccountId: tradeAccountId || currentAccountInfo.id
+              toAccountId: initialToAccountId
             }}
             disabled={loading}
             submitter={false}
