@@ -24,7 +24,7 @@ class QuoteDiscardRecoveryTest {
         assertTrue(quote("source-a", 3000, "102", "102.2"));
     }
 
-    @Test void AlternatingSourcesAndUnstablePricesNeverCombineIntoConfirmation() {
+    @Test void alternatingSourcesAndUnstablePricesNeverCombineIntoConfirmation() {
         for (int i=0; i<20; i++) assertFalse(quote("source-"+(i%2), 1000+i*500, "102", "102.2"));
         recovery.reset("synthetic");
         for (int i=0; i<20; i++) assertFalse(quote("source-a", 1000+i*500,
@@ -40,7 +40,7 @@ class QuoteDiscardRecoveryTest {
         assertTrue(quote("source-a", 8500, "102", "102.2"));
     }
 
-    @Test void ExtremeJumpsNeverPassMerelyBecauseTheyPersist() {
+    @Test void extremeJumpsNeverPassMerelyBecauseTheyPersist() {
         for (int i=0; i<30; i++) assertFalse(quote("source-a", 1000+i*500, "200", "200.2"));
         assertFalse(quote("source-a", 16000, "-1", "0"));
     }

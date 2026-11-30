@@ -4,7 +4,14 @@ import java.math.BigDecimal;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/** Confirms a bounded, stable new price regime; a timeout alone never admits a discarded quote. */
+/**
+ * 连续丢弃后的基准恢复，仅供显式启用此功能的品种使用。
+ * 同一品种、同一行情源至少5条不同接收时间的报价，持续不少于2秒，才允许恢复。
+ * 相邻报价间隔不得超过2秒，确认窗口最长10秒；买价、卖价各自的波动区间不得超过丢弃阈值。
+ * 点差不得超过单独配置的恢复点差上限，距旧买价不得超过丢弃阈值的10倍。
+ * 换源、旧基准或阈值变化、异常点差都会重新确认；单纯等待超时不会放行报价。
+ * 本类接收的阈值已经从点数换算成价格金额，与买价、卖价使用同一单位。
+ */
 public final class QuoteDiscardRecovery {
     private static final int MIN_QUOTES = 5;
     private static final long MIN_DURATION_MS = 2_000;
@@ -29,7 +36,7 @@ public final class QuoteDiscardRecovery {
         AtomicBoolean confirmed = new AtomicBoolean();
         candidates.compute(symbol, (ignored, previous) -> {
             if (previous != null && previous.matches(source, baseline, threshold, maxSpread)
-                && timestamp <= previous.last) return previous; // Duplicate/out-of-order ticks cannot confirm recovery.
+                && timestamp <= previous.last) return previous; // 重复或乱序报价不累计确认次数。
             if (previous == null || !previous.matches(source, baseline, threshold, maxSpread)
                 || timestamp - previous.last > MAX_GAP_MS || timestamp - previous.first > MAX_WINDOW_MS
                 || previous.maxBid.max(bid).subtract(previous.minBid.min(bid)).compareTo(threshold) > 0

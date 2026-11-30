@@ -33,7 +33,7 @@ public class StaticCacheInfo {
 	public static ConcurrentHashMap<String, List<String>> dsSymbolListMap = new ConcurrentHashMap<>();
 
 
-	/** 行情源品种上一次接收的报价 */
+	/** 行情源品种上一次通过过滤的报价，用于缓存和推送去重 */
 	public static ConcurrentHashMap<String, String> lastDsPriceMap = new ConcurrentHashMap<>();
 	/** 交易品种上一次推送价格的时间 */
 	public static ConcurrentHashMap<String, Long> lastSymbolTimeMap = new ConcurrentHashMap<>();

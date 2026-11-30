@@ -104,7 +104,6 @@ public class MarketServiceImpl implements IMarketService {
 					// 发送源数据报价至RabbitMQ 买一卖一发生变化推送
 					String newPrice = firstBid + "," + symbolDepthDTO.getBids().get(0).getAmount() + "," + firstAsk + "," + symbolDepthDTO.getAsks().get(0).getAmount();
 					boolean lastVary = !(StaticCacheInfo.lastDsPriceMap.get(dataSourceSymbol) != null && StaticCacheInfo.lastDsPriceMap.get(dataSourceSymbol).equals(newPrice));
-					StaticCacheInfo.lastDsPriceMap.put(dataSourceSymbol, newPrice);
 					// 发送源数据报价至WS (已改用RabbitMQ通道，Feign调用注释掉)
 					// if (lastVary) sendPriceFeign(timestamp, dataSourceSymbol,
 					// 		firstBid, symbolDepthDTO.getBids().get(0).getAmount(), firstAsk, symbolDepthDTO.getAsks().get(0).getAmount(), lastVary, null, null);
@@ -145,6 +144,9 @@ public class MarketServiceImpl implements IMarketService {
 												savePrice(symbol, timestamp, firstBid, firstAsk, datasource, dsSymbol, dsTime, priceDiscardReason);
 												return;
 											}
+
+											// 通过过滤后才记录去重基准，保证连续丢弃后获准的相同报价仍能更新缓存和推送。
+											StaticCacheInfo.lastDsPriceMap.put(dataSourceSymbol, newPrice);
 
 											// 存储行情报价到数据库， 重复行情不存储
 											if (lastVary) {
@@ -247,14 +249,17 @@ public class MarketServiceImpl implements IMarketService {
 	}
 
 	/**
-	 * 价格过滤
-	 * @param symbol
-	 * @param timestamp
-	 * @param firstAsk
-	 * @param firstBid
-	 * @param quotationConf
-	 * @param symbolDecimal
-	 * @return
+	 * 报价过滤：将买价变化量除以平台价格最小单位，换算为配置中的点数。
+	 * 比较基准是上一次通过全部过滤的买价，不是上一条收到但可能被丢弃的买价。
+	 * 同一品种串行更新过滤状态，避免并发报价合并确认次数或覆盖恢复基准。
+	 * @param symbol 平台品种标识
+	 * @param source 当前报价的行情源标识
+	 * @param timestamp 本服务接收报价的毫秒时间，用于连续性确认
+	 * @param firstAsk 当前卖一价
+	 * @param firstBid 当前买一价
+	 * @param quotationConf 品种报价过滤配置，阈值单位为点
+	 * @param symbolDecimal 平台价格最小单位，例如黄金当前为0.001美元
+	 * @return 正常放行、丢弃、点差异常或普通过滤状态
 	 */
 	private PriceDiscardReasonEnum priceFilter(String symbol, String source, long timestamp, BigDecimal firstAsk, BigDecimal firstBid, String quotationConf, BigDecimal symbolDecimal) {
 		synchronized (priceFilterLocks.computeIfAbsent(symbol, ignored -> new Object())) {
@@ -269,7 +274,7 @@ public class MarketServiceImpl implements IMarketService {
 				BigDecimal lastSymbolBid = StaticCacheInfo.filterLastSymbolBidMap.get(symbol);
 				BigDecimal difference = null;
 				if (lastSymbolBid != null) difference = lastSymbolBid.subtract(firstBid).divide(symbolDecimal, 8, RoundingMode.DOWN);
-				// 2、点差过滤
+				// 1、先校验点差；不符合配置的报价不能参与丢弃恢复确认。
 				try {
 					if (confJson.containsKey("minSpread") && confJson.get("minSpread") != null
 						&& confJson.containsKey("maxSpread") && confJson.get("maxSpread") != null) {
@@ -280,7 +285,7 @@ public class MarketServiceImpl implements IMarketService {
 						if (spread.compareTo(maxSpread) > 0) { discardRecovery.reset(symbol); return PriceDiscardReasonEnum.SPREAD_MAX; }
 					}
 				} catch (Exception e) { log.error("{}:{},点差过滤异常：{}", symbol, quotationConf, e.getMessage()); }
-				// Only opt-in symbols may recover after a stable, bounded sequence from the same source.
+				// 2、丢弃过滤：超过正数阈值先丢弃；仅显式启用恢复的品种可以确认新的价格基准。
 				boolean recovered = false;
 				BigDecimal discard = confJson.getBigDecimal("discard");
 				if (discard != null && discard.signum() > 0 && lastSymbolBid != null
@@ -300,8 +305,9 @@ public class MarketServiceImpl implements IMarketService {
 					}
 					if (!recovered) return PriceDiscardReasonEnum.DISCARD;
 					log.warn("报价过滤基准已恢复，symbol={}, source={}, previousBid={}, newBid={}", symbol, source, lastSymbolBid, firstBid);
-				} else discardRecovery.reset(symbol); // Zero disables the threshold; normal quotes break a discarded sequence.
-				// 3、普通过滤级别
+				} else discardRecovery.reset(symbol); // 阈值为0时关闭丢弃过滤；正常报价会中断之前的丢弃确认序列。
+				// 3、普通过滤：超过ordinary点时先过滤filterNum条连续报价，再放行下一条。
+				// 已确认丢弃恢复的报价直接建立新基准，避免再次被普通过滤而陷入循环。
 				try {
 					if (!recovered && confJson.containsKey("ordinary") && confJson.get("ordinary") != null
 						&& confJson.containsKey("filterNum") && confJson.get("filterNum") != null && lastSymbolBid != null) {
