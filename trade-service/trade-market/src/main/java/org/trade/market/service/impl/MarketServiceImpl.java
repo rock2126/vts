@@ -285,13 +285,19 @@ public class MarketServiceImpl implements IMarketService {
 				BigDecimal discard = confJson.getBigDecimal("discard");
 				if (discard != null && discard.signum() > 0 && lastSymbolBid != null
 					&& difference.abs().compareTo(discard) > 0) {
-					JSONObject recovery = confJson.getJSONObject("discardRecovery");
-					if (recovery != null && Boolean.TRUE.equals(recovery.getBoolean("enabled"))) {
-						BigDecimal maxSpreadPoints = recovery.getBigDecimal("maxSpreadPoints");
-						recovered = discardRecovery.confirm(symbol, source, timestamp, firstBid, firstAsk,
-							lastSymbolBid, discard.multiply(symbolDecimal),
-							maxSpreadPoints == null ? null : maxSpreadPoints.multiply(symbolDecimal));
-					} else discardRecovery.reset(symbol);
+					StaticCacheInfo.filterSymbolBidNumMap.remove(symbol);
+					try {
+						JSONObject recovery = confJson.getJSONObject("discardRecovery");
+						if (recovery != null && Boolean.TRUE.equals(recovery.getBoolean("enabled"))) {
+							BigDecimal maxSpreadPoints = recovery.getBigDecimal("maxSpreadPoints");
+							recovered = discardRecovery.confirm(symbol, source, timestamp, firstBid, firstAsk,
+								lastSymbolBid, discard.multiply(symbolDecimal),
+								maxSpreadPoints == null ? null : maxSpreadPoints.multiply(symbolDecimal));
+						} else discardRecovery.reset(symbol);
+					} catch (RuntimeException e) {
+						discardRecovery.reset(symbol);
+						log.warn("报价恢复配置无效，保留丢弃判定，symbol={}", symbol);
+					}
 					if (!recovered) return PriceDiscardReasonEnum.DISCARD;
 					log.warn("报价过滤基准已恢复，symbol={}, source={}, previousBid={}, newBid={}", symbol, source, lastSymbolBid, firstBid);
 				} else discardRecovery.reset(symbol); // Zero disables the threshold; normal quotes break a discarded sequence.
