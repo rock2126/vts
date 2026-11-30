@@ -25,10 +25,6 @@ import org.springblade.common.dto.DepthDataDTO;
 import org.springblade.common.dto.PriceDataDTO;
 import org.springblade.common.dto.SymbolDepthDTO;
 import org.springblade.common.dto.SymbolPriceDTO;
-import org.springblade.core.plugin.mqtt.service.IMqttProducerService;
-import org.springblade.core.plugin.mqtt.util.MqttUtil;
-import org.springblade.core.plugin.mqtt.vo.TopicHeader;
-import org.springblade.core.plugin.mqtt.vo.TopicPackageData;
 import org.springblade.core.redis.cache.BladeRedis;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
@@ -42,6 +38,7 @@ import org.trade.market.job.BatchSavePriceCron;
 import org.trade.market.service.IDatasourceService;
 import org.trade.market.service.IMarketService;
 import org.trade.market.utils.KlineUtil;
+import org.trade.market.mq.MarketQuotePublisher;
 import org.trade.websocket.feign.IPriceSendClient;
 
 import java.math.BigDecimal;
@@ -54,7 +51,7 @@ import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
 /**
- * mqtt 服务实现类
+ * 行情处理服务实现类
  *
  * @author trade
  * @since 2024-05-11
@@ -66,14 +63,14 @@ public class MarketServiceImpl implements IMarketService {
 	public static ThreadPoolExecutor sendMarketThreadPool = new ThreadPoolExecutor(
 		5, 10, 100, TimeUnit.SECONDS, new LinkedBlockingQueue<>(10000));
 
-	/** depth 推送节流间隔（毫秒），避免 MQTT Too many publishes */
+	/** depth 推送节流间隔（毫秒） */
 	private static final long DEPTH_THROTTLE_MS = 200L;
 	private final ConcurrentHashMap<String, Long> depthLastSentMs = new ConcurrentHashMap<>();
 
 	@Autowired
 	private BladeRedis bladeRedis;
 	@Autowired
-	private IMqttProducerService MqttProducerService;
+	private MarketQuotePublisher marketQuotePublisher;
 	@Autowired
 	private IPriceSendClient priceSendClient;
 	@Autowired
@@ -101,18 +98,18 @@ public class MarketServiceImpl implements IMarketService {
 				BigDecimal firstAsk = symbolDepthDTO.getAsks().get(0).getPrice();
 				BigDecimal firstAskSize = symbolDepthDTO.getAsks().get(0).getAmount();
 				if (firstBid.compareTo(BigDecimal.ZERO) > 0 && firstAsk.compareTo(BigDecimal.ZERO) > 0) {
-					// 发送源数据报价至MQTT 买一卖一发生变化推送
+					// 发送源数据报价至RabbitMQ 买一卖一发生变化推送
 					String newPrice = firstBid + "," + symbolDepthDTO.getBids().get(0).getAmount() + "," + firstAsk + "," + symbolDepthDTO.getAsks().get(0).getAmount();
 					boolean lastVary = !(StaticCacheInfo.lastDsPriceMap.get(dataSourceSymbol) != null && StaticCacheInfo.lastDsPriceMap.get(dataSourceSymbol).equals(newPrice));
 					StaticCacheInfo.lastDsPriceMap.put(dataSourceSymbol, newPrice);
-					// 发送源数据报价至WS (已改用MQTT通道，Feign调用注释掉)
+					// 发送源数据报价至WS (已改用RabbitMQ通道，Feign调用注释掉)
 					// if (lastVary) sendPriceFeign(timestamp, dataSourceSymbol,
 					// 		firstBid, symbolDepthDTO.getBids().get(0).getAmount(), firstAsk, symbolDepthDTO.getAsks().get(0).getAmount(), lastVary, null, null);
 					// 发送源数据深度至WS
 					// sendDepthFeign(timestamp, dataSourceSymbol, symbolDepthDTO.getBids(), symbolDepthDTO.getAsks(), null, null);
 
 					String priceBook = JSON.toJSONString(symbolDepthDTO);
-					// 将行情分发给订阅的交易品种, 加点差后发送至MQTT
+					// 将行情分发给订阅的交易品种, 加点差后发送至RabbitMQ
 					List<String> subscribeSymbolList = StaticCacheInfo.subscribeSymbolMap.get(dataSourceSymbol);
 					if (subscribeSymbolList != null && subscribeSymbolList.size() > 0) {
 						for (String symbol : subscribeSymbolList) {
@@ -348,11 +345,11 @@ public class MarketServiceImpl implements IMarketService {
 					// 循环加点差卖价深度薄 新买盘价（卖价） = 买盘价（卖价） 【无需操作】
 				}
 
-				// 发送加点后报价至MQTT
-				sendPriceMqtt(symbolDepth.getTs(), symbolDepth.getDatasource(),
+				// 发送加点后报价至RabbitMQ
+				sendPriceRabbit(symbolDepth.getTs(), symbolDepth.getDatasource(),
 					bidList.get(0).getPrice(), bidList.get(0).getAmount(), askList.get(0).getPrice(), askList.get(0).getAmount(), lastVary, tradeSymbol, accountGroupId);
-				// 发送加点后深度至MQTT
-				sendDepthMqtt(symbolDepth.getTs(), symbolDepth.getDatasource(), bidList, askList, tradeSymbol, accountGroupId);
+				// 发送加点后深度至RabbitMQ
+				sendDepthRabbit(symbolDepth.getTs(), symbolDepth.getDatasource(), bidList, askList, tradeSymbol, accountGroupId);
 			}
 		} catch (Exception e) {
 			log.error("价格薄加点差异常：", e);
@@ -415,7 +412,7 @@ public class MarketServiceImpl implements IMarketService {
 	}
 
 	/**
-	 * 发送价格MQTT
+	 * 发送价格RabbitMQ
 	 * @param ts
 	 * @param dataSource
 	 * @param bid
@@ -426,10 +423,8 @@ public class MarketServiceImpl implements IMarketService {
 	 * @param tradeSymbol
 	 * @param accountGroupId
 	 */
-	private void sendPriceMqtt(Long ts, String dataSource, BigDecimal bid, BigDecimal bidSize, BigDecimal ask, BigDecimal askSize, Boolean lastVary, String tradeSymbol, Long accountGroupId) {
+	private void sendPriceRabbit(Long ts, String dataSource, BigDecimal bid, BigDecimal bidSize, BigDecimal ask, BigDecimal askSize, Boolean lastVary, String tradeSymbol, Long accountGroupId) {
 
-		// header 消息请求头
-		TopicHeader topicHeader = new TopicHeader(ts+"", "000000", null, "symbol");
 		// body 为消息体
 		SymbolPriceDTO symbolPriceDTO = new SymbolPriceDTO(dataSource, tradeSymbol, accountGroupId, new PriceDataDTO(ts, ask, askSize, bid, bidSize));
 
@@ -439,17 +434,14 @@ public class MarketServiceImpl implements IMarketService {
 			bladeRedis.getHashOps().put(RedisKey.MARKET_SPREAD_PRICE, tradeSymbol + "-" + accountGroupId, JSON.toJSONString(symbolPriceDTO));
 		}
 
-		// 推送行情到 mqtt （行情源基础行情）
+		// 推送行情到 RabbitMQ （行情源基础行情）
 //		System.out.println("【Price】" + dataSourceSymbol + " - " + JSON.toJSONString(topicBody));
 		if (lastVary) { // 价格发生改变推送数据
-			String receiveTopic = MqttUtil.getRealTopic("message_topic_symbol", "");
-			MqttProducerService.sendToMqtt("000000", receiveTopic, new TopicPackageData(topicHeader, symbolPriceDTO));
+			marketQuotePublisher.price(symbolPriceDTO);
 		}
 	}
 
-	private void sendDepthMqtt(Long ts, String dataSource, List<DepthDataDTO> bids, List<DepthDataDTO> asks, String tradeSymbol, Long accountGroupId) {
-		// header :消息请求头
-		TopicHeader topicHeader = new TopicHeader(ts+"", "000000", null, "depth");
+	private void sendDepthRabbit(Long ts, String dataSource, List<DepthDataDTO> bids, List<DepthDataDTO> asks, String tradeSymbol, Long accountGroupId) {
 		// body :消息体
 		SymbolDepthDTO symbolDepthDTO = new SymbolDepthDTO(ts, dataSource, tradeSymbol, accountGroupId, asks, bids);
 
@@ -459,14 +451,13 @@ public class MarketServiceImpl implements IMarketService {
 			bladeRedis.getHashOps().put(RedisKey.MARKET_SPREAD_DEPTH, tradeSymbol + "-" + accountGroupId, JSON.toJSONString(symbolDepthDTO));
 		}
 
-		// 推送深度到 mqtt（节流：同 symbol 最多每 200ms 推一次，QoS 0 避免积压）
+		// 推送深度到 RabbitMQ（节流：同 symbol 最多每 200ms 推一次）
 		String depthKey = (tradeSymbol != null ? tradeSymbol : "_") + "-" + accountGroupId;
 		long now = System.currentTimeMillis();
 		Long lastSent = depthLastSentMs.get(depthKey);
 		if (lastSent == null || now - lastSent >= DEPTH_THROTTLE_MS) {
 			depthLastSentMs.put(depthKey, now);
-			String receiveTopic = MqttUtil.getRealTopic("message_topic_depth", "");
-			MqttProducerService.sendToMqtt("000000", receiveTopic, 0, new TopicPackageData(topicHeader, symbolDepthDTO));
+			marketQuotePublisher.depth(symbolDepthDTO);
 		}
 	}
 }

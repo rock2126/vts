@@ -5,7 +5,6 @@ import com.alibaba.fastjson.JSONObject;
 import lombok.extern.slf4j.Slf4j;
 import org.springblade.common.dto.SymbolDepthDTO;
 import org.springblade.common.dto.SymbolPriceDTO;
-import org.springblade.core.plugin.mqtt.vo.TopicHeader;
 import org.springblade.core.redis.cache.BladeRedis;
 import org.springblade.core.tool.utils.Func;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,16 +42,15 @@ public class MarketServiceImpl implements IMarketService {
 		String dataSource = symbolPrice.getDatasource();
 		String[] dataSourceSplit = dataSource.split("-");
 
-		TopicHeader topicHeader = new TopicHeader(symbolPrice.getPriceData().getId()+"", "000000", null, "symbol");
 		// 转换 topic 消息内容值 Socket 对象
 		String topicBodyStr = SymbolService.zipTopicBody(symbolPrice);
-		JSONObject socketData = TopicUtil.marketSocket(topicHeader.getMsgId(), topicBodyStr);
+		JSONObject socketData = TopicUtil.marketSocket("symbol", topicBodyStr);
 
 		// 发送行情源报价深度数据
 		String websocketTopic = null;
 		if (symbolPrice.getSymbol() != null && symbolPrice.getAccountGroupId() != null)
-			websocketTopic = String.format("/%s/symbol/%s/%s", topicHeader.getTenantId(), symbolPrice.getSymbol(), symbolPrice.getAccountGroupId());
-		else  websocketTopic = String.format("/%s/symbol/%s/%s", topicHeader.getTenantId(), dataSourceSplit[0], dataSourceSplit[1]);
+			websocketTopic = String.format("/%s/symbol/%s/%s", "000000", symbolPrice.getSymbol(), symbolPrice.getAccountGroupId());
+		else  websocketTopic = String.format("/%s/symbol/%s/%s", "000000", dataSourceSplit[0], dataSourceSplit[1]);
 
 		List<String> sessionIdList = subscribeManager.findAllSessionIdByTopic(websocketTopic);
 		if (Func.isNotEmpty(sessionIdList)) {
@@ -79,16 +77,15 @@ public class MarketServiceImpl implements IMarketService {
 		String dataSource = symbolDepth.getDatasource();
 		String[] dataSourceSplit = dataSource.split("-");
 
-		TopicHeader topicHeader = new TopicHeader(symbolDepth.getTs()+"", "000000", null, "depth");
 		// 转换 topic 消息内容值 Socket 对象
 		String topicBodyStr = DepthService.zipTopicBody(symbolDepth);
-		JSONObject socketData = TopicUtil.marketSocket(topicHeader.getMsgId(), topicBodyStr);
+		JSONObject socketData = TopicUtil.marketSocket("depth", topicBodyStr);
 
 		// 发送行情源报价深度数据
 		String websocketTopic = null;
 		if (symbolDepth.getSymbol() != null && symbolDepth.getAccountGroupId() != null)
-			websocketTopic = String.format("/%s/depth/%s/%s", topicHeader.getTenantId(), symbolDepth.getSymbol(), symbolDepth.getAccountGroupId());
-		else  websocketTopic = String.format("/%s/depth/%s/%s", topicHeader.getTenantId(), dataSourceSplit[0], dataSourceSplit[1]);
+			websocketTopic = String.format("/%s/depth/%s/%s", "000000", symbolDepth.getSymbol(), symbolDepth.getAccountGroupId());
+		else  websocketTopic = String.format("/%s/depth/%s/%s", "000000", dataSourceSplit[0], dataSourceSplit[1]);
 
 		List<String> sessionIdList = subscribeManager.findAllSessionIdByTopic(websocketTopic);
 		if (Func.isNotEmpty(sessionIdList)) {
