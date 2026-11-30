@@ -54,21 +54,22 @@ public class ExchangeSettlementServiceImpl implements IExchangeSettlementService
 	 */
 	@Override
 	public BigDecimal exchangeSettlement(String exchangeCurrency, BigDecimal exchangeMoney, String settlementCurrency) {
+		if (exchangeCurrency.equalsIgnoreCase(settlementCurrency)) return exchangeMoney;
 		BigDecimal exchangeRate = BigDecimal.ZERO;
 
 		// 查询结汇产品
 		SymbolsEntity symbol = null;
 		R<SymbolsEntity> symbolR1 = symbolsClient.getSymbol(exchangeCurrency + settlementCurrency);
-		if (symbolR1.isSuccess()) symbol = symbolR1.getData();
+		if (symbolR1 != null && symbolR1.isSuccess() && symbolR1.getData() != null && symbolR1.getData().getSymbol() != null) symbol = symbolR1.getData();
 		if (symbol == null) {
 			R<SymbolsEntity> symbolR2 = symbolsClient.getSymbol(settlementCurrency + exchangeCurrency);
-			if (symbolR2.isSuccess()) symbol = symbolR2.getData();
+			if (symbolR2 != null && symbolR2.isSuccess() && symbolR2.getData() != null && symbolR2.getData().getSymbol() != null) symbol = symbolR2.getData();
 		}
-		Assert.notNull(symbol, I18nUtil.language("validate.not_null", "exchangeSymbols"));
+		if (symbol == null) throw new IllegalArgumentException(I18nUtil.language("validate.not_null", "exchangeSymbols"));
 
 		// 获取产品行情 TODO 汇率查询交易品种的
 		Object priceObj = bladeRedis.getHashOps().get(RedisKey.MARKET_LATEST_PRICE, symbol.getSymbol());
-		Assert.notNull(priceObj, I18nUtil.language("validate.not_market_price_null"));
+		if (priceObj == null) throw new IllegalArgumentException(I18nUtil.language("validate.not_market_price_null"));
 		JSONObject priceJson = JSON.parseObject(priceObj.toString());
 		JSONObject priceData = priceJson.getJSONObject("priceData");
 		exchangeRate = priceData.getBigDecimal("sell");

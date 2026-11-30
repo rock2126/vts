@@ -1,5 +1,14 @@
 #spring配置
 spring:
+  messages:
+    basename: i18n/language
+  cloud:
+    sentinel:
+      enabled: false
+    discovery:
+      client:
+        health-indicator:
+          use-services-query: false
   rabbitmq:
     host: vts-rabbitmq
     port: 5672
@@ -31,6 +40,9 @@ spring:
 
 #项目模块集中配置
 blade:
+  i18n:
+    message-source:
+      base-names: i18n/language,i18n/errors,i18n/messages
   #分布式锁配置
   lock:
     enabled: true
@@ -106,3 +118,13 @@ callback:
     uri: http://trade-payment:6008/paymentApi/callbackLog/recharge
   withdrawal:
     uri: http://trade-payment:6008/paymentApi/callbackLog/withdrawal
+# OrbStack本地微服务共享12个CPU，不采用每个服务400个工作线程的生产默认值。
+server:
+  undertow:
+    threads:
+      io: 2
+      worker: 32
+logging:
+  level:
+    io.lettuce.core: WARN
+    org.springblade.core.cloud.feign: WARN

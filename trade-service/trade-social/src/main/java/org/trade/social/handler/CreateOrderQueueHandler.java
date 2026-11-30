@@ -1,6 +1,7 @@
 package org.trade.social.handler;
 
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.rabbitmq.client.Channel;
 import lombok.extern.slf4j.Slf4j;
 import org.springblade.common.constant.RabbitMqConstant;
@@ -24,6 +25,7 @@ import java.io.IOException;
 @RabbitListener(queues = RabbitMqConstant.FOLLOW_CREATE_ORDER_QUEUE)
 @Component
 public class CreateOrderQueueHandler {
+	private static final Gson ORDER_JSON = new GsonBuilder().setDateFormat("yyyy-MM-dd HH:mm:ss").create();
 
 	@Autowired
 	private IApplicationService applicationService;
@@ -34,9 +36,10 @@ public class CreateOrderQueueHandler {
 		final long deliveryTag = message.getMessageProperties().getDeliveryTag();
 		try {
 			log.info("创建订单队列，手动ACK，接收消息：{}", messageParams);
-			OrdersEntity ordersEntity = new Gson().fromJson(messageParams, OrdersEntity.class);
+			OrdersEntity ordersEntity = ORDER_JSON.fromJson(messageParams, OrdersEntity.class);
 			if (ordersEntity == null) {
 				channel.basicAck(deliveryTag, false);
+				return;
 			}
 			/*if (!OrderMode.LOCKED_POSITION.getCode().equals(ordersEntity.getMode().getCode())) {
 				channel.basicAck(deliveryTag, false);

@@ -1,3 +1,12 @@
+# OrbStack本地资源配置：避免每个微服务都按12个CPU建立数百个线程。
+x-local-java: &local-java
+  JAVA_OPTS: "-Xms128m -Xmx512m -XX:+UseG1GC -XX:MaxGCPauseMillis=200 --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.invoke=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.base/java.util.concurrent=ALL-UNNAMED --add-opens java.base/java.io=ALL-UNNAMED --add-opens java.base/java.net=ALL-UNNAMED --add-opens java.base/java.math=ALL-UNNAMED --add-opens java.base/java.text=ALL-UNNAMED --add-opens java.management/sun.management=ALL-UNNAMED"
+  JAVA_TOOL_OPTIONS: "-XX:ActiveProcessorCount=2 -Dio.netty.eventLoopThreads=4 -Dreactor.netty.ioWorkerCount=4"
+x-local-trading-java: &local-trading-java
+  <<: *local-java
+  JAVA_OPTS: "-Xms256m -Xmx768m -XX:+UseG1GC -XX:MaxGCPauseMillis=200 --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.invoke=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.base/java.util.concurrent=ALL-UNNAMED --add-opens java.base/java.io=ALL-UNNAMED --add-opens java.base/java.net=ALL-UNNAMED --add-opens java.base/java.math=ALL-UNNAMED --add-opens java.base/java.text=ALL-UNNAMED --add-opens java.management/sun.management=ALL-UNNAMED"
+  JAVA_TOOL_OPTIONS: "-XX:ActiveProcessorCount=4 -Dio.netty.eventLoopThreads=4 -Dreactor.netty.ioWorkerCount=4"
+
 services:
 
   ####################################################################################################
@@ -14,6 +23,7 @@ services:
       - TZ=Asia/Shanghai
       - JVM_XMS=256m
       - JVM_XMX=512m
+      - JAVA_OPT_EXT=-XX:ActiveProcessorCount=2 -Dio.netty.eventLoopThreads=4
       - NACOS_AUTH_ENABLE=false
       - NACOS_AUTH_TOKEN=VtsSecretKey0123456789012345678901234567890123456789
       - NACOS_AUTH_IDENTITY_KEY=nacos
@@ -176,6 +186,7 @@ services:
     hostname: vts-xxl-job-admin
     environment:
       - TZ=Asia/Shanghai
+      - JAVA_TOOL_OPTIONS=-XX:ActiveProcessorCount=2 -Xms128m -Xmx384m
       - PARAMS=--spring.datasource.url=jdbc:mysql://vts-mysql:3306/xxl-job-v2.4.1?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&serverTimezone=Asia/Shanghai --spring.datasource.username=root --spring.datasource.password=root --xxl.job.accessToken=default_token
     privileged: true
     restart: always
@@ -199,12 +210,13 @@ services:
     container_name: "blade-gateway"
     hostname: "blade-gateway"
     environment:
-      - TZ=Asia/Shanghai
-      - SPRING_PROFILES_ACTIVE=dev
-      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
-      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
+      <<: *local-java
+      TZ: "Asia/Shanghai"
+      SPRING_PROFILES_ACTIVE: "dev"
+      SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_CONFIG_NAMESPACE: "vts-dev"
+      SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE: "vts-dev"
     depends_on:
       vts-nacos:
         condition: service_healthy
@@ -229,12 +241,13 @@ services:
     container_name: "blade-admin"
     hostname: "blade-admin"
     environment:
-      - TZ=Asia/Shanghai
-      - SPRING_PROFILES_ACTIVE=dev
-      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
-      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
+      <<: *local-java
+      TZ: "Asia/Shanghai"
+      SPRING_PROFILES_ACTIVE: "dev"
+      SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_CONFIG_NAMESPACE: "vts-dev"
+      SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE: "vts-dev"
     depends_on:
       vts-nacos:
         condition: service_healthy
@@ -259,12 +272,13 @@ services:
     container_name: "blade-auth"
     hostname: "blade-auth"
     environment:
-      - TZ=Asia/Shanghai
-      - SPRING_PROFILES_ACTIVE=dev
-      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
-      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
+      <<: *local-java
+      TZ: "Asia/Shanghai"
+      SPRING_PROFILES_ACTIVE: "dev"
+      SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_CONFIG_NAMESPACE: "vts-dev"
+      SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE: "vts-dev"
     depends_on:
       vts-nacos:
         condition: service_healthy
@@ -293,12 +307,13 @@ services:
     container_name: "blade-log"
     hostname: "blade-log"
     environment:
-      - TZ=Asia/Shanghai
-      - SPRING_PROFILES_ACTIVE=dev
-      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
-      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
+      <<: *local-java
+      TZ: "Asia/Shanghai"
+      SPRING_PROFILES_ACTIVE: "dev"
+      SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_CONFIG_NAMESPACE: "vts-dev"
+      SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE: "vts-dev"
     depends_on:
       vts-nacos:
         condition: service_healthy
@@ -327,12 +342,13 @@ services:
     container_name: "blade-resource"
     hostname: "blade-resource"
     environment:
-      - TZ=Asia/Shanghai
-      - SPRING_PROFILES_ACTIVE=dev
-      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
-      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
+      <<: *local-java
+      TZ: "Asia/Shanghai"
+      SPRING_PROFILES_ACTIVE: "dev"
+      SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_CONFIG_NAMESPACE: "vts-dev"
+      SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE: "vts-dev"
     depends_on:
       vts-nacos:
         condition: service_healthy
@@ -361,12 +377,13 @@ services:
     container_name: "blade-system"
     hostname: "blade-system"
     environment:
-      - TZ=Asia/Shanghai
-      - SPRING_PROFILES_ACTIVE=dev
-      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
-      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
+      <<: *local-java
+      TZ: "Asia/Shanghai"
+      SPRING_PROFILES_ACTIVE: "dev"
+      SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_CONFIG_NAMESPACE: "vts-dev"
+      SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE: "vts-dev"
     depends_on:
       vts-nacos:
         condition: service_healthy
@@ -401,12 +418,13 @@ services:
     container_name: "blade-email"
     hostname: "blade-email"
     environment:
-      - TZ=Asia/Shanghai
-      - SPRING_PROFILES_ACTIVE=dev
-      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
-      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
+      <<: *local-java
+      TZ: "Asia/Shanghai"
+      SPRING_PROFILES_ACTIVE: "dev"
+      SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_CONFIG_NAMESPACE: "vts-dev"
+      SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE: "vts-dev"
     depends_on:
       vts-nacos:
         condition: service_healthy
@@ -437,12 +455,13 @@ services:
     container_name: "blade-message"
     hostname: "blade-message"
     environment:
-      - TZ=Asia/Shanghai
-      - SPRING_PROFILES_ACTIVE=dev
-      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
-      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
+      <<: *local-java
+      TZ: "Asia/Shanghai"
+      SPRING_PROFILES_ACTIVE: "dev"
+      SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_CONFIG_NAMESPACE: "vts-dev"
+      SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE: "vts-dev"
     depends_on:
       vts-nacos:
         condition: service_healthy
@@ -473,12 +492,13 @@ services:
     container_name: "blade-swagger"
     hostname: "blade-swagger"
     environment:
-      - TZ=Asia/Shanghai
-      - SPRING_PROFILES_ACTIVE=dev
-      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
-      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
+      <<: *local-java
+      TZ: "Asia/Shanghai"
+      SPRING_PROFILES_ACTIVE: "dev"
+      SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_CONFIG_NAMESPACE: "vts-dev"
+      SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE: "vts-dev"
     depends_on:
       vts-nacos:
         condition: service_healthy
@@ -507,12 +527,13 @@ services:
     container_name: "trade-core"
     hostname: "trade-core"
     environment:
-      - TZ=Asia/Shanghai
-      - SPRING_PROFILES_ACTIVE=dev
-      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
-      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
+      <<: *local-trading-java
+      TZ: "Asia/Shanghai"
+      SPRING_PROFILES_ACTIVE: "dev"
+      SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_CONFIG_NAMESPACE: "vts-dev"
+      SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE: "vts-dev"
     depends_on:
       vts-nacos:
         condition: service_healthy
@@ -543,12 +564,13 @@ services:
     container_name: "trade-crm"
     hostname: "trade-crm"
     environment:
-      - TZ=Asia/Shanghai
-      - SPRING_PROFILES_ACTIVE=dev
-      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
-      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
+      <<: *local-java
+      TZ: "Asia/Shanghai"
+      SPRING_PROFILES_ACTIVE: "dev"
+      SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_CONFIG_NAMESPACE: "vts-dev"
+      SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE: "vts-dev"
     depends_on:
       vts-nacos:
         condition: service_healthy
@@ -579,21 +601,21 @@ services:
     container_name: "trade-market"
     hostname: "trade-market"
     environment:
-      - MT5_COMPUTE_WORKER=/opt/mt5/compute
-      - MT5_TERMINAL_IMAGE=/opt/mt5/terminal-image
-      - SPRING_CLOUD_SENTINEL_TRANSPORT_DASHBOARD=${SENTINEL_DASHBOARD:-}
-      - TZ=Asia/Shanghai
-      - SPRING_PROFILES_ACTIVE=dev
-      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
-      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
+      <<: *local-trading-java
+      MT5_COMPUTE_WORKER: "/opt/mt5/compute"
+      MT5_TERMINAL_IMAGE: "/opt/mt5/terminal-image"
+      SPRING_CLOUD_SENTINEL_TRANSPORT_DASHBOARD: "${SENTINEL_DASHBOARD:-}"
+      TZ: "Asia/Shanghai"
+      SPRING_PROFILES_ACTIVE: "dev"
+      SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_CONFIG_NAMESPACE: "vts-dev"
+      SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE: "vts-dev"
       # 显式指定 Redis 地址，覆盖 bootstrap.yml 中的旧地址
-      - SPRING_REDIS_HOST=vts-redis
-      - SPRING_REDIS_PORT=6379
-      - SPRING_REDIS_PASSWORD=blade
+      SPRING_REDIS_HOST: "vts-redis"
+      SPRING_REDIS_PORT: "6379"
+      SPRING_REDIS_PASSWORD: "blade"
       # 代理配置（用于访问 Binance 等外部 WebSocket）
-      - JAVA_OPTS=-Xms512m -Xmx1024m -XX:+UseG1GC -XX:MaxGCPauseMillis=200 --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.invoke=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.base/java.util.concurrent=ALL-UNNAMED --add-opens java.base/java.io=ALL-UNNAMED --add-opens java.base/java.net=ALL-UNNAMED --add-opens java.base/java.math=ALL-UNNAMED --add-opens java.base/java.text=ALL-UNNAMED --add-opens java.management/sun.management=ALL-UNNAMED -Dhttps.proxyHost=host.docker.internal -Dhttps.proxyPort=64182 -Dhttp.proxyHost=host.docker.internal -Dhttp.proxyPort=64182 -Dhttp.nonProxyHosts=localhost|127.0.0.1|vts-*|172.36.*|172.31.*
     depends_on:
       vts-rabbitmq:
         condition: service_healthy
@@ -630,13 +652,14 @@ services:
     container_name: "trade-websocket"
     hostname: "trade-websocket"
     environment:
-      - SPRING_CLOUD_SENTINEL_TRANSPORT_DASHBOARD=${SENTINEL_DASHBOARD:-}
-      - TZ=Asia/Shanghai
-      - SPRING_PROFILES_ACTIVE=dev
-      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
-      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
+      <<: *local-java
+      SPRING_CLOUD_SENTINEL_TRANSPORT_DASHBOARD: "${SENTINEL_DASHBOARD:-}"
+      TZ: "Asia/Shanghai"
+      SPRING_PROFILES_ACTIVE: "dev"
+      SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_CONFIG_NAMESPACE: "vts-dev"
+      SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE: "vts-dev"
     depends_on:
       vts-rabbitmq:
         condition: service_healthy
@@ -667,12 +690,13 @@ services:
     container_name: "trade-social"
     hostname: "trade-social"
     environment:
-      - TZ=Asia/Shanghai
-      - SPRING_PROFILES_ACTIVE=dev
-      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
-      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
+      <<: *local-java
+      TZ: "Asia/Shanghai"
+      SPRING_PROFILES_ACTIVE: "dev"
+      SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_CONFIG_NAMESPACE: "vts-dev"
+      SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE: "vts-dev"
     depends_on:
       vts-nacos:
         condition: service_healthy
@@ -705,12 +729,13 @@ services:
     container_name: "trade-operation"
     hostname: "trade-operation"
     environment:
-      - TZ=Asia/Shanghai
-      - SPRING_PROFILES_ACTIVE=dev
-      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
-      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
+      <<: *local-java
+      TZ: "Asia/Shanghai"
+      SPRING_PROFILES_ACTIVE: "dev"
+      SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_CONFIG_NAMESPACE: "vts-dev"
+      SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE: "vts-dev"
     depends_on:
       vts-nacos:
         condition: service_healthy
@@ -741,12 +766,13 @@ services:
     container_name: "trade-payment"
     hostname: "trade-payment"
     environment:
-      - TZ=Asia/Shanghai
-      - SPRING_PROFILES_ACTIVE=dev
-      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
-      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
+      <<: *local-java
+      TZ: "Asia/Shanghai"
+      SPRING_PROFILES_ACTIVE: "dev"
+      SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_CONFIG_NAMESPACE: "vts-dev"
+      SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE: "vts-dev"
     depends_on:
       vts-nacos:
         condition: service_healthy
@@ -779,12 +805,13 @@ services:
     container_name: "trade-listener"
     hostname: "trade-listener"
     environment:
-      - TZ=Asia/Shanghai
-      - SPRING_PROFILES_ACTIVE=dev
-      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
-      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
+      <<: *local-java
+      TZ: "Asia/Shanghai"
+      SPRING_PROFILES_ACTIVE: "dev"
+      SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_CONFIG_NAMESPACE: "vts-dev"
+      SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE: "vts-dev"
     depends_on:
       vts-nacos:
         condition: service_healthy
@@ -817,12 +844,13 @@ services:
     container_name: "trade-activity"
     hostname: "trade-activity"
     environment:
-      - TZ=Asia/Shanghai
-      - SPRING_PROFILES_ACTIVE=dev
-      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
-      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
+      <<: *local-java
+      TZ: "Asia/Shanghai"
+      SPRING_PROFILES_ACTIVE: "dev"
+      SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_CONFIG_NAMESPACE: "vts-dev"
+      SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE: "vts-dev"
     depends_on:
       vts-nacos:
         condition: service_healthy
@@ -851,12 +879,13 @@ services:
     container_name: "trade-agent"
     hostname: "trade-agent"
     environment:
-      - TZ=Asia/Shanghai
-      - SPRING_PROFILES_ACTIVE=dev
-      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
-      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
+      <<: *local-java
+      TZ: "Asia/Shanghai"
+      SPRING_PROFILES_ACTIVE: "dev"
+      SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_CONFIG_NAMESPACE: "vts-dev"
+      SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE: "vts-dev"
     depends_on:
       vts-nacos:
         condition: service_healthy

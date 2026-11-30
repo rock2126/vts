@@ -156,10 +156,9 @@ public class FirstDepositOrderServiceImpl extends ServiceImpl<FirstDepositOrderM
 	@Override
 	@RedisLock(value = KeyConstant.USER_ORDER_CHECK_LCOK, param = "#tradeRecordsMsgDTO.userId", type = LockType.FAIR)
 	public Boolean tradeOrderHandler(TradeRecordsMsgDTO tradeRecordsMsgDTO) {
-		// 暂停2秒以处理交易事务延迟
-		sleepForDelay();
 		// 查询活动配置
 		FirstDepositConfigVO config = firstDepositConfigService.firstDepositConfigQuery();
+		if (config == null || !Boolean.TRUE.equals(config.getActivitySwitch()) || config.getVarietyRewards() == null) return Boolean.TRUE;
 		List<SymbolGroupVO> symbolGroupVOList = JSON.parseArray(config.getVarietyRewards(), SymbolGroupVO.class);
 		// 检查交易账户组是否符合条件
 		if (!isGroupIncluded(symbolGroupVOList, tradeRecordsMsgDTO.getSymbolGroupId())) {
@@ -167,9 +166,12 @@ public class FirstDepositOrderServiceImpl extends ServiceImpl<FirstDepositOrderM
 		}
 		// 获取每手金额
 		BigDecimal handValue = getHandValue(symbolGroupVOList, tradeRecordsMsgDTO.getSymbolGroupId());
+		// 只有活动启用且品种符合条件时，才等待交易事务完成后查询报名记录。
+		sleepForDelay();
 		FirstDepositOrderEntity orderEntity = firstDepositOrderMapper.selectByUserId(tradeRecordsMsgDTO.getUserId());
 		// 检查交易条件
-		if (!tradeRecordsMsgDTO.getTradeAccountId().equals(orderEntity.getTradeAccountId()) || orderEntity.getStatus().equals(Boolean.FALSE)) {
+		if (orderEntity == null || !tradeRecordsMsgDTO.getTradeAccountId().equals(orderEntity.getTradeAccountId())
+			|| !Boolean.TRUE.equals(orderEntity.getStatus()) || orderEntity.getEndTime() == null) {
 			return Boolean.TRUE;
 		}
 		Date now = new Date();

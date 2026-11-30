@@ -32,6 +32,8 @@ public class SocketUtil {
 	 * session 管理
 	 */
 	private static SessionManager sessionManager = SessionManager.getInstance();
+	private static final org.trade.websocket.server.session.SharedTopicSubscriptions personalTopics =
+		new org.trade.websocket.server.session.SharedTopicSubscriptions(MqttUtil::addListenTopic, MqttUtil::removeListenTopic);
 
 	/**
 	 * 订阅管理
@@ -116,7 +118,7 @@ public class SocketUtil {
 		String tenantId = session.getTenantId();
 		String userId = session.getUserId();
 
-		MqttUtil.addListenTopic(Func.toStr(session.getAttribute(SessionKey.InboundTopic_P2P)));
+		personalTopics.acquire(Func.toStr(session.getAttribute(SessionKey.InboundTopic_P2P)), session.getId());
 		// 查询会话数量
 		List<Session> sessionList = sessionManager.findByTenantUserId(userId);
 		int sessionNum = Func.isEmpty(sessionList) ? 0 : sessionList.size();
@@ -142,17 +144,9 @@ public class SocketUtil {
 		// 断开连接，移除所有订阅
 		subscribeManager.removeAllTopicBySession(session.getId());
 
-		// 移除MQ监听 判断用户是否还有连接存在 和 主题对比
+		// 按完整主题和会话计数，多个标签页或同账号连接不会重复订阅、提前取消。
 		String inboundTopicP2P = Func.toStr(session.getAttribute(SessionKey.InboundTopic_P2P));
-		if (Func.isNotEmpty(inboundTopicP2P)) {
-			List<Session> sessionList = sessionManager.findByTenantUserId(session.getUserId());
-			// 移除个人的MQTT频道监听，如果此人存在多个会话连接，则不能移除
-			if (Func.isNotEmpty(sessionList) && sessionList.size() == 1) {
-				log.debug("WS Server， 客户端[{}]，用户[{}-{}]离线，移除MQTT主题[{}]监听",
-						session.getId(), session.getTenantId(), session.getUserId(), inboundTopicP2P);
-				MqttUtil.removeListenTopic(inboundTopicP2P);
-			}
-		}
+		personalTopics.release(inboundTopicP2P, session.getId());
 
 		// 关闭远程长连接
 		if (Func.isNotEmpty(session.getChannel())) {

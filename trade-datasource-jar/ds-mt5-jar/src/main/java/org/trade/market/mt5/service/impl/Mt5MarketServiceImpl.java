@@ -242,6 +242,8 @@ public class Mt5MarketServiceImpl implements IDsMarketService {
 		try {
 			MT5API api = Mt5ConnectStart.getInstanceApi(mt5ConnectInfo);
 			if (api != null) {
+				// 逐笔回调按接收顺序提交到行情专用执行器，饱和时形成TCP反压。
+				api.ProcessEventsIn = org.trade.market.mt5.mt5.ProcessEvents.SingleThread;
 				// 完成MT5全量同步后，按本服务器合约目录匹配订阅名，不依赖券商或固定编码。
 				if (api.Symbols.Infos != null) {
 					List<String> symbols = Arrays.stream(api.Symbols.Infos).map(info -> info.Name).filter(Objects::nonNull).toList();

@@ -5,21 +5,17 @@
   "java.compile.nullAnalysis.mode": "automatic",
   "java.configuration.runtimes": [
     {
-      "name": "JavaSE-1.8",
-      "path": "/Users/jong-un/.sdkman/candidates/java/8.0.392-zulu",
-      "default": true
-    },
-    {
       "name": "JavaSE-17",
-      "path": "/Users/jong-un/.sdkman/candidates/java/17.0.9-zulu"
+      "path": "/Users/a1/tools/jdk-17.0.20.1+1/Contents/Home",
+      "default": true
     }
   ],
-  "java.jdt.ls.java.home": "/Users/jong-un/.sdkman/candidates/java/17.0.9-zulu",
+  // Java 语言服务器使用插件自带的运行环境
   "java.jdt.ls.vmargs": "-noverify -Xmx1G -XX:+UseG1GC -XX:+UseStringDeduplication",
   
   // Maven 配置
   "maven.terminal.useJavaHome": true,
-  "maven.executable.path": "/opt/homebrew/bin/mvn",
+  "maven.executable.path": "/Users/a1/tools/apache-maven-3.9.9/bin/mvn",
   
   // 编辑器配置
   "editor.formatOnSave": false,
@@ -41,7 +37,7 @@
   },
   
   // Spring Boot 配置
-  "spring-boot.ls.java.home": "/Users/jong-un/.sdkman/candidates/java/17.0.9-zulu",
+  "spring-boot.ls.java.home": "/Users/a1/tools/jdk-17.0.20.1+1/Contents/Home",
   
   // XML 格式化
   "xml.format.enabled": true,

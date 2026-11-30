@@ -83,7 +83,7 @@ public class MarketServiceImpl implements IMarketService {
 	 * 发送价格薄
 	 * @param symbolDepthDTO
 	 */
-	@Async
+	@Async("marketQuoteExecutor")
 	@Override
 	public void sendPriceBook(SymbolDepthDTO symbolDepthDTO) {
 		StopWatch priceStopWatch = new StopWatch();
