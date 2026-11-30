@@ -31,7 +31,7 @@
 
     <!-- 查询行情源订阅品种 -->
     <select id="subscribeSymbol" resultType="org.trade.market.vo.SubscribeSymbolVO">
-        select
+        select distinct
             ds.code as datasource,
             COALESCE(dsa.subscribe, dsa.alias, vsp.sub_symbol, vsp.symbol) as sub_symbol,
             COALESCE(dsa.alias, vsp.sub_symbol, vsp.symbol) as sub_alias,

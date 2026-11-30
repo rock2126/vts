@@ -39,6 +39,7 @@ import org.trade.market.service.IDatasourceService;
 import org.trade.market.service.IMarketService;
 import org.trade.market.utils.KlineUtil;
 import org.trade.market.mq.MarketQuotePublisher;
+import org.trade.market.util.QuoteDiscardRecovery;
 import org.trade.websocket.feign.IPriceSendClient;
 
 import java.math.BigDecimal;
@@ -66,6 +67,8 @@ public class MarketServiceImpl implements IMarketService {
 	/** depth 推送节流间隔（毫秒） */
 	private static final long DEPTH_THROTTLE_MS = 200L;
 	private final ConcurrentHashMap<String, Long> depthLastSentMs = new ConcurrentHashMap<>();
+	private final ConcurrentHashMap<String, Object> priceFilterLocks = new ConcurrentHashMap<>();
+	private final QuoteDiscardRecovery discardRecovery = new QuoteDiscardRecovery();
 
 	@Autowired
 	private BladeRedis bladeRedis;
@@ -137,7 +140,7 @@ public class MarketServiceImpl implements IMarketService {
 											StaticCacheInfo.lastSymbolTimeMap.put(symbol, System.currentTimeMillis());
 
 											// 报价过滤
-											PriceDiscardReasonEnum priceDiscardReason = priceFilter(symbol, timestamp, firstAsk, firstBid, quotationConf, symbolDecimal);
+											PriceDiscardReasonEnum priceDiscardReason = priceFilter(symbol, datasource, timestamp, firstAsk, firstBid, quotationConf, symbolDecimal);
 											if (priceDiscardReason != PriceDiscardReasonEnum.NORMAL) {
 												savePrice(symbol, timestamp, firstBid, firstAsk, datasource, dsSymbol, dsTime, priceDiscardReason);
 												return;
@@ -253,21 +256,19 @@ public class MarketServiceImpl implements IMarketService {
 	 * @param symbolDecimal
 	 * @return
 	 */
-	private PriceDiscardReasonEnum priceFilter(String symbol, long timestamp, BigDecimal firstAsk, BigDecimal firstBid, String quotationConf, BigDecimal symbolDecimal) {
+	private PriceDiscardReasonEnum priceFilter(String symbol, String source, long timestamp, BigDecimal firstAsk, BigDecimal firstBid, String quotationConf, BigDecimal symbolDecimal) {
+		synchronized (priceFilterLocks.computeIfAbsent(symbol, ignored -> new Object())) {
+			return filterPriceLocked(symbol, source, timestamp, firstAsk, firstBid, quotationConf, symbolDecimal);
+		}
+	}
+
+	private PriceDiscardReasonEnum filterPriceLocked(String symbol, String source, long timestamp, BigDecimal firstAsk, BigDecimal firstBid, String quotationConf, BigDecimal symbolDecimal) {
 		try {
 			if (quotationConf != null && JSON.isValidObject(quotationConf)) {
 				JSONObject confJson = JSONObject.parseObject(quotationConf);
 				BigDecimal lastSymbolBid = StaticCacheInfo.filterLastSymbolBidMap.get(symbol);
 				BigDecimal difference = null;
 				if (lastSymbolBid != null) difference = lastSymbolBid.subtract(firstBid).divide(symbolDecimal, 8, RoundingMode.DOWN);
-				// 1、丢弃过滤级别
-				try {
-					if (confJson.containsKey("discard") && confJson.get("discard") != null && lastSymbolBid != null) {
-						BigDecimal discard = confJson.getBigDecimal("discard");
-						if (difference.abs().compareTo(discard) > 0)
-							return PriceDiscardReasonEnum.DISCARD;
-					}
-				} catch (Exception e) { log.error("{}:{},丢弃过滤级别异常：{}", symbol, quotationConf,  e.getMessage()); }
 				// 2、点差过滤
 				try {
 					if (confJson.containsKey("minSpread") && confJson.get("minSpread") != null
@@ -275,13 +276,28 @@ public class MarketServiceImpl implements IMarketService {
 						BigDecimal minSpread = confJson.getBigDecimal("minSpread");
 						BigDecimal maxSpread = confJson.getBigDecimal("maxSpread");
 						BigDecimal spread = firstAsk.subtract(firstBid).divide(symbolDecimal, 8, RoundingMode.DOWN);
-						if (spread.compareTo(minSpread) < 0) return PriceDiscardReasonEnum.SPREAD_MIN;
-						if (spread.compareTo(maxSpread) > 0) return PriceDiscardReasonEnum.SPREAD_MAX;
+						if (spread.compareTo(minSpread) < 0) { discardRecovery.reset(symbol); return PriceDiscardReasonEnum.SPREAD_MIN; }
+						if (spread.compareTo(maxSpread) > 0) { discardRecovery.reset(symbol); return PriceDiscardReasonEnum.SPREAD_MAX; }
 					}
 				} catch (Exception e) { log.error("{}:{},点差过滤异常：{}", symbol, quotationConf, e.getMessage()); }
+				// Only opt-in symbols may recover after a stable, bounded sequence from the same source.
+				boolean recovered = false;
+				BigDecimal discard = confJson.getBigDecimal("discard");
+				if (discard != null && discard.signum() > 0 && lastSymbolBid != null
+					&& difference.abs().compareTo(discard) > 0) {
+					JSONObject recovery = confJson.getJSONObject("discardRecovery");
+					if (recovery != null && Boolean.TRUE.equals(recovery.getBoolean("enabled"))) {
+						BigDecimal maxSpreadPoints = recovery.getBigDecimal("maxSpreadPoints");
+						recovered = discardRecovery.confirm(symbol, source, timestamp, firstBid, firstAsk,
+							lastSymbolBid, discard.multiply(symbolDecimal),
+							maxSpreadPoints == null ? null : maxSpreadPoints.multiply(symbolDecimal));
+					} else discardRecovery.reset(symbol);
+					if (!recovered) return PriceDiscardReasonEnum.DISCARD;
+					log.warn("报价过滤基准已恢复，symbol={}, source={}, previousBid={}, newBid={}", symbol, source, lastSymbolBid, firstBid);
+				} else discardRecovery.reset(symbol); // Zero disables the threshold; normal quotes break a discarded sequence.
 				// 3、普通过滤级别
 				try {
-					if (confJson.containsKey("ordinary") && confJson.get("ordinary") != null
+					if (!recovered && confJson.containsKey("ordinary") && confJson.get("ordinary") != null
 						&& confJson.containsKey("filterNum") && confJson.get("filterNum") != null && lastSymbolBid != null) {
 						BigDecimal ordinary = confJson.getBigDecimal("ordinary");
 						Integer filterNum = confJson.getInteger("filterNum");
@@ -293,6 +309,7 @@ public class MarketServiceImpl implements IMarketService {
 					}
 				} catch (Exception e) { log.error("{}:{},普通过滤级别异常：{}", symbol, quotationConf,  e.getMessage()); }
 			}
+			discardRecovery.reset(symbol);
 			StaticCacheInfo.filterLastSymbolBidMap.put(symbol, firstBid);
 			StaticCacheInfo.filterSymbolBidNumMap.remove(symbol);
 		} catch (Exception e) {

@@ -103,6 +103,7 @@ public class DatasourceServiceImpl extends ServiceImpl<DatasourceMapper, Datasou
 	public Boolean updateDsConf(DatasourceSubmitVO datasourceSubmit) {
 		DatasourceEntity datasource = new DatasourceEntity();
 		BeanUtils.copyProperties(datasourceSubmit, datasource);
+		datasource.setSymbols(org.trade.market.util.DatasourceSymbolPaths.normalize(datasourceSubmit.getSymbols()));
 		if (datasourceSubmit.getId() != null) {
 			// 行情源code和类型不能修改
 			datasource.setCode(null);
