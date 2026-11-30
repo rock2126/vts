@@ -312,6 +312,7 @@ declare namespace Order {
     /**强平比例 */
     compelCloseRatio?: number
     imgUrl?: string
+    paidHandlingFees?: number
     handlingFees?: number
   }
   type OrderAccountDetail = {
@@ -424,6 +425,7 @@ declare namespace Order {
     /**
      * 手续费
      */
+    paidHandlingFees?: number
     handlingFees?: number
     /**
      * 主键
@@ -598,6 +600,7 @@ declare namespace Order {
     /**
      * 手续费
      */
+    paidHandlingFees?: number
     handlingFees?: number
     /**
      * 主键

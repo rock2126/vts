@@ -315,7 +315,26 @@ public class TradeServiceImpl implements ITradeService {
 	 * @param tradeAmountTotal
 	 * @return
 	 */
-	private BigDecimal handlingFees(String conf, OrderType type, BigDecimal volume, BigDecimal tradeAmountTotal) {
+	static BigDecimal releasePaidFees(BagOrderEntity bagOrder, BigDecimal volume) {
+		BigDecimal paid = bagOrder.getPaidHandlingFees() == null ? BigDecimal.ZERO : bagOrder.getPaidHandlingFees();
+		BigDecimal released = bagOrder.getOrderVolume().compareTo(volume) == 0 ? paid
+			: paid.multiply(volume).divide(bagOrder.getOrderVolume(), 8, BigDecimal.ROUND_DOWN);
+		bagOrder.setPaidHandlingFees(paid.subtract(released));
+		return released;
+	}
+
+	static BigDecimal settlementHandlingFees(TradeRecordsEntity record) {
+		if (record.getInOut() == TradeType.IN && !chargeOnOpen(record.getRemark())) record.setHandlingFees(BigDecimal.ZERO);
+		return record.getHandlingFees();
+	}
+
+	static boolean chargeOnOpen(String conf) {
+		SymbolConfEntity symbolConf = JSON.parseObject(conf, SymbolConfEntity.class);
+		if (symbolConf == null || symbolConf.getTransactionFeeConf() == null) return false;
+		return "OPEN".equals(JSON.parseObject(symbolConf.getTransactionFeeConf()).getString("chargeTiming"));
+	}
+
+	BigDecimal handlingFees(String conf, OrderType type, BigDecimal volume, BigDecimal tradeAmountTotal) {
 		SymbolConfEntity symbolConf = JSON.parseObject(conf, SymbolConfEntity.class);
 		if (symbolConf.getTransactionFeeConf()!=null) {
 			JSONObject handlingFees = JSON.parseObject(symbolConf.getTransactionFeeConf());
@@ -453,6 +472,10 @@ public class TradeServiceImpl implements ITradeService {
 
 		// 加入新手续费
 		bagOrder.setHandlingFees(bagOrder.getHandlingFees().add(tradeRecord.getHandlingFees()));
+		if (chargeOnOpen(tradeRecord.getRemark())) {
+			bagOrder.setPaidHandlingFees((bagOrder.getPaidHandlingFees() == null ? BigDecimal.ZERO : bagOrder.getPaidHandlingFees())
+				.add(tradeRecord.getHandlingFees()));
+		}
 		bagOrder.setBuySell(bagOrder.getOrderVolume().compareTo(BigDecimal.ZERO) != 0 ? bagOrder.getBuySell() : tradeRecord.getBuySell());
 		bagOrder.setOrderVolume(bagOrder.getOrderVolume().add(tradeRecord.getTradingVolume()));
 		bagOrder.setLeverageMultiple(tradeRecord.getLeverageMultiple());	// 以新的杠杆为主
@@ -502,7 +525,7 @@ public class TradeServiceImpl implements ITradeService {
 		if (bagOrder.getHandlingFees()!=null && bagOrder.getHandlingFees().compareTo(BigDecimal.ZERO) != 0) {
 			if (bagOrder.getOrderVolume().compareTo(tradeRecord.getTradingVolume()) > 0) {
 				// 成交手续费 = 成交手数 / 持仓手数 * 持仓手续费
-				handlingFees = tradeRecord.getTradingVolume().divide(bagOrder.getOrderVolume(), 8, BigDecimal.ROUND_DOWN).multiply(bagOrder.getHandlingFees());
+				handlingFees = bagOrder.getHandlingFees().multiply(tradeRecord.getTradingVolume()).divide(bagOrder.getOrderVolume(), 8, BigDecimal.ROUND_DOWN);
 				log.warn("===【OUT】手续费: {} = {} / {} * {}", handlingFees, tradeRecord.getTradingVolume(), bagOrder.getOrderVolume(), bagOrder.getHandlingFees());
 			}
 		}
@@ -520,6 +543,8 @@ public class TradeServiceImpl implements ITradeService {
 			bagOrder.setOrderBaseMargin(orderBaseMargin);
 		}
 
+		// 已在开仓扣款的部分只从持仓展示余额移除，不再形成平仓扣款。
+		BigDecimal releasedPaidFees = releasePaidFees(bagOrder, tradeRecord.getTradingVolume());
 		// 扣除手续费、手数、库存费
 		bagOrder.setInterestFees(bagOrder.getInterestFees().subtract(interestFees));
 		bagOrder.setHandlingFees(bagOrder.getHandlingFees().subtract(handlingFees));
@@ -533,7 +558,7 @@ public class TradeServiceImpl implements ITradeService {
 		// 记录盈亏
 		tradeRecord.setProfit(profitOrLoss);
 		// 记录手续费 = 持仓单扣除部分手续费 + 成交手续费
-		tradeRecord.setHandlingFees(handlingFees.add(tradeRecord.getHandlingFees()));
+		tradeRecord.setHandlingFees(handlingFees.subtract(releasedPaidFees).add(tradeRecord.getHandlingFees()));
 		// 记录库存费
 		tradeRecord.setInterestFees(interestFees);
 
@@ -771,23 +796,24 @@ public class TradeServiceImpl implements ITradeService {
 		StringBuilder handlingFeesRemark = new StringBuilder("【手续费】成交记录：");
 		StringBuilder interestFeesRemark = new StringBuilder("【库存费】成交记录：");
 		StringBuilder profitRemark = new StringBuilder("【盈亏】成交记录：");
+		boolean chargesOpeningFee = false;
 		// 2、遍历成交记录，获取成交记录盈亏、手续费、库存费等信息、生成资金变更记录持久化数据
 		for (TradeRecordsEntity tradeRecords : tradeRecordsUpdateList) {
 			// 补全成交记录信息
 			tradeRecords.setId(IdWorker.getId());
+			if (tradeRecords.getInOut() == TradeType.IN && chargeOnOpen(tradeRecords.getRemark())
+				&& tradeRecords.getHandlingFees().signum() < 0) chargesOpeningFee = true;
+			settlementHandlingFees(tradeRecords);
 			tradeRecords.setRemark(null);
 			tradeRecords.setOrderId(orderId);
 			tradeRecords.setBagOrderId(bagOrderId);
-			// IN 成交记录只记录不收取手续费
-			if (tradeRecords.getInOut() == TradeType.IN) tradeRecords.setHandlingFees(BigDecimal.ZERO);
-
-			// OUT 成交记录，扣除手续费、库存费、盈亏，生成资金变更记录
+			// 兼容旧配置的平仓收费；OPEN 配置在开仓成交时立即扣款。
+			if (tradeRecords.getHandlingFees().compareTo(BigDecimal.ZERO) != 0) {
+				handlingFees = handlingFees.add(tradeRecords.getHandlingFees());
+				handlingFeesRemark.append(tradeRecords.getId()).append(" ");
+			}
+			// 平仓结算库存费与盈亏。
 			if (tradeRecords.getInOut() == TradeType.OUT) {
-				// 扣除手续费
-				if (tradeRecords.getHandlingFees().compareTo(BigDecimal.ZERO) != 0) {
-					handlingFees = handlingFees.add(tradeRecords.getHandlingFees());
-					handlingFeesRemark.append(tradeRecords.getId()).append(" ");
-				}
 				// 扣除库存费 (正数是补贴给用户金额，负数是扣除用户金额)
 				if (tradeRecords.getInterestFees().compareTo(BigDecimal.ZERO) != 0) {
 					interestFees = interestFees.add(tradeRecords.getInterestFees());
@@ -809,6 +835,11 @@ public class TradeServiceImpl implements ITradeService {
 			// 最后一笔的成交价
 			if (tradeRecords.getInOut() == TradeType.OUT) closePrice = tradeRecords.getTradePrice();
 			else openPrice = tradeRecords.getStartPrice();
+		}
+		// Opening fees must also fit within available funds; closing-only orders remain allowed.
+		if (chargesOpeningFee) {
+			Assert.isTrue(accountMoney.add(handlingFees).add(profit).compareTo(account.getMargin().add(account.getIsolatedMargin())) >= 0,
+				I18nUtil.language("core.margin_insufficient"));
 		}
 		List<MoneyRecordsEntity> moneyRecordsList = new ArrayList<>();
 		// 扣除手续费
@@ -972,7 +1003,8 @@ public class TradeServiceImpl implements ITradeService {
 				bagOrder.setOrderVolume(tradeRecordCountVO.getTradingVolume());
 				bagOrder.setProfit(tradeRecordCountVO.getProfit());
 				bagOrder.setInterestFees(tradeRecordCountVO.getInterestFees());
-				bagOrder.setHandlingFees(tradeRecordCountVO.getHandlingFees());
+				TradeRecordCountVO allFees = tradeRecordsService.tradeRecordCount(null, bagOrder.getId(), null);
+				bagOrder.setHandlingFees(allFees.getHandlingFees());
 				bagOrder.setClosePrice(tradeRecordCountVO.getTradePrice());
 				bagOrder.setOrderBaseMargin(marginService.computeOrderBaseMargin(bagOrder.getOrderVolume(),
 					bagOrder.getLeverageMultiple(), bagOrder.getConf(), bagOrder.getStartPrice(), symbolMarginExchangeRate));
@@ -1057,7 +1089,8 @@ public class TradeServiceImpl implements ITradeService {
 			BagOrderSearchVO bagOrderSearch = new BagOrderSearchVO();
 			bagOrderSearch.setAccountId(String.valueOf(accountId));
 			bagOrderSearch.setStatus(BagOrderStatus.BAG);
-			IPage<BagOrderPageVO> bagOrderPages = bagOrderService.selectBagOrderPage(Condition.getPage(query), bagOrderSearch);
+			IPage<BagOrderPageVO> snapshotPage = new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(1, 100, false);
+			IPage<BagOrderPageVO> bagOrderPages = bagOrderService.selectBagOrderPage(snapshotPage, bagOrderSearch);
 			wsOrderSyncVO.setBagOrderList(bagOrderPages.getRecords());
 		}
 	}

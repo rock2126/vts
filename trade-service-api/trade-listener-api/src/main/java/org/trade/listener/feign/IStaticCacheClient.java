@@ -14,14 +14,27 @@ import java.math.BigDecimal;
  * 操作静态缓存 Feign接口类
  */
 @FeignClient(
-	value = AppNameConstant.TRADE_LISTENER
+	value = AppNameConstant.TRADE_LISTENER,
+	configuration = IStaticCacheClient.TimeoutConfiguration.class
 )
 public interface IStaticCacheClient {
 
 	/**
 	 * 接口前缀
 	 */
+	// Feign-only configuration; intentionally not component-scanned into other clients.
+	class TimeoutConfiguration {
+		@org.springframework.context.annotation.Bean
+		public feign.Request.Options cacheSyncTimeouts() {
+			return new feign.Request.Options(1, java.util.concurrent.TimeUnit.SECONDS, 2, java.util.concurrent.TimeUnit.SECONDS, true);
+		}
+	}
+
 	String API_PREFIX = "/listenerFeign/staticCache";
+
+	/** Refresh from authoritative Redis; safe for delayed or repeated delivery. */
+	@PostMapping(API_PREFIX + "/refreshBagOrder")
+	R<Boolean> refreshBagOrder(@RequestBody StaticUpdateBagOrderVO request);
 
 	/**
 	 * 更新持仓单静态缓存

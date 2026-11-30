@@ -7,6 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springblade.core.plugin.mqtt.service.IMqttConsumerService;
 import org.springblade.core.plugin.mqtt.vo.TopicHeader;
 import org.springblade.core.tool.utils.Func;
+import org.springblade.core.tool.jackson.JsonUtil;
 import org.springframework.stereotype.Service;
 import org.trade.websocket.bo.SocketData;
 import org.trade.websocket.constant.TopicServiceConst;
@@ -47,6 +48,8 @@ public class TradeService implements IMqttConsumerService {
 		log.debug("WS Server，交易数据[Order]，租户[{}]，MQ消息头ID[{}]，全局流水号[{}]，消息开始处理...", topicHeader.getTenantId(), uuid, topicHeader.getFlowId());
 		JSONObject topicJson = JSON.parseObject(topicBody.toString());
 		String accountId = topicJson.getString("accountId");
+		long started = System.nanoTime();
+		long receivedAt = System.currentTimeMillis();
 
 		// 转换 topic 消息内容值 Socket 对象
 		SocketData socketData = new SocketData(TopicUtil.escapeSocketHeader(topicHeader.getMsgId(), topicHeader), topicBody);
@@ -54,14 +57,28 @@ public class TradeService implements IMqttConsumerService {
 		String websocketTopic = String.format("/%s/trade/%s", topicHeader.getTenantId(), accountId);
 		List<String> sessionIdList = subscribeManager.findAllSessionIdByTopic(websocketTopic);
 		if (Func.isNotEmpty(sessionIdList)) {
+			String json = JsonUtil.toJson(socketData);
 			Iterator<String> iterator = sessionIdList.iterator();
 			while (iterator.hasNext()) {
 				String sessionId = iterator.next();
 				Session session = sessionManager.findBySessionId(sessionId);
 				// 根据检索条件过滤内容
-				SocketUtil.sendMessage(session.getChannel(), socketData);
+				if (session == null || !session.getChannel().isActive()) continue;
+				SocketUtil.sendTextMessage(session.getChannel(), json).addListener(sent -> {
+					if (!sent.isSuccess()) {
+						log.warn("Trade WS write failed flow={} reason={}", topicHeader.getFlowId(),
+							sent.cause() == null ? "closed" : sent.cause().getClass().getSimpleName());
+					} else {
+						log.debug("Trade WS flushed flow={} elapsedMs={}", topicHeader.getFlowId(), (System.nanoTime()-started)/1_000_000);
+					}
+				});
 			}
 		}
+		long age = -1;
+		try { age = receivedAt - Long.parseLong(topicHeader.getFlowId()); } catch (NumberFormatException ignored) { }
+		log.info("Trade WS dispatch flow={} type={} subscribers={} publishAgeMs={} dispatchMs={}",
+			topicHeader.getFlowId(), topicJson.getString("type"), sessionIdList == null ? 0 : sessionIdList.size(),
+			age, (System.nanoTime()-started)/1_000_000);
 		return true;
 	}
 }

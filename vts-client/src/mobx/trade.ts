@@ -1119,11 +1119,14 @@ class TradeStore {
       if (['MARKET_ORDER'].includes(orderType)) {
         // 更新持仓列表,通过ws推送更新
         // this.getPositionList()
-        // 携带持仓订单号则为平仓单
-        if (params.executeOrderId) {
-          message.info(intl.formatMessage({ id: 'mt.pingcangchenggong' }))
-        } else {
-          // message.info(intl.formatMessage({ id: 'mt.kaicangchenggong' }))
+        // 仅在订单全部成交后提示成功，Netting 也可能是加仓、减仓或反手。
+        if (res.data?.status === 'FINISH') {
+          const messageId = params.executeOrderId
+            ? 'mt.pingcangchenggong'
+            : res.data.mode === 'NETTING'
+            ? 'mt.caozuochenggong'
+            : 'mt.kaicangchenggong'
+          message.info(intl.formatMessage({ id: messageId }))
         }
         // 激活Tab
         trade.setTabKey('POSITION')

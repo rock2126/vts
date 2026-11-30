@@ -17,8 +17,7 @@ import org.trade.core.enums.MarginType;
 import org.trade.core.enums.TradeDirection;
 import org.trade.core.mapper.BagOrderMapper;
 import org.trade.core.serviceUtils.IRedisService;
-import org.trade.listener.feign.IStaticCacheClient;
-import org.trade.listener.vo.StaticUpdateBagOrderVO;
+import org.trade.core.service.ListenerCacheSyncService;
 
 import java.math.BigDecimal;
 import java.util.*;
@@ -42,7 +41,7 @@ public class RedisServiceImpl implements IRedisService {
 	@Autowired
 	private BagOrderMapper bagOrderMapper;
 	@Autowired
-	private IStaticCacheClient staticCacheClient;
+	private ListenerCacheSyncService listenerCacheSyncService;
 
 	@Override
 	public JSONObject getPriceJson(String hashKey) {
@@ -118,7 +117,7 @@ public class RedisServiceImpl implements IRedisService {
 			new ArrayList<String>(Arrays.asList(redisOrderKey, hashOrderKey, redisAccountKey, hashAccountKey)), bagOrder);
 
 		// 更新Listener本地缓存
-		staticCacheClient.updateBagOrder(new StaticUpdateBagOrderVO(redisOrderKey, hashOrderKey, JSON.toJSONString(bagOrder)));
+		listenerCacheSyncService.enqueue(bagOrder, redisOrderKey, hashOrderKey);
 		return execute;
 	}
 
@@ -136,7 +135,7 @@ public class RedisServiceImpl implements IRedisService {
 			new ArrayList<String>(Arrays.asList(redisOrderKey, hashOrderKey, redisAccountKey, hashAccountKey)));
 
 		// 移除Listener本地缓存
-		staticCacheClient.removeBagOrder(redisOrderKey, hashOrderKey, bagOrder.getMarginType().name(), bagOrder.getTradeAccountId());
+		listenerCacheSyncService.enqueue(bagOrder, redisOrderKey, hashOrderKey);
 		return execute;
 	}
 

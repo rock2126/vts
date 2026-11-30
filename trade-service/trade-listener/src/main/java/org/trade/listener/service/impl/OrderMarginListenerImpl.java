@@ -53,7 +53,7 @@ public class OrderMarginListenerImpl implements IOrderMarginListener {
 			// 线程处理逻辑
 			orderProfitThreadPool.execute(() -> {
 				orderService.profitOrLoss(bagOrder.getId(), bagOrder.getTradeAccountId(), bagOrder.getAccountGroupId(), bagOrder.getSymbol(), bagOrder.getBuySell(), bagOrder.getMarginType(), bagOrder.getStartPrice(),
-					bagOrder.getOrderVolume(), bagOrder.getHandlingFees(), bagOrder.getInterestFees(), symbolConf.getContractSize(), symbolConf.getProfitCurrency(), sellPrice, buyPrice);
+					bagOrder.getOrderVolume(), bagOrder.getHandlingFees().subtract(bagOrder.getPaidHandlingFees() == null ? BigDecimal.ZERO : bagOrder.getPaidHandlingFees()), bagOrder.getInterestFees(), symbolConf.getContractSize(), symbolConf.getProfitCurrency(), sellPrice, buyPrice);
 			});
 		}
 

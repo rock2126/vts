@@ -650,7 +650,7 @@ function getAccountBalance() {
   // 持仓单总的库存费
   // const totalInterestFees = positionList.reduce((total, next) => total + Number(next.interestFees || 0), 0) || 0
   // 持仓单总的手续费
-  // const totalHandlingFees = positionList.reduce((total, next) => total + Number(next.handlingFees || 0), 0) || 0
+  // const totalHandlingFees = positionList.reduce((total, next) => total + (Number(next.handlingFees || 0) - Number(next.paidHandlingFees || 0)), 0) || 0
   // 净值 = 账户余额 + 库存费 + 手续费 + 浮动盈亏
   // const balance = Number(Number(currentAccountInfo.money || 0) + totalInterestFees + totalHandlingFees + totalOrderProfit)
   const balance = Number(Number(currentAccountInfo.money || 0) + totalProfit)
@@ -800,7 +800,7 @@ function covertProfit(positionItem: Order.BgaOrderPageListItem, includeFee?: boo
 
   // 浮动盈亏 包含手续费 + 库存费
   if (includeFee) {
-    profit = Number(profit) + Number(positionItem.handlingFees || 0) + Number(positionItem.interestFees || 0)
+    profit = Number(profit) + (Number(positionItem.handlingFees || 0) - Number(positionItem.paidHandlingFees || 0)) + Number(positionItem.interestFees || 0)
   }
 
   // 返回转化后的 profit
@@ -829,7 +829,7 @@ function calcIsolatedMarginRateInfo(filterPositionList: Order.BgaOrderPageListIt
     const orderProfit = covertProfit(item, false) as any
     orderMargin += Number(item.orderMargin || 0)
     orderBaseMargin += Number(item.orderBaseMargin || 0)
-    // handlingFees += Number(item.handlingFees || 0)
+    // handlingFees += (Number(item.handlingFees || 0) - Number(item.paidHandlingFees || 0))
     // interestFees += Number(item.interestFees || 0)
     if (orderProfit) {
       profit += orderProfit
@@ -957,7 +957,7 @@ function calcPositionListSymbol() {
 
     const profit = covertProfit(item, true) as number // 浮动盈亏
     totalProfit += Number(profit)
-    // const calcProfit = Number(profit) + Number(item.handlingFees || 0) + Number(item.interestFees || 0)
+    // const calcProfit = Number(profit) + (Number(item.handlingFees || 0) - Number(item.paidHandlingFees || 0)) + Number(item.interestFees || 0)
     const yieldRate = calcYieldRate(item, precision, profit) // 收益率
     const marginRateInfo = getMarginRateInfo(item)
     // 缓存全部的计算结果返回主线程在持仓单使用

@@ -156,6 +156,7 @@ public class BagOrderEntity implements Serializable {
 	@Schema(description = "手续费")
 	@JsonSerialize(using = BigDecimalSerialize.class)
 	private BigDecimal handlingFees;
+
 	/**
 	 * 库存费
 	 */
@@ -202,6 +203,9 @@ public class BagOrderEntity implements Serializable {
 	@Schema(description = "完成时间")
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
 	private Date finishTime;
+
+	/** 开仓时已扣、仍分摊在当前持仓上的手续费，防止平仓重复扣款。 */
+	private BigDecimal paidHandlingFees;
 
 	/**
 	 * 日志输出

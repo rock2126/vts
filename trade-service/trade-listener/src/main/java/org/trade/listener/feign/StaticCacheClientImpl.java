@@ -9,6 +9,11 @@ import org.springframework.web.bind.annotation.RestController;
 import org.trade.core.enums.MarginType;
 import org.trade.listener.conf.StaticCache;
 import org.trade.listener.vo.StaticUpdateBagOrderVO;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springblade.core.redis.cache.BladeRedis;
+import org.trade.core.entity.BagOrderEntity;
+import com.alibaba.fastjson.JSON;
+import java.util.stream.IntStream;
 
 import java.math.BigDecimal;
 
@@ -18,6 +23,28 @@ import java.math.BigDecimal;
 @RestController
 @AllArgsConstructor
 public class StaticCacheClientImpl implements IStaticCacheClient {
+
+	@Autowired
+	private BladeRedis bladeRedis;
+	private static final Object[] REFRESH_LOCKS = IntStream.range(0, 64).mapToObj(i -> new Object()).toArray();
+
+	@Override
+	@PostMapping(API_PREFIX + "/refreshBagOrder")
+	public R<Boolean> refreshBagOrder(@RequestBody StaticUpdateBagOrderVO request) {
+		// Read and apply under the same per-position stripe: old retries never apply old snapshots.
+		Object lock = REFRESH_LOCKS[Math.floorMod((request.getRedisKey() + request.getHashKey()).hashCode(), REFRESH_LOCKS.length)];
+		synchronized (lock) {
+			Object current = bladeRedis.getHashOps().get(request.getRedisKey(), request.getHashKey());
+			if (current != null) {
+				String json = current instanceof String ? (String) current : JSON.toJSONString(current);
+				StaticCache.updateBagOrder(request.getRedisKey(), request.getHashKey(), json);
+			} else {
+				BagOrderEntity metadata = JSON.parseObject(request.getBagOrder(), BagOrderEntity.class);
+				StaticCache.removeBagOrder(request.getRedisKey(), request.getHashKey(), metadata.getMarginType(), metadata.getTradeAccountId());
+			}
+		}
+		return R.data(true);
+	}
 
 	/**
 	 * 更新持仓单静态缓存

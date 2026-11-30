@@ -238,6 +238,8 @@ declare namespace AccountGroup {
   } & API.PageParam
   // 交易账户组关联产品-分页-列表
   type AccountGroupSymbolPageListItem = {
+    /** 交易品种配置详情 */
+    symbolConf?: Symbol.SymbolConf
     /**
      * 关联交易账户组
      */

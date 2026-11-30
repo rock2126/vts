@@ -238,13 +238,21 @@ public class SocketUtil {
 	 * @param data
 	 */
 	public static void sendMessage(Channel channel, Object data) {
-		log.debug("WS Server，客户端[{}]，消息发送，消息内容[{}]", Session.buildId(channel), Func.toJson(data));
-		channel.writeAndFlush(new TextWebSocketFrame(JsonUtil.toJson(data)));
+		if (log.isDebugEnabled()) {
+			log.debug("WS Server，客户端[{}]，消息发送，消息内容[{}]", Session.buildId(channel), Func.toJson(data));
+		}
+		sendTextMessage(channel, JsonUtil.toJson(data));
+	}
+
+	/** Reuse one serialized frame across subscribers. */
+	public static io.netty.channel.ChannelFuture sendTextMessage(Channel channel, String json) {
+		io.netty.channel.ChannelFuture sent = channel.writeAndFlush(new TextWebSocketFrame(json));
 		// 服务端推送数据视为有效通信，刷新心跳时间戳避免被误判超时
 		Session session = sessionManager.findBySessionId(Session.buildId(channel));
 		if (session != null) {
 			session.setLastCommunicateTimeStamp(System.currentTimeMillis());
 		}
+		return sent;
 	}
 
 	/**

@@ -52,3 +52,10 @@ run_mysql bladex < /opt/vts-sql/payment_safety_20261130.sql
 
 # Required by OrdersEntity for all accounts, including demo B-Book orders.
 run_mysql bladex < /opt/vts-sql/abook_hedge_migration.sql
+
+# Listener cache synchronization intent, committed with the trade.
+run_mysql bladex < /opt/vts-sql/listener_cache_sync_outbox.sql
+
+# Explicit account-group × symbol commission policies and daily inventory settlement schema.
+run_mysql bladex < /opt/vts-sql/trade_fee_settlement.sql
+run_mysql bladex < /opt/vts-sql/account_group_commission_policy.sql

@@ -2084,5 +2084,10 @@ export default {
   'mt.zuidahuicheDesc':
     'Maximum Drawdown measures the largest drop from peak to trough in a specific period, helping assess investment risk.',
   'mt.jinbannian': 'Last 6 Months',
-  'mt.jinyinian': 'Last 1 Year'
+  'mt.jinyinian': 'Last 1 Year',
+  'mt.shouxufeicelve': 'Commission policy',
+  'mt.mianshouxufei': 'No commission',
+  'mt.anfeilvshoufei': 'Configured rates',
+  'mt.feilvdaipeizhi': 'Rate not configured',
+  'mt.pingcangshikoufei': 'Charged at close',
 }

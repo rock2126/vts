@@ -2069,5 +2069,10 @@ export default {
   'mt.xiapubilvDesc': '夏普比率衡量風險調整後收益。公式：(年化收益率-無風險利率)/年化波動率。',
   'mt.zuidahuicheDesc': '最大回撤衡量特定期間內從高點到低點最大跌幅，幫助評估投資風險。',
   'mt.jinbannian': '近半年',
-  'mt.jinyinian': '近一年'
+  'mt.jinyinian': '近一年',
+  'mt.shouxufeicelve': '手續費策略',
+  'mt.mianshouxufei': '免手續費',
+  'mt.anfeilvshoufei': '按費率收費',
+  'mt.feilvdaipeizhi': '費率待配置',
+  'mt.pingcangshikoufei': '平倉時扣費',
 }

@@ -7,6 +7,8 @@ import { DATE } from '@/constants/date'
 
 import { isAndroid, isIOS } from 'react-device-detect'
 import { message } from './message'
+import { resolveDeviceMode } from './deviceMode'
+import { STORAGE_GET_PLATFORM_CONFIG } from './storage'
 
 export function isMobileDevice(): boolean {
   const mobileRegex = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i
@@ -568,11 +570,12 @@ export function isPC() {
   return flag
 }
 
+export function isDebugMode() {
+  return process.env.NODE_ENV === 'development' || STORAGE_GET_PLATFORM_CONFIG()?.DEBUG === true
+}
+
 export function isPCByWidth() {
-  if (document.documentElement.clientWidth >= 1200) {
-    return true
-  }
-  return false
+  return resolveDeviceMode(location.pathname, document.documentElement.clientWidth, isDebugMode()) === 'PC'
 }
 
 /**

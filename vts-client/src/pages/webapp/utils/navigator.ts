@@ -1,7 +1,7 @@
 import qs from 'qs'
 
 import { MOBILE_HOME_PAGE, MOBILE_LOGIN_PAGE } from '@/constants'
-import { isPCByWidth } from '@/utils'
+import { isDebugMode, isPCByWidth } from '@/utils'
 import { getPathname, push } from '@/utils/navigator'
 import { STORAGE_GET_TOKEN } from '@/utils/storage'
 
@@ -33,6 +33,7 @@ export const isMainTabbar = (pathname: string) => MAIN_PAGES.includes(getPathnam
 
 // 如果在移动端模式下 地址栏输入的是pc端路由，则跳转到移动端页面
 export const handleJumpMobile = () => {
+  if (isDebugMode()) return
   const token = STORAGE_GET_TOKEN()
   const ispc = isPCByWidth()
   // 在移动端存在pc的路由，则跳转到移动端对应路由激活Tabbar

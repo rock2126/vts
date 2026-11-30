@@ -1,6 +1,6 @@
 import { ProColumns } from '@ant-design/pro-components'
 import { FormattedMessage, useIntl } from '@umijs/max'
-import { message } from 'antd'
+import { message, Tag } from 'antd'
 import classNames from 'classnames'
 
 import Iconfont from '@/components/Base/Iconfont'
@@ -82,6 +82,38 @@ export const getColumns = ({ setOpen, setCurrentRow }: any): ProColumns<AccountG
                 </div>
               )
             })}
+          </div>
+        )
+      }
+    },
+    {
+      title: <FormattedMessage id="mt.shouxufeicelve" />,
+      dataIndex: 'commissionPolicy',
+      hideInSearch: true,
+      width: 160,
+      renderText(_, record) {
+        let conf: any = record.symbolConf?.transactionFeeConf
+        if (typeof conf === 'string') {
+          try {
+            conf = JSON.parse(conf)
+          } catch {
+            conf = null
+          }
+        }
+        const rules = conf?.[conf?.type] || []
+        const policy = conf?.policy || (rules.length ? 'RATE' : 'UNCONFIGURED')
+        const labels: Record<string, string> = { FREE: 'mt.mianshouxufei', RATE: 'mt.anfeilvshoufei', UNCONFIGURED: 'mt.feilvdaipeizhi' }
+        const label = labels[policy]
+        return (
+          <div>
+            <Tag color={policy === 'FREE' ? 'green' : policy === 'RATE' ? 'blue' : 'orange'}>
+              {intl.formatMessage({ id: label || 'mt.feilvdaipeizhi' })}
+            </Tag>
+            {policy === 'RATE' && (
+              <span className="text-xs text-secondary">
+                <FormattedMessage id="mt.pingcangshikoufei" />
+              </span>
+            )}
           </div>
         )
       }

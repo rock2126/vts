@@ -174,7 +174,7 @@ export function covertProfit(positionItem: Order.BgaOrderPageListItem, includeFe
   })
 
   if (includeFee) {
-    profit = Number(profit) + Number(positionItem.handlingFees || 0) + Number(positionItem.interestFees || 0)
+    profit = Number(profit) + (Number(positionItem.handlingFees || 0) - Number(positionItem.paidHandlingFees || 0)) + Number(positionItem.interestFees || 0)
   }
 
   // 返回转化后的 profit
@@ -249,7 +249,7 @@ export const calcForceClosePrice = (item: Partial<IPositionItem>) => {
     sellForceClosePrice = toFixed(startPrice + value)
   } else {
     // 逐仓的净值 = 账户余额(单笔订单的保证金) + 库存费 + 手续费 + 浮动盈亏
-    balance = orderMargin + Number(item.interestFees || 0) + Number(item.handlingFees || 0) + Number(item.profit || 0)
+    balance = orderMargin + Number(item.interestFees || 0) + (Number(item.handlingFees || 0) - Number(item.paidHandlingFees || 0)) + Number(item.profit || 0)
     // 单笔订单的占用保证金
     occupyMargin = orderMargin
     const value = (balance - profit - occupyMargin * compelCloseRatio) / exchangeRateValue
@@ -278,6 +278,10 @@ export const getHandlingFees = (conf: Symbol.SymbolConf, orderType: API.OrderTyp
   }
   const handlingFees = orderType === 'MARKET_ORDER' ? marketFee : limitFee // 手续费
 
+  if (feeComputeMode === 'currency') {
+    const amount = handlingFees * orderVolume
+    return Math.max(Number(feeConfItem?.min_value || 0), Math.min(Number(feeConfItem?.max_value ?? Infinity), amount))
+  }
   return handlingFees
 }
 

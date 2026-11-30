@@ -8,6 +8,8 @@ import org.springblade.core.plugin.mqtt.vo.TopicPackageData;
 import org.springblade.core.secure.utils.AuthUtil;
 import org.springblade.core.tool.utils.SpringUtil;
 import org.springframework.stereotype.Service;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.trade.core.serviceUtils.IWsInfoSyncService;
 import org.trade.core.vo.ws.WsInfoSyncVO;
 
@@ -25,6 +27,21 @@ public class WsInfoSyncServiceImpl implements IWsInfoSyncService {
 			mqttProducerService = SpringUtil.getBean(MqttProducerService.class);
 		}
 		return mqttProducerService;
+	}
+
+	/** Paho connects lazily even in async mode. Establish it before accepting trading traffic. */
+	@EventListener(ApplicationReadyEvent.class)
+	public void warmPublisher() {
+		if (!MqttUtil.enabledPlugin()) return;
+		long start = System.nanoTime();
+		try {
+			// No business subscription uses this non-retained, QoS 0 diagnostic topic.
+			boolean ready = getMqttProducerService().sendToMqtt(
+				MqttUtil.getRealTopic("trade_publisher_warmup", ""), 0, "{}");
+			log.info("Trade MQTT publisher warmup success={} elapsedMs={}", ready, (System.nanoTime()-start)/1_000_000);
+		} catch (RuntimeException failure) {
+			log.warn("Trade MQTT publisher warmup failed reason={}", failure.getClass().getSimpleName());
+		}
 	}
 
 	@Override

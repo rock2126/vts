@@ -1,6 +1,7 @@
 import { MOBILE_HOME_PAGE, MOBILE_LOGIN_PAGE, WEB_HOME_PAGE, WEB_LOGIN_PAGE } from '@/constants'
 import { navigateTo } from '@/pages/webapp/utils/navigator'
 import { isInStandaloneMode } from '@/utils/device'
+import { isDebugMode, isPCByWidth } from '@/utils'
 import mitt from '@/utils/mitt'
 import { getPathname } from '@/utils/navigator'
 import { STORAGE_GET_DEVICE_TYPE, STORAGE_GET_TOKEN, STORAGE_SET_DEVICE_TYPE, STORAGE_SET_TRADINGVIEW_RESOLUTION } from '@/utils/storage'
@@ -14,14 +15,17 @@ export const useDeviceChange = () => {
   const purePath = getPathname(pathname)
   const searchParams = qs.parse(location.search, { ignoreQueryPrefix: true })
 
+  const debug = isDebugMode()
+  const isDebugPc = debug && isPCByWidth()
+
   const exposed = {
     isPwaApp: isInStandaloneMode(),
     isRNWebview: !!window.ReactNativeWebView,
     breakPoint,
-    isMobile: ['xs', 'sm'].includes(breakPoint), // 手机端，不包含ipad
-    isIpad: ['md', 'lg'].includes(breakPoint), // 是否是ipad端
-    isMobileOrIpad: ['xs', 'sm', 'md', 'lg'].includes(breakPoint), // 手机端，包含ipad
-    isPc: ['xl', 'xxl'].includes(breakPoint) // pc端 >= 1200px
+    isMobile: debug ? !isDebugPc : ['xs', 'sm'].includes(breakPoint), // 手机端，不包含ipad
+    isIpad: !debug && ['md', 'lg'].includes(breakPoint), // 是否是ipad端
+    isMobileOrIpad: debug ? !isDebugPc : ['xs', 'sm', 'md', 'lg'].includes(breakPoint), // 手机端，包含ipad
+    isPc: debug ? isDebugPc : ['xl', 'xxl'].includes(breakPoint) // pc端 >= 1200px
   }
 
   const setDeviceType = (type: 'PC' | 'MOBILE') => {
@@ -61,6 +65,13 @@ export const useDeviceChange = () => {
   const checkDeviceType = async () => {
     const currentDeviceType = exposed.isPc ? 'PC' : 'MOBILE'
 
+    // Debug mode allows opening either route explicitly without automatic navigation.
+    if (debug) {
+      setDeviceType(currentDeviceType)
+      return
+    }
+    if (!breakPoint) return
+
     const deviceType = await STORAGE_GET_DEVICE_TYPE()
     if (deviceType !== currentDeviceType) {
       changeDeviceType(currentDeviceType)
@@ -69,11 +80,11 @@ export const useDeviceChange = () => {
 
   useEffect(() => {
     checkDeviceType()
-  }, [breakPoint])
+  }, [breakPoint, debug, pathname])
 
   //初始化设备类型。不要监听，只执行一次即可
   useEffect(() => {
-    setDeviceType(exposed.isPc ? 'PC' : 'MOBILE')
+    setDeviceType(isPCByWidth() ? 'PC' : 'MOBILE')
   }, [])
 
   return {

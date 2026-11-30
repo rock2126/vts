@@ -130,7 +130,13 @@ export function transformTradeFeeSubmit(conf: Symbol.TransactionFeeConf) {
       }
     : {}
 
-  return JSON.stringify(params)
+  const rules = transactionFeeConfType ? (params as any)[transactionFeeConfType] || [] : []
+  const policy = !rules.length
+    ? 'UNCONFIGURED'
+    : rules.some((row: any) => Number(row.market_fee) > 0 || Number(row.limit_fee) > 0 || Number(row.min_value) > 0)
+    ? 'RATE'
+    : 'FREE'
+  return JSON.stringify({ ...params, policy, chargeTiming: (conf as any)?.chargeTiming || 'CLOSE' })
 }
 
 // 转换品种-手续费配置-回显

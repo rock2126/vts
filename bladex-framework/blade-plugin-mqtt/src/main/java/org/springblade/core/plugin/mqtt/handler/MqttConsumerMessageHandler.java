@@ -55,7 +55,7 @@ public class MqttConsumerMessageHandler implements MessageHandler {
 		// 获取主题
 		String topic = headers.get(MqttHeaders.RECEIVED_TOPIC).toString();
 		String payload = message.getPayload().toString();
-		log.info("MQTT插件，消息监听，Headers[id:{}, topic:{}]，时间戳[{}]，消息内容={}", headers.getId(), topic, headers.getTimestamp(), payload);
+		log.debug("MQTT receive id={} topic={} receivedAt={} chars={}", headers.getId(), topic, headers.getTimestamp(), payload.length());
 
 		boolean flag;
 		// 根据主题中是否包含指定分隔符，判断是否为自定义主题

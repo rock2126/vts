@@ -6,7 +6,7 @@
   "CLIENT_ID_H5": "trade-h5-client",
   "CLIENT_SECRET_H5": "trade-h5-client-secret",
   "ws": "ws://localhost:8080/websocketServer",
-  "imgDomain": "https://file.vts.io/trade/",
+  "imgDomain": "/trade/",
   "domain": "http://localhost:8080",
   "REGISTER_MODULE": true,
   "SKIP_KYC_STEP_ONE": true,
@@ -15,7 +15,7 @@
   "HIDE_ACCOUNT_TRANSFER": false,
   "HIDE_CREATE_ACCOUNT": false,
   "HIDE_ACCOUNT_RENAME": false,
-  "DEBUG": false,
+  "DEBUG": true,
   "HIDE_SWITCH_LANGUAGE": false,
   "KYC_FACE": false
 }

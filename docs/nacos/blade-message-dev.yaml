@@ -1,12 +1,17 @@
-# blade-message RabbitMQ配置（dev 环境）
+# blade-message：RabbitMQ 消费任务，经 MQTT -> WebSocket 推送给前端（dev 环境）
 message:
   type:
-    name: rabbitDirectSender
+    name: websocketMqttSender
     serve-rabbitmq: false
 spring:
   rabbitmq:
     host: vts-rabbitmq
     port: 5672
+    listener:
+      simple:
+        acknowledge-mode: manual
+      direct:
+        acknowledge-mode: manual
     web:
       username: trade
       password: 1qazse4

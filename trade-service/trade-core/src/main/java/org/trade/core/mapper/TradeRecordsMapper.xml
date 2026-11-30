@@ -103,7 +103,7 @@
 
     <select id="tradeRecordCount" resultMap="tradeRecordCountMap">
         select
-            r.order_id, r.bag_order_id,
+            max(r.order_id) as order_id, max(r.bag_order_id) as bag_order_id,
             sum(r.trading_volume) as trading_volume,
             sum(r.profit) as profit,
             sum(r.interest_fees) as interest_fees,
@@ -137,7 +137,6 @@
         <if test="inOut != null">
             and r.in_out = #{inOut}
         </if>
-        group by r.order_id, r.bag_order_id
     </select>
 
     <!-- 采集交易额 -->

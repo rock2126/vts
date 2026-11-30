@@ -2073,5 +2073,10 @@ export default {
   'mt.zuidahuicheDesc':
     '最大回撤是衡量投资组合或资产在特定时期内从高点到低点的最大跌幅的指标。它可以帮助投资者评估投资的风险和波动性。最大回撤的计算方法是以投资组合或资产价值的高点为基准，计算其后期价值的最大跌幅百分比。',
   'mt.jinbannian': '近半年',
-  'mt.jinyinian': '近一年'
+  'mt.jinyinian': '近一年',
+  'mt.shouxufeicelve': '手续费策略',
+  'mt.mianshouxufei': '免手续费',
+  'mt.anfeilvshoufei': '按费率收费',
+  'mt.feilvdaipeizhi': '费率待配置',
+  'mt.pingcangshikoufei': '平仓时扣费',
 }

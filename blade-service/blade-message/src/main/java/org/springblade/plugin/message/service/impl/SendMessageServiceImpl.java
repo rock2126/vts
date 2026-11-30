@@ -15,7 +15,6 @@ import org.springblade.plugin.message.service.ISendMessageService;
 import org.springblade.plugin.message.vo.TemplateMessageVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import jakarta.annotation.Resource;
@@ -39,7 +38,6 @@ public class SendMessageServiceImpl implements ISendMessageService {
 	@Resource
 	private RedisTemplate redisTemplate;
 
-	@Async
 	@Override
 	public Boolean sendTemplateMsg(TemplateMessageVO templateMessageVO) {
 		String language = (String) redisTemplate.opsForValue().get(CacheKeys.USER_LANGUAGE_KEY + templateMessageVO.getToUser());
@@ -62,7 +60,7 @@ public class SendMessageServiceImpl implements ISendMessageService {
 			.receiveUser(templateMessageVO.getToUser()).build();
 		// 发送
 		messageService.sendMessage(msgParams);
-		messageService.sendMqtt(msgParams);
+		// sendMessage 已保存并推送，避免重复通知及无日志 ID 的第二次推送。
 		return true;
 	}
 }

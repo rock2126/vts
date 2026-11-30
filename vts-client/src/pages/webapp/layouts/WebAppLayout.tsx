@@ -39,6 +39,7 @@ function WebAppLayout() {
     if (DEBUG) {
       // https://github.com/Tencent/vConsole
       const vConsole = new VConsole()
+      return () => vConsole.destroy()
     }
   }, [DEBUG])
 

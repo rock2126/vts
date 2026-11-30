@@ -34,9 +34,16 @@ public class InventoryFeesJobHandler {
 		qwBagOrder.eq("status", BagOrderStatus.BAG.getCode());
 		List<BagOrderEntity> bagOrderList = bagOrderService.list(qwBagOrder);
 
+		List<Long> failed = new java.util.ArrayList<>();
 		for (BagOrderEntity bagOrder : bagOrderList) {
-			bagOrderService.recordInventoryFeesLock(bagOrder.getId(), bagOrder.getTradeAccountId());
+			try {
+				bagOrderService.recordInventoryFeesLock(bagOrder.getId(), bagOrder.getTradeAccountId());
+			} catch (Exception failure) {
+				failed.add(bagOrder.getId());
+				log.error("Inventory fee settlement failed position={}", bagOrder.getId(), failure);
+			}
 		}
+		if (!failed.isEmpty()) throw new IllegalStateException("Inventory fee settlement failed for positions " + failed);
 		return ReturnT.SUCCESS;
 	}
 }
