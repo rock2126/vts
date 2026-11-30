@@ -84,14 +84,20 @@ class Connection extends SecureSocket
     private NativeAuth.Session authSession;
     private void SendLogin(Logger log) throws IOException {
         QC.OnConnectCall(null, ConnectProgress.SendLogin);
-        authSession = NativeAuth.authenticate(Input, Output, QC.User, QC.Password);
-        // The extended profile uses modern record layouts. These are parser profile hints,
-        // not separate TradeBuild/SymBuild fields negotiated by the old login reply.
-        TradeBuild = (short)authSession.serverBuild;
-        SymBuild = (short)authSession.serverBuild;
+        try {
+            authSession = NativeAuth.authenticate(Input, Output, QC.User, QC.Password);
+        } catch (NativeAuth.NegotiationRequired beforeAccountProof) {
+            log.trace("MT5 initial negotiation required; opening a fresh TCP connection");
+            Close();
+            Connect(QC.Host, QC.Port);
+            authSession = LegacyAuth.authenticate(Input, Output, QC.User, QC.Password);
+        }
+        // Legacy replies carry explicit record revisions; extended replies use the modern parser profile.
+        TradeBuild = (short)authSession.tradeBuild;
+        SymBuild = (short)authSession.symbolBuild;
         Encryptor = new PackEncrypt(authSession.table);
         Decryptor = new PackDecrypt(authSession.table);
-        nextSendId = 3;
+        nextSendId = authSession.nextSequence;
         QC.OnConnectCall(null, ConnectProgress.AcceptAuthorized);
         RequestTradeInfo();
     }
@@ -132,12 +138,15 @@ class Connection extends SecureSocket
         System.arraycopy(emptyMD5,0,market,28,16);
         System.arraycopy(emptyMD5,0,spreads,12,16);
         OutBuf buf = new OutBuf();
-        field(buf,0x22,BitConverter.getBytesLong(0x3fc));
+        boolean legacy = authSession.nextSequence == 2;
+        field(buf,0x22,BitConverter.getBytesLong(legacy ? -1L : 0x3fc));
+        if (legacy) field(buf,0x27,new byte[4]);
         field(buf,0x6c,NativeAuth.random(8));
         field(buf,0x16,new byte[]{1,0,0,0,0,0,0,0,0});
         field(buf,0x18,new byte[8]);
         field(buf,0x84,new byte[0]);
-        String device = java.util.UUID.randomUUID().toString().replace("-", "").substring(0,10).toUpperCase(java.util.Locale.ROOT);
+        // Match Portexa BuildClientDeclaration's default rather than changing identity on every connection.
+        String device = "4LK8F7J843";
         String declaration = "package=9PN8D6Q4E6.net.metaquotes.MetaTrader5Terminal\tos_ver=iPadOS 27.2\tdevid="
             + device + "\tfile=MetaTrader5Terminal\tversion=6300\t\0";
         field(buf,0x7f,declaration.getBytes(java.nio.charset.StandardCharsets.UTF_16LE));

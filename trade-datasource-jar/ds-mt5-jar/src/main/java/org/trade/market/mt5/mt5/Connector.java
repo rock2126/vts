@@ -69,7 +69,7 @@ class Connector
 						if (!subscriptions.contains(order.Symbol))
 							subscriptions.add(order.Symbol);
 				if (subscriptions.size() > 0)
-					QC.Subscriber.Subscribe(subscriptions.toArray(new String[0])); //in case of reconnection
+					QC.Subscriber.Restore(subscriptions.toArray(new String[0]));
 				QC.OnConnectCall(null, ConnectProgress.Connected);
 			} else {
 				QC.OnConnectCall(ConnectThread.Exception, ConnectProgress.Exception);

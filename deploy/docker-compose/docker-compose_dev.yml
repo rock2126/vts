@@ -579,6 +579,8 @@ services:
     container_name: "trade-market"
     hostname: "trade-market"
     environment:
+      - MT5_COMPUTE_WORKER=/opt/mt5/compute
+      - MT5_TERMINAL_IMAGE=/opt/mt5/terminal-image
       - SPRING_CLOUD_SENTINEL_TRANSPORT_DASHBOARD=${SENTINEL_DASHBOARD:-}
       - TZ=Asia/Shanghai
       - SPRING_PROFILES_ACTIVE=dev
@@ -607,6 +609,8 @@ services:
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
     volumes:
       - ./logs/trade-market:/logs
+      - ../../trade-datasource-jar/ds-mt5-jar/native/mt5-worker/compute-linux-arm64:/opt/mt5/compute:ro
+      - ../../trade-datasource-jar/ds-mt5-jar/native/mt5-worker/terminal-image:/opt/mt5/terminal-image:ro
     extra_hosts:
       - "taker-conformance-uat.onezero.com:host-gateway"
     expose:

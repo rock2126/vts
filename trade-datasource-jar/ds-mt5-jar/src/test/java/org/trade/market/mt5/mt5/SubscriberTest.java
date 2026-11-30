@@ -1,5 +1,6 @@
 package org.trade.market.mt5.mt5;
 
+import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -52,5 +53,47 @@ class SubscriberTest {
         byte[] bytes = HexFormat.of().parseHex(EXTENDED);
         client.Subscriber.ParseSymbolData(new InBuf(Arrays.copyOf(bytes, bytes.length - 1), 0));
         assertNull(client.Subscriber.GetQuote("TEST"));
+    }
+
+    @Test
+    void restoresExistingSubscriptionUsingNewSessionsSymbolIdAndFreshQuotes() throws IOException {
+        client.Subscriber.ParseSymbolData(new InBuf(HexFormat.of().parseHex(BASIC), 0));
+        assertNotNull(client.Subscriber.GetQuote("TEST"));
+
+        ByteArrayOutputStream sent = new ByteArrayOutputStream();
+        client.Connection = new Connection(client);
+        client.Connection.Output = new DataOutputStream(sent);
+        client.Connection.Encryptor = new PackEncrypt(new byte[16]);
+        client.Symbols.Infos[0].Id = 42;
+
+        client.Subscriber.Restore(new String[] {"TEST"});
+
+        byte[] frame = sent.toByteArray();
+        assertEquals(18, frame.length);
+        assertEquals(0x69, frame[0]);
+        byte[] request = new PackDecrypt(new byte[16]).Decrypt(Arrays.copyOfRange(frame, 9, frame.length));
+        assertEquals(9, request[0]);
+        assertEquals(1, NativeAuth.le(request).getInt(1));
+        assertEquals(42, NativeAuth.le(request).getInt(5));
+        assertArrayEquals(new String[] {"TEST"}, client.Subscriber.Subscriptions());
+        assertNull(client.Subscriber.GetQuote("TEST"), "A new session must not return the old quote");
+        assertEquals(frame.length, sent.size(), "Reading a pending quote must not repeat the subscription");
+    }
+
+    @Test
+    void restoreDropsSymbolsRemovedFromNewSession() throws IOException {
+        ByteArrayOutputStream sent = new ByteArrayOutputStream();
+        client.Connection.Output = new DataOutputStream(sent);
+        client.Connection.Encryptor = new PackEncrypt(new byte[16]);
+        client.Symbols.Infos = new SymbolInfo[0];
+
+        client.Subscriber.Restore(new String[] {"TEST"});
+
+        assertArrayEquals(new String[0], client.Subscriber.Subscriptions());
+        byte[] frame = sent.toByteArray();
+        assertEquals(14, frame.length);
+        byte[] request = new PackDecrypt(new byte[16]).Decrypt(Arrays.copyOfRange(frame, 9, frame.length));
+        assertEquals(9, request[0]);
+        assertEquals(0, NativeAuth.le(request).getInt(1));
     }
 }

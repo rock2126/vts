@@ -7,7 +7,7 @@ MIT 声明随 JAR 打包在 `META-INF/LICENSE-Portexa`。
 
 ## 已接入的流程
 
-- 原生 Java Socket 直连；251 / sequence 1 的 128 字节扩展握手，客户端 build 6300、最低服务端 build 5916。
+- 原生 Java Socket 直连；默认使用 251/252 扩展认证（最低 build 5916）。接入点在账户证明前关闭或返回 build 5660–5915 时，在新连接进行 0 号协商；按服务端状态选择旧版 0/1 MD5 双向认证或升级至 251/252 SHA-256 认证。
 - 252 / sequence 2 的 268 字节账户证明：兼容 MD5 continuation 和 SHA-256，密码使用 UTF-16LE。
 - 每次连接使用 SecureRandom 生成实例随机数和客户端挑战；使用常量时间比较校验服务端 SHA-256 证明。
 - 校验状态、报文类型、序号、标志、长度及扩展边界；认证失败关闭连接，不降级到旧登录或跳过证明。
@@ -22,7 +22,7 @@ MIT 声明随 JAR 打包在 `META-INF/LICENSE-Portexa`。
 
 Portexa 的这一部分也依赖本地 compute worker 和匹配的 MT5 终端映像，Go SDK 本身没有实现该算法。
 Java 使用同样的进程输入输出协议，不调用 HTTP 解码服务。
-本模块已包含 [worker 源码和项目内构建说明](native/mt5-worker/README.md)，默认读取该目录下的 `compute` 和 `terminal-image`。也可以按 Portexa 的 [worker 构建说明](https://github.com/AuYuHui/Portexa/blob/main/docs/product-start.md#mt5-采集运行依赖) 准备相互匹配的 worker / image，然后设置：
+本模块已包含 [worker 源码、Linux x86_64 / ARM64 预编译程序和匹配终端映像](native/mt5-worker/README.md)，均纳入 Git 管理。默认读取该目录下的 `compute` 和 `terminal-image`；ARM64 环境使用 `compute-linux-arm64`。也可以按 Portexa 的 [worker 构建说明](https://github.com/AuYuHui/Portexa/blob/main/docs/product-start.md#mt5-采集运行依赖) 重新构建，然后设置：
 
 ```sh
 export MT5_COMPUTE_WORKER=/absolute/path/to/compute
@@ -38,7 +38,7 @@ client.ChallengeSolver = new TerminalChallengeWorker(workerPath, terminalImagePa
 ```
 
 缺少扩展 28、worker / image 缺失、worker 失败或超时均终止登录同步。
-worker 构建源码已包含在项目中；已编译 worker 和终端映像仍需准备，不会打入 JAR。仅完成认证不能视为账户同步完成。
+worker 构建源码、已编译程序和终端映像均随仓库分发；部署时通过文件路径提供给 Java，不会打入 JAR。仅完成认证不能视为账户同步完成。
 凭据要求非零账号和 1–32 个 UTF-16 code unit 的密码，拒绝 NUL 和无效代理对。
 服务端证明验证的是密码派生材料，不能替代独立核验目标服务器地址。
 
@@ -51,4 +51,14 @@ mvn -pl trade-datasource-jar/ds-mt5-jar -am test
 ```
 
 测试使用本地 TCP 模拟服务端和临时 worker，覆盖成功认证、证明错误、拒绝状态、版本过低、序号错误、截断报文、异常扩展、加密同步请求，以及 Portexa / 标准 AES 测试向量。
-没有使用真实交易账号进行联调。
+上述自动化测试不登录真实交易账号；手工联调结果记录在下文。
+
+## 旧版接入点兼容验证（2026-11-30）
+
+XMGlobal-MT5 2 的实测接入点为 build 5660：直接 251 握手被对端关闭，0 号协商返回成功并要求旧版 1 号账户证明。LegacyAuth 在读取状态后核对服务端 MD5 证明，再使用已验证回复里的会话表材料和交易/合约版本。VantageMarkets-Live 15 的 build 5830 接入点也通过了该分支的 MD5 双向认证；Vantage 本次仅验证至认证完成。
+
+回退仅发生在提交账户证明之前；认证状态非零、服务端证明不匹配时直接失败，不切换协议重试。0 号协商要求升级时仍使用 SHA-256 扩展认证。旧版首次同步使用原有旧协议的选项和 sequence 2，扩展认证使用 sequence 3。
+
+客户端声明的 devid 已对齐 Portexa BuildClientDeclaration 的默认值 4LK8F7J843，不再在每次连接时随机生成。使用测试账号，在 XM 上实测通过：服务端 MD5 证明校验、原生 ARM64 worker、完整首次同步结束分片、匹配账号的账户记录、公共连接 API，以及有效报价接收。真实扩展 28 挑战的 ARM64 计算结果也与原始 x86_64 worker 在完整 x86 Linux 内核中的结果一致。
+
+新增回环测试覆盖新连接协商、旧版 MD5 服务端证明、会话表、序号、旧版同步字段、默认客户端声明、升级到 SHA-256，以及拒绝/畸形回复。重连恢复订阅时会强制重发订阅请求，使用新会话同步的品种 ID，并清除旧报价缓存，等待新报价；回归测试同时覆盖品种从新会话消失的情况。共 34 项协议测试通过。测试账号只用于临时探针，未替换当前 mt51 数据源配置；凭据不写入源码、文档或初始化 SQL。

@@ -69,6 +69,14 @@ class Subscriber
 			Request();
 	}
 
+	/** Resend subscriptions on a new session and wait for fresh quote snapshots. */
+	public final void Restore(String[] symbols) throws IOException
+	{
+		for (String symbol : symbols)
+			Quotes.put(symbol, new Quote(symbol));
+		Request();
+	}
+
 	public final void Unsubscribe(String symbol) throws IOException
 	{
 		boolean found = false;

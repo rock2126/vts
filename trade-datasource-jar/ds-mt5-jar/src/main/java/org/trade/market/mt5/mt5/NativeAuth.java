@@ -20,14 +20,30 @@ final class NativeAuth {
         "b01f5a967b0000003401000000000000");
 
     static final class Session {
-        final int serverBuild;
+        final int serverBuild, tradeBuild, symbolBuild, nextSequence;
         final byte[] challenge, table, extension28;
         Session(int build, byte[] challenge, byte[] table, byte[] extension) {
+            this(build, build, build, 3, challenge, table, extension);
+        }
+        Session(int build, int tradeBuild, int symbolBuild, int nextSequence,
+                byte[] challenge, byte[] table, byte[] extension) {
             this.serverBuild = build; this.challenge = challenge; this.table = table; this.extension28 = extension;
+            this.tradeBuild = tradeBuild; this.symbolBuild = symbolBuild; this.nextSequence = nextSequence;
         }
     }
 
+    /** Raised only before submitting account proof, allowing fresh-connection negotiation. */
+    static final class NegotiationRequired extends IOException {
+        NegotiationRequired(String message) { super(message); }
+        NegotiationRequired(String message, Throwable cause) { super(message, cause); }
+    }
+
     static Session authenticate(InputStream input, OutputStream output, long login, String password) throws IOException {
+        return authenticateExtended(input, output, login, password, null);
+    }
+
+    static Session authenticateExtended(InputStream input, OutputStream output, long login, String password,
+                                        byte[] instance) throws IOException {
         validate(login, password);
         byte[] hello = new byte[128], random = random(16);
         ByteBuffer h = le(hello);
@@ -36,13 +52,23 @@ final class NativeAuth {
         h.putShort(10, (short) CLIENT_BUILD).putShort(12, (short)20813).putLong(16, login);
         for (int i=1; i<16; i++) hello[32] += random[i];
         System.arraycopy(random, 1, hello, 33, 15);
+        if (instance != null) System.arraycopy(instance, 0, hello, 32, 16);
         System.arraycopy(TAIL, 0, hello, 48, TAIL.length);
         writeFrame(output, 251, 1, bootstrap(hello, true));
-        byte[] challengeReply = readReply(input, 251, 1);
+        byte[] challengeReply;
+        try {
+            challengeReply = readReply(input, 251, 1);
+        } catch (EOFException closedBeforeChallenge) {
+            throw new NegotiationRequired("MT5 endpoint closed before extended challenge", closedBeforeChallenge);
+        }
         checkStatus(challengeReply, "extended hello");
         if (challengeReply.length < 30) throw new IOException("Truncated MT5 server challenge");
         int build = Short.toUnsignedInt(le(challengeReply).getShort(12));
-        if (build < MINIMUM_BUILD) throw new IOException("Unsupported MT5 server build=" + build + ", clientBuild=" + CLIENT_BUILD);
+        if (build < MINIMUM_BUILD) {
+            if (build >= LegacyAuth.MINIMUM_BUILD)
+                throw new NegotiationRequired("MT5 server build=" + build + " requires initial negotiation");
+            throw new IOException("Unsupported MT5 server build=" + build + ", clientBuild=" + CLIENT_BUILD);
+        }
         byte[] challenge = Arrays.copyOfRange(challengeReply, 14, 30);
         byte[] digest = passwordDigest(login, password);
         byte[] clientChallenge = random(16), proof = random(268);
