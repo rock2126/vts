@@ -108,12 +108,13 @@ public class QuoteHistory
 		int status = buf.Int();
 		if (status != 0)
 		{
-			throw new RuntimeException((Msg.forValue(status)).toString());
+			throw new IllegalStateException("HISTORY_SERVER_STATUS_" + status);
 		}
 		short num = buf.UShort();
 		LinkedList<Bar> bars = new LinkedList<>();
 		for (int i = 0; i < (num & 0xFFFF); i++)
 			bars.addAll(0, ParseContainer(buf, symbol));
+		if (buf.Ind != buf.Buf.length) throw new IllegalArgumentException("HISTORY_TRAILING_BYTES");
 		return bars;
 	}
 
@@ -122,7 +123,7 @@ public class QuoteHistory
 		int status = buf.Int();
 		if (status != 0)
 		{
-			throw new RuntimeException((Msg.forValue(status)).toString());
+			throw new IllegalStateException("HISTORY_SERVER_STATUS_" + status);
 		}
 //C# TO JAVA CONVERTER WARNING: Unsigned integer types have no direct equivalent in Java:
 //ORIGINAL LINE: var day = buf.UShort();
@@ -143,6 +144,12 @@ public class QuoteHistory
 	private LinkedList<Bar> ParseContainer(InBuf buf, String symbol)
 	{
 		HistHeader hdr = UDT.ReadStruct(buf.Bytes(0x81), 0, 0x81, new HistHeader());
+        if (Short.toUnsignedInt(hdr.HdrSize) != 129 || !symbol.equals(hdr.Currency)
+                || hdr.DataSize < 0 || hdr.DataSize > buf.Buf.length - buf.Ind
+                || hdr.BitSize < 0 || hdr.BitSize > (long) hdr.DataSize * 8
+                || hdr.NumberBars < 0 || hdr.NumberBars > 1500 || hdr.Digits < 0 || hdr.Digits > 11
+                || hdr.AlignBit < 1 || hdr.AlignBit > 7)
+            throw new IllegalArgumentException("INVALID_HISTORY_CONTAINER");
 		if ((hdr.Flags & 1) != 0)
 		{
 			throw new RuntimeException("Compressed");
@@ -165,8 +172,10 @@ public class QuoteHistory
 			if (type == 0)
 			{
 				flags = BitConverter.ToUInt64(btr.GetRecord(8), 0);
+                bSpread = (flags & 1) != 0;
+                bVolume = (flags & 2) != 0;
 				rec.Time = BitConverter.ToInt64(btr.GetRecord(8), 0);
-				rec.OpenPrice = BitConverter.ToInt32(btr.GetSignRecord(8), 0);
+				rec.OpenPrice = BitConverter.ToInt64(btr.GetSignRecord(8), 0);
 				rec.High = BitConverter.ToInt32(btr.GetRecord(4), 0);
 				rec.Low = BitConverter.ToInt32(btr.GetRecord(4), 0);
 				rec.Close = BitConverter.ToInt32(btr.GetSignRecord(4), 0);
@@ -188,17 +197,19 @@ public class QuoteHistory
 			else if (type == 1)
 			{
 				long num = btr.GetLong();
+                if (num <= 0 || num > hdr.NumberBars - numBars || numBars == 0)
+                    throw new IllegalArgumentException("INVALID_HISTORY_RUN_LENGTH");
 				for (long i = 0; i < num; i++)
 				{
-					rec.Time += 60;
+					rec.Time = Math.addExact(rec.Time, 60);
 					long value = btr.GetSignLong();
-					rec.OpenPrice += (hdr.LimitPoints & 0xFFFFFFFFL) * value + rec.Close;
+					rec.OpenPrice = Math.addExact(rec.OpenPrice, Math.addExact(Math.multiplyExact(hdr.LimitPoints & 0xFFFFFFFFL, value), rec.Close));
 					int data = btr.GetInt();
-					rec.High = (int)((hdr.LimitPoints & 0xFFFFFFFFL) * data);
+					rec.High = Math.toIntExact(Math.multiplyExact(hdr.LimitPoints & 0xFFFFFFFFL, Integer.toUnsignedLong(data)));
 					data = btr.GetInt();
-					rec.Low = (int)((hdr.LimitPoints & 0xFFFFFFFFL) * data);
+					rec.Low = Math.toIntExact(Math.multiplyExact(hdr.LimitPoints & 0xFFFFFFFFL, Integer.toUnsignedLong(data)));
 					value = btr.GetSignLong();
-					rec.Close = (int)((hdr.LimitPoints & 0xFFFFFFFFL) * (int)value);
+					rec.Close = Math.toIntExact(Math.multiplyExact(hdr.LimitPoints & 0xFFFFFFFFL, value));
 					rec.TickVolume = btr.GetULong();
 					if (bSpread)
 					{
@@ -216,9 +227,12 @@ public class QuoteHistory
 			else if (type == 2)
 			{
 				long value = btr.GetLong();
-				rec.Time += value * 60;
+				if (numBars == 0 || value < 0) throw new IllegalArgumentException("INVALID_HISTORY_TIME_GAP");
+                rec.Time = Math.addExact(rec.Time, Math.multiplyExact(value, 60));
 			}
+			else throw new IllegalArgumentException("UNKNOWN_HISTORY_RECORD");
 		}
+        if (numBars != hdr.NumberBars) throw new IllegalArgumentException("TRUNCATED_HISTORY_BARS");
 		return bars;
 		//QuoteClient.OnQuoteHistory(symbol, bars.toArray(new Bar[0]));
 		//m_Hdr.m_nBitSize = btr.m_nBitPos;
@@ -251,9 +265,9 @@ public class QuoteHistory
 		Bar bar = new Bar();
 		bar.Time = ConvertTo.DateTime(rec.Time);
 		bar.OpenPrice = ConvertTo.LongLongToDouble(digits, rec.OpenPrice);
-		bar.HighPrice = ConvertTo.LongLongToDouble(digits, rec.OpenPrice + rec.High);
-		bar.LowPrice = ConvertTo.LongLongToDouble(digits, rec.OpenPrice - rec.Low);
-		bar.ClosePrice = ConvertTo.LongLongToDouble(digits, rec.OpenPrice + rec.Close);
+		bar.HighPrice = ConvertTo.LongLongToDouble(digits, Math.addExact(rec.OpenPrice, rec.High));
+		bar.LowPrice = ConvertTo.LongLongToDouble(digits, Math.subtractExact(rec.OpenPrice, rec.Low));
+		bar.ClosePrice = ConvertTo.LongLongToDouble(digits, Math.addExact(rec.OpenPrice, rec.Close));
 		bar.Volume = rec.Volume;
 		bar.TickVolume = rec.TickVolume;
 		bar.Spread = rec.Spread;

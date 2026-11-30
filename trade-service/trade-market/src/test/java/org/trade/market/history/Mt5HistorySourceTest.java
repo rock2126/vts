@@ -1,0 +1,88 @@
+package org.trade.market.history;
+
+import org.junit.jupiter.api.*;
+import org.trade.market.conf.StaticCacheInfo;
+import org.trade.market.entity.DatasourceEntity;
+import org.trade.market.enums.*;
+import org.trade.market.mt5.mt5.Bar;
+import java.time.*;
+import java.util.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+class Mt5HistorySourceTest {
+    static Mt5HistoryProperties.Route route() {
+        var r = new Mt5HistoryProperties.Route(); r.setSymbol("TEST"); r.setDatasource("history-test");
+        r.setSourceSymbol("EURUSD.a"); r.setFrom("2026-01-01T00:00:00Z");
+        r.setTimestampZone("UTC"); r.setCalendarZone("Europe/Helsinki"); return r;
+    }
+    static Bar bar(LocalDateTime time) {
+        Bar b = new Bar(); b.Time=time; b.OpenPrice=100; b.HighPrice=110; b.LowPrice=90; b.ClosePrice=105; return b;
+    }
+    @BeforeEach void setup() {
+        var ds = new DatasourceEntity(); ds.setDsType(MarketDsEnum.MT5); ds.setStatus(UsableStatus.ENABLE);
+        ds.setConfInfo("{\"host\":\"localhost\",\"port\":443,\"login\":1,\"password\":\"test-only\"}");
+        StaticCacheInfo.dsConfMap.put("history-test",ds);
+    }
+    @AfterEach void clean() { StaticCacheInfo.dsConfMap.remove("history-test"); }
+
+    @Test void discoversOnlyResolvedMt51MappingsAndUsesFixedTwoYearStart() {
+        var props=new Mt5HistoryProperties();props.setEnabled(true);props.setDatasource("mt51");
+        props.setFrom("2024-11-30T00:00:00Z");props.setTimestampZone("UTC");props.setCalendarZone("Europe/Helsinki");
+        StaticCacheInfo.dsSymbolListMap.put("mt51",List.of("EURUSD.a"));
+        StaticCacheInfo.subscribeSymbolMap.put("mt51-EURUSD.a",List.of("EURUSD"));
+        StaticCacheInfo.subscribeSymbolMap.put("mt51-MISSING",List.of("MISSING"));
+        try {
+            assertEquals(1,props.resolvedRoutes().size());
+            assertEquals("EURUSD.a",props.route("EURUSD").getSourceSymbol());
+            assertEquals("2024-11-30T00:00:00Z",props.route("EURUSD").getFrom());
+        } finally {
+            StaticCacheInfo.dsSymbolListMap.remove("mt51");
+            StaticCacheInfo.subscribeSymbolMap.remove("mt51-EURUSD.a");StaticCacheInfo.subscribeSymbolMap.remove("mt51-MISSING");
+        }
+    }
+
+    @Test void slicesTwoDayResponsesToExactHalfOpenWindowAndSorts() throws Exception {
+        List<LocalDate> dates=new ArrayList<>();
+        var source=new Mt5HistorySource() {
+            protected List<Bar> readDay(long l,String p,String h,int port,String s,LocalDate d,int timeout) {
+                assertEquals("EURUSD.a",s); dates.add(d);
+                return List.of(bar(d.atTime(23,59)),bar(d.atStartOfDay()));
+            }
+        };
+        long from=Instant.parse("2026-01-02T23:59:00Z").toEpochMilli();
+        var result=source.fetch(route(),from,from+120000,1000);
+        assertEquals(2,dates.size()); assertEquals(2,result.bars().size());
+        assertEquals(from,result.bars().get(0).getTimestamp());
+        assertEquals(from+60000,result.bars().get(1).getTimestamp());
+    }
+    @Test void successfulEmptyDayIsDifferentFromFailure() throws Exception {
+        var source=new Mt5HistorySource() {
+            protected List<Bar> readDay(long l,String p,String h,int port,String s,LocalDate d,int timeout) { return List.of(); }
+        };
+        assertTrue(source.fetch(route(),route().start(),route().start()+60000,1000).bars().isEmpty());
+        var failing=new Mt5HistorySource() {
+            protected List<Bar> readDay(long l,String p,String h,int port,String s,LocalDate d,int timeout) throws Exception {
+                throw new java.util.concurrent.TimeoutException();
+            }
+        };
+        assertThrows(java.util.concurrent.TimeoutException.class,()->failing.fetch(route(),route().start(),route().start()+60000,1000));
+    }
+    @Test void rejectsWrongDateDuplicateInvalidOhlcAndAmbiguousDstMinutes() {
+        LocalDate date=LocalDate.of(2026,1,1); Bar b=bar(date.atStartOfDay());
+        assertThrows(IllegalArgumentException.class,()->Mt5HistorySource.normalize(List.of(b,b),date,ZoneOffset.UTC));
+        assertThrows(IllegalArgumentException.class,()->Mt5HistorySource.normalize(List.of(b),date.plusDays(1),ZoneOffset.UTC));
+        b.HighPrice=1;
+        assertThrows(IllegalArgumentException.class,()->Mt5HistorySource.normalize(List.of(b),date,ZoneOffset.UTC));
+        LocalDate fall=LocalDate.of(2026,10,25);
+        assertThrows(IllegalArgumentException.class,()->Mt5HistorySource.normalize(List.of(bar(fall.atTime(3,30))),fall,ZoneId.of("Europe/Helsinki")));
+    }
+    @Test void calendarUsesVenueDaysWeeksMonthsAndDst() {
+        long time=Instant.parse("2026-01-04T23:00:00Z").toEpochMilli();
+        assertEquals(Instant.parse("2026-01-04T22:00:00Z").toEpochMilli(),HistoryCalendar.bucket(time,"1week","Europe/Helsinki").start());
+        assertEquals(Instant.parse("2025-12-31T22:00:00Z").toEpochMilli(),HistoryCalendar.bucket(time,"1mon","Europe/Helsinki").start());
+        var spring=HistoryCalendar.bucket(Instant.parse("2026-03-29T12:00:00Z").toEpochMilli(),"1day","Europe/Helsinki");
+        var fall=HistoryCalendar.bucket(Instant.parse("2026-10-25T12:00:00Z").toEpochMilli(),"1day","Europe/Helsinki");
+        assertEquals(23*3600000L,spring.end()-spring.start()); assertEquals(25*3600000L,fall.end()-fall.start());
+        assertThrows(IllegalArgumentException.class,()->{var r=route();r.setTimestampZone(null);r.validate();});
+    }
+}

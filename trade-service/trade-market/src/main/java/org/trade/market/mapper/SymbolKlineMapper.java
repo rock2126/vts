@@ -59,4 +59,30 @@ public interface SymbolKlineMapper extends BaseMapper<SymbolKlineEntity> {
 	 * @return
 	 */
 	List<String> symbolKlineHistory(SymbolKlineSearchVO symbolKlineSearch);
+
+    /** 创建品种锁行；必须在事务内与 lockSymbol 配合使用。 */
+    void ensureWriteLock(@Param("symbol") String symbol);
+
+    /** 持有数据库行锁直到整批分钟柱和派生周期提交。 */
+    String lockSymbol(@Param("symbol") String symbol);
+
+    /** 以业务唯一键替换完整 OHLC；onlyMissing 保留已有柱。 */
+    int upsertBar(@Param("symbol") String symbol, @Param("type") String type,
+                  @Param("bar") org.trade.market.vo.SaveKlineVO bar, @Param("onlyMissing") boolean onlyMissing);
+
+    /** 在 [from,to) 内按时间取首开、末收及最高最低。 */
+    SymbolKlineEntity aggregateBars(@Param("symbol") String symbol, @Param("type") String type,
+                                    @Param("from") long from, @Param("to") long to);
+    /** 获取当前数据库最新柱，回填时不得以历史日柱覆盖 ticker。 */
+    SymbolKlineEntity latestBar(@Param("symbol") String symbol, @Param("type") String type);
+    /** 用有效来源柱修复旧的非法 OHLC；不会替换已有合法分钟柱。 */
+    int repairInvalidMinute(@Param("symbol") String symbol, @Param("bar") org.trade.market.vo.SaveKlineVO bar);
+    /** Mark only M1 actually returned by this history source; old local-only rows are not evidence. */
+    int markHistoryMinute(@Param("symbol") String symbol, @Param("time") long time, @Param("identity") String identity);
+    SymbolKlineEntity aggregateHistoryBars(@Param("symbol") String symbol, @Param("type") String type, @Param("identity") String identity,
+                                          @Param("from") long from, @Param("to") long to);
+    int markHistoryParent(@Param("symbol") String symbol, @Param("type") String type, @Param("time") long time,
+                          @Param("identity") String identity, @Param("coveredUntil") long coveredUntil);
+    boolean historyDayReady(@Param("symbol") String symbol, @Param("identity") String identity,
+                            @Param("from") long from, @Param("to") long to);
 }

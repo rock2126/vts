@@ -78,20 +78,21 @@ class BitReader
 		byte buf = 0;
 //C# TO JAVA CONVERTER WARNING: Unsigned integer types have no direct equivalent in Java:
 //ORIGINAL LINE: byte bitSize = 0;
-		byte bitSize = 0;
+		int bitSize = 0;
 		do
 		{
 			buf = ReadValue(Data, (Align & 0xFF))[0];
 			bitSize += (buf & 0xFF);
+            if (bitSize > size * 4) throw new IllegalArgumentException("HISTORY_INTEGER_OVERFLOW");
 		} while ((buf & 0xFF) == (Blank & 0xFF));
 		bitSize *= 2;
-		if (size * 8 < (bitSize & 0xFF))
+		if (size * 8 < bitSize)
 		{
 			throw new RuntimeException("size * 8 < bitSize");
 		}
 //C# TO JAVA CONVERTER WARNING: Unsigned integer types have no direct equivalent in Java:
 //ORIGINAL LINE: var res = ReadValue(Data, bitSize);
-		byte[] res = ReadValue(Data, (bitSize & 0xFF));
+		byte[] res = ReadValue(Data, bitSize);
 		return Ret(res, size);
 	}
 
@@ -99,7 +100,7 @@ class BitReader
 //ORIGINAL LINE: internal byte[] ReadValue(byte[] data, int size)
 	public final byte[] ReadValue(byte[] data, int size)
 	{
-		if (size + BitPos > BitSize)
+		if (size < 0 || size > BitSize - BitPos || (long) BitSize > (long) data.length * 8)
 		{
 			throw new RuntimeException("End of stream");
 		}
@@ -175,21 +176,22 @@ class BitReader
 		byte sign = 0;
 //C# TO JAVA CONVERTER WARNING: Unsigned integer types have no direct equivalent in Java:
 //ORIGINAL LINE: byte bitSize = 0;
-		byte bitSize = 0;
+		int bitSize = 0;
 		do
 		{
 			buf = ReadValue(Data, (Align & 0xFF))[0];
 			bitSize += (buf & 0xFF);
+            if (bitSize > size * 4) throw new IllegalArgumentException("HISTORY_INTEGER_OVERFLOW");
 		} while ((buf & 0xFF) == (Blank & 0xFF));
 		bitSize *= 2;
-		if (size * 8 < (bitSize & 0xFF))
+		if (size * 8 < bitSize)
 		{
 			throw new RuntimeException("size * 8 < bitSize");
 		}
 		sign = ReadValue(Data, 1)[0];
 //C# TO JAVA CONVERTER WARNING: Unsigned integer types have no direct equivalent in Java:
 //ORIGINAL LINE: byte[] data = Ret(ReadValue(Data, bitSize), size);
-		byte[] data = Ret(ReadValue(Data, (bitSize & 0xFF)), size);
+		byte[] data = Ret(ReadValue(Data, bitSize), size);
 		if ((sign & 0xFF) == 0)
 		{
 			return data;
@@ -250,25 +252,8 @@ class BitReader
 //ORIGINAL LINE: internal void SkipRecords(ulong mask, ulong startFlag)
 	public final void SkipRecords(long mask, long startFlag)
 	{
-		startFlag <<= 1;
-		if ((mask < startFlag))
-		{
-			return;
-		}
-		while (startFlag != 0)
-		{
-			if (startFlag > 0x8000000000000000L)
-			{
-				break;
-			}
-			if ((startFlag & mask) != 0)
-			{
-//C# TO JAVA CONVERTER WARNING: Unsigned integer types have no direct equivalent in Java:
-//ORIGINAL LINE: ulong value = BitConverter.ToUInt64(GetRecord(8), 0);
-				long value = BitConverter.ToInt64(GetRecord(8), 0);
-
-			}
-			startFlag <<= 1;
-		}
-	}
+        for (long flag = startFlag << 1; flag != 0; flag <<= 1) {
+            if ((mask & flag) != 0) GetRecord(8);
+        }
+    }
 }

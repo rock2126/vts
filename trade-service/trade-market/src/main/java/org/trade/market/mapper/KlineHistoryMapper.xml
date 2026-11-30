@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.market.mapper.KlineHistoryMapper">
+  <insert id="initialize">
+    INSERT INTO market_kline_history_progress(symbol,source_identity,start_time,anchor,backward_cursor,forward_cursor,calendar_zone)
+    VALUES(#{symbol},#{identity},#{start},#{anchor},#{anchor},#{anchor},#{calendarZone})
+    ON DUPLICATE KEY UPDATE symbol=VALUES(symbol)
+  </insert>
+  <select id="progress" resultType="org.trade.market.history.HistoryProgress">
+    SELECT symbol,source_identity AS sourceIdentity,calendar_zone AS calendarZone,start_time AS startTime,anchor,
+      backward_cursor AS backwardCursor,forward_cursor AS forwardCursor
+    FROM market_kline_history_progress WHERE symbol=#{symbol}
+  </select>
+  <update id="advance">
+    UPDATE market_kline_history_progress
+    <choose>
+      <when test="forward">SET forward_cursor=#{next} WHERE forward_cursor=#{expected} AND #{next}&gt;=#{expected}</when>
+      <otherwise>SET backward_cursor=#{next} WHERE backward_cursor=#{expected} AND #{next}&lt;=#{expected} AND #{next}&gt;=start_time</otherwise>
+    </choose>
+    AND symbol=#{symbol} AND source_identity=#{identity}
+  </update>
+</mapper>

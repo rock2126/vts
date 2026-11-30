@@ -1,0 +1,109 @@
+package org.trade.market.repair;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.trade.market.util.MinuteBars;
+import org.trade.market.utils.KlineUtil;
+import org.trade.market.vo.SaveKlineVO;
+import org.trade.market.mapper.KlineArchiveMapper;
+import org.trade.market.service.impl.KlineWriter;
+import java.nio.file.*;
+import java.io.IOException;
+import java.time.Instant;
+import java.util.*;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
+class KlineRepairTest {
+    @TempDir Path root;
+
+    @Test void openAndExtremaComeFromThisMinute() {
+        SaveKlineVO bar = MinuteBars.aggregate(60_000, List.of("105", "100", "110", "102"));
+        assertEquals("105", bar.getOpen().toPlainString());
+        assertEquals("110", bar.getHigh().toPlainString());
+        assertEquals("100", bar.getLow().toPlainString());
+        assertEquals("102", bar.getClose().toPlainString());
+        assertThrows(IllegalArgumentException.class, () -> MinuteBars.aggregate(60_001, List.of("1")));
+        assertThrows(IllegalArgumentException.class, () -> MinuteBars.aggregate(60_000, List.of("0")));
+    }
+
+    @Test void utcWeekAndLeapMonthDoNotDependOnHostTimezone() {
+        TimeZone original = TimeZone.getDefault();
+        try {
+            for (String zone : List.of("Asia/Shanghai", "America/New_York", "UTC")) {
+                TimeZone.setDefault(TimeZone.getTimeZone(zone));
+                long time = Instant.parse("2024-02-29T23:59:00Z").toEpochMilli();
+                long month = KlineUtil.convertKlineTypeTime(time, "1mon");
+                assertEquals(Instant.parse("2024-02-01T00:00:00Z").toEpochMilli(), month);
+                assertEquals(Instant.parse("2024-03-01T00:00:00Z").toEpochMilli(), KlineUtil.nextKlineTypeTime(month, "1mon"));
+                assertEquals(Instant.parse("2024-02-26T00:00:00Z").toEpochMilli(), KlineUtil.convertKlineTypeTime(time, "1week"));
+            }
+        } finally { TimeZone.setDefault(original); }
+    }
+
+    @Test void archiveSortsTicksFiltersRejectedPricesAndExcludesOpenMinute() throws Exception {
+        Path file = root.resolve("prices.json");
+        Files.writeString(file, tick(62_000, "12", "NORMAL") + "," + tick(61_000, "10", "NORMAL")
+            + "," + tick(63_000, "999", "DISCARD") + "," + tick(120_000, "20", "NORMAL"));
+        var snapshot = new PriceArchiveReader().read(file, 0, 120_000, 4096);
+        assertEquals(1, snapshot.bars().size());
+        SaveKlineVO bar = snapshot.bars().get(0);
+        assertEquals("10", bar.getOpen().toPlainString());
+        assertEquals("12", bar.getClose().toPlainString());
+        assertEquals("12", bar.getHigh().toPlainString());
+    }
+
+    @Test void missingTruncatedOversizeAndWrongHourArchivesFailWithoutInventingBars() throws Exception {
+        PriceArchiveReader reader = new PriceArchiveReader();
+        Path file = root.resolve("prices.json");
+        assertThrows(IOException.class, () -> reader.read(file, 0, 120_000, 4096));
+        Files.writeString(file, "\"60000,1");
+        assertThrows(IOException.class, () -> reader.read(file, 0, 120_000, 4096));
+        Files.writeString(file, tick(60_000, "10", "NORMAL"));
+        assertThrows(IOException.class, () -> reader.read(file, 0, 120_000, 2));
+        assertThrows(IOException.class, () -> reader.read(file, 3_600_000, 7_200_000, 4096));
+    }
+
+    @Test void emptyAndRejectedOnlyArchivesDoNotCreateFlatCandles() throws Exception {
+        Path file = root.resolve("prices.json");
+        Files.writeString(file, tick(60_000, "999", "DISCARD"));
+        assertTrue(new PriceArchiveReader().read(file, 0, 120_000, 4096).bars().isEmpty());
+        Files.writeString(file, "");
+        assertTrue(new PriceArchiveReader().read(file, 0, 120_000, 4096).bars().isEmpty());
+    }
+
+    @Test void failedRecentWindowKeepsReceiptPendingAndHistoricalLaneStillRuns() throws Exception {
+        long hour = System.currentTimeMillis() / 3_600_000 * 3_600_000;
+        archive("XAU-USD", hour - 3_600_000);
+        archive("XAU-USD", hour - 5 * 3_600_000);
+        KlineWriter writer = mock(KlineWriter.class);
+        KlineArchiveMapper receipts = mock(KlineArchiveMapper.class);
+        doThrow(new IllegalStateException("database down")).doNothing().when(writer).write(eq("XAU-USD"), anyList(), eq(true));
+        KlineArchiveRepair repair = new KlineArchiveRepair(writer, receipts, true, root.toString(), 2, 24, 4096);
+        repair.repair();
+        verify(receipts, never()).acknowledge(eq("XAU-USD"), eq(hour - 3_600_000), anyLong(), anyLong(), anyLong(), anyLong());
+        verify(receipts).acknowledge(eq("XAU-USD"), eq(hour - 5 * 3_600_000), anyLong(), anyLong(), anyLong(), anyLong());
+        repair.repair();
+        verify(receipts).acknowledge(eq("XAU-USD"), eq(hour - 3_600_000), anyLong(), anyLong(), anyLong(), anyLong());
+    }
+
+    @Test void persistedReceiptsSurviveSchedulerRecreation() throws Exception {
+        long hour = System.currentTimeMillis() / 3_600_000 * 3_600_000 - 3_600_000;
+        archive("EURUSD", hour);
+        KlineWriter writer = mock(KlineWriter.class);
+        KlineArchiveMapper receipts = mock(KlineArchiveMapper.class);
+        when(receipts.isDone(anyString(), anyLong(), anyLong(), anyLong(), anyLong(), anyLong())).thenReturn(1);
+        new KlineArchiveRepair(writer, receipts, true, root.toString(), 2, 24, 4096).repair();
+        verifyNoInteractions(writer);
+    }
+
+    private void archive(String symbol, long hour) throws IOException {
+        Path directory = Files.createDirectories(root.resolve(symbol));
+        Files.writeString(directory.resolve("price-" + symbol + "-" + hour + ".json"), tick(hour + 60_000, "10", "NORMAL"));
+    }
+
+    private static String tick(long time, String price, String status) {
+        return "\"" + time + "," + price + ",11,source,symbol," + time + "," + status + "\"";
+    }
+}

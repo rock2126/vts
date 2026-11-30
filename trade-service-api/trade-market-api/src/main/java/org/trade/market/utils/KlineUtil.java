@@ -1,81 +1,52 @@
 package org.trade.market.utils;
 
 import org.trade.market.enums.KlineTypeEnum;
-
 import java.time.*;
 import java.time.temporal.TemporalAdjusters;
 
-/**
- * K线工具类型
- */
+/** 所有 K 线边界均为 UTC，区间为 [start, next)。 */
 public class KlineUtil {
+    public static long convertKlineTypeTime(long time, String type) {
+        if (KlineTypeEnum.WEEK1.getCode().equals(type)) return getFirstDayOfWeekTimestamp(time, DayOfWeek.MONDAY);
+        if (KlineTypeEnum.MON1.getCode().equals(type)) return Instant.ofEpochMilli(time).atZone(ZoneOffset.UTC)
+            .withDayOfMonth(1).toLocalDate().atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli();
+        long duration = fixedDuration(type);
+        return Math.floorDiv(time, duration) * duration;
+    }
 
-	/**
-	 * 转换K线类型时间
-	 * @param time
-	 * @param klineType
-	 * @return
-	 */
-	public static long convertKlineTypeTime(long time, String klineType) {
-		long convertTime = 0;
-		if (KlineTypeEnum.MIN1.getCode().equals(klineType)) convertTime = time - time % (60*1000);
-		else if (KlineTypeEnum.MIN5.getCode().equals(klineType)) convertTime = time - time % (60*5*1000);
-		else if (KlineTypeEnum.MIN15.getCode().equals(klineType)) convertTime = time - time % (60*15*1000);
-		else if (KlineTypeEnum.MIN30.getCode().equals(klineType)) convertTime = time - time % (60*30*1000);
-		else if (KlineTypeEnum.MIN60.getCode().equals(klineType)) convertTime = time - time % (60*60*1000);
-		else if (KlineTypeEnum.HOUR4.getCode().equals(klineType)) convertTime = time - time % (60*60*4*1000);
-		else if (KlineTypeEnum.DAY1.getCode().equals(klineType)) convertTime = time - time % (60*60*24*1000);
-		else if (KlineTypeEnum.WEEK1.getCode().equals(klineType)) convertTime = getFirstDayOfWeekTimestamp(time, DayOfWeek.MONDAY);
-		else if (KlineTypeEnum.MON1.getCode().equals(klineType)){
-			// 使用时间戳构建Instant对象, 转换Instant对象到默认时区的LocalDateTime
-			Instant instant = Instant.ofEpochMilli(time);
-			LocalDateTime now = LocalDateTime.ofInstant(instant, ZoneOffset.of("+08:00"));
-			LocalDateTime month = LocalDateTime.of(now.getYear(), now.getMonth(), 1, 0, 0, 0);
-			convertTime = month.toEpochSecond(ZoneOffset.of("+08:00")) * 1000;
-		}
-		return convertTime;
-	}
+    /** 以给定柱的起点计算右边界，月长由该月份决定。 */
+    public static long nextKlineTypeTime(long start, String type) {
+        if (KlineTypeEnum.MON1.getCode().equals(type)) return Instant.ofEpochMilli(start).atZone(ZoneOffset.UTC)
+            .plusMonths(1).toInstant().toEpochMilli();
+        return Math.addExact(start, fixedDuration(type));
+    }
 
-	/**
-	 * K线类型时间差值
-	 * @param klineType
-	 * @return
-	 */
-	public static long klineTypeDifference(String klineType) {
-		long convertTime = 0;
-		if (KlineTypeEnum.MIN1.getCode().equals(klineType)) convertTime = 60*1000;
-		else if (KlineTypeEnum.MIN5.getCode().equals(klineType)) convertTime = 60*5*1000;
-		else if (KlineTypeEnum.MIN15.getCode().equals(klineType)) convertTime = 60*15*1000;
-		else if (KlineTypeEnum.MIN30.getCode().equals(klineType)) convertTime = 60*30*1000;
-		else if (KlineTypeEnum.MIN60.getCode().equals(klineType)) convertTime = 60*60*1000;
-		else if (KlineTypeEnum.HOUR4.getCode().equals(klineType)) convertTime = 60*60*4*1000;
-		else if (KlineTypeEnum.DAY1.getCode().equals(klineType)) convertTime = 60*60*24*1000;
-		else if (KlineTypeEnum.WEEK1.getCode().equals(klineType)) convertTime = 60*60*24*7*1000;
-		else if (KlineTypeEnum.MON1.getCode().equals(klineType)) {
-			// 使用时间戳构建Instant对象, 转换Instant对象到默认时区的LocalDateTime
-			LocalDateTime now = LocalDateTime.now();
-			LocalDateTime nowMonth = LocalDateTime.of(now.getYear(), now.getMonth(), 1, 0, 0, 0);
-			long nowMonTime = nowMonth.toEpochSecond(ZoneOffset.of("+08:00"));
-			LocalDateTime lastMonth = LocalDateTime.of(now.getYear(), now.getMonth().getValue()-1, 1, 0, 0, 0);
-			long lastMonTime = lastMonth.toEpochSecond(ZoneOffset.of("+08:00"));
-			convertTime = (nowMonTime - lastMonTime) * 1000;
-		}
-		return convertTime;
-	}
+    /** 兼容旧调用；月周期使用当前 UTC 月，历史柱应使用 nextKlineTypeTime。 */
+    public static long klineTypeDifference(String type) {
+        long start = convertKlineTypeTime(System.currentTimeMillis(), type);
+        return nextKlineTypeTime(start, type) - start;
+    }
 
-	/**
-	 * 获取时间戳所在周的第一天的时间戳
-	 * @param timestamp 输入时间戳（毫秒）
-	 * @param firstDay 一周的第一天（DayOfWeek.MONDAY或DayOfWeek.SUNDAY等）
-	 * @return 当天00:00:00的时间戳
-	 */
-	public static long getFirstDayOfWeekTimestamp(long timestamp, DayOfWeek firstDay) {
-		return Instant.ofEpochMilli(timestamp)
-			.atZone(ZoneId.systemDefault())
-			.toLocalDate()
-			.with(TemporalAdjusters.previousOrSame(firstDay))
-			.atStartOfDay(ZoneId.systemDefault())
-			.toInstant()
-			.toEpochMilli();
-	}
+    private static long fixedDuration(String type) {
+        for (KlineTypeEnum period : KlineTypeEnum.values()) {
+            if (!period.getCode().equals(type)) continue;
+            return switch (period) {
+                case MIN1 -> 60_000L;
+                case MIN5 -> 300_000L;
+                case MIN15 -> 900_000L;
+                case MIN30 -> 1_800_000L;
+                case MIN60 -> 3_600_000L;
+                case HOUR4 -> 14_400_000L;
+                case DAY1 -> 86_400_000L;
+                case WEEK1 -> 604_800_000L;
+                default -> throw new IllegalArgumentException("VARIABLE_KLINE_PERIOD");
+            };
+        }
+        throw new IllegalArgumentException("UNKNOWN_KLINE_PERIOD");
+    }
+
+    public static long getFirstDayOfWeekTimestamp(long timestamp, DayOfWeek firstDay) {
+        return Instant.ofEpochMilli(timestamp).atZone(ZoneOffset.UTC).toLocalDate()
+            .with(TemporalAdjusters.previousOrSame(firstDay)).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli();
+    }
 }

@@ -43,27 +43,25 @@ public class InitConfig {
 	 */
 	@PostConstruct    // 启动时初始化Ticker
 	public void initTicker(){
-		do {
-			Enumeration<Object> symbols = StaticCacheInfo.tradeSymbolConfMap.keys();
-			while (symbols.hasMoreElements()) {
-				try {
-					String symbol = (String) symbols.nextElement();
-					SymbolKlineEntity symbolKlineLast = symbolKlineService.queryLastKline(symbol, KlineTypeEnum.DAY1.getCode());
-					// 保存 Ticker 到 Redis
-					SymbolNewTickerVO symbolNewTicker = new SymbolNewTickerVO();
-					symbolNewTicker.setSymbol(symbol);
-					symbolNewTicker.setTime(symbolKlineLast.getKlineTime());
-					symbolNewTicker.setOpen(symbolKlineLast.getOpen());
-					symbolNewTicker.setHigh(symbolKlineLast.getHigh());
-					symbolNewTicker.setLow(symbolKlineLast.getLow());
-					symbolNewTicker.setClose(symbolKlineLast.getClose());
-					bladeRedis.getHashOps().put(RedisKey.MARKET_NEW_TICKER, symbol, symbolNewTicker);
-				} catch (Exception e) {
-					log.error("异常 Exception: ", e);
-				}
+		Enumeration<Object> symbols = StaticCacheInfo.tradeSymbolConfMap.keys();
+		while (symbols.hasMoreElements()) {
+			try {
+				String symbol = (String) symbols.nextElement();
+				SymbolKlineEntity symbolKlineLast = symbolKlineService.queryLastKline(symbol, KlineTypeEnum.DAY1.getCode());
+				if (symbolKlineLast == null) continue;
+				// 保存 Ticker 到 Redis
+				SymbolNewTickerVO symbolNewTicker = new SymbolNewTickerVO();
+				symbolNewTicker.setSymbol(symbol);
+				symbolNewTicker.setTime(symbolKlineLast.getKlineTime());
+				symbolNewTicker.setOpen(symbolKlineLast.getOpen());
+				symbolNewTicker.setHigh(symbolKlineLast.getHigh());
+				symbolNewTicker.setLow(symbolKlineLast.getLow());
+				symbolNewTicker.setClose(symbolKlineLast.getClose());
+				bladeRedis.getHashOps().put(RedisKey.MARKET_NEW_TICKER, symbol, symbolNewTicker);
+			} catch (Exception e) {
+				log.error("异常 Exception: ", e);
 			}
-			try { Thread.sleep(3000); } catch (InterruptedException ignored) { }
-		} while (StaticCacheInfo.tradeSymbolConfMap.size() > 0);
+		}
 		log.info("初始化Ticker完成！");
 	}
 
@@ -72,36 +70,33 @@ public class InitConfig {
 	 */
 	@PostConstruct
 	public void initKline() {
-		do {
-			Enumeration<Object> symbols = StaticCacheInfo.tradeSymbolConfMap.keys();
-			while (symbols.hasMoreElements()) {
-				try {
-					String symbol = (String) symbols.nextElement();
-					Thread thread = new Thread(() -> {
-						// 按K线类型遍历
-						for (KlineTypeEnum klineType : KlineTypeEnum.values()) {
-							String redisKey = RedisConfig.KLINE + ":" + symbol + ":" + klineType.getCode();
-							try {
-								// 清理数据
-								bladeRedis.del(redisKey);
-								// 添加新数据
-								List<String> klineList = symbolKlineService.queryKlineHistory(symbol, klineType.getCode(), System.currentTimeMillis(), 500, null, null);
-								for (String klineStr : klineList) {
-									// 时间,开,高,低,收
-									String[] split = klineStr.split(",");
-									bladeRedis.getZSetOps().add(redisKey, klineStr, Double.parseDouble(split[0]));
-								}
-							} catch (Exception e) {
-								log.info("{} 从数据库查询K线并写入缓存异常：{}", redisKey, e.getMessage());
+		Enumeration<Object> symbols = StaticCacheInfo.tradeSymbolConfMap.keys();
+		while (symbols.hasMoreElements()) {
+			try {
+				String symbol = (String) symbols.nextElement();
+				Thread thread = new Thread(() -> {
+					// 按K线类型遍历
+					for (KlineTypeEnum klineType : KlineTypeEnum.values()) {
+						String redisKey = RedisConfig.KLINE + ":" + symbol + ":" + klineType.getCode();
+						try {
+							// 清理数据
+							bladeRedis.del(redisKey);
+							// 添加新数据
+							List<String> klineList = symbolKlineService.queryKlineHistory(symbol, klineType.getCode(), System.currentTimeMillis(), 500, null, null);
+							for (String klineStr : klineList) {
+								// 时间,开,高,低,收
+								String[] split = klineStr.split(",");
+								bladeRedis.getZSetOps().add(redisKey, klineStr, Double.parseDouble(split[0]));
 							}
+						} catch (Exception e) {
+							log.info("{} 从数据库查询K线并写入缓存异常：{}", redisKey, e.getMessage());
 						}
-					});
-					thread.start();
-				} catch (Exception e) {
-					log.error("初始化所有K线异常 Exception: ", e);
-				}
+					}
+				});
+				thread.start();
+			} catch (Exception e) {
+				log.error("初始化所有K线异常 Exception: ", e);
 			}
-			try { Thread.sleep(3000); } catch (InterruptedException ignored) { }
-		} while (StaticCacheInfo.tradeSymbolConfMap.size() > 0);
+		}
 	}
 }

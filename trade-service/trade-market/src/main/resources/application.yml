@@ -14,6 +14,9 @@ server:
 # 扩大 @Async 线程池，避免高频行情推送时任务被拒绝
 spring:
   task:
+    scheduling:
+      pool:
+        size: 4 # 归档修复、M1重建、分钟统计与报价落盘分别获得调度线程
     execution:
       pool:
         core-size: 10
@@ -40,3 +43,27 @@ xxl:
   job:
     executor:
       port: 20030
+
+# K线自动修复：发布前先执行 deploy/sql/20261130_kline_repair.sql。
+market:
+  kline:
+    price-root: ${MARKET_PRICE_ROOT:/price}
+    repair:
+      enabled: ${MARKET_KLINE_REPAIR_ENABLED:true}
+      interval-ms: 60000
+      initial-delay-ms: 15000
+      files-per-direction: 2
+      recheck-hours: 24
+      max-file-bytes: 67108864
+    # 未配置并核验历史时间语义前不开启；凭据复用现有数据源配置。
+    mt5-history:
+      enabled: ${MARKET_MT5_HISTORY_ENABLED:false}
+      window-minutes: 500
+      timeout-millis: 15000
+      interval-ms: 1000
+      initial-delay-ms: 30000
+      datasource: mt51
+      from: "2024-11-30T00:00:00Z"
+      timestamp-zone: ${MARKET_MT5_HISTORY_TIMESTAMP_ZONE:}
+      calendar-zone: ${MARKET_MT5_HISTORY_CALENDAR_ZONE:}
+      routes: [] # 空列表时使用 mt51 已解析且存在于服务器目录的全部订阅映射

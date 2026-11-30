@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.market.mapper.KlineRebuildMapper">
+    <select id="symbols" resultType="java.lang.String">
+        SELECT DISTINCT symbol FROM market_symbol_kline
+        WHERE symbol &gt; #{after} AND kline_type='1min' ORDER BY symbol LIMIT 20
+    </select>
+    <insert id="initialize">
+        INSERT INTO market_kline_rebuild_progress(symbol,backward_cursor,forward_cursor,next_recheck)
+        VALUES(#{symbol},#{anchor},#{anchor},#{anchor}+86400000) ON DUPLICATE KEY UPDATE symbol=VALUES(symbol)
+    </insert>
+    <select id="cursor" resultType="java.lang.Long">
+        SELECT <choose><when test="forward">forward_cursor</when><otherwise>backward_cursor</otherwise></choose>
+        FROM market_kline_rebuild_progress WHERE symbol=#{symbol}
+    </select>
+    <select id="minutes" resultType="org.trade.market.entity.SymbolKlineEntity">
+        SELECT id,symbol,kline_type AS klineType,kline_time AS klineTime,`open`,high,low,`close`
+        FROM market_symbol_kline WHERE symbol=#{symbol} AND kline_type='1min' AND kline_time &lt; #{end}
+        <choose>
+            <when test="forward">AND kline_time &gt;= #{cursor} ORDER BY kline_time ASC</when>
+            <otherwise>AND kline_time &lt; #{cursor} ORDER BY kline_time DESC</otherwise>
+        </choose>
+        LIMIT 500
+    </select>
+    <update id="advance">
+        UPDATE market_kline_rebuild_progress
+        <choose>
+            <when test="forward">SET forward_cursor=#{next} WHERE symbol=#{symbol} AND forward_cursor=#{expected}</when>
+            <otherwise>SET backward_cursor=#{next} WHERE symbol=#{symbol} AND backward_cursor=#{expected}</otherwise>
+        </choose>
+    </update>
+    <update id="restartHistory">
+        UPDATE market_kline_rebuild_progress SET backward_cursor=#{anchor},next_recheck=#{now}+86400000
+        WHERE symbol=#{symbol} AND backward_cursor=#{expected} AND next_recheck &lt;= #{now}
+    </update>
+</mapper>

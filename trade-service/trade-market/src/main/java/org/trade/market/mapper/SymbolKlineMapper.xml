@@ -52,4 +52,71 @@
         order by kline_time desc limit #{size}
     </select>
 
+    <insert id="ensureWriteLock">
+        INSERT INTO market_kline_write_lock(symbol) VALUES(#{symbol}) ON DUPLICATE KEY UPDATE symbol=VALUES(symbol)
+    </insert>
+    <select id="lockSymbol" resultType="java.lang.String">
+        SELECT symbol FROM market_kline_write_lock WHERE symbol=#{symbol} FOR UPDATE
+    </select>
+    <insert id="upsertBar">
+        INSERT INTO market_symbol_kline(symbol,kline_type,kline_time,`open`,high,low,`close`)
+        VALUES(#{symbol},#{type},#{bar.timestamp},#{bar.open},#{bar.high},#{bar.low},#{bar.close})
+        ON DUPLICATE KEY UPDATE
+        <choose>
+            <when test="onlyMissing">id=id</when>
+            <otherwise>`open`=VALUES(`open`),high=VALUES(high),low=VALUES(low),`close`=VALUES(`close`)</otherwise>
+        </choose>
+    </insert>
+    <sql id="aggregateRange">
+        symbol=#{symbol} AND kline_type=#{type} AND kline_time &gt;= #{from} AND kline_time &lt; #{to}
+    </sql>
+    <select id="aggregateBars" resultMap="symbolKlineResultMap">
+        SELECT
+          (SELECT `open` FROM market_symbol_kline WHERE <include refid="aggregateRange"/>
+           ORDER BY kline_time ASC LIMIT 1) AS `open`,
+          MAX(high) AS high, MIN(low) AS low,
+          (SELECT `close` FROM market_symbol_kline WHERE <include refid="aggregateRange"/>
+           ORDER BY kline_time DESC LIMIT 1) AS `close`
+        FROM market_symbol_kline WHERE <include refid="aggregateRange"/>
+    </select>
+    <select id="latestBar" resultMap="symbolKlineResultMap">
+        SELECT * FROM market_symbol_kline WHERE symbol=#{symbol} AND kline_type=#{type}
+        ORDER BY kline_time DESC LIMIT 1
+    </select>
+    <update id="repairInvalidMinute">
+        UPDATE market_symbol_kline SET `open`=#{bar.open},high=#{bar.high},low=#{bar.low},`close`=#{bar.close}
+        WHERE symbol=#{symbol} AND kline_type='1min' AND kline_time=#{bar.timestamp}
+          AND (`open` IS NULL OR high IS NULL OR low IS NULL OR `close` IS NULL
+               OR low &lt;= 0 OR high &lt; GREATEST(`open`,`close`) OR low &gt; LEAST(`open`,`close`))
+    </update>
+    <update id="markHistoryMinute">
+        UPDATE market_symbol_kline SET history_source_identity=#{identity}
+        WHERE symbol=#{symbol} AND kline_type='1min' AND kline_time=#{time}
+    </update>
+    <sql id="historyRange">
+        symbol=#{symbol} AND kline_type=#{type} AND history_source_identity=#{identity}
+        AND kline_time &gt;= #{from} AND kline_time &lt; #{to}
+    </sql>
+    <select id="aggregateHistoryBars" resultMap="symbolKlineResultMap">
+        SELECT
+          (SELECT `open` FROM market_symbol_kline WHERE <include refid="historyRange"/>
+           ORDER BY kline_time ASC LIMIT 1) AS `open`,
+          MAX(high) AS high, MIN(low) AS low,
+          (SELECT `close` FROM market_symbol_kline WHERE <include refid="historyRange"/>
+           ORDER BY kline_time DESC LIMIT 1) AS `close`
+        FROM market_symbol_kline WHERE <include refid="historyRange"/>
+    </select>
+    <update id="markHistoryParent">
+        UPDATE market_symbol_kline SET history_source_identity=#{identity},history_covered_until=#{coveredUntil}
+        WHERE symbol=#{symbol} AND kline_type=#{type} AND kline_time=#{time}
+    </update>
+    <select id="historyDayReady" resultType="java.lang.Boolean">
+        SELECT CASE WHEN NOT EXISTS (
+            SELECT 1 FROM market_symbol_kline WHERE symbol=#{symbol} AND kline_type='1min'
+              AND history_source_identity=#{identity} AND kline_time &gt;= #{from} AND kline_time &lt; #{to}
+        ) OR EXISTS (
+            SELECT 1 FROM market_symbol_kline WHERE symbol=#{symbol} AND kline_type='1day'
+              AND history_source_identity=#{identity} AND kline_time=#{from} AND history_covered_until &gt;= #{to}
+        ) THEN 1 ELSE 0 END
+    </select>
 </mapper>

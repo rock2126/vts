@@ -1,108 +1,83 @@
 package org.trade.market.job;
 
 import lombok.extern.slf4j.Slf4j;
-import org.springblade.core.tool.utils.FileUtil;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
-import org.trade.market.service.IKlineService;
-
-import java.io.File;
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.Enumeration;
+import java.nio.file.*;
 import java.util.LinkedList;
-import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * 批量保存报价
- */
+/** 每 5 秒持久化已完成的报价分片；失败保留分片，追加与移除使用同一 key 的互斥计算。 */
 @Slf4j
 @Component
 public class BatchSavePriceCron {
+    public static final ConcurrentHashMap<String, LinkedList<String>> savePriceMap = new ConcurrentHashMap<>();
+    private final Path root;
 
-	@Autowired
-	private IKlineService klineService;
+    public BatchSavePriceCron(@Value("${market.kline.price-root:/price}") String root) {
+        this.root = Path.of(root).toAbsolutePath().normalize();
+    }
 
-	// 保存报价
-	public static ConcurrentHashMap<String, LinkedList<String>> savePriceMap = new ConcurrentHashMap<>();
-	/** 每5秒分类保存 */
-	public static void addPriceMap(String symbol, long timestamp, String priceStr) {
-		if (priceStr != null) {
-			long keyTime = timestamp - (timestamp % 5000);
-			savePriceMap.compute(symbol + "-" + keyTime, (key, innerSet) -> {
-				if (innerSet == null) { innerSet = new LinkedList<String>(); }
-				innerSet.add(priceStr);
-				return innerSet; // 返回更新后的内层Map
-			});
-		}
-	}
+    public static void addPriceMap(String symbol, long timestamp, String price) {
+        if (price == null) return;
+        long bucket = timestamp - timestamp % 5000;
+        savePriceMap.compute(symbol + "-" + bucket, (key, values) -> {
+            if (values == null) values = new LinkedList<>();
+            values.add(price);
+            return values;
+        });
+    }
 
-	/**
-	 * 批量保存报价
-	 */
-	@Scheduled(cron = "0,5,10,15,20,25,30,35,40,45,50,55 * * * * ?")	// 指定每5秒批量保存报价数据
-	public void countMinKline(){
-		// 批量保存数据
-		long nowTimestamp = System.currentTimeMillis() + 1000; // 避免出现2025-05-14 18:29:49.999错误，加1秒
-		long saveTime = nowTimestamp - (nowTimestamp % 5000) - 5000;
-		Enumeration<String> keys = savePriceMap.keys();
-		List<String> savePriceKey = new ArrayList<>();
-		while (keys.hasMoreElements()) {
-			String key = keys.nextElement();
-			try {
-				String[] keySplit = key.split("-");
-				if (keySplit.length == 2) {
-					String symbol = keySplit[0];
-					long keyTime = Long.parseLong(keySplit[1]);
+    @Scheduled(cron = "0/5 * * * * ?")
+    public void countMinKline() {
+        long end = System.currentTimeMillis() / 5000 * 5000;
+        for (String key : savePriceMap.keySet()) {
+            int separator = key.lastIndexOf('-');
+            if (separator <= 0) continue;
+            try {
+                long timestamp = Long.parseLong(key.substring(separator + 1));
+                if (timestamp >= end) continue;
+                String symbol = key.substring(0, separator);
+                long hour = timestamp / 3_600_000 * 3_600_000;
+                savePriceMap.computeIfPresent(key, (ignored, values) -> {
+                    try {
+                        append(symbol, hour, String.join(",", values));
+                        return null;
+                    } catch (IOException failure) {
+                        log.error("报价归档失败，保留分片 key={}", key, failure);
+                        return values;
+                    }
+                });
+            } catch (RuntimeException failure) { log.error("报价分片处理失败 key={}", key, failure); }
+        }
+    }
 
-					// 保存完成并清理之前数据
-					if (keyTime <= saveTime) {
-						LinkedList<String> prices = savePriceMap.get(key);
-						if (prices.size() > 0) {
-							// 将数据写入文件
-							long fileTime = keyTime - (keyTime % (60*60*1000));
-							String filePath = "/price/" + symbol + "/price-" + symbol + "-" + fileTime + ".json";
-							String priceStr = String.join(",", prices);
-							boolean isCreate = createFileIfNotExists(filePath);
-							if (!isCreate) priceStr = "," + String.join(",", prices);
-							FileUtil.writeToFile(new File(filePath), priceStr, StandardCharsets.UTF_8, true);
-							savePriceKey.add(symbol);
-						}
-						savePriceMap.remove(key);
-					}
-				}
-			} catch (Exception e) {
-				log.error("批量保存{}报价异常：", key, e);
-			}
-		}
-		log.info("【{}】 {} 批量保存报价成功！", saveTime, String.join(", ", savePriceKey));
-	}
-
-	/**
-	 * 检查创建目录和文件
-	 * @param filePath
-	 * @throws IOException
-	 */
-	public boolean createFileIfNotExists(String filePath) throws IOException {
-		boolean isCreate = false;
-		Path path = Paths.get(filePath);
-		// 创建父目录（如果不存在）
-		if (path.getParent() != null && !Files.exists(path.getParent())) {
-			Files.createDirectories(path.getParent());
-			isCreate = true;
-		}
-		// 创建文件（如果不存在）
-		if (!Files.exists(path)) {
-			Files.createFile(path);
-			isCreate = true;
-		}
-		return isCreate;
-	}
-
+    private void append(String symbol, long hour, String values) throws IOException {
+        if (values.isEmpty()) return;
+        Path directory = root.resolve(symbol).normalize();
+        if (!root.equals(directory.getParent()) || symbol.contains("/") || symbol.contains("\\")) {
+            throw new IOException("INVALID_ARCHIVE_SYMBOL");
+        }
+        Files.createDirectories(directory);
+        Path file = directory.resolve("price-" + symbol + "-" + hour + ".json");
+        try (FileChannel channel = FileChannel.open(file, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
+             var lock = channel.lock()) {
+            long originalSize = channel.size();
+            try {
+                channel.position(originalSize);
+                ByteBuffer bytes = StandardCharsets.UTF_8.encode((originalSize == 0 ? "" : ",") + values);
+                while (bytes.hasRemaining()) channel.write(bytes);
+                channel.force(false);
+            } catch (IOException failure) {
+                channel.truncate(originalSize);
+                channel.force(false);
+                throw failure;
+            }
+        }
+    }
 }
