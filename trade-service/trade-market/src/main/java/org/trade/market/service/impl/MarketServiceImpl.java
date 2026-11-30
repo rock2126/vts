@@ -126,9 +126,12 @@ public class MarketServiceImpl implements IMarketService {
 									String quotationConf = symbolInfoJson.getString("quotationConf"); // 报价过滤配置
 
 									// 报价信息分发，判断报价延迟，切换行情源
-									String[] split = dataSourceSymbol.split("-");
-									String datasource = split[0];
-									String dsSymbol = split[1];
+									String[] split = dataSourceSymbol.split("-", 2);
+									String actualSymbol = symbolDepthDTO.getSymbol();
+									boolean exactSource = actualSymbol != null && dataSourceSymbol.endsWith("-" + actualSymbol);
+									// MT5携带完整合约名，行情源编码或合约后缀含连字符时也能正确拆分。
+									String datasource = exactSource ? dataSourceSymbol.substring(0, dataSourceSymbol.length() - actualSymbol.length() - 1) : split[0];
+									String dsSymbol = exactSource ? actualSymbol : split[1];
 									Integer sort = StaticCacheInfo.dsSortMap.get(datasource);
 									if (sort != null) {
 										Integer symbolSort = StaticCacheInfo.symbolDsSortMap.get(symbol);
@@ -216,6 +219,13 @@ public class MarketServiceImpl implements IMarketService {
 			.append(",").append(priceDiscardReason.name()).append("\"");
 		String dataInfo = dataSb.toString();
 		BatchSavePriceCron.addPriceMap(symbol, timestamp, dataInfo);
+	}
+
+	@Override
+	public void refreshSymbolSubscriptions(String datasource, List<String> symbols) {
+		StaticCacheInfo.dsSymbolListMap.put(datasource, List.copyOf(symbols));
+		datasourceService.clearOrUpdateRedisDsSubSymbol();
+		log.info("MT5合约目录已更新，datasource={}, symbols={}", datasource, symbols.size());
 	}
 
 	/**

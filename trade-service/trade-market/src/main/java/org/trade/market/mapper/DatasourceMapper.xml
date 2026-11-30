@@ -36,7 +36,8 @@
             COALESCE(dsa.subscribe, dsa.alias, vsp.sub_symbol, vsp.symbol) as sub_symbol,
             COALESCE(dsa.alias, vsp.sub_symbol, vsp.symbol) as sub_alias,
             COALESCE(vsp.sub_symbol, vsp.symbol) as ds_alias,
-            vsp.symbol, vsp.symbol_path
+            vsp.symbol, vsp.symbol_path,
+            CASE WHEN dsa.id IS NOT NULL OR vsp.sub_symbol IS NOT NULL THEN 1 ELSE 0 END AS explicit_mapping
         from (
             SELECT td.*, substring_index(substring_index(td.symbols, ',', b.help_topic_id + 1), ',', -1) AS symbol_path_str
             FROM market_datasource td

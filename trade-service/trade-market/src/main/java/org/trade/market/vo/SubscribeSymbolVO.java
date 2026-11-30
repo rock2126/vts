@@ -46,5 +46,7 @@ public class SubscribeSymbolVO implements Serializable {
 	@Schema(description = "交易品种文件夹路径")
 	private String symbolPath;
 
+	/** 行情源或平台品种上已显式指定合约名，自动匹配不得覆盖。 */
+	private Boolean explicitMapping;
 
 }

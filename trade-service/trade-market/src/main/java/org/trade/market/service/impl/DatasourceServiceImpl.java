@@ -280,19 +280,43 @@ public class DatasourceServiceImpl extends ServiceImpl<DatasourceMapper, Datasou
 	 * 清理并更新 Redis 中的行情源订阅交易品种行情信息
 	 */
 	@Override
-	public void clearOrUpdateRedisDsSubSymbol() {
-		// 清理
-		bladeRedis.del(RedisKey.MARKET_DATASOURCE_SUBSCRIBE);
+	public synchronized void clearOrUpdateRedisDsSubSymbol() {
 		// 保存
 		List<SubscribeSymbolVO> subscribeSymbolList = baseMapper.subscribeSymbol(null);
 		ConcurrentHashMap<String, List<String>> subSymbolMap = new ConcurrentHashMap<>();
 		for (SubscribeSymbolVO subscribeSymbol : subscribeSymbolList) {
-			String dsSymbol = subscribeSymbol.getDatasource() + "-" + subscribeSymbol.getSubSymbol();
+			String actualSymbol = subscribeSymbol.getSubSymbol();
+			DatasourceEntity source = StaticCacheInfo.dsConfMap.get(subscribeSymbol.getDatasource());
+			if (source != null && source.getDsType() == MarketDsEnum.MT5) {
+				actualSymbol = org.trade.market.util.Mt5SymbolResolver.resolve(subscribeSymbol.getSymbol(), actualSymbol,
+					Boolean.TRUE.equals(subscribeSymbol.getExplicitMapping()), StaticCacheInfo.dsSymbolListMap.get(subscribeSymbol.getDatasource()));
+				if (actualSymbol == null) {
+					log.warn("MT5合约缺失或候选不唯一，请配置映射，datasource={}, symbol={}", subscribeSymbol.getDatasource(), subscribeSymbol.getSymbol());
+					continue;
+				}
+			}
+			String dsSymbol = subscribeSymbol.getDatasource() + "-" + actualSymbol;
 			List<String> tradeSymbols = subSymbolMap.containsKey(dsSymbol) ? subSymbolMap.get(dsSymbol) : new ArrayList<>();
 			tradeSymbols.add(subscribeSymbol.getSymbol());
 			subSymbolMap.put(dsSymbol, tradeSymbols);
 		}
-		bladeRedis.getHashOps().putAll(RedisKey.MARKET_DATASOURCE_SUBSCRIBE, subSymbolMap);
+		// 先构建完整订阅表，再原子替换，避免查询失败或重连时清空在线路由。
+		if (subSymbolMap.isEmpty()) bladeRedis.del(RedisKey.MARKET_DATASOURCE_SUBSCRIBE);
+		else {
+			String stage = RedisKey.MARKET_DATASOURCE_SUBSCRIBE + ":stage:" + java.util.UUID.randomUUID();
+			try {
+				bladeRedis.getHashOps().putAll(stage, subSymbolMap);
+				bladeRedis.getRedisTemplate().expire(stage, java.time.Duration.ofMinutes(2));
+				String script = "if redis.call('HLEN',KEYS[1]) ~= tonumber(ARGV[1]) then return 0 end "
+					+ "redis.call('RENAME',KEYS[1],KEYS[2]); redis.call('PERSIST',KEYS[2]); return 1";
+				Long published = bladeRedis.getStringRedisTemplate().execute(
+					new org.springframework.data.redis.core.script.DefaultRedisScript<>(script, Long.class),
+					java.util.List.of(stage, RedisKey.MARKET_DATASOURCE_SUBSCRIBE), Integer.toString(subSymbolMap.size()));
+				org.springframework.util.Assert.isTrue(Long.valueOf(1).equals(published), "订阅映射发布失败，保留原缓存");
+			} finally {
+				try { bladeRedis.del(stage); } catch (RuntimeException e) { log.warn("订阅映射临时缓存清理失败，将由TTL清理"); }
+			}
+		}
 		// 订阅品种信息
 		StaticCacheInfo.subscribeSymbolMap = subSymbolMap;
 

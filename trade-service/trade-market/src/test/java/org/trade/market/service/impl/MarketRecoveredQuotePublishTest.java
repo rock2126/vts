@@ -21,7 +21,7 @@ import static org.mockito.Mockito.*;
 class MarketRecoveredQuotePublishTest {
     @Test void stablePreviouslyDiscardedPriceIsCachedAndPublishedImmediatelyAfterRecovery() throws Exception {
         String symbol = "S" + UUID.randomUUID().toString().replace("-", "");
-        String source = "synthetic", key = source + "-" + symbol;
+        String source = "synthetic-mt5", key = source + "-" + symbol;
         String config = "{\"discard\":1000,\"discardRecovery\":{\"enabled\":true,\"maxSpreadPoints\":500}}";
         MarketServiceImpl service = new MarketServiceImpl();
         BladeRedis redis = mock(BladeRedis.class, RETURNS_DEEP_STUBS);
@@ -36,10 +36,10 @@ class MarketRecoveredQuotePublishTest {
         StaticCacheInfo.tradeAccountGroupConfMap.put(symbol + "-1",
             "{\"spreadConf\":{\"type\":\"float\",\"float\":{\"buy\":0,\"sell\":0}}}");
         try {
-            service.sendPriceBook(book(key, "100"));
+            service.sendPriceBook(book(key, symbol, "100"));
             String previous = StaticCacheInfo.lastDsPriceMap.get(key);
             assertNotNull(previous);
-            service.sendPriceBook(book(key, "102"));
+            service.sendPriceBook(book(key, symbol, "102"));
             assertEquals(previous, StaticCacheInfo.lastDsPriceMap.get(key));
 
             // 使用明确的接收时间准备4条连续报价，第5条走完整缓存和消息发布链路。
@@ -51,7 +51,7 @@ class MarketRecoveredQuotePublishTest {
             for (int i = 0; i < 4; i++) assertEquals(PriceDiscardReasonEnum.DISCARD,
                 filter.invoke(service, symbol, source, start + i * 500,
                     new BigDecimal("102.2"), new BigDecimal("102"), config, new BigDecimal("0.001")));
-            service.sendPriceBook(book(key, "102"));
+            service.sendPriceBook(book(key, symbol, "102"));
 
             ArgumentCaptor<SymbolPriceDTO> price = ArgumentCaptor.forClass(SymbolPriceDTO.class);
             verify(publisher, times(2)).price(price.capture());
@@ -80,9 +80,9 @@ class MarketRecoveredQuotePublishTest {
         return field;
     }
 
-    private SymbolDepthDTO book(String source, String bid) {
+    private SymbolDepthDTO book(String source, String symbol, String bid) {
         BigDecimal price = new BigDecimal(bid);
-        return new SymbolDepthDTO(1L, source, null, null,
+        return new SymbolDepthDTO(1L, source, symbol, null,
             List.of(new DepthDataDTO(price.add(new BigDecimal("0.2")), BigDecimal.ONE)),
             List.of(new DepthDataDTO(price, BigDecimal.ONE)));
     }

@@ -130,6 +130,7 @@ public class Mt5MarketServiceImpl implements IDsMarketService {
 		Mt5ConnectStart.marketMap.remove(datasource);
 		Mt5ConnectStart.infoMap.remove(datasource);
 		Mt5ReconnectCron.syncTimeMap.remove(datasource);
+		StaticCacheInfo.dsSymbolListMap.remove(datasource);
 	}
 
 	/**
@@ -212,9 +213,9 @@ public class Mt5MarketServiceImpl implements IDsMarketService {
 				while (subKeys.hasMoreElements()) {
 					String subKey = subKeys.nextElement();
 					try {
-						String[] split = subKey.split("-");
-						if (split.length == 2 && split[0].equals(datasource)) {
-							String symbol = split[1];
+						String prefix = datasource + "-";
+						if (subKey.startsWith(prefix)) {
+							String symbol = subKey.substring(prefix.length());
 							if (isSubscribe) mt5API.Subscribe(symbol);	// 订阅交易品种
 							else mt5API.Unsubscribe(symbol);	// 取消订阅交易品种
 							subscribeStr.append(symbol).append(", ");
@@ -241,6 +242,11 @@ public class Mt5MarketServiceImpl implements IDsMarketService {
 		try {
 			MT5API api = Mt5ConnectStart.getInstanceApi(mt5ConnectInfo);
 			if (api != null) {
+				// 完成MT5全量同步后，按本服务器合约目录匹配订阅名，不依赖券商或固定编码。
+				if (api.Symbols.Infos != null) {
+					List<String> symbols = Arrays.stream(api.Symbols.Infos).map(info -> info.Name).filter(Objects::nonNull).toList();
+					marketService.refreshSymbolSubscriptions(datasource, symbols);
+				}
 				api.OnQuote.addListener(new OnQuote() {
 					@Override
 					public void invoke(MT5API sender, Quote quote) {
@@ -252,12 +258,12 @@ public class Mt5MarketServiceImpl implements IDsMarketService {
 							try {
 								// 将时间转换为时间戳, 根据数据源转换时间戳
 								long timestamp = quote.Time.toInstant(ZoneOffset.of("+8")).toEpochMilli();
-								// 发送价格到MQTT
+								// 将原生MT5报价交给行情服务，按平台品种配置过滤并转发。
 								List<DepthDataDTO> asks = new ArrayList<>();
 								asks.add(new DepthDataDTO(new BigDecimal(String.valueOf(quote.Ask)), new BigDecimal(String.valueOf(quote.Volume))));
 								List<DepthDataDTO> bids = new ArrayList<>();
 								bids.add(new DepthDataDTO(new BigDecimal(String.valueOf(quote.Bid)), new BigDecimal(String.valueOf(quote.Volume))));
-								marketService.sendPriceBook(new SymbolDepthDTO(timestamp, datasource + "-" + quote.Symbol, null, null, asks, bids));
+								marketService.sendPriceBook(new SymbolDepthDTO(timestamp, datasource + "-" + quote.Symbol, quote.Symbol, null, asks, bids));
 							} catch (Exception e) {
 								log.error("异常 Exception: ", e);
 							}
