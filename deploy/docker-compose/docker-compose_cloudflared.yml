@@ -1,0 +1,29 @@
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: vts-cloudflared
+    restart: unless-stopped
+    user: "${CLOUDFLARED_UID:-501}:${CLOUDFLARED_GID:-20}"
+    command: tunnel --no-autoupdate run --token-file /run/secrets/tunnel-token
+    volumes:
+      - type: bind
+        source: ${CLOUDFLARED_TOKEN_FILE:-/Users/a1/.cloudflared/vts-tunnel.token}
+        target: /run/secrets/tunnel-token
+        read_only: true
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - vts_dev_net
+
+networks:
+  vts_dev_net:
+    external: true
+    name: vts_dev_net
