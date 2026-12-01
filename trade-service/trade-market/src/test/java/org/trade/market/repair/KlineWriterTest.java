@@ -364,6 +364,29 @@ class KlineWriterTest {
         assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM market_symbol_kline WHERE kline_type='1min' AND kline_time=180000",Integer.class));
     }
 
+    @Test void archiveRecheckDoesNotUpsertAnAlreadyValidMinute() {
+        writer.write("EURUSD",List.of(bar(0,"11")),false);
+        SymbolKlineMapper observed = spy(mapper);
+        var subject = new KlineWriter(observed, redis, transactions, locks);
+        subject.write("EURUSD",List.of(bar(0,"100")),true);
+        verify(observed, never()).repairInvalidMinute(anyString(), any());
+        verify(observed, never()).upsertBar(anyString(), eq("1min"), any(), anyBoolean());
+        assertPrice("11",mapper.latestBar("EURUSD","5min").getClose());
+    }
+
+    @Test void deadlockReplaysWholeTransactionAndPublishesOnlyAfterCommit() {
+        SymbolKlineMapper observed = spy(mapper);
+        var deadlock = new org.springframework.dao.CannotAcquireLockException("deadlock",
+            new java.sql.SQLException("transaction rolled back", "40001", 1213));
+        doThrow(deadlock).doCallRealMethod().when(observed).aggregateBars(anyString(), anyString(), anyLong(), anyLong());
+        var subject = new KlineWriter(observed, redis, transactions, locks);
+        subject.write("EURUSD",List.of(bar(0,"15")),true);
+        verify(observed, times(2)).lockSymbol("EURUSD");
+        verify(observed, times(2)).upsertBar(eq("EURUSD"), eq("1min"), any(), eq(true));
+        verify(hash, times(1)).put(anyString(), eq("EURUSD"), any());
+        assertPrice("15",mapper.latestBar("EURUSD","5min").getClose());
+    }
+
     private void seedHistoryMinute(long time,String price) {
         jdbc.update("INSERT INTO market_symbol_kline(symbol,kline_type,kline_time,`open`,high,low,`close`,history_source_identity) VALUES('EURUSD','1min',?,?,?,?,?,'source')",
             time,new BigDecimal(price),new BigDecimal(price),new BigDecimal(price),new BigDecimal(price));

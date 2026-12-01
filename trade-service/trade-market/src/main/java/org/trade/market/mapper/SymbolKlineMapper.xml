@@ -141,6 +141,12 @@
         SELECT * FROM market_symbol_kline k WHERE symbol=#{symbol} AND kline_type=#{type} AND <include refid="visibleMinute"/>
         ORDER BY kline_time DESC LIMIT 1
     </select>
+    <select id="validMinuteTimes" resultType="java.lang.Long">
+        SELECT kline_time FROM market_symbol_kline
+        WHERE symbol=#{symbol} AND kline_type='1min' AND kline_time IN
+        <foreach collection="times" item="time" open="(" separator="," close=")">#{time}</foreach>
+        AND low &gt; 0 AND `open` BETWEEN low AND high AND `close` BETWEEN low AND high
+    </select>
     <update id="repairInvalidMinute">
         UPDATE market_symbol_kline SET `open`=#{bar.open},high=#{bar.high},low=#{bar.low},`close`=#{bar.close},
             first_tick_ms=#{bar.firstTick},last_tick_ms=#{bar.lastTick}

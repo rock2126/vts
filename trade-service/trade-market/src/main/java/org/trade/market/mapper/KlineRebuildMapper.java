@@ -15,5 +15,5 @@ public interface KlineRebuildMapper {
                 @Param("expected") long expected, @Param("next") long next);
     /** 历史扫描完成后每天重查一轮，以发现随后导入/删除的本地数据。 */
     int restartHistory(@Param("symbol") String symbol, @Param("expected") long expected,
-                       @Param("anchor") long anchor, @Param("now") long now);
+                       @Param("anchor") long anchor, @Param("now") long now, @Param("recheckAt") long recheckAt);
 }

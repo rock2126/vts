@@ -30,7 +30,7 @@
         </choose>
     </update>
     <update id="restartHistory">
-        UPDATE market_kline_rebuild_progress SET backward_cursor=#{anchor},next_recheck=#{now}+86400000
+        UPDATE market_kline_rebuild_progress SET backward_cursor=#{anchor},next_recheck=#{recheckAt}
         WHERE symbol=#{symbol} AND backward_cursor=#{expected} AND next_recheck &lt;= #{now}
     </update>
 </mapper>

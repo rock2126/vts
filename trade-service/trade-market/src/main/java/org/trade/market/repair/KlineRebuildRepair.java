@@ -48,7 +48,10 @@ public class KlineRebuildRepair {
             if (cursor == null) throw new IllegalStateException("MISSING_REBUILD_PROGRESS");
             var rows = mapper.minutes(symbol, cursor, end, forward);
             if (rows.isEmpty()) {
-                if (!forward) mapper.restartHistory(symbol, cursor, end, System.currentTimeMillis());
+                if (!forward) {
+                    long now = System.currentTimeMillis();
+                    mapper.restartHistory(symbol, cursor, end, now, now + java.time.Duration.ofDays(1).toMillis());
+                }
                 return;
             }
             var bars = rows.stream().map(row -> new SaveKlineVO(row.getKlineTime(), row.getOpen(),

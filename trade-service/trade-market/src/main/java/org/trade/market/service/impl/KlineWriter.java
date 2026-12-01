@@ -3,6 +3,10 @@ package org.trade.market.service.impl;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import java.sql.SQLException;
+import java.util.concurrent.ThreadLocalRandom;
 import org.springblade.core.redis.cache.BladeRedis;
 import org.springblade.common.constant.RedisKey;
 import org.trade.market.conf.RedisConfig;
@@ -35,6 +39,8 @@ public class KlineWriter {
         this.mapper = mapper;
         this.redis = redis;
         this.transaction = new TransactionTemplate(manager);
+        // 同品种由数据库锁行串行化。其他品种无需持有本事务扫描时的间隙锁。
+        this.transaction.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
     }
 
     private Mt5HistoryProperties historyProperties;
@@ -80,10 +86,13 @@ public class KlineWriter {
     }
 
     private void persist(String symbol, List<SaveKlineVO> bars, boolean onlyMissing, boolean mergeTicks) {
-        transaction.executeWithoutResult(status -> {
+        writeTransaction(() -> {
             mapper.ensureWriteLock(symbol);
             mapper.lockSymbol(symbol);
             var coverage = historyMapper == null ? null : historyMapper.progress(symbol);
+            Set<Long> validMinutes = onlyMissing && !bars.isEmpty()
+                ? new HashSet<>(mapper.validMinuteTimes(symbol, bars.stream().map(SaveKlineVO::getTimestamp).toList()))
+                : Collections.emptySet();
             List<SaveKlineVO> changed = new ArrayList<>();
             for (SaveKlineVO bar : bars) {
                 // Historical source owns confirmed minutes; late local ticks cannot replace them.
@@ -91,9 +100,11 @@ public class KlineWriter {
                         && bar.getTimestamp() < coverage.getForwardCursor()) continue;
                 if (mergeTicks) {
                     mapper.mergeTicks(symbol, bar);
-                } else {
-                    if (onlyMissing) mapper.repairInvalidMinute(symbol, bar);
-                    mapper.upsertBar(symbol, KlineTypeEnum.MIN1.getCode(), bar, onlyMissing);
+                } else if (!onlyMissing) {
+                    mapper.upsertBar(symbol, KlineTypeEnum.MIN1.getCode(), bar, false);
+                } else if (validMinutes.add(bar.getTimestamp()) && mapper.repairInvalidMinute(symbol, bar) == 0) {
+                    // 合法分钟只参与父柱重算，避免对同一主键页反复执行空更新。
+                    mapper.upsertBar(symbol, KlineTypeEnum.MIN1.getCode(), bar, true);
                 }
                 changed.add(bar);
             }
@@ -145,7 +156,7 @@ public class KlineWriter {
                 throw new IllegalArgumentException("INVALID_HISTORY_MINUTE");
         }
         withLock(route.getSymbol(), () -> {
-            transaction.executeWithoutResult(status -> {
+            writeTransaction(() -> {
                 mapper.ensureWriteLock(route.getSymbol());
                 mapper.lockSymbol(route.getSymbol());
                 long expected = forward ? result.from() : result.to();
@@ -216,6 +227,34 @@ public class KlineWriter {
 
     /** Also retried on an idle round after a post-commit cache failure. */
     public void refreshHistoryCaches(String symbol) { withLock(symbol, () -> invalidate(symbol)); }
+
+    private void writeTransaction(Runnable work) {
+        boolean nested = TransactionSynchronizationManager.isActualTransactionActive();
+        for (int attempt = 1; ; attempt++) {
+            try {
+                transaction.executeWithoutResult(status -> work.run());
+                return;
+            } catch (RuntimeException failure) {
+                // 1213 表示 InnoDB 已回滚整个事务；提交结果不明确时绝不重放。
+                if (nested || attempt >= 3 || !isMysqlDeadlock(failure)) throw failure;
+                log.warn("K线写入事务发生死锁，整批重试 attempt={}", attempt + 1);
+                try {
+                    Thread.sleep(ThreadLocalRandom.current().nextLong(10, 40) * attempt);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException("KLINE_WRITE_INTERRUPTED", interrupted);
+                }
+            }
+        }
+    }
+
+    private static boolean isMysqlDeadlock(Throwable failure) {
+        for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
+            if (cause instanceof SQLException sql && sql.getErrorCode() == 1213
+                    && "40001".equals(sql.getSQLState())) return true;
+        }
+        return false;
+    }
 
     private void withLock(String symbol, Runnable action) {
         String key = "market:kline:write:" + symbol;
