@@ -99,8 +99,8 @@ const PopupDetail = forwardRef(
                         Number(item?.realizedProfitLoss) > 0
                           ? theme.colors.green.DEFAULT
                           : Number(item?.realizedProfitLoss) === 0
-                          ? 'black'
-                          : theme.colors.red.DEFAULT
+                            ? 'black'
+                            : theme.colors.red.DEFAULT
                     }}
                   >
                     {formatNum(item?.realizedProfitLoss)}

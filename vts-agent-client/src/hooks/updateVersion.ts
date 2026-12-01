@@ -14,12 +14,15 @@ export default function updateVersion() {
       clearInterval(versionTimer)
       return
     }
-    versionTimer = setInterval(() => {
-      checkVersion(() => {
-        setIsUpdateVersion(true)
-        console.log('版本更新')
-      })
-    }, 30 * 60 * 1000) // 30min
+    versionTimer = setInterval(
+      () => {
+        checkVersion(() => {
+          setIsUpdateVersion(true)
+          console.log('版本更新')
+        })
+      },
+      30 * 60 * 1000
+    ) // 30min
 
     return () => {
       // 清除定时器

@@ -6,7 +6,7 @@
   "scripts": {
     "analyze": "cross-env ANALYZE=1 ANALYZE_PORT=8888 max build",
     "build": "max build && npm run clearPlatformFiles",
-    "build:vts:prod": "npm run build && cp -r ./docs/平台配置物料/vts/** ./dist/platform",
+    "build:vts:prod": "npm run build && cp -r ./docs/platform-assets/vts/** ./dist/platform",
     "build:vts:seo": "cross-env PLATFORM_SEO=1 env-cmd -f .env-conf/vts/.env.vts.prod max build",
     "clearPlatformFiles": "node scripts/clearPlatform.js",
     "cz": "git add . && git-cz",

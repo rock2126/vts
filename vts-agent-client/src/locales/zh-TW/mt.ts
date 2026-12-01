@@ -834,5 +834,5 @@ export default {
   'mt.shouyibodongluDesc': '收益波动率是指交易者在特定期間內年化回報的標準差。',
   'mt.hufuxishuDesc': '恢復係數＝總損益＇最大回撤。値越大表示恢復可能性越高。',
   'mt.xiapubilvDesc': '夏普比率衡量風險調整後收益。公式：(年化收益率-無風険利率)/年化波动率。',
-  'mt.zuidahuicheDesc': '最大回撤衡量特定期間內從高點到低點最大跌幅，幫助評估投資風險。',
+  'mt.zuidahuicheDesc': '最大回撤衡量特定期間內從高點到低點最大跌幅，幫助評估投資風險。'
 }

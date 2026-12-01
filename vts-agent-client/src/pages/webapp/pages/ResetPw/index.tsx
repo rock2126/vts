@@ -222,7 +222,7 @@ export default function WelcomeScreen() {
                 </div>
               </div>
             ) : (
-              sections?.[section] ?? null
+              (sections?.[section] ?? null)
             )}
           </View>
         </View>
