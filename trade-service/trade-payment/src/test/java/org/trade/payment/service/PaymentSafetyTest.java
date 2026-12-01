@@ -28,6 +28,31 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 class PaymentSafetyTest {
+    @Test void depositRemainsValidAtFourMinutesAndExpiresAfterFive() throws Exception {
+        var service = new DepositOrderServiceImpl();
+        var mapper = mock(DepositOrderMapper.class);
+        var addresses = mock(IRechargeAddressService.class);
+        var order = new DepositOrderEntity();
+        order.setId(1L); order.setStatus(DOrdrderSatusEnum.WAIT);
+        order.setPaymentType(ChanelPaymentTypeEnum.CHAIN);
+        order.setCreateTime(new java.util.Date(System.currentTimeMillis() - 4 * 60_000));
+        when(mapper.selectList(any(Wrapper.class))).thenReturn(java.util.List.of(order));
+        when(mapper.selectById(1L)).thenReturn(order);
+        when(mapper.updateById(any(DepositOrderEntity.class))).thenReturn(1);
+        var address = new RechargeAddressEntity(); address.setStatus(1);
+        when(addresses.getOne(any(Wrapper.class))).thenReturn(address);
+        inject(service, "baseMapper", mapper); inject(service, "rechargeAddressService", addresses);
+        inject(service, "time", 5);
+        service.updateOrdertatus(null);
+        assertEquals(DOrdrderSatusEnum.WAIT, order.getStatus());
+        verifyNoInteractions(addresses);
+        order.setCreateTime(new java.util.Date(System.currentTimeMillis() - 5 * 60_000 - 5_000));
+        service.updateOrdertatus(null);
+        assertEquals(DOrdrderSatusEnum.FAIL, order.getStatus());
+        assertEquals(2, order.getReleaseStatus());
+        assertEquals(0, address.getStatus());
+    }
+
     static void inject(Object target, String fieldName, Object value) throws Exception {
         Class<?> type = target.getClass();
         while (type != null) {
@@ -47,6 +72,7 @@ class PaymentSafetyTest {
     @Test void successfulDepositCreditsOnceAndReleasesInternalChannelAddress() throws Exception {
         var service = new DepositOrderServiceImpl(); var mapper = mock(DepositOrderMapper.class);
         var order = new DepositOrderEntity(); order.setId(1L); order.setChannelId(2L); order.setUserId(3L);
+        order.setCreateTime(new java.util.Date());
         order.setTradeAccountId(4L); order.setOrderNo("synthetic-deposit"); order.setStatus(DOrdrderSatusEnum.WAIT);
         order.setAddress("synthetic-address"); order.setChannelNo("internal-trc20"); order.setExchangeRate(BigDecimal.ONE);
         when(mapper.selectOne(any(), anyBoolean())).thenReturn(order);
@@ -68,11 +94,16 @@ class PaymentSafetyTest {
         inject(service, "accountClient", accounts); inject(service, "redisTemplate", redis);
         inject(service, "userClient", users); inject(service, "rabbitTemplate", mock(RabbitTemplate.class));
         inject(service, "rechargeAddressService", addresses); inject(service, "jdbc", jdbc);
+        inject(service, "time", 5);
         inject(service, "wsMsgTypeService", mock(org.trade.payment.common.IWsMsgTypeService.class));
         var callback = new CallbackRechargeLogDTO(); callback.setPid("synthetic-project"); callback.setChain_id("195");
         callback.setToken_id("test-token"); callback.setCurrency("USDT-TRC20"); callback.setStatus(1);
         callback.setAddress("synthetic-address"); callback.setTxid("synthetic-hash"); callback.setCid("synthetic-cid"); callback.setAmount("100");
         try (var translations = mockStatic(org.springblade.common.utils.I18nUtil.class)) {
+            callback.setBlock_time(String.valueOf(order.getCreateTime().getTime() / 1000 - 60));
+            assertThrows(IllegalArgumentException.class, () -> service.depositOrder(callback));
+            verifyNoInteractions(accounts);
+            callback.setBlock_time(String.valueOf(order.getCreateTime().getTime() / 1000));
             assertNotNull(service.depositOrder(callback));
             callback.setCurrency("USDT"); // A retry with another display label is the same on-chain receipt.
             assertNull(service.depositOrder(callback));
@@ -147,6 +178,16 @@ class PaymentSafetyTest {
         assertThrows(IllegalArgumentException.class, () -> PaymentValidation.rate(null));
         var rate = new ExchangeRateEntity(); rate.setExchangeRatio(BigDecimal.ZERO);
         assertThrows(IllegalArgumentException.class, () -> PaymentValidation.rate(rate));
+    }
+
+    @Test void onlyReceiptsInsideTheFiveMinutePaymentWindowMatch() {
+        var created = new java.util.Date(1_700_000_000_000L);
+        assertDoesNotThrow(() -> PaymentValidation.depositTime("1700000000", created, 5));
+        assertDoesNotThrow(() -> PaymentValidation.depositTime("1700000300", created, 5));
+        assertThrows(IllegalArgumentException.class, () -> PaymentValidation.depositTime("1699999999", created, 5));
+        assertThrows(IllegalArgumentException.class, () -> PaymentValidation.depositTime("1700000301", created, 5));
+        assertThrows(IllegalArgumentException.class, () -> PaymentValidation.depositTime(null, created, 5));
+        assertThrows(IllegalArgumentException.class, () -> PaymentValidation.depositTime("invalid", created, 5));
     }
 
     @Test void anotherUsersOrderCannotBeReadOrCancelled() throws Exception {

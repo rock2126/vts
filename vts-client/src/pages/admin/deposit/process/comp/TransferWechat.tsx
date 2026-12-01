@@ -21,6 +21,7 @@ function TransferWechat({ form, handleTimeout }: IProps, ref: any) {
 
   const qrcode = Form.useWatch('qrCode', form) ?? ''
   const createTime = Form.useWatch('createTime', form) ?? ''
+  const canncelOrderTime = Form.useWatch('canncelOrderTime', form) ?? ''
 
   const createDate = useMemo(() => {
     try {
@@ -44,7 +45,9 @@ function TransferWechat({ form, handleTimeout }: IProps, ref: any) {
 
   const [duration, setDuration] = useState(-1)
   const getDuration = () => {
-    return PAYMENT_ORDER_TIMEOUT - dayjs().diff(createDate)
+    const minutes = Number(canncelOrderTime)
+    const timeout = Number.isFinite(minutes) && minutes > 0 ? minutes * 60 * 1000 : PAYMENT_ORDER_TIMEOUT
+    return timeout - dayjs().diff(createDate)
   }
 
   const timer = useRef<NodeJS.Timeout | null>(null)
@@ -74,7 +77,7 @@ function TransferWechat({ form, handleTimeout }: IProps, ref: any) {
         timer.current = null
       }
     }
-  }, [qrcode])
+  }, [qrcode, createTime, canncelOrderTime])
 
   return (
     <div>

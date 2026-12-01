@@ -86,7 +86,7 @@ export const APP_MODAL_WIDTH = 320
 export const DEFAULT_AREA_CODE = '86'
 
 // 支付訂單超時時限
-export const PAYMENT_ORDER_TIMEOUT = 30 * 60 * 1000
+export const PAYMENT_ORDER_TIMEOUT = 5 * 60 * 1000
 
 // 註冊方式
 export const DEFAULT_REGISTER_WAY = 'PHONE' // PHONE | EMAIL

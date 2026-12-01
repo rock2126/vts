@@ -8,7 +8,7 @@ sms:
   open : false
 cancel:
   order:
-    time: 3
+    time: 5
     size: 3
 channel:
   ipAddress: 18.143.53.174

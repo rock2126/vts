@@ -10,7 +10,7 @@ sms:
 #订单不支付自动取消的时间
 cancel:
   order:
-    time: 3
+    time: 5
     size: 3
 
 channel:

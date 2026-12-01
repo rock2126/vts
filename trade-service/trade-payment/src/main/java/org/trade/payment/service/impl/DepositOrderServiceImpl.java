@@ -111,7 +111,7 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 	@Value("${callback.recharge.uri}")
 	private String callBackUrl;
 
-	@Value("${cancel.order.time}")
+	@Value("${cancel.order.time:5}")
 	private Integer time;
 
 	@Value("${cancel.order.size}")
@@ -782,6 +782,9 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 				.eq("channel_no", depositOrderEntity.getChannelNo()).eq("wallet_id", PaymentValidation.walletId(callbackChannel)).set("status", 0));
 			return null;
 		}
+
+        // An old receipt must never settle a later order using the same permanent address.
+        PaymentValidation.depositTime(callbackRechargeLogDTO.getBlock_time(), depositOrderEntity.getCreateTime(), time);
 		//入金兑换汇率(基准汇率*（1+汇差）
 		BigDecimal exchangeDiffercnce = null != depositOrderEntity.getExchangeDifferencePercentage() ? depositOrderEntity.getExchangeDifferencePercentage().divide(BigDecimal.valueOf(100), 8, RoundingMode.DOWN) : BigDecimal.ZERO.divide(BigDecimal.valueOf(100), RoundingMode.DOWN);
 		BigDecimal exchangeRate = depositOrderEntity.getExchangeRate().multiply((BigDecimal.valueOf(1).add(exchangeDiffercnce)));

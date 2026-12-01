@@ -136,3 +136,8 @@ logging:
   level:
     io.lettuce.core: WARN
     org.springblade.core.cloud.feign: WARN
+
+# Deposit order validity in minutes; shared by API countdown and expiry job.
+cancel:
+  order:
+    time: 5

@@ -38,4 +38,17 @@ public final class PaymentValidation {
     public static String walletId(ChannelConfigEntity channel) {
         return "cregis:" + channel.getChannelMenchantNo() + ":" + channel.getChannelNoValue();
     }
+
+    public static void depositTime(String blockTime, java.util.Date createdAt, Integer minutes) {
+        Assert.isTrue(createdAt != null && minutes != null && minutes > 0, "入金订单缺少有效时间配置");
+        long blockSeconds;
+        try {
+            blockSeconds = Long.parseLong(blockTime);
+        } catch (RuntimeException e) {
+            throw new IllegalArgumentException("到账通知缺少有效链上时间，请人工核对", e);
+        }
+        long createdSeconds = createdAt.getTime() / 1000;
+        Assert.isTrue(blockSeconds >= createdSeconds && blockSeconds <= createdSeconds + minutes * 60L,
+            "链上转账不在入金订单有效期内，请人工核对");
+    }
 }
