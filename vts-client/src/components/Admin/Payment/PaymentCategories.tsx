@@ -1,5 +1,5 @@
 import { BankOutlined, WalletOutlined, RightOutlined, LockOutlined } from '@ant-design/icons'
-import { FormattedMessage } from '@umijs/max'
+import { FormattedMessage, useSearchParams } from '@umijs/max'
 import { useState } from 'react'
 import { getEnv } from '@/env'
 import { paymentGroups, paymentMethodId, paymentNetworkName } from '@/utils/paymentFlow'
@@ -15,7 +15,8 @@ type Props = {
 }
 
 export default function PaymentCategories({ methods, direction, unlocked, accountId, mobile }: Props) {
-  const [category, setCategory] = useState<string>()
+  const [search] = useSearchParams()
+  const [category, setCategory] = useState<string>(search.get('category') || '')
   const active = category || (methods.some((method) => method.paymentType === 'CHAIN') ? 'Crypto' : 'Fiat')
   const groups = paymentGroups(methods, active === 'Crypto')
   return (
@@ -47,9 +48,9 @@ export default function PaymentCategories({ methods, direction, unlocked, accoun
               onClick={() =>
                 push(
                   appendHideParamIfNeeded(
-                    `${mobile ? '/app' : ''}/${direction}/process/${paymentMethodId(method)}${
-                      accountId ? `?tradeAccountId=${encodeURIComponent(accountId)}` : ''
-                    }`
+                    `${mobile ? '/app' : ''}/${mobile && direction === 'withdrawal' ? 'withdraw' : direction}/process/${paymentMethodId(
+                      method
+                    )}${accountId ? `?tradeAccountId=${encodeURIComponent(accountId)}` : ''}`
                   )
                 )
               }

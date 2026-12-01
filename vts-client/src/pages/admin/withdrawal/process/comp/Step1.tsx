@@ -67,7 +67,7 @@ const Step1 = ({
         .catch((err) => {
           setValid(false)
         })
-  }, [amount])
+  }, [amount, methodInfo])
 
   const disabled =
     !amount ||

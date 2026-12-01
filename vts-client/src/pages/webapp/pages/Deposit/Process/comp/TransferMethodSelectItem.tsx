@@ -35,7 +35,7 @@ function TransferMethodSelectItem({ form, tips }: IProps) {
     }
   }, [method])
 
-  const methods = stores.wallet.depositMethods
+  const methods = stores.wallet.depositMethods.filter((method) => method.paymentType === 'OTC')
   const depositMethodInitialized = stores.wallet.depositMethodInitialized
   const [prevIntl, setPrevIntl] = useState(intl.locale) // 防止重复请求
 

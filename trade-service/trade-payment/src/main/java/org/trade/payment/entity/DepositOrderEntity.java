@@ -164,13 +164,6 @@ public class DepositOrderEntity {
 	@Schema(description = "基准货币订单金额")
 	private BigDecimal baseOrderAmount;
 
-    @Schema(description = "申请入账金额，创建后不随实际到账覆盖")
-    @JsonSerialize(nullsUsing = com.fasterxml.jackson.databind.ser.std.NullSerializer.class)
-    private BigDecimal requestedBaseAmount;
-
-    @Schema(description = "预计需支付的币种金额，非实际到账金额")
-    @JsonSerialize(nullsUsing = com.fasterxml.jackson.databind.ser.std.NullSerializer.class)
-    private BigDecimal expectedPayAmount;
 
 	@Schema(description = "渠道ID")
 	@JsonSerialize(using = ToStringSerializer.class)

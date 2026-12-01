@@ -26,7 +26,7 @@ export const acceptsDepositAmount = (method: Wallet.fundsMethodPageListItem, val
   Number(value) >= Number(method.singleAmountMin) &&
   Number(value) <= Number(method.singleAmountMax)
 
-export const depositRecordAmount = (item: { requestedBaseAmount?: unknown; baseOrderAmount?: unknown }) => {
-  const value = item.requestedBaseAmount ?? item.baseOrderAmount
+export const depositRecordAmount = (item: { baseOrderAmount?: unknown }) => {
+  const value = item.baseOrderAmount
   return value !== null && value !== undefined && Number.isFinite(Number(value)) && Number(value) >= 0 ? value : null
 }

@@ -1,6 +1,6 @@
 import { Form, Input, Select, Alert, Spin } from 'antd'
 import { FormattedMessage, useIntl, useModel, useSearchParams } from '@umijs/max'
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { observer } from 'mobx-react'
 import { QRCodeCanvas } from 'qrcode.react'
 import Button from '@/components/Base/Button'
@@ -11,7 +11,6 @@ import { generateDepositOrder, getDepositOrderDetail } from '@/services/api/wall
 import { acceptsDepositAmount, paymentMethodId, paymentNetworkName, validDepositAmount } from '@/utils/paymentFlow'
 import { isOwnedDepositAccountId } from '@/utils/depositAccount'
 import { copyToClipboard, formatNum } from '@/utils'
-import { message } from '@/utils/message'
 import { push } from '@/utils/navigator'
 
 type Props = {
@@ -58,7 +57,11 @@ function CryptoDepositForm({ methodId, mobile, hideActions, onDisabledChange, on
   const canvasRef = useRef<HTMLDivElement>(null)
   const active = networks.find((m) => paymentMethodId(m) === selected)
   const eligible = networks.filter((m) => acceptsDepositAmount(m, amount))
-  const disabled = loading || !isOwnedDepositAccountId(account, accounts) || !eligible.length
+  const disabled =
+    loading ||
+    !isOwnedDepositAccountId(account, accounts) ||
+    !eligible.length ||
+    (phase > 0 && (!order || remaining <= 0 || status !== 'WAIT'))
   const minimum = networks.length ? Math.min(...networks.map((m) => Number(m.singleAmountMin))) : 0
   const maximum = networks.length ? Math.max(...networks.map((m) => Number(m.singleAmountMax))) : 0
   const go = (step: number) => {
@@ -88,7 +91,7 @@ function CryptoDepositForm({ methodId, mobile, hideActions, onDisabledChange, on
     if (busy.current || !acceptsDepositAmount(network, form.getFieldValue('amount'))) return
     busy.current = true
     const request = ++generation.current
-    const values = form.getFieldsValue()
+    const values = form.getFieldsValue(true)
     setLoading(true)
     setError('')
     setOrder(undefined)
@@ -183,11 +186,15 @@ function CryptoDepositForm({ methodId, mobile, hideActions, onDisabledChange, on
     }
   }, [order?.id])
 
-  const recordUrl = mobile ? '/app/record?key=deposit' : '/record?key=deposit'
+  const recordUrl = mobile ? '/app/record/payment?key=deposit' : '/record?key=deposit'
   return (
     <div className="max-w-[1060px] mx-auto w-full">
       <div className="flex border-b border-gray-150 mb-8">
-        <button type="button" onClick={() => push(mobile ? '/app/deposit' : '/deposit')} className="flex-1 py-4 text-secondary">
+        <button
+          type="button"
+          onClick={() => push(mobile ? '/app/deposit?category=Fiat' : '/deposit?category=Fiat')}
+          className="flex-1 py-4 text-secondary"
+        >
           Fiat
         </button>
         <div className="flex-1 py-4 text-primary font-semibold text-center border-b-2 border-primary">Crypto</div>

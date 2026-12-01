@@ -69,6 +69,7 @@ function Deposit() {
               type="primary"
               size="large"
               className="mt-2 mb-2.5"
+              disabled={disabled}
               onClick={() => {
                 handleDownload()
               }}

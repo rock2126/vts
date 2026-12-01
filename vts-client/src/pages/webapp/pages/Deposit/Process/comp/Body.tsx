@@ -1,3 +1,5 @@
+import CryptoDepositForm from '@/components/Admin/Payment/CryptoDepositForm'
+import { paymentMethodId } from '@/utils/paymentFlow'
 import './index.less'
 
 import { PageLoading, ProForm, ProFormText } from '@ant-design/pro-components'
@@ -27,7 +29,7 @@ import TransferCrypto from './TransferCrypto'
 import TransferMethodSelectItem from './TransferMethodSelectItem'
 import TransferToFormSelectItem from './TransferToFormSelectItem'
 
-const DepositProcess = forwardRef(
+const LegacyDepositProcess = forwardRef(
   ({ onDisabledChange, step, setStep }: WebviewComponentProps & { step: number; setStep: (step: number) => void }, ref) => {
     const [form] = Form.useForm()
 
@@ -380,4 +382,31 @@ const DepositProcess = forwardRef(
   }
 )
 
-export default observer(DepositProcess)
+const DepositProcess = observer(
+  forwardRef((props: WebviewComponentProps & { step: number; setStep: (step: number) => void }, ref: any) => {
+    const params = useParams()
+    const intl = useIntl()
+    const methodId = String(params.method || '')
+    const methods = stores.wallet.depositMethods
+    useEffect(() => {
+      stores.wallet.getDepositMethods({ language: intl.locale.replace('-', '').replace('_', '').toUpperCase() as Wallet.Language })
+    }, [intl.locale])
+    const selected = methods.find((method) => paymentMethodId(method) === methodId)
+    return selected?.paymentType === 'CHAIN' ? (
+      <div className="px-[14px] pb-6">
+        <CryptoDepositForm
+          key={methodId}
+          methodId={methodId}
+          ref={ref}
+          mobile
+          hideActions
+          onStepChange={props.setStep}
+          onDisabledChange={props.onDisabledChange}
+        />
+      </div>
+    ) : (
+      <LegacyDepositProcess {...props} ref={ref} />
+    )
+  })
+)
+export default DepositProcess

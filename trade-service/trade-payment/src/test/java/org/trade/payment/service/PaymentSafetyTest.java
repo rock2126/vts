@@ -73,6 +73,8 @@ class PaymentSafetyTest {
         var service = new DepositOrderServiceImpl(); var mapper = mock(DepositOrderMapper.class);
         var order = new DepositOrderEntity(); order.setId(1L); order.setChannelId(2L); order.setUserId(3L);
         order.setCreateTime(new java.util.Date());
+        order.setBaseOrderAmount(new BigDecimal("120"));
+        order.setOrderAmount(new BigDecimal("120"));
         order.setTradeAccountId(4L); order.setOrderNo("synthetic-deposit"); order.setStatus(DOrdrderSatusEnum.WAIT);
         order.setAddress("synthetic-address"); order.setChannelNo("internal-trc20"); order.setExchangeRate(BigDecimal.ONE);
         when(mapper.selectOne(any(), anyBoolean())).thenReturn(order);
@@ -112,6 +114,8 @@ class PaymentSafetyTest {
         verify(accounts, times(1)).payAccountChange(posting.capture());
         assertEquals(MoneyRecordsType.DEPOSIT, posting.getValue().getType());
         assertEquals(0, new BigDecimal("100").compareTo(posting.getValue().getMoney()));
+        assertEquals(0, new BigDecimal("120").compareTo(order.getBaseOrderAmount()));
+        assertEquals(0, new BigDecimal("100").compareTo(order.getBaseReceiptAmount()));
         assertEquals(0, address.getStatus());
         var addressQuery = org.mockito.ArgumentCaptor.forClass(com.baomidou.mybatisplus.core.conditions.Wrapper.class);
         verify(addresses).getOne(addressQuery.capture());

@@ -180,8 +180,9 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 				DepositOrderClientPageVO depositOrderClientPageVO = new DepositOrderClientPageVO();
 				BeanUtils.copyProperties(depositOrderPageVO, depositOrderClientPageVO);
 				//订单金额转义成到账金额
-				depositOrderClientPageVO.setBaseOrderAmount(depositOrderPageVO.getRequestedBaseAmount() != null
-                    ? depositOrderPageVO.getRequestedBaseAmount() : depositOrderPageVO.getBaseReceiptAmount());
+				depositOrderClientPageVO.setBaseOrderAmount(depositOrderPageVO.getBaseOrderAmount() != null
+                    && depositOrderPageVO.getBaseOrderAmount().signum() > 0
+                    ? depositOrderPageVO.getBaseOrderAmount() : depositOrderPageVO.getBaseReceiptAmount());
 				depositOrderClientPageVOS.add(depositOrderClientPageVO);
 			});
 		}
@@ -317,7 +318,7 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 					depositOrderResultVO.setAddress(depositOrderEntityQry.getAddress());
 					depositOrderResultVO.setId(depositOrderEntityQry.getId());
 					depositOrderResultVO.setQrCode(QRCodeGenerator.generateQRCodeImage(depositOrderEntityQry.getAddress()));
-                    copyChainQuote(depositOrderEntityQry, depositOrderResultVO);
+
 					//校验地址是否为本链的钱包地址，防止被串改
 					Result<AddressInner> addressInnerResult = cregisClient.addressInner(channelConfigEntity.getChannelApiUrl(), channelConfigEntity.getChannelMenchantNo(), channelConfigEntity.getChannelApiKey(), channelConfigEntity.getChannelNoValue(), depositOrderEntityQry.getAddress());
 					Assert.isTrue(addressInnerResult.isOk(), I18nUtil.language("validate.not_null"));
@@ -325,11 +326,9 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 				}
                 var quote = org.trade.payment.common.DepositQuote.calculate(depositOrderAddDTO.getBaseOrderAmount(),
                     channelConfigEntity, exchangeRateEntity.getExchangeRatio());
-                depositOrderEntity.setRequestedBaseAmount(quote.requested());
-                depositOrderEntity.setExpectedPayAmount(quote.payable());
                 depositOrderEntity.setBaseHandlingFee(quote.fee());
                 depositOrderEntity.setHandlingFee(quote.fee().multiply(quote.rate()));
-                depositOrderEntity.setBaseOrderAmount(quote.requested().add(quote.fee()));
+                depositOrderEntity.setBaseOrderAmount(quote.requested());
                 rechargeAddressEntity = addressAllocationService.allocate(channelConfigEntity,
                     AuthUtil.getUserId(), depositOrderAddDTO.getTradeAccountId(), callBackUrl);
                 final Long allocatedId = rechargeAddressEntity.getId();
@@ -353,7 +352,7 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 				depositOrderResultVO.setAddress(depositOrderEntity.getAddress());
 				depositOrderResultVO.setId(depositOrderEntity.getId());
 				depositOrderResultVO.setQrCode(qrCode);
-                copyChainQuote(depositOrderEntity, depositOrderResultVO);
+
 			} catch (Exception e) {
 				//如果有异常，调链上的钱包地址确保先保存
 				if (rechargeAddressEntity != null && rechargeAddressEntity.getId() != null) {
@@ -368,16 +367,6 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 
 
 
-    private void copyChainQuote(DepositOrderEntity order, DepositOrderResultVO result) {
-        result.setOrderNo(order.getOrderNo());
-        result.setRequestedBaseAmount(order.getRequestedBaseAmount());
-        result.setExpectedPayAmount(order.getExpectedPayAmount());
-        result.setBaseHandlingFee(order.getBaseHandlingFee());
-        result.setExchangeRate(order.getExchangeRate().multiply(BigDecimal.ONE.add(
-            (order.getExchangeDifferencePercentage() == null ? BigDecimal.ZERO : order.getExchangeDifferencePercentage())
-                .divide(BigDecimal.valueOf(100), 8, RoundingMode.DOWN))));
-        result.setSymbol(order.getSymbol());
-    }
 
 	private Boolean checkDepositOrderIsNotNull(DepositOrderResultVO depositOrderResultVO, DepositOrderAddDTO depositOrderAddDTO) {
 		DepositOrderEntity depositOrderEntityQry = this.getOtcDepositOrderByParam(depositOrderAddDTO);
@@ -807,6 +796,9 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 
         // An old receipt must never settle a later order using the same permanent address.
         PaymentValidation.depositTime(callbackRechargeLogDTO.getBlock_time(), depositOrderEntity.getCreateTime(), time);
+        boolean quotedOrder = depositOrderEntity.getBaseOrderAmount() != null && depositOrderEntity.getBaseOrderAmount().signum() > 0
+            && depositOrderEntity.getOrderAmount() != null && depositOrderEntity.getOrderAmount().signum() > 0;
+
 		//入金兑换汇率(基准汇率*（1+汇差）
 		BigDecimal exchangeDiffercnce = null != depositOrderEntity.getExchangeDifferencePercentage() ? depositOrderEntity.getExchangeDifferencePercentage().divide(BigDecimal.valueOf(100), 8, RoundingMode.DOWN) : BigDecimal.ZERO.divide(BigDecimal.valueOf(100), RoundingMode.DOWN);
 		BigDecimal exchangeRate = depositOrderEntity.getExchangeRate().multiply((BigDecimal.valueOf(1).add(exchangeDiffercnce)));
@@ -828,7 +820,9 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 		depositOrderEntity.setBaseReceiptAmount(baseOrderAmount.subtract(baseHandlingFee).setScale(8, RoundingMode.DOWN));
 		//法币到账金额
 		depositOrderEntity.setReceiptAmount(orderAmount);
-		depositOrderEntity.setBaseOrderAmount(baseOrderAmount);
+		if (depositOrderEntity.getBaseOrderAmount() == null || depositOrderEntity.getBaseOrderAmount().signum() <= 0) {
+            depositOrderEntity.setBaseOrderAmount(baseOrderAmount);
+        }
 		depositOrderEntity.setExchangeDifferenceFee(baseExchangeDifferenceAmount);
 		depositOrderEntity.setTxid(callbackRechargeLogDTO.getTxid());
 		depositOrderEntity.setReleaseStatus(ReleaseStatusEnum.IDLE.getStatus());
@@ -864,9 +858,9 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 					depositOrderEntity.setStatus(DOrdrderSatusEnum.FAIL);
 					super.updateById(depositOrderEntity);
 					return null;
-				} else if ((depositOrderEntity.getRequestedBaseAmount() == null ? baseOrderAmount : depositOrderEntity.getBaseReceiptAmount())
+				} else if ((quotedOrder ? depositOrderEntity.getBaseReceiptAmount() : baseOrderAmount)
                     .compareTo(channelConfigEntity.getSingleAmountMin()) < 0 ||
-                    (depositOrderEntity.getRequestedBaseAmount() == null ? baseOrderAmount : depositOrderEntity.getBaseReceiptAmount())
+                    (quotedOrder ? depositOrderEntity.getBaseReceiptAmount() : baseOrderAmount)
                     .compareTo(channelConfigEntity.getSingleAmountMax()) > 0) {
 					//入金金额大于小于单笔入金限制；订单金额按实际金额修改，并标记失败；订单备注：入金金额超出限制范围，如有疑问请联系客服；
 					depositOrderEntity.setStatus(DOrdrderSatusEnum.FAIL);
@@ -1274,7 +1268,9 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 			if (null != depositOrderEntityQry) {
 				BeanUtils.copyProperties(depositOrderEntityQry, depositOrderVO);
 				//订单金额转义为到账金额
-				depositOrderVO.setBaseOrderAmount(depositOrderEntityQry.getBaseReceiptAmount());
+				if (depositOrderEntityQry.getPaymentType() != ChanelPaymentTypeEnum.CHAIN) {
+                    depositOrderVO.setBaseOrderAmount(depositOrderEntityQry.getBaseReceiptAmount());
+                }
 				depositOrderVO.setCanncelOrderTime(time);
 			}
 		} else if (!StringUtils.isEmpty(orderSearchDTO.getId())) {
@@ -1282,7 +1278,9 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 			Assert.isTrue(depositOrderEntity != null && Objects.equals(depositOrderEntity.getUserId(), AuthUtil.getUserId()), I18nUtil.language("payment.deposit_order_not_found"));
 			BeanUtils.copyProperties(depositOrderEntity, depositOrderVO);
 			depositOrderVO.setCanncelOrderTime(time);
-			depositOrderVO.setBaseOrderAmount(depositOrderEntity.getBaseReceiptAmount());
+			if (depositOrderEntity.getPaymentType() != ChanelPaymentTypeEnum.CHAIN) {
+                    depositOrderVO.setBaseOrderAmount(depositOrderEntity.getBaseReceiptAmount());
+                }
 			depositOrderVO.setBankCard(depositOrderEntity.getAddress());
 		}
 		return depositOrderVO;

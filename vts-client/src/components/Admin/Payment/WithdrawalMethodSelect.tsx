@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Form, FormInstance } from 'antd'
 import { FormattedMessage, useIntl } from '@umijs/max'
 import ProFormSelect from '@/components/Admin/Form/ProFormSelect'
@@ -11,6 +11,14 @@ function WithdrawalMethodSelect({ form }: { form: FormInstance; methodInfo?: Wal
   const methods = stores.wallet.withdrawalMethods
   const selected = Form.useWatch('methodId', form)
   const current = methods.find((method) => paymentMethodId(method) === String(selected))
+  useEffect(() => {
+    form.setFieldsValue({
+      type: current?.paymentType,
+      currency: current?.baseCurrency,
+      symbol: current?.symbol,
+      exchangeRate: current?.exchangeRate
+    })
+  }, [form, selected, current?.paymentType, current?.baseCurrency, current?.symbol, current?.exchangeRate])
   const [emptyCategory, setEmptyCategory] = useState('Crypto')
   const category = current ? (current.paymentType === 'CHAIN' ? 'Crypto' : 'Fiat') : emptyCategory
   const available = methods.filter((method) => method.paymentType === (category === 'Crypto' ? 'CHAIN' : 'OTC'))

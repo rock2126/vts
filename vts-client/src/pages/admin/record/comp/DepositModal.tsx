@@ -99,11 +99,32 @@ function DepositModal({ item }: IProps, ref: any) {
       </div>
 
       <div className="h-[.5px] w-full bg-gray-250 my-6"></div>
+      <div className="flex justify-between text-sm mb-3">
+        <FormattedMessage id="mt.paymentRequested" defaultMessage="Requested deposit" />
+        <span>
+          {item?.baseOrderAmount !== null && item?.baseOrderAmount !== undefined && Number(item.baseOrderAmount) >= 0
+            ? formatNum(item.baseOrderAmount)
+            : '—'}{' '}
+          {item?.baseCurrency}
+        </span>
+      </div>
+      <div className="flex justify-between text-sm mb-5">
+        <FormattedMessage id="mt.paymentActualCredit" defaultMessage="Actual account credit" />
+        <span>
+          {item?.status === 'SUCCESS' &&
+          item?.baseReceiptAmount !== null &&
+          item?.baseReceiptAmount !== undefined &&
+          Number(item.baseReceiptAmount) >= 0
+            ? formatNum(item.baseReceiptAmount)
+            : '—'}{' '}
+          {item?.baseCurrency}
+        </span>
+      </div>
 
       <div className="flex flex-row justify-between items-end">
         <div className="flex flex-col items-start gap-1">
           <div className=" min-w-[150px] text-base  md:text-xl font-bold">
-            {formatNum(item?.receiptAmount)} {item?.symbol}
+            {item?.status === 'SUCCESS' && item?.receiptTime ? formatNum(item?.receiptAmount) : '—'} {item?.symbol}
           </div>
 
           <span className="text-sm text-secondary">

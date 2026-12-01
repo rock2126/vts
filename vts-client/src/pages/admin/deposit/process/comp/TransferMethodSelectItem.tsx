@@ -22,7 +22,7 @@ function TransferMethodSelectItem({ form, tips }: IProps) {
   // const fromAccountId = Form.useWatch('fromAccountId', form) // 转出
   const methodId = Form.useWatch('methodId', form) // 转入
 
-  const methods = stores.wallet.depositMethods
+  const methods = stores.wallet.depositMethods.filter((method) => method.paymentType === 'OTC')
 
   const depositMethodInitialized = stores.wallet.depositMethodInitialized
   const [prevIntl, setPrevIntl] = useState(intl.locale) // 防止重复请求

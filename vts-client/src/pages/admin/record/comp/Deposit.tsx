@@ -1,3 +1,4 @@
+import { depositRecordAmount } from '@/utils/paymentFlow'
 import { FormattedMessage, useModel } from '@umijs/max'
 import { observer } from 'mobx-react'
 
@@ -79,7 +80,7 @@ function Deposit({ params, onSelectItem }: IProps) {
 
   return (
     <ProList
-      rowKey="orderId" // 设置列表唯一key
+      rowKey="orderNo" // 设置列表唯一key
       action={{
         query: (params) => onQuery(params)
       }}
@@ -146,7 +147,7 @@ function Deposit({ params, onSelectItem }: IProps) {
                 {statusMapDeposit[item.status ?? 'FAIL']?.text || '[status]'}
               </div>
               <div className="text-end min-w-[180px] text-base  md:text-xl font-bold">
-                {formatNum(item.baseOrderAmount, { precision: 2 })} {item.baseCurrency}
+                {depositRecordAmount(item) === null ? '—' : formatNum(depositRecordAmount(item), { precision: 2 })} {item.baseCurrency}
               </div>
             </div>
           </div>

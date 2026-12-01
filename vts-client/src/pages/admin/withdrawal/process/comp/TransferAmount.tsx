@@ -35,7 +35,7 @@ function TransferAmount({ form, currentUser, methodInfo, totalProfit }: IProps) 
     // const handlingFee = countHandingFee(amount, methodInfo)
     form.setFieldValue('handlingFee', transferHandlingFee(amount, methodInfo))
     form.setFieldValue('actualAmount', withdrawCountTransferCurr(amount, methodInfo))
-  }, [amount])
+  }, [amount, methodInfo])
 
   const tips = `${formatNum(methodInfo?.singleAmountMin || 0)} - ${formatNum(methodInfo?.singleAmountMax || 99999)}`
 

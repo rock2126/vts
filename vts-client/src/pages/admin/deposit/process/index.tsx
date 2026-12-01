@@ -1,3 +1,5 @@
+import CryptoDepositForm from '@/components/Admin/Payment/CryptoDepositForm'
+import { paymentMethodId } from '@/utils/paymentFlow'
 import './index.less'
 
 import { ProForm, ProFormText } from '@ant-design/pro-components'
@@ -28,7 +30,7 @@ import TransferAmount from './comp/TransferAmount'
 import TransferMethodSelectItem from './comp/TransferMethodSelectItem'
 import TransferToFormSelectItem from './comp/TransferToFormSelectItem'
 
-function DepositProcess() {
+function LegacyDepositProcess() {
   const [form] = Form.useForm()
 
   const params = useParams()
@@ -380,4 +382,24 @@ function DepositProcess() {
   )
 }
 
-export default observer(DepositProcess)
+const DepositProcess = observer(() => {
+  const params = useParams()
+  const intl = useIntl()
+  const methodId = String(params.method || '')
+  const methods = stores.wallet.depositMethods
+  useEffect(() => {
+    stores.wallet.getDepositMethods({ language: intl.locale.replace('-', '').replace('_', '').toUpperCase() as Wallet.Language })
+  }, [intl.locale])
+  const selected = methods.find((method) => paymentMethodId(method) === methodId)
+  return selected?.paymentType === 'CHAIN' ? (
+    <PageContainer pageBgColorMode="white" backUrl="/deposit" backTitle={<FormattedMessage id="mt.quanbuzhifufangshi" />}>
+      <div className="text-primary font-bold text-[24px] mb-6">
+        <FormattedMessage id="mt.rujin" />
+      </div>
+      <CryptoDepositForm key={methodId} methodId={methodId} />
+    </PageContainer>
+  ) : (
+    <LegacyDepositProcess />
+  )
+})
+export default DepositProcess
