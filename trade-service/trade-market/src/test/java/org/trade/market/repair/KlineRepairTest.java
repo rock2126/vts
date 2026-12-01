@@ -37,7 +37,7 @@ class KlineRepairTest {
                 long month = KlineUtil.convertKlineTypeTime(time, "1mon");
                 assertEquals(Instant.parse("2024-01-31T16:00:00Z").toEpochMilli(), month);
                 assertEquals(Instant.parse("2024-02-29T16:00:00Z").toEpochMilli(), KlineUtil.nextKlineTypeTime(month, "1mon"));
-                assertEquals(Instant.parse("2024-02-25T16:00:00Z").toEpochMilli(), KlineUtil.convertKlineTypeTime(time, "1week"));
+                assertEquals(Instant.parse("2024-02-24T16:00:00Z").toEpochMilli(), KlineUtil.convertKlineTypeTime(time, "1week"));
             }
         } finally { TimeZone.setDefault(original); }
     }

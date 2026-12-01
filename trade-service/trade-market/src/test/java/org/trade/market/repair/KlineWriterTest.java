@@ -233,7 +233,7 @@ class KlineWriterTest {
 
     @Test void weeksAndMonthsUseRepairedDailyBarsAndNeverAggregateM1Directly() throws Exception {
         var route=historyRoute();
-        long day=86400000L, weekStart=4*day, weekEnd=11*day;
+        long day=86400000L, weekStart=3*day, weekEnd=10*day;
         jdbc.update("UPDATE market_kline_history_progress SET backward_cursor=0,forward_cursor=? WHERE symbol='EURUSD'",weekEnd-60000);
         seedHistoryMinute(weekStart,"10");
         seedHistoryMinute(weekStart+day,"20");
@@ -259,7 +259,7 @@ class KlineWriterTest {
     }
 
     @Test void failedDailyDependencyPreservesWeekAndRollsBackNewMinuteAndProgress() throws Exception {
-        var route=historyRoute();long day=86400000L, weekStart=4*day, weekEnd=11*day;
+        var route=historyRoute();long day=86400000L, weekStart=3*day, weekEnd=10*day;
         jdbc.update("UPDATE market_kline_history_progress SET backward_cursor=0,forward_cursor=? WHERE symbol='EURUSD'",weekEnd-60000);
         seedHistoryMinute(weekStart,"10");
         jdbc.update("INSERT INTO market_symbol_kline(symbol,kline_type,kline_time,`open`,high,low,`close`) VALUES('EURUSD','1week',?,90,200,80,150)",weekStart);
@@ -299,8 +299,8 @@ class KlineWriterTest {
     }
 
     @Test void defaultWeekAndMonthKeepLegacyEightHourBoundaryAndUseMinuteEdges() {
-        long first=java.time.Instant.parse("2026-11-29T15:59:00Z").toEpochMilli();
-        long next=java.time.Instant.parse("2026-11-29T16:00:00Z").toEpochMilli();
+        long first=java.time.Instant.parse("2026-11-28T15:59:00Z").toEpochMilli();
+        long next=java.time.Instant.parse("2026-11-28T16:00:00Z").toEpochMilli();
         writer.write("EURUSD",List.of(bar(first,"10"),bar(next,"20")),false);
         assertEquals(next,mapper.latestBar("EURUSD","1week").getKlineTime());
         assertPrice("20",mapper.latestBar("EURUSD","1week").getOpen());

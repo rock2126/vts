@@ -2,19 +2,19 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { applyQuote } from '../packages/kline-chart.mjs'
 
-test('周日行情仍属于上周一，周一零点才换柱', () => {
-  const start = Date.parse('2026-11-22T16:00Z')
+test('周六最后一笔仍在本周，周日零点另开一根周线', () => {
+  const start = Date.parse('2026-11-21T16:00Z')
   const week = 7 * 86400000
   const buckets = [0, 1].map(i => ({
-    start: start + i * week, end: start + (i + 1) * week, chartTime: Date.UTC(2026, 10, 23) + i * week
+    start: start + i * week, end: start + (i + 1) * week, chartTime: Date.UTC(2026, 10, 22) + i * week
   }))
   const prev = applyQuote({}, '1W', buckets, start, 90)
-  const sunday = applyQuote(prev, '1W', buckets, Date.parse('2026-11-29T04:00Z'), 99)
-  assert.equal(sunday.time, prev.time)
-  assert.equal(sunday.open, 90)
-  const monday = applyQuote(sunday, '1W', buckets, start + week, 100)
-  assert.equal(monday.time, Date.UTC(2026, 10, 30))
-  assert.equal(monday.klineTime, start + week)
+  const saturday = applyQuote(prev, '1W', buckets, Date.parse('2026-11-28T15:59:59.999Z'), 99)
+  assert.equal(saturday.time, prev.time)
+  assert.equal(saturday.open, 90)
+  const sunday = applyQuote(saturday, '1W', buckets, start + week, 100)
+  assert.equal(sunday.time, Date.UTC(2026, 10, 29))
+  assert.equal(sunday.klineTime, start + week)
 })
 
 test('月线使用交易日历返回的原始起点和显示日期', () => {

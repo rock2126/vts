@@ -68,6 +68,40 @@ INSERT INTO market_kline_history_progress VALUES('MANAGED','source','UTC',0,0,0,
         self.assertEqual("0", self.sql(query + "SELECT COUNT(*) FROM market_symbol_kline WHERE symbol='NO_MINUTES'"))
         self.assertEqual("4", self.sql(query + "SELECT COUNT(*) FROM market_kline_calendar_archive"))
 
+    def test_sunday_weeks_rebuild_from_minutes_across_broker_dst_and_legacy_midnight(self):
+        db = "sunday_test"
+        self.create(db)
+        for file in ("20261130_kline_repair.sql", "20261130_mt5_history.sql",
+                     "20261201_kline_legacy_calendar.sql", "20261201_kline_tick_bounds.sql"):
+            self.migrate(db, file)
+        self.sql("""USE sunday_test; SET time_zone='+00:00';
+SET @start=UNIX_TIMESTAMP('2026-10-31 21:00:00')*1000;
+SET @next=UNIX_TIMESTAMP('2026-11-07 22:00:00')*1000;
+SET @end=@next+604800000;
+INSERT INTO market_kline_history_progress VALUES('BROKER','source','Broker/NewYorkClose',0,@start,@start,@end);
+INSERT INTO market_symbol_kline(symbol,kline_type,kline_time,`open`,high,low,`close`,history_source_identity)
+VALUES ('BROKER','1week',@start+90000000,999,999,999,999,'source'),
+       ('BROKER','1min',@start,10,11,9,10,'source'),
+       ('BROKER','1min',@start+60000,999,999,999,999,NULL),
+       ('BROKER','1min',@next-60000,20,22,18,21,'source'),
+       ('BROKER','1min',@next,30,33,27,31,'source'),
+       ('LOCAL','1min',1795881540000,1,1,1,1,NULL),
+       ('LOCAL','1min',1795881600000,2,2,2,2,NULL),
+       ('LOCAL','1week',1795968000000,99,99,99,99,NULL),
+       ('ARCHIVE','1week',1795968000000,99,99,99,99,NULL);""")
+        for _ in range(2):
+            self.migrate(db, "20261201_kline_sunday_week.sql")
+        header = "USE sunday_test; SET time_zone='+00:00'; "
+        self.assertEqual("2026-10-31 21:00:00\t10\t22\t9\t21\t2026-11-07 22:00:00",
+            self.sql(header + """SELECT FROM_UNIXTIME(kline_time DIV 1000),ROUND(`open`),ROUND(high),
+                ROUND(low),ROUND(`close`),FROM_UNIXTIME(history_covered_until DIV 1000)
+                FROM market_symbol_kline WHERE symbol='BROKER' AND kline_type='1week'
+                AND history_source_identity='source' ORDER BY kline_time LIMIT 1"""))
+        self.assertEqual("2", self.sql(header + "SELECT COUNT(*) FROM market_symbol_kline WHERE symbol='LOCAL' AND kline_type='1week'"))
+        self.assertEqual("2", self.sql(header + "SELECT ROUND(`open`) FROM market_symbol_kline WHERE symbol='LOCAL' AND kline_type='1week' AND kline_time=1795881600000"))
+        self.assertEqual("3", self.sql(header + "SELECT COUNT(*) FROM market_kline_calendar_archive"))
+        self.assertEqual("0", self.sql(header + "SELECT COUNT(*) FROM market_symbol_kline WHERE symbol='ARCHIVE'"))
+
     def test_duplicate_business_keys_stop_migration_without_deleting_prices(self):
         self.create("duplicate_test")
         self.sql("USE duplicate_test; INSERT INTO market_symbol_kline(symbol,kline_type,kline_time) VALUES('X','1min',0),('X','1min',0)")

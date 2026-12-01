@@ -62,7 +62,7 @@ class KlineApiTest {
     }
 
     @Test void chartPageKeepsRawPaginationKeyAndUsesVenueDateForTradingView() {
-        long start = java.time.Instant.parse("2026-11-29T22:00:00Z").toEpochMilli();
+        long start = java.time.Instant.parse("2026-11-28T22:00:00Z").toEpochMilli();
         var service = mock(ISymbolKlineService.class);
         var query = request(start + 1); query.setKlineType("1week");
         when(service.queryKlineHistory("EURUSD","1week",start + 1,1,null,null))
@@ -71,14 +71,14 @@ class KlineApiTest {
         when(writer.calendarZone("EURUSD","1week")).thenReturn("Europe/Helsinki");
         var api = new KlineApiController(redisWithPrices(), service, writer);
         var page = api.chartHistory(query).getData();
-        long label = java.time.Instant.parse("2026-11-30T00:00:00Z").toEpochMilli();
+        long label = java.time.Instant.parse("2026-11-29T00:00:00Z").toEpochMilli();
         assertEquals(List.of(start + ",10,12,9,11," + label), page.bars());
         assertEquals(32, page.buckets().size());
         long previousEnd = page.buckets().get(0).start();
         for (var bucket : page.buckets()) {
             assertEquals(previousEnd, bucket.start());
             var local = java.time.Instant.ofEpochMilli(bucket.start()).atZone(java.time.ZoneId.of("Europe/Helsinki"));
-            assertEquals(java.time.DayOfWeek.MONDAY, local.getDayOfWeek());
+            assertEquals(java.time.DayOfWeek.SUNDAY, local.getDayOfWeek());
             assertEquals(java.time.LocalTime.MIDNIGHT, local.toLocalTime());
             assertEquals(local.toLocalDate().atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli(), bucket.chartTime());
             previousEnd = bucket.end();

@@ -85,7 +85,7 @@ class Mt5HistorySourceTest {
     }
     @Test void calendarUsesVenueDaysWeeksMonthsAndDst() {
         long time=Instant.parse("2026-01-04T23:00:00Z").toEpochMilli();
-        assertEquals(Instant.parse("2026-01-04T22:00:00Z").toEpochMilli(),HistoryCalendar.bucket(time,"1week","Europe/Helsinki").start());
+        assertEquals(Instant.parse("2026-01-03T22:00:00Z").toEpochMilli(),HistoryCalendar.bucket(time,"1week","Europe/Helsinki").start());
         assertEquals(Instant.parse("2025-12-31T22:00:00Z").toEpochMilli(),HistoryCalendar.bucket(time,"1mon","Europe/Helsinki").start());
         var spring=HistoryCalendar.bucket(Instant.parse("2026-03-29T12:00:00Z").toEpochMilli(),"1day","Europe/Helsinki");
         var fall=HistoryCalendar.bucket(Instant.parse("2026-10-25T12:00:00Z").toEpochMilli(),"1day","Europe/Helsinki");

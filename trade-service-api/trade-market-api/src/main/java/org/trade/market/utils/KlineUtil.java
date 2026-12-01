@@ -6,9 +6,10 @@ import java.time.temporal.TemporalAdjusters;
 
 /** 时间戳存储为UTC；默认周/月保持UTC+8，其余固定周期保持原UTC边界。 */
 public class KlineUtil {
+    public static final DayOfWeek WEEK_START = DayOfWeek.SUNDAY;
     private static final ZoneId LEGACY_CALENDAR = ZoneOffset.ofHours(8);
     public static long convertKlineTypeTime(long time, String type) {
-        if (KlineTypeEnum.WEEK1.getCode().equals(type)) return getFirstDayOfWeekTimestamp(time, DayOfWeek.MONDAY);
+        if (KlineTypeEnum.WEEK1.getCode().equals(type)) return getFirstDayOfWeekTimestamp(time, WEEK_START);
         if (KlineTypeEnum.MON1.getCode().equals(type)) return Instant.ofEpochMilli(time).atZone(LEGACY_CALENDAR)
             .withDayOfMonth(1).toLocalDate().atStartOfDay(LEGACY_CALENDAR).toInstant().toEpochMilli();
         long duration = fixedDuration(type);

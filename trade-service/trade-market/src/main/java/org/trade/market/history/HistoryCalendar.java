@@ -18,7 +18,7 @@ public final class HistoryCalendar {
         LocalDate next;
         switch (type) {
             case "1day": first = date; next = date.plusDays(1); break;
-            case "1week": first = date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)); next = first.plusWeeks(1); break;
+            case "1week": first = date.with(TemporalAdjusters.previousOrSame(KlineUtil.WEEK_START)); next = first.plusWeeks(1); break;
             case "1mon": first = date.withDayOfMonth(1); next = first.plusMonths(1); break;
             case "60min": case "4hour": {
                 int hours = "60min".equals(type) ? 1 : 4;

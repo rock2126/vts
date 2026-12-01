@@ -330,6 +330,10 @@
     {
       "version": "20261201-admin-manager-menu-links",
       "file": "../../sql/20261201_admin_manager_menu_links.sql"
+    },
+    {
+      "version": "20261201-kline-sunday-week",
+      "file": "../../sql/20261201_kline_sunday_week.sql"
     }
   ]
 }
