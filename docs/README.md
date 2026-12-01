@@ -35,19 +35,21 @@
 
 本地 `bladex` 完成业务表结构迁移后，可运行 `docker --context orbstack exec vts-mysql sh /opt/vts-seed.sh` 补充发布包中的品种、行情和通知模板。脚本需要现有业务库，不会随 MySQL 重启自动执行。账户组、交易日历等业务配置须单独核对，避免重复导入。
 
-### 本地 MinIO 品种图标
+### 本地 MinIO 图标
 
-首次启动本地 MinIO 后，从仓库根目录导入发布包自带的品种及数据源图标：
+首次启动本地 MinIO 并完成数据库初始化后，从仓库根目录导入发布包自带的品种、数据源及支付渠道图标：
 
 ```bash
 python3 -m venv /tmp/vts-minio-icons-venv
 /tmp/vts-minio-icons-venv/bin/pip install boto3
-/tmp/vts-minio-icons-venv/bin/python deploy/minio_upload_icons.py
+/tmp/vts-minio-icons-venv/bin/python deploy/minio_upload_icons.py --configure-payment-channels
 ```
 
-开发环境客户端和 CRM 的 `imgDomain` 使用 `/trade/`，由各自 Nginx 代理至本地 MinIO，支持 localhost 和 Tunnel 域名。脚本包含黄金、白银及加密货币的文件名别名，匿名读取仅开放品种和数据源图标目录。重复执行会覆盖这些图标。
+开发环境客户端和 CRM 的 `imgDomain` 使用 `/trade/`，由各自 Nginx 代理至本地 MinIO，支持 localhost 和 Tunnel 域名。脚本包含黄金、白银及加密货币的文件名别名，并上传银行、USDT、TRC20 支付图标至 `upload/payment/`。匿名读取开放品种和数据源图标目录，以及这三个支付图标文件；合并访问策略时保留 MinIO 已有规则。重复执行会覆盖同名的发布包图标。
 
-导入后可打开 `http://localhost:8080/trade/upload/symbol/XAGUSD.png` 验证。配置变更后执行 `docker compose -p vts -f deploy/docker-compose/docker-compose_dev.yml up -d --no-deps --force-recreate web-trade-system web-trade-crm-manager`，再刷新页面。
+`--configure-payment-channels` 会在上传成功后对本地 `vts-mysql / bladex` 执行 `deploy/sql/payment_channel_icons.sql`，为银行和 USDT 入金、出金渠道补齐默认图标，迁移首次手工上传的旧图标路径，保留后台手动配置的其他图标。只需上传文件时省略此参数；其他本地容器或数据库使用 `--mysql-container`、`--mysql-database` 指定。MinIO 连接信息可通过 `VTS_MINIO_URL`、`VTS_MINIO_ACCESS_KEY`、`VTS_MINIO_SECRET_KEY`、`VTS_MINIO_BUCKET` 覆盖，默认沿用本地开发环境配置。
+
+导入后可打开 `http://localhost:8080/trade/upload/symbol/XAGUSD.png` 和 `http://localhost:8080/trade/upload/payment/bank.svg` 验证。配置变更后执行 `docker compose -p vts -f deploy/docker-compose/docker-compose_dev.yml up -d --no-deps --force-recreate web-trade-system web-trade-crm-manager`，再刷新页面。
 
 ### 开仓手续费与库存费迁移
 

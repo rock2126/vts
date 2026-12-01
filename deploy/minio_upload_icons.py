@@ -1,106 +1,129 @@
 #!/usr/bin/env python3
-"""Upload symbol icons to MinIO for VTS dev environment."""
-import boto3
-import os
+"""Upload bundled VTS icons to local MinIO; optionally configure default payment icons."""
+import argparse
 import json
+import mimetypes
+import os
+from pathlib import Path
+import re
+import subprocess
+from urllib.parse import urlsplit
+
+import boto3
+from botocore.config import Config
 from botocore.exceptions import ClientError
 
-MINIO_URL = "http://localhost:9000"
-ACCESS_KEY = "minioadmin"
-SECRET_KEY = "minioadmin"
-BUCKET = "trade"
-ATTACH_DIR = os.path.join(os.path.dirname(__file__),
-    "release-1.1.0/docker-service/docker-minio/attach")
-
-# Mapping from DB img_url filename → source file in attach/symbol/
-# Handles mismatches between DB paths and release filenames
+ROOT = Path(__file__).resolve().parent
+ATTACH_DIR = ROOT / "release-1.1.0/docker-service/docker-minio/attach"
+PAYMENT_FILES = ("bank.svg", "usdt.png", "trc20.png")
 RENAMES = {
-    "BCHUSDT.png": "BCHISDT.png",   # typo in release
-    "DOGEUSDT.png": "DOGEUSD.png",  # missing T in release
-    "XAUUSD.png": "GOLD.png",       # gold icon renamed
-    "XAGUSD.png": "SILVER.png",     # silver icon renamed
+    "BCHUSDT.png": "BCHISDT.png",
+    "DOGEUSDT.png": "DOGEUSD.png",
+    "XAUUSD.png": "GOLD.png",
+    "XAGUSD.png": "SILVER.png",
 }
 
-s3 = boto3.client(
-    "s3",
-    endpoint_url=MINIO_URL,
-    aws_access_key_id=ACCESS_KEY,
-    aws_secret_access_key=SECRET_KEY,
-    region_name="us-east-1",
-)
 
-# ------------------------------------------------------------------
-# Create bucket if it doesn't exist
-# ------------------------------------------------------------------
-try:
-    s3.head_bucket(Bucket=BUCKET)
-    print(f"Bucket '{BUCKET}' already exists")
-except ClientError as e:
-    if e.response["Error"]["Code"] == "404":
-        s3.create_bucket(Bucket=BUCKET)
-        print(f"Created bucket '{BUCKET}'")
-    else:
-        raise
+def ensure_bucket(s3, bucket):
+    try:
+        s3.head_bucket(Bucket=bucket)
+    except ClientError as exc:
+        if exc.response["Error"]["Code"] not in ("404", "NoSuchBucket"):
+            raise
+        s3.create_bucket(Bucket=bucket)
 
-# Set public-read policy so frontend can load icons without auth
-policy = json.dumps({
-    "Version": "2012-10-17",
-    "Statement": [{
+
+def allow_icon_reads(s3, bucket):
+    """Keep existing permissions and add public GET only for bundled icon objects."""
+    try:
+        policy = json.loads(s3.get_bucket_policy(Bucket=bucket)["Policy"])
+    except ClientError as exc:
+        if exc.response["Error"]["Code"] not in ("404", "NoSuchBucketPolicy"):
+            raise
+        policy = {"Version": "2012-10-17", "Statement": []}
+    resources = [f"arn:aws:s3:::{bucket}/upload/{kind}/*" for kind in ("symbol", "datasource")]
+    resources += [f"arn:aws:s3:::{bucket}/upload/payment/{name}" for name in PAYMENT_FILES]
+    statement = {
+        "Sid": "VtsDeployIcons",
         "Effect": "Allow",
         "Principal": {"AWS": ["*"]},
         "Action": ["s3:GetObject"],
-        "Resource": [
-            f"arn:aws:s3:::{BUCKET}/upload/symbol/*",
-            f"arn:aws:s3:::{BUCKET}/upload/datasource/*",
-        ],
-    }]
-})
-s3.put_bucket_policy(Bucket=BUCKET, Policy=policy)
-print("Applied public-read policy")
+        "Resource": resources,
+    }
+    # Replace only the statement owned by this script; preserve all other statements.
+    policy["Statement"] = [item for item in policy.get("Statement", []) if item.get("Sid") != statement["Sid"]]
+    policy["Statement"].append(statement)
+    s3.put_bucket_policy(Bucket=bucket, Policy=json.dumps(policy))
 
-# ------------------------------------------------------------------
-# Upload symbol icons
-# ------------------------------------------------------------------
-symbol_dir = os.path.join(ATTACH_DIR, "symbol")
-uploaded = 0
-skipped = 0
 
-for dest_name in sorted(os.listdir(symbol_dir)):
-    src_path = os.path.join(symbol_dir, dest_name)
-    dest_key = f"upload/symbol/{dest_name}"
+def upload_file(s3, bucket, source, key):
+    content_type = mimetypes.guess_type(source.name)[0] or "application/octet-stream"
+    with source.open("rb") as content:
+        s3.put_object(Bucket=bucket, Key=key, Body=content, ContentType=content_type)
 
-    # Upload the file under its original name
-    with open(src_path, "rb") as f:
-        s3.put_object(Bucket=BUCKET, Key=dest_key, Body=f, ContentType="image/png")
-    uploaded += 1
 
-# Upload renamed versions (DB paths differ from release filenames)
-for dest_name, src_name in RENAMES.items():
-    src_path = os.path.join(symbol_dir, src_name)
-    if os.path.exists(src_path):
-        dest_key = f"upload/symbol/{dest_name}"
-        with open(src_path, "rb") as f:
-            s3.put_object(Bucket=BUCKET, Key=dest_key, Body=f, ContentType="image/png")
-        uploaded += 1
-        print(f"  Alias: {src_name} → {dest_name}")
-    else:
-        print(f"  WARN: source not found for {dest_name} (expected {src_name})")
-        skipped += 1
+def upload_icons(s3, bucket, attach_dir=ATTACH_DIR):
+    counts = {}
+    for kind in ("symbol", "datasource", "payment"):
+        source_dir = attach_dir / kind
+        # Payment assets are required so a partial checkout cannot silently omit them.
+        if kind == "payment":
+            for name in PAYMENT_FILES:
+                if not (source_dir / name).is_file():
+                    raise FileNotFoundError(source_dir / name)
+        if not source_dir.is_dir():
+            print(f"WARN: icon directory missing: {source_dir}")
+            continue
+        files = sorted(path for path in source_dir.iterdir() if path.is_file())
+        for source in files:
+            upload_file(s3, bucket, source, f"upload/{kind}/{source.name}")
+        counts[kind] = len(files)
+    for destination, source_name in RENAMES.items():
+        source = attach_dir / "symbol" / source_name
+        if source.is_file():
+            upload_file(s3, bucket, source, f"upload/symbol/{destination}")
+            counts["symbol"] = counts.get("symbol", 0) + 1
+        else:
+            print(f"WARN: alias source missing: {source}")
+    return counts
 
-print(f"\nUploaded {uploaded} symbol icons ({skipped} skipped)")
 
-# ------------------------------------------------------------------
-# Upload datasource icons
-# ------------------------------------------------------------------
-datasource_dir = os.path.join(ATTACH_DIR, "datasource")
-if os.path.isdir(datasource_dir):
-    ds_uploaded = 0
-    for fname in sorted(os.listdir(datasource_dir)):
-        src_path = os.path.join(datasource_dir, fname)
-        dest_key = f"upload/datasource/{fname}"
-        with open(src_path, "rb") as f:
-            s3.put_object(Bucket=BUCKET, Key=dest_key, Body=f, ContentType="image/png")
-        ds_uploaded += 1
-    print(f"Uploaded {ds_uploaded} datasource icons")
+def configure_payment_channels(container, database):
+    if not re.fullmatch(r"[A-Za-z0-9_]+", database):
+        raise ValueError("Invalid MySQL database name")
+    sql = (ROOT / "sql/payment_channel_icons.sql").read_bytes()
+    subprocess.run(
+        ["docker", "exec", "-i", container, "sh", "-c",
+         'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql -uroot "$1"', "sh", database],
+        input=sql, check=True,
+    )
+    print("Default payment channel icons configured; custom icons preserved")
 
-print("\nDone! Verify icons at http://localhost:8080/trade/upload/symbol/EURUSD.png")
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--configure-payment-channels", action="store_true",
+                        help="Apply payment icon defaults to the local MySQL container after upload")
+    parser.add_argument("--mysql-container", default="vts-mysql")
+    parser.add_argument("--mysql-database", default="bladex")
+    args = parser.parse_args()
+    bucket = os.getenv("VTS_MINIO_BUCKET", "trade")
+    endpoint = os.getenv("VTS_MINIO_URL", "http://localhost:9000")
+    s3 = boto3.client(
+        "s3", endpoint_url=endpoint,
+        aws_access_key_id=os.getenv("VTS_MINIO_ACCESS_KEY", "minioadmin"),
+        aws_secret_access_key=os.getenv("VTS_MINIO_SECRET_KEY", "minioadmin"),
+        region_name="us-east-1",
+        config=Config(proxies={}) if urlsplit(endpoint).hostname in ("localhost", "127.0.0.1", "::1") else None,
+    )
+    ensure_bucket(s3, bucket)
+    counts = upload_icons(s3, bucket)
+    allow_icon_reads(s3, bucket)
+    print("Uploaded icons: " + json.dumps(counts, ensure_ascii=False))
+    if args.configure_payment_channels:
+        configure_payment_channels(args.mysql_container, args.mysql_database)
+    print("Verify payment icons at http://localhost:8080/trade/upload/payment/bank.svg")
+
+
+if __name__ == "__main__":
+    main()

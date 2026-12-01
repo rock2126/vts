@@ -123,9 +123,9 @@ cregis:
 # 支付回调地址配置（dev占位）
 callback:
   recharge:
-    uri: http://trade-payment:6008/paymentApi/callbackLog/recharge
+    uri: https://pay.chenwei1996.com/trade-payment/paymentApi/callbackLog/recharge
   withdrawal:
-    uri: http://trade-payment:6008/paymentApi/callbackLog/withdrawal
+    uri: https://pay.chenwei1996.com/trade-payment/paymentApi/callbackLog/withdrawal
 # OrbStack本地微服务共享12个CPU，不采用每个服务400个工作线程的生产默认值。
 server:
   undertow:

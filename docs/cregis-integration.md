@@ -48,6 +48,8 @@ docker logs --tail 30 vts-cloudflared
 
 Tunnel 令牌存于仓库外的 `/Users/a1/.cloudflared/vts-tunnel.token`，文件权限为 0600，以只读文件挂载给容器；容器设置 `unless-stopped` 自动重启。令牌不写入 Compose 文件、环境变量或命令参数。更换主机时通过 `CLOUDFLARED_TOKEN_FILE`、`CLOUDFLARED_UID`、`CLOUDFLARED_GID` 指定本机路径和用户。
 
+2026-12-01 已在 OrbStack 部署 `vts-cloudflared`，版本为 `2026.11.2`，已验证 Tunnel 注册连接和 readiness 检查通过。Cloudflare 已下发 `pay.chenwei1996.com` 的回调路径路由，源站为 `http://blade-gateway:8000`，其余路径返回 404。两个公网 HTTPS 回调入口用明确客户端标识 `VTS-Callback-Check/1.0` 探测，均返回 HTTP 200 和纯文本 `error`，符合无效签名应被拒绝的预期。默认 Python urllib 标识被 Cloudflare 以 403 / 1010 拦截，真实 Cregis 回调仍需通过小额到账验证。
+
 在 Cloudflare 的 Tunnel 已发布应用路由中配置公网域名，回调服务源站使用 `http://blade-gateway:8000`。这是容器内可访问的 VTS 网关地址，不能填写 `localhost:18080`。回调 URL 保留 `/trade-payment/paymentApi/callbackLog/recharge` 和 `/trade-payment/paymentApi/callbackLog/withdrawal` 路径，再将完整 HTTPS URL 填入 Nacos。回调路由需允许 Cregis 的服务器请求通过；浏览器交互式 Access 登录会阻止供应商 webhook。
 
 ## 2026 年 12 月 1 日本地部署记录
@@ -58,6 +60,8 @@ Tunnel 令牌存于仓库外的 `/Users/a1/.cloudflared/vts-tunnel.token`，文�
 
 后台鉴权查询验证未完成：现有管理员凭据与测试配置默认值不一致。项目资料已于同日配置到本地数据库，项目支持币种接口已从运行中的支付容器调用成功（`code=00000`），确认支持 USDT-TRC20、USDT-ERC20。已配置入金渠道 1001、1002 和 TRC20 出金渠道 2001 的项目、链 ID、Token ID 及密钥。密钥未写入仓库文档或配置文件。
 
-这三个渠道目前保持关闭：Nacos 回调地址仍指向容器内地址，支付汇率表为空。创建地址、链上到账及审核提币尚未联调，需要补齐公网 HTTPS 回调域名、确认测试汇率，并使用可用管理员测试账号继续。
+已将两个公网 HTTPS 回调地址写入 `vts-dev / DEFAULT_GROUP / blade-dev.yaml`，Nacos 读回一致，支付服务日志确认两个回调属性已刷新。已通过真实 Cregis API 创建一个 TRC20 地址，并用内部地址校验接口确认归属本项目。地址已作为未绑定的可分配地址保存到本地地址池，后续按既有分配流程绑定用户和交易账户；未发起链上转账。
+
+为继续本机 dev 前端入金联调，已创建固定 `1 USDT = 1 USD` 的本地测试汇率并绑定入金渠道 1001、1002，两个入金渠道已开启；出金渠道 2001 仍关闭。已在用户现有 Chrome 登录会话中验证：入金列表显示 USDT-TRC20、USDT-ERC20；选择 TRC20 和本人交易账户后点击继续，成功生成待支付订单并展示账户绑定的收款地址、二维码及倒计时。未发起真实链上转账，到账回调、余额入账及审核提币仍待实际验证。
 
 数据库结构备份位于 `/tmp/vts-cregis-deploy-20261201/schema-before.sql`，部署验证结果位于同目录 `verification.json`。本次 Compose 命令沿用了现有项目的两份配置，并通过同目录 `compose.cregis.yml` 指定镜像；没有重建其他微服务或基础设施。
