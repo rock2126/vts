@@ -1,3 +1,4 @@
+import PaymentCategories from '@/components/Admin/Payment/PaymentCategories'
 import { stores } from '@/context/mobxProvider'
 import useKycAuth from '@/hooks/useKycAuth'
 import { useIntl, useModel, useSearchParams } from '@umijs/max'
@@ -31,17 +32,5 @@ export const MethodList = observer(() => {
   const isKycAuth = currentUser?.isKycAuth || false
   const { notKycAuth, kycAuthType } = useKycAuth()
 
-  return (
-    <div className="flex flex-col gap-3">
-      <span className=" font-bold text-xl pl-2.5 pb-[5px]">{intl.formatMessage({ id: 'mt.xuanzechujinfangshi' })}</span>
-      {methods.map((item: Wallet.fundsMethodPageListItem, index: number) => (
-        <WithdrawMethod
-          item={item}
-          key={index}
-          status={notKycAuth ? 'unlocked' : isKycAuth ? 'unlocked' : 'locked'}
-          tradeAccountId={tradeAccountId}
-        />
-      ))}
-    </div>
-  )
+  return <PaymentCategories methods={methods} direction="withdrawal" unlocked={notKycAuth || isKycAuth} accountId={tradeAccountId} mobile />
 })

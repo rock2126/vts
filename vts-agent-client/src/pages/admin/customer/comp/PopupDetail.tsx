@@ -130,8 +130,8 @@ const PopupDetail = forwardRef(
                         Number(item?.realizedProfitLoss) > 0
                           ? theme.colors.green.DEFAULT
                           : Number(item?.realizedProfitLoss) === 0
-                            ? 'black'
-                            : theme.colors.red.DEFAULT
+                          ? 'black'
+                          : theme.colors.red.DEFAULT
                     }}
                   >
                     {Number(item?.realizedProfitLoss) > 0 && '+'}{' '}
@@ -149,8 +149,8 @@ const PopupDetail = forwardRef(
                         Number(item?.generateCommission) > 0
                           ? theme.colors.green.DEFAULT
                           : Number(item?.generateCommission) === 0
-                            ? 'black'
-                            : theme.colors.red.DEFAULT
+                          ? 'black'
+                          : theme.colors.red.DEFAULT
                     }}
                   >
                     {Number(item?.generateCommission) > 0 && '+'}
@@ -170,8 +170,8 @@ const PopupDetail = forwardRef(
                         Number(item?.earnCommission) > 0
                           ? theme.colors.green.DEFAULT
                           : Number(item?.earnCommission) === 0
-                            ? 'black'
-                            : theme.colors.red.DEFAULT
+                          ? 'black'
+                          : theme.colors.red.DEFAULT
                     }}
                   >
                     {Number(item?.earnCommission) > 0 && '+'} {formatNum(item?.earnCommission)}
@@ -193,8 +193,8 @@ const PopupDetail = forwardRef(
                         Number(item?.accumulatedCommission) > 0
                           ? theme.colors.green.DEFAULT
                           : Number(item?.accumulatedCommission) === 0
-                            ? 'black'
-                            : theme.colors.red.DEFAULT
+                          ? 'black'
+                          : theme.colors.red.DEFAULT
                     }}
                   >
                     {formatNum(item?.accumulatedCommission)}

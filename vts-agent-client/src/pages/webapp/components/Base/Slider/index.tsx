@@ -32,13 +32,10 @@ export default function Slider({
   const [sliderValue, setSliderValue] = useState<any>([1])
 
   const trackMarks = useMemo(() => {
-    return marks.reduce(
-      (acc, mark) => {
-        acc[mark] = `${mark}${unit}`
-        return acc
-      },
-      {} as Record<number, string>
-    )
+    return marks.reduce((acc, mark) => {
+      acc[mark] = `${mark}${unit}`
+      return acc
+    }, {} as Record<number, string>)
   }, [marks, unit])
 
   useEffect(() => {

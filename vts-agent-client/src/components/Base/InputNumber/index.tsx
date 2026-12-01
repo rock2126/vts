@@ -321,10 +321,7 @@ function InputNumber(props: IProps) {
               // @ts-ignore
               styles: { border: 'none', input: { height } },
               className: `custom-inputnumber ${classNames?.input}`, // @hack处理 样式在globals.scss中添加
-              classNames: { input: classNames?.input, wrapper: 'flex items-center justify-between px-[10px]' },
-              // class: classNames?.input, // 设置input-number组件input输入框样式
-              classes: { affixWrapper: '!border-none focus:!shadow-none focus-within:!shadow-none' }
-              // classNames: { input: classNames?.input, wrapper: 'flex items-center justify-between px-[10px]' }
+              classNames: { input: classNames?.input }
             }}
           />
           {showAddMinus && direction === 'row' && AddIcon}

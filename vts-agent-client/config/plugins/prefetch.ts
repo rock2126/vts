@@ -1,4 +1,4 @@
-import { IApi } from 'umi'
+import type { IApi } from '@umijs/max'
 
 const mobilePrefetchScripts: any = []
 const mobilePrefetchStyles: any = []

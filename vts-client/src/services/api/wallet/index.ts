@@ -66,12 +66,12 @@ export async function getDepositOrderList(
   params?: API.PageParam & {
     startTime?: string
     endTime?: string
-    tradeAccountId: string
+    tradeAccountId?: string
   }
 ) {
   return request<API.Response<API.PageResult<Wallet.depositOrderListItem>>>('/api/trade-payment/paymentClient/deposit/depositOrderList', {
     method: 'GET',
-    params,
+    params: { ...params, tradeAccountId: params?.tradeAccountId?.trim() || undefined },
     cryptoData: true
   })
 }
@@ -82,14 +82,14 @@ export async function getWithdrawalOrderList(
   params?: API.PageParam & {
     startTime?: string
     endTime?: string
-    tradeAccountId: string
+    tradeAccountId?: string
   }
 ) {
   return request<API.Response<API.PageResult<Wallet.withdrawalOrderListItem>>>(
     '/api/trade-payment/paymentClient/withdrawl/withdrawalOrderList',
     {
       method: 'GET',
-      params,
+      params: { ...params, tradeAccountId: params?.tradeAccountId?.trim() || undefined },
       cryptoData: true
     }
   )

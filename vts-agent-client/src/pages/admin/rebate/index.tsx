@@ -254,8 +254,8 @@ export default function userDataStatistics() {
                     Number(item?.rebateCommission) > 0
                       ? theme.colors.green.DEFAULT
                       : Number(item?.rebateCommission) < 0
-                        ? theme.colors.red.DEFAULT
-                        : ''
+                      ? theme.colors.red.DEFAULT
+                      : ''
                 }}
               >
                 {formatNum(item?.rebateCommission)}

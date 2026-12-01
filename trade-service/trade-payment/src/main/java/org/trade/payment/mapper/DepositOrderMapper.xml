@@ -220,7 +220,7 @@
         select d.*,c.channel_reveal_name,c.channel_icon from payment_deposit_order d
         left join payment_channel_config c on d.channel_id=c.id
         <where>
-            <if test="dto.tradeAccountId!= null">
+            <if test="dto.tradeAccountId != null and dto.tradeAccountId.trim() != ''">
                 and d.trade_account_id = #{dto.tradeAccountId}
             </if>
             <if test="dto.userId!= null">

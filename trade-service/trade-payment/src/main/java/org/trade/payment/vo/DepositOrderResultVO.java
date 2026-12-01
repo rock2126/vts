@@ -65,5 +65,11 @@ public class DepositOrderResultVO {
 	@Schema(description = "取消订单时间")
 	private Integer canncelOrderTime;
 
+    private String orderNo;
+    private BigDecimal requestedBaseAmount;
+    private BigDecimal expectedPayAmount;
+    private BigDecimal baseHandlingFee;
+    private BigDecimal exchangeRate;
+
 
 }

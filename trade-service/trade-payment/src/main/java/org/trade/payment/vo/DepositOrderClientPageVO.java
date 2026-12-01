@@ -62,6 +62,7 @@ public class DepositOrderClientPageVO extends DepositOrderEntity {
 	private String baseCurrency;
 
 	@Schema(description = "入金金额")
+	@JsonSerialize(nullsUsing = com.fasterxml.jackson.databind.ser.std.NullSerializer.class)
 	private BigDecimal baseOrderAmount;
 
 	@Schema(description = "订单编号")

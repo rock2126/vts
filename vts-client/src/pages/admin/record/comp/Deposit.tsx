@@ -60,7 +60,7 @@ function Deposit({ params, onSelectItem }: IProps) {
 
     let total = res?.total
     let list = res?.records || []
-    return { data: list, total, success: true }
+    return { data: list, total, success: data.success }
   }
 
   const optTypeIcon = (item: Wallet.withdrawalOrderListItem) => {

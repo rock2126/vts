@@ -17,7 +17,7 @@ import { observer } from 'mobx-react'
 import { useEffect, useState } from 'react'
 import TransferAmount from './TransferAmount'
 import TransferFormSelectItem from './TransferFormSelectItem'
-import TransferMethodSelectItem from './TransferMethodSelectItem'
+import TransferMethodSelectItem from '@/components/Admin/Payment/WithdrawalMethodSelect'
 import TransferToBankItem from './TransferToBankItem'
 import TransferToCryptoItem from './TransferToCryptoItem'
 

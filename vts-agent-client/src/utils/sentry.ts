@@ -1,5 +1,4 @@
-import { getLocale } from '@umijs/max'
-import { Sentry } from 'umi'
+import { getLocale, Sentry } from '@umijs/max'
 import { STORAGE_GET_TOKEN, STORAGE_GET_USER_INFO } from './storage'
 
 // 上报错误之前设置用户信息

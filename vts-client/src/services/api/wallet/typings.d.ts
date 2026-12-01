@@ -88,7 +88,7 @@ declare namespace Wallet {
    */
   type GenerateDepositOrderParams = {
     // 渠道ID
-    channelId: number
+    channelId: string | number
     // 交易账户 ID
     tradeAccountId: string
     // 订单金额

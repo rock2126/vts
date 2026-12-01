@@ -1,3 +1,4 @@
+import PaymentCategories from '@/components/Admin/Payment/PaymentCategories'
 import { FormattedMessage, getIntl, useIntl, useModel, useSearchParams } from '@umijs/max'
 
 import PageContainer from '@/components/Admin/PageContainer'
@@ -34,18 +35,7 @@ const Methods = observer(({ kycStatus }: { kycStatus?: boolean }) => {
   const [searchParams] = useSearchParams()
   const tradeAccountId = searchParams.get('tradeAccountId') as string
 
-  return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-y-[26px] gap-x-[34px] w-[80%]">
-      {methods.map((item: Wallet.fundsMethodPageListItem) => (
-        <DepositMethod
-          item={item}
-          key={item.title}
-          status={notKycAuth ? 'unlocked' : kycStatus ? 'unlocked' : 'locked'}
-          tradeAccountId={tradeAccountId}
-        />
-      ))}
-    </div>
-  )
+  return <PaymentCategories methods={methods} direction="deposit" unlocked={notKycAuth || !!kycStatus} accountId={tradeAccountId} />
 })
 
 function Deposit() {
