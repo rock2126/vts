@@ -135,6 +135,7 @@ export default {
   'mt.xingqisi': 'Thứ 5',
   'mt.xingqiwu': 'Thứ 6',
   'mt.xingqiliu': 'Thứ 7',
+  'mt.quoteHours': 'Thời gian báo giá',
   'mt.jiaoyishijian': 'Thời gian',
   'mt.fangxiang': 'Hướng giao dịch',
   'mt.shuliangshou': 'Khối lượng (Lots)',

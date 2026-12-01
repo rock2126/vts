@@ -6,13 +6,12 @@ import React, { useRef } from 'react'
 
 import ListItem from '@/components/Base/ListItem'
 import Popup from '@/components/Base/Popup'
-import { transferWeekDay } from '@/constants/enum'
+import ContractSessions from '@/components/Web/Trade/ContractSessions'
 import { useStores } from '@/context/mobxProvider'
 import { useTheme } from '@/context/themeProvider'
 import { useCurrentQuote } from '@/hooks/useCurrentQuote'
 import SwitchPcOrWapLayout from '@/layouts/SwitchPcOrWapLayout'
 import { groupBy, toFixed } from '@/utils'
-import { formatTimeStr } from '@/utils/business'
 import { cn } from '@/utils/cn'
 
 type IProps = {
@@ -101,13 +100,13 @@ function Futures({ trigger, style }: IProps) {
 
   const renderContent = () => {
     return (
-      <div style={{ ...style }} className="relative h-full px-[37px] max-xl:rounded-t-[16px] xl:py-[26px]">
+      <div style={{ ...style }} className="relative flex min-h-0 flex-col px-[37px] max-xl:rounded-t-[16px] xl:py-[26px]">
         <div className="relative top-[30px] z-10">
           <div className="pb-12 text-[24px] font-pf-bold">
             <FormattedMessage id="mt.heyueshuxing" />
           </div>
         </div>
-        <div className="mt-3 overflow-x-hidden max-xl:max-h-[60vh] max-xl:overflow-y-auto max-xl:pb-8">
+        <div className="mt-3 min-h-0 overflow-y-auto overflow-x-hidden max-xl:max-h-[60vh] max-xl:pb-8">
           <SwitchPcOrWapLayout
             pcComponent={
               <div className="grid gap-y-4 xl:grid-cols-3 xxl:grid-cols-4">
@@ -147,21 +146,7 @@ function Futures({ trigger, style }: IProps) {
             }
           />
 
-          {tradeTimeConf?.length > 0 && (
-            <div className="pt-5">
-              <div className="py-4 text-xl font-pf-bold text-primary">
-                <FormattedMessage id="mt.jiaoyishijian" />
-                <span className="text-base">（{tradeTimeConf?.[0]?.timeZone || 'GMT+8'}）</span>
-              </div>
-              <div className="grid gap-y-4 grid-cols-3 max-h-[268px] overflow-y-auto">
-                {tradeTimeConf.map((item: any, idx: number) => (
-                  <div className="text-sm text-weak" key={idx}>
-                    {transferWeekDay(item.weekDay)} {`${formatTimeStr(item.trade)}`}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+          <ContractSessions schedule={tradeTimeConf} />
         </div>
       </div>
     )

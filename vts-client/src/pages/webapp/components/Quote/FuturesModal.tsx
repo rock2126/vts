@@ -2,12 +2,11 @@ import { useIntl } from '@umijs/max'
 import { observer } from 'mobx-react'
 import { ForwardedRef, forwardRef, useImperativeHandle, useRef } from 'react'
 
-import { transferWeekDay } from '@/constants/enum'
+import ContractSessions from '@/components/Web/Trade/ContractSessions'
 import { useStores } from '@/context/mobxProvider'
 import { useTheme } from '@/context/themeProvider'
 import { useCurrentQuote } from '@/hooks/useCurrentQuote'
 import { toFixed } from '@/utils'
-import { formatTimeStr } from '@/utils/business'
 
 import SheetModal, { SheetRef } from '../Base/SheetModal'
 import { Text } from '../Base/Text'
@@ -132,15 +131,7 @@ function FuturesModal({ trigger }: IProps, ref: ForwardedRef<FuturesModalRef>) {
             </>
           )}
 
-          <View className={cn('mt-3 mb-4')}>
-            <Text size="base" weight="medium">
-              {intl.formatMessage({ id: 'pages.trade.Fetures Trade Time' })}({tradeTimeConf?.[0]?.timeZone || 'GMT+8'})
-            </Text>
-          </View>
-          {tradeTimeConf?.length > 0 &&
-            tradeTimeConf.map((item: any, idx: number) => (
-              <ListItem key={idx} leftText={transferWeekDay(item.weekDay)} rightText={formatTimeStr(item.trade)} />
-            ))}
+          <ContractSessions schedule={tradeTimeConf} />
         </View>
       }
     />

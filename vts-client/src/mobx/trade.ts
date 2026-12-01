@@ -1,4 +1,4 @@
-import { sessionClock } from '../../../packages/trading-session.mjs'
+import { inContractSession } from '../../../packages/trading-session.mjs'
 import { getIntl } from '@umijs/max'
 import { keyBy } from 'lodash'
 import { action, computed, configure, makeObservable, observable, runInAction } from 'mobx'
@@ -869,22 +869,7 @@ class TradeStore {
     if (this.isSymbolInHoliday(symbol)) return false
     if (!symbolInfo.id) return false
 
-    const zone = Array.isArray(tradeTimeConf) && tradeTimeConf.find((day: any) => day.timeZone)?.timeZone
-    const { day: currentDay, minute: currentMinutes } = sessionClock(new Date(), zone)
-    // @ts-ignore
-    const dayConfig = tradeTimeConf.find((config: any) => config.weekDay === currentDay)
-    if (!dayConfig) return false
-
-    // 每隔两个值表示一个时间段，第一个值表示开始时间，第二个值表示结束时间。时间按分钟计算
-    for (let i = 0; i < dayConfig.trade.length; i += 2) {
-      const start = dayConfig.trade[i]
-      const end = dayConfig.trade[i + 1]
-      if (currentMinutes >= start && (zone ? currentMinutes < end : currentMinutes <= end)) {
-        return true
-      }
-    }
-
-    return false
+    return Array.isArray(tradeTimeConf) && inContractSession(tradeTimeConf, 'trade')
   }
 
   // 获取全部品种列表

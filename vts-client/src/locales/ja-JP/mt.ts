@@ -134,6 +134,7 @@ export default {
   'mt.xingqisi': '木曜日',
   'mt.xingqiwu': '金曜日',
   'mt.xingqiliu': '土曜日',
+  'mt.quoteHours': '気配値配信時間',
   'mt.jiaoyishijian': '時間',
   'mt.fangxiang': '方向',
   'mt.shuliangshou': '数量（ロット）',

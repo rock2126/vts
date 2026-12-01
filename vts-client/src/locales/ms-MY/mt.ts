@@ -135,6 +135,7 @@ export default {
   'mt.xingqisi': 'Khamis',
   'mt.xingqiwu': 'Jumaat',
   'mt.xingqiliu': 'Sabtu',
+  'mt.quoteHours': 'Waktu sebut harga',
   'mt.jiaoyishijian': 'Masa',
   'mt.fangxiang': 'Arah',
   'mt.shuliangshou': 'Kuantiti (Lot)',

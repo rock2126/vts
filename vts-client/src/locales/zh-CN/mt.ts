@@ -131,6 +131,7 @@ export default {
   'mt.xingqisi': '周四',
   'mt.xingqiwu': '周五',
   'mt.xingqiliu': '周六',
+  'mt.quoteHours': '报价时间',
   'mt.jiaoyishijian': '交易时间',
   'mt.fangxiang': '方向',
   'mt.shuliangshou': '数量（手）',

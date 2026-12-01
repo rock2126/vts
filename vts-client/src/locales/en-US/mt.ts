@@ -135,6 +135,7 @@ export default {
   'mt.xingqisi': 'Thursday',
   'mt.xingqiwu': 'Friday',
   'mt.xingqiliu': 'Saturday',
+  'mt.quoteHours': 'Quote hours',
   'mt.jiaoyishijian': 'Time',
   'mt.fangxiang': 'Direction',
   'mt.shuliangshou': 'Quantity (Lots)',
