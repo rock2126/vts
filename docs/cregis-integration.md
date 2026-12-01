@@ -37,6 +37,19 @@ channel:
 
 接口来源：[WaaS API](https://developers.cregis.com/en/reference/waas-api/)、[项目币种](https://developers.cregis.com/en/reference/waas-api/getProjectCoins/)、[创建提币](https://developers.cregis.com/en/reference/waas-api/initiatePayout/)、[入金回调](https://developers.cregis.com/en/reference/waas-api/depositCallback/)、[价格](https://www.cregis.com/pricing)。
 
+## OrbStack Cloudflare Tunnel
+
+本地 Tunnel 使用独立 Compose 项目，加入现有 `vts_dev_net` 网络：
+
+```bash
+docker compose -p vts-tunnel -f deploy/docker-compose/docker-compose_cloudflared.yml up -d
+docker logs --tail 30 vts-cloudflared
+```
+
+Tunnel 令牌存于仓库外的 `/Users/a1/.cloudflared/vts-tunnel.token`，文件权限为 0600，以只读文件挂载给容器；容器设置 `unless-stopped` 自动重启。令牌不写入 Compose 文件、环境变量或命令参数。更换主机时通过 `CLOUDFLARED_TOKEN_FILE`、`CLOUDFLARED_UID`、`CLOUDFLARED_GID` 指定本机路径和用户。
+
+在 Cloudflare 的 Tunnel 已发布应用路由中配置公网域名，回调服务源站使用 `http://blade-gateway:8000`。这是容器内可访问的 VTS 网关地址，不能填写 `localhost:18080`。回调 URL 保留 `/trade-payment/paymentApi/callbackLog/recharge` 和 `/trade-payment/paymentApi/callbackLog/withdrawal` 路径，再将完整 HTTPS URL 填入 Nacos。回调路由需允许 Cregis 的服务器请求通过；浏览器交互式 Access 登录会阻止供应商 webhook。
+
 ## 2026 年 12 月 1 日本地部署记录
 
 已在本机 OrbStack 的 `vts` dev 项目执行两份数据库升级脚本，并部署 `trade-core`、`trade-payment`、`web-trade-crm-manager`。镜像使用 `cregis-20261201` 标签，同时更新本地 `4.7.0.RELEASE` 标签；原镜像保留为 `before-cregis-20261201`。
