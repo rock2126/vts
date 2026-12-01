@@ -31,6 +31,8 @@
 
 客户端和 CRM 入口分别为 `http://localhost:8080` 和 `http://localhost:8090`，两者的 `/api/` 经容器网络转发至网关。网关宿主机端口默认 `18080`，可用 `VTS_GATEWAY_PORT` 覆盖。MinIO 首次部署从固定版本源码构建。
 
+CRM 的品牌素材从 `vts-crm-manager/docs/平台配置物料/vts/` 只读挂载到 Nginx 的 `/usr/share/nginx/html/platform/`，运行配置由 `deploy/docker-compose/web-trade-crm-manager/platform/config.json` 单独覆盖。构建脚本会清空镜像中的 `dist/platform`，因此部署时须同时提供品牌素材和运行配置，确保展开、折叠 Logo 均可读取。
+
 导入旧版交易库后，在仓库根目录启动 MySQL 客户端，选中本地 `bladex` 数据库，执行 `SOURCE deploy/sql/dev_symbol_sort.sql` 以更新品种排序字段和视图。
 
 本地 `bladex` 完成业务表结构迁移后，可运行 `docker --context orbstack exec vts-mysql sh /opt/vts-seed.sh` 补充发布包中的品种、行情和通知模板。脚本需要现有业务库，不会随 MySQL 重启自动执行。账户组、交易日历等业务配置须单独核对，避免重复导入。
