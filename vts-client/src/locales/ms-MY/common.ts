@@ -120,5 +120,5 @@ export default {
   'common.noResponse': 'Perkhidmatan tidak bertindak balas! Sila cuba lagi',
   'common.switchAccount': 'Tukar Akaun',
   'common.switchAccount.success': 'Akaun berjaya ditukar',
-  'common.operateSuccess': 'Operasi Berjaya',
+  'common.operateSuccess': 'Operasi Berjaya'
 }

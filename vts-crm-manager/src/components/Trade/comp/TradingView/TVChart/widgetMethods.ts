@@ -1,8 +1,8 @@
 // @ts-nocheck
-import { platformAssetUrl } from '@/utils/platformAsset'
 import { stores } from '@/context/mobxProvider'
 import { ChartStyle, IChartingLibraryWidget, ThemeName, TOverrides } from '@/libs/charting_library'
 import { isPC } from '@/utils'
+import { platformAssetUrl } from '@/utils/platformAsset'
 
 import { ThemeConst } from './constant'
 import { getTradingviewThemeCssVar } from './theme'

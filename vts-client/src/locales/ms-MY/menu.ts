@@ -20,5 +20,5 @@ export default {
   'menu.copyTrading': 'Salin Dagangan',
   'menu.following': 'Mengikuti',
   'menu.signal': 'Isyarat',
-  'menu.fundRecord': 'Rekod Dana',
+  'menu.fundRecord': 'Rekod Dana'
 }

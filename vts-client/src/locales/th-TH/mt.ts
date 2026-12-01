@@ -6,7 +6,8 @@ export default {
   'mt.wangjimima': 'ลืมรหัสผ่าน',
   'mt.zhucechenggong': 'ลงทะเบียนสำเร็จ',
   'mt.lijizhuce': 'ลงทะเบียน',
-  'mt.zhucetips': 'การคลิก "ลงทะเบียนทันที" หมายความว่าคุณยอมรับ <span style="color:#051C2C;font-weight:bold">ข้อกำหนดการใช้งาน</span> และ <span style="color:#051C2C;font-weight:bold">นโยบายความเป็นส่วนตัว</span>',
+  'mt.zhucetips':
+    'การคลิก "ลงทะเบียนทันที" หมายความว่าคุณยอมรับ <span style="color:#051C2C;font-weight:bold">ข้อกำหนดการใช้งาน</span> และ <span style="color:#051C2C;font-weight:bold">นโยบายความเป็นส่วนตัว</span>',
   'mt.kailixinzhanghu': 'เปิดบัญชีใหม่',
   'mt.shurumima': 'ป้อนรหัสผ่าน',
   'mt.qingshurumima': 'กรุณาป้อนรหัสผ่าน',
@@ -54,7 +55,8 @@ export default {
   'mt.baozhengjinmoshi': 'โหมด Margin',
   'mt.baozhengjinmoshitips': 'การปรับโหมด Margin ใช้กับเครื่องมือปัจจุบันเท่านั้น',
   'mt..baozhengjinmoshitips': 'การปรับโหมด Margin ใช้กับเครื่องมือปัจจุบันเท่านั้น',
-  'mt.quancangdesc': 'ตำแหน่งทั้งหมดใช้ Margin ร่วมกัน ผลกำไรและขาดทุนหักลบกัน ช่วยต้านทานความเสี่ยงในการถูก Liquidation แต่อาจส่งผลให้สูญเสียตำแหน่งทั้งหมด',
+  'mt.quancangdesc':
+    'ตำแหน่งทั้งหมดใช้ Margin ร่วมกัน ผลกำไรและขาดทุนหักลบกัน ช่วยต้านทานความเสี่ยงในการถูก Liquidation แต่อาจส่งผลให้สูญเสียตำแหน่งทั้งหมด',
   'mt.zhucangdesc': 'แต่ละตำแหน่งคำนวณ Margin และกำไรแยกกัน หากถูก Liquidation จะส่งผลต่อตำแหน่งปัจจุบันเท่านั้น',
   'mt.pinlei': 'หมวดหมู่',
   'mt.zuixinjiage': 'ราคาล่าสุด',
@@ -409,7 +411,8 @@ export default {
   'mt.zhanghuguanli': 'การจัดการบัญชี',
   'mt.zhanghuguanlitips': 'ข้อมูลที่ใช้สำหรับเข้าสู่ระบบ {name} หากคุณคิดว่ารหัสผ่านอาจถูกเปิดเผย กรุณาเปลี่ยนทันที',
   'mt.anquanrenzhengfangshi': 'วิธีการยืนยันความปลอดภัย',
-  'mt.anquanrenzhengfangshitips': 'การยืนยันความปลอดภัยช่วยให้มั่นใจว่าธุรกรรมที่สำคัญทั้งหมดได้รับการอนุมัติจากคุณ เราแนะนำให้ป้อนรหัสยืนยันสำหรับการยืนยันธุรกรรม',
+  'mt.anquanrenzhengfangshitips':
+    'การยืนยันความปลอดภัยช่วยให้มั่นใจว่าธุรกรรมที่สำคัญทั้งหมดได้รับการอนุมัติจากคุณ เราแนะนำให้ป้อนรหัสยืนยันสำหรับการยืนยันธุรกรรม',
   'mt.anquanleixing': 'ประเภทความปลอดภัย',
   'mt.yiquerengerenziliao': 'ยืนยันข้อมูลส่วนตัวแล้ว',
   'mt.ninyiquerengerenziliao': 'คุณได้ยืนยันข้อมูลส่วนตัวแล้ว',
@@ -633,7 +636,8 @@ export default {
   'mt.gendanyonghuxieyi': '《ข้อตกลงผู้ใช้ Copy Trading》',
   'mt.zaikaolvxia': 'พิจารณาภายหลัง',
   'mt.jieshugendanhou': 'หลังสิ้นสุด Copy Trading สัญญาที่ยังไม่ปิดจะยังคงมีส่วนร่วมในการแบ่งผลกำไร',
-  'mt.youyudangqianzhanghuyouchicang': 'เนื่องจากบัญชีปัจจุบันของคุณมีตำแหน่ง หรือไม่มีบัญชีซื้อขายที่ว่าง คุณต้องการสร้างบัญชีซื้อขายใหม่หรือไม่?',
+  'mt.youyudangqianzhanghuyouchicang':
+    'เนื่องจากบัญชีปัจจุบันของคุณมีตำแหน่ง หรือไม่มีบัญชีซื้อขายที่ว่าง คุณต้องการสร้างบัญชีซื้อขายใหม่หรือไม่?',
   'mt.dingdanweichuli': 'คุณมีคำสั่งที่รอดำเนินการ ไม่สามารถสิ้นสุด Copy Trading กรุณาปิดตำแหน่งก่อน',
   'mt.jieshudaidanhou': 'หลังสิ้นสุด Lead Trade คุณต้องสมัครใหม่เพื่อเป็น Lead Trader',
   'mt.qupingcang': 'ไปปิดตำแหน่ง',
@@ -779,13 +783,15 @@ export default {
   'mt.chukanshili': 'ดูตัวอย่าง',
   'mt.quanbuchujinfangshi': 'วิธีถอนเงินทั้งหมด',
   'mt.jiazaigengduo': 'โหลดเพิ่มเติม',
-  'mt.shezhixinxifubiaoti': 'ข้อมูลติดต่อของคุณจะใช้สำหรับการจัดการบัญชีและรับการแจ้งเตือน กรุณาผูกโดยเร็วเพื่อหลีกเลี่ยงการพลาดการแจ้งเตือนสำคัญ',
+  'mt.shezhixinxifubiaoti':
+    'ข้อมูลติดต่อของคุณจะใช้สำหรับการจัดการบัญชีและรับการแจ้งเตือน กรุณาผูกโดยเร็วเพื่อหลีกเลี่ยงการพลาดการแจ้งเตือนสำคัญ',
   'mt.anquanfubiaoti': 'หากคุณคิดว่ารหัสผ่านอาจรั่วไหล กรุณาเปลี่ยนทันที',
   'mt.bangdingyouxiangtishi': 'การผูกอีเมลของคุณจะใช้สำหรับรับข้อมูลการแจ้งเตือน',
   'mt.bangdingshoujitishi': 'การผูกโทรศัพท์ของคุณจะใช้สำหรับรับข้อมูลการแจ้งเตือน',
   'mt.bunengdayuxxm': 'ต้องไม่เกิน {size}M',
   'mt.dianjicichujinxinshangchuan': 'คลิกที่นี่เพื่ออัพโหลด',
-  'mt.qingquebaoyixiazixunshibenren': 'กรุณาตรวจสอบให้แน่ใจว่าข้อมูลต่อไปนี้เป็นข้อมูลตัวตนที่เป็นปัจจุบันและถูกต้องของคุณ รวมถึงหมายเลขโทรศัพท์ ชื่อจริง และเลขประจำตัว',
+  'mt.qingquebaoyixiazixunshibenren':
+    'กรุณาตรวจสอบให้แน่ใจว่าข้อมูลต่อไปนี้เป็นข้อมูลตัวตนที่เป็นปัจจุบันและถูกต้องของคุณ รวมถึงหมายเลขโทรศัพท์ ชื่อจริง และเลขประจำตัว',
   'mt.gaojirenzheng': 'การยืนยันขั้นสูง',
   'mt.ninjiangzhifujine': 'จำนวนที่คุณจะชำระคือ',
   'mt.shoukuanxinxi': 'ข้อมูลผู้รับ',
@@ -833,5 +839,5 @@ export default {
   'mt.liuyue': '6 เดือน',
   'mt.yinian': '1 ปี',
   'mt.pingjunchicangzhouqi': 'รอบเวลาถือครองเฉลี่ย',
-  'mt.shangcijiaoyi': 'การเทรดล่าสุด',
+  'mt.shangcijiaoyi': 'การเทรดล่าสุด'
 }

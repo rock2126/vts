@@ -56,6 +56,7 @@ export default forwardRef(({ style, onFieldsChange, onValuesChange, initialValue
           <div className="w-full pb-5 grid grid-cols-2 gap-8">
             <FormText name="channelMenchantNo" label={intl.formatMessage({ id: 'mt.qudaoshanghuhao' })} />
             <FormText name="channelApiUrl" label={intl.formatMessage({ id: 'mt.qudaowangguan' })} />
+            <FormText name="channelTokenId" label="Cregis Token ID" />
             <ProFormText.Password
               fieldProps={{ style: { height: 40 } }}
               name="channelApiKey"

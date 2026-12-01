@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-01",
+  "container": "vts-mysql",
+  "original_orphan_links": 99,
+  "missing_menu_links_removed": 98,
+  "surviving_menu": "datasources",
+  "before_links": 571,
+  "after_links": 473,
+  "original_orphans_remaining": 0,
+  "removed_links": 99,
+  "added_admin_role_links": 1,
+  "account_roles_unchanged": true,
+  "other_valid_grants_unchanged": true,
+  "effective_menu_grants": [
+    [
+      "admin",
+      "administrator",
+      1793182050816131074
+    ],
+    [
+      "admin",
+      "dataSource",
+      1793182050816131074
+    ],
+    [
+      "manager",
+      "senior",
+      1793182050816131074
+    ]
+  ],
+  "backup_directory": "/Users/a1/.local/share/vts-deploy/20261201-rbac-links",
+  "isolated_rehearsal": {
+    "repeat_safe": true,
+    "missing_manager_refused": true
+  },
+  "baseline": "20261201-orbstack-rbac-v2",
+  "verification": {
+    "mysql": "8.0",
+    "test_cases": 14,
+    "passed": true,
+    "fresh_structure_differences": 0,
+    "fresh_public_seed_differences": 0,
+    "runtime_private_fields_matched_in_memory": 37,
+    "accounts": [
+      "admin",
+      "manager"
+    ],
+    "live_schema_and_public_seed_differences": 0,
+    "compose_profiles": [
+      "dev",
+      "test",
+      "prod"
+    ]
+  },
+  "migration_sha256": "9c8e1128a3db2f6d3e288a51fe877f093f9b331cbea8fbde968847842101df00",
+  "live_repeat_preserves_rows": true
+}

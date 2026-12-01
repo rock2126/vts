@@ -102,7 +102,6 @@ function Futures({ trigger, style }: IProps) {
   const renderContent = () => {
     return (
       <div style={{ ...style }} className="relative h-full px-[37px] max-xl:rounded-t-[16px] xl:py-[26px]">
-        
         <div className="relative top-[30px] z-10">
           <div className="pb-12 text-[24px] font-pf-bold">
             <FormattedMessage id="mt.heyueshuxing" />

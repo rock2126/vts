@@ -127,7 +127,7 @@ public class ChannelConfigServiceImpl extends ServiceImpl<ChannelConfigMapper, C
 	@Transactional(rollbackFor = Exception.class)
 	@RedisLock(value = PaymentLockConstant.CREATE_CHANNEL, param = "#channelConfigAddDTO.userId")
 	public Boolean saveChannelConfig(ChannelConfigAddDTO channelConfigAddDTO) {
-		log.info("新增渠道入参={}", JSON.toJSON(channelConfigAddDTO));
+		log.info("新增支付渠道");
 		ExchangeRateEntity exchangeRateEntity = exchangeRateService.getById(channelConfigAddDTO.getExchangeRateId());
 		ChannelConfigEntity channelConfigEntity = new ChannelConfigEntity();
 		BeanUtils.copyProperties(channelConfigAddDTO, channelConfigEntity);
@@ -173,7 +173,7 @@ public class ChannelConfigServiceImpl extends ServiceImpl<ChannelConfigMapper, C
 	@Override
 	@Transactional(rollbackFor = Exception.class)
 	public Boolean updateChannelConfig(ChannelConfigUpdateDTO channelConfigUpdateDTO) {
-		log.info("更新渠道入参={}", JSON.toJSON(channelConfigUpdateDTO));
+		log.info("更新支付渠道 id={}", channelConfigUpdateDTO.getId());
 		ChannelConfigEntity channelConfigEntity = this.baseMapper.selectById(channelConfigUpdateDTO.getId());
 		BeanUtils.copyProperties(channelConfigUpdateDTO, channelConfigEntity);
 		//变更了入金币种，RONG余的字段更新

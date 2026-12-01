@@ -57,8 +57,7 @@ export default {
   'mt..baozhengjinmoshitips': '証拠金モードの調整は現在の銘柄のみに適用されます',
   'mt.quancangdesc':
     'すべてのポジションで証拠金を共有し、損益を相殺します。清算リスクに対抗するのに役立ちますが、すべてのポジションを失う可能性があります',
-  'mt.zhucangdesc':
-    '各ポジションで証拠金と損益を個別に計算します。清算の場合、現在のポジションのみが影響を受けます',
+  'mt.zhucangdesc': '各ポジションで証拠金と損益を個別に計算します。清算の場合、現在のポジションのみが影響を受けます',
   'mt.pinlei': 'カテゴリー',
   'mt.zuixinjiage': '最新価格',
   'mt.zhucang': '逆指値',
@@ -362,11 +361,9 @@ export default {
   'mt.monizhanghurujinchenggong': 'デモ口座入金成功',
   'mt.zhuanzhangxuzhi': '振替注意事項',
   'mt.zhuanzhangtip1': '1. 出金額が50U未満の場合、3Uの手数料がかかります。',
-  'mt.zhuanzhangtip2':
-    '2. 出金額の50%未満の取引量のユーザーには、出金額の5%の手数料がかかります。',
+  'mt.zhuanzhangtip2': '2. 出金額の50%未満の取引量のユーザーには、出金額の5%の手数料がかかります。',
   'mt.zhuanzhangtip3': '3. 保留注文がある場合は出金できません。',
-  'mt.zhuanzhangtip4':
-    '4. 出金時間（GMT+8）：平日09:00-18:00。この時間外に送信された注文は翌営業日に処理されます。',
+  'mt.zhuanzhangtip4': '4. 出金時間（GMT+8）：平日09:00-18:00。この時間外に送信された注文は翌営業日に処理されます。',
   'mt.zhuanzhangtip5': '5. 情報の改ざんや漏洩を防ぐため、デバイスのセキュリティを確保してください。',
   'mt.zhifufangshi': '支払い方法',
   'mt.zichizhanghujianzhuanzhang': '内部口座振替',
@@ -376,8 +373,7 @@ export default {
   'mt.jiaoyiyichuliwancheng': '取引処理完了',
   'mt.shenqingchenggong': '申請成功',
   'mt.mianshouxufei': '手数料なし',
-  'mt.accountfudongyingkuitips':
-    '現在のポジションの浮動損益には対応する手数料とオーバーナイト料が含まれています',
+  'mt.accountfudongyingkuitips': '現在のポジションの浮動損益には対応する手数料とオーバーナイト料が含まれています',
   // ======= 个人中心-我的账户 结束 ==========
 
   // ======= 个人中心-设置 开始 ==========
@@ -416,8 +412,7 @@ export default {
   'mt.zanweiwancheng': '未完了',
   'mt.yanzhengbuzhou': '認証手順',
   'mt.zhanghuguanli': 'アカウント管理',
-  'mt.zhanghuguanlitips':
-    '{name}へのログインに使用する情報。パスワードが漏洩した可能性がある場合は、すぐに変更してください。',
+  'mt.zhanghuguanlitips': '{name}へのログインに使用する情報。パスワードが漏洩した可能性がある場合は、すぐに変更してください。',
   'mt.anquanrenzhengfangshi': 'セキュリティ認証方法',
   'mt.anquanrenzhengfangshitips':
     'セキュリティ認証により、すべての機密取引はお客様が承認したことが保証されます。取引確認には確認コードの入力をお勧めします。',
@@ -651,8 +646,7 @@ export default {
   'mt.qinggouxuan': 'チェックしてください',
   'mt.gendanyonghuxieyi': '《コピートレードユーザー規約》',
   'mt.zaikaolvxia': '後で検討する',
-  'mt.jieshugendanhou':
-    'コピートレード終了後、クローズされていない契約は引き続き利益分配に参加します。',
+  'mt.jieshugendanhou': 'コピートレード終了後、クローズされていない契約は引き続き利益分配に参加します。',
   'mt.youyudangqianzhanghuyouchicang':
     '現在のアカウントにポジションがあるか、利用可能な取引口座がないか、取引口座がコピー中のため、新しい取引口座を作成する必要がありますか？',
   'mt.dingdanweichuli': '保留中の注文があります、コピートレードを終了できません、先にポジションをクローズしてください。',
@@ -679,8 +673,7 @@ export default {
   'mt.chuangjianxinjiaoyizhanghu': '新しい取引口座を作成',
   'mt.youyuningdangqianzhanghuyouchicang':
     'お客様の現在のアカウントにポジションがあるか、利用可能な取引口座がないか、取引口座がコピー中のため、新しい取引口座を作成する必要がありますか？',
-  'mt.zidongjiechugendanguanxi':
-    'コピートレーダーの{type}純額が{value}に達すると、コピートレード関係は自動的に終了します。',
+  'mt.zidongjiechugendanguanxi': 'コピートレーダーの{type}純額が{value}に達すると、コピートレード関係は自動的に終了します。',
   'mt.sunshi': '損失',
   'mt.yingli': '利益',
   'mt.jingzichan': '純資産',
@@ -710,7 +703,8 @@ export default {
   // 20250212
   'mt.kyczhuangtai': 'KYC',
   'mt.xinxi': '情報',
-  'mt.zhanghuguanlitips2': '{name}へのログインを助けるために使用されます。パスワードが漏洩した可能性がある場合は、パスワードを変更してください。',
+  'mt.zhanghuguanlitips2':
+    '{name}へのログインを助けるために使用されます。パスワードが漏洩した可能性がある場合は、パスワードを変更してください。',
   'mt.anquan': 'セキュリティ',
   'mt.chakanxinxi': '情報を見る',
   'mt.weiwanchengchujirenzheng': '初期認証未完了',
@@ -737,12 +731,10 @@ export default {
   'mt.shoukuanxingming': '受取人名',
   'mt.shoukuanyinhang': '受取銀行',
   'mt.daizhifujine': '支払い金額',
-  'mt.youyuhuilvbodong':
-    '為替レート変動のため、できるだけ早く支払ってください。実際の支払い金額は送信された注文に基づきます。',
+  'mt.youyuhuilvbodong': '為替レート変動のため、できるだけ早く支払ってください。実際の支払い金額は送信された注文に基づきます。',
   'mt.quxiaodingdan': '注文キャンセル',
   'mt.yifukuanshagnchuanpingzheng': '支払い完了、支払い証明をアップロードしてください',
-  'mt.qingzaishijianneiwanchengdingdanzhifu':
-    '{time}以内に注文の支払いを完了してください、そうしないと自動的にキャンセルされます。',
+  'mt.qingzaishijianneiwanchengdingdanzhifu': '{time}以内に注文の支払いを完了してください、そうしないと自動的にキャンセルされます。',
   'mt.shangchuanpinzheng': '証明をアップロード',
   'mt.qingshangchuangpingzheng': '証明をアップロードしてください',
   'mt.nindezijinyujiliangxiaoshineidaoda': 'お客様の資金は2時間以内に到着する予定です',
@@ -801,14 +793,12 @@ export default {
   'mt.shenfenrenzhengshibai': '身元認証失敗',
   'mt.nintijiaodeziliaobuquanqieyoucuowu': '送信されたデータが不完全または誤りがあります、確認して再送信してください',
   'mt.yicunzaiweiwanchengdingdan': '未完了の注文が存在します、先に注文を完了してください',
-  'mt.ninyiwanchengchujirenzheng':
-    '基本認証を完了しました。入金を選択するか、高度認証（出金許可）に進むかを選択できます',
+  'mt.ninyiwanchengchujirenzheng': '基本認証を完了しました。入金を選択するか、高度認証（出金許可）に進むかを選択できます',
   'mt.renzhengxingming': '認証名',
   'mt.chukanshili': '例を見る',
   'mt.quanbuchujinfangshi': 'すべての出金方法',
   'mt.jiazaigengduo': 'もっと読み込む',
-  'mt.shezhixinxifubiaoti':
-    '連絡先情報はアカウント管理と通知の受信に使用されます。重要な通知を見逃さないよう、すぐに連携してください。',
+  'mt.shezhixinxifubiaoti': '連絡先情報はアカウント管理と通知の受信に使用されます。重要な通知を見逃さないよう、すぐに連携してください。',
   'mt.anquanfubiaoti': 'パスワードが漏洩した可能性があると思われる場合は、すぐに変更してください。',
   'mt.bangdingyouxiangtishi': 'メールを連携すると通知情報の受信に使用されます。',
   'mt.bangdingshoujitishi': '電話を連携すると通知情報の受信に使用されます。',
@@ -855,14 +845,18 @@ export default {
   'mt.hufuxishu': '回復ファクター',
   'mt.xiapubilv': 'シャープレシオ',
   'mt.zuidahuiche': '最大ドローダウン',
-  'mt.shouyibodongluDesc': 'ボラティリティは、一定期間内のトレーダーの年率リターンの標準偏差です。価格が短時間内に高値や安値を更新した場合、ボラティリティも大きくなります。',
-  'mt.hufuxishuDesc': '回復ファクターは『総利益＇最大ドローダウン』で計算され、ドローダウンからの回復の見込みを示します。値が高いほど回復の可能性が高いことを意味します。',
-  'mt.xiapubilvDesc': 'シャープレシオはリスク調整後のリターンを測る指標です。値が高いほど、単位リスクあたりのリターンが高いことを示します。公式：(年率リターン-無リスク金利)-年率ボラティリティ。',
-  'mt.zuidahuicheDesc': '最大ドローダウンは、特定期間内のポートフォリオの上値から下値までの最大下落幅を測る指標です。投資のリスク評価に役立ちます。',
+  'mt.shouyibodongluDesc':
+    'ボラティリティは、一定期間内のトレーダーの年率リターンの標準偏差です。価格が短時間内に高値や安値を更新した場合、ボラティリティも大きくなります。',
+  'mt.hufuxishuDesc':
+    '回復ファクターは『総利益＇最大ドローダウン』で計算され、ドローダウンからの回復の見込みを示します。値が高いほど回復の可能性が高いことを意味します。',
+  'mt.xiapubilvDesc':
+    'シャープレシオはリスク調整後のリターンを測る指標です。値が高いほど、単位リスクあたりのリターンが高いことを示します。公式：(年率リターン-無リスク金利)-年率ボラティリティ。',
+  'mt.zuidahuicheDesc':
+    '最大ドローダウンは、特定期間内のポートフォリオの上値から下値までの最大下落幅を測る指標です。投資のリスク評価に役立ちます。',
   'mt.yizhou': '1週間',
   'mt.sanyue': '3ヶ月',
   'mt.liuyue': '6ヶ月',
   'mt.yinian': '1年',
   'mt.pingjunchicangzhouqi': '平均保有期間',
-  'mt.shangcijiaoyi': '前回取引',
+  'mt.shangcijiaoyi': '前回取引'
 }

@@ -805,7 +805,10 @@ function covertProfit(positionItem: Order.BgaOrderPageListItem, includeFee?: boo
 
   // 浮动盈亏 包含手续费 + 库存费
   if (includeFee) {
-    profit = Number(profit) + (Number(positionItem.handlingFees || 0) - Number(positionItem.paidHandlingFees || 0)) + Number(positionItem.interestFees || 0)
+    profit =
+      Number(profit) +
+      (Number(positionItem.handlingFees || 0) - Number(positionItem.paidHandlingFees || 0)) +
+      Number(positionItem.interestFees || 0)
   }
 
   // 返回转化后的 profit

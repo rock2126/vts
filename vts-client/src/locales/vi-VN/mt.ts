@@ -846,14 +846,17 @@ export default {
   'mt.hufuxishu': 'Hệ số phục hồi',
   'mt.xiapubilv': 'Tỷ lệ Sharpe',
   'mt.zuidahuiche': 'Rút vốn tối đa',
-  'mt.shouyibodongluDesc': 'Biến động lợi nhuận là độ lệch chuẩn được hóa năm của lợi nhuận trong một khoảng thời gian xác định. Nếu giá dao động nhanh, tạo ra mức cao và thấp mới, biến động cũng sẽ tăng.',
+  'mt.shouyibodongluDesc':
+    'Biến động lợi nhuận là độ lệch chuẩn được hóa năm của lợi nhuận trong một khoảng thời gian xác định. Nếu giá dao động nhanh, tạo ra mức cao và thấp mới, biến động cũng sẽ tăng.',
   'mt.hufuxishuDesc': 'Hệ số phục hồi được tính bằng Tổng lợi nhuận chia cho Rút vốn tối đa. Giá trị càng cao, khả năng phục hồi càng lớn.',
-  'mt.xiapubilvDesc': 'Tỷ lệ Sharpe đo lường lợi nhuận điều chỉnh rủi ro. Tỷ lệ càng cao, lợi nhuận trên mỗi đơn vị rủi ro càng lớn. Công thức: (Lợi nhuận năm - Lãi suất phi rủi ro) / Biến động năm.',
-  'mt.zuidahuicheDesc': 'Rút vốn tối đa (đo mức giảm tự đỉnh xuống đáy) là chỉ số rủi ro quan trọng. Càng thấp càng tốt, cho thấy mức lỗ tối đa có thể xảy ra.',
+  'mt.xiapubilvDesc':
+    'Tỷ lệ Sharpe đo lường lợi nhuận điều chỉnh rủi ro. Tỷ lệ càng cao, lợi nhuận trên mỗi đơn vị rủi ro càng lớn. Công thức: (Lợi nhuận năm - Lãi suất phi rủi ro) / Biến động năm.',
+  'mt.zuidahuicheDesc':
+    'Rút vốn tối đa (đo mức giảm tự đỉnh xuống đáy) là chỉ số rủi ro quan trọng. Càng thấp càng tốt, cho thấy mức lỗ tối đa có thể xảy ra.',
   'mt.yizhou': '1 Tuần',
   'mt.sanyue': '3 Tháng',
   'mt.liuyue': '6 Tháng',
   'mt.yinian': '1 Năm',
   'mt.pingjunchicangzhouqi': 'Chu kỳ giữ lệnh trung bình',
-  'mt.shangcijiaoyi': 'Giao dịch gần nhất',
+  'mt.shangcijiaoyi': 'Giao dịch gần nhất'
 }

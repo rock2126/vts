@@ -27,14 +27,14 @@ public class CregisCallbackVerifier {
             || Arrays.stream(config.getChannelIpAddress().split(",")).map(String::trim).noneMatch(ip::equals)) {
             return false;
         }
-        String pid = (String) params.get("pid"), chain = (String) params.get("chain_id");
-        String currency = (String) params.get("currency"), signature = (String) params.get("sign");
+        String pid = java.util.Objects.toString(params.get("pid"), null), chain = java.util.Objects.toString(params.get("chain_id"), null);
+        String currency = java.util.Objects.toString(params.get("currency"), null), signature = java.util.Objects.toString(params.get("sign"), null);
         if (!StringUtils.hasText(pid) || !StringUtils.hasText(chain) || !StringUtils.hasText(currency)
-            || !StringUtils.hasText(signature)) return false;
+            || !StringUtils.hasText(signature) || !StringUtils.hasText(java.util.Objects.toString(params.get("token_id"), null))) return false;
         Map<String, Object> unsigned = new HashMap<>(params);
         unsigned.remove("sign");
         for (ChannelConfigEntity channel : channels.list(new QueryWrapper<ChannelConfigEntity>()
-            .eq("channel_menchant_no", pid).eq("channel_no_value", chain).eq("channel_no", currency))) {
+            .eq("channel_menchant_no", pid).eq("channel_no_value", chain).eq("symbol", currency).eq("channel_token_id", params.get("token_id")))) {
             if (StringUtils.hasText(channel.getChannelApiKey()) && MessageDigest.isEqual(
                 SignUtil.doSign(unsigned, channel.getChannelApiKey()).getBytes(StandardCharsets.UTF_8),
                 signature.getBytes(StandardCharsets.UTF_8))) return true;

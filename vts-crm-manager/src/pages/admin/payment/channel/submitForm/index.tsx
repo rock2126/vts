@@ -109,8 +109,6 @@ export default function Add() {
             // 校验表单
             const formData = (await checkForm()) as PaymentChannel.SubmitChannelConfigParams
 
-            console.log('formData', formData)
-
             // 表单校验成功
             if (formData) {
               const values = {
@@ -125,8 +123,6 @@ export default function Add() {
                 status: formData.status ? 'OPEN' : 'CLOSE',
                 fundsType: isDepositChannel ? 'DEPOSIT' : 'WITHDRAWAL' // 入金渠道
               } as any
-
-              console.log('checkForm Success', values)
 
               setSaveLoading(true)
               const reqFn = isAdd ? saveChannelConfig : updateChannelConfig

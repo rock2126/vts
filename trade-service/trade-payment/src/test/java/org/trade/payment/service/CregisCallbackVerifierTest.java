@@ -19,7 +19,7 @@ class CregisCallbackVerifierTest {
         when(channels.list(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class))).thenReturn(List.of(PaymentSafetyTest.channel()));
         var config = new YmlConfig(); config.setChannelIpAddress("192.0.2.1, 192.0.2.2");
         var verifier = new CregisCallbackVerifier(channels, config);
-        var params = new HashMap<String, Object>(Map.of("pid", "synthetic-project", "chain_id", "195", "currency", "synthetic-currency", "cid", "test-cid"));
+        var params = new HashMap<String, Object>(Map.of("pid", "synthetic-project", "chain_id", "195", "currency", "synthetic-currency", "cid", "test-cid", "token_id", "test-token"));
         params.put("sign", SignUtil.doSign(params, "synthetic-test-key"));
         assertTrue(verifier.verify(params, "192.0.2.2"));
         assertFalse(verifier.verify(params, "192.0.2.3"));

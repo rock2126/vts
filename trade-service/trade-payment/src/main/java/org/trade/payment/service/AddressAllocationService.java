@@ -24,12 +24,14 @@ public class AddressAllocationService {
     @Transactional(propagation = Propagation.REQUIRES_NEW, rollbackFor = Exception.class)
     public RechargeAddressEntity allocate(ChannelConfigEntity channel, Long userId, Long accountId, String callbackUrl) {
         PaymentValidation.cregis(channel);
+        Assert.notNull(userId, "收款地址必须绑定用户");
+        Assert.notNull(accountId, "收款地址必须绑定交易账户");
         var query = new QueryWrapper<RechargeAddressEntity>()
             .eq("status", 0).eq("is_deleted", 0).eq("wallet_id", PaymentValidation.walletId(channel))
             .eq("symbol", channel.getSymbol()).eq("channel_no", channel.getChannelNo())
             .and(q -> q.isNull("user_id").or().eq("user_id", userId))
             .and(q -> q.isNull("trade_account_id").or().eq("trade_account_id", accountId))
-            .orderByAsc("id").last("LIMIT 1 FOR UPDATE");
+            .orderByDesc("trade_account_id").orderByAsc("id").last("LIMIT 1 FOR UPDATE");
         RechargeAddressEntity address = addresses.getOne(query);
         if (address == null) {
             Assert.hasText(callbackUrl, "未配置充值回调地址");

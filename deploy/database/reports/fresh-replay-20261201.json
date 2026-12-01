@@ -1,0 +1,349 @@
+{
+  "objects": {
+    "missing": [],
+    "extra_or_changed": []
+  },
+  "columns": {
+    "missing": [],
+    "extra_or_changed": []
+  },
+  "indexes": {
+    "missing": [],
+    "extra_or_changed": []
+  },
+  "foreign_keys": {
+    "missing": [],
+    "extra_or_changed": []
+  },
+  "views": {
+    "missing": [],
+    "extra_or_changed": []
+  },
+  "seed_tables": {
+    "bladex.ACT_APP_DATABASECHANGELOG": {
+      "expected_rows": 3,
+      "actual_rows": 3,
+      "matches": true
+    },
+    "bladex.ACT_APP_DATABASECHANGELOGLOCK": {
+      "expected_rows": 1,
+      "actual_rows": 1,
+      "matches": true
+    },
+    "bladex.ACT_CMMN_DATABASECHANGELOG": {
+      "expected_rows": 7,
+      "actual_rows": 7,
+      "matches": true
+    },
+    "bladex.ACT_CMMN_DATABASECHANGELOGLOCK": {
+      "expected_rows": 1,
+      "actual_rows": 1,
+      "matches": true
+    },
+    "bladex.ACT_CO_DATABASECHANGELOG": {
+      "expected_rows": 2,
+      "actual_rows": 2,
+      "matches": true
+    },
+    "bladex.ACT_CO_DATABASECHANGELOGLOCK": {
+      "expected_rows": 1,
+      "actual_rows": 1,
+      "matches": true
+    },
+    "bladex.ACT_DE_DATABASECHANGELOG": {
+      "expected_rows": 2,
+      "actual_rows": 2,
+      "matches": true
+    },
+    "bladex.ACT_DE_DATABASECHANGELOGLOCK": {
+      "expected_rows": 1,
+      "actual_rows": 1,
+      "matches": true
+    },
+    "bladex.ACT_DMN_DATABASECHANGELOG": {
+      "expected_rows": 6,
+      "actual_rows": 6,
+      "matches": true
+    },
+    "bladex.ACT_DMN_DATABASECHANGELOGLOCK": {
+      "expected_rows": 1,
+      "actual_rows": 1,
+      "matches": true
+    },
+    "bladex.ACT_FO_DATABASECHANGELOG": {
+      "expected_rows": 5,
+      "actual_rows": 5,
+      "matches": true
+    },
+    "bladex.ACT_FO_DATABASECHANGELOGLOCK": {
+      "expected_rows": 1,
+      "actual_rows": 1,
+      "matches": true
+    },
+    "bladex.ACT_GE_PROPERTY": {
+      "expected_rows": 12,
+      "actual_rows": 12,
+      "matches": true
+    },
+    "bladex.ACT_ID_PROPERTY": {
+      "expected_rows": 1,
+      "actual_rows": 1,
+      "matches": true
+    },
+    "bladex.activity_first_deposit_config": {
+      "expected_rows": 0,
+      "actual_rows": 0,
+      "matches": true
+    },
+    "bladex.blade_client": {
+      "expected_rows": 12,
+      "actual_rows": 12,
+      "matches": true
+    },
+    "bladex.blade_country": {
+      "expected_rows": 244,
+      "actual_rows": 244,
+      "matches": true
+    },
+    "bladex.blade_datasource": {
+      "expected_rows": 4,
+      "actual_rows": 4,
+      "matches": true
+    },
+    "bladex.blade_dept": {
+      "expected_rows": 6,
+      "actual_rows": 6,
+      "matches": true
+    },
+    "bladex.blade_dict": {
+      "expected_rows": 77,
+      "actual_rows": 77,
+      "matches": true
+    },
+    "bladex.blade_dict_biz": {
+      "expected_rows": 80,
+      "actual_rows": 80,
+      "matches": true
+    },
+    "bladex.blade_email_config": {
+      "expected_rows": 0,
+      "actual_rows": 0,
+      "matches": true
+    },
+    "bladex.blade_email_plat_address": {
+      "expected_rows": 0,
+      "actual_rows": 0,
+      "matches": true
+    },
+    "bladex.blade_email_plat_from": {
+      "expected_rows": 0,
+      "actual_rows": 0,
+      "matches": true
+    },
+    "bladex.blade_email_strategy": {
+      "expected_rows": 0,
+      "actual_rows": 0,
+      "matches": true
+    },
+    "bladex.blade_email_template": {
+      "expected_rows": 4,
+      "actual_rows": 4,
+      "matches": true
+    },
+    "bladex.blade_menu": {
+      "expected_rows": 416,
+      "actual_rows": 416,
+      "matches": true
+    },
+    "bladex.blade_message_template": {
+      "expected_rows": 20,
+      "actual_rows": 20,
+      "matches": true
+    },
+    "bladex.blade_message_template_language": {
+      "expected_rows": 48,
+      "actual_rows": 48,
+      "matches": true
+    },
+    "bladex.blade_notice": {
+      "expected_rows": 3,
+      "actual_rows": 3,
+      "matches": true
+    },
+    "bladex.blade_oss": {
+      "expected_rows": 2,
+      "actual_rows": 2,
+      "matches": true
+    },
+    "bladex.blade_param": {
+      "expected_rows": 13,
+      "actual_rows": 13,
+      "matches": true
+    },
+    "bladex.blade_post": {
+      "expected_rows": 7,
+      "actual_rows": 7,
+      "matches": true
+    },
+    "bladex.blade_region": {
+      "expected_rows": 3228,
+      "actual_rows": 3228,
+      "matches": true
+    },
+    "bladex.blade_role": {
+      "expected_rows": 60,
+      "actual_rows": 60,
+      "matches": true
+    },
+    "bladex.blade_role_menu": {
+      "expected_rows": 473,
+      "actual_rows": 473,
+      "matches": true
+    },
+    "bladex.blade_role_scope": {
+      "expected_rows": 392,
+      "actual_rows": 392,
+      "matches": true
+    },
+    "bladex.blade_scope_api": {
+      "expected_rows": 99,
+      "actual_rows": 99,
+      "matches": true
+    },
+    "bladex.blade_scope_data": {
+      "expected_rows": 0,
+      "actual_rows": 0,
+      "matches": true
+    },
+    "bladex.blade_tenant": {
+      "expected_rows": 1,
+      "actual_rows": 1,
+      "matches": true
+    },
+    "bladex.blade_tenant_package": {
+      "expected_rows": 1,
+      "actual_rows": 1,
+      "matches": true
+    },
+    "bladex.blade_top_menu": {
+      "expected_rows": 6,
+      "actual_rows": 6,
+      "matches": true
+    },
+    "bladex.blade_top_menu_setting": {
+      "expected_rows": 85,
+      "actual_rows": 85,
+      "matches": true
+    },
+    "bladex.blade_user": {
+      "expected_rows": 2,
+      "actual_rows": 2,
+      "matches": true
+    },
+    "bladex.blade_user_dept": {
+      "expected_rows": 2,
+      "actual_rows": 2,
+      "matches": true
+    },
+    "bladex.crm_client_group": {
+      "expected_rows": 1,
+      "actual_rows": 1,
+      "matches": true
+    },
+    "bladex.market_data_source": {
+      "expected_rows": 3,
+      "actual_rows": 3,
+      "matches": true
+    },
+    "bladex.market_datasource": {
+      "expected_rows": 4,
+      "actual_rows": 4,
+      "matches": true
+    },
+    "bladex.market_datasource_sub_alias": {
+      "expected_rows": 12,
+      "actual_rows": 12,
+      "matches": true
+    },
+    "bladex.market_symbol": {
+      "expected_rows": 42,
+      "actual_rows": 42,
+      "matches": true
+    },
+    "bladex.payment_channel_config": {
+      "expected_rows": 4,
+      "actual_rows": 4,
+      "matches": true
+    },
+    "bladex.payment_channel_language": {
+      "expected_rows": 0,
+      "actual_rows": 0,
+      "matches": true
+    },
+    "bladex.payment_exchange_rate": {
+      "expected_rows": 0,
+      "actual_rows": 0,
+      "matches": true
+    },
+    "bladex.payment_receive_resource": {
+      "expected_rows": 0,
+      "actual_rows": 0,
+      "matches": true
+    },
+    "bladex.trade_account_group": {
+      "expected_rows": 5,
+      "actual_rows": 5,
+      "matches": true
+    },
+    "bladex.trade_account_group_symbols": {
+      "expected_rows": 180,
+      "actual_rows": 180,
+      "matches": true
+    },
+    "bladex.trade_holiday": {
+      "expected_rows": 13,
+      "actual_rows": 13,
+      "matches": true
+    },
+    "bladex.trade_symbol_conf": {
+      "expected_rows": 180,
+      "actual_rows": 180,
+      "matches": true
+    },
+    "bladex.trade_symbol_group": {
+      "expected_rows": 5,
+      "actual_rows": 5,
+      "matches": true
+    },
+    "bladex.trade_symbols": {
+      "expected_rows": 36,
+      "actual_rows": 36,
+      "matches": true
+    },
+    "bladex.vts_website": {
+      "expected_rows": 0,
+      "actual_rows": 0,
+      "matches": true
+    },
+    "xxl-job-v2.4.1.xxl_job_group": {
+      "expected_rows": 6,
+      "actual_rows": 6,
+      "matches": true
+    },
+    "xxl-job-v2.4.1.xxl_job_info": {
+      "expected_rows": 16,
+      "actual_rows": 16,
+      "matches": true
+    },
+    "xxl-job-v2.4.1.xxl_job_lock": {
+      "expected_rows": 1,
+      "actual_rows": 1,
+      "matches": true
+    },
+    "xxl-job-v2.4.1.xxl_job_user": {
+      "expected_rows": 1,
+      "actual_rows": 1,
+      "matches": true
+    }
+  }
+}

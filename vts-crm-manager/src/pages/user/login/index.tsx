@@ -153,10 +153,16 @@ function Login() {
             subTitle={intl.formatMessage({ id: 'mt.loginSubTitle' }, { name: brand })}
             rootClassName={className}
             contentStyle={{ width: '100%', minWidth: 0 }}
-            submitter={isBindGoogleAuth ? false : {
-              searchConfig: { submitText: intl.formatMessage({ id: 'mt.denglu' }) },
-              submitButtonProps: isLex ? { style: { backgroundColor: '#B9F641', borderColor: '#B9F641', color: '#152014' } } : undefined
-            }}
+            submitter={
+              isBindGoogleAuth
+                ? false
+                : {
+                    searchConfig: { submitText: intl.formatMessage({ id: 'mt.denglu' }) },
+                    submitButtonProps: isLex
+                      ? { style: { backgroundColor: '#B9F641', borderColor: '#B9F641', color: '#152014' } }
+                      : undefined
+                  }
+            }
             onFinish={async (values) => {
               await handleSubmit(values as User.LoginParams)
             }}

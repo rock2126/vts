@@ -53,6 +53,7 @@ services:
     environment:
       - MYSQL_ROOT_PASSWORD=root
       - MYSQL_DATABASE=bladex
+      - VTS_SEED_SECRETS_JSON=${VTS_SEED_SECRETS_JSON:-}
       - TZ=Asia/Shanghai
     privileged: true
     restart: always
@@ -67,7 +68,8 @@ services:
     volumes:
       - ./data/mysql/data:/var/lib/mysql
       - ./data/mysql/logs:/var/log/mysql
-      - ../../docs/sql/mysql:/docker-entrypoint-initdb.d
+      - ../database:/opt/vts-database:ro
+      - ../database/docker-init.sh:/docker-entrypoint-initdb.d/10-vts-database.sh:ro
       - ../../deploy/release-1.1.0/sql:/opt/vts-release-sql:ro
       - ../../deploy/sql:/opt/vts-sql:ro
       - ./mysql-init/20-vts-seed.sh:/opt/vts-seed.sh:ro

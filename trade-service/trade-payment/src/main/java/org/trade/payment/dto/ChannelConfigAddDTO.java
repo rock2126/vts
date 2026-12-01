@@ -175,6 +175,9 @@ public class ChannelConfigAddDTO implements Serializable {
 	@Schema(description = "渠道网关",requiredMode = Schema.RequiredMode.REQUIRED)
 	private String channelApiUrl;
 
+	@Schema(description = "Cregis Token ID（从项目支持币种接口获取）")
+	private String channelTokenId;
+
 	@Schema(description = "用户ID",hidden = true)
 	private Long userId;
 

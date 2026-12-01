@@ -744,7 +744,7 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
                 String.class, receiptKey(callbackRechargeLogDTO));
             if (!previous.isEmpty()) return null;
             var historical = jdbc.queryForList("SELECT order_no FROM payment_deposit_order WHERE txid = ? "
-                + "AND channel_no = ? AND channel_no_value = ? AND status = ? LIMIT 1", String.class,
+                + "AND symbol = ? AND channel_no_value = ? AND status = ? LIMIT 1", String.class,
                 callbackRechargeLogDTO.getTxid(), callbackRechargeLogDTO.getCurrency(), callbackRechargeLogDTO.getChain_id(),
                 DOrdrderSatusEnum.SUCCESS.getStatus());
             if (!historical.isEmpty()) return null;
@@ -754,7 +754,7 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 		queryWrapper.eq("status", "1");
 		queryWrapper.eq("address", callbackRechargeLogDTO.getAddress());
 		queryWrapper.eq("release_status", ReleaseStatusEnum.OCCUPY);
-		queryWrapper.eq("channel_no", callbackRechargeLogDTO.getCurrency());
+		queryWrapper.eq("symbol", callbackRechargeLogDTO.getCurrency());
 		queryWrapper.eq("channel_no_value", callbackRechargeLogDTO.getChain_id());
 		queryWrapper.last("FOR UPDATE");
 		DepositOrderEntity depositOrderEntity = super.getOne(queryWrapper);
@@ -763,7 +763,8 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 			throw new IllegalArgumentException("到账通知未匹配有效入金订单，请人工核对");
 		}
 		ChannelConfigEntity callbackChannel = channelConfigService.getById(depositOrderEntity.getChannelId());
-		Assert.isTrue(callbackChannel != null && Objects.equals(callbackChannel.getChannelMenchantNo(), callbackRechargeLogDTO.getPid()), "回调项目与订单不一致");
+		Assert.isTrue(callbackChannel != null && Objects.equals(callbackChannel.getChannelMenchantNo(), callbackRechargeLogDTO.getPid())
+            && Objects.equals(callbackChannel.getChannelTokenId(), callbackRechargeLogDTO.getToken_id()), "回调项目与订单不一致");
 		Assert.isTrue(callbackRechargeLogDTO.getStatus() != null && (callbackRechargeLogDTO.getStatus() == 1 || callbackRechargeLogDTO.getStatus() == 2), "不支持的充值回调状态");
 		if (callbackRechargeLogDTO.getStatus() == 2) {
 			depositOrderEntity.setStatus(DOrdrderSatusEnum.FAIL);
@@ -808,7 +809,7 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 		QueryWrapper<RechargeAddressEntity> queryWrapperAddress = new QueryWrapper<>();
 		queryWrapperAddress.eq("status", "1");
 		queryWrapperAddress.eq("address", callbackRechargeLogDTO.getAddress());
-		queryWrapperAddress.eq("channel_no", callbackRechargeLogDTO.getCurrency());
+		queryWrapperAddress.eq("channel_no", depositOrderEntity.getChannelNo());
 		queryWrapperAddress.eq("wallet_id", PaymentValidation.walletId(callbackChannel));
 		RechargeAddressEntity rechargeAddressEntity = rechargeAddressService.getOne(queryWrapperAddress);
 		if (null != rechargeAddressEntity) {

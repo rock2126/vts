@@ -2089,5 +2089,5 @@ export default {
   'mt.mianshouxufei': 'No commission',
   'mt.anfeilvshoufei': 'Configured rates',
   'mt.feilvdaipeizhi': 'Rate not configured',
-  'mt.pingcangshikoufei': 'Charged at close',
+  'mt.pingcangshikoufei': 'Charged at close'
 }

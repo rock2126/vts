@@ -1,4 +1,3 @@
-import { platformAssetUrl } from '@/utils/platformAsset'
 import { CloseOutlined } from '@ant-design/icons'
 import { FormattedMessage } from '@umijs/max'
 import { Button } from 'antd'
@@ -12,6 +11,7 @@ import { useStores } from '@/context/mobxProvider'
 import SwitchPcOrWapLayout from '@/layouts/SwitchPcOrWapLayout'
 import { groupBy, toFixed } from '@/utils'
 import { formatTimeStr } from '@/utils/business'
+import { platformAssetUrl } from '@/utils/platformAsset'
 import { getCurrentQuote } from '@/utils/wsUtil'
 
 type IProps = {

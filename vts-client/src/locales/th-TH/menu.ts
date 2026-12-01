@@ -20,5 +20,5 @@ export default {
   'menu.copyTrading': 'คัดลอกการเทรด',
   'menu.following': 'กำลังติดตาม',
   'menu.signal': 'สัญญาณ',
-  'menu.fundRecord': 'บันทึกเงินทุน',
+  'menu.fundRecord': 'บันทึกเงินทุน'
 }

@@ -1,4 +1,3 @@
-import { platformAssetUrl } from '@/utils/platformAsset'
 import { Settings as LayoutSettings } from '@ant-design/pro-components'
 import { history, Link, Navigate, RunTimeLayoutConfig, useModel } from '@umijs/max'
 import { ClickToComponent } from 'click-to-react-component'
@@ -7,6 +6,7 @@ import { Helmet } from 'react-helmet'
 
 import { Provider } from '@/context'
 import { cssVars } from '@/theme/theme.config'
+import { platformAssetUrl } from '@/utils/platformAsset'
 
 import defaultSettings from '../config/defaultSettings'
 import Logo from './components/Admin/Header/Logo'

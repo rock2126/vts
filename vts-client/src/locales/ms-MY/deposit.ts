@@ -75,5 +75,5 @@ export default {
   'deposit.mockDepositAmount': 'Jumlah Deposit Demo',
   'deposit.kyc.required': 'Sila sahkan identiti sebelum membuat transaksi',
   'deposit.channel.closed': 'Saluran ini ditutup buat sementara',
-  'deposit.processing.tips': 'Sedang diproses, sila tunggu sebentar',
+  'deposit.processing.tips': 'Sedang diproses, sila tunggu sebentar'
 }

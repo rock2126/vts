@@ -1,0 +1,335 @@
+{
+  "version": 2,
+  "source": "OrbStack vts-mysql, 2026-12-01",
+  "databases": [
+    "bladex",
+    "xxl-job-v2.4.1"
+  ],
+  "seed_tables": {
+    "bladex": [
+      "ACT_APP_DATABASECHANGELOG",
+      "ACT_APP_DATABASECHANGELOGLOCK",
+      "ACT_CMMN_DATABASECHANGELOG",
+      "ACT_CMMN_DATABASECHANGELOGLOCK",
+      "ACT_CO_DATABASECHANGELOG",
+      "ACT_CO_DATABASECHANGELOGLOCK",
+      "ACT_DE_DATABASECHANGELOG",
+      "ACT_DE_DATABASECHANGELOGLOCK",
+      "ACT_DMN_DATABASECHANGELOG",
+      "ACT_DMN_DATABASECHANGELOGLOCK",
+      "ACT_FO_DATABASECHANGELOG",
+      "ACT_FO_DATABASECHANGELOGLOCK",
+      "ACT_GE_PROPERTY",
+      "ACT_ID_PROPERTY",
+      "activity_first_deposit_config",
+      "blade_client",
+      "blade_country",
+      "blade_datasource",
+      "blade_dept",
+      "blade_dict",
+      "blade_dict_biz",
+      "blade_email_config",
+      "blade_email_plat_address",
+      "blade_email_plat_from",
+      "blade_email_strategy",
+      "blade_email_template",
+      "blade_menu",
+      "blade_message_template",
+      "blade_message_template_language",
+      "blade_notice",
+      "blade_oss",
+      "blade_param",
+      "blade_post",
+      "blade_region",
+      "blade_role",
+      "blade_role_menu",
+      "blade_role_scope",
+      "blade_scope_api",
+      "blade_scope_data",
+      "blade_tenant",
+      "blade_tenant_package",
+      "blade_top_menu",
+      "blade_top_menu_setting",
+      "crm_client_group",
+      "market_data_source",
+      "market_datasource",
+      "market_datasource_sub_alias",
+      "market_symbol",
+      "payment_channel_config",
+      "payment_channel_language",
+      "payment_exchange_rate",
+      "payment_receive_resource",
+      "trade_account_group",
+      "trade_account_group_symbols",
+      "trade_holiday",
+      "trade_symbol_conf",
+      "trade_symbol_group",
+      "trade_symbols",
+      "vts_website",
+      "blade_user",
+      "blade_user_dept"
+    ],
+    "xxl-job-v2.4.1": [
+      "xxl_job_group",
+      "xxl_job_info",
+      "xxl_job_lock",
+      "xxl_job_user"
+    ]
+  },
+  "private_columns": {
+    "bladex.blade_client": [
+      "client_secret"
+    ],
+    "bladex.blade_datasource": [
+      "url",
+      "username",
+      "password",
+      "sharding_config"
+    ],
+    "bladex.blade_oss": [
+      "access_key",
+      "secret_key",
+      "app_id"
+    ],
+    "bladex.market_datasource": [
+      "conf_info"
+    ],
+    "bladex.payment_channel_config": [
+      "channel_menchant_no",
+      "channel_api_key"
+    ],
+    "bladex.blade_email_config": [
+      "user_name",
+      "password",
+      "host"
+    ],
+    "bladex.blade_email_plat_from": [
+      "user_name",
+      "password"
+    ],
+    "bladex.blade_param": [
+      "param_value"
+    ],
+    "xxl-job-v2.4.1.xxl_job_info": [
+      "executor_param",
+      "glue_source"
+    ],
+    "bladex.blade_user": [
+      "password",
+      "google_secret_key"
+    ],
+    "xxl-job-v2.4.1.xxl_job_user": [
+      "password"
+    ],
+    "bladex.blade_tenant": [
+      "license_key"
+    ]
+  },
+  "reset_columns": {
+    "bladex.market_datasource": {
+      "connect_status": "0",
+      "last_connect_time": null
+    },
+    "bladex.blade_user": {
+      "email": null,
+      "phone": null,
+      "birthday": null,
+      "last_login_time": null,
+      "last_login_ip": null,
+      "last_login_address": null
+    },
+    "xxl-job-v2.4.1.xxl_job_group": {
+      "address_list": null,
+      "update_time": null
+    },
+    "xxl-job-v2.4.1.xxl_job_info": {
+      "trigger_last_time": 0,
+      "trigger_next_time": 0
+    },
+    "bladex.ACT_APP_DATABASECHANGELOGLOCK": {
+      "LOCKED": 0,
+      "LOCKGRANTED": null,
+      "LOCKEDBY": null
+    },
+    "bladex.ACT_CMMN_DATABASECHANGELOGLOCK": {
+      "LOCKED": 0,
+      "LOCKGRANTED": null,
+      "LOCKEDBY": null
+    },
+    "bladex.ACT_CO_DATABASECHANGELOGLOCK": {
+      "LOCKED": 0,
+      "LOCKGRANTED": null,
+      "LOCKEDBY": null
+    },
+    "bladex.ACT_DE_DATABASECHANGELOGLOCK": {
+      "LOCKED": 0,
+      "LOCKGRANTED": null,
+      "LOCKEDBY": null
+    },
+    "bladex.ACT_DMN_DATABASECHANGELOGLOCK": {
+      "LOCKED": 0,
+      "LOCKGRANTED": null,
+      "LOCKEDBY": null
+    },
+    "bladex.ACT_FO_DATABASECHANGELOGLOCK": {
+      "LOCKED": 0,
+      "LOCKGRANTED": null,
+      "LOCKEDBY": null
+    }
+  },
+  "exclude_reason": "Customers, accounts, orders, money, logs, tokens, attachments, live sessions and progress cursors are runtime data; schemas are retained, rows are not initial configuration.",
+  "seed_filters": {
+    "bladex.blade_user": "id IN (1123598821738675201,1123598821738675203)",
+    "bladex.blade_user_dept": "user_id IN (1123598821738675201,1123598821738675203)"
+  },
+  "runtime_tables": {
+    "bladex": [
+      "ACT_APP_APPDEF",
+      "ACT_APP_DEPLOYMENT",
+      "ACT_APP_DEPLOYMENT_RESOURCE",
+      "ACT_CMMN_CASEDEF",
+      "ACT_CMMN_DEPLOYMENT",
+      "ACT_CMMN_DEPLOYMENT_RESOURCE",
+      "ACT_CMMN_HI_CASE_INST",
+      "ACT_CMMN_HI_MIL_INST",
+      "ACT_CMMN_HI_PLAN_ITEM_INST",
+      "ACT_CMMN_RU_CASE_INST",
+      "ACT_CMMN_RU_MIL_INST",
+      "ACT_CMMN_RU_PLAN_ITEM_INST",
+      "ACT_CMMN_RU_SENTRY_PART_INST",
+      "ACT_CO_CONTENT_ITEM",
+      "ACT_DE_MODEL",
+      "ACT_DE_MODEL_HISTORY",
+      "ACT_DE_MODEL_RELATION",
+      "ACT_DMN_DECISION_TABLE",
+      "ACT_DMN_DEPLOYMENT",
+      "ACT_DMN_DEPLOYMENT_RESOURCE",
+      "ACT_DMN_HI_DECISION_EXECUTION",
+      "ACT_EVT_LOG",
+      "ACT_FO_FORM_DEFINITION",
+      "ACT_FO_FORM_DEPLOYMENT",
+      "ACT_FO_FORM_INSTANCE",
+      "ACT_FO_FORM_RESOURCE",
+      "ACT_GE_BYTEARRAY",
+      "ACT_HI_ACTINST",
+      "ACT_HI_ATTACHMENT",
+      "ACT_HI_COMMENT",
+      "ACT_HI_DETAIL",
+      "ACT_HI_ENTITYLINK",
+      "ACT_HI_IDENTITYLINK",
+      "ACT_HI_PROCINST",
+      "ACT_HI_TASKINST",
+      "ACT_HI_TSK_LOG",
+      "ACT_HI_VARINST",
+      "ACT_ID_BYTEARRAY",
+      "ACT_ID_GROUP",
+      "ACT_ID_INFO",
+      "ACT_ID_MEMBERSHIP",
+      "ACT_ID_PRIV",
+      "ACT_ID_PRIV_MAPPING",
+      "ACT_ID_TOKEN",
+      "ACT_ID_USER",
+      "ACT_PROCDEF_INFO",
+      "ACT_RE_DEPLOYMENT",
+      "ACT_RE_MODEL",
+      "ACT_RE_PROCDEF",
+      "ACT_RU_ACTINST",
+      "ACT_RU_DEADLETTER_JOB",
+      "ACT_RU_ENTITYLINK",
+      "ACT_RU_EVENT_SUBSCR",
+      "ACT_RU_EXECUTION",
+      "ACT_RU_HISTORY_JOB",
+      "ACT_RU_IDENTITYLINK",
+      "ACT_RU_JOB",
+      "ACT_RU_SUSPENDED_JOB",
+      "ACT_RU_TASK",
+      "ACT_RU_TIMER_JOB",
+      "ACT_RU_VARIABLE",
+      "activity_first_deposit_order",
+      "activity_first_deposit_order_detail",
+      "blade_attach",
+      "blade_code",
+      "blade_email_inbox",
+      "blade_email_outbox",
+      "blade_email_send_records",
+      "blade_log_api",
+      "blade_log_error",
+      "blade_log_usual",
+      "blade_message",
+      "blade_message_log",
+      "blade_message_send_records",
+      "blade_model",
+      "blade_model_prototype",
+      "blade_process_leave",
+      "blade_report_file",
+      "blade_sms",
+      "blade_user_app",
+      "blade_user_oauth",
+      "blade_user_other",
+      "blade_user_web",
+      "crm_bank_card",
+      "crm_client",
+      "crm_kyc_auth",
+      "crm_manager",
+      "follow_follower",
+      "follow_follower_orders",
+      "follow_follower_record",
+      "follow_lead",
+      "follow_lead_orders",
+      "follow_profit_sharing_record",
+      "follow_trade_account_earning",
+      "license_current_auth",
+      "license_platform",
+      "license_platform_trade_amount",
+      "license_tenant",
+      "license_trade_amount_records",
+      "market_kline_archive_receipt",
+      "market_kline_calendar_archive",
+      "market_kline_history_progress",
+      "market_kline_rebuild_progress",
+      "market_kline_write_lock",
+      "market_symbol_kline",
+      "market_symbol_price",
+      "operation_active_user_report_month",
+      "operation_channel_relayion",
+      "operation_stat_user",
+      "operation_user_daymoney",
+      "payment_callback_log",
+      "payment_deposit_fill_order",
+      "payment_deposit_order",
+      "payment_deposit_receipt",
+      "payment_exchange_rate_log",
+      "payment_recharge_address",
+      "payment_withdrawal_address",
+      "payment_withdrawal_bank",
+      "payment_withdrawal_order",
+      "trade_account",
+      "trade_bag_order",
+      "trade_delay_user",
+      "trade_inventory_fee_settlement",
+      "trade_listener_cache_sync",
+      "trade_money_records",
+      "trade_orders",
+      "trade_payment_posting",
+      "trade_records",
+      "trade_websocket_client_info",
+      "view_symbol_path"
+    ],
+    "xxl-job-v2.4.1": [
+      "xxl_job_log",
+      "xxl_job_log_report",
+      "xxl_job_logglue",
+      "xxl_job_registry"
+    ]
+  },
+  "migrations": [
+    {
+      "version": "20261201-kline-tick-bounds",
+      "file": "../../sql/20261201_kline_tick_bounds.sql"
+    },
+    {
+      "version": "20261201-admin-manager-menu-links",
+      "file": "../../sql/20261201_admin_manager_menu_links.sql"
+    }
+  ]
+}

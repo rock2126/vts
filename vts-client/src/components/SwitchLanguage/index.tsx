@@ -45,11 +45,7 @@ export default function SwitchLanguage({ isAdmin = true, isTrade = false, theme 
       return {
         key,
         style: { minWidth: '140px', padding: '2px 12px', color: 'var(--color-text-primary)' },
-        label: (
-          <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            {localeObj?.name || localeObj?.label || key}
-          </span>
-        )
+        label: <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>{localeObj?.name || localeObj?.label || key}</span>
       }
     })
   }

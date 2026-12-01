@@ -33,6 +33,18 @@ class AddressAllocationServiceTest {
         assertFalse(callback.getValue().contains("obsolete-key"));
     }
 
+    @Test void reusesAccountAddressWithoutConsumingAnotherProviderAddress() {
+        var addresses = mock(IRechargeAddressService.class); var cregis = mock(CregisClient.class);
+        var existing = new RechargeAddressEntity(); existing.setId(7L); existing.setAddress("existing-address");
+        existing.setUserId(3L); existing.setTradeAccountId(4L); existing.setStatus(0);
+        when(addresses.getOne(any(Wrapper.class))).thenReturn(existing);
+        when(addresses.saveOrUpdate(any(RechargeAddressEntity.class))).thenReturn(true);
+        var actual = new AddressAllocationService(addresses, cregis).allocate(PaymentSafetyTest.channel(), 3L, 4L,
+            "https://synthetic.invalid/recharge");
+        assertSame(existing, actual); assertEquals(1, actual.getStatus());
+        verifyNoInteractions(cregis);
+    }
+
     @Test void incompleteConfigurationNeverAttemptsProviderCallOrAllocatesPool() {
         var addresses = mock(IRechargeAddressService.class); var cregis = mock(CregisClient.class);
         var channel = PaymentSafetyTest.channel(); channel.setChannelApiKey(null);

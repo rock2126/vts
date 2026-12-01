@@ -2078,5 +2078,5 @@ export default {
   'mt.mianshouxufei': '免手续费',
   'mt.anfeilvshoufei': '按费率收费',
   'mt.feilvdaipeizhi': '费率待配置',
-  'mt.pingcangshikoufei': '平仓时扣费',
+  'mt.pingcangshikoufei': '平仓时扣费'
 }

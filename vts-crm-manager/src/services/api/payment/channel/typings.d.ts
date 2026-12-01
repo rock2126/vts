@@ -36,6 +36,7 @@ declare namespace PaymentChannel {
      * 渠道网关
      */
     channelApiUrl?: string
+    channelTokenId?: string
     /**
      * 渠道汇率
      */
@@ -163,6 +164,7 @@ declare namespace PaymentChannel {
      * 渠道网关
      */
     channelApiUrl?: string
+    channelTokenId?: string
     /**
      * 渠道结算汇率
      */

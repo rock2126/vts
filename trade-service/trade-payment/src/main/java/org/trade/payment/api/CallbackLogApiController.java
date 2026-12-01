@@ -38,16 +38,13 @@ import org.springframework.web.bind.annotation.RestController;
 import org.trade.payment.common.IWsMsgTypeService;
 import org.trade.payment.common.PaymentMessageService;
 import org.trade.payment.common.CregisCallbackVerifier;
-import org.trade.payment.conf.YmlConfig;
 import org.trade.payment.context.MessageSaveResult;
-import org.trade.payment.dto.CallbackRechargeLogDTO;
-import org.trade.payment.dto.CallbackWithdrawalLogDTO;
 import org.trade.payment.dto.PushDTO;
 import org.trade.payment.enums.PaymentChannelCode;
 import org.trade.payment.enums.callback.PaymentMessageType;
 import org.trade.payment.job.DepositOrderJobHandler;
 import org.trade.payment.util.IpUtils;
-import org.trade.payment.vo.VoToMapConverter;
+
 
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
@@ -72,9 +69,6 @@ public class CallbackLogApiController extends BladeController {
 
 	private final PaymentMessageService paymentMessageService;
 
-	private final VoToMapConverter voToMapConverter;
-
-	private final YmlConfig ymlConfig;
 
 	private final CregisCallbackVerifier callbackVerifier;
 
@@ -89,29 +83,29 @@ public class CallbackLogApiController extends BladeController {
 	private IWsMsgTypeService wsMsgTypeService;
 
 
-	@PostMapping("/withdrawal")
+	@PostMapping(value = "/withdrawal", produces = "text/plain")
 	@ApiOperationSupport(order = 1)
 	@Operation(summary = "提币回调", description = "传入callbackWithdrawalLogVO")
-	@RedisLock(value = PaymentLockConstant.WITHDARWAL_LOCK, param = "#callbackWithdrawalLogDTO.third_party_id")
-	public String withdrawal(@RequestBody CallbackWithdrawalLogDTO callbackWithdrawalLogDTO, HttpServletRequest request) {
-        if (!callbackVerifier.verify(voToMapConverter.convertToMap(callbackWithdrawalLogDTO), IpUtils.getClientIp(request))) {
+	@RedisLock(value = PaymentLockConstant.WITHDARWAL_LOCK, param = "#body['third_party_id']")
+	public String withdrawal(@RequestBody Map<String, Object> body, HttpServletRequest request) {
+        if (!callbackVerifier.verify(body, IpUtils.getClientIp(request))) {
             return ERROR;
         }
 		MessageSaveResult messageSaveResult = paymentMessageService.dealMessage(PaymentChannelCode.CREGIS,
-			PaymentMessageType.CREGIS_WITHDRAWAL, JSON.toJSONString(callbackWithdrawalLogDTO));
+			PaymentMessageType.CREGIS_WITHDRAWAL, JSON.toJSONString(body));
 		return SUCCESS;
 	}
 
-	@PostMapping("/recharge")
+	@PostMapping(value = "/recharge", produces = "text/plain")
 	@ApiOperationSupport(order = 2)
 	@Operation(summary = "充值地址回调", description = "传入callbackRechargeLogDTO")
-	@RedisLock(value = PaymentLockConstant.RECHARGE_LOCK, param = "#callbackRechargeLogDTO.txid")
-	public String recharge(@RequestBody CallbackRechargeLogDTO callbackRechargeLogDTO, HttpServletRequest request) {
-        if (!callbackVerifier.verify(voToMapConverter.convertToMap(callbackRechargeLogDTO), IpUtils.getClientIp(request))) {
+	@RedisLock(value = PaymentLockConstant.RECHARGE_LOCK, param = "#body['txid']")
+	public String recharge(@RequestBody Map<String, Object> body, HttpServletRequest request) {
+        if (!callbackVerifier.verify(body, IpUtils.getClientIp(request))) {
             return ERROR;
         }
 		MessageSaveResult messageSaveResult = paymentMessageService.dealMessage(PaymentChannelCode.CREGIS,
-			PaymentMessageType.CREGIS_RECHARGE, JSON.toJSONString(callbackRechargeLogDTO));
+			PaymentMessageType.CREGIS_RECHARGE, JSON.toJSONString(body));
 		return SUCCESS;
 	}
 
@@ -134,7 +128,5 @@ public class CallbackLogApiController extends BladeController {
 		wsMsgTypeService.sendMsgTypeMQTT(wsMsgVO);
 		return R.status(true);
 	}
-
-
 
 }

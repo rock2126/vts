@@ -1,10 +1,36 @@
+# External MySQL is prepared before any production application starts.
+x-database-ready: &database-ready
+  depends_on:
+    database-init:
+      condition: service_completed_successfully
+
 services:
+
+  database-init:
+    image: mysql:8.0
+    entrypoint: ["/bin/sh", "/opt/vts-database/init.sh"]
+    network_mode: "host"
+    restart: "no"
+    environment:
+      MYSQL_HOST: "${VTS_DB_HOST:?Set VTS_DB_HOST to the production MySQL host}"
+      MYSQL_PORT: "${VTS_DB_PORT:-3306}"
+      MYSQL_USER: "${VTS_DB_USER:?Set VTS_DB_USER to the deployment database user}"
+      MYSQL_PASSWORD: "${VTS_DB_PASSWORD:?Set VTS_DB_PASSWORD via the deployment secret provider}"
+      MYSQL_SSL_MODE: "${VTS_DB_SSL_MODE:-REQUIRED}"
+      MYSQL_CONNECT_TIMEOUT: "${VTS_DB_CONNECT_TIMEOUT:-10}"
+      VTS_DATABASE_ACTION: "${VTS_DATABASE_ACTION:-init}"
+      VTS_SEED_SECRETS_JSON: "${VTS_SEED_SECRETS_JSON:-}"
+    volumes:
+      - ../database:/opt/vts-database:ro
+      - ../sql:/opt/vts-sql:ro
+
 
   ####################################################################################################
   ###=================================  以下为BladeX服务模块  ========================================###
   ####################################################################################################
 
   blade-gateway:
+    <<: *database-ready
     image: "${IMAGE_REGISTRY:-vts}/blade-gateway:${IMAGE_VERSION:-4.7.0.RELEASE}"
     hostname: "blade-gateway"
     container_name: "blade-gateway"
@@ -24,6 +50,7 @@ services:
     network_mode: "host"
 
   blade-admin:
+    <<: *database-ready
     image: "${IMAGE_REGISTRY:-vts}/blade-admin:${IMAGE_VERSION:-4.7.0.RELEASE}"
     hostname: "blade-admin"
     container_name: "blade-admin"
@@ -43,6 +70,7 @@ services:
     network_mode: "host"
 
   blade-auth:
+    <<: *database-ready
     image: "${IMAGE_REGISTRY:-vts}/blade-auth:${IMAGE_VERSION:-4.7.0.RELEASE}"
     hostname: "blade-auth"
     container_name: "blade-auth"
@@ -62,6 +90,7 @@ services:
     network_mode: "host"
 
   blade-log:
+    <<: *database-ready
     image: "${IMAGE_REGISTRY:-vts}/blade-log:${IMAGE_VERSION:-4.7.0.RELEASE}"
     hostname: "blade-log"
     container_name: "blade-log"
@@ -81,6 +110,7 @@ services:
     network_mode: "host"
 
   blade-resource:
+    <<: *database-ready
     image: "${IMAGE_REGISTRY:-vts}/blade-resource:${IMAGE_VERSION:-4.7.0.RELEASE}"
     hostname: "blade-resource"
     container_name: "blade-resource"
@@ -100,6 +130,7 @@ services:
     network_mode: "host"
 
   blade-system:
+    <<: *database-ready
     image: "${IMAGE_REGISTRY:-vts}/blade-system:${IMAGE_VERSION:-4.7.0.RELEASE}"
     hostname: "blade-system"
     container_name: "blade-system"
@@ -119,6 +150,7 @@ services:
     network_mode: "host"
 
   blade-email:
+    <<: *database-ready
     image: "${IMAGE_REGISTRY:-vts}/blade-email:${IMAGE_VERSION:-4.7.0.RELEASE}"
     hostname: "blade-email"
     container_name: "blade-email"
@@ -138,6 +170,7 @@ services:
     network_mode: "host"
 
   blade-message:
+    <<: *database-ready
     image: "${IMAGE_REGISTRY:-vts}/blade-message:${IMAGE_VERSION:-4.7.0.RELEASE}"
     hostname: "blade-message"
     container_name: "blade-message"
@@ -157,6 +190,7 @@ services:
     network_mode: "host"
 
   blade-swagger:
+    <<: *database-ready
     image: "${IMAGE_REGISTRY:-vts}/blade-swagger:${IMAGE_VERSION:-4.7.0.RELEASE}"
     hostname: "blade-swagger"
     container_name: "blade-swagger"
@@ -180,6 +214,7 @@ services:
   ####################################################################################################
 
   trade-core:
+    <<: *database-ready
     image: "${IMAGE_REGISTRY:-vts}/trade-core:${IMAGE_VERSION:-4.7.0.RELEASE}"
     hostname: "trade-core"
     container_name: "trade-core"
@@ -199,6 +234,7 @@ services:
     network_mode: "host"
 
   trade-crm:
+    <<: *database-ready
     image: "${IMAGE_REGISTRY:-vts}/trade-crm:${IMAGE_VERSION:-4.7.0.RELEASE}"
     hostname: "trade-crm"
     container_name: "trade-crm"
@@ -218,6 +254,7 @@ services:
     network_mode: "host"
 
   trade-market:
+    <<: *database-ready
     image: "${IMAGE_REGISTRY:-vts}/trade-market:${IMAGE_VERSION:-4.7.0.RELEASE}"
     hostname: "trade-market"
     container_name: "trade-market"
@@ -237,6 +274,7 @@ services:
     network_mode: "host"
 
   trade-websocket:
+    <<: *database-ready
     image: "${IMAGE_REGISTRY:-vts}/trade-websocket:${IMAGE_VERSION:-4.7.0.RELEASE}"
     hostname: "trade-websocket"
     container_name: "trade-websocket"
@@ -256,6 +294,7 @@ services:
     network_mode: "host"
 
   trade-social:
+    <<: *database-ready
     image: "${IMAGE_REGISTRY:-vts}/trade-social:${IMAGE_VERSION:-4.7.0.RELEASE}"
     hostname: "trade-social"
     container_name: "trade-social"
@@ -275,6 +314,7 @@ services:
     network_mode: "host"
 
   trade-operation:
+    <<: *database-ready
     image: "${IMAGE_REGISTRY:-vts}/trade-operation:${IMAGE_VERSION:-4.7.0.RELEASE}"
     hostname: "trade-operation"
     container_name: "trade-operation"
@@ -294,6 +334,7 @@ services:
     network_mode: "host"
 
   trade-payment:
+    <<: *database-ready
     image: "${IMAGE_REGISTRY:-vts}/trade-payment:${IMAGE_VERSION:-4.7.0.RELEASE}"
     hostname: "trade-payment"
     container_name: "trade-payment"
@@ -313,6 +354,7 @@ services:
     network_mode: "host"
 
   trade-listener:
+    <<: *database-ready
     image: "${IMAGE_REGISTRY:-vts}/trade-listener:${IMAGE_VERSION:-4.7.0.RELEASE}"
     hostname: "trade-listener"
     container_name: "trade-listener"
@@ -332,6 +374,7 @@ services:
     network_mode: "host"
 
   trade-activity:
+    <<: *database-ready
     image: "${IMAGE_REGISTRY:-vts}/trade-activity:${IMAGE_VERSION:-4.7.0.RELEASE}"
     hostname: "trade-activity"
     container_name: "trade-activity"
@@ -351,6 +394,7 @@ services:
     network_mode: "host"
 
   trade-agent:
+    <<: *database-ready
     image: "${IMAGE_REGISTRY:-vts}/trade-agent:${IMAGE_VERSION:-4.7.0.RELEASE}"
     hostname: "trade-agent"
     container_name: "trade-agent"

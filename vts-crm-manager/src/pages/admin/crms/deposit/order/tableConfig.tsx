@@ -3,8 +3,8 @@ import { FormattedMessage, getIntl, useIntl } from '@umijs/max'
 
 import { addAllOptionToEnum, getEnum } from '@/constants/enum'
 
-import { TabProps } from '..'
 import { formatNum } from '../..'
+import { TabProps } from '..'
 
 export const getColumns = ({
   setActiveKey,

@@ -75,5 +75,5 @@ export default {
   'deposit.mockDepositAmount': 'จำนวนเงินฝากเดโม่',
   'deposit.kyc.required': 'กรุณายืนยันตัวตนก่อนทำรายการ',
   'deposit.channel.closed': 'ช่องทางนี้ปิดชั่วคราว',
-  'deposit.processing.tips': 'กำลังดำเนินการ กรุณารอสักครู่',
+  'deposit.processing.tips': 'กำลังดำเนินการ กรุณารอสักครู่'
 }

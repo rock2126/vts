@@ -49,7 +49,7 @@ export default function KeyMetrics({ leadId }: IProps) {
 
   const formatValue = (key: MetricKey) => {
     const raw = data?.[METRIC_VALUE_KEYS[key]]
-    if (raw == null) return '--'
+    if (raw === null || raw === undefined) return '--'
     const num = Number(raw)
     return isNaN(num) ? '--' : `${num.toFixed(4)}${METRIC_SUFFIX[key]}`
   }
@@ -62,10 +62,7 @@ export default function KeyMetrics({ leadId }: IProps) {
           <span className="text-xl text-primary font-medium">
             <FormattedMessage id="mt.guanjianzhibiao" />
           </span>
-          <ExclamationCircleOutlined
-            className="text-gray-400 cursor-pointer"
-            onClick={() => setDrawerOpen(true)}
-          />
+          <ExclamationCircleOutlined className="text-gray-400 cursor-pointer" onClick={() => setDrawerOpen(true)} />
         </div>
 
         {/* Metrics list */}
@@ -98,11 +95,10 @@ export default function KeyMetrics({ leadId }: IProps) {
         <div className="flex items-center gap-4 border-b border-gray-100 mb-4 overflow-x-auto">
           {METRIC_KEYS.map((key) => (
             <button
+              type="button"
               key={key}
               className={`pb-3 text-sm whitespace-nowrap border-b-2 transition-colors ${
-                activeKey === key
-                  ? 'border-primary text-primary font-medium'
-                  : 'border-transparent text-gray-400'
+                activeKey === key ? 'border-primary text-primary font-medium' : 'border-transparent text-gray-400'
               }`}
               onClick={() => setActiveKey(key)}
             >

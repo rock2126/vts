@@ -243,8 +243,12 @@ class KlineStore {
           })
         })
       const series = JSON.stringify([symbolInfo.symbol, resolution])
-      if (firstDataRequest && res?.data && symbolInfo.symbol === this.activeSymbolInfo.symbolInfo?.symbol &&
-          resolution === this.activeSymbolInfo.resolution) {
+      if (
+        firstDataRequest &&
+        res?.data &&
+        symbolInfo.symbol === this.activeSymbolInfo.symbolInfo?.symbol &&
+        resolution === this.activeSymbolInfo.resolution
+      ) {
         runInAction(() => {
           this.chartSeries = series
           this.chartBuckets = res.data.buckets
@@ -298,7 +302,7 @@ class KlineStore {
     })
 
     const end = firstDataRequest ? to : this.lastBarTime
-    this.getHttpHistoryBars(symbolInfo, resolution, from, end, countBack, firstDataRequest).then(bars => {
+    this.getHttpHistoryBars(symbolInfo, resolution, from, end, countBack, firstDataRequest).then((bars) => {
       if (this.activeSymbolInfo.symbolInfo?.symbol !== symbolInfo.symbol || this.activeSymbolInfo.resolution !== resolution) {
         obj.onHistoryCallback([], { noData: true })
         return

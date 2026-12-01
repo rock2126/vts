@@ -6,7 +6,10 @@ import { useEffect, useState } from 'react'
 
 import Tags from '@/components/Admin/Tags'
 import { CURRENCY, DEFAULT_PAGE_SIZE } from '@/constants'
-import { getTradeSocialFollowerCurrentFollowerOrder, getTradeSocialFollowerHistoryFollowerOrder } from '@/services/api/tradeSocial/subscriber'
+import {
+  getTradeSocialFollowerCurrentFollowerOrder,
+  getTradeSocialFollowerHistoryFollowerOrder
+} from '@/services/api/tradeSocial/subscriber'
 import { formatNum, getColorClass } from '@/utils'
 
 import TabTable from '../comp/TabsTable/Table'

@@ -41,7 +41,50 @@ class PaymentSafetyTest {
         var channel = new ChannelConfigEntity(); channel.setId(2L); channel.setStatus(ChannelStatusEnum.OPEN);
         channel.setChannelMenchantNo("synthetic-project"); channel.setChannelApiKey("synthetic-test-key");
         channel.setChannelApiUrl("https://synthetic.invalid"); channel.setChannelNoValue("195");
-        channel.setChannelNo("synthetic-currency"); return channel;
+        channel.setChannelNo("synthetic-currency"); channel.setSymbol("synthetic-currency"); channel.setChannelTokenId("test-token"); return channel;
+    }
+
+    @Test void successfulDepositCreditsOnceAndReleasesInternalChannelAddress() throws Exception {
+        var service = new DepositOrderServiceImpl(); var mapper = mock(DepositOrderMapper.class);
+        var order = new DepositOrderEntity(); order.setId(1L); order.setChannelId(2L); order.setUserId(3L);
+        order.setTradeAccountId(4L); order.setOrderNo("synthetic-deposit"); order.setStatus(DOrdrderSatusEnum.WAIT);
+        order.setAddress("synthetic-address"); order.setChannelNo("internal-trc20"); order.setExchangeRate(BigDecimal.ONE);
+        when(mapper.selectOne(any(), anyBoolean())).thenReturn(order);
+        when(mapper.updateById(any(DepositOrderEntity.class))).thenReturn(1);
+        var channel = channel(); channel.setSingleAmountMin(BigDecimal.ONE); channel.setSingleAmountMax(new BigDecimal("1000"));
+        var channels = mock(IChannelConfigService.class); when(channels.getById(any())).thenReturn(channel);
+        var accounts = mock(IAccountClient.class); when(accounts.payAccountChange(any())).thenReturn(R.data(new AccountEntity()));
+        var redis = mock(RedisTemplate.class); when(redis.opsForValue()).thenReturn(mock(ValueOperations.class));
+        var users = mock(IUserClient.class); when(users.userInfoById(3L)).thenReturn(R.data(new User()));
+        var addresses = mock(IRechargeAddressService.class);
+        var address = new RechargeAddressEntity(); address.setId(7L); address.setStatus(1);
+        when(addresses.getOne(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class))).thenReturn(address);
+        var ds = new org.h2.jdbcx.JdbcDataSource(); ds.setURL("jdbc:h2:mem:" + java.util.UUID.randomUUID() + ";MODE=MySQL;DB_CLOSE_DELAY=-1");
+        var jdbc = new JdbcTemplate(ds);
+        jdbc.execute("CREATE TABLE payment_deposit_receipt (receipt_key varchar(64) PRIMARY KEY, order_no varchar(128))");
+        jdbc.execute("CREATE TABLE payment_deposit_order (order_no varchar(128), txid varchar(128), symbol varchar(64), channel_no_value varchar(64), status int)");
+        inject(service, "baseMapper", mapper); inject(service, "channelConfigService", channels);
+        inject(service, "accountClient", accounts); inject(service, "redisTemplate", redis);
+        inject(service, "userClient", users); inject(service, "rabbitTemplate", mock(RabbitTemplate.class));
+        inject(service, "rechargeAddressService", addresses); inject(service, "jdbc", jdbc);
+        inject(service, "wsMsgTypeService", mock(org.trade.payment.common.IWsMsgTypeService.class));
+        var callback = new CallbackRechargeLogDTO(); callback.setPid("synthetic-project"); callback.setChain_id("195");
+        callback.setToken_id("test-token"); callback.setCurrency("synthetic-currency"); callback.setStatus(1);
+        callback.setAddress("synthetic-address"); callback.setTxid("synthetic-hash"); callback.setCid("synthetic-cid"); callback.setAmount("100");
+        try (var translations = mockStatic(org.springblade.common.utils.I18nUtil.class)) {
+            assertNotNull(service.depositOrder(callback));
+            assertNull(service.depositOrder(callback));
+        }
+        var posting = org.mockito.ArgumentCaptor.forClass(PayAccountChangeVO.class);
+        verify(accounts, times(1)).payAccountChange(posting.capture());
+        assertEquals(MoneyRecordsType.DEPOSIT, posting.getValue().getType());
+        assertEquals(0, new BigDecimal("100").compareTo(posting.getValue().getMoney()));
+        assertEquals(0, address.getStatus());
+        var addressQuery = org.mockito.ArgumentCaptor.forClass(com.baomidou.mybatisplus.core.conditions.Wrapper.class);
+        verify(addresses).getOne(addressQuery.capture());
+        var query = (com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<?>) addressQuery.getValue();
+        query.getSqlSegment();
+        assertTrue(query.getParamNameValuePairs().containsValue("internal-trc20"));
     }
 
     @Test void failedDepositNeverCallsBalanceOrFirstDepositActivity() throws Exception {
@@ -57,7 +100,7 @@ class PaymentSafetyTest {
         inject(service, "channelConfigService", channels); inject(service, "rabbitTemplate", rabbit);
         inject(service, "rechargeAddressService", mock(IRechargeAddressService.class));
         inject(service, "jdbc", mock(JdbcTemplate.class));
-        var callback = new CallbackRechargeLogDTO(); callback.setPid("synthetic-project"); callback.setStatus(2);
+        var callback = new CallbackRechargeLogDTO(); callback.setToken_id("test-token"); callback.setPid("synthetic-project"); callback.setStatus(2);
         callback.setAmount("100"); // A failed notification with a positive amount must still never credit.
         service.depositOrderHandler(callback);
         assertEquals(DOrdrderSatusEnum.FAIL, order.getStatus());
@@ -78,7 +121,7 @@ class PaymentSafetyTest {
         inject(service, "accountClient", accounts); inject(service, "redisTemplate", redis);
         inject(service, "userClient", users); inject(service, "rabbitTemplate", mock(RabbitTemplate.class));
         var callback = new CallbackWithdrawalLogDTO(); callback.setThird_party_id("synthetic-withdrawal");
-        callback.setPid("synthetic-project"); callback.setChain_id("195"); callback.setCurrency("synthetic-currency"); callback.setStatus(7);
+        callback.setToken_id("test-token"); callback.setPid("synthetic-project"); callback.setChain_id("195"); callback.setCurrency("synthetic-currency"); callback.setStatus(7);
         try (var translations = mockStatic(org.springblade.common.utils.I18nUtil.class)) {
             service.withdrawalOrderHandler(callback); service.withdrawalOrderHandler(callback);
         }
@@ -95,6 +138,8 @@ class PaymentSafetyTest {
         assertThrows(IllegalArgumentException.class, () -> PaymentValidation.channel(channel));
         channel.setChannelApiKey(null);
         assertThrows(IllegalArgumentException.class, () -> PaymentValidation.cregis(channel));
+        var noToken = channel(); noToken.setChannelTokenId(null);
+        assertThrows(IllegalArgumentException.class, () -> PaymentValidation.payoutCurrency(noToken));
         assertThrows(IllegalArgumentException.class, () -> PaymentValidation.rate(null));
         var rate = new ExchangeRateEntity(); rate.setExchangeRatio(BigDecimal.ZERO);
         assertThrows(IllegalArgumentException.class, () -> PaymentValidation.rate(rate));

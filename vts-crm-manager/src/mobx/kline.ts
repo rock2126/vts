@@ -9,7 +9,6 @@ import mitt from '@/utils/mitt'
 import { request } from '@/utils/request'
 
 import { applyQuote } from '../../../packages/kline-chart.mjs'
-
 import { IQuoteItem } from './ws'
 
 NP.enableBoundaryChecking(false)
@@ -187,8 +186,12 @@ class KlineStore {
           })
         })
       const series = JSON.stringify([symbolInfo.symbol, resolution])
-      if (firstDataRequest && res?.data && symbolInfo.symbol === this.activeSymbolInfo.symbolInfo?.symbol &&
-          resolution === this.activeSymbolInfo.resolution) {
+      if (
+        firstDataRequest &&
+        res?.data &&
+        symbolInfo.symbol === this.activeSymbolInfo.symbolInfo?.symbol &&
+        resolution === this.activeSymbolInfo.resolution
+      ) {
         runInAction(() => {
           this.chartSeries = series
           this.chartBuckets = res.data.buckets
@@ -238,7 +241,7 @@ class KlineStore {
     this.datafeedBarCallbackObj = obj
 
     const end = firstDataRequest ? to : this.lastBarTime
-    this.getHttpHistoryBars(symbolInfo, resolution, from, end, countBack, firstDataRequest).then(bars => {
+    this.getHttpHistoryBars(symbolInfo, resolution, from, end, countBack, firstDataRequest).then((bars) => {
       if (this.activeSymbolInfo.symbolInfo?.symbol !== symbolInfo.symbol || this.activeSymbolInfo.resolution !== resolution) {
         obj.onHistoryCallback([], { noData: true })
         return

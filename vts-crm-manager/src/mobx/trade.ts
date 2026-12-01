@@ -345,7 +345,8 @@ class TradeStore {
     // 持仓单总的库存费
     const totalInterestFees = this.positionList.reduce((total, next) => total + Number(next.interestFees || 0), 0) || 0
     // 持仓单总的手续费
-    const totalHandlingFees = this.positionList.reduce((total, next) => total + (Number(next.handlingFees || 0) - Number(next.paidHandlingFees || 0)), 0) || 0
+    const totalHandlingFees =
+      this.positionList.reduce((total, next) => total + (Number(next.handlingFees || 0) - Number(next.paidHandlingFees || 0)), 0) || 0
     // 净值 = 账户余额 + 库存费 + 手续费 + 浮动盈亏
     const balance = Number(toFixed(Number(currentAccountInfo.money || 0) + totalInterestFees + totalHandlingFees + totalOrderProfit))
 
@@ -379,7 +380,7 @@ class TradeStore {
     filterPositionList.map((item) => {
       const orderProfit = covertProfit(item) as any
       orderMargin += Number(item.orderMargin || 0)
-      handlingFees += (Number(item.handlingFees || 0) - Number(item.paidHandlingFees || 0))
+      handlingFees += Number(item.handlingFees || 0) - Number(item.paidHandlingFees || 0)
       interestFees += Number(item.interestFees || 0)
       if (orderProfit) {
         profit += orderProfit

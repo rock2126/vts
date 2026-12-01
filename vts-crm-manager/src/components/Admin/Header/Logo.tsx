@@ -1,8 +1,8 @@
-import { platformAssetUrl } from '@/utils/platformAsset'
 import { useModel } from '@umijs/max'
 
 import { cn } from '@/utils/cn'
 import { push } from '@/utils/navigator'
+import { platformAssetUrl } from '@/utils/platformAsset'
 
 export default function Logo() {
   const { sidebarCollapsed } = useModel('global')

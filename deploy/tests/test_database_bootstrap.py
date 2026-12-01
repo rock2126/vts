@@ -1,0 +1,249 @@
+"""Full isolated MySQL 8.0 replay; no connection to the running application database."""
+import importlib.util
+import json
+import os
+import re
+from pathlib import Path
+import subprocess
+import time
+import unittest
+import uuid
+
+ROOT = Path(__file__).resolve().parents[2]
+SPEC = importlib.util.spec_from_file_location("vts_database", ROOT / "deploy/database/manage.py")
+DB = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(DB)
+
+
+class DatabaseBootstrapTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.container = "vts-database-test-" + uuid.uuid4().hex[:10]
+        subprocess.run(["docker", "run", "-d", "--name", cls.container, "--network", "none",
+                        "--tmpfs", "/var/lib/mysql", "-e", "MYSQL_ALLOW_EMPTY_PASSWORD=yes",
+                        "-v", str(ROOT / "deploy/database") + ":/opt/vts-database:ro",
+                        "-v", str(ROOT / "deploy/sql") + ":/opt/vts-sql:ro", "mysql:8.0",
+                        "--innodb-buffer-pool-size=64M", "--performance-schema=OFF", "--max-connections=30"],
+                       check=True, capture_output=True)
+        cls.addClassCleanup(lambda: subprocess.run(["docker", "rm", "-f", cls.container], capture_output=True))
+        for _ in range(100):
+            if not subprocess.run(["docker", "exec", cls.container, "mysqladmin", "--protocol=tcp",
+                                   "-h127.0.0.1", "ping", "--silent"], capture_output=True).returncode:
+                break
+            time.sleep(.5)
+        else:
+            raise RuntimeError("Temporary MySQL did not start")
+        slots = json.loads((DB.HERE / "baseline/private-slots.json").read_text())
+        cls.secrets = json.dumps({r["slot"]: "fixture-" + r["slot"] for r in slots})
+
+    def setUp(self):
+        DB.mysql(self.container, "DROP DATABASE IF EXISTS bladex; DROP DATABASE IF EXISTS `xxl-job-v2.4.1`;")
+        self.previous = os.environ.get("VTS_SEED_SECRETS_JSON")
+        os.environ["VTS_SEED_SECRETS_JSON"] = self.secrets
+
+    def tearDown(self):
+        if self.previous is None:
+            os.environ.pop("VTS_SEED_SECRETS_JSON", None)
+        else:
+            os.environ["VTS_SEED_SECRETS_JSON"] = self.previous
+
+    def assert_snapshot(self):
+        report = DB.audit(self.container)
+        for category in report:
+            if category == "seed_tables":
+                continue
+            self.assertEqual({"missing": [], "extra_or_changed": []}, report[category])
+        self.assertTrue(all(r["matches"] for r in report["seed_tables"].values()))
+        for table in ["trade_orders", "trade_records", "trade_account", "crm_client", "blade_log_api"]:
+            self.assertEqual([[0]], DB.query(self.container, "SELECT JSON_ARRAY(COUNT(*)) FROM bladex." + table))
+        self.assertEqual([[0]], DB.query(self.container, "SELECT JSON_ARRAY(COUNT(*)) FROM `xxl-job-v2.4.1`.xxl_job_log"))
+        self.assertEqual([["admin"], ["manager"]], DB.query(self.container,
+                         "SELECT JSON_ARRAY(account) FROM bladex.blade_user ORDER BY account"))
+        self.assertEqual([[2]], DB.query(self.container, "SELECT JSON_ARRAY(COUNT(*)) FROM bladex.blade_user_dept"))
+        self.assertEqual([[0]], DB.query(self.container,
+            "SELECT JSON_ARRAY(COUNT(*)) FROM bladex.blade_role_menu x "
+            "LEFT JOIN bladex.blade_role r ON r.id=x.role_id LEFT JOIN bladex.blade_menu m ON m.id=x.menu_id "
+            "WHERE r.id IS NULL OR m.id IS NULL"))
+
+    def test_python_replay_matches_every_field_index_and_seed_and_preserves_later_edits(self):
+        DB.initialize(self.container)
+        self.assert_snapshot()
+        DB.mysql(self.container, "UPDATE bladex.blade_country SET name_en='operator-customized' WHERE id=4;")
+        DB.initialize(self.container)
+        self.assertEqual([["operator-customized"]], DB.query(self.container, "SELECT JSON_ARRAY(name_en) FROM bladex.blade_country WHERE id=4"))
+        manifest = json.loads((DB.HERE / "baseline/manifest.json").read_text())
+        self.assertEqual([[1 + len(manifest["migrations"])]], DB.query(self.container, "SELECT JSON_ARRAY(COUNT(*)) FROM bladex.vts_deploy_migrations"))
+        DB.mysql(self.container, "UPDATE bladex.vts_deploy_migrations SET checksum=REPEAT('0',64) WHERE version=" + DB.literal(manifest["baseline"]))
+        with self.assertRaisesRegex(RuntimeError, "baseline checksum changed"):
+            DB.initialize(self.container)
+
+    def original_orphan_fixture(self):
+        migration = (ROOT / "deploy/sql/20261201_admin_manager_menu_links.sql").read_text()
+        values = re.search(r"INSERT INTO vts_original_orphan_links .*? VALUES\n(.*?);", migration, re.S).group(1)
+        DB.mysql(self.container,
+            "DELETE FROM bladex.blade_role_menu WHERE id=1838558106849193985; "
+            "INSERT INTO bladex.blade_role_menu(id,role_id,menu_id) VALUES " + values + ";")
+        return migration
+
+    def test_permission_upgrade_only_repairs_recorded_orphans_and_is_repeatable(self):
+        DB.initialize(self.container)
+        migration = self.original_orphan_fixture()
+        # An unrelated orphan and a formerly broken tuple now repaired by an operator
+        # must both survive this narrowly scoped migration.
+        DB.mysql(self.container,
+            "INSERT INTO bladex.blade_role_menu VALUES(2000000000000000201,1793182050816131074,987654321); "
+            "UPDATE bladex.blade_role_menu SET role_id=1792376460753772546,menu_id=1906518447678611457 "
+            "WHERE id=1123598817738675363;")
+        grants = lambda: DB.query(self.container, "SELECT JSON_ARRAY(id,role_id,menu_id) FROM bladex.blade_role_menu ORDER BY id")
+        before = grants()
+        DB.mysql(self.container, "USE bladex; " + migration)
+        after = grants()
+        self.assertEqual(98, len([r for r in before if r not in after]))
+        self.assertIn([2000000000000000201,987654321,1793182050816131074], after)
+        self.assertIn([1123598817738675363,1792376460753772546,1906518447678611457], after)
+        self.assertEqual([[2]], DB.query(self.container,
+            "SELECT JSON_ARRAY(COUNT(*)) FROM bladex.blade_role_menu WHERE menu_id=1793182050816131074 "
+            "AND role_id IN (1123598816738675201,1792376460753772546)"))
+        DB.mysql(self.container, "USE bladex; " + migration)
+        self.assertEqual(after, grants())
+
+    def test_permission_upgrade_rolls_back_if_target_role_membership_or_insert_id_changed(self):
+        DB.initialize(self.container)
+        migration = self.original_orphan_fixture()
+        grants = lambda: DB.query(self.container, "SELECT JSON_ARRAY(id,role_id,menu_id) FROM bladex.blade_role_menu ORDER BY id")
+        before = grants()
+        DB.mysql(self.container, "UPDATE bladex.blade_user SET role_id='' WHERE account='manager'")
+        with self.assertRaises(RuntimeError):
+            DB.mysql(self.container, "USE bladex; " + migration)
+        self.assertEqual(before, grants())
+        DB.mysql(self.container,
+            "UPDATE bladex.blade_user SET role_id='1792376460753772546' WHERE account='manager'; "
+            "UPDATE bladex.blade_role_menu SET role_id=1792376460753772546,menu_id=1906518447678611457 "
+            "WHERE id=1838558106849193985")
+        before = grants()
+        with self.assertRaises(RuntimeError):
+            DB.mysql(self.container, "USE bladex; " + migration)
+        self.assertEqual(before, grants())
+
+    def test_snapshot_requires_an_explicit_unused_baseline_version(self):
+        current = json.loads((DB.HERE / "baseline/manifest.json").read_text())["baseline"]
+        for version in [None, current]:
+            with self.assertRaises(RuntimeError):
+                DB.snapshot(self.container, version)
+
+    def test_native_docker_entrypoint_replays_and_is_repeatable_without_retaining_secret_input(self):
+        result = subprocess.run(["docker", "exec", "-i", self.container, "sh", "-c",
+                                 "IFS= read -r VTS_SEED_SECRETS_JSON; export VTS_SEED_SECRETS_JSON; exec /opt/vts-database/init.sh"],
+                                input=self.secrets + "\n", text=True, capture_output=True)
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assert_snapshot()
+        result = subprocess.run(["docker", "exec", self.container, "sh", "/opt/vts-database/init.sh"],
+                                text=True, capture_output=True)
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assert_snapshot()
+
+    def test_missing_private_settings_fail_before_importing_any_tables(self):
+        os.environ.pop("VTS_SEED_SECRETS_JSON")
+        with self.assertRaisesRegex(RuntimeError, "Missing runtime private"):
+            DB.initialize(self.container)
+        self.assertEqual([[0]], DB.query(self.container, "SELECT JSON_ARRAY(COUNT(*)) FROM information_schema.tables WHERE table_schema='bladex'"))
+
+    def test_nonempty_target_cannot_be_overwritten(self):
+        DB.mysql(self.container, "CREATE DATABASE bladex; CREATE TABLE bladex.operator_data(id INT); INSERT INTO bladex.operator_data VALUES(7);")
+        with self.assertRaisesRegex(RuntimeError, "not empty"):
+            DB.initialize(self.container)
+        self.assertEqual([[7]], DB.query(self.container, "SELECT JSON_ARRAY(id) FROM bladex.operator_data"))
+
+    def test_audit_reports_missing_tables_instead_of_failing_with_unknown_column(self):
+        DB.mysql(self.container, "CREATE DATABASE bladex; CREATE TABLE bladex.operator_data(id INT)")
+        report = DB.audit(self.container)
+        self.assertGreater(len(report["objects"]["missing"]), 0)
+        self.assertTrue(all(not r["matches"] for r in report["seed_tables"].values()))
+
+    def test_failed_seed_transaction_can_resume_without_partial_configuration(self):
+        settings = json.loads(self.secrets)
+        settings["s0001"] = "x" * 1024  # Longer than the OAuth client secret column.
+        os.environ["VTS_SEED_SECRETS_JSON"] = json.dumps(settings)
+        with self.assertRaises(RuntimeError):
+            DB.initialize(self.container)
+        self.assertEqual([[0]], DB.query(self.container, "SELECT JSON_ARRAY(COUNT(*)) FROM bladex.blade_country"))
+        os.environ["VTS_SEED_SECRETS_JSON"] = self.secrets
+        DB.initialize(self.container)
+        self.assert_snapshot()
+
+    def test_adopting_an_aligned_existing_database_does_not_replace_operator_data(self):
+        DB.initialize(self.container)
+        DB.mysql(self.container, "DROP TABLE bladex.vts_deploy_migrations; UPDATE bladex.blade_country SET name_en='operator-customized' WHERE id=4;")
+        DB.adopt(self.container)
+        self.assertEqual([["operator-customized"]], DB.query(self.container, "SELECT JSON_ARRAY(name_en) FROM bladex.blade_country WHERE id=4"))
+
+    def test_real_mysql_first_boot_uses_the_canonical_entrypoint(self):
+        cold = "vts-database-cold-" + uuid.uuid4().hex[:10]
+        subprocess.run(["docker", "run", "-d", "--name", cold, "--network", "none", "--tmpfs", "/var/lib/mysql",
+                        "-e", "MYSQL_ALLOW_EMPTY_PASSWORD=yes", "-e", "MYSQL_DATABASE=bladex",
+                        "-e", "VTS_SEED_SECRETS_JSON=" + self.secrets,
+                        "-v", str(ROOT / "deploy/database") + ":/opt/vts-database:ro",
+                        "-v", str(ROOT / "deploy/database/docker-init.sh") + ":/docker-entrypoint-initdb.d/10-vts-database.sh:ro",
+                        "-v", str(ROOT / "deploy/sql") + ":/opt/vts-sql:ro", "mysql:8.0",
+                        "--innodb-buffer-pool-size=64M", "--performance-schema=OFF", "--max-connections=30",
+                        "--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"], check=True, capture_output=True)
+        self.addCleanup(lambda: subprocess.run(["docker", "rm", "-f", cold], capture_output=True))
+        for _ in range(100):
+            ready = subprocess.run(["docker", "exec", cold, "mysqladmin", "--protocol=tcp", "-h127.0.0.1", "ping", "--silent"], capture_output=True)
+            if not ready.returncode:
+                break
+            time.sleep(.5)
+        else:
+            self.fail("Real first-boot initialization failed")
+        previous = self.container
+        try:
+            self.container = cold
+            self.assert_snapshot()
+        finally:
+            self.container = previous
+
+    def test_production_tcp_client_initializes_checks_and_adopts_without_overwriting(self):
+        password = "fixture-" + uuid.uuid4().hex
+        DB.mysql(self.container, "CREATE USER 'bootstrap_test'@'%' IDENTIFIED BY " + DB.literal(password)
+                 + "; GRANT ALL PRIVILEGES ON *.* TO 'bootstrap_test'@'%'")
+        command = ["docker", "exec", "-i", "-e", "MYSQL_HOST=127.0.0.1", "-e", "MYSQL_PORT=3306",
+                   "-e", "MYSQL_USER=bootstrap_test", "-e", "MYSQL_PASSWORD=" + password,
+                   "-e", "MYSQL_SSL_MODE=REQUIRED", self.container]
+        result = subprocess.run(command + ["sh", "-c", "IFS= read -r VTS_SEED_SECRETS_JSON; export VTS_SEED_SECRETS_JSON; exec /opt/vts-database/init.sh"],
+                                input=self.secrets + "\n", text=True, capture_output=True)
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assert_snapshot()
+        DB.mysql(self.container, "UPDATE bladex.blade_country SET name_en='production-customized' WHERE id=4; DROP TABLE bladex.vts_deploy_migrations")
+        for action in ["check", "adopt", "init"]:
+            # Env goes before the container name; the private input is unnecessary for existing data.
+            result = subprocess.run(command[:-1] + ["-e", "VTS_DATABASE_ACTION=" + action, command[-1],
+                                    "sh", "/opt/vts-database/init.sh"], text=True, capture_output=True)
+            self.assertEqual(0, result.returncode, result.stderr)
+        self.assertEqual([["production-customized"]], DB.query(self.container, "SELECT JSON_ARRAY(name_en) FROM bladex.blade_country WHERE id=4"))
+
+    def test_production_check_rejects_an_incomplete_schema_without_importing_data(self):
+        result = subprocess.run(["docker", "exec", "-e", "VTS_DATABASE_ACTION=check", self.container,
+                                 "sh", "/opt/vts-database/init.sh"], text=True, capture_output=True)
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("applications must not start", result.stderr)
+        self.assertEqual([[0]], DB.query(self.container, "SELECT JSON_ARRAY(COUNT(*)) FROM information_schema.tables WHERE table_schema='bladex'"))
+
+    def test_production_compose_blocks_all_applications_until_database_success(self):
+        compose = ["docker", "compose", "--env-file", str(ROOT / "deploy/docker-compose/.env.prod"),
+                   "-f", str(ROOT / "deploy/docker-compose/docker-compose_prod.yml"), "config", "--format", "json"]
+        env = os.environ | {"VTS_DB_HOST": "test-db.invalid", "VTS_DB_USER": "fixture", "VTS_DB_PASSWORD": "fixture"}
+        result = subprocess.run(compose, env=env, text=True, capture_output=True)
+        self.assertEqual(0, result.returncode, result.stderr)
+        services = json.loads(result.stdout)["services"]
+        applications = [service for name, service in services.items() if name != "database-init"]
+        self.assertEqual(19, len(applications))
+        self.assertTrue(all(s["depends_on"]["database-init"]["condition"] == "service_completed_successfully" for s in applications))
+        self.assertEqual("host", services["database-init"]["network_mode"])
+        self.assertNotIn("vts-mysql", services)
+        for name in ["VTS_DB_HOST", "VTS_DB_USER", "VTS_DB_PASSWORD"]:
+            env.pop(name)
+        self.assertNotEqual(0, subprocess.run(compose, env=env, capture_output=True).returncode)
+
+
+if __name__ == "__main__":
+    unittest.main()

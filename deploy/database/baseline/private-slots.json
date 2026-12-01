@@ -1,0 +1,261 @@
+[
+  {
+    "slot": "s0001",
+    "table": "bladex.blade_client",
+    "row_key": "1792468064583819266",
+    "column": "client_secret",
+    "position": 0
+  },
+  {
+    "slot": "s0002",
+    "table": "bladex.blade_client",
+    "row_key": "1803253458760445954",
+    "column": "client_secret",
+    "position": 1
+  },
+  {
+    "slot": "s0003",
+    "table": "bladex.blade_client",
+    "row_key": "1897221823989288961",
+    "column": "client_secret",
+    "position": 2
+  },
+  {
+    "slot": "s0004",
+    "table": "bladex.blade_client",
+    "row_key": "5",
+    "column": "client_secret",
+    "position": 3
+  },
+  {
+    "slot": "s0005",
+    "table": "bladex.blade_client",
+    "row_key": "1897220475096928257",
+    "column": "client_secret",
+    "position": 4
+  },
+  {
+    "slot": "s0006",
+    "table": "bladex.blade_client",
+    "row_key": "3",
+    "column": "client_secret",
+    "position": 5
+  },
+  {
+    "slot": "s0007",
+    "table": "bladex.blade_client",
+    "row_key": "1897220757495222274",
+    "column": "client_secret",
+    "position": 6
+  },
+  {
+    "slot": "s0008",
+    "table": "bladex.blade_client",
+    "row_key": "4",
+    "column": "client_secret",
+    "position": 7
+  },
+  {
+    "slot": "s0009",
+    "table": "bladex.blade_client",
+    "row_key": "1897220274185572353",
+    "column": "client_secret",
+    "position": 8
+  },
+  {
+    "slot": "s0010",
+    "table": "bladex.blade_client",
+    "row_key": "2",
+    "column": "client_secret",
+    "position": 9
+  },
+  {
+    "slot": "s0011",
+    "table": "bladex.blade_client",
+    "row_key": "1",
+    "column": "client_secret",
+    "position": 10
+  },
+  {
+    "slot": "s0012",
+    "table": "bladex.blade_client",
+    "row_key": "1897220135408635905",
+    "column": "client_secret",
+    "position": 11
+  },
+  {
+    "slot": "s0013",
+    "table": "bladex.blade_datasource",
+    "row_key": "1161483504353484802",
+    "column": "url",
+    "position": 0
+  },
+  {
+    "slot": "s0014",
+    "table": "bladex.blade_datasource",
+    "row_key": "1161483504353484802",
+    "column": "username",
+    "position": 0
+  },
+  {
+    "slot": "s0015",
+    "table": "bladex.blade_datasource",
+    "row_key": "1161483504353484802",
+    "column": "password",
+    "position": 0
+  },
+  {
+    "slot": "s0016",
+    "table": "bladex.blade_datasource",
+    "row_key": "1161483594023510020",
+    "column": "url",
+    "position": 1
+  },
+  {
+    "slot": "s0017",
+    "table": "bladex.blade_datasource",
+    "row_key": "1161483594023510020",
+    "column": "username",
+    "position": 1
+  },
+  {
+    "slot": "s0018",
+    "table": "bladex.blade_datasource",
+    "row_key": "1161483594023510020",
+    "column": "password",
+    "position": 1
+  },
+  {
+    "slot": "s0019",
+    "table": "bladex.blade_datasource",
+    "row_key": "1161483594023510018",
+    "column": "url",
+    "position": 2
+  },
+  {
+    "slot": "s0020",
+    "table": "bladex.blade_datasource",
+    "row_key": "1161483594023510018",
+    "column": "username",
+    "position": 2
+  },
+  {
+    "slot": "s0021",
+    "table": "bladex.blade_datasource",
+    "row_key": "1161483594023510018",
+    "column": "password",
+    "position": 2
+  },
+  {
+    "slot": "s0022",
+    "table": "bladex.blade_datasource",
+    "row_key": "1161483357481541634",
+    "column": "url",
+    "position": 3
+  },
+  {
+    "slot": "s0023",
+    "table": "bladex.blade_datasource",
+    "row_key": "1161483357481541634",
+    "column": "username",
+    "position": 3
+  },
+  {
+    "slot": "s0024",
+    "table": "bladex.blade_datasource",
+    "row_key": "1161483357481541634",
+    "column": "password",
+    "position": 3
+  },
+  {
+    "slot": "s0025",
+    "table": "bladex.blade_oss",
+    "row_key": "1132486733992468482",
+    "column": "access_key",
+    "position": 0
+  },
+  {
+    "slot": "s0026",
+    "table": "bladex.blade_oss",
+    "row_key": "1132486733992468482",
+    "column": "secret_key",
+    "position": 0
+  },
+  {
+    "slot": "s0027",
+    "table": "bladex.blade_oss",
+    "row_key": "1132487155981393922",
+    "column": "access_key",
+    "position": 1
+  },
+  {
+    "slot": "s0028",
+    "table": "bladex.blade_oss",
+    "row_key": "1132487155981393922",
+    "column": "secret_key",
+    "position": 1
+  },
+  {
+    "slot": "s0029",
+    "table": "bladex.blade_param",
+    "row_key": "1123598819738675202",
+    "column": "param_value",
+    "position": 1
+  },
+  {
+    "slot": "s0030",
+    "table": "bladex.blade_param",
+    "row_key": "1238706101399142402",
+    "column": "param_value",
+    "position": 2
+  },
+  {
+    "slot": "s0031",
+    "table": "bladex.blade_user",
+    "row_key": "1123598821738675201",
+    "column": "password",
+    "position": 0
+  },
+  {
+    "slot": "s0032",
+    "table": "bladex.blade_user",
+    "row_key": "1123598821738675203",
+    "column": "password",
+    "position": 1
+  },
+  {
+    "slot": "s0033",
+    "table": "bladex.market_datasource",
+    "row_key": "1",
+    "column": "conf_info",
+    "position": 1
+  },
+  {
+    "slot": "s0034",
+    "table": "bladex.market_datasource",
+    "row_key": "4",
+    "column": "conf_info",
+    "position": 2
+  },
+  {
+    "slot": "s0035",
+    "table": "bladex.market_datasource",
+    "row_key": "2",
+    "column": "conf_info",
+    "position": 3
+  },
+  {
+    "slot": "s0036",
+    "table": "xxl-job-v2.4.1.xxl_job_info",
+    "row_key": "9",
+    "column": "executor_param",
+    "position": 8
+  },
+  {
+    "slot": "s0037",
+    "table": "xxl-job-v2.4.1.xxl_job_user",
+    "row_key": "1",
+    "column": "password",
+    "position": 0
+  }
+]

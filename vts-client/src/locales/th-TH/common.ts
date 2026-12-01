@@ -120,5 +120,5 @@ export default {
   'common.noResponse': 'บริการไม่ตอบสนอง! กรุณาลองใหม่',
   'common.switchAccount': 'สลับบัญชี',
   'common.switchAccount.success': 'สลับบัญชีสำเร็จ',
-  'common.operateSuccess': 'ดำเนินการสำเร็จ',
+  'common.operateSuccess': 'ดำเนินการสำเร็จ'
 }

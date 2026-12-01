@@ -23,7 +23,9 @@ function Header() {
         <span className="text-primary text-xl font-bold">
           <FormattedMessage id="mt.myAccount" />
         </span>
-        <span className="text-primary text-sm font-bold pl-6">Hi, {maskUserIdentifier(currentUser?.userInfo?.phone, currentUser?.userInfo?.email, currentUser?.userInfo?.account)}</span>
+        <span className="text-primary text-sm font-bold pl-6">
+          Hi, {maskUserIdentifier(currentUser?.userInfo?.phone, currentUser?.userInfo?.email, currentUser?.userInfo?.account)}
+        </span>
         {/* {isKycAuth && (
           <span className="text-green text-sm ml-3 px-[7px] py-1 rounded bg-[#45a48a1c]">
             <FormattedMessage id="mt.yirenzheng" />

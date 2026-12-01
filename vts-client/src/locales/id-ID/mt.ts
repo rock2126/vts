@@ -475,7 +475,8 @@ export default {
   'mt.shenhezhong': 'Sedang ditinjau',
   'mt.kycrenzhengyiwancheng': 'KYC selesai',
   'mt.shenfenrenzhengshenhezhong': 'Verifikasi identitas sedang ditinjau',
-  'mt.shenfenrenzhengshenhezhongtips': 'Kami akan segera menyelesaikan tinjauan, mohon bersabar. Hubungi layanan pelanggan jika ada pertanyaan',
+  'mt.shenfenrenzhengshenhezhongtips':
+    'Kami akan segera menyelesaikan tinjauan, mohon bersabar. Hubungi layanan pelanggan jika ada pertanyaan',
   'mt.kycUploadTips': 'Mendukung JPG/JPEG/PNG, tidak lebih dari 1M',
   'mt.kycUploadImgSizeTips': 'Ukuran gambar tidak boleh melebihi {size}',
   'mt.genggai': 'Ubah',
@@ -542,7 +543,7 @@ export default {
   'mt.erciqueren': 'Konfirmasi ganda',
   'mt.dingdanyichaoshi': 'Order kedaluwarsa, buat order baru',
   'mt.wozhidaole': 'Saya mengerti',
-// ========== Copy Trading ==========
+  // ========== Copy Trading ==========
   'mt.14': 'Dua Minggu',
   'mt.30': 'Satu Bulan',
   'mt.anquan': 'Keamanan',
@@ -597,7 +598,8 @@ export default {
   'mt.dengdairujin': 'Menunggu Deposit',
   'mt.dianjicichujinxinshangchuan': 'Klik di sini untuk menunggah',
   'mt.dingdanshixiao': 'Pesanan kedaluwarsa, buat pesanan baru',
-  'mt.dingdanweichuli': 'Anda memiliki pesanan yang belum selesai, tidak dapat mengakhiri copy trading, harap tutup posisi terlebih dahulu.',
+  'mt.dingdanweichuli':
+    'Anda memiliki pesanan yang belum selesai, tidak dapat mengakhiri copy trading, harap tutup posisi terlebih dahulu.',
   'mt.dipin': 'Frekuensi Rendah',
   'mt.duo': 'Beli',
   'mt.duociquxiao': 'Membatalkan deposit berkali-kali akan mengakibatkan larangan deposit untuk hari itu.',
@@ -679,7 +681,8 @@ export default {
   'mt.nindezijinyujiliangxiaoshineidaoda': 'Dana Anda diperkirakan tiba dalam dua jam',
   'mt.ninjiangzhifujine': 'Jumlah yang akan Anda bayar adalah',
   'mt.nintijiaodeziliaobuquanqieyoucuowu': 'Data yang Anda kirimkan tidak lengkap atau salah, harap periksa dan kirim ulang',
-  'mt.ninyiwanchengchujirenzheng': 'Anda telah menyelesaikan verifikasi dasar, Anda dapat memilih untuk menyetor atau melanjutkan ke verifikasi lanjutan',
+  'mt.ninyiwanchengchujirenzheng':
+    'Anda telah menyelesaikan verifikasi dasar, Anda dapat memilih untuk menyetor atau melanjutkan ke verifikasi lanjutan',
   'mt.ninyiwanchengsuoyourenzheng': 'Selamat! Semua verifikasi telah selesai. Mulai trading sekarang!',
   'mt.pingcangjunjia': 'Rata-Rata Harga Tutup',
   'mt.pingcangquerentips': 'Konfirmasi tutup posisi harga pasar',
@@ -793,8 +796,10 @@ export default {
   'mt.yiyue': 'Satu Bulan',
   'mt.yonghu': 'Pengguna',
   'mt.youxiang': 'Email',
-  'mt.youyudangqianzhanghuyouchicang': 'Karena akun Anda saat ini memiliki posisi, atau tidak ada akun trading yang tersedia, apakah Anda ingin membuat akun baru?',
-  'mt.youyuhuilvbodong': 'Karena fluktuasi nilai tukar, harap bayar secepatnya. Jumlah pembayaran aktual berdasarkan pesanan yang dikirimkan.',
+  'mt.youyudangqianzhanghuyouchicang':
+    'Karena akun Anda saat ini memiliki posisi, atau tidak ada akun trading yang tersedia, apakah Anda ingin membuat akun baru?',
+  'mt.youyuhuilvbodong':
+    'Karena fluktuasi nilai tukar, harap bayar secepatnya. Jumlah pembayaran aktual berdasarkan pesanan yang dikirimkan.',
   'mt.youyuningdangqianzhanghuyouchicang': 'Karena akun Anda saat ini memiliki posisi, apakah Anda ingin membuat akun baru?',
   'mt.yuedubingtingyu': 'Saya telah membaca dan setuju dengan {fuwu} dan {yinsi} Copy Trading',
   'mt.zaikaolvxia': 'Pertimbangkan Nanti',
@@ -819,14 +824,18 @@ export default {
   'mt.hufuxishu': 'Faktor Pemulihan',
   'mt.xiapubilv': 'Rasio Sharpe',
   'mt.zuidahuiche': 'Drawdown Maksimum',
-  'mt.shouyibodongluDesc': 'Volatilitas adalah standar deviasi return tahunan trader dalam periode tertentu, menunjukkan kisaran kenaikan atau penurunan harga.',
-  'mt.hufuxishuDesc': 'Faktor Pemulihan dihitung dengan Total Keuntungan dibagi Drawdown Maksimum. Nilai lebih tinggi menunjukkan kemungkinan pemulihan lebih besar.',
-  'mt.xiapubilvDesc': 'Rasio Sharpe mengukur return yang disesuaikan risiko. Semakin tinggi, semakin baik return per unit risiko. Rumus: (Return Tahunan - Tingkat Bebas Risiko) / Volatilitas Tahunan.',
-  'mt.zuidahuicheDesc': 'Drawdown Maksimum mengukur penurunan terbesar dari puncak ke lembah dalam periode tertentu, membantu menilai risiko investasi.',
+  'mt.shouyibodongluDesc':
+    'Volatilitas adalah standar deviasi return tahunan trader dalam periode tertentu, menunjukkan kisaran kenaikan atau penurunan harga.',
+  'mt.hufuxishuDesc':
+    'Faktor Pemulihan dihitung dengan Total Keuntungan dibagi Drawdown Maksimum. Nilai lebih tinggi menunjukkan kemungkinan pemulihan lebih besar.',
+  'mt.xiapubilvDesc':
+    'Rasio Sharpe mengukur return yang disesuaikan risiko. Semakin tinggi, semakin baik return per unit risiko. Rumus: (Return Tahunan - Tingkat Bebas Risiko) / Volatilitas Tahunan.',
+  'mt.zuidahuicheDesc':
+    'Drawdown Maksimum mengukur penurunan terbesar dari puncak ke lembah dalam periode tertentu, membantu menilai risiko investasi.',
   'mt.yizhou': '1 Minggu',
   'mt.sanyue': '3 Bulan',
   'mt.liuyue': '6 Bulan',
   'mt.yinian': '1 Tahun',
   'mt.pingjunchicangzhouqi': 'Periode Tahan Rata-rata',
-  'mt.shangcijiaoyi': 'Transaksi Terakhir',
+  'mt.shangcijiaoyi': 'Transaksi Terakhir'
 }

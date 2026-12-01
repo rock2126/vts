@@ -1,0 +1,9 @@
+{
+  "fresh_structure_differences": 0,
+  "fresh_public_seed_differences": 0,
+  "runtime_private_fields_matched_in_memory": 37,
+  "accounts": [
+    "admin",
+    "manager"
+  ]
+}

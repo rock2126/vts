@@ -92,8 +92,16 @@ body:has(.page) {
 }
 
 @media (max-width: 760px) {
-  .page { grid-template-columns: minmax(0, 1fr); }
-  .art { display: none; }
-  .compactLogo { display: block; }
-  .panel { padding: 12px clamp(16px, 5vw, 36px) 20px; }
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .art {
+    display: none;
+  }
+  .compactLogo {
+    display: block;
+  }
+  .panel {
+    padding: 12px clamp(16px, 5vw, 36px) 20px;
+  }
 }

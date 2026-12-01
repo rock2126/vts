@@ -45,7 +45,7 @@ public class PayoutSubmissionService {
         com.cregis.core.model.Result<com.cregis.core.model.Payout> result;
         try {
             result = cregis.payout(channel.getChannelApiUrl(), channel.getChannelMenchantNo(), channel.getChannelApiKey(),
-                order.getAddress(), channel.getChannelNo(), order.getReceiptAmount().stripTrailingZeros().toPlainString(),
+                order.getAddress(), PaymentValidation.payoutCurrency(channel), order.getReceiptAmount().stripTrailingZeros().toPlainString(),
                 order.getOrderNo(), callback, channel.getChannelNo());
         } catch (RuntimeException e) {
             throw new IllegalStateException("提币渠道结果尚未确认，请按原订单核对，勿重复付款或退款");

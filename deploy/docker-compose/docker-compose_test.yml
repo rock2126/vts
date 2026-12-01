@@ -43,6 +43,7 @@ services:
     environment:
       - MYSQL_ROOT_PASSWORD=root
       - MYSQL_DATABASE=bladex
+      - VTS_SEED_SECRETS_JSON=${VTS_SEED_SECRETS_JSON:-}
       - TZ=Asia/Shanghai
     privileged: true
     restart: always
@@ -56,7 +57,9 @@ services:
     volumes:
       - ./data/test/mysql/data:/var/lib/mysql
       - ./data/test/mysql/logs:/var/log/mysql
-      - ../../docs/sql/mysql:/docker-entrypoint-initdb.d
+      - ../database:/opt/vts-database:ro
+      - ../database/docker-init.sh:/docker-entrypoint-initdb.d/10-vts-database.sh:ro
+      - ../sql:/opt/vts-sql:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
       interval: 10s

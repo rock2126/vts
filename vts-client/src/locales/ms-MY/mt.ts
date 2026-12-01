@@ -6,7 +6,8 @@ export default {
   'mt.wangjimima': 'Lupa Kata Laluan',
   'mt.zhucechenggong': 'Pendaftaran Berjaya',
   'mt.lijizhuce': 'Daftar',
-  'mt.zhucetips': 'Dengan mengklik "Daftar Sekarang", anda bersetuju dengan <span style="color:#051C2C;font-weight:bold">Terma Perkhidmatan</span> dan <span style="color:#051C2C;font-weight:bold">Dasar Privasi</span>',
+  'mt.zhucetips':
+    'Dengan mengklik "Daftar Sekarang", anda bersetuju dengan <span style="color:#051C2C;font-weight:bold">Terma Perkhidmatan</span> dan <span style="color:#051C2C;font-weight:bold">Dasar Privasi</span>',
   'mt.kailixinzhanghu': 'Akaun Baru',
   'mt.shurumima': 'Masukkan Kata Laluan',
   'mt.qingshurumima': 'Sila Masukkan Kata Laluan',
@@ -54,8 +55,10 @@ export default {
   'mt.baozhengjinmoshi': 'Mod Margin',
   'mt.baozhengjinmoshitips': 'Melaraskan mod margin hanya terpakai kepada instrumen semasa',
   'mt..baozhengjinmoshitips': 'Melaraskan mod margin hanya terpakai kepada instrumen semasa',
-  'mt.quancangdesc': 'Semua kedudukan berkongsi margin, keuntungan dan kerugian diimbangi. Ia membantu menahan risiko likuidasi tetapi mungkin mengakibatkan kehilangan semua kedudukan',
-  'mt.zhucangdesc': 'Setiap kedudukan mengira margin dan keuntungan secara berasingan. Sekiranya likuidasi, hanya kedudukan semasa yang terjejas',
+  'mt.quancangdesc':
+    'Semua kedudukan berkongsi margin, keuntungan dan kerugian diimbangi. Ia membantu menahan risiko likuidasi tetapi mungkin mengakibatkan kehilangan semua kedudukan',
+  'mt.zhucangdesc':
+    'Setiap kedudukan mengira margin dan keuntungan secara berasingan. Sekiranya likuidasi, hanya kedudukan semasa yang terjejas',
   'mt.pinlei': 'Kategori',
   'mt.zuixinjiage': 'Harga Terkini',
   'mt.zhucang': 'Isolated',
@@ -339,7 +342,8 @@ export default {
   'mt.chuangjianchanghuchenggong': 'Akaun Dibuat Berjaya',
   'mt.chuangjianzhanghuzhong': 'Mencipta Akaun',
   'mt.xinmingcheng': 'Nama Baharu',
-  'mt.zhanghuchongmingmingtips': 'Jika anda mempunyai berbilang akaun, anda boleh menamakan setiap akaun secara berbeza untuk membezakannya dengan mudah.',
+  'mt.zhanghuchongmingmingtips':
+    'Jika anda mempunyai berbilang akaun, anda boleh menamakan setiap akaun secara berbeza untuk membezakannya dengan mudah.',
   'mt.zhanghu': 'Akaun',
   'mt.guding': 'Tetap',
   'mt.huazhuan': 'Pindah',
@@ -356,9 +360,11 @@ export default {
   'mt.monizhanghurujinchenggong': 'Deposit Akaun Demo Berjaya',
   'mt.zhuanzhangxuzhi': 'Nota Pemindahan',
   'mt.zhuanzhangtip1': '1. Jumlah pengeluaran kurang dari 50U dikenakan yuran 3U.',
-  'mt.zhuanzhangtip2': '2. Pengguna dengan isipadu dagangan di bawah 50% daripada jumlah pengeluaran dikenakan yuran 5% daripada jumlah pengeluaran.',
+  'mt.zhuanzhangtip2':
+    '2. Pengguna dengan isipadu dagangan di bawah 50% daripada jumlah pengeluaran dikenakan yuran 5% daripada jumlah pengeluaran.',
   'mt.zhuanzhangtip3': '3. Pengeluaran tidak dibenarkan jika terdapat pesanan tertunda.',
-  'mt.zhuanzhangtip4': '4. Masa pengeluaran (GMT+8): Hari bekerja 09:00-18:00. Pesanan yang dihantar di luar tempoh ini akan diproses pada hari bekerja seterusnya.',
+  'mt.zhuanzhangtip4':
+    '4. Masa pengeluaran (GMT+8): Hari bekerja 09:00-18:00. Pesanan yang dihantar di luar tempoh ini akan diproses pada hari bekerja seterusnya.',
   'mt.zhuanzhangtip5': '5. Sila pastikan keselamatan peranti untuk mengelakkan pengubahsuaian atau kebocoran maklumat.',
   'mt.zhifufangshi': 'Kaedah Pembayaran',
   'mt.zichizhanghujianzhuanzhang': 'Pemindahan Akaun Dalaman',
@@ -407,9 +413,11 @@ export default {
   'mt.zanweiwancheng': 'Belum Selesai',
   'mt.yanzhengbuzhou': 'Langkah Pengesahan',
   'mt.zhanghuguanli': 'Pengurusan Akaun',
-  'mt.zhanghuguanlitips': 'Maklumat yang digunakan untuk log masuk ke {name}. Jika anda percaya kata laluan anda mungkin telah terdedah, tukarnya dengan segera.',
+  'mt.zhanghuguanlitips':
+    'Maklumat yang digunakan untuk log masuk ke {name}. Jika anda percaya kata laluan anda mungkin telah terdedah, tukarnya dengan segera.',
   'mt.anquanrenzhengfangshi': 'Kaedah Pengesahan Keselamatan',
-  'mt.anquanrenzhengfangshitips': 'Pengesahan keselamatan memastikan semua transaksi sensitif dibenarkan oleh anda. Kami mengesyorkan memasukkan kod pengesahan untuk pengesahan transaksi.',
+  'mt.anquanrenzhengfangshitips':
+    'Pengesahan keselamatan memastikan semua transaksi sensitif dibenarkan oleh anda. Kami mengesyorkan memasukkan kod pengesahan untuk pengesahan transaksi.',
   'mt.anquanleixing': 'Jenis Keselamatan',
   'mt.yiquerengerenziliao': 'Maklumat Peribadi Disahkan',
   'mt.ninyiquerengerenziliao': 'Anda telah mengesahkan maklumat peribadi anda',
@@ -431,7 +439,8 @@ export default {
   'mt.timeTips1': 'Masa mula tidak boleh lebih lewat daripada masa tamat',
   'mt.timeTips2': 'Masa tamat tidak boleh lebih awal daripada masa mula',
   'mt.shenfenrenzhengweitongguotips': 'Pengesahan identiti gagal, sila cuba lagi atau hubungi sokongan pelanggan',
-  'mt.womenhuijinkuaiwanchengshenhe': 'Kami akan menyelesaikan semakan secepat mungkin. Sila bersabar. Jika ada pertanyaan, sila hubungi perkhidmatan pelanggan.',
+  'mt.womenhuijinkuaiwanchengshenhe':
+    'Kami akan menyelesaikan semakan secepat mungkin. Sila bersabar. Jika ada pertanyaan, sila hubungi perkhidmatan pelanggan.',
   'mt.chongxinrenzheng': 'Sahkan Semula',
   'mt.lianxikefu': 'Hubungi Sokongan',
   'mt.xiugaimima': 'Tukar Kata Laluan',
@@ -470,13 +479,15 @@ export default {
   'mt.xuanzezhengjianleixing': 'Pilih Jenis ID',
   'mt.zhengjianhao': 'Nombor ID',
   'mt.shurunindezhengjianhaoma': 'Masukkan nombor ID anda',
-  'mt.pingzhengrenzhengtips': 'Foto yang dimuat naik mesti menunjukkan butiran dokumen dengan jelas, memastikan keaslian tanpa sebarang pengubahsuaian',
+  'mt.pingzhengrenzhengtips':
+    'Foto yang dimuat naik mesti menunjukkan butiran dokumen dengan jelas, memastikan keaslian tanpa sebarang pengubahsuaian',
   'mt.shangchuanzhengjian': 'Muat Naik Dokumen',
   'mt.dianjishangchuantupian': 'Klik atau seret imej ke sini',
   'mt.shenhezhong': 'Dalam Semakan',
   'mt.kycrenzhengyiwancheng': 'Pengesahan KYC selesai',
   'mt.shenfenrenzhengshenhezhong': 'Pengesahan Identiti Dalam Semakan',
-  'mt.shenfenrenzhengshenhezhongtips': 'Kami akan menyelesaikan semakan secepat mungkin. Sila bersabar. Jika ada pertanyaan, sila hubungi perkhidmatan pelanggan.',
+  'mt.shenfenrenzhengshenhezhongtips':
+    'Kami akan menyelesaikan semakan secepat mungkin. Sila bersabar. Jika ada pertanyaan, sila hubungi perkhidmatan pelanggan.',
   'mt.kycUploadTips': 'Sokong JPG/JPEG/PNG, tidak lebih dari 1MB.',
   'mt.kycUploadImgSizeTips': 'Saiz gambar tidak boleh melebihi{size}',
   'mt.genggai': 'Tukar',
@@ -633,7 +644,8 @@ export default {
   'mt.gendanyonghuxieyi': '《Perjanjian Pengguna Copy Trading》',
   'mt.zaikaolvxia': 'Pertimbangkan Kemudian',
   'mt.jieshugendanhou': 'Selepas menamatkan copy trading, kontrak yang belum ditutup akan terus menyertai perkongsian keuntungan.',
-  'mt.youyudangqianzhanghuyouchicang': 'Memandangkan akaun semasa anda mempunyai kedudukan, atau tiada akaun dagangan yang tersedia, adakah anda perlu mencipta akaun dagangan baharu?',
+  'mt.youyudangqianzhanghuyouchicang':
+    'Memandangkan akaun semasa anda mempunyai kedudukan, atau tiada akaun dagangan yang tersedia, adakah anda perlu mencipta akaun dagangan baharu?',
   'mt.dingdanweichuli': 'Anda mempunyai pesanan tertunda, tidak dapat menamatkan copy trading, sila tutup kedudukan dahulu.',
   'mt.jieshudaidanhou': 'Selepas menamatkan lead trade, anda perlu memohon semula untuk menjadi lead trader.',
   'mt.qupingcang': 'Pergi Tutup Kedudukan',
@@ -656,7 +668,8 @@ export default {
   'mt.yinsiquantiaokuan': 'Terma Dasar Privasi',
   'mt.saomajiaruwomen': 'Imbas untuk menyertai kami',
   'mt.chuangjianxinjiaoyizhanghu': 'Buat Akaun Dagangan Baharu',
-  'mt.youyuningdangqianzhanghuyouchicang': 'Memandangkan akaun semasa anda mempunyai kedudukan, adakah anda perlu mencipta akaun dagangan baharu?',
+  'mt.youyuningdangqianzhanghuyouchicang':
+    'Memandangkan akaun semasa anda mempunyai kedudukan, adakah anda perlu mencipta akaun dagangan baharu?',
   'mt.zidongjiechugendanguanxi': 'Apabila {type} bersih penyalin mencapai {value}, hubungan copy trading akan ditamatkan secara automatik.',
   'mt.sunshi': 'Kerugian',
   'mt.yingli': 'Keuntungan',
@@ -686,7 +699,8 @@ export default {
   // 20250212
   'mt.kyczhuangtai': 'KYC',
   'mt.xinxi': 'Maklumat',
-  'mt.zhanghuguanlitips2': 'Digunakan untuk membantu anda log masuk ke {name}. Sila tukar kata laluan anda jika anda mengesyaki kata laluan telah bocor.',
+  'mt.zhanghuguanlitips2':
+    'Digunakan untuk membantu anda log masuk ke {name}. Sila tukar kata laluan anda jika anda mengesyaki kata laluan telah bocor.',
   'mt.anquan': 'Keselamatan',
   'mt.chakanxinxi': 'Lihat Maklumat',
   'mt.weiwanchengchujirenzheng': 'Pengesahan Awal Belum Selesai',
@@ -713,10 +727,12 @@ export default {
   'mt.shoukuanxingming': 'Nama Penerima',
   'mt.shoukuanyinhang': 'Bank Penerima',
   'mt.daizhifujine': 'Jumlah yang Perlu Dibayar',
-  'mt.youyuhuilvbodong': 'Disebabkan turun naik kadar pertukaran, sila bayar secepat mungkin. Jumlah pembayaran sebenar berdasarkan pesanan yang dihantar.',
+  'mt.youyuhuilvbodong':
+    'Disebabkan turun naik kadar pertukaran, sila bayar secepat mungkin. Jumlah pembayaran sebenar berdasarkan pesanan yang dihantar.',
   'mt.quxiaodingdan': 'Batal Pesanan',
   'mt.yifukuanshagnchuanpingzheng': 'Pembayaran Berjaya, Sila Muat Naik Bukti Pembayaran',
-  'mt.qingzaishijianneiwanchengdingdanzhifu': 'Sila selesaikan pembayaran pesanan dalam {time}, jika tidak ia akan dibatalkan secara automatik.',
+  'mt.qingzaishijianneiwanchengdingdanzhifu':
+    'Sila selesaikan pembayaran pesanan dalam {time}, jika tidak ia akan dibatalkan secara automatik.',
   'mt.shangchuanpinzheng': 'Muat Naik Bukti',
   'mt.qingshangchuangpingzheng': 'Sila muat naik bukti',
   'mt.nindezijinyujiliangxiaoshineidaoda': 'Dana anda dijangka tiba dalam dua jam',
@@ -774,18 +790,21 @@ export default {
   'mt.shenfenrenzhengshibai': 'Pengesahan Identiti Gagal',
   'mt.nintijiaodeziliaobuquanqieyoucuowu': 'Data yang anda hantar tidak lengkap atau salah, sila semak dan hantar semula',
   'mt.yicunzaiweiwanchengdingdan': 'Terdapat pesanan yang belum selesai, sila selesaikan pesanan dahulu',
-  'mt.ninyiwanchengchujirenzheng': 'Anda telah menyelesaikan pengesahan asas, anda boleh memilih untuk deposit atau meneruskan ke pengesahan lanjutan',
+  'mt.ninyiwanchengchujirenzheng':
+    'Anda telah menyelesaikan pengesahan asas, anda boleh memilih untuk deposit atau meneruskan ke pengesahan lanjutan',
   'mt.renzhengxingming': 'Nama Pengesahan',
   'mt.chukanshili': 'Lihat Contoh',
   'mt.quanbuchujinfangshi': 'Semua Kaedah Pengeluaran',
   'mt.jiazaigengduo': 'Muat Lebih',
-  'mt.shezhixinxifubiaoti': 'Maklumat hubungan anda akan digunakan untuk pengurusan akaun dan menerima pemberitahuan. Sila ikat dengan segera untuk mengelakkan ketinggalan pemberitahuan penting.',
+  'mt.shezhixinxifubiaoti':
+    'Maklumat hubungan anda akan digunakan untuk pengurusan akaun dan menerima pemberitahuan. Sila ikat dengan segera untuk mengelakkan ketinggalan pemberitahuan penting.',
   'mt.anquanfubiaoti': 'Jika anda fikir kata laluan anda mungkin telah bocor, sila tukarnya dengan segera.',
   'mt.bangdingyouxiangtishi': 'Mengikat e-mel anda akan digunakan untuk menerima maklumat pemberitahuan.',
   'mt.bangdingshoujitishi': 'Mengikat telefon anda akan digunakan untuk menerima maklumat pemberitahuan.',
   'mt.bunengdayuxxm': 'Tidak boleh melebihi {size}M',
   'mt.dianjicichujinxinshangchuan': 'Klik di sini untuk memuat naik',
-  'mt.qingquebaoyixiazixunshibenren': 'Sila pastikan maklumat berikut adalah maklumat identiti terkini dan sah atas nama anda. Termasuk nombor telefon, nama sebenar, dan nombor ID.',
+  'mt.qingquebaoyixiazixunshibenren':
+    'Sila pastikan maklumat berikut adalah maklumat identiti terkini dan sah atas nama anda. Termasuk nombor telefon, nama sebenar, dan nombor ID.',
   'mt.gaojirenzheng': 'Pengesahan Lanjutan',
   'mt.ninjiangzhifujine': 'Jumlah yang akan anda bayar ialah',
   'mt.shoukuanxinxi': 'Maklumat Penerima',
@@ -809,7 +828,8 @@ export default {
   'mt.authorizing': 'Memproses',
   'mt.gonggao': 'Pengumuman',
   'mt.xiaoxitongzhi': 'Pemberitahuan Mesej',
-  'mt.rujinzhuanzhanghoutishi': 'Selepas pemindahan, sila semak status deposit dalam aset. Jika ada pertanyaan, sila hubungi perkhidmatan pelanggan dalam talian.',
+  'mt.rujinzhuanzhanghoutishi':
+    'Selepas pemindahan, sila semak status deposit dalam aset. Jika ada pertanyaan, sila hubungi perkhidmatan pelanggan dalam talian.',
   'mt.xiadanquerentips': 'Pengesahan pesanan buka',
   'mt.pingcangquerentips': 'Pengesahan tutup kedudukan harga pasaran',
   'mt.erciqueren': 'Pengesahan',
@@ -824,14 +844,18 @@ export default {
   'mt.hufuxishu': 'Faktor Pemulihan',
   'mt.xiapubilv': 'Nisbah Sharpe',
   'mt.zuidahuiche': 'Penarikan Maksimum',
-  'mt.shouyibodongluDesc': 'Volatiliti adalah sisihan piawai pulangan tahunan pedagang dalam tempoh tertentu, menunjukkan julat harga mungkin naik atau turun.',
-  'mt.hufuxishuDesc': 'Faktor Pemulihan dikira dengan membahagi Jumlah Keuntungan dengan Penarikan Maksimum. Nilai yang lebih tinggi menunjukkan kebarangkalian pemulihan yang lebih besar.',
-  'mt.xiapubilvDesc': 'Nisbah Sharpe mengukur pulangan diselaraskan risiko. Lebih tinggi nisbah, lebih baik pulangan berbanding risiko. Formula: (Pulangan Tahunan - Kadar Bebas Risiko) / Volatiliti Tahunan.',
-  'mt.zuidahuicheDesc': 'Penarikan Maksimum mengukur kejatuhan terbesar dari puncak ke palung dalam tempoh tertentu, membantu menilai risiko pelaburan.',
+  'mt.shouyibodongluDesc':
+    'Volatiliti adalah sisihan piawai pulangan tahunan pedagang dalam tempoh tertentu, menunjukkan julat harga mungkin naik atau turun.',
+  'mt.hufuxishuDesc':
+    'Faktor Pemulihan dikira dengan membahagi Jumlah Keuntungan dengan Penarikan Maksimum. Nilai yang lebih tinggi menunjukkan kebarangkalian pemulihan yang lebih besar.',
+  'mt.xiapubilvDesc':
+    'Nisbah Sharpe mengukur pulangan diselaraskan risiko. Lebih tinggi nisbah, lebih baik pulangan berbanding risiko. Formula: (Pulangan Tahunan - Kadar Bebas Risiko) / Volatiliti Tahunan.',
+  'mt.zuidahuicheDesc':
+    'Penarikan Maksimum mengukur kejatuhan terbesar dari puncak ke palung dalam tempoh tertentu, membantu menilai risiko pelaburan.',
   'mt.yizhou': '1 Minggu',
   'mt.sanyue': '3 Bulan',
   'mt.liuyue': '6 Bulan',
   'mt.yinian': '1 Tahun',
   'mt.pingjunchicangzhouqi': 'Tempoh Pegangan Purata',
-  'mt.shangcijiaoyi': 'Dagangan Terakhir',
+  'mt.shangcijiaoyi': 'Dagangan Terakhir'
 }

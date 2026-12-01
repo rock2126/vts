@@ -62,6 +62,7 @@ class PayoutSubmissionServiceTest {
         when(cregis.payout(anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyString()))
             .thenAnswer(call -> {
                 assertEquals("0.12345678", call.getArgument(5));
+                assertEquals("195@test-token", call.getArgument(4));
                 assertFalse(((String) call.getArgument(7)).contains("apiKey"));
                 jdbc.update("UPDATE test_order SET status = 3 WHERE id = 1"); // A fast terminal callback.
                 Payout payout = new Payout(); payout.setCid(42L);

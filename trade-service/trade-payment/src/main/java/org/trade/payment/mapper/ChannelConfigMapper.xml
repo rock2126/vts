@@ -13,6 +13,7 @@
         <result column="channel_menchant_no" property="channelMenchantNo"/>
         <result column="channel_api_key" property="channelApiKey"/>
         <result column="channel_api_url" property="channelApiUrl"/>
+        <result column="channel_token_id" property="channelTokenId"/>
         <result column="channel_type" property="channelType"/>
         <result column="collection_type" property="collectionType"/>
         <result column="symbol" property="symbol"/>

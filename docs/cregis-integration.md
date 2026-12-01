@@ -1,0 +1,50 @@
+# Cregis USDT 充提接入
+
+VTS 使用 Cregis WaaS 子地址模式：交易账户分配收款地址，到账回调记账，客户申请提币并扣款，管理员审核后提交 Cregis，最终回调确认成功或失败。实际联调需要商户自己的项目配置；本次本地验证不包含真实链上转账。
+
+## 部署和配置
+
+1. 在支付数据库先执行 `deploy/sql/payment_safety_20261130.sql`，再执行 `deploy/sql/cregis_integration_20261201.sql`，然后发布 trade-core、trade-payment 和管理端。第一份脚本涉及支付幂等凭据、地址账户绑定和回调收件箱；第二份增加渠道 Token ID。
+2. 在管理端支付渠道的系统对接配置中填写项目 ID（`channelMenchantNo`）、API Key（`channelApiKey`）、项目 Base URL（`channelApiUrl`）和 Token ID（`channelTokenId`）。Base URL 从 Cregis App 的 WaaS 项目设置复制，不默认套用统一 API 域名。Nacos 的 `cregis.*` 不是业务渠道密钥来源，实际请求使用渠道表配置。
+3. 每条网络分别配置入金和出金渠道。渠道链标识 `channelNoValue` 使用项目支持币种中的 `chain_id`；`symbol` 由渠道关联汇率币种生成，例如 USDT。`channelNo` 是 VTS 内部渠道编码，可以是 `usdt_trc20`，不可当作 Cregis 币种标识。后台通道编号来自支付渠道字典，需确保对应字典项的 key 是项目实际 `chain_id`；不要选择合约地址或遗留占位值。
+4. 可先保存关闭状态的渠道，再用管理员鉴权访问 `GET /trade-payment/paymentApi/channelConfig/cregisCoins?id=<渠道ID>`。它只查询币种，不创建地址、不提币。入金核对 `address_coins`，出金核对 `payout_coins`，从对应项目和网络复制 `token_id`。提币请求会自动构造 `chain_id@token_id`；USDT 的 Token ID 是代币合约，不能填 USDT 字样或原生币 ID。
+5. 在 Nacos 配置公网 HTTPS 回调地址和 Cregis 实际回调源 IP。现有 `http://trade-payment:6008/...` 是容器内地址，外部供应商无法访问。项目的 API 请求 IP 白名单也要加入 VTS 服务实际出口 IP。
+
+```yaml
+callback:
+  recharge:
+    uri: https://payments.example.com/trade-payment/paymentApi/callbackLog/recharge
+  withdrawal:
+    uri: https://payments.example.com/trade-payment/paymentApi/callbackLog/withdrawal
+channel:
+  ipAddress: "<供应商确认的回调IP，多个用逗号分隔>"
+```
+
+若反向代理使用 `/api` 前缀，按实际网关路由调整公网 URL。代理应覆盖客户端传入的转发 IP 头，只转发可信来源信息。两个回调入口已在网关和服务内放行登录鉴权，仍要求渠道密钥验签及源 IP 白名单；无需在 URL 传 API Key。项目 ID、链、币种、Token ID 均参与渠道匹配。验签使用原始 JSON 中的全部字段，通过验签后再存入回调收件箱。
+
+## 业务验证
+
+- 同一用户、交易账户和渠道完成一笔入金后，再创建订单应复用绑定地址；地址不得分配给其他账户。TRC20 与 ERC20 分开验证。
+- 在客户端创建入金订单后向返回地址小额转账，核对订单、交易账户余额与链上流水。回调重复推送不得再次加款；签名或 Token 被改动的通知不得入账。
+- 现有入金订单有超时机制。没有待支付订单、订单已超时或同一地址连续到账多笔时，未匹配通知会留在回调收件箱，需人工核对，不能将固定地址理解为任意时间无订单自动入账。
+- 客户申请提币后先核对扣款已确认；管理员审核通过才调用 Cregis。接口返回渠道流水号只代表受理，最终成功以验签后的成功回调为准。
+- Cregis 处理超时或响应不确定时订单保留提币中，按原订单号核对供应商结果，不重复提交或直接退款。失败终态回调才按既有流程幂等退回账户。
+- 回调处理失败后每 30 秒扫描重试，最多 10 次；未匹配到账和超过重试次数的记录需人工处理。
+
+## 费用与范围
+
+截至 2026-12-01，官方 Free 套餐公开列出 50 个 WaaS 子地址、每月 100 笔 API 交易及每月 5 万美元出金额度，超额出金费率 0.1%；自动归集和签名是附加项。套餐免费不代表链费或附加功能免费。自动归集不在本次 VTS 业务流程内，需在 Cregis 项目中另行配置并确认费用。
+
+接口来源：[WaaS API](https://developers.cregis.com/en/reference/waas-api/)、[项目币种](https://developers.cregis.com/en/reference/waas-api/getProjectCoins/)、[创建提币](https://developers.cregis.com/en/reference/waas-api/initiatePayout/)、[入金回调](https://developers.cregis.com/en/reference/waas-api/depositCallback/)、[价格](https://www.cregis.com/pricing)。
+
+## 2026 年 12 月 1 日本地部署记录
+
+已在本机 OrbStack 的 `vts` dev 项目执行两份数据库升级脚本，并部署 `trade-core`、`trade-payment`、`web-trade-crm-manager`。镜像使用 `cregis-20261201` 标签，同时更新本地 `4.7.0.RELEASE` 标签；原镜像保留为 `before-cregis-20261201`。
+
+验证结果：两个后端服务健康状态均为 UP，管理端首页 HTTP 200，包含 Token ID 表单的已部署静态资源与本地构建产物一致。入金和提币入口分别经服务直连及管理端网关验证，无效签名均返回 HTTP 200、纯文本 `error`；币种查询接口匿名访问返回 401。验证后回调收件箱、资金幂等凭据和入金交易绑定表均为零条记录，没有通过此次部署验证发起真实充提或变更账户余额。
+
+后台鉴权查询验证未完成：现有管理员凭据与测试配置默认值不一致。项目资料已于同日配置到本地数据库，项目支持币种接口已从运行中的支付容器调用成功（`code=00000`），确认支持 USDT-TRC20、USDT-ERC20。已配置入金渠道 1001、1002 和 TRC20 出金渠道 2001 的项目、链 ID、Token ID 及密钥。密钥未写入仓库文档或配置文件。
+
+这三个渠道目前保持关闭：Nacos 回调地址仍指向容器内地址，支付汇率表为空。创建地址、链上到账及审核提币尚未联调，需要补齐公网 HTTPS 回调域名、确认测试汇率，并使用可用管理员测试账号继续。
+
+数据库结构备份位于 `/tmp/vts-cregis-deploy-20261201/schema-before.sql`，部署验证结果位于同目录 `verification.json`。本次 Compose 命令沿用了现有项目的两份配置，并通过同目录 `compose.cregis.yml` 指定镜像；没有重建其他微服务或基础设施。

@@ -187,6 +187,9 @@ public class ChannelConfigPageVO{
 	@Schema(description = "渠道网关")
 	private String channelApiUrl;
 
+	@Schema(description = "Cregis Token ID（从项目支持币种接口获取）")
+	private String channelTokenId;
+
 	@Schema(description = "开关状态")
 	private ChannelStatusEnum status;
 

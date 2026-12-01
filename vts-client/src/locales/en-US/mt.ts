@@ -855,14 +855,18 @@ export default {
   'mt.hufuxishu': 'Recovery Factor',
   'mt.xiapubilv': 'Sharpe Ratio',
   'mt.zuidahuiche': 'Max Drawdown',
-  'mt.shouyibodongluDesc': 'Volatility is the annualized standard deviation of a trader\'s returns over a given period, showing how much the price may rise or fall. If the price moves rapidly creating new highs and lows, volatility will also increase.',
-  'mt.hufuxishuDesc': 'The recovery factor is calculated by dividing Total Profit (Gain/Loss) by Max Drawdown, measuring the expected recovery from drawdown. A higher value indicates a greater likelihood of recovering from drawdown.',
-  'mt.xiapubilvDesc': 'The Sharpe Ratio measures risk-adjusted returns of an investment portfolio. Generally, a higher Sharpe Ratio indicates higher returns per unit of risk. Formula: (Annualized Return - Risk-Free Rate) / Annualized Volatility.',
-  'mt.zuidahuicheDesc': 'Maximum Drawdown measures the largest drop from peak to trough in a portfolio or asset over a specific period. It helps investors evaluate investment risk and volatility. It is calculated as the maximum percentage decline from the highest point to a subsequent value.',
+  'mt.shouyibodongluDesc':
+    "Volatility is the annualized standard deviation of a trader's returns over a given period, showing how much the price may rise or fall. If the price moves rapidly creating new highs and lows, volatility will also increase.",
+  'mt.hufuxishuDesc':
+    'The recovery factor is calculated by dividing Total Profit (Gain/Loss) by Max Drawdown, measuring the expected recovery from drawdown. A higher value indicates a greater likelihood of recovering from drawdown.',
+  'mt.xiapubilvDesc':
+    'The Sharpe Ratio measures risk-adjusted returns of an investment portfolio. Generally, a higher Sharpe Ratio indicates higher returns per unit of risk. Formula: (Annualized Return - Risk-Free Rate) / Annualized Volatility.',
+  'mt.zuidahuicheDesc':
+    'Maximum Drawdown measures the largest drop from peak to trough in a portfolio or asset over a specific period. It helps investors evaluate investment risk and volatility. It is calculated as the maximum percentage decline from the highest point to a subsequent value.',
   'mt.yizhou': '1W',
   'mt.sanyue': '3M',
   'mt.liuyue': '6M',
   'mt.yinian': '1Y',
   'mt.pingjunchicangzhouqi': 'Average Holding Period',
-  'mt.shangcijiaoyi': 'Last Trade',
+  'mt.shangcijiaoyi': 'Last Trade'
 }
