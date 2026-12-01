@@ -33,7 +33,9 @@
     <select id="subscribeSymbol" resultType="org.trade.market.vo.SubscribeSymbolVO">
         select distinct
             ds.code as datasource,
-            COALESCE(dsa.subscribe, dsa.alias, vsp.sub_symbol, vsp.symbol) as sub_symbol,
+            COALESCE(dsa.subscribe, dsa.alias,
+                CASE WHEN ds.ds_type='binance' THEN COALESCE(NULLIF(vsp.data_source_symbol,''),vsp.sub_symbol,vsp.symbol)
+                ELSE COALESCE(vsp.sub_symbol,vsp.symbol) END) as sub_symbol,
             COALESCE(dsa.alias, vsp.sub_symbol, vsp.symbol) as sub_alias,
             COALESCE(vsp.sub_symbol, vsp.symbol) as ds_alias,
             vsp.symbol, vsp.symbol_path,

@@ -8,6 +8,8 @@ import org.trade.market.vo.MarketConnectInfo;
 @EqualsAndHashCode(callSuper = true)
 public class BinanceConnectInfo extends MarketConnectInfo {
 	private static final long serialVersionUID = 1L;
+	/** Binance官方公共行情入口，可在行情源配置中覆盖。 */
+	private String streamUrl = "wss://data-stream.binance.vision:443";
 
 	/** 更新速度: 1000ms 或者 100ms */
 	private int speed = 100;

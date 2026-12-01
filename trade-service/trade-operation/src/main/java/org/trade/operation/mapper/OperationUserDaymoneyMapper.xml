@@ -5,6 +5,7 @@
     <insert id="insertByDay">
         INSERT INTO `operation_user_daymoney` (id,trade_account_id,client_id,money,day_str,create_time)
         SELECT CONCAT_WS('_',CURDATE(),id) id,id trade_account_id,client_id,money,CURDATE() day_str,NOW() create_time FROM `trade_account`
+        ON DUPLICATE KEY UPDATE id = operation_user_daymoney.id
     </insert>
 
     <select id="accountDayMoney" parameterType="map" resultType="org.trade.operation.vo.AccountDayMoneyVO">

@@ -5,6 +5,17 @@ import java.util.concurrent.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class MarketQuoteExecutorTest {
+    @Test void bootDefaultExecutorRemainsSeparateFromQuoteExecutor() {
+        try (var context=new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {
+            context.getEnvironment().getPropertySources().addFirst(new org.springframework.core.env.MapPropertySource(
+                "local-test",java.util.Map.of("spring.task.execution.mode","force")));
+            context.register(MarketQuoteExecutorConfiguration.class,
+                org.springframework.boot.autoconfigure.task.TaskExecutionAutoConfiguration.class);
+            context.refresh();
+            assertNotSame(context.getBean("applicationTaskExecutor"),context.getBean("marketQuoteExecutor"));
+        }
+    }
+
     @Test void saturationAppliesBackpressureWithoutRejectingOrDroppingTask() throws Exception {
         var executor=new MarketQuoteExecutorConfiguration().marketQuoteExecutor();
         executor.setCorePoolSize(1);executor.setMaxPoolSize(1);executor.setQueueCapacity(1);executor.initialize();

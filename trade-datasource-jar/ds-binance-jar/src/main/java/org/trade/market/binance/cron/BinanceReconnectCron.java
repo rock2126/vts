@@ -27,6 +27,16 @@ public class BinanceReconnectCron {
 	private IDsMarketService dsMarketService;
 
 	public static ConcurrentHashMap<String, Long> syncTimeMap = new ConcurrentHashMap<>();
+	/** 每次订阅的身份标记，隔离旧连接延迟到达的关闭/失败回调。 */
+	public static final ConcurrentHashMap<String, Object> subscriptionTokens = new ConcurrentHashMap<>();
+
+	public static void connectionEnded(String symbolKey, Object token) {
+		subscriptionTokens.computeIfPresent(symbolKey, (key, currentToken) -> {
+			// 明确断开后无需等待无行情超时，下一轮20秒检查只恢复该品种。
+			if (currentToken == token) syncTimeMap.put(key, 0L);
+			return currentToken;
+		});
+	}
 
 	/**
 	 * 同步行情定时监听（按品种粒度检测，避免单个品种流中断被其他品种掩盖）
@@ -53,9 +63,9 @@ public class BinanceReconnectCron {
 			log.info("{} 行情同步时间：{}", symbolKey, DateUtil.format(new Date(syncTime), "yyyy-MM-dd HH:mm:ss"));
 			long dValue = System.currentTimeMillis() - syncTime;
 
-			// 超过超时阈值没有行情，重新订阅该品种
+			// 明确断开或超过无行情阈值时，只重新订阅该品种
 			if (dValue > binanceConnectInfo.getTimeout()) {
-				log.info("---------------------------------------------- {} 超过{}分钟没有行情，重新订阅! ----------------------------------------------", symbolKey, binanceConnectInfo.getTimeout()/1000/60);
+				log.info("{} 连接断开或行情超时（无行情阈值{}秒），重新订阅", symbolKey, binanceConnectInfo.getTimeout()/1000);
 				// 重置同步时间
 				syncTimeMap.put(symbolKey, System.currentTimeMillis());
 				// 重新订阅该品种（不影响其他正常品种）

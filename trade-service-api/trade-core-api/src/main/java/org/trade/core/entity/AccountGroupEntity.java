@@ -160,6 +160,7 @@ public class AccountGroupEntity implements Serializable {
 	 * A/B-Book 路由类型（默认 B_BOOK）
 	 */
 	@Schema(description = "A/B-Book 路由类型 B=B-Book A=A-Book")
+	@JsonSerialize(nullsUsing = com.fasterxml.jackson.databind.ser.std.NullSerializer.class)
 	private BookType bookType;
 
 	/**

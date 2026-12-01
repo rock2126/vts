@@ -18,7 +18,6 @@ package org.trade.core.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Data;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.lang.Boolean;
@@ -117,7 +116,7 @@ public class SymbolsEntity implements Serializable {
 	 * 品种级别 Book 类型，覆盖账户组配置（null = 继承账户组配置）
 	 */
 	@Schema(description = "Book 类型 A=A-Book B=B-Book（null=继承账户组）")
-	@JsonInclude(JsonInclude.Include.NON_NULL)
+	@JsonSerialize(nullsUsing = com.fasterxml.jackson.databind.ser.std.NullSerializer.class)
 	private BookType bookType;
 
 	/**

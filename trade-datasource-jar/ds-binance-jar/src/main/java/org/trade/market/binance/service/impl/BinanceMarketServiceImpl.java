@@ -58,7 +58,7 @@ public class BinanceMarketServiceImpl implements IDsMarketService {
 			marketService.saveLastConnectTime(connect.getId());
 
 			log.info("---------------------------------------------- 启动 {} Binance 连接 ----------------------------------------------", connect.getDatasource());
-			WebSocketStreamClient streamClient = new WebSocketStreamClientImpl();
+			WebSocketStreamClient streamClient = new WebSocketStreamClientImpl(connect.getStreamUrl());
 			BinanceConnectStart.marketMap.put(connect.getDatasource(), streamClient);
 			BinanceConnectStart.infoMap.put(connect.getDatasource(), connect);
 
@@ -82,7 +82,11 @@ public class BinanceMarketServiceImpl implements IDsMarketService {
 						connect = new BinanceConnectInfo();
 						connect.setId(datasourceEntity.getId());
 						connect.setDatasource(datasourceEntity.getCode());
-						connect.setHost("https://api.huobi.pro");
+						connect.setHost("https://api.binance.com");
+						if (JSON.isValidObject(datasourceEntity.getConfInfo())) {
+							String streamUrl = JSON.parseObject(datasourceEntity.getConfInfo()).getString("streamUrl");
+							if (streamUrl != null && !streamUrl.isBlank()) connect.setStreamUrl(streamUrl);
+						}
 					}
 				}
 				try { Thread.sleep(1000); } catch (InterruptedException e) { }
@@ -113,20 +117,9 @@ public class BinanceMarketServiceImpl implements IDsMarketService {
 	public void closeConnect(String datasource) {
 		log.info("---------------------------------------------- 关闭 {} Binance 连接 ----------------------------------------------", datasource);
 		if (BinanceConnectStart.marketMap.get(datasource) != null) {
-			// 关闭所有订阅
-			Set<Map.Entry<String, WebSocketStreamClient>> entries = BinanceConnectStart.marketMap.entrySet();
-			for (Map.Entry<String, WebSocketStreamClient> entrie : entries) {
-				String key = entrie.getKey();
-				try {
-					String[] split = key.split("-");
-					if (split.length == 2 && split[0].equals(datasource)) {
-						entrie.getValue().closeConnection(BinanceConnectStart.connectionMap.get(key));
-						// 删除连接信息
-						BinanceConnectStart.connectionMap.remove(key);
-					}
-				} catch (Exception e) {
-					log.error("{} 关闭连接异常：", key, e.getMessage());
-				}
+			for (String key : new ArrayList<>(BinanceConnectStart.connectionMap.keySet())) {
+				String prefix = datasource + "-";
+				if (key.startsWith(prefix)) unsubSymbol(datasource, key.substring(prefix.length()));
 			}
 		}
 		// 删除连接信息
@@ -135,6 +128,7 @@ public class BinanceMarketServiceImpl implements IDsMarketService {
 		// 删除该 datasource 下所有品种的 syncTime
 		String prefix = datasource + "-";
 		BinanceReconnectCron.syncTimeMap.keySet().removeIf(k -> k.startsWith(prefix));
+		BinanceReconnectCron.subscriptionTokens.keySet().removeIf(k -> k.startsWith(prefix));
 	}
 
 	/**
@@ -168,8 +162,11 @@ public class BinanceMarketServiceImpl implements IDsMarketService {
 				if (BinanceConnectStart.connectionMap.containsKey(symbolKey))
 					unsubSymbol(datasource, symbol);
 				/** 订阅行情 */
-				int connectId = streamClient.partialDepthStream(symbol, binanceConnectInfo.getLevels(), binanceConnectInfo.getSpeed(), ((event) -> {
+				Object subscriptionToken = new Object();
+				BinanceReconnectCron.subscriptionTokens.put(symbolKey, subscriptionToken);
+				int connectId = streamClient.partialDepthStream(symbol, binanceConnectInfo.getLevels(), binanceConnectInfo.getSpeed(), response -> {}, ((event) -> {
 					try {
+						if (BinanceReconnectCron.subscriptionTokens.get(symbolKey) != subscriptionToken) return;
 						SymbolDepthDTO depth = formatDepth(event);
 						// 按品种粒度更新 syncTime，避免其他品种数据掩盖当前品种的流中断
 						BinanceReconnectCron.syncTimeMap.put(symbolKey, System.currentTimeMillis());
@@ -187,7 +184,9 @@ public class BinanceMarketServiceImpl implements IDsMarketService {
 					} catch (Exception e) {
 						log.error("异常 Exception: ", e);
 					}
-				}));
+				}), (code, reason) -> BinanceReconnectCron.connectionEnded(symbolKey, subscriptionToken),
+					(code, reason) -> BinanceReconnectCron.connectionEnded(symbolKey, subscriptionToken),
+					(error, response) -> BinanceReconnectCron.connectionEnded(symbolKey, subscriptionToken));
 				BinanceConnectStart.connectionMap.put(symbolKey, connectId);
 			}
 		} catch (Exception e) {
@@ -233,6 +232,9 @@ public class BinanceMarketServiceImpl implements IDsMarketService {
 	public void unsubSymbol(String datasource, String symbol) {
 		String symbolKey = datasource + "-" + symbol;
 		try {
+			// 主动退订先撤销标记，关闭旧连接不会触发新一轮重连。
+			BinanceReconnectCron.subscriptionTokens.remove(symbolKey);
+			BinanceReconnectCron.syncTimeMap.remove(symbolKey);
 			Integer connectId = BinanceConnectStart.connectionMap.get(symbolKey);
 			if (connectId != null) {
 				// 先关闭连接
