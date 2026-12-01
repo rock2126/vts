@@ -28,16 +28,16 @@ class KlineRepairTest {
         assertThrows(IllegalArgumentException.class, () -> MinuteBars.aggregate(60_000, List.of("0")));
     }
 
-    @Test void utcWeekAndLeapMonthDoNotDependOnHostTimezone() {
+    @Test void legacyWeekAndLeapMonthDoNotDependOnHostTimezone() {
         TimeZone original = TimeZone.getDefault();
         try {
             for (String zone : List.of("Asia/Shanghai", "America/New_York", "UTC")) {
                 TimeZone.setDefault(TimeZone.getTimeZone(zone));
-                long time = Instant.parse("2024-02-29T23:59:00Z").toEpochMilli();
+                long time = Instant.parse("2024-02-29T15:59:00Z").toEpochMilli();
                 long month = KlineUtil.convertKlineTypeTime(time, "1mon");
-                assertEquals(Instant.parse("2024-02-01T00:00:00Z").toEpochMilli(), month);
-                assertEquals(Instant.parse("2024-03-01T00:00:00Z").toEpochMilli(), KlineUtil.nextKlineTypeTime(month, "1mon"));
-                assertEquals(Instant.parse("2024-02-26T00:00:00Z").toEpochMilli(), KlineUtil.convertKlineTypeTime(time, "1week"));
+                assertEquals(Instant.parse("2024-01-31T16:00:00Z").toEpochMilli(), month);
+                assertEquals(Instant.parse("2024-02-29T16:00:00Z").toEpochMilli(), KlineUtil.nextKlineTypeTime(month, "1mon"));
+                assertEquals(Instant.parse("2024-02-25T16:00:00Z").toEpochMilli(), KlineUtil.convertKlineTypeTime(time, "1week"));
             }
         } finally { TimeZone.setDefault(original); }
     }

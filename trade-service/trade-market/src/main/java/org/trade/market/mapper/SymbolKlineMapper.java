@@ -73,6 +73,10 @@ public interface SymbolKlineMapper extends BaseMapper<SymbolKlineEntity> {
     /** 在 [from,to) 内按时间取首开、末收及最高最低。 */
     SymbolKlineEntity aggregateBars(@Param("symbol") String symbol, @Param("type") String type,
                                     @Param("from") long from, @Param("to") long to);
+    SymbolKlineEntity aggregateLiveBars(@Param("symbol") String symbol, @Param("type") String type,
+        @Param("from") long from, @Param("to") long to,
+        @Param("coverage") org.trade.market.history.HistoryProgress coverage, @Param("liveDay") long liveDay);
+    int clearHistoryParent(@Param("symbol") String symbol, @Param("type") String type, @Param("time") long time);
     /** 获取当前数据库最新柱，回填时不得以历史日柱覆盖 ticker。 */
     SymbolKlineEntity latestBar(@Param("symbol") String symbol, @Param("type") String type);
     /** 用有效来源柱修复旧的非法 OHLC；不会替换已有合法分钟柱。 */

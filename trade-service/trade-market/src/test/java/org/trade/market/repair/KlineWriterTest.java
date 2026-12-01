@@ -276,6 +276,42 @@ class KlineWriterTest {
         assertPrice("30",mapper.latestBar("EURUSD","1week").getClose());
     }
 
+    @Test void pausedHistoryStillAggregatesUncoveredLiveMinutesWithoutChangingConfirmedHistory() throws Exception {
+        var route = historyRoute();
+        writer.writeHistory(route, new org.trade.market.history.Mt5HistorySource.Result(0,180000,"source",
+            List.of(bar(0,"10"),bar(60000,"20"),bar(120000,"30"))), false);
+        writer.configureHistory(new org.trade.market.history.Mt5HistoryProperties(), history);
+        // Source confirmed this interval without the old local tick; it cannot pollute provisional parents.
+        jdbc.update("INSERT INTO market_symbol_kline(symbol,kline_type,kline_time,`open`,high,low,`close`) VALUES('EURUSD','1min',90000,999,999,999,999)");
+        writer.write("EURUSD",List.of(bar(120000,"888"),bar(180000,"40")),false);
+        assertPrice("30",jdbc.queryForObject(
+            "SELECT `close` FROM market_symbol_kline WHERE symbol='EURUSD' AND kline_type='1min' AND kline_time=120000",BigDecimal.class));
+        assertPrice("40",mapper.latestBar("EURUSD","5min").getHigh());
+        assertPrice("10",mapper.latestBar("EURUSD","5min").getOpen());
+        assertPrice("40",mapper.latestBar("EURUSD","1day").getClose());
+        assertPrice("40",mapper.latestBar("EURUSD","1week").getClose());
+        assertNull(jdbc.queryForObject("SELECT history_source_identity FROM market_symbol_kline WHERE symbol='EURUSD' AND kline_type='1day'",String.class));
+        assertEquals(180000,history.progress("EURUSD").getForwardCursor());
+        // Once source catches up it can replace provisional parents and confirm them again.
+        writer.writeHistory(route,new org.trade.market.history.Mt5HistorySource.Result(180000,300000,"source",List.of(bar(180000,"35"))),true);
+        assertPrice("35",mapper.latestBar("EURUSD","5min").getClose());
+        assertEquals("source",jdbc.queryForObject("SELECT history_source_identity FROM market_symbol_kline WHERE symbol='EURUSD' AND kline_type='5min'",String.class));
+    }
+
+    @Test void defaultWeekAndMonthKeepLegacyEightHourBoundaryAndUseMinuteEdges() {
+        long first=java.time.Instant.parse("2026-11-29T15:59:00Z").toEpochMilli();
+        long next=java.time.Instant.parse("2026-11-29T16:00:00Z").toEpochMilli();
+        writer.write("EURUSD",List.of(bar(first,"10"),bar(next,"20")),false);
+        assertEquals(next,mapper.latestBar("EURUSD","1week").getKlineTime());
+        assertPrice("20",mapper.latestBar("EURUSD","1week").getOpen());
+        long december=java.time.Instant.parse("2026-11-30T16:00:00Z").toEpochMilli();
+        writer.write("EURUSD",List.of(bar(december,"30")),false);
+        assertEquals(december,mapper.latestBar("EURUSD","1mon").getKlineTime());
+        assertPrice("30",mapper.latestBar("EURUSD","1mon").getOpen());
+        assertEquals(java.time.Instant.parse("2026-12-31T16:00:00Z").toEpochMilli(),
+            org.trade.market.utils.KlineUtil.nextKlineTypeTime(december,"1mon"));
+    }
+
     private void seedHistoryMinute(long time,String price) {
         jdbc.update("INSERT INTO market_symbol_kline(symbol,kline_type,kline_time,`open`,high,low,`close`,history_source_identity) VALUES('EURUSD','1min',?,?,?,?,?,'source')",
             time,new BigDecimal(price),new BigDecimal(price),new BigDecimal(price),new BigDecimal(price));

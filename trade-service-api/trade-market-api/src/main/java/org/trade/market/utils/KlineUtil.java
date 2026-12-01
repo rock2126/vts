@@ -4,24 +4,25 @@ import org.trade.market.enums.KlineTypeEnum;
 import java.time.*;
 import java.time.temporal.TemporalAdjusters;
 
-/** 所有 K 线边界均为 UTC，区间为 [start, next)。 */
+/** 时间戳存储为UTC；默认周/月保持UTC+8，其余固定周期保持原UTC边界。 */
 public class KlineUtil {
+    private static final ZoneId LEGACY_CALENDAR = ZoneOffset.ofHours(8);
     public static long convertKlineTypeTime(long time, String type) {
         if (KlineTypeEnum.WEEK1.getCode().equals(type)) return getFirstDayOfWeekTimestamp(time, DayOfWeek.MONDAY);
-        if (KlineTypeEnum.MON1.getCode().equals(type)) return Instant.ofEpochMilli(time).atZone(ZoneOffset.UTC)
-            .withDayOfMonth(1).toLocalDate().atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli();
+        if (KlineTypeEnum.MON1.getCode().equals(type)) return Instant.ofEpochMilli(time).atZone(LEGACY_CALENDAR)
+            .withDayOfMonth(1).toLocalDate().atStartOfDay(LEGACY_CALENDAR).toInstant().toEpochMilli();
         long duration = fixedDuration(type);
         return Math.floorDiv(time, duration) * duration;
     }
 
     /** 以给定柱的起点计算右边界，月长由该月份决定。 */
     public static long nextKlineTypeTime(long start, String type) {
-        if (KlineTypeEnum.MON1.getCode().equals(type)) return Instant.ofEpochMilli(start).atZone(ZoneOffset.UTC)
+        if (KlineTypeEnum.MON1.getCode().equals(type)) return Instant.ofEpochMilli(start).atZone(LEGACY_CALENDAR)
             .plusMonths(1).toInstant().toEpochMilli();
         return Math.addExact(start, fixedDuration(type));
     }
 
-    /** 兼容旧调用；月周期使用当前 UTC 月，历史柱应使用 nextKlineTypeTime。 */
+    /** 兼容旧调用；月周期使用当前 UTC+8 月，历史柱应使用 nextKlineTypeTime。 */
     public static long klineTypeDifference(String type) {
         long start = convertKlineTypeTime(System.currentTimeMillis(), type);
         return nextKlineTypeTime(start, type) - start;
@@ -46,7 +47,7 @@ public class KlineUtil {
     }
 
     public static long getFirstDayOfWeekTimestamp(long timestamp, DayOfWeek firstDay) {
-        return Instant.ofEpochMilli(timestamp).atZone(ZoneOffset.UTC).toLocalDate()
-            .with(TemporalAdjusters.previousOrSame(firstDay)).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli();
+        return Instant.ofEpochMilli(timestamp).atZone(LEGACY_CALENDAR).toLocalDate()
+            .with(TemporalAdjusters.previousOrSame(firstDay)).atStartOfDay(LEGACY_CALENDAR).toInstant().toEpochMilli();
     }
 }

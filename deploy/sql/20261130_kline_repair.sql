@@ -2,8 +2,11 @@
 SELECT symbol,kline_type,kline_time,COUNT(*) AS duplicate_count
 FROM market_symbol_kline GROUP BY symbol,kline_type,kline_time HAVING COUNT(*) > 1;
 
--- 一次性增量迁移；存在重复时 ALTER 会失败，应停止发布并先核实数据。
-ALTER TABLE market_symbol_kline ADD UNIQUE KEY uk_symbol_type_time(symbol,kline_type,kline_time);
+-- 可重复执行；存在重复业务键时ALTER仍会失败，必须先人工核对，绝不自动删行情。
+SET @kline_ddl = IF(EXISTS(SELECT 1 FROM information_schema.statistics
+    WHERE table_schema=DATABASE() AND table_name='market_symbol_kline' AND index_name='uk_symbol_type_time'),
+    'SELECT 1', 'ALTER TABLE market_symbol_kline ADD UNIQUE KEY uk_symbol_type_time(symbol,kline_type,kline_time)');
+PREPARE kline_patch FROM @kline_ddl; EXECUTE kline_patch; DEALLOCATE PREPARE kline_patch;
 
 CREATE TABLE IF NOT EXISTS market_kline_write_lock (
     symbol VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,

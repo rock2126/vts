@@ -79,6 +79,23 @@
            ORDER BY kline_time DESC LIMIT 1) AS `close`
         FROM market_symbol_kline WHERE <include refid="aggregateRange"/>
     </select>
+    <sql id="liveRange">
+        <include refid="aggregateRange"/>
+        AND (history_source_identity=#{coverage.sourceIdentity}
+          OR kline_time &lt; #{coverage.backwardCursor}
+          OR kline_time &gt;= <choose><when test="type == '1day'">#{liveDay}</when><otherwise>#{coverage.forwardCursor}</otherwise></choose>)
+    </sql>
+    <select id="aggregateLiveBars" resultMap="symbolKlineResultMap">
+        SELECT
+          (SELECT `open` FROM market_symbol_kline WHERE <include refid="liveRange"/> ORDER BY kline_time ASC LIMIT 1) AS `open`,
+          MAX(high) AS high, MIN(low) AS low,
+          (SELECT `close` FROM market_symbol_kline WHERE <include refid="liveRange"/> ORDER BY kline_time DESC LIMIT 1) AS `close`
+        FROM market_symbol_kline WHERE <include refid="liveRange"/>
+    </select>
+    <update id="clearHistoryParent">
+        UPDATE market_symbol_kline SET history_source_identity=NULL,history_covered_until=NULL
+        WHERE symbol=#{symbol} AND kline_type=#{type} AND kline_time=#{time}
+    </update>
     <select id="latestBar" resultMap="symbolKlineResultMap">
         SELECT * FROM market_symbol_kline WHERE symbol=#{symbol} AND kline_type=#{type}
         ORDER BY kline_time DESC LIMIT 1

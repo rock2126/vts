@@ -83,29 +83,40 @@ public class KlineWriter {
         transaction.executeWithoutResult(status -> {
             mapper.ensureWriteLock(symbol);
             mapper.lockSymbol(symbol);
-            var route = historyProperties == null ? null : historyProperties.route(symbol);
             var coverage = historyMapper == null ? null : historyMapper.progress(symbol);
+            List<SaveKlineVO> changed = new ArrayList<>();
             for (SaveKlineVO bar : bars) {
                 // Historical source owns confirmed minutes; late local ticks cannot replace them.
                 if (coverage != null && bar.getTimestamp() >= coverage.getBackwardCursor()
                         && bar.getTimestamp() < coverage.getForwardCursor()) continue;
                 if (onlyMissing) mapper.repairInvalidMinute(symbol, bar);
                 mapper.upsertBar(symbol, KlineTypeEnum.MIN1.getCode(), bar, onlyMissing);
+                changed.add(bar);
             }
-            if (route != null || coverage != null) return; // Managed parents are rebuilt only by confirmed source windows.
             for (KlineTypeEnum period : KlineTypeEnum.values()) {
                 if (period == KlineTypeEnum.MIN1) continue;
-                Set<Long> buckets = new TreeSet<>();
-                for (SaveKlineVO bar : bars) buckets.add(KlineUtil.convertKlineTypeTime(bar.getTimestamp(), period.getCode()));
-                // 周/月使用日柱，避免每分钟扫描整月 M1；日柱已在本循环先重建。
-                String child = period == KlineTypeEnum.WEEK1 || period == KlineTypeEnum.MON1
-                    ? KlineTypeEnum.DAY1.getCode() : KlineTypeEnum.MIN1.getCode();
-                for (long start : buckets) {
-                    SymbolKlineEntity aggregate = mapper.aggregateBars(symbol, child, start,
-                        KlineUtil.nextKlineTypeTime(start, period.getCode()));
+                Set<HistoryCalendar.Bucket> buckets = new LinkedHashSet<>();
+                for (SaveKlineVO bar : changed) {
+                    long start = KlineUtil.convertKlineTypeTime(bar.getTimestamp(), period.getCode());
+                    buckets.add(coverage == null
+                        ? new HistoryCalendar.Bucket(start, KlineUtil.nextKlineTypeTime(start, period.getCode()))
+                        : HistoryCalendar.bucket(bar.getTimestamp(), period.getCode(), coverage.getCalendarZone()));
+                }
+                boolean dailySource = coverage != null && (period == KlineTypeEnum.WEEK1 || period == KlineTypeEnum.MON1);
+                String child = dailySource ? "1day" : "1min";
+                for (var bucket : buckets) {
+                    long start = bucket.start();
+                    // 完全确认的历史桶不可被本地重算覆盖；未覆盖的实时区间继续更新。
+                    if (coverage != null && start >= coverage.getBackwardCursor()
+                            && bucket.end() <= coverage.getForwardCursor()) continue;
+                    SymbolKlineEntity aggregate = coverage == null
+                        ? mapper.aggregateBars(symbol, child, start, bucket.end())
+                        : mapper.aggregateLiveBars(symbol, child, start, bucket.end(), coverage,
+                            HistoryCalendar.bucket(coverage.getForwardCursor(), "1day", coverage.getCalendarZone()).start());
                     if (aggregate != null && aggregate.getOpen() != null) {
                         mapper.upsertBar(symbol, period.getCode(), new SaveKlineVO(start, aggregate.getOpen(),
                             aggregate.getHigh(), aggregate.getLow(), aggregate.getClose()), false);
+                        if (coverage != null) mapper.clearHistoryParent(symbol, period.getCode(), start);
                     }
                 }
             }
