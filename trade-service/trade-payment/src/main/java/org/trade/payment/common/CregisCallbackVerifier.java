@@ -34,7 +34,7 @@ public class CregisCallbackVerifier {
         Map<String, Object> unsigned = new HashMap<>(params);
         unsigned.remove("sign");
         for (ChannelConfigEntity channel : channels.list(new QueryWrapper<ChannelConfigEntity>()
-            .eq("channel_menchant_no", pid).eq("channel_no_value", chain).eq("symbol", currency).eq("channel_token_id", params.get("token_id")))) {
+            .eq("channel_menchant_no", pid).eq("channel_no_value", chain).eq("channel_token_id", params.get("token_id")).eq("is_deleted", 0))) {
             if (StringUtils.hasText(channel.getChannelApiKey()) && MessageDigest.isEqual(
                 SignUtil.doSign(unsigned, channel.getChannelApiKey()).getBytes(StandardCharsets.UTF_8),
                 signature.getBytes(StandardCharsets.UTF_8))) return true;

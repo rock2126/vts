@@ -539,7 +539,6 @@ public class WithdrawalOrderServiceImpl extends ServiceImpl<WithdrawalOrderMappe
 		ChannelConfigEntity callbackChannel = channelConfigService.getById(withdrawalOrderEntity.getChannelId());
 		Assert.isTrue(callbackChannel != null && Objects.equals(callbackChannel.getChannelMenchantNo(), callbackWithdrawalLogDTO.getPid())
 			&& Objects.equals(callbackChannel.getChannelNoValue(), callbackWithdrawalLogDTO.getChain_id())
-			&& Objects.equals(callbackChannel.getSymbol(), callbackWithdrawalLogDTO.getCurrency())
             && Objects.equals(callbackChannel.getChannelTokenId(), callbackWithdrawalLogDTO.getToken_id()), "提币回调渠道与订单不一致");
 		Assert.isTrue(Arrays.asList(2, 4, 6, 7).contains(callbackWithdrawalLogDTO.getStatus()), "不支持的提币回调状态");
 		//处理过的数据不重复处理

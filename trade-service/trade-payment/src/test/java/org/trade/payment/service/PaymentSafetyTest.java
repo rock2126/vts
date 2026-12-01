@@ -53,6 +53,7 @@ class PaymentSafetyTest {
         when(mapper.updateById(any(DepositOrderEntity.class))).thenReturn(1);
         var channel = channel(); channel.setSingleAmountMin(BigDecimal.ONE); channel.setSingleAmountMax(new BigDecimal("1000"));
         var channels = mock(IChannelConfigService.class); when(channels.getById(any())).thenReturn(channel);
+        when(channels.list(any(Wrapper.class))).thenReturn(java.util.List.of(channel));
         var accounts = mock(IAccountClient.class); when(accounts.payAccountChange(any())).thenReturn(R.data(new AccountEntity()));
         var redis = mock(RedisTemplate.class); when(redis.opsForValue()).thenReturn(mock(ValueOperations.class));
         var users = mock(IUserClient.class); when(users.userInfoById(3L)).thenReturn(R.data(new User()));
@@ -69,10 +70,11 @@ class PaymentSafetyTest {
         inject(service, "rechargeAddressService", addresses); inject(service, "jdbc", jdbc);
         inject(service, "wsMsgTypeService", mock(org.trade.payment.common.IWsMsgTypeService.class));
         var callback = new CallbackRechargeLogDTO(); callback.setPid("synthetic-project"); callback.setChain_id("195");
-        callback.setToken_id("test-token"); callback.setCurrency("synthetic-currency"); callback.setStatus(1);
+        callback.setToken_id("test-token"); callback.setCurrency("USDT-TRC20"); callback.setStatus(1);
         callback.setAddress("synthetic-address"); callback.setTxid("synthetic-hash"); callback.setCid("synthetic-cid"); callback.setAmount("100");
         try (var translations = mockStatic(org.springblade.common.utils.I18nUtil.class)) {
             assertNotNull(service.depositOrder(callback));
+            callback.setCurrency("USDT"); // A retry with another display label is the same on-chain receipt.
             assertNull(service.depositOrder(callback));
         }
         var posting = org.mockito.ArgumentCaptor.forClass(PayAccountChangeVO.class);
@@ -95,6 +97,7 @@ class PaymentSafetyTest {
         when(mapper.selectOne(any(), anyBoolean())).thenReturn(order);
         when(mapper.updateById(any(DepositOrderEntity.class))).thenReturn(1);
         var channels = mock(IChannelConfigService.class); when(channels.getById(any())).thenReturn(channel());
+        when(channels.list(any(Wrapper.class))).thenReturn(java.util.List.of(channel()));
         var accounts = mock(IAccountClient.class); var rabbit = mock(RabbitTemplate.class);
         inject(service, "baseMapper", mapper); inject(service, "accountClient", accounts);
         inject(service, "channelConfigService", channels); inject(service, "rabbitTemplate", rabbit);
@@ -114,6 +117,7 @@ class PaymentSafetyTest {
         order.setBaseOrderAmount(new BigDecimal("100")); order.setBaseReceiptAmount(new BigDecimal("99"));
         when(mapper.selectOne(any(), anyBoolean())).thenReturn(order); when(mapper.updateById(any(WithdrawalOrderEntity.class))).thenReturn(1);
         var channels = mock(IChannelConfigService.class); when(channels.getById(any())).thenReturn(channel());
+        when(channels.list(any(Wrapper.class))).thenReturn(java.util.List.of(channel()));
         var accounts = mock(IAccountClient.class); when(accounts.payAccountChange(any())).thenReturn(R.data(new AccountEntity()));
         var redis = mock(RedisTemplate.class); when(redis.opsForValue()).thenReturn(mock(ValueOperations.class));
         var users = mock(IUserClient.class); when(users.userInfoById(3L)).thenReturn(R.data(new User()));

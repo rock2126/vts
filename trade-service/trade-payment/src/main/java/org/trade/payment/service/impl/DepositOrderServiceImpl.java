@@ -739,13 +739,21 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 	public DepositOrderEntity depositOrder(CallbackRechargeLogDTO callbackRechargeLogDTO) {
 		log.info("充值币开始处理数据入参={}", JSON.toJSON(callbackRechargeLogDTO));
         Assert.notNull(callbackRechargeLogDTO.getStatus(), "缺少充值回调状态");
+        // Provider currency is a display name (for example USDT-ERC20); chain + token identify the asset.
+        var callbackChannels = channelConfigService.list(new QueryWrapper<ChannelConfigEntity>()
+            .eq("channel_menchant_no", callbackRechargeLogDTO.getPid())
+            .eq("channel_no_value", callbackRechargeLogDTO.getChain_id())
+            .eq("channel_token_id", callbackRechargeLogDTO.getToken_id()).eq("is_deleted", 0));
+        Assert.isTrue(!CollectionUtils.isEmpty(callbackChannels), "到账通知未匹配项目币种配置");
+        String callbackSymbol = callbackChannels.get(0).getSymbol();
+
         if (org.springframework.util.StringUtils.hasText(callbackRechargeLogDTO.getTxid())) {
             var previous = jdbc.queryForList("SELECT order_no FROM payment_deposit_receipt WHERE receipt_key = ?",
                 String.class, receiptKey(callbackRechargeLogDTO));
             if (!previous.isEmpty()) return null;
             var historical = jdbc.queryForList("SELECT order_no FROM payment_deposit_order WHERE txid = ? "
                 + "AND symbol = ? AND channel_no_value = ? AND status = ? LIMIT 1", String.class,
-                callbackRechargeLogDTO.getTxid(), callbackRechargeLogDTO.getCurrency(), callbackRechargeLogDTO.getChain_id(),
+                callbackRechargeLogDTO.getTxid(), callbackSymbol, callbackRechargeLogDTO.getChain_id(),
                 DOrdrderSatusEnum.SUCCESS.getStatus());
             if (!historical.isEmpty()) return null;
         }
@@ -754,7 +762,7 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 		queryWrapper.eq("status", "1");
 		queryWrapper.eq("address", callbackRechargeLogDTO.getAddress());
 		queryWrapper.eq("release_status", ReleaseStatusEnum.OCCUPY);
-		queryWrapper.eq("symbol", callbackRechargeLogDTO.getCurrency());
+		queryWrapper.in("channel_id", callbackChannels.stream().map(ChannelConfigEntity::getId).collect(Collectors.toList()));
 		queryWrapper.eq("channel_no_value", callbackRechargeLogDTO.getChain_id());
 		queryWrapper.last("FOR UPDATE");
 		DepositOrderEntity depositOrderEntity = super.getOne(queryWrapper);
@@ -873,7 +881,7 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 
     private static String receiptKey(CallbackRechargeLogDTO callback) {
         return cn.hutool.crypto.digest.DigestUtil.sha256Hex(callback.getPid() + ":" + callback.getChain_id() + ":"
-            + callback.getCurrency() + ":" + callback.getTxid() + ":" + callback.getAddress());
+            + callback.getToken_id() + ":" + callback.getTxid() + ":" + callback.getAddress());
     }
 
 	@Async

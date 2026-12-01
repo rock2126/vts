@@ -65,7 +65,7 @@ public class AuthFilter implements GlobalFilter, Ordered {
 	@Override
 	public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
 		//校验 Token 放行
-		String originalRequestUrl = RequestProvider.getOriginalRequestUrl(exchange);
+		String originalRequestUrl = RequestProvider.getOriginalRequestUrl(exchange).split("\\?", 2)[0];
 		String path = exchange.getRequest().getURI().getPath();
 		if (isSkip(path) || isSkip(originalRequestUrl)) {
 			return chain.filter(exchange);
