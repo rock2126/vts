@@ -97,7 +97,7 @@ const WithdrawalProcess = forwardRef(({ onSuccess, onDisabledChange }: WebviewCo
         })
   }, [amount, methodInfo])
 
-  const disabled = !amount || !actualAmount || Number(actualAmount) <= 0 || loading || !valid
+  const disabled = !methodInfo || !amount || !actualAmount || Number(actualAmount) <= 0 || loading || !valid
 
   useEffect(() => {
     if (disabled) {

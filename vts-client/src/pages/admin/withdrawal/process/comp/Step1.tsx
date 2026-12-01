@@ -70,6 +70,7 @@ const Step1 = ({
   }, [amount, methodInfo])
 
   const disabled =
+    !methodInfo ||
     !amount ||
     !actualAmount ||
     Number(actualAmount) <= 0 ||
@@ -124,40 +125,44 @@ const Step1 = ({
           <ProFormText name="exchangeRate" hidden />
 
           <TransferMethodSelectItem form={form} methodInfo={methodInfo} />
-          <TransferFormSelectItem form={form} totalProfit={totalProfit} />
-          {methodInfo?.paymentType === 'OTC' ? <TransferToBankItem form={form} /> : <TransferToCryptoItem form={form} />}
+          {methodInfo && (
+            <>
+              <TransferFormSelectItem form={form} totalProfit={totalProfit} />
+              {methodInfo?.paymentType === 'OTC' ? <TransferToBankItem form={form} /> : <TransferToCryptoItem form={form} />}
 
-          <TransferAmount form={form} currentUser={currentUser} methodInfo={methodInfo} totalProfit={totalProfit} />
+              <TransferAmount form={form} currentUser={currentUser} methodInfo={methodInfo} totalProfit={totalProfit} />
 
-          <Button height={46} type="primary" htmlType="submit" size="large" className="mt-2" onClick={handleSubmit} disabled={disabled}>
-            <div className="flex flex-row items-center gap-2">
-              <FormattedMessage id="mt.tixian" />
-              <Iconfont name="zhixiang" color={disabled ? '#9BA6AD' : 'white'} width={18} height={18} />
-            </div>
-          </Button>
-          <div className="text-secondary text-sm flex flex-row items-center justify-between gap-4">
-            <span className="flex-shrink-0">
-              <FormattedMessage id="mt.shouxufei" />
-            </span>
-            <div className="flex-1 overflow-hidden flex-grow w-full h-1 border-dashed border-b border-gray-250"></div>
-            <span className="flex-shrink-0">
-              {formatNum(handlingFee, { precision: 2 })} {currency}
-            </span>
-          </div>
-          <div
-            className={cn('text-secondary text-sm  flex flex-row items-center justify-between gap-4', {
-              // 'text-red': Number(actualAmount) < 0
-            })}
-          >
-            <span className="flex-shrink-0">
-              <FormattedMessage id="mt.shijidaozhang" />
-            </span>
-            <div className="flex-1 overflow-hidden flex-grow w-full h-1 border-dashed border-b border-gray-250"></div>
-            <span className="flex-shrink-0">
-              {formatNum(Math.max(actualAmount, 0), { precision: DEFAULT_CURRENCY_DECIMAL })}
-              &nbsp;{methodInfo?.symbol}
-            </span>
-          </div>
+              <Button height={46} type="primary" htmlType="submit" size="large" className="mt-2" onClick={handleSubmit} disabled={disabled}>
+                <div className="flex flex-row items-center gap-2">
+                  <FormattedMessage id="mt.tixian" />
+                  <Iconfont name="zhixiang" color={disabled ? '#9BA6AD' : 'white'} width={18} height={18} />
+                </div>
+              </Button>
+              <div className="text-secondary text-sm flex flex-row items-center justify-between gap-4">
+                <span className="flex-shrink-0">
+                  <FormattedMessage id="mt.shouxufei" />
+                </span>
+                <div className="flex-1 overflow-hidden flex-grow w-full h-1 border-dashed border-b border-gray-250"></div>
+                <span className="flex-shrink-0">
+                  {formatNum(handlingFee, { precision: 2 })} {currency}
+                </span>
+              </div>
+              <div
+                className={cn('text-secondary text-sm  flex flex-row items-center justify-between gap-4', {
+                  // 'text-red': Number(actualAmount) < 0
+                })}
+              >
+                <span className="flex-shrink-0">
+                  <FormattedMessage id="mt.shijidaozhang" />
+                </span>
+                <div className="flex-1 overflow-hidden flex-grow w-full h-1 border-dashed border-b border-gray-250"></div>
+                <span className="flex-shrink-0">
+                  {formatNum(Math.max(actualAmount, 0), { precision: DEFAULT_CURRENCY_DECIMAL })}
+                  &nbsp;{methodInfo?.symbol}
+                </span>
+              </div>
+            </>
+          )}
         </ProForm>
       </div>
       <div className="flex flex-col justify-start items-start gap-4">

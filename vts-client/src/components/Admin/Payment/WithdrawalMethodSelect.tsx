@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Form, FormInstance } from 'antd'
+import { Form, FormInstance, Segmented } from 'antd'
 import { FormattedMessage, useIntl } from '@umijs/max'
 import ProFormSelect from '@/components/Admin/Form/ProFormSelect'
 import { stores } from '@/context/mobxProvider'
@@ -34,25 +34,20 @@ function WithdrawalMethodSelect({ form }: { form: FormInstance; methodInfo?: Wal
   }
   return (
     <div>
-      <div className="flex border-b border-gray-150 mb-5" role="tablist" aria-label="Fiat / Crypto">
-        {['Fiat', 'Crypto'].map((type) => (
-          <button
-            type="button"
-            role="tab"
-            aria-selected={type === category}
-            key={type}
-            className={`flex-1 py-3 border-b-2 font-semibold ${
-              type === category ? 'text-primary border-primary' : 'text-secondary border-transparent'
-            }`}
-            onClick={() => {
-              setEmptyCategory(type)
-              const first = methods.find((m) => m.paymentType === (type === 'Crypto' ? 'CHAIN' : 'OTC'))
-              reset(first ? paymentMethodId(first) : undefined)
-            }}
-          >
-            {type}
-          </button>
-        ))}
+      <div className="mb-6">
+        <Segmented
+          options={['Fiat', 'Crypto']}
+          value={category}
+          size="large"
+          style={{ width: 280 }}
+          block
+          onChange={(value) => {
+            const type = String(value)
+            setEmptyCategory(type)
+            const first = methods.find((m) => m.paymentType === (type === 'Crypto' ? 'CHAIN' : 'OTC'))
+            reset(first ? paymentMethodId(first) : undefined)
+          }}
+        />
       </div>
       <ProFormSelect
         name="methodId"

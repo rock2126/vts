@@ -97,37 +97,41 @@ const Step1 = ({
           <ProFormText name="amount" hidden />
 
           <TransferMethodSelectItem form={form} methodInfo={methodInfo} />
-          <TransferFormSelectItem form={form} totalProfit={totalProfit} />
-          {methodInfo?.paymentType === 'OTC' ? <TransferToBankItem form={form} /> : <TransferToCryptoItem form={form} />}
+          {methodInfo && (
+            <>
+              <TransferFormSelectItem form={form} totalProfit={totalProfit} />
+              {methodInfo?.paymentType === 'OTC' ? <TransferToBankItem form={form} /> : <TransferToCryptoItem form={form} />}
 
-          <TransferAmount form={form} currentUser={currentUser} methodInfo={methodInfo} totalProfit={totalProfit} />
+              <TransferAmount form={form} currentUser={currentUser} methodInfo={methodInfo} totalProfit={totalProfit} />
 
-          {/* <Button type="primary" htmlType="submit" size="large" className="mt-2" onClick={handleSubmit} disabled={disabled}>
+              {/* <Button type="primary" htmlType="submit" size="large" className="mt-2" onClick={handleSubmit} disabled={disabled}>
             <div className="flex flex-row items-center gap-2">
               <FormattedMessage id="mt.tixian" />
               <Iconfont name="zhixiang" color="white" width={18} height={18} />
             </div>
           </Button> */}
-          <div className="flex flex-row items-center gap-[26px]">
-            <div className="text-sm flex flex-col items-start ">
-              <span className="text-secondary text-xs font-normal">
-                <FormattedMessage id="mt.shouxufei" />
-              </span>
-              <span className=" text-sm font-pf-medium">
-                {formatNum(handlingFee, { precision: 2 })} {currency}
-              </span>
-            </div>
-            <div className=" w-[1px] h-6 bg-[#dadada]">{/*  */}</div>
-            <div className="text-sm flex flex-col items-start ">
-              <span className="text-secondary text-xs font-normal">
-                <FormattedMessage id="mt.shijidaozhang" />
-              </span>
-              <span className=" text-sm font-pf-medium">
-                {formatNum(Math.max(actualAmount, 0), { precision: DEFAULT_CURRENCY_DECIMAL })}
-                &nbsp;{methodInfo?.symbol}
-              </span>
-            </div>
-          </div>
+              <div className="flex flex-row items-center gap-[26px]">
+                <div className="text-sm flex flex-col items-start ">
+                  <span className="text-secondary text-xs font-normal">
+                    <FormattedMessage id="mt.shouxufei" />
+                  </span>
+                  <span className=" text-sm font-pf-medium">
+                    {formatNum(handlingFee, { precision: 2 })} {currency}
+                  </span>
+                </div>
+                <div className=" w-[1px] h-6 bg-[#dadada]">{/*  */}</div>
+                <div className="text-sm flex flex-col items-start ">
+                  <span className="text-secondary text-xs font-normal">
+                    <FormattedMessage id="mt.shijidaozhang" />
+                  </span>
+                  <span className=" text-sm font-pf-medium">
+                    {formatNum(Math.max(actualAmount, 0), { precision: DEFAULT_CURRENCY_DECIMAL })}
+                    &nbsp;{methodInfo?.symbol}
+                  </span>
+                </div>
+              </div>
+            </>
+          )}
         </ProForm>
       </div>
     </div>
