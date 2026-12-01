@@ -19,6 +19,31 @@ class QuoteHistoryTest {
         assertThrows(IllegalArgumentException.class,()->new QuoteHistory(null).ParseSelect(new InBuf(trailing,0),"EURUSD"));
         assertThrows(RuntimeException.class,()->new QuoteHistory(null).ParseSelect(new InBuf(response(bits,2),0),"EURUSD"));
     }
+    @Test void readsUtf16SymbolFromCompleteHistoryEnvelope() {
+        byte[] container = response(new Bits(), 0);
+        var message = ByteBuffer.allocate(65 + container.length);
+        message.put((byte)9).put("EURUSD".getBytes(StandardCharsets.UTF_16LE));
+        message.position(65);
+        message.put(container);
+        var api = new MT5API(1L, "", "localhost", 443);
+        api.ProcessEventsIn = ProcessEvents.SingleThread;
+        var received = new ArrayList<String>();
+        api.OnQuoteHistory.addListener((sender, event) -> received.add(event.Symbol));
+        new QuoteHistory(api).Parse(new InBuf(message.array(), 0));
+        assertEquals(List.of("EURUSD"), received);
+    }
+    @Test void acceptsAnEmptyDeltaGroupBetweenAbsoluteBars() {
+        var bits = new Bits();
+        for (int i = 0; i < 2; i++) {
+            bits.record(0,false); bits.record(0,false); bits.record(i*60L,false);
+            bits.record(123,true); bits.record(0,false); bits.record(0,false);
+            bits.record(0,true); bits.record(1,false);
+            if (i == 0) { bits.record(1,false); bits.record(0,false); }
+        }
+        var bars = new QuoteHistory(null).ParseSelect(new InBuf(response(bits,2),0),"EURUSD");
+        assertEquals(2,bars.size());
+        assertEquals(bars.get(0).Time.plusMinutes(1),bars.get(1).Time);
+    }
     @Test void successfulEmptyAndNonzeroStatusAreDistinct() {
         assertTrue(new QuoteHistory(null).ParseSelect(new InBuf(new byte[6],0),"EURUSD").isEmpty());
         byte[] failure=ByteBuffer.allocate(6).order(ByteOrder.LITTLE_ENDIAN).putInt(99999).array();

@@ -31,6 +31,11 @@ import java.util.*;
 @Slf4j
 @Service("Mt5MarketServiceImpl")
 public class Mt5MarketServiceImpl implements IDsMarketService {
+	@org.springframework.beans.factory.annotation.Value("${market.kline.mt5-history.datasource:}")
+	private String historyDatasource;
+	@org.springframework.beans.factory.annotation.Value("${market.kline.mt5-history.timestamp-zone:}")
+	private String historyTimestampZone;
+
 
 	@Autowired
 	private IMarketService marketService;
@@ -249,6 +254,8 @@ public class Mt5MarketServiceImpl implements IDsMarketService {
 					List<String> symbols = Arrays.stream(api.Symbols.Infos).map(info -> info.Name).filter(Objects::nonNull).toList();
 					marketService.refreshSymbolSubscriptions(datasource, symbols);
 				}
+				var quoteZone = datasource.equals(historyDatasource) && historyTimestampZone != null && !historyTimestampZone.isBlank()
+					? org.trade.market.utils.BrokerZone.resolve(historyTimestampZone) : ZoneOffset.ofHours(8);
 				api.OnQuote.addListener(new OnQuote() {
 					@Override
 					public void invoke(MT5API sender, Quote quote) {
@@ -259,7 +266,7 @@ public class Mt5MarketServiceImpl implements IDsMarketService {
 						if (StaticCacheInfo.dsOnOffMap.containsKey(datasource) && StaticCacheInfo.dsOnOffMap.get(datasource)) {
 							try {
 								// 将时间转换为时间戳, 根据数据源转换时间戳
-								long timestamp = quote.Time.toInstant(ZoneOffset.of("+8")).toEpochMilli();
+								long timestamp = quote.Time.atZone(quoteZone).toInstant().toEpochMilli();
 								// 将原生MT5报价交给行情服务，按平台品种配置过滤并转发。
 								List<DepthDataDTO> asks = new ArrayList<>();
 								asks.add(new DepthDataDTO(new BigDecimal(String.valueOf(quote.Ask)), new BigDecimal(String.valueOf(quote.Volume))));

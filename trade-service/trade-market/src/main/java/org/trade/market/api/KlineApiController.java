@@ -153,7 +153,7 @@ public class KlineApiController extends BladeController {
     // TradingView 的日、周、月标签用交易日期的 UTC 零点；数据库分页始终使用原始时间。
     static long chartTime(long start, String type, String zone) {
         if (!List.of("1day", "1week", "1mon").contains(type)) return start;
-        return java.time.Instant.ofEpochMilli(start).atZone(java.time.ZoneId.of(zone)).toLocalDate()
+        return java.time.Instant.ofEpochMilli(start).atZone(org.trade.market.utils.BrokerZone.resolve(zone)).toLocalDate()
             .atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli();
     }
 

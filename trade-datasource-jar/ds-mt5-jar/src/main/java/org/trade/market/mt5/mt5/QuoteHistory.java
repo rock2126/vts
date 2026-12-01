@@ -89,7 +89,7 @@ public class QuoteHistory
 	public final void Parse(InBuf buf)
 	{
 		byte cmd = buf.Byte();
-		String symbol = ConvertBytes.ToUnicode(buf.Bytes(64));
+		String symbol = UDT.readString(buf.Bytes(64), 0, 64);
 		switch ((cmd & 0xFF))
 		{
 			case 0x0E:
@@ -197,7 +197,8 @@ public class QuoteHistory
 			else if (type == 1)
 			{
 				long num = btr.GetLong();
-                if (num <= 0 || num > hdr.NumberBars - numBars || numBars == 0)
+                // Empty delta groups can separate two absolute records; the group header consumes bits.
+                if (num < 0 || num > hdr.NumberBars - numBars || numBars == 0)
                     throw new IllegalArgumentException("INVALID_HISTORY_RUN_LENGTH");
 				for (long i = 0; i < num; i++)
 				{

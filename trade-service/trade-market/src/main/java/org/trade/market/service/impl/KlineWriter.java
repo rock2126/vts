@@ -163,11 +163,8 @@ public class KlineWriter {
                 long next = forward ? result.to() : result.from();
                 if (historyMapper.advance(route.getSymbol(), result.sourceIdentity(), forward, expected, next) != 1)
                     throw new IllegalStateException("HISTORY_PROGRESS_CAS_FAILED");
-                for (var bar : result.bars()) {
-                    mapper.upsertBar(route.getSymbol(), "1min", bar, false);
-                    if (mapper.markHistoryMinute(route.getSymbol(), bar.getTimestamp(), result.sourceIdentity()) != 1)
-                        throw new IllegalStateException("HISTORY_MINUTE_MARK_FAILED");
-                }
+                if (!result.bars().isEmpty())
+                    mapper.upsertHistoryMinutes(route.getSymbol(), result.bars(), result.sourceIdentity());
                 HistoryProgress coverage = historyMapper.progress(route.getSymbol());
                 if (!route.getCalendarZone().equals(coverage.getCalendarZone()))
                     throw new IllegalStateException("HISTORY_CALENDAR_CHANGED");

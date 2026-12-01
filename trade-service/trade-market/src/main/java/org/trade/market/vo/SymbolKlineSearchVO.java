@@ -40,6 +40,9 @@ public class  SymbolKlineSearchVO implements Serializable {
 	@Schema(description = "是否首次请求")
 	private Boolean first;
 
+    @Schema(hidden = true)
+    private boolean brokerConfirmed;
+
 	/**
 	 * symbol
 	 */

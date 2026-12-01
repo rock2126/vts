@@ -16,7 +16,7 @@ spring:
   task:
     scheduling:
       pool:
-        size: 4 # 归档修复、M1重建、分钟统计与报价落盘分别获得调度线程
+        size: 6 # 券商追新与历史回补独立调度，实时落盘和分钟统计可继续运行
     execution:
       pool:
         core-size: 10
@@ -62,7 +62,7 @@ market:
       timeout-millis: 15000
       interval-ms: 1000
       initial-delay-ms: 30000
-      datasource: mt51
+      datasource: ${MARKET_MT5_HISTORY_DATASOURCE:mt51}
       from: "2024-11-30T00:00:00Z"
       timestamp-zone: ${MARKET_MT5_HISTORY_TIMESTAMP_ZONE:}
       calendar-zone: ${MARKET_MT5_HISTORY_CALENDAR_ZONE:}

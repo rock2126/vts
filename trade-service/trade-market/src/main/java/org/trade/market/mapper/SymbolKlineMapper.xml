@@ -34,9 +34,15 @@
             TRIM(TRAILING '.' FROM TRIM(TRAILING '0' FROM CAST(high AS CHAR))),
             TRIM(TRAILING '.' FROM TRIM(TRAILING '0' FROM CAST(low AS CHAR))),
             TRIM(TRAILING '.' FROM TRIM(TRAILING '0' FROM CAST(`close` AS CHAR)))
+            <if test="brokerConfirmed">, COALESCE(k.history_covered_until,0)</if>
         )
         from market_symbol_kline k
         where <include refid="visibleMinute"/>
+        <if test="brokerConfirmed">
+            AND EXISTS (SELECT 1 FROM market_kline_history_progress plan
+                WHERE plan.symbol=k.symbol AND plan.source_identity=k.history_source_identity
+                AND k.kline_time &gt;= plan.backward_cursor AND k.kline_time &lt; plan.forward_cursor)
+        </if>
         <if test="symbol != null and symbol != ''">
             and symbol = #{symbol}
         </if>
@@ -154,10 +160,15 @@
           AND (`open` IS NULL OR high IS NULL OR low IS NULL OR `close` IS NULL
                OR low &lt;= 0 OR high &lt; GREATEST(`open`,`close`) OR low &gt; LEAST(`open`,`close`))
     </update>
-    <update id="markHistoryMinute">
-        UPDATE market_symbol_kline SET history_source_identity=#{identity}
-        WHERE symbol=#{symbol} AND kline_type='1min' AND kline_time=#{time}
-    </update>
+    <insert id="upsertHistoryMinutes">
+        INSERT INTO market_symbol_kline(symbol,kline_type,kline_time,`open`,high,low,`close`,history_source_identity)
+        VALUES
+        <foreach collection="bars" item="bar" separator=",">
+            (#{symbol},'1min',#{bar.timestamp},#{bar.open},#{bar.high},#{bar.low},#{bar.close},#{identity})
+        </foreach>
+        ON DUPLICATE KEY UPDATE `open`=VALUES(`open`),high=VALUES(high),low=VALUES(low),`close`=VALUES(`close`),
+            first_tick_ms=NULL,last_tick_ms=NULL,history_source_identity=VALUES(history_source_identity)
+    </insert>
     <sql id="historyRange">
         symbol=#{symbol} AND kline_type=#{type} AND history_source_identity=#{identity}
         AND kline_time &gt;= #{from} AND kline_time &lt; #{to}

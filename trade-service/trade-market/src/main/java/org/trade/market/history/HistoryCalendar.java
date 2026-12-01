@@ -1,5 +1,7 @@
 package org.trade.market.history;
 
+import org.trade.market.utils.BrokerZone;
+
 import org.trade.market.utils.KlineUtil;
 import java.time.*;
 import java.time.temporal.TemporalAdjusters;
@@ -9,7 +11,7 @@ public final class HistoryCalendar {
     public record Bucket(long start, long end) {}
     private HistoryCalendar() {}
     public static Bucket bucket(long time, String type, String timezone) {
-        ZoneId zone = ZoneId.of(timezone);
+        ZoneId zone = BrokerZone.resolve(timezone);
         ZonedDateTime source = Instant.ofEpochMilli(time).atZone(zone);
         LocalDate date = source.toLocalDate();
         LocalDate first;

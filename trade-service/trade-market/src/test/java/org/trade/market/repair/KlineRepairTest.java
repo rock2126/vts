@@ -98,6 +98,15 @@ class KlineRepairTest {
         verifyNoInteractions(writer);
     }
 
+    @Test void brokerOnlyArchiveIgnoresFallbackTicksInTheSameMinute() throws IOException {
+        Path file = root.resolve("mixed.json");
+        Files.writeString(file, tick(60001, "100", "NORMAL").replace("source", "binance3") + ","
+            + tick(60002, "10", "NORMAL").replace("source", "mt51"));
+        var bars = new PriceArchiveReader().read(file, 0, 120000, 4096, "mt51").bars();
+        assertEquals(1, bars.size());
+        assertEquals(new java.math.BigDecimal("10"), bars.get(0).getHigh());
+    }
+
     private void archive(String symbol, long hour) throws IOException {
         Path directory = Files.createDirectories(root.resolve(symbol));
         Files.writeString(directory.resolve("price-" + symbol + "-" + hour + ".json"), tick(hour + 60_000, "10", "NORMAL"));

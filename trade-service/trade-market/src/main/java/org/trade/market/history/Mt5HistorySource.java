@@ -1,5 +1,7 @@
 package org.trade.market.history;
 
+import org.trade.market.utils.BrokerZone;
+
 import com.alibaba.fastjson.JSON;
 import org.springframework.stereotype.Component;
 import org.trade.market.conf.StaticCacheInfo;
@@ -18,6 +20,11 @@ import java.security.MessageDigest;
 /** ds-mt5 native day reads adapted to bounded UTC half-open windows. */
 @Component
 public class Mt5HistorySource {
+    private final HistoryDayReader reader = new HistoryDayReader();
+
+    @jakarta.annotation.PreDestroy
+    public void close() { reader.close(); }
+
     public record Result(long from, long to, String sourceIdentity, List<SaveKlineVO> bars) {}
 
     public String identity(Mt5HistoryProperties.Route route) {
@@ -49,7 +56,7 @@ public class Mt5HistorySource {
             throw new IllegalArgumentException("INVALID_HISTORY_WINDOW");
         var conf = configuration(route);
         String identity = identity(route, conf);
-        ZoneId zone = ZoneId.of(route.getTimestampZone());
+        ZoneId zone = BrokerZone.resolve(route.getTimestampZone());
         LocalDate first = Instant.ofEpochMilli(from).atZone(zone).toLocalDate();
         LocalDate last = Instant.ofEpochMilli(to - 1).atZone(zone).toLocalDate();
         TreeMap<Long, SaveKlineVO> result = new TreeMap<>();
@@ -68,7 +75,7 @@ public class Mt5HistorySource {
 
     protected List<Bar> readDay(long login, String password, String host, int port, String symbol,
                                 LocalDate date, int timeoutMillis) throws Exception {
-        return HistoryDayReader.read(login, password, host, port, symbol, date, timeoutMillis);
+        return reader.readDay(login, password, host, port, symbol, date, timeoutMillis);
     }
 
     static List<SaveKlineVO> normalize(List<Bar> bars, LocalDate date, ZoneId zone) {

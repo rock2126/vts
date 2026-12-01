@@ -14,6 +14,10 @@ public class PriceArchiveReader {
     public record Snapshot(long size, long modified, long closedUntil, List<SaveKlineVO> bars) { }
 
     public Snapshot read(Path file, long hour, long closedUntil, long maxBytes) throws IOException {
+        return read(file, hour, closedUntil, maxBytes, "");
+    }
+
+    public Snapshot read(Path file, long hour, long closedUntil, long maxBytes, String requiredDatasource) throws IOException {
         BasicFileAttributes before = Files.readAttributes(file, BasicFileAttributes.class);
         if (!before.isRegularFile() || before.size() > maxBytes) throw new IOException("ARCHIVE_TOO_LARGE_OR_INVALID");
         // 有界读取，避免文件在 stat 后增长绕过限制。
@@ -38,6 +42,7 @@ public class PriceArchiveReader {
             catch (NumberFormatException invalid) { throw new IOException("INVALID_ARCHIVE_TIME", invalid); }
             if (timestamp < hour || timestamp >= hour + 3_600_000) throw new IOException("ARCHIVE_TIME_OUT_OF_RANGE");
             if (!"NORMAL".equals(fields[6]) || timestamp >= closedUntil) continue;
+            if (!requiredDatasource.isEmpty() && !requiredDatasource.equals(fields[3])) continue;
             long minute = timestamp / 60_000 * 60_000;
             try {
                 BigDecimal bid = new BigDecimal(fields[1]);

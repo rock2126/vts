@@ -61,6 +61,9 @@ import java.util.concurrent.TimeUnit;
 @Service
 public class MarketServiceImpl implements IMarketService {
 
+    @org.springframework.beans.factory.annotation.Value("${market.quotes.required-datasource:}")
+    private String requiredDatasource = "";
+
 	public static ThreadPoolExecutor sendMarketThreadPool = new ThreadPoolExecutor(
 		5, 10, 100, TimeUnit.SECONDS, new LinkedBlockingQueue<>(10000));
 
@@ -90,9 +93,12 @@ public class MarketServiceImpl implements IMarketService {
 		priceStopWatch.start();
 
 		try {
+            if (!requiredDatasource.isEmpty() && !java.util.Objects.equals(
+                    requiredDatasource + "-" + symbolDepthDTO.getSymbol(), symbolDepthDTO.getDatasource())) return;
 			Long dsTime = symbolDepthDTO.getTs();	// 原行情源时间
 			Long timestamp = System.currentTimeMillis();	// 统一以当前时间为行情源时间
-			symbolDepthDTO.setTs(timestamp);
+			long quoteTime = requiredDatasource.isEmpty() ? timestamp : dsTime;
+			symbolDepthDTO.setTs(quoteTime);
 			String dataSourceSymbol = symbolDepthDTO.getDatasource();
 
 			if (symbolDepthDTO != null && symbolDepthDTO.getBids().size() > 0 && symbolDepthDTO.getAsks().size() > 0) {
@@ -144,7 +150,7 @@ public class MarketServiceImpl implements IMarketService {
 											// 报价过滤
 											PriceDiscardReasonEnum priceDiscardReason = priceFilter(symbol, datasource, timestamp, firstAsk, firstBid, quotationConf, symbolDecimal);
 											if (priceDiscardReason != PriceDiscardReasonEnum.NORMAL) {
-												savePrice(symbol, timestamp, firstBid, firstAsk, datasource, dsSymbol, dsTime, priceDiscardReason);
+												savePrice(symbol, quoteTime, firstBid, firstAsk, datasource, dsSymbol, dsTime, priceDiscardReason);
 												return;
 											}
 
@@ -154,7 +160,7 @@ public class MarketServiceImpl implements IMarketService {
 											// 存储行情报价到数据库， 重复行情不存储
 											if (lastVary) {
 												// Redis 保存未加点报价数据
-												SymbolPriceDTO symbolPriceDTO = new SymbolPriceDTO(datasource, symbol, null, new PriceDataDTO(timestamp, firstAsk, firstAskSize, firstBid, firstBidSize));
+												SymbolPriceDTO symbolPriceDTO = new SymbolPriceDTO(datasource, symbol, null, new PriceDataDTO(quoteTime, firstAsk, firstAskSize, firstBid, firstBidSize));
 												bladeRedis.getHashOps().put(RedisKey.MARKET_LATEST_PRICE, symbol, JSON.toJSONString(symbolPriceDTO));
 												// Redis 保存未加点深度数据
 												bladeRedis.getHashOps().put(RedisKey.MARKET_LATEST_DEPTH, symbol, priceBook);
@@ -163,9 +169,9 @@ public class MarketServiceImpl implements IMarketService {
 												String newSavePrice = firstBid + "," + firstAsk;
 												boolean isSavePrice = !StaticCacheInfo.lastSymbolSaveMap.containsKey(symbol) || isSavePrice(symbol, timestamp, newSavePrice);
 												if (isSavePrice) {
-													savePrice(symbol, timestamp, firstBid, firstAsk, datasource, dsSymbol, dsTime, PriceDiscardReasonEnum.NORMAL);
+													savePrice(symbol, quoteTime, firstBid, firstAsk, datasource, dsSymbol, dsTime, PriceDiscardReasonEnum.NORMAL);
 													// 存储1分钟价格到redis, 用于统计1分钟K线
-													bladeRedis.getListOps().rightPush(RedisKey.MARKET_PRICE_1MIN + ":" + symbol + ":" + KlineUtil.convertKlineTypeTime(timestamp, KlineTypeEnum.MIN1.getCode()), timestamp + "|" + firstBid.toPlainString());
+													bladeRedis.getListOps().rightPush(RedisKey.MARKET_PRICE_1MIN + ":" + symbol + ":" + KlineUtil.convertKlineTypeTime(quoteTime, KlineTypeEnum.MIN1.getCode()), quoteTime + "|" + firstBid.toPlainString());
 													Object[] savePrice = {timestamp, newSavePrice};
 													StaticCacheInfo.lastSymbolSaveMap.put(symbol, savePrice);
 												}

@@ -16,6 +16,9 @@ import java.util.*;
 public class KlineArchiveRepair {
     private final KlineWriter writer;
     private final KlineArchiveMapper receipts;
+    @Value("${market.quotes.required-datasource:}")
+    private String requiredDatasource = "";
+
     private final PriceArchiveReader reader = new PriceArchiveReader();
     private final Path root;
     private final boolean enabled;
@@ -86,7 +89,7 @@ public class KlineArchiveRepair {
                 long closedUntil = Math.min(end, file.hour + 3_600_000);
                 long size = Files.size(file.path), modified = Files.getLastModifiedTime(file.path).toMillis();
                 if (receipts.isDone(symbol, file.hour, size, modified, closedUntil, now - recheckMillis) > 0) continue;
-                PriceArchiveReader.Snapshot snapshot = reader.read(file.path, file.hour, closedUntil, maxBytes);
+                PriceArchiveReader.Snapshot snapshot = reader.read(file.path, file.hour, closedUntil, maxBytes, requiredDatasource);
                 writer.write(symbol, snapshot.bars(), true);
                 receipts.acknowledge(symbol, file.hour, snapshot.size(), snapshot.modified(), closedUntil, now);
                 processed++;

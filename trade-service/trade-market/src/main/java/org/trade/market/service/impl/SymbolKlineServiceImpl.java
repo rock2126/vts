@@ -54,6 +54,11 @@ public class SymbolKlineServiceImpl extends ServiceImpl<SymbolKlineMapper, Symbo
 	@Autowired
 	private BladeRedis bladeRedis;
 
+    @org.springframework.beans.factory.annotation.Value("${market.quotes.required-datasource:}")
+    private String requiredDatasource = "";
+    @Autowired
+    private org.trade.market.history.Mt5HistoryProperties brokerHistory;
+
 	@Override
 	public IPage<SymbolKlineVO> selectSymbolKlinePage(IPage<SymbolKlineVO> page, SymbolKlineVO symbolKline) {
 		return page.setRecords(baseMapper.selectSymbolKlinePage(page, symbolKline));
@@ -115,7 +120,25 @@ public class SymbolKlineServiceImpl extends ServiceImpl<SymbolKlineMapper, Symbo
 		if (size != null) symbolKlineSearch.setSize(size);
 		symbolKlineSearch.setStartKlineTime(startKlineTime);
 		symbolKlineSearch.setEndKlineTime(endKlineTime);
-		return baseMapper.symbolKlineHistory(symbolKlineSearch);
+        if (requiredDatasource.isBlank() || !brokerHistory.isEnabled())
+            return baseMapper.symbolKlineHistory(symbolKlineSearch);
+        // 券商模式的历史页只返回已确认的柱。尚未完成校准的已收盘柱留待下一次请求。
+        symbolKlineSearch.setBrokerConfirmed(true);
+        int limit = symbolKlineSearch.getSize();
+        if (limit < Integer.MAX_VALUE) symbolKlineSearch.setSize(limit + 1);
+        String zone = brokerHistory.getCalendarZone();
+        for (var route : brokerHistory.getRoutes()) {
+            if (symbol.equals(route.getSymbol())) { zone = route.getCalendarZone(); break; }
+        }
+        final String calendar = zone;
+        final long now = System.currentTimeMillis();
+        return baseMapper.symbolKlineHistory(symbolKlineSearch).stream().filter(row -> {
+            if ("1min".equals(klineType)) return true;
+            long start = Long.parseLong(row.substring(0, row.indexOf(',')));
+            var bucket = org.trade.market.history.HistoryCalendar.bucket(start, klineType, calendar);
+            long confirmedUntil = Long.parseLong(row.substring(row.lastIndexOf(',') + 1));
+            return start == bucket.start() && (confirmedUntil >= bucket.end() || now < bucket.end());
+        }).limit(limit).map(row -> row.substring(0, row.lastIndexOf(','))).toList();
 	}
 
 	/**

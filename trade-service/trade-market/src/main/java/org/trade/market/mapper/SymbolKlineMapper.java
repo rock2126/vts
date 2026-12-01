@@ -25,6 +25,7 @@ import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.apache.ibatis.annotations.Param;
 import java.util.List;
+import org.trade.market.vo.SaveKlineVO;
 
 /**
  * 产品K线数据 Mapper 接口
@@ -90,7 +91,8 @@ public interface SymbolKlineMapper extends BaseMapper<SymbolKlineEntity> {
     /** 用有效来源柱修复旧的非法 OHLC；不会替换已有合法分钟柱。 */
     int repairInvalidMinute(@Param("symbol") String symbol, @Param("bar") org.trade.market.vo.SaveKlineVO bar);
     /** Mark only M1 actually returned by this history source; old local-only rows are not evidence. */
-    int markHistoryMinute(@Param("symbol") String symbol, @Param("time") long time, @Param("identity") String identity);
+    void upsertHistoryMinutes(@Param("symbol") String symbol, @Param("bars") List<SaveKlineVO> bars,
+                              @Param("identity") String identity);
     SymbolKlineEntity aggregateHistoryBars(@Param("symbol") String symbol, @Param("type") String type, @Param("identity") String identity,
                                           @Param("from") long from, @Param("to") long to);
     int markHistoryParent(@Param("symbol") String symbol, @Param("type") String type, @Param("time") long time,

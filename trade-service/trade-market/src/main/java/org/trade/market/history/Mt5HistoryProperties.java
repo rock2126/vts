@@ -1,5 +1,7 @@
 package org.trade.market.history;
 
+import org.trade.market.utils.BrokerZone;
+
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
@@ -67,7 +69,7 @@ public class Mt5HistoryProperties {
                     || sourceSymbol == null || sourceSymbol.isBlank() || sourceSymbol.length() > 31
                     || timestampZone == null || calendarZone == null || from == null)
                 throw new IllegalArgumentException("INCOMPLETE_MT5_HISTORY_ROUTE");
-            ZoneId.of(timestampZone); ZoneId.of(calendarZone);
+            BrokerZone.resolve(timestampZone); BrokerZone.resolve(calendarZone);
             if (start() < 0 || start() % 60_000 != 0) throw new IllegalArgumentException("INVALID_HISTORY_START");
         }
     }

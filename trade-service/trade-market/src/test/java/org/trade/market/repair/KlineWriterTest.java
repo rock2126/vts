@@ -361,6 +361,10 @@ class KlineWriterTest {
         query.setSymbol("EURUSD"); query.setKlineType("1min"); query.setSize(10);
         assertEquals(List.of("240000","120000","60000","0"),
             mapper.symbolKlineHistory(query).stream().map(s -> s.split(",")[0]).toList());
+        writer.write("EURUSD",List.of(bar(300000,"210")),false);
+        query.setBrokerConfirmed(true);
+        assertEquals(List.of("240000","120000","60000","0"),
+            mapper.symbolKlineHistory(query).stream().map(row -> row.split(",")[0]).toList());
         assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM market_symbol_kline WHERE kline_type='1min' AND kline_time=180000",Integer.class));
     }
 

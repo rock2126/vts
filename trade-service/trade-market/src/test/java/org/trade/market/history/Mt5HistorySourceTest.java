@@ -10,6 +10,13 @@ import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class Mt5HistorySourceTest {
+    @Test void newYorkCloseUsesUsDstEvenWhenEuropeanDatesDiffer() {
+        String zone = "Broker/NewYorkClose";
+        for (String time : List.of("2026-03-15T21:00:00Z","2026-10-28T21:00:00Z","2026-12-01T22:00:00Z")) {
+            long start = Instant.parse(time).toEpochMilli();
+            assertEquals(start, HistoryCalendar.bucket(start+1000,"1day",zone).start());
+        }
+    }
     static Mt5HistoryProperties.Route route() {
         var r = new Mt5HistoryProperties.Route(); r.setSymbol("TEST"); r.setDatasource("history-test");
         r.setSourceSymbol("EURUSD.a"); r.setFrom("2026-01-01T00:00:00Z");
