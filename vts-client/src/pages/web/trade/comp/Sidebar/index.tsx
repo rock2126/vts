@@ -268,8 +268,11 @@ const Sidebar = forwardRef(({ style, showFixSidebar = true }: IProps, ref) => {
     return (
       <CategoryTabs
         onChange={(key: any) => {
-          console.log('key: ' + key)
           setCategoryTabKey(key)
+          // 页面打开后可能新增品种，分类为空时重新获取当前账户的完整列表。
+          if (key !== '0' && !trade.symbolListAll.some((item) => item.classify === key)) {
+            void trade.getSymbolList()
+          }
         }}
         activeKey={categoryTabKey}
       />
