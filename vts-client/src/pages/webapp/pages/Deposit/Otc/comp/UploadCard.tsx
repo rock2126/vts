@@ -31,7 +31,7 @@ export default function ({ setImgs, imgs }: IProps) {
   const token = STORAGE_GET_TOKEN() || ''
 
   const onDone = (data: any) => {
-    const newImgs = [...imgs, data.name].slice(-3)
+    const newImgs = [...imgs.filter(Boolean), data.name].slice(-3)
     setImgs(newImgs)
   }
 

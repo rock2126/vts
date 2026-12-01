@@ -37,6 +37,7 @@ export default defineConfig({
     tracesSampleRate: '1.0',
     development: false, // 启用开发环境的 sentry 调试
     sourceMap: {
+      disable: process.env.VTS_SKIP_SENTRY_UPLOAD === '1',
       org: process.env.SENTRY_ORG,
       project: process.env.SENTRY_PROJECT,
       authToken: process.env.SENTRY_AUTH_TOKEN,

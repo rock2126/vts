@@ -38,7 +38,7 @@ function UploadModal(props: IProps, ref: ForwardedRef<ModalRef>) {
   const [imgs, setImgs] = useState<string[]>([])
 
   useEffect(() => {
-    props.certificateUrl && setImgs(props.certificateUrl?.split(',') || [])
+    props.certificateUrl && setImgs(props.certificateUrl?.split(',').filter(Boolean) || [])
   }, [props.certificateUrl])
 
   const handleSubmit = () => {
@@ -49,7 +49,7 @@ function UploadModal(props: IProps, ref: ForwardedRef<ModalRef>) {
 
     submitDepositCertificate({
       id: props.id,
-      certificateUrl: imgs.join(',')
+      certificateUrl: imgs.filter(Boolean).join(',')
     }).then((res) => {
       if (res.success) {
         message.info(getIntl().formatMessage({ id: 'common.submitSuccess' }))

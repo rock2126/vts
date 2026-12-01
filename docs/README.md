@@ -55,6 +55,8 @@ python3 -m venv /tmp/vts-minio-icons-venv
 
 上传接口沿用原来的文件名字段，同时记录已有附件表中的上传人。客户端、CRM、代理端的上传预览通过带登录校验的 `/api/blade-resource/oss/endpoint/image` 读取私有对象；客户仅可读取自己的附件，超级管理员可查看本租户附件。无需开放凭证、认证图片所在目录的匿名读取。之前失败生成的空图片项应重新上传。
 
+代理端本机验证构建可使用 `VTS_SKIP_SENTRY_UPLOAD=1 npm run build:vts:prod`，跳过向外部 Sentry 项目上传 sourcemap。默认构建行为保留，正式发布仍需配置有效的 Sentry 项目。
+
 导入后可打开 `http://localhost:8080/trade/upload/symbol/XAGUSD.png` 和 `http://localhost:8080/trade/upload/payment/bank.svg` 验证。配置变更后执行 `docker compose -p vts -f deploy/docker-compose/docker-compose_dev.yml up -d --no-deps --force-recreate web-trade-system web-trade-crm-manager`，再刷新页面。
 
 ### 开仓手续费与库存费迁移

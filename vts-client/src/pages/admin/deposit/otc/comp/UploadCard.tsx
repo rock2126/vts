@@ -51,7 +51,7 @@ export default function ({ setImgs, imgs }: IProps) {
         setFileName(data.name)
         setUrl(data.link)
 
-        setImgs([...imgs.slice(-2), data.name])
+        setImgs([...imgs.filter(Boolean).slice(-2), data.name])
       } else if (status === 'error') {
         message.info(info.file.error?.message || `${info.file.name} file upload failed.`)
       }

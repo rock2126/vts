@@ -29,7 +29,7 @@ function UploadModal(props: IProps, ref: any) {
   const [imgs, setImgs] = useState<string[]>([])
 
   useEffect(() => {
-    setImgs(props.certificateUrl?.split(',') || [])
+    setImgs(props.certificateUrl?.split(',').filter(Boolean) || [])
   }, [props.certificateUrl])
 
   const handleSubmit = () => {
@@ -40,7 +40,7 @@ function UploadModal(props: IProps, ref: any) {
 
     submitDepositCertificate({
       id: props.id,
-      certificateUrl: imgs.join(',')
+      certificateUrl: imgs.filter(Boolean).join(',')
     }).then((res) => {
       if (res.success) {
         message.info(getIntl().formatMessage({ id: 'common.submitSuccess' }))
