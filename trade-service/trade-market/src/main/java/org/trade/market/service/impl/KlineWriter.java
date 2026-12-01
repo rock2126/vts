@@ -46,10 +46,14 @@ public class KlineWriter {
         this.historyMapper = mapper;
     }
 
-    public long bucketStart(String symbol, long time, String type) {
+    public String calendarZone(String symbol, String type) {
         var progress = historyMapper == null ? null : historyMapper.progress(symbol);
-        if (progress != null) return HistoryCalendar.bucket(time, type, progress.getCalendarZone()).start();
-        return KlineUtil.convertKlineTypeTime(time, type);
+        if (progress != null) return progress.getCalendarZone();
+        return "1week".equals(type) || "1mon".equals(type) ? "+08:00" : "UTC";
+    }
+
+    public long bucketStart(String symbol, long time, String type) {
+        return HistoryCalendar.bucket(time, type, calendarZone(symbol, type)).start();
     }
 
     /**
@@ -65,21 +69,17 @@ public class KlineWriter {
             MinuteBars.validate(bar);
             if (bar.getTimestamp() >= closedEnd) throw new IllegalArgumentException("MINUTE_NOT_CLOSED");
         }
-        String lock = "market:kline:write:" + symbol;
-        boolean acquired = false;
-        try {
-            acquired = locks.tryLock(lock, LockType.REENTRANT, 5, -1, TimeUnit.SECONDS);
-            if (!acquired) throw new IllegalStateException("KLINE_WRITE_BUSY");
-            persist(symbol, bars, onlyMissing);
-        } catch (InterruptedException interrupted) {
-            Thread.currentThread().interrupt();
-            throw new IllegalStateException("KLINE_WRITE_INTERRUPTED", interrupted);
-        } finally {
-            if (acquired) locks.unLock(lock, LockType.REENTRANT);
-        }
+        withLock(symbol, () -> persist(symbol, bars, onlyMissing, false));
     }
 
-    private void persist(String symbol, List<SaveKlineVO> bars, boolean onlyMissing) {
+    public void mergeTicks(String symbol, SaveKlineVO ticks) {
+        MinuteBars.validate(ticks);
+        if (ticks.getTimestamp() >= System.currentTimeMillis() / 60_000 * 60_000)
+            throw new IllegalArgumentException("MINUTE_NOT_CLOSED");
+        withLock(symbol, () -> persist(symbol, List.of(ticks), false, true));
+    }
+
+    private void persist(String symbol, List<SaveKlineVO> bars, boolean onlyMissing, boolean mergeTicks) {
         transaction.executeWithoutResult(status -> {
             mapper.ensureWriteLock(symbol);
             mapper.lockSymbol(symbol);
@@ -89,8 +89,12 @@ public class KlineWriter {
                 // Historical source owns confirmed minutes; late local ticks cannot replace them.
                 if (coverage != null && bar.getTimestamp() >= coverage.getBackwardCursor()
                         && bar.getTimestamp() < coverage.getForwardCursor()) continue;
-                if (onlyMissing) mapper.repairInvalidMinute(symbol, bar);
-                mapper.upsertBar(symbol, KlineTypeEnum.MIN1.getCode(), bar, onlyMissing);
+                if (mergeTicks) {
+                    mapper.mergeTicks(symbol, bar);
+                } else {
+                    if (onlyMissing) mapper.repairInvalidMinute(symbol, bar);
+                    mapper.upsertBar(symbol, KlineTypeEnum.MIN1.getCode(), bar, onlyMissing);
+                }
                 changed.add(bar);
             }
             for (KlineTypeEnum period : KlineTypeEnum.values()) {
@@ -114,8 +118,10 @@ public class KlineWriter {
                         : mapper.aggregateLiveBars(symbol, child, start, bucket.end(), coverage,
                             HistoryCalendar.bucket(coverage.getForwardCursor(), "1day", coverage.getCalendarZone()).start());
                     if (aggregate != null && aggregate.getOpen() != null) {
-                        mapper.upsertBar(symbol, period.getCode(), new SaveKlineVO(start, aggregate.getOpen(),
-                            aggregate.getHigh(), aggregate.getLow(), aggregate.getClose()), false);
+                        boolean complete = coverage == null && aggregate.getValidMinutes() != null
+                            && aggregate.getValidMinutes() == (bucket.end() - start) / 60_000;
+                        mapper.upsertLocalParent(symbol, period.getCode(), new SaveKlineVO(start, aggregate.getOpen(),
+                            aggregate.getHigh(), aggregate.getLow(), aggregate.getClose()), !onlyMissing && bucket.end() >= System.currentTimeMillis() / 60_000 * 60_000, complete);
                         if (coverage != null) mapper.clearHistoryParent(symbol, period.getCode(), start);
                     }
                 }
@@ -196,7 +202,12 @@ public class KlineWriter {
     private void saveHistoryAggregate(Mt5HistoryProperties.Route route, String type, String sourceType,
                                       String identity, long from, long to) {
         var aggregate = mapper.aggregateHistoryBars(route.getSymbol(), sourceType, identity, from, to);
-        if (aggregate == null || aggregate.getOpen() == null) return; // Confirmed empty interval has no synthetic bar.
+        if (aggregate == null || aggregate.getOpen() == null) {
+            // 仅在整个周期都已确认后移除该位置的旧派生柱。
+            if (HistoryCalendar.bucket(from, type, route.getCalendarZone()).end() <= to)
+                mapper.removeEmptyParent(route.getSymbol(), type, from);
+            return;
+        }
         mapper.upsertBar(route.getSymbol(), type, new SaveKlineVO(from, aggregate.getOpen(),
             aggregate.getHigh(), aggregate.getLow(), aggregate.getClose()), false);
         if (mapper.markHistoryParent(route.getSymbol(), type, from, identity, to) != 1)

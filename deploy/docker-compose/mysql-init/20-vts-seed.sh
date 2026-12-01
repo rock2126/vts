@@ -64,3 +64,4 @@ run_mysql bladex < /opt/vts-sql/account_group_commission_policy.sql
 run_mysql bladex < /opt/vts-sql/20261130_kline_repair.sql
 run_mysql bladex < /opt/vts-sql/20261130_mt5_history.sql
 run_mysql bladex < /opt/vts-sql/20261201_kline_legacy_calendar.sql
+run_mysql bladex < /opt/vts-sql/20261201_kline_tick_bounds.sql

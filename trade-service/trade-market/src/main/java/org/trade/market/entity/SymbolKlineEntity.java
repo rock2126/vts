@@ -38,6 +38,10 @@ import java.io.Serializable;
 public class SymbolKlineEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;
+
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    private Long validMinutes;
 	/**
 	 * 主键
 	 */

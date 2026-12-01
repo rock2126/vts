@@ -1,5 +1,6 @@
 // eslint-disable-next-line simple-import-sort/imports
-import { ChartStyle, LanguageCode, ThemeName, widget } from 'public/static/charting_library'
+import type { ChartStyle, LanguageCode, ThemeName, IChartingLibraryWidget } from 'public/static/charting_library'
+import { widget } from 'public/static/charting_library/charting_library.esm.js'
 import { useEffect, useRef, useState } from 'react'
 
 import { useStores } from '@/context/mobxProvider'
@@ -134,7 +135,7 @@ const Tradingview = () => {
     }
 
     const widgetOptions = getWidgetOpts(params, chartContainerRef.current, datafeedParams)
-    const tvWidget = new widget(widgetOptions)
+    const tvWidget: IChartingLibraryWidget = new widget(widgetOptions) as IChartingLibraryWidget
 
     setTimeout(() => {
       setLoading(false)

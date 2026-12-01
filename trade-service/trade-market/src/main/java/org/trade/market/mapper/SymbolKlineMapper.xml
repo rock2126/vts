@@ -11,6 +11,7 @@
         <result column="open" property="open"/>
         <result column="high" property="high"/>
         <result column="low" property="low"/>
+        <result column="valid_minutes" property="validMinutes"/>
         <result column="close" property="close"/>
     </resultMap>
 
@@ -34,8 +35,8 @@
             TRIM(TRAILING '.' FROM TRIM(TRAILING '0' FROM CAST(low AS CHAR))),
             TRIM(TRAILING '.' FROM TRIM(TRAILING '0' FROM CAST(`close` AS CHAR)))
         )
-        from market_symbol_kline
-        where 1 = 1
+        from market_symbol_kline k
+        where <include refid="visibleMinute"/>
         <if test="symbol != null and symbol != ''">
             and symbol = #{symbol}
         </if>
@@ -59,25 +60,65 @@
         SELECT symbol FROM market_kline_write_lock WHERE symbol=#{symbol} FOR UPDATE
     </select>
     <insert id="upsertBar">
-        INSERT INTO market_symbol_kline(symbol,kline_type,kline_time,`open`,high,low,`close`)
-        VALUES(#{symbol},#{type},#{bar.timestamp},#{bar.open},#{bar.high},#{bar.low},#{bar.close})
+        INSERT INTO market_symbol_kline(symbol,kline_type,kline_time,`open`,high,low,`close`,first_tick_ms,last_tick_ms)
+        VALUES(#{symbol},#{type},#{bar.timestamp},#{bar.open},#{bar.high},#{bar.low},#{bar.close},#{bar.firstTick},#{bar.lastTick})
         ON DUPLICATE KEY UPDATE
         <choose>
             <when test="onlyMissing">id=id</when>
-            <otherwise>`open`=VALUES(`open`),high=VALUES(high),low=VALUES(low),`close`=VALUES(`close`)</otherwise>
+            <otherwise>`open`=VALUES(`open`),high=VALUES(high),low=VALUES(low),`close`=VALUES(`close`),
+                first_tick_ms=VALUES(first_tick_ms),last_tick_ms=VALUES(last_tick_ms)</otherwise>
         </choose>
     </insert>
+    <!-- 接管区间内只展示上游实际返回的 M1；兼容迁移前已确认的空分钟。 -->
+    <sql id="visibleMinute">
+        (k.kline_type != '1min' OR NOT EXISTS (
+            SELECT 1 FROM market_kline_history_progress p WHERE p.symbol=k.symbol
+            AND k.kline_time &gt;= p.backward_cursor AND k.kline_time &lt; p.forward_cursor
+            AND (k.history_source_identity IS NULL OR k.history_source_identity != p.source_identity)))
+    </sql>
+    <insert id="mergeTicks">
+        INSERT INTO market_symbol_kline(symbol,kline_type,kline_time,`open`,high,low,`close`,first_tick_ms,last_tick_ms)
+        VALUES(#{symbol},'1min',#{bar.timestamp},#{bar.open},#{bar.high},#{bar.low},#{bar.close},#{bar.firstTick},#{bar.lastTick})
+        ON DUPLICATE KEY UPDATE
+        `open`=CASE WHEN first_tick_ms &gt; #{bar.firstTick} OR `open` IS NULL THEN VALUES(`open`) ELSE `open` END,
+        high=GREATEST(COALESCE(high,VALUES(high)),VALUES(high)),
+        low=LEAST(COALESCE(low,VALUES(low)),VALUES(low)),
+        `close`=CASE WHEN last_tick_ms &lt;= #{bar.lastTick} OR `close` IS NULL THEN VALUES(`close`) ELSE `close` END,
+        first_tick_ms=LEAST(first_tick_ms,COALESCE(VALUES(first_tick_ms),first_tick_ms)),
+        last_tick_ms=GREATEST(last_tick_ms,COALESCE(VALUES(last_tick_ms),last_tick_ms))
+    </insert>
+    <!-- 自本地完整子柱集合生成的父柱可重算；旧库中来源未知的完整柱保留。 -->
+    <insert id="upsertLocalParent">
+        INSERT INTO market_symbol_kline(symbol,kline_type,kline_time,`open`,high,low,`close`,local_derived)
+        VALUES(#{symbol},#{type},#{bar.timestamp},#{bar.open},#{bar.high},#{bar.low},#{bar.close},1)
+        ON DUPLICATE KEY UPDATE
+        `open`=CASE WHEN local_derived=1 OR history_source_identity IS NOT NULL OR #{complete} THEN VALUES(`open`) ELSE `open` END,
+        high=CASE WHEN local_derived=1 OR history_source_identity IS NOT NULL OR #{complete} THEN VALUES(high)
+                  WHEN #{live} THEN GREATEST(high,VALUES(high)) ELSE high END,
+        low=CASE WHEN local_derived=1 OR history_source_identity IS NOT NULL OR #{complete} THEN VALUES(low)
+                 WHEN #{live} THEN LEAST(low,VALUES(low)) ELSE low END,
+        `close`=CASE WHEN local_derived=1 OR history_source_identity IS NOT NULL OR #{complete} OR #{live} THEN VALUES(`close`) ELSE `close` END,
+        local_derived=CASE WHEN history_source_identity IS NOT NULL OR #{complete} THEN 1 ELSE local_derived END
+    </insert>
+    <delete id="removeEmptyParent">
+        DELETE FROM market_symbol_kline WHERE symbol=#{symbol} AND kline_type=#{type} AND kline_time=#{time}
+    </delete>
     <sql id="aggregateRange">
         symbol=#{symbol} AND kline_type=#{type} AND kline_time &gt;= #{from} AND kline_time &lt; #{to}
     </sql>
+    <sql id="validLocalMinutes">
+        <include refid="aggregateRange"/> AND MOD(kline_time,60000)=0 AND low &gt; 0
+        AND `open` BETWEEN low AND high AND `close` BETWEEN low AND high
+    </sql>
     <select id="aggregateBars" resultMap="symbolKlineResultMap">
         SELECT
-          (SELECT `open` FROM market_symbol_kline WHERE <include refid="aggregateRange"/>
+          (SELECT `open` FROM market_symbol_kline WHERE <include refid="validLocalMinutes"/>
            ORDER BY kline_time ASC LIMIT 1) AS `open`,
+          COUNT(*) AS valid_minutes,
           MAX(high) AS high, MIN(low) AS low,
-          (SELECT `close` FROM market_symbol_kline WHERE <include refid="aggregateRange"/>
+          (SELECT `close` FROM market_symbol_kline WHERE <include refid="validLocalMinutes"/>
            ORDER BY kline_time DESC LIMIT 1) AS `close`
-        FROM market_symbol_kline WHERE <include refid="aggregateRange"/>
+        FROM market_symbol_kline WHERE <include refid="validLocalMinutes"/>
     </select>
     <sql id="liveRange">
         <include refid="aggregateRange"/>
@@ -97,11 +138,12 @@
         WHERE symbol=#{symbol} AND kline_type=#{type} AND kline_time=#{time}
     </update>
     <select id="latestBar" resultMap="symbolKlineResultMap">
-        SELECT * FROM market_symbol_kline WHERE symbol=#{symbol} AND kline_type=#{type}
+        SELECT * FROM market_symbol_kline k WHERE symbol=#{symbol} AND kline_type=#{type} AND <include refid="visibleMinute"/>
         ORDER BY kline_time DESC LIMIT 1
     </select>
     <update id="repairInvalidMinute">
-        UPDATE market_symbol_kline SET `open`=#{bar.open},high=#{bar.high},low=#{bar.low},`close`=#{bar.close}
+        UPDATE market_symbol_kline SET `open`=#{bar.open},high=#{bar.high},low=#{bar.low},`close`=#{bar.close},
+            first_tick_ms=#{bar.firstTick},last_tick_ms=#{bar.lastTick}
         WHERE symbol=#{symbol} AND kline_type='1min' AND kline_time=#{bar.timestamp}
           AND (`open` IS NULL OR high IS NULL OR low IS NULL OR `close` IS NULL
                OR low &lt;= 0 OR high &lt; GREATEST(`open`,`close`) OR low &gt; LEAST(`open`,`close`))

@@ -39,9 +39,12 @@ class KlineWriterTest {
     @BeforeEach void setup() throws Exception {
         var dataSource = new DriverManagerDataSource("jdbc:h2:mem:" + UUID.randomUUID() + ";MODE=MySQL;DB_CLOSE_DELAY=-1", "sa", "");
         jdbc = new JdbcTemplate(dataSource);
-        jdbc.execute("CREATE TABLE market_symbol_kline(id BIGINT AUTO_INCREMENT PRIMARY KEY, symbol VARCHAR(64), kline_type VARCHAR(32), kline_time BIGINT, `open` DECIMAL(24,8), high DECIMAL(24,8), low DECIMAL(24,8), `close` DECIMAL(24,8), UNIQUE(symbol,kline_type,kline_time))");
+        jdbc.execute("CREATE TABLE market_symbol_kline(id BIGINT AUTO_INCREMENT PRIMARY KEY, symbol VARCHAR(64), kline_type VARCHAR(32), kline_time BIGINT, `open` DECIMAL(24,8), high DECIMAL(24,8), low DECIMAL(24,8), `close` DECIMAL(24,8), first_tick_ms BIGINT,last_tick_ms BIGINT,local_derived TINYINT DEFAULT 0, UNIQUE(symbol,kline_type,kline_time))");
         jdbc.execute("CREATE TABLE market_kline_write_lock(symbol VARCHAR(64) PRIMARY KEY)");
         jdbc.execute("CREATE TABLE market_kline_rebuild_progress(symbol VARCHAR(64) PRIMARY KEY, backward_cursor BIGINT, forward_cursor BIGINT, next_recheck BIGINT)");
+        jdbc.execute("ALTER TABLE market_symbol_kline ADD COLUMN history_source_identity VARCHAR(64)");
+        jdbc.execute("ALTER TABLE market_symbol_kline ADD COLUMN history_covered_until BIGINT");
+        jdbc.execute("CREATE TABLE market_kline_history_progress(symbol VARCHAR(64) PRIMARY KEY, source_identity VARCHAR(64), calendar_zone VARCHAR(64), start_time BIGINT, anchor BIGINT, backward_cursor BIGINT, forward_cursor BIGINT)");
         Configuration configuration = new Configuration(new Environment("test", new SpringManagedTransactionFactory(), dataSource));
         String resource = "org/trade/market/mapper/SymbolKlineMapper.xml";
         try (var input = getClass().getClassLoader().getResourceAsStream(resource)) {
@@ -164,9 +167,6 @@ class KlineWriterTest {
 
     private org.trade.market.mapper.KlineHistoryMapper history;
     private org.trade.market.history.Mt5HistoryProperties.Route historyRoute() throws Exception {
-        jdbc.execute("ALTER TABLE market_symbol_kline ADD COLUMN history_source_identity VARCHAR(64)");
-        jdbc.execute("ALTER TABLE market_symbol_kline ADD COLUMN history_covered_until BIGINT");
-        jdbc.execute("CREATE TABLE market_kline_history_progress(symbol VARCHAR(64) PRIMARY KEY, source_identity VARCHAR(64), calendar_zone VARCHAR(64), start_time BIGINT, anchor BIGINT, backward_cursor BIGINT, forward_cursor BIGINT)");
         var ds = jdbc.getDataSource();
         Configuration configuration = new Configuration(new Environment("history", new SpringManagedTransactionFactory(), ds));
         String resource = "org/trade/market/mapper/KlineHistoryMapper.xml";
@@ -310,6 +310,58 @@ class KlineWriterTest {
         assertPrice("30",mapper.latestBar("EURUSD","1mon").getOpen());
         assertEquals(java.time.Instant.parse("2026-12-31T16:00:00Z").toEpochMilli(),
             org.trade.market.utils.KlineUtil.nextKlineTypeTime(december,"1mon"));
+    }
+
+    @Test void sparseArchivePreservesLegacyParentAndExtendsItsOwnProvisionalBars() {
+        jdbc.update("INSERT INTO market_symbol_kline(symbol,kline_type,kline_time,`open`,high,low,`close`) VALUES('EURUSD','1day',0,80,180,70,120)");
+        writer.write("EURUSD",List.of(bar(0,"100")),true);
+        writer.write("EURUSD",List.of(bar(60000,"110")),true);
+        var day = mapper.latestBar("EURUSD","1day");
+        assertPrice("80",day.getOpen()); assertPrice("180",day.getHigh());
+        assertPrice("70",day.getLow()); assertPrice("120",day.getClose());
+        assertPrice("110",mapper.latestBar("EURUSD","5min").getClose());
+    }
+
+    @Test void allFiveDistinctMinutesCanRepairALegacyFiveMinuteBar() {
+        jdbc.update("INSERT INTO market_symbol_kline(symbol,kline_type,kline_time,`open`,high,low,`close`) VALUES('EURUSD','5min',0,80,180,70,120)");
+        writer.write("EURUSD",List.of(bar(0,"10"),bar(60000,"20"),bar(120000,"30"),bar(180000,"40")),true);
+        assertPrice("180",mapper.latestBar("EURUSD","5min").getHigh());
+        writer.write("EURUSD",List.of(bar(240000,"50")),true);
+        assertPrice("10",mapper.latestBar("EURUSD","5min").getOpen());
+        assertPrice("50",mapper.latestBar("EURUSD","5min").getHigh());
+    }
+
+    @Test void lateAndRetriedTickFragmentsRespectOriginalFirstAndLastTimes() {
+        var original = org.trade.market.util.MinuteBars.aggregate(60000, List.of("60200|100","60500|106","60300|110","60400|98"));
+        var middle = org.trade.market.util.MinuteBars.aggregate(60000, List.of("60350|101"));
+        writer.mergeTicks("EURUSD", original);
+        writer.mergeTicks("EURUSD", middle);
+        var row = mapper.latestBar("EURUSD","1min");
+        assertPrice("100",row.getOpen()); assertPrice("110",row.getHigh());
+        assertPrice("98",row.getLow()); assertPrice("106",row.getClose());
+        writer.mergeTicks("EURUSD",org.trade.market.util.MinuteBars.aggregate(60000,List.of("60700|108","60100|97")));
+        writer.mergeTicks("EURUSD",original);
+        row = mapper.latestBar("EURUSD","1min");
+        assertPrice("97",row.getOpen()); assertPrice("110",row.getHigh());
+        assertPrice("97",row.getLow()); assertPrice("108",row.getClose());
+        assertPrice("108",mapper.latestBar("EURUSD","5min").getClose());
+    }
+
+    @Test void archiveWrittenFirstStillAcceptsAnEarlierOpenAndLaterClose() {
+        var archived = org.trade.market.util.MinuteBars.aggregate(60000,List.of("60200|105","60500|106"));
+        writer.write("EURUSD",List.of(archived),true);
+        writer.mergeTicks("EURUSD",org.trade.market.util.MinuteBars.aggregate(60000,List.of("60100|102","60700|108")));
+        var row = mapper.latestBar("EURUSD","1min");
+        assertPrice("102",row.getOpen()); assertPrice("108",row.getClose());
+    }
+
+    @Test void historyPagesExcludeLocallyRetainedMinutesInsideConfirmedGaps() throws Exception {
+        externalWindowsPreserveParentUntilCoveredThenRecomputeOrderedOhlc();
+        var query = new org.trade.market.vo.SymbolKlineSearchVO();
+        query.setSymbol("EURUSD"); query.setKlineType("1min"); query.setSize(10);
+        assertEquals(List.of("240000","120000","60000","0"),
+            mapper.symbolKlineHistory(query).stream().map(s -> s.split(",")[0]).toList());
+        assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM market_symbol_kline WHERE kline_type='1min' AND kline_time=180000",Integer.class));
     }
 
     private void seedHistoryMinute(long time,String price) {

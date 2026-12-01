@@ -30,9 +30,9 @@ class KlineCronTest {
         when(redis.getListOps()).thenReturn(lists);
         when(lists.range(key, 0, -1)).thenReturn(List.of("10", "12"));
         when(locks.tryLock(anyString(), any(), anyLong(), anyLong(), any())).thenReturn(true);
-        doThrow(new IllegalStateException("write failed")).when(service).updateAllKline(anyString(), anyLong(), any(), any(), any(), any());
+        doThrow(new IllegalStateException("write failed")).when(service).mergeTicks(anyString(), any());
         new CountKlineCron(redis, service, locks).countMinKline();
-        verify(service).updateAllKline(eq("BTC:USD"), eq(minute), any(), any(), any(), any());
+        verify(service).mergeTicks(eq("BTC:USD"), argThat(batch -> batch.getTimestamp() == minute));
         verify(redis, never()).getStringRedisTemplate();
         verify(locks).unLock(anyString(), eq(LockType.REENTRANT));
     }

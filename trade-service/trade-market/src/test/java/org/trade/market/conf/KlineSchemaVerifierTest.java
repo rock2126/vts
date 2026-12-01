@@ -15,7 +15,7 @@ class KlineSchemaVerifierTest {
     @Test void completeSchemaCanStartWithHistoryIngestionDisabled() {
         var jdbc = new JdbcTemplate(new DriverManagerDataSource("jdbc:h2:mem:completeKlineSchema;DB_CLOSE_DELAY=-1", "sa", ""));
         jdbc.execute("CREATE TABLE market_kline_history_progress(symbol VARCHAR,source_identity VARCHAR,calendar_zone VARCHAR,start_time BIGINT,anchor BIGINT,backward_cursor BIGINT,forward_cursor BIGINT)");
-        jdbc.execute("CREATE TABLE market_symbol_kline(symbol VARCHAR,kline_type VARCHAR,kline_time BIGINT,history_source_identity VARCHAR,history_covered_until BIGINT)");
+        jdbc.execute("CREATE TABLE market_symbol_kline(symbol VARCHAR,kline_type VARCHAR,kline_time BIGINT,history_source_identity VARCHAR,history_covered_until BIGINT,first_tick_ms BIGINT,last_tick_ms BIGINT,local_derived TINYINT)");
         jdbc.execute("CREATE TABLE market_kline_write_lock(symbol VARCHAR)");
         jdbc.execute("CREATE TABLE market_kline_archive_receipt(symbol VARCHAR,file_hour BIGINT,file_size BIGINT,modified_time BIGINT,closed_until BIGINT,checked_at BIGINT)");
         jdbc.execute("CREATE TABLE market_kline_rebuild_progress(symbol VARCHAR,backward_cursor BIGINT,forward_cursor BIGINT,next_recheck BIGINT)");

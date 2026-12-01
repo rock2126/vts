@@ -641,6 +641,7 @@ services:
     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
     volumes:
       - ./logs/trade-market:/logs
+      - market-price-archive:/price
       - ../../trade-datasource-jar/ds-mt5-jar/native/mt5-worker/compute-linux-arm64:/opt/mt5/compute:ro
       - ../../trade-datasource-jar/ds-mt5-jar/native/mt5-worker/terminal-image:/opt/mt5/terminal-image:ro
     extra_hosts:
@@ -1105,6 +1106,20 @@ services:
       vts_dev_net:
         ipv4_address: 172.36.0.181
 
+
+  web-tradingview:
+    image: "${IMAGE_REGISTRY:-vts}/web-tradingview:${IMAGE_VERSION:-4.7.0.RELEASE}"
+    container_name: web-tradingview
+    ports:
+      - "127.0.0.1:8900:80"
+    volumes:
+      - ../../vts-tradingview/nginx.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - vts_dev_net
+    restart: unless-stopped
+
+volumes:
+  market-price-archive:
 
 networks:
   vts_dev_net:

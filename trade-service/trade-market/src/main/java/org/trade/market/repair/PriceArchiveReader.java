@@ -48,7 +48,11 @@ public class PriceArchiveReader {
         List<SaveKlineVO> bars = new ArrayList<>();
         for (var minute : minutes.entrySet()) {
             minute.getValue().sort(Comparator.comparingLong(Tick::time));
-            bars.add(MinuteBars.aggregate(minute.getKey(), minute.getValue().stream().map(Tick::bid).toList()));
+            var ticks = minute.getValue();
+            var bar = MinuteBars.aggregate(minute.getKey(), ticks.stream().map(Tick::bid).toList());
+            bar.setFirstTick(ticks.get(0).time());
+            bar.setLastTick(ticks.get(ticks.size() - 1).time());
+            bars.add(bar);
         }
         return new Snapshot(before.size(), before.lastModifiedTime().toMillis(), closedUntil, bars);
     }

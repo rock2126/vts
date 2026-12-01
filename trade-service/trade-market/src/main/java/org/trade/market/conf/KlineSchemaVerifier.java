@@ -16,7 +16,7 @@ public class KlineSchemaVerifier {
     public void verify() {
         try {
             jdbc.execute("SELECT symbol,source_identity,calendar_zone,start_time,anchor,backward_cursor,forward_cursor FROM market_kline_history_progress WHERE 1=0");
-            jdbc.execute("SELECT history_source_identity,history_covered_until FROM market_symbol_kline WHERE 1=0");
+            jdbc.execute("SELECT history_source_identity,history_covered_until,first_tick_ms,last_tick_ms,local_derived FROM market_symbol_kline WHERE 1=0");
             jdbc.execute("SELECT symbol FROM market_kline_write_lock WHERE 1=0");
             jdbc.execute("SELECT symbol,file_hour,file_size,modified_time,closed_until,checked_at FROM market_kline_archive_receipt WHERE 1=0");
             jdbc.execute("SELECT symbol,backward_cursor,forward_cursor,next_recheck FROM market_kline_rebuild_progress WHERE 1=0");
@@ -26,7 +26,7 @@ public class KlineSchemaVerifier {
             if (oldBuckets != null && oldBuckets > 0)
                 throw new IllegalStateException("KLINE_CALENDAR_MIGRATION_REQUIRED: execute deploy/sql/20261201_kline_legacy_calendar.sql before starting trade-market");
         } catch (DataAccessException failure) {
-            throw new IllegalStateException("KLINE_SCHEMA_NOT_READY: execute deploy/sql/20261130_kline_repair.sql and 20261130_mt5_history.sql before starting trade-market", failure);
+            throw new IllegalStateException("KLINE_SCHEMA_NOT_READY: apply migrations listed in docs/kline-upgrade-20261201.md before starting trade-market", failure);
         }
     }
 }

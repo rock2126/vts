@@ -70,6 +70,12 @@ public interface SymbolKlineMapper extends BaseMapper<SymbolKlineEntity> {
     int upsertBar(@Param("symbol") String symbol, @Param("type") String type,
                   @Param("bar") org.trade.market.vo.SaveKlineVO bar, @Param("onlyMissing") boolean onlyMissing);
 
+    int mergeTicks(@Param("symbol") String symbol, @Param("bar") org.trade.market.vo.SaveKlineVO bar);
+    int upsertLocalParent(@Param("symbol") String symbol, @Param("type") String type,
+                  @Param("bar") org.trade.market.vo.SaveKlineVO bar, @Param("live") boolean live,
+                  @Param("complete") boolean complete);
+    int removeEmptyParent(@Param("symbol") String symbol, @Param("type") String type, @Param("time") long time);
+
     /** 在 [from,to) 内按时间取首开、末收及最高最低。 */
     SymbolKlineEntity aggregateBars(@Param("symbol") String symbol, @Param("type") String type,
                                     @Param("from") long from, @Param("to") long to);

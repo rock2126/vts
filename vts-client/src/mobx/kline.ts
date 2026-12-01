@@ -4,6 +4,8 @@ import dayjs from 'dayjs'
 import { action, makeAutoObservable, observable, runInAction, toJS } from 'mobx'
 import NP from 'number-precision'
 
+import { applyQuote } from '../../../packages/kline-chart.mjs'
+
 import { IChartingLibraryWidget } from '@/libs/charting_library'
 import mitt from '@/utils/mitt'
 import { request } from '@/utils/request'
@@ -152,86 +154,27 @@ class KlineStore {
     }
   }
 
-  // 更新最后一条k线段
+  chartSeries = ''
+  chartBuckets = []
+  calendarRefreshAfter = 0
+
   @action
-  updateBar = (socketData, currentSymbol) => {
-    let newLastBar
-    const precision = currentSymbol.precision
-    const lastBar = this.lastbar
-    if (!lastBar.time) return
-    let resolution = currentSymbol.resolution
-
-    const refreshResolution = ['1'].includes(resolution) // 1/5/15分钟k线以当前时间为基准(服务器推送的时间会有几秒不等延迟)，其他以服务器时间为基准
-    // const serverTime = refreshResolution ? Date.now() / 1000 : socketData?.priceData?.id / 1000 // 服务器返回的时间戳
-    const serverTime = socketData?.priceData?.id / 1000 // 服务器返回的时间戳
-
-    let rounded = serverTime
-    const bid = socketData?.priceData?.buy // 买盘卖价（相对于买价是低价） 没有加点差的价格 历史k线也是没有加点差的
-
-    if (!resolution) return
-
-    if (!isNaN(resolution) || resolution.includes('D')) {
-      if (resolution.includes('D')) {
-        resolution = 1440
+  updateBar = (socketData, { resolution, precision, symbolInfo }) => {
+    const series = JSON.stringify([symbolInfo.symbol, resolution])
+    if (series !== this.chartSeries) return
+    const timestamp = Number(socketData?.priceData?.id)
+    const last = this.lastbar?.series === series ? this.lastbar : {}
+    if (this.chartBuckets.length && timestamp >= this.chartBuckets.at(-1).end) {
+      if (Date.now() >= this.calendarRefreshAfter) {
+        this.calendarRefreshAfter = Date.now() + 5000
+        this.forceRefreshKlineData()
       }
-      const coeff = resolution * 60
-      rounded = Math.floor(serverTime / coeff) * coeff // 确保时间戳被正确舍入到对应的时间段
-    } else if (resolution.includes('W')) {
-      rounded =
-        dayjs(serverTime * 1000)
-          .day(0) // 将时间舍入到该周的开始（星期天的凌晨 12 点）
-          .hour(0)
-          .minute(0)
-          .second(0)
-          .millisecond(0)
-          .valueOf() / 1000
-    } else if (resolution.includes('M')) {
-      rounded =
-        dayjs(serverTime * 1000)
-          .date(1) // 将时间舍入到该月的第一天的凌晨 12 点
-          .hour(0)
-          .minute(0)
-          .second(0)
-          .millisecond(0)
-          .valueOf() / 1000
+      return
     }
-    const lastBarSec = lastBar.time / 1000
-
-    if (rounded > lastBarSec) {
-      const currentTime = rounded * 1000
-      const currentOpenPrice = NP.round(bid, precision) // 当前行情价格作为开盘价格
-      const lastBarOpenPrice = NP.round(lastBar.close, precision) // 上一根k线的收盘价格作为开盘价格
-
-      let open = 0
-      if (resolution === '1') {
-        // 1分钟K线 11:30收盘 13:30开盘 这种间隔大于1分钟的 则当前画的这根k线开盘价取这一刻的价格
-        // 如果是连续的则当前画的这根k线开盘价取上一根k线的收盘价
-        open = Math.abs(currentTime - lastBar.time) / 1000 === 60 ? lastBarOpenPrice : currentOpenPrice
-      } else {
-        open = NP.round(lastBar.open, precision)
-      }
-      newLastBar = {
-        time: currentTime,
-        open: currentOpenPrice, // 使用当前行情价格作为开盘价
-        high: NP.round(bid, precision),
-        low: NP.round(bid, precision),
-        close: NP.round(bid, precision)
-      }
-
-      // log('新建k线', newLastBar)
-    } else {
-      newLastBar = {
-        time: lastBar.time,
-        open: lastBar.open,
-        high: NP.round(Math.max(lastBar.high, bid), precision),
-        low: NP.round(Math.min(lastBar.low, bid), precision),
-        close: NP.round(bid, precision)
-      }
-      // log('更新k线', newLastBar)
-    }
-
-    return newLastBar
+    const bar = applyQuote(last, resolution, this.chartBuckets, timestamp, NP.round(socketData?.priceData?.buy, precision))
+    if (bar) return { ...bar, series }
   }
+
   /**
    *通过http获取k线历史数据
    * @param symbolInfo 品种信息
@@ -284,6 +227,7 @@ class KlineStore {
       const res = await request('/api/trade-market/marketApi/kline/symbol/klineList', {
         params: {
           symbol: symbolInfo.symbol, // 品种
+          chart: true,
           first: firstDataRequest, // 标识是否首次请求
           current: 1,
           size: isPCByWidth() ? 500 : 200, // 条数
@@ -298,12 +242,21 @@ class KlineStore {
             this.loading = false
           })
         })
-      const list = res?.data || []
+      const series = JSON.stringify([symbolInfo.symbol, resolution])
+      if (firstDataRequest && res?.data && symbolInfo.symbol === this.activeSymbolInfo.symbolInfo?.symbol &&
+          resolution === this.activeSymbolInfo.resolution) {
+        runInAction(() => {
+          this.chartSeries = series
+          this.chartBuckets = res.data.buckets
+          this.calendarRefreshAfter = 0
+        })
+      }
+      const list = res?.data?.bars || []
       if (list?.length) {
         const bars = list
           .map((item) => {
             // 时间,开,高,低,收
-            const [klineTime, open, high, low, close] = (item || '').split(',')
+            const [klineTime, open, high, low, close, chartTime] = (item || '').split(',')
             const timeStamp = Number(klineTime)
             return {
               open: NP.round(open, precision),
@@ -311,9 +264,9 @@ class KlineStore {
               high: NP.round(high, precision),
               low: NP.round(low, precision),
               // volume: NP.round(vol, precision),
-              // 月线数据需要加8小时 否则时间会显示上个月，少一个月
-              time: resolution.includes('M') ? timeStamp + 8 * 60 * 60 * 1000 : timeStamp,
-              klineTime,
+              time: Number(chartTime),
+              klineTime: timeStamp,
+              series,
               mytime: dayjs(timeStamp).format('YYYY-MM-DD HH:mm:ss')
             }
           })
@@ -330,8 +283,7 @@ class KlineStore {
       }
     } catch (err) {
       console.log(err)
-      // 请求加载出问题返回上一次有数据的
-      return this.bars || []
+      return []
     }
   }
   // datafeed getBars回调处理
@@ -345,39 +297,23 @@ class KlineStore {
       this.datafeedBarCallbackObj = obj
     })
 
-    // 首次请求
-    if (firstDataRequest) {
-      this.getHttpHistoryBars(symbolInfo, resolution, from, to, countBack, firstDataRequest).then((bars) => {
-        if (bars?.length) {
-          this.datafeedBarCallbackObj.onHistoryCallback(bars, { noData: false })
-          runInAction(() => {
-            const lastbar = bars.at(-1) // 最后一个数据
-            // this.lastBarTime = bars[0]?.time / 1000 - 8 * 60 * 60 // 记录最后一次时间，用于作为请求k线的截止时间
-            this.lastBarTime = bars[0]?.time / 1000
-            this.lastbar = lastbar
-          })
-        } else {
-          this.datafeedBarCallbackObj.onHistoryCallback(bars, { noData: true })
-        }
+    const end = firstDataRequest ? to : this.lastBarTime
+    this.getHttpHistoryBars(symbolInfo, resolution, from, end, countBack, firstDataRequest).then(bars => {
+      if (this.activeSymbolInfo.symbolInfo?.symbol !== symbolInfo.symbol || this.activeSymbolInfo.resolution !== resolution) {
+        obj.onHistoryCallback([], { noData: true })
+        return
+      }
+      const cursor = bars?.[0]?.klineTime / 1000
+      if (!bars?.length || (!firstDataRequest && cursor === this.lastBarTime)) {
+        obj.onHistoryCallback([], { noData: true })
+        return
+      }
+      runInAction(() => {
+        this.lastBarTime = cursor
+        if (firstDataRequest) this.lastbar = bars.at(-1)
       })
-    } else {
-      this.getHttpHistoryBars(symbolInfo, resolution, from, this.lastBarTime, countBack, firstDataRequest).then((bars) => {
-        if (bars?.length) {
-          // if (this.lastBarTime === bars[0]?.time / 1000 - 8 * 60 * 60) {
-          if (this.lastBarTime === bars[0]?.time / 1000) {
-            this.datafeedBarCallbackObj.onHistoryCallback([], { noData: true })
-          } else if (bars.length) {
-            this.datafeedBarCallbackObj.onHistoryCallback(bars, { noData: false })
-          }
-          runInAction(() => {
-            // this.lastBarTime = bars[0]?.time / 1000 - 8 * 60 * 60 // 记录最后一次时间，用于作为请求k线的截止时间
-            this.lastBarTime = bars[0]?.time / 1000
-          })
-        } else {
-          this.datafeedBarCallbackObj.onHistoryCallback(bars, { noData: true })
-        }
-      })
-    }
+      obj.onHistoryCallback(bars, { noData: false })
+    })
   }
 
   // 记录tvWidget初始化实例

@@ -53,10 +53,10 @@ GET /api/trade-core/coreApi/symbols/symbol/detail
 TradingView Datafeed 的 `getBars` 方法通过 `trade-market` 获取历史 OHLC 数据：
 
 ```text
-GET /api/trade-market/marketApi/kline/symbol/klineList
+GET /api/trade-market/marketApi/kline/symbol/klineList?chart=true
 ```
 
-请求参数包含品种、周期、时间范围、账户组和数据源等信息。后端可从 Redis 和数据库读取历史 K 线，并补充当前分钟行情。
+请求按品种、周期、数量和截止时间分页。响应 bars 包含原始桶起点、OHLC 和图表显示时间，buckets 提供实时行情的周期边界。日、周、月的标签取品种交易日期的 UTC 零点。分页使用原始桶起点。原 klineList 接口继续提供五列行情。
 
 相关实现：
 

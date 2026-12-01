@@ -8,7 +8,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.trade.market.service.IKlineService;
 import org.trade.market.util.MinuteBars;
-import org.trade.market.vo.SaveKlineVO;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import org.springblade.core.redis.lock.RedisLockClient;
@@ -48,8 +47,7 @@ public class CountKlineCron {
                 if (minute >= end) continue;
                 List<Object> prices = redis.getListOps().range(key, 0, -1);
                 if (prices == null || prices.isEmpty()) continue;
-                SaveKlineVO bar = MinuteBars.aggregate(minute, prices);
-                service.updateAllKline(symbol, minute, bar.getHigh(), bar.getOpen(), bar.getLow(), bar.getClose());
+                service.mergeTicks(symbol, MinuteBars.aggregate(minute, prices));
                 // 读取后有迟到追加时保留整个列表重算，不能先保存快照再直接 DEL 丢掉尾部。
                 redis.getStringRedisTemplate().execute(DELETE_UNCHANGED, List.of(key), Integer.toString(prices.size()));
             } catch (Exception failure) {

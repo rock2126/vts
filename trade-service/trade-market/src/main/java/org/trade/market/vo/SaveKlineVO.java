@@ -1,7 +1,6 @@
 package org.trade.market.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -12,11 +11,22 @@ import java.math.BigDecimal;
  * 保存K线
  */
 @Data
-@AllArgsConstructor
 @NoArgsConstructor
 @Schema(description = "保存K线")
 public class SaveKlineVO implements Serializable {
 	private static final long serialVersionUID = 1L;
+
+    public SaveKlineVO(Long timestamp, BigDecimal open, BigDecimal high, BigDecimal low, BigDecimal close) {
+        this.timestamp = timestamp;
+        this.open = open;
+        this.high = high;
+        this.low = low;
+        this.close = close;
+    }
+
+    /** 本地 tick 的时间边界；外部 OHLC 和升级前的纯价格列表可能缺少该信息。 */
+    private Long firstTick;
+    private Long lastTick;
 
 	/** 时间戳 */
 	@Schema(description = "时间戳")

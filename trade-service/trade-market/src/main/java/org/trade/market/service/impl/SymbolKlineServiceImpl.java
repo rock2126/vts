@@ -93,13 +93,7 @@ public class SymbolKlineServiceImpl extends ServiceImpl<SymbolKlineMapper, Symbo
 	 */
 	@Override
 	public SymbolKlineEntity queryLastKline(String symbol, String klineType) {
-		QueryWrapper<SymbolKlineEntity> lastSymbolKlineQW = new QueryWrapper<>();
-		lastSymbolKlineQW.eq("symbol", symbol);
-		lastSymbolKlineQW.eq("kline_type", klineType);
-		lastSymbolKlineQW.orderByDesc("kline_time");
-		lastSymbolKlineQW.last("LIMIT 1");
-		SymbolKlineEntity lastSymbolKline = super.getOne(lastSymbolKlineQW);
-		return lastSymbolKline;
+		return baseMapper.latestBar(symbol, klineType);
 	}
 
 	/**

@@ -43,6 +43,7 @@ class KlineMigrationsTest(unittest.TestCase):
         for _ in range(2):
             self.migrate("calendar_test", "20261130_kline_repair.sql")
             self.migrate("calendar_test", "20261130_mt5_history.sql")
+            self.migrate("calendar_test", "20261201_kline_tick_bounds.sql")
         self.sql("""USE calendar_test;
 INSERT INTO market_symbol_kline(symbol,kline_type,kline_time,`open`,high,low,`close`) VALUES
 ('LEGACY','1week',1795968000000,42,42,42,42),

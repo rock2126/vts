@@ -165,7 +165,7 @@ public class MarketServiceImpl implements IMarketService {
 												if (isSavePrice) {
 													savePrice(symbol, timestamp, firstBid, firstAsk, datasource, dsSymbol, dsTime, PriceDiscardReasonEnum.NORMAL);
 													// 存储1分钟价格到redis, 用于统计1分钟K线
-													bladeRedis.getListOps().rightPush(RedisKey.MARKET_PRICE_1MIN + ":" + symbol + ":" + KlineUtil.convertKlineTypeTime(timestamp, KlineTypeEnum.MIN1.getCode()), firstBid);
+													bladeRedis.getListOps().rightPush(RedisKey.MARKET_PRICE_1MIN + ":" + symbol + ":" + KlineUtil.convertKlineTypeTime(timestamp, KlineTypeEnum.MIN1.getCode()), timestamp + "|" + firstBid.toPlainString());
 													Object[] savePrice = {timestamp, newSavePrice};
 													StaticCacheInfo.lastSymbolSaveMap.put(symbol, savePrice);
 												}
