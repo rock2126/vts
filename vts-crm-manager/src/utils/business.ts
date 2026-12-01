@@ -19,6 +19,7 @@ export function transformTradeTimeSubmit(arr: any[]) {
     result[weekDay] = {
       // 是否启动独立时间段
       isAlone: item.isAlone,
+      ...(item.timeZone ? { timeZone: item.timeZone } : {}),
       // 交易时间
       trade: groupBy(item.trade, 2).map((v: any) => ({
         start: v[0],
@@ -43,6 +44,7 @@ export function transformTradeTimeShow(conf: any) {
     result.push({
       // 星期
       weekDay: key,
+      timeZone: conf[key]?.timeZone,
       // 是否启动独立时间段
       isAlone: conf[key]?.isAlone,
       // 交易时间

@@ -151,7 +151,7 @@ function Futures({ trigger, style }: IProps) {
             <div className="pt-5">
               <div className="py-4 text-xl font-pf-bold text-primary">
                 <FormattedMessage id="mt.jiaoyishijian" />
-                <span className="text-base">（GMT+8）</span>
+                <span className="text-base">（{tradeTimeConf?.[0]?.timeZone || 'GMT+8'}）</span>
               </div>
               <div className="grid gap-y-4 grid-cols-3 max-h-[268px] overflow-y-auto">
                 {tradeTimeConf.map((item: any, idx: number) => (

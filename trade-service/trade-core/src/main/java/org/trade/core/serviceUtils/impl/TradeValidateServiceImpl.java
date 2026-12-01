@@ -127,7 +127,9 @@ public class TradeValidateServiceImpl implements ITradeValidateService {
 		// 判断最大最小交易量限制
 		Assert.isTrue(
 			orderCreate.getOrderVolume().compareTo(symbolConf.getMaxTrade()) <= 0
-				&& orderCreate.getOrderVolume().compareTo(symbolConf.getMinTrade()) >= 0,
+				&& orderCreate.getOrderVolume().compareTo(symbolConf.getMinTrade()) >= 0
+				&& (symbolConf.getTradeStep() == null || symbolConf.getTradeStep().signum() <= 0
+					|| orderCreate.getOrderVolume().subtract(symbolConf.getMinTrade()).remainder(symbolConf.getTradeStep()).signum() == 0),
 			I18nUtil.language("core.order_volumn_min_max_limit")
 		);
 
@@ -136,7 +138,7 @@ public class TradeValidateServiceImpl implements ITradeValidateService {
 
 		totalVolume = totalVolume.add(orderCreate.getOrderVolume());
 		//交易量限制
-		Assert.isTrue(totalVolume.compareTo(symbolConf.getTradeLimit()) <= 0, I18nUtil.language("core.account_trade_volumn_limit"));
+		Assert.isTrue(symbolConf.getTradeLimit().signum() == 0 || totalVolume.compareTo(symbolConf.getTradeLimit()) <= 0, I18nUtil.language("core.account_trade_volumn_limit"));
 		// 名义价值限制
 		BigDecimal totalNominal = tradeService.tradeAmount(symbolConf.getContractSize(), priceJson.getBigDecimal("sell"), totalVolume, symbolConf.getProfitCurrency());
 		Assert.isTrue(totalNominal.compareTo(symbolConf.getNominalValue()) <= 0, I18nUtil.language("core.max_nominal_limit"));

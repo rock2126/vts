@@ -25,6 +25,7 @@ import { push } from '@/utils/navigator'
 import { STORAGE_GET_CONF_INFO, STORAGE_SET_CONF_INFO } from '@/utils/storage'
 import { covertProfit, getCurrentQuote } from '@/utils/wsUtil'
 
+import { sessionClock } from '../../../packages/trading-session.mjs'
 import klineStore from './kline'
 import ws from './ws'
 import { IPositionListSymbolCalcInfo, MarginReteInfo } from './ws.types'
@@ -688,9 +689,8 @@ class TradeStore {
     const symbolInfo = this.getActiveSymbolInfo(symbol)
     const tradeTimeConf = symbolInfo?.symbolConf?.tradeTimeConf || []
 
-    const now = new Date()
-    const currentDay = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'][now.getDay()]
-    const currentMinutes = now.getHours() * 60 + now.getMinutes()
+    const zone = Array.isArray(tradeTimeConf) && tradeTimeConf.find((day: any) => day.timeZone)?.timeZone
+    const { day: currentDay, minute: currentMinutes } = sessionClock(new Date(), zone)
 
     if (Array.isArray(tradeTimeConf) && tradeTimeConf.length) {
       const dayConfig = tradeTimeConf.find((config: any) => config.weekDay === currentDay)
@@ -700,7 +700,7 @@ class TradeStore {
       for (let i = 0; i < dayConfig.trade.length; i += 2) {
         const start = dayConfig.trade[i]
         const end = dayConfig.trade[i + 1]
-        if (currentMinutes >= start && currentMinutes <= end) {
+        if (currentMinutes >= start && (zone ? currentMinutes < end : currentMinutes <= end)) {
           return true
         }
       }

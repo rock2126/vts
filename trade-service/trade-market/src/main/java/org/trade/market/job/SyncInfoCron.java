@@ -91,7 +91,7 @@ public class SyncInfoCron {
 					String symbolConfStr = (String) confEntries.get(key);
 					JSONObject symbolConfJson = JSONObject.parseObject(symbolConfStr);
 					JSONObject tradeTimeConf = symbolConfJson.getJSONObject("tradeTimeConf");
-					Boolean tradingTimeValidate = TradeValidateUtils.tradingTimeValidate(tradeTimeConf);
+					Boolean tradingTimeValidate = TradeValidateUtils.sessionOpen(tradeTimeConf, true, java.time.Instant.now());
 
 					// 假期（查询假期缓存信息，判断是否在假期内）
 					Boolean holidayValidate = true;
@@ -108,7 +108,7 @@ public class SyncInfoCron {
 							endTime = endTime.withYear(nowTime.getYear());
 						}
 						boolean isWithinRange = nowTime.isAfter(startTime) && nowTime.isBefore(endTime); // 判断当前时间是否在时间段内
-						holidayValidate = !isWithinRange;
+						if (isWithinRange) { holidayValidate = false; break; }
 					}
 					priceTimeOnOffNew.put(symbol, tradingTimeValidate && holidayValidate);
 				} catch (Exception e) {

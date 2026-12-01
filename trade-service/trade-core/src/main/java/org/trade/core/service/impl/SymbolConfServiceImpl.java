@@ -74,6 +74,8 @@ public class SymbolConfServiceImpl extends ServiceImpl<SymbolConfMapper, SymbolC
 				log.info("【{}】转换时区前：{}", symbolConf.getId(), tradeTimeConf);
 				if (tradeTimeConf != null) {
 					JSONObject tradeTimeJson = JSON.parseObject(tradeTimeConf);
+					// 带交易时区的时段由时区规则自动切换夏令时。
+					if (tradeTimeJson.getJSONObject("MONDAY") != null && tradeTimeJson.getJSONObject("MONDAY").containsKey("timeZone")) continue;
 					for (String key : tradeTimeJson.keySet()) {
 						JSONObject weekJson = tradeTimeJson.getJSONObject(key);
 						if (weekJson.containsKey("price")) {

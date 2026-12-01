@@ -20,6 +20,7 @@ import org.trade.core.service.ISymbolsService;
 import org.trade.core.serviceUtils.IRedisService;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -394,7 +395,10 @@ public class MarginServiceImpl implements IMarginService {
 				BigDecimal leverageMargin = BigDecimal.ZERO;
 				// 收取单边最大
 				JSONObject leverageJson = marginConf.getJSONObject(marginConf.getString("mode"));
-				if (leverageJson.containsKey("is_unilateral") && leverageJson.getBoolean("is_unilateral"))
+				if (leverageJson.getBooleanValue("zero_hedged_margin"))
+                    leverageMargin = uncoveredMargin(symbolJson.getBigDecimal("buyVolume"), symbolBuyMargin,
+                        symbolJson.getBigDecimal("sellVolume"), symbolSellMargin);
+                else if (leverageJson.containsKey("is_unilateral") && leverageJson.getBoolean("is_unilateral"))
 					leverageMargin = symbolBuyMargin.compareTo(symbolSellMargin) >= 0 ? symbolBuyMargin : symbolSellMargin;
 				else
 					leverageMargin = symbolBuyMargin.add(symbolSellMargin);
@@ -404,6 +408,15 @@ public class MarginServiceImpl implements IMarginService {
 		}
 		return margin;
 	}
+
+    // 券商锁仓保证金为零时，仅对净敞口按较大一侧的每手平均保证金计提。
+    static BigDecimal uncoveredMargin(BigDecimal buyVolume, BigDecimal buyMargin, BigDecimal sellVolume, BigDecimal sellMargin) {
+        int side = buyVolume.compareTo(sellVolume);
+        if (side == 0) return BigDecimal.ZERO;
+        BigDecimal largerVolume = side > 0 ? buyVolume : sellVolume;
+        BigDecimal largerMargin = side > 0 ? buyMargin : sellMargin;
+        return largerMargin.multiply(buyVolume.subtract(sellVolume).abs()).divide(largerVolume, 8, RoundingMode.DOWN);
+    }
 
 	/**
 	 * 【固定保证金】

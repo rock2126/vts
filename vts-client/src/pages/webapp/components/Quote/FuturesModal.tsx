@@ -134,7 +134,7 @@ function FuturesModal({ trigger }: IProps, ref: ForwardedRef<FuturesModalRef>) {
 
           <View className={cn('mt-3 mb-4')}>
             <Text size="base" weight="medium">
-              {intl.formatMessage({ id: 'pages.trade.Fetures Trade Time' })}(GMT+8)
+              {intl.formatMessage({ id: 'pages.trade.Fetures Trade Time' })}({tradeTimeConf?.[0]?.timeZone || 'GMT+8'})
             </Text>
           </View>
           {tradeTimeConf?.length > 0 &&
