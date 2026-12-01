@@ -9,6 +9,7 @@ import ProFormSelect from '@/components/Admin/Form/ProFormSelect'
 import FormText from '@/components/Admin/Form/ProFormText'
 import Modal from '@/components/Admin/Modal'
 import Button from '@/components/Base/Button'
+import StoredImage from '@/components/Base/StoredImage'
 import { getEnum } from '@/constants/enum'
 import { getEnv } from '@/env'
 import { getClientGroupList } from '@/services/api/crm/customerGroup'
@@ -180,7 +181,7 @@ export default forwardRef(({ style, onFieldsChange, onValuesChange, initialValue
                       title={<FormattedMessage id="mt.yulantupian" />}
                       trigger={
                         <div className="mr-2 cursor-pointer" key={idx}>
-                          <img src={`${imgDomain}/${item}`} width={196} height={124} />
+                          <StoredImage src={`${imgDomain.replace(/\/$/, '')}/${item}`} width={196} height={124} />
                         </div>
                       }
                       key={idx}
@@ -188,7 +189,7 @@ export default forwardRef(({ style, onFieldsChange, onValuesChange, initialValue
                       footer={null}
                       maskClosable
                     >
-                      <img src={`${imgDomain}/${item}`} className="w-full h-full rounded-xl" />
+                      <StoredImage src={`${imgDomain.replace(/\/$/, '')}/${item}`} className="w-full h-full rounded-xl" />
                     </Modal>
                   )
                 })}

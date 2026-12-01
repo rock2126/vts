@@ -42,12 +42,16 @@ export default function CryptoDepositPaymentStep({
   const t = (id: string, fallback: string, values?: Record<string, any>) =>
     intl.formatMessage({ id: `mt.${id}`, defaultMessage: fallback }, values)
   const active = networks.find((m) => paymentMethodId(m) === selected)
+  const displayAmount = (value: unknown) =>
+    value === null || value === undefined || !Number.isFinite(Number(value))
+      ? '—'
+      : formatNum(value, { precision: Math.max(2, Math.min(6, String(Number(value)).split('.')[1]?.length || 0)) })
   return (
     <>
       <div className="flex flex-wrap gap-4 items-start justify-between rounded-xl border border-gray-150 bg-white p-6 mb-6">
         <div>
           <div className="text-secondary mb-2">{t('paymentOrderAmount', 'Order amount')}</div>
-          <div className="text-3xl font-semibold">{formatNum(amount, { precision: 6 })} USD</div>
+          <div className="text-3xl font-semibold">{displayAmount(order?.baseOrderAmount ?? amount)} USD</div>
         </div>
         <div className="text-right text-sm">
           <div className="text-secondary break-all">{order?.orderNo || '—'}</div>
@@ -80,6 +84,17 @@ export default function CryptoDepositPaymentStep({
           </Button>
         ))}
       </div>
+      {networks
+        .filter((network) => !acceptsDepositAmount(network, amount))
+        .map((network) => (
+          <div className="text-secondary text-sm mb-4" key={`limit-${paymentMethodId(network)}`}>
+            {t('paymentNetworkDisabled', '{network} requires {min}–{max} USD. Edit the amount to use this network.', {
+              network: paymentNetworkName(network),
+              min: displayAmount(network.singleAmountMin),
+              max: displayAmount(network.singleAmountMax)
+            })}
+          </div>
+        ))}
       {loading && (
         <div className="text-center py-16">
           <Spin />
@@ -100,7 +115,7 @@ export default function CryptoDepositPaymentStep({
             <div className="min-w-0">
               <div className="text-secondary mb-3">{t('paymentSend', 'Send exactly')}</div>
               <div className="text-3xl font-semibold mb-5">
-                {formatNum(order.orderAmount, { precision: 6 })} <span className="text-lg">{asset}</span>
+                {displayAmount(order.orderAmount)} <span className="text-lg">{asset}</span>
               </div>
               <div className="border border-gray-150 rounded-xl p-4 break-all">
                 <div className="text-secondary text-sm mb-2">
@@ -128,11 +143,11 @@ export default function CryptoDepositPaymentStep({
               <dt className="text-secondary">
                 <FormattedMessage id="mt.shouxufei" />
               </dt>
-              <dd>{formatNum(order.baseHandlingFee, { precision: 6 })} USD</dd>
+              <dd>{displayAmount(order.baseHandlingFee)} USD</dd>
             </div>
             <div className="flex justify-between gap-4">
               <dt className="text-secondary">{t('paymentEstimatedCredit', 'Estimated account credit')}</dt>
-              <dd>{formatNum(order.baseOrderAmount, { precision: 6 })} USD</dd>
+              <dd>{displayAmount(order.baseOrderAmount)} USD</dd>
             </div>
           </dl>
           <Alert
@@ -149,7 +164,7 @@ export default function CryptoDepositPaymentStep({
               className="mt-4"
               type="success"
               showIcon
-              message={`${t('paymentReceived', 'Deposit received')} · ${formatNum(order.baseReceiptAmount, { precision: 6 })} USD`}
+              message={`${t('paymentReceived', 'Deposit received')} · ${displayAmount(order.baseReceiptAmount)} USD`}
             />
           )}
           {(remaining <= 0 || status === 'FAIL') && status !== 'SUCCESS' && (

@@ -100,10 +100,43 @@ def configure_payment_channels(container, database):
     print("Default payment channel icons configured; custom icons preserved")
 
 
+def configure_upload_storage(container, database, bucket, access_key, secret_key):
+    """Align only the bundled local MinIO row; do not modify custom OSS providers."""
+    if not re.fullmatch(r"[A-Za-z0-9_]+", database):
+        raise ValueError("Invalid MySQL database name")
+    def literal(value):
+        return "CONVERT(0x" + value.encode().hex() + " USING utf8mb4)"
+    sql = (
+        "UPDATE blade_oss SET endpoint='http://vts-minio:9000',"
+        "transform_endpoint='http://localhost:8080',bucket_name=" + literal(bucket)
+        + ",access_key=" + literal(access_key) + ",secret_key=" + literal(secret_key)
+        + ",update_time=NOW() WHERE id=1132486733992468482 AND category=1 AND oss_code='minio'"
+        " AND endpoint IN ('http://127.0.0.1:9000','http://localhost:9000','http://vts-minio:9000');"
+    )
+    subprocess.run(
+        ["docker", "exec", "-i", container, "sh", "-c",
+         'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql -uroot "$1"', "sh", database],
+        input=sql.encode(), check=True, stdout=subprocess.DEVNULL,
+    )
+    # The OSS row is cached in Redis and in the resource process. Invalidate only this tenant's OSS entry.
+    config = json.loads(subprocess.check_output(["docker", "inspect", "vts-redis"]))[0]["Config"]
+    args = config.get("Cmd", [])
+    redis = ["docker", "exec"]
+    if "--requirepass" in args:
+        redis += ["-e", "REDISCLI_AUTH=" + args[args.index("--requirepass") + 1]]
+    redis += ["vts-redis", "redis-cli", "--raw"]
+    subprocess.run(redis + ["DEL", "000000:blade:resource::oss:code:000000"],
+                   check=True, stdout=subprocess.DEVNULL)
+    subprocess.run(["docker", "restart", "blade-resource"], check=True, stdout=subprocess.DEVNULL)
+    print("Local upload storage configured; blade-resource restarted to refresh its OSS client")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--configure-payment-channels", action="store_true",
                         help="Apply payment icon defaults to the local MySQL container after upload")
+    parser.add_argument("--configure-upload-storage", action="store_true",
+                        help="Align the bundled local OSS row with MinIO and restart blade-resource")
     parser.add_argument("--mysql-container", default="vts-mysql")
     parser.add_argument("--mysql-database", default="bladex")
     args = parser.parse_args()
@@ -122,6 +155,10 @@ def main():
     print("Uploaded icons: " + json.dumps(counts, ensure_ascii=False))
     if args.configure_payment_channels:
         configure_payment_channels(args.mysql_container, args.mysql_database)
+    if args.configure_upload_storage:
+        configure_upload_storage(args.mysql_container, args.mysql_database, bucket,
+                                 os.getenv("VTS_MINIO_ACCESS_KEY", "minioadmin"),
+                                 os.getenv("VTS_MINIO_SECRET_KEY", "minioadmin"))
     print("Verify payment icons at http://localhost:8080/trade/upload/payment/bank.svg")
 
 

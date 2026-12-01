@@ -3,6 +3,7 @@ import { FormattedMessage, useIntl } from '@umijs/max'
 import { FormInstance, Modal } from 'antd'
 import React, { forwardRef, useEffect, useImperativeHandle, useState } from 'react'
 
+import StoredImage from '@/components/Base/StoredImage'
 import { getEnv } from '@/env'
 import { cn } from '@/utils/cn'
 import { message } from '@/utils/message'
@@ -291,7 +292,7 @@ export default forwardRef(
               handleChoose()
             }}
           >
-            {fileUrl && <img className="w-full h-full rounded-full" src={fileUrl} style={{ width, height }} />}
+            {fileUrl && <StoredImage className="w-full h-full rounded-full" src={fileUrl} style={{ width, height }} />}
             {!fileUrl && <div className="w-full h-full rounded-full" style={{ width, height }} />}
             {loading && (
               <div className="loading">
@@ -324,7 +325,7 @@ export default forwardRef(
         </div>
 
         <Modal centered open={previewOpen} maskClosable onCancel={() => setPreviewOpen(false)} footer={null}>
-          <img src={previewImageUrl} className="w-full h-full" />
+          <StoredImage src={previewImageUrl} className="w-full h-full" />
         </Modal>
       </div>
     )

@@ -5,7 +5,6 @@ import { Form, Alert } from 'antd'
 import { FormattedMessage, useIntl, useModel, useSearchParams } from '@umijs/max'
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { observer } from 'mobx-react'
-import Button from '@/components/Base/Button'
 import { stores, useStores } from '@/context/mobxProvider'
 import useDepositAccount from '@/hooks/useDepositAccount'
 import { generateDepositOrder, getDepositOrderDetail } from '@/services/api/wallet'
@@ -31,8 +30,8 @@ function CryptoDepositForm({ methodId, mobile, hideActions, onDisabledChange, on
   const { trade } = useStores()
   const [search] = useSearchParams()
   const initialAccount = useDepositAccount(form, search.get('tradeAccountId'), trade.currentAccountInfo.id, accounts)
-  const amount = Form.useWatch('amount', form)
-  const account = Form.useWatch('toAccountId', form)
+  const amount = Form.useWatch('amount', { form, preserve: true })
+  const account = Form.useWatch('toAccountId', { form, preserve: true })
   const methods = stores.wallet.depositMethods
   const initialMethod = methods.find((m) => paymentMethodId(m) === methodId)
   const [asset, setAsset] = useState(initialMethod?.symbol || 'USDT')
@@ -185,12 +184,9 @@ function CryptoDepositForm({ methodId, mobile, hideActions, onDisabledChange, on
 
   const recordUrl = mobile ? '/app/record/payment?key=deposit' : '/record?key=deposit'
   return (
-    <div className="max-w-[1060px] mx-auto w-full">
+    <div className="max-w-[1060px] w-full">
       <div className="flex items-center justify-between mb-7">
         <Tag className="!px-3 !py-1 !rounded-md !m-0">Crypto · {asset}</Tag>
-        <Button type="text" onClick={() => push(mobile ? '/app/deposit?category=Fiat' : '/deposit?category=Fiat')}>
-          Fiat
-        </Button>
       </div>
       <Steps
         className="!mb-8 max-w-[600px]"
@@ -223,7 +219,7 @@ function CryptoDepositForm({ methodId, mobile, hideActions, onDisabledChange, on
           />
         ) : (
           <CryptoDepositPaymentStep
-            amount={amount}
+            amount={order?.baseOrderAmount ?? amount}
             asset={asset}
             networks={networks}
             selected={selected}

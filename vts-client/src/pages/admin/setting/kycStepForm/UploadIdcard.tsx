@@ -1,3 +1,5 @@
+import { imageUploadRequest } from '@/utils/imageUpload'
+import StoredImage from '@/components/Base/StoredImage'
 import { ProFormText } from '@ant-design/pro-components'
 import { FormattedMessage, useIntl } from '@umijs/max'
 import type { UploadProps } from 'antd'
@@ -6,7 +8,6 @@ import { FormInstance } from 'antd/lib'
 import { useState } from 'react'
 
 import { message } from '@/utils/message'
-import { STORAGE_GET_USER_INFO } from '@/utils/storage'
 
 const { Dragger } = Upload
 
@@ -19,16 +20,12 @@ export default function ({ form }: IProps) {
   const [url, setUrl] = useState('') // 完整地址
   const intl = useIntl()
 
-  const userInfo = STORAGE_GET_USER_INFO() as User.UserInfo
-
   const props: UploadProps = {
     name: 'file',
     multiple: false,
     showUploadList: false,
-    action: '/api/blade-resource/oss/endpoint/put-file',
-    headers: {
-      'Blade-Auth': `${userInfo.token_type} ${userInfo.access_token}`
-    },
+    customRequest: imageUploadRequest,
+
     accept: 'image/png, image/jpeg, image/jpg',
     // beforeUpload: (file) => {
     //   const isLt1MB = file.size / 1024 / 1024 <= 1
@@ -51,7 +48,7 @@ export default function ({ form }: IProps) {
         setUrl(data.link)
         form.setFieldValue('authImgsUrl', data.name)
       } else if (status === 'error') {
-        message.info(`${info.file.name} file upload failed.`)
+        message.info(info.file.error?.message || `${info.file.name} file upload failed.`)
       }
     },
     onDrop(e) {
@@ -76,7 +73,7 @@ export default function ({ form }: IProps) {
         <Dragger {...props}>
           {url ? (
             <div className="flex items-center justify-center">
-              <img src={url} width="auto" height={180} />
+              <StoredImage src={url} width="auto" height={180} />
             </div>
           ) : (
             <div className="flex items-center flex-col justify-center">

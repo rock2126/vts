@@ -51,6 +51,10 @@ python3 -m venv /tmp/vts-minio-icons-venv
 
 `--configure-payment-channels` 会在上传成功后对本地 `vts-mysql / bladex` 执行 `deploy/sql/payment_channel_icons.sql`，为银行和 USDT 入金、出金渠道补齐默认图标，迁移首次手工上传的旧图标路径，保留后台手动配置的其他图标。只需上传文件时省略此参数；其他本地容器或数据库使用 `--mysql-container`、`--mysql-database` 指定。MinIO 连接信息可通过 `VTS_MINIO_URL`、`VTS_MINIO_ACCESS_KEY`、`VTS_MINIO_SECRET_KEY`、`VTS_MINIO_BUCKET` 覆盖，默认沿用本地开发环境配置。
 
+本机图片上传还需补齐数据库中的 OSS 配置：给上述命令加 `--configure-upload-storage`。此选项只修正发布包自带的 MinIO 记录，使用容器地址 `http://vts-minio:9000`、现有 `trade` 桶及传入的 MinIO 密钥，并清理该租户的 OSS 缓存、重启 `blade-resource`。Nacos 默认配置不会覆盖数据库里已启用的旧记录，因此只改 Nacos 仍可能连接到容器自己的 `127.0.0.1:9000`。
+
+上传接口沿用原来的文件名字段，同时记录已有附件表中的上传人。客户端、CRM、代理端的上传预览通过带登录校验的 `/api/blade-resource/oss/endpoint/image` 读取私有对象；客户仅可读取自己的附件，超级管理员可查看本租户附件。无需开放凭证、认证图片所在目录的匿名读取。之前失败生成的空图片项应重新上传。
+
 导入后可打开 `http://localhost:8080/trade/upload/symbol/XAGUSD.png` 和 `http://localhost:8080/trade/upload/payment/bank.svg` 验证。配置变更后执行 `docker compose -p vts -f deploy/docker-compose/docker-compose_dev.yml up -d --no-deps --force-recreate web-trade-system web-trade-crm-manager`，再刷新页面。
 
 ### 开仓手续费与库存费迁移

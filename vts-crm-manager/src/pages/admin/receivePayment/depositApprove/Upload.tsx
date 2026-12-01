@@ -5,9 +5,11 @@ import { Form, Image, Upload } from 'antd'
 import { NamePath } from 'antd-mobile/es/components/form'
 import React, { useEffect, useState } from 'react'
 
+import StoredImage from '@/components/Base/StoredImage'
 import UploadComp from '@/components/Base/Upload'
 import { getUid } from '@/utils'
 import { getSymbolIcon } from '@/utils/business'
+import { storedImageSource } from '@/utils/imageUpload'
 import { message } from '@/utils/message'
 
 type FileType = Parameters<GetProp<UploadProps, 'beforeUpload'>>[0]
@@ -43,15 +45,23 @@ const App: React.FC<IProps> = ({ disabled, label, required, name, initialValues 
   const [fileList, setFileList] = useState<UploadFile[]>([])
 
   useEffect(() => {
-    if (initialValues?.certificateUrl) {
-      setFileList(
-        initialValues.certificateUrl.split(',').map((item) => ({
-          uid: getUid(),
-          name: item,
-          status: 'done',
-          url: getSymbolIcon(item)
-        }))
-      )
+    let cancelled = false
+    const urls: string[] = []
+    const names = initialValues?.certificateUrl?.split(',').filter(Boolean) || []
+    Promise.all(
+      names.map(async (name) => {
+        const source = getSymbolIcon(name)
+        const url = await storedImageSource(source).catch(() => '')
+        if (url.startsWith('blob:')) urls.push(url)
+        return { uid: getUid(), name, status: 'done' as const, url, thumbUrl: url }
+      })
+    ).then((files) => {
+      if (!cancelled) setFileList(files)
+      else urls.forEach((url) => URL.revokeObjectURL(url))
+    })
+    return () => {
+      cancelled = true
+      urls.forEach((url) => URL.revokeObjectURL(url))
     }
   }, [initialValues])
 
@@ -146,7 +156,7 @@ const App: React.FC<IProps> = ({ disabled, label, required, name, initialValues 
         </UploadComp>
       </Form.Item>
       {previewImage && (
-        <Image
+        <StoredImage
           wrapperStyle={{ display: 'none' }}
           preview={{
             visible: previewOpen,

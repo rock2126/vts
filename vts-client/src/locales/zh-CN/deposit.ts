@@ -1,4 +1,5 @@
 export default {
+  'mt.paymentNetworkDisabled': '{network} 充值范围为 {min}–{max} USD，请修改金额后选择该网络。',
   'mt.paymentNoChannels': '暂无可用支付渠道',
   'mt.paymentNetwork': '区块链网络',
   'mt.paymentDepositAmount': '充值金额',

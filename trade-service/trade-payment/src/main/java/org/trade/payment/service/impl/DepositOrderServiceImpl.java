@@ -472,7 +472,7 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 	@RedisLock(value = PaymentLockConstant.USER_PAYMENT_CODE, param = "#channelConfigEntity.id")
 	private ReceiveResource getReceiveResource(ChannelConfigEntity channelConfigEntity, DepositOrderEntity depositOrderEntity) {
 		List<ReceiveResource> receiveResources = receiveResourceService.getByChannelId(channelConfigEntity.getId(), null);
-		Assert.isTrue(!CollectionUtils.isEmpty(receiveResources), I18nUtil.language("payment.channel_error"));
+		Assert.isTrue(!CollectionUtils.isEmpty(receiveResources), I18nUtil.language("payment.receiving_account_missing"));
 		Set<Long> checkedIds = new HashSet<>(); // 存储已检查的资源 ID
 		Boolean foundValidResource = false;
 		while (!foundValidResource) {

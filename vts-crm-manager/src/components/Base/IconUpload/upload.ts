@@ -1,17 +1,3 @@
-import { fileUpload } from '@/services/api/common'
+import { uploadImage } from '@/utils/imageUpload'
 
-export const upload = async ({ file, module, fileType }: any) => {
-  return new Promise(async (resolve, reject) => {
-    let form = new FormData()
-    // form.append('token', '');
-    form.append('file', file)
-
-    try {
-      // 上传地址
-      let res = await fileUpload({ file })
-      resolve(res)
-    } catch (e) {
-      reject(e)
-    }
-  })
-}
+export const upload = async ({ file }: { file: Blob }) => ({ data: await uploadImage(file) })

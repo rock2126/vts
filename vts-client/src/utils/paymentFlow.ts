@@ -17,7 +17,12 @@ export const paymentGroups = (methods: Wallet.fundsMethodPageListItem[], crypto:
   return Array.from(groups.values())
 }
 
-export const validDepositAmount = (value: unknown) => /^\d+(\.\d{1,6})?$/.test(String(value ?? '')) && Number(value) > 0
+export const validDepositAmount = (value: unknown) => {
+  const raw = String(value ?? '')
+  if (!/^\d+(\.\d+)?$/.test(raw) || !Number.isFinite(Number(raw)) || Number(raw) <= 0) return false
+  // Database decimals include eight places; trailing zeros do not increase payment precision.
+  return (raw.split('.')[1] || '').replace(/0+$/, '').length <= 6
+}
 
 export const acceptsDepositAmount = (method: Wallet.fundsMethodPageListItem, value: unknown) =>
   validDepositAmount(value) &&

@@ -1,14 +1,15 @@
+import { imageUploadRequest } from '@/utils/imageUpload'
+import StoredImage from '@/components/Base/StoredImage'
 import './index.less'
 
 import { ProFormText } from '@ant-design/pro-components'
 import { FormattedMessage, useIntl } from '@umijs/max'
 import type { UploadProps } from 'antd'
-import { Image, Upload } from 'antd'
+import { Upload } from 'antd'
 import { useState } from 'react'
 
 import { getEnv } from '@/env'
 import { message } from '@/utils/message'
-import { STORAGE_GET_USER_INFO } from '@/utils/storage'
 
 const { Dragger } = Upload
 
@@ -22,16 +23,13 @@ export default function ({ setImgs, imgs }: IProps) {
   const [url, setUrl] = useState('') // 完整地址
   const intl = useIntl()
 
-  const userInfo = STORAGE_GET_USER_INFO() as User.UserInfo
   const props: UploadProps = {
     disabled: imgs.length >= 3,
     name: 'file',
     multiple: false,
     showUploadList: false,
-    action: '/api/blade-resource/oss/endpoint/put-file',
-    headers: {
-      'Blade-Auth': `${userInfo.token_type} ${userInfo.access_token}`
-    },
+    customRequest: imageUploadRequest,
+
     accept: 'image/png, image/jpeg, image/jpg',
     // beforeUpload: (file) => {
     //   const isLt1MB = file.size / 1024 / 1024 <= 1
@@ -55,7 +53,7 @@ export default function ({ setImgs, imgs }: IProps) {
 
         setImgs([...imgs.slice(-2), data.name])
       } else if (status === 'error') {
-        message.info(`${info.file.name} file upload failed.`)
+        message.info(info.file.error?.message || `${info.file.name} file upload failed.`)
       }
     },
     onDrop(e) {
@@ -70,7 +68,7 @@ export default function ({ setImgs, imgs }: IProps) {
       <Dragger {...props}>
         {/* {url ? (
           <div className="flex items-center justify-center">
-            <img src={url} width={390} height={176} />
+            <StoredImage src={url} width={390} height={176} />
           </div>
         ) : ( */}
         <div className="flex items-center justify-center">
@@ -84,9 +82,9 @@ export default function ({ setImgs, imgs }: IProps) {
         {/* )} */}
       </Dragger>
       <div className="flex flex-row gap-[14px] mt-[15px]">
-        {imgs.map((img, index) => (
+        {imgs.filter(Boolean).map((img, index) => (
           <div className="w-[86px] h-[86px] bg-gray-120 rounded-lg relative img-preview" key={index}>
-            <Image
+            <StoredImage
               preview={{
                 destroyOnClose: true
               }}

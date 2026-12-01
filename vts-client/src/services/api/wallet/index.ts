@@ -17,9 +17,10 @@ export async function getFundsMethodPageList(params?: Wallet.fundsMethodPageList
 export async function generateDepositOrder(body: Wallet.GenerateDepositOrderParams) {
   return request<API.Response<Wallet.GenerateDepositOrderResult>>('/api/trade-payment/paymentClient/deposit/create', {
     method: 'POST',
+    noMessage: true,
     data: body,
     replayProtection: true
-  })
+  }).then((response) => ({ ...response, msg: response.msg || (response as { message?: string }).message }))
 }
 
 // /trade-payment/paymentClient/deposit/cancelDepositOrdder
@@ -46,9 +47,10 @@ export async function submitDepositCertificate(body: { id: string; certificateUr
 export async function getDepositOrderDetail(params?: { id?: string; channelId?: string; tradeAccountId?: string }) {
   return request<API.Response<Wallet.GenerateDepositOrderDetailResult>>('/api/trade-payment/paymentClient/deposit/getOrderDetail', {
     method: 'GET',
+    noMessage: true,
     params,
     cryptoData: true
-  })
+  }).then((response) => ({ ...response, msg: response.msg || (response as { message?: string }).message }))
 }
 
 // /trade-payment/paymentClient/withdrawal/getOrderDetail

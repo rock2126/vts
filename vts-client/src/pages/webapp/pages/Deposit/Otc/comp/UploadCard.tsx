@@ -1,3 +1,5 @@
+import { imageUploadRequest } from '@/utils/imageUpload'
+import StoredImage from '@/components/Base/StoredImage'
 // import './index.less'
 
 import { ProFormText } from '@ant-design/pro-components'
@@ -42,10 +44,8 @@ export default function ({ setImgs, imgs }: IProps) {
     name: 'file',
     multiple: false,
     showUploadList: false,
-    action: '/api/blade-resource/oss/endpoint/put-file',
-    headers: {
-      'Blade-Auth': `${userInfo?.token_type || 'Bearer'} ${token}`
-    },
+    customRequest: imageUploadRequest,
+
     accept: 'image/png, image/jpeg, image/jpg',
 
     beforeUpload: (file) => {
@@ -73,7 +73,7 @@ export default function ({ setImgs, imgs }: IProps) {
         onDone(data)
       } else if (status === 'error') {
         console.log('error', info)
-        message.info(`${info.file.name} file upload failed.`)
+        message.info(info.file.error?.message || `${info.file.name} file upload failed.`)
       }
       hideLoading()
     },
@@ -190,10 +190,10 @@ export default function ({ setImgs, imgs }: IProps) {
         <FormattedMessage id="mt.shangchuanzhaopianbuyaochaoguo" values={{ value: '5MB' }} />
       </span>
       <div className="flex flex-row gap-[14px] mt-[15px]">
-        {imgs.map((img, index) => (
+        {imgs.filter(Boolean).map((img, index) => (
           <div className=" w-[102px] h-[102px] md:w-[86px] md:h-[86px] bg-gray-120 relative img-preview" key={index}>
             <div className="w-full h-full overflow-hidden rounded-lg">
-              <Image src={`${getEnv().imgDomain}${img}`} width={isMobileOrIpad ? 102 : 86} height={isMobileOrIpad ? 102 : 86} />
+              <StoredImage src={`${getEnv().imgDomain}${img}`} width={isMobileOrIpad ? 102 : 86} height={isMobileOrIpad ? 102 : 86} />
             </div>
             <div
               onClick={() => {

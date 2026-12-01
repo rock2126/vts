@@ -6,7 +6,15 @@ import { request } from '@/utils/request'
 export async function fileUpload(body: any) {
   return request<API.Response<Common.UploadResult>>('/api/blade-resource/oss/endpoint/put-file', {
     method: 'POST',
-    data: body,
+    noMessage: true,
+    data:
+      body instanceof FormData
+        ? body
+        : (() => {
+            const form = new FormData()
+            form.append('file', body.file)
+            return form
+          })(),
     headers: {
       'Content-Type': 'multipart/form-data'
     }

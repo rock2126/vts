@@ -1,4 +1,5 @@
 export default {
+  'mt.paymentNetworkDisabled': '{network} requires {min}–{max} USD. Edit the amount to use this network.',
   'mt.paymentNoChannels': 'No payment methods are currently available',
   'mt.paymentNetwork': 'Blockchain network',
   'mt.paymentDepositAmount': 'Deposit amount',

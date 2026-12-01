@@ -169,6 +169,7 @@ public class OssEndpoint {
 		try {
 			checkFile(file);
 			BladeFile bladeFile = ossBuilder.template().putFile(file.getOriginalFilename(), file.getInputStream());
+			bladeFile.setAttachId(buildAttach(file.getOriginalFilename(), file.getSize(), bladeFile));
 			return R.data(bladeFile);
 		} catch (Exception e) {
 			e.printStackTrace();
