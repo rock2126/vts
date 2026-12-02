@@ -4,8 +4,6 @@ import java.io.IOException;
 
 class Connection extends SecureSocket
 {
-
-
 	public MT5API QC;
 
 	public Connection(MT5API qc) {

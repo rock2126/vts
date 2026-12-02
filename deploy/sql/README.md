@@ -1,17 +1,14 @@
-# SQL 执行索引
+# 部署 SQL
 
-**新部署统一从 [deploy/database](../database/README.md) 初始化，不按文件名遍历执行本目录。** 当前 OrbStack 的最终结构与基础数据已经整理为一套基线，开发、测试和生产 Compose 使用相同入口。
+新建环境使用 [数据库基线](../database/README.md)。开发、测试和生产共用同一初始化入口，[迁移清单](../database/migrations.tsv) 指定自动执行的 SQL、顺序和校验值。已有数据卷按版本升级。
 
-| 类别 | 文件 | 自动初始化 |
-|---|---|---|
-| 当前完整基线 | `../database/baseline/00-databases.sql`、`10-schema.sql`、`20-seed.sql` | 由唯一入口按版本执行 |
-| 权限修复增量 | `20261201_admin_manager_menu_links.sql` | 已登记版本；清理已记录的失效关联，并保证 admin/manager 的有效数据源菜单关联 |
-| 基线之后的增量 | 仅 `../database/migrations.tsv` 登记的文件 | 按校验值与版本记录执行 |
-| 已纳入基线的结构补丁 | `payment_safety_20261130.sql`、`abook_hedge_migration.sql`、`listener_cache_sync_outbox.sql`、`trade_fee_settlement.sql`、`account_group_commission_policy.sql`、`activity_first_deposit_schema_20261130.sql`、`dev_schema_gaps_20261130.sql`、`20261130_kline_repair.sql`、`20261130_mt5_history.sql` 等 | 不再作为新库补丁链重复导入 |
-| 环境数据修补 | `quote_continuity_20261201.sql`、`mt5_gold_quote_filter_20261130.sql`、`mt5_symbol_mapping_20261130.sql`、`ensure_demo_customer_group.sql`、`retire_obsolete_market_job_20261130.sql` 等 | 不自动执行；当前实际配置已由数据基线保存 |
-| 历史建库/混合变更 | `create_payment.sql`、`vts_update.sql`、`vts_forex_config_data.sql`、`vts_index.sql`、`vts_mysql_id_auto.sql`、`auth.sql` 等 | 留作历史追溯与明确的旧版本升级参考 |
-| 清理/纠正业务记录 | `vts_clear_trade.sql`、`oder_userid_update.sql`、旧 release 的 clear 脚本等 | 禁止加入自动初始化 |
+| 用途 | 入口 |
+|---|---|
+| 新库表结构、基础配置、私密字段注入 | [基线与部署说明](../database/README.md) |
+| 历史 K 线升级及回归测试 | [K 线升级步骤](../../docs/kline-upgrade-20261201.md) |
+| 已有环境切换 Vantage 合约、交易时段或上架美股 | 本目录的三个 `*_opt_in.sql`，按目标环境选择执行 |
+| 支付渠道、收款测试资源与图标 | [支付接入说明](../../docs/cregis-integration.md)、[图标同步工具](../minio_upload_icons.py) |
+| 其他专项运维 | 账户组佣金、费用结算、品种排序及视图、交易时段与节假日、OneZero 数据源、带单评级等脚本按需执行 |
+| Nacos 使用独立 MySQL 存储 | [Nacos 2.3.2 建表脚本](../release-1.1.0/sql/create_nacos_2.3.2.sql) |
 
-未列出的文件默认不自动执行。旧 `docs/sql/mysql/bladex-saber-mysql.sql` 与 `bladex-sword-mysql.sql` 含重复建表、删表及旧种子记录，已从当前 Compose 初始化链移除，不删除历史文件。
-
-已有数据卷先运行只读审计，结构一致后登记版本，再运行增量。不能用重新执行旧初始化 SQL 来升级已有数据库。
+已退役的旧建库、清库和一次性数据纠正脚本可在 Git 历史中查询。

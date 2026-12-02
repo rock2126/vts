@@ -70,7 +70,6 @@ services:
       - ./data/mysql/logs:/var/log/mysql
       - ../database:/opt/vts-database:ro
       - ../database/docker-init.sh:/docker-entrypoint-initdb.d/10-vts-database.sh:ro
-      - ../../deploy/release-1.1.0/sql:/opt/vts-release-sql:ro
       - ../../deploy/sql:/opt/vts-sql:ro
       - ./mysql-init/20-vts-seed.sh:/opt/vts-seed.sh:ro
     healthcheck:

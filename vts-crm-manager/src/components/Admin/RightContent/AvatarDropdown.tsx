@@ -131,7 +131,7 @@ export const AvatarDropdown: React.FC<GlobalHeaderRightProps> = ({ menu, childre
     }
   }, [userId, open])
 
-  const showPersonLog = menuButtons?.some((item) => item.path?.indexOf('/logs') !== -1)
+  const showPersonLog = menuButtons?.some((item) => item.code === 'logs:personal')
 
   const menuItems = [
     ...(menu

@@ -8,6 +8,7 @@ import PageContainer from '@/components/Admin/PageContainer'
 import DragSortTable from '@/components/Admin/StandardTable/DragSortTable'
 import TableAction from '@/components/Admin/TableAction'
 import Button from '@/components/Base/Button'
+import { useEnv } from '@/context/envProvider'
 import { getDataSourceList, removeDataSource, sortDataSourceList } from '@/services/api/dataSource'
 import { message } from '@/utils/message'
 import { push } from '@/utils/navigator'
@@ -21,6 +22,7 @@ type Params = API.PageParams
 
 export default function List() {
   const intl = useIntl()
+  const { isMobile } = useEnv()
   const [modalDataSourceInfo, setModalDataSourceInfo] = useState<DataSource.DataSourceListItem>({})
   const [dataSource, setDataSource] = useState<DataSource.DataSourceListItem[]>([])
   const dataSourceSwitchRuleModalRef = useRef<any>(null)
@@ -57,7 +59,7 @@ export default function List() {
         columns={getColumns(run)}
         // ghost
         showOptionColumn
-        opColumnWidth={intl.locale.startsWith('en') ? 480 : 360}
+        opColumnWidth={isMobile ? 260 : intl.locale.startsWith('en') ? 360 : 260}
         scroll={{ x: 'max-content' }}
         hideSearch
         tableExtraRender={() => (
@@ -80,7 +82,7 @@ export default function List() {
         )}
         renderOptionColumn={(record) => {
           return (
-            <div className="inline-flex flex-nowrap items-center gap-2 justify-end">
+            <div className="inline-flex max-w-full flex-nowrap items-center gap-2 justify-end overflow-x-auto">
               <TableAction
                 icon={<SettingOutlined />}
                 onClick={() => {

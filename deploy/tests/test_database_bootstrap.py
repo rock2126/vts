@@ -54,12 +54,35 @@ class DatabaseBootstrapTest(unittest.TestCase):
                 continue
             self.assertEqual({"missing": [], "extra_or_changed": []}, report[category])
         self.assertTrue(all(r["matches"] for r in report["seed_tables"].values()))
-        for table in ["trade_orders", "trade_records", "trade_account", "crm_client", "blade_log_api"]:
-            self.assertEqual([[0]], DB.query(self.container, "SELECT JSON_ARRAY(COUNT(*)) FROM bladex." + table))
-        self.assertEqual([[0]], DB.query(self.container, "SELECT JSON_ARRAY(COUNT(*)) FROM `xxl-job-v2.4.1`.xxl_job_log"))
+        manifest = json.loads((DB.HERE / "baseline/manifest.json").read_text())
+        counts = DB.query(self.container, " UNION ALL ".join(
+            "SELECT JSON_ARRAY(" + DB.literal(db + "." + table) + ",COUNT(*)) FROM "
+            + DB.ident(db) + "." + DB.ident(table)
+            for db, table, kind, *_ in manifest["schema"]["objects"] if kind == "BASE TABLE"))
+        for table, count in counts:
+            self.assertEqual(manifest["seed_counts"].get(table, 0), count, table)
         self.assertEqual([["admin"], ["manager"]], DB.query(self.container,
                          "SELECT JSON_ARRAY(account) FROM bladex.blade_user ORDER BY account"))
         self.assertEqual([[2]], DB.query(self.container, "SELECT JSON_ARRAY(COUNT(*)) FROM bladex.blade_user_dept"))
+        log_grants = DB.query(self.container, """
+            SELECT JSON_ARRAY(u.account,COUNT(DISTINCT m.id)) FROM bladex.blade_user u
+            JOIN bladex.blade_role r ON FIND_IN_SET(r.id,u.role_id)
+            LEFT JOIN bladex.blade_role_menu rm ON rm.role_id=r.id
+            LEFT JOIN bladex.blade_menu m ON m.id=rm.menu_id AND m.is_deleted=0
+                AND (m.code='logs' OR m.code LIKE 'logs:%' OR m.code IN ('log_api_view','log_error_view','log_usual_view'))
+            WHERE u.account IN ('admin','manager') AND u.tenant_id='000000' AND u.is_deleted=0
+            GROUP BY u.account ORDER BY u.account""")
+        self.assertEqual([["admin", 10], ["manager", 0]], log_grants)
+        self.assertEqual([[0]], DB.query(self.container, """
+            SELECT JSON_ARRAY(COUNT(*)) FROM bladex.blade_menu m
+            WHERE m.is_deleted=0 AND NOT EXISTS (
+                SELECT 1 FROM bladex.blade_role_menu rm
+                WHERE rm.menu_id=m.id AND rm.role_id=1123598816738675201)"""))
+        self.assertEqual([[0]], DB.query(self.container, """
+            SELECT JSON_ARRAY(COUNT(*)) FROM bladex.blade_scope_api s
+            WHERE s.is_deleted=0 AND NOT EXISTS (
+                SELECT 1 FROM bladex.blade_role_scope rs
+                WHERE rs.scope_id=s.id AND rs.scope_category=2 AND rs.role_id=1123598816738675201)"""))
         self.assertEqual([[0]], DB.query(self.container,
             "SELECT JSON_ARRAY(COUNT(*)) FROM bladex.blade_role_menu x "
             "LEFT JOIN bladex.blade_role r ON r.id=x.role_id LEFT JOIN bladex.blade_menu m ON m.id=x.menu_id "

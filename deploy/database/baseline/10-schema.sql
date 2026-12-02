@@ -1,4 +1,4 @@
--- OrbStack schema baseline, 2026-12-01. No business rows or credentials.
+-- OrbStack schema baseline. No business rows or credentials.
 
 SET NAMES utf8mb4; SET FOREIGN_KEY_CHECKS=0;
 
@@ -3487,6 +3487,8 @@ CREATE TABLE IF NOT EXISTS `vts_website` (
   `create_time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='VTS网站内容';
+
+SET NAMES 'utf8mb4' COLLATE 'utf8mb4_unicode_ci';
 
 CREATE OR REPLACE SQL SECURITY INVOKER VIEW `view_symbol_path` AS select `s`.`id` AS `id`,`s`.`symbol` AS `symbol`,`s`.`alias` AS `alias`,`s`.`symbol_group_id` AS `symbol_group_id`,`s`.`symbol_conf_id` AS `symbol_conf_id`,`s`.`sub_symbol` AS `sub_symbol`,`s`.`data_source_code` AS `data_source_code`,`s`.`data_source_symbol` AS `data_source_symbol`,`s`.`symbol_decimal` AS `symbol_decimal`,`s`.`classify` AS `classify`,`s`.`img_url` AS `img_url`,`s`.`status` AS `status`,`s`.`remark` AS `remark`,`s`.`is_deleted` AS `is_deleted`,`s`.`sort_num` AS `sort_num`,concat_ws('/',`sg10`.`group_name`,`sg9`.`group_name`,`sg8`.`group_name`,`sg7`.`group_name`,`sg6`.`group_name`,`sg5`.`group_name`,`sg4`.`group_name`,`sg3`.`group_name`,`sg2`.`group_name`,`sg1`.`group_name`,`s`.`symbol`) AS `symbol_path` from ((((((((((`trade_symbols` `s` left join `trade_symbol_group` `sg1` on((`s`.`symbol_group_id` = `sg1`.`id`))) left join `trade_symbol_group` `sg2` on((`sg1`.`parent_id` = `sg2`.`id`))) left join `trade_symbol_group` `sg3` on((`sg2`.`parent_id` = `sg3`.`id`))) left join `trade_symbol_group` `sg4` on((`sg3`.`parent_id` = `sg4`.`id`))) left join `trade_symbol_group` `sg5` on((`sg4`.`parent_id` = `sg5`.`id`))) left join `trade_symbol_group` `sg6` on((`sg5`.`parent_id` = `sg6`.`id`))) left join `trade_symbol_group` `sg7` on((`sg6`.`parent_id` = `sg7`.`id`))) left join `trade_symbol_group` `sg8` on((`sg7`.`parent_id` = `sg8`.`id`))) left join `trade_symbol_group` `sg9` on((`sg8`.`parent_id` = `sg9`.`id`))) left join `trade_symbol_group` `sg10` on((`sg9`.`parent_id` = `sg10`.`id`)));
 

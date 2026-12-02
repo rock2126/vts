@@ -151,7 +151,7 @@ def snapshot(container, version):
     baseline = HERE / "baseline"
     baseline.mkdir(exist_ok=True)
     databases = []
-    ddl = ["-- OrbStack schema baseline, 2026-12-01. No business rows or credentials.",
+    ddl = ["-- OrbStack schema baseline. No business rows or credentials.",
            "SET NAMES utf8mb4; SET FOREIGN_KEY_CHECKS=0;"]
     for database in DATABASES:
         command = ["docker", "exec", container, "sh", "-c",
@@ -166,7 +166,13 @@ def snapshot(container, version):
         ddl += [create.group(0), "USE " + ident(database) + ";"]
         tables = re.findall(r"CREATE TABLE `[^`]+` \(.*?\n\) ENGINE=[^\n]*;", raw, re.S)
         ddl += [sql.replace("CREATE TABLE ", "CREATE TABLE IF NOT EXISTS ", 1) for sql in tables]
+        view_charsets = {name: (charset, collation) for name, charset, collation in query(
+            container, "SELECT JSON_ARRAY(TABLE_NAME,CHARACTER_SET_CLIENT,COLLATION_CONNECTION) "
+                       "FROM information_schema.views WHERE TABLE_SCHEMA=" + literal(database))}
         for view in re.findall(r"/\*!50001 VIEW (.*?) \*/;", raw, re.S):
+            view_name = re.match(r"`((?:``|[^`])+)`", view).group(1).replace("``", "`")
+            charset, collation = view_charsets[view_name]
+            ddl.append("SET NAMES " + literal(charset) + " COLLATE " + literal(collation) + ";")
             ddl.append("CREATE OR REPLACE SQL SECURITY INVOKER VIEW " + view + ";")
     ddl.append("SET FOREIGN_KEY_CHECKS=1;\n")
     (baseline / "00-databases.sql").write_text("\n".join(databases)+"\n")
@@ -175,6 +181,12 @@ def snapshot(container, version):
     sql = ["-- Current OrbStack configuration snapshot. Private values are supplied per deployment.",
            "SET NAMES utf8mb4; SET time_zone='+00:00'; SET SESSION sql_mode='STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION,NO_AUTO_VALUE_ON_ZERO,NO_BACKSLASH_ESCAPES';",
            "SET FOREIGN_KEY_CHECKS=0; START TRANSACTION;"]
+    # A deployment may reuse its existing secret map. Keep each slot bound to the
+    # same row and column even if the sort order or number of source rows changes.
+    slots_file = baseline / "private-slots.json"
+    previous_slots = json.loads(slots_file.read_text()) if slots_file.exists() else []
+    slots = {(s["table"], s["row_key"], s["column"]): s["slot"] for s in previous_slots}
+    next_slot = 1 + max((int(s["slot"][1:]) for s in previous_slots), default=0)
     requirements = []
     hashes = {}
     counts = {}
@@ -195,7 +207,10 @@ def snapshot(container, version):
                 if not private(key, col, source) and isinstance(row[col], str) and re.search(r"-----BEGIN .*PRIVATE KEY|gh[pousr]_[A-Za-z0-9_]{30,}|AKIA[A-Z0-9]{16}|://[^/\s]+:[^/@\s]+@", row[col]):
                     raise RuntimeError("Private-looking seed value requires a policy: " + key + "." + col)
                 if private(key, col, source) and source[col] not in (None, ""):
-                    slot = "s" + str(len(requirements) + 1).zfill(4)
+                    slot = slots.get((key, row_key, col))
+                    if slot is None:
+                        slot = f"s{next_slot:04}"
+                        next_slot += 1
                     requirements.append({"slot": slot, "table": key, "row_key": row_key,
                                          "column": col, "position": position})
                     values.append("JSON_UNQUOTE(JSON_EXTRACT(@vts_seed_secrets,'$." + slot + "'))")

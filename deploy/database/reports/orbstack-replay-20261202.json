@@ -1,0 +1,1083 @@
+{
+  "baseline": "20261202-orbstack-config-v4",
+  "source": "vts-mysql",
+  "schema": {
+    "schemas": [
+      "bladex",
+      "xxl-job-v2.4.1"
+    ],
+    "base_tables": 198,
+    "views": 1,
+    "columns": 2588,
+    "matches_live_ddl": true,
+    "ddl_exceptions": [
+      "auto_increment_counter",
+      "view_definer_and_security_invoker",
+      "deployment_ledger",
+      "redundant_explicit_column_charset"
+    ]
+  },
+  "configuration_tables": 65,
+  "configuration_rows": 6173,
+  "empty_runtime_tables": 133,
+  "private_slots_compared": 47,
+  "normalized_state": {
+    "bladex.market_datasource": {
+      "connect_status": "0",
+      "last_connect_time": null
+    },
+    "bladex.blade_user": {
+      "email": null,
+      "phone": null,
+      "birthday": null,
+      "update_time": null,
+      "last_login_time": null,
+      "last_login_ip": null,
+      "last_login_address": null
+    },
+    "xxl-job-v2.4.1.xxl_job_group": {
+      "address_list": null,
+      "update_time": null
+    },
+    "xxl-job-v2.4.1.xxl_job_info": {
+      "trigger_last_time": 0,
+      "trigger_next_time": 0
+    },
+    "bladex.ACT_APP_DATABASECHANGELOGLOCK": {
+      "LOCKED": 0,
+      "LOCKGRANTED": null,
+      "LOCKEDBY": null
+    },
+    "bladex.ACT_CMMN_DATABASECHANGELOGLOCK": {
+      "LOCKED": 0,
+      "LOCKGRANTED": null,
+      "LOCKEDBY": null
+    },
+    "bladex.ACT_CO_DATABASECHANGELOGLOCK": {
+      "LOCKED": 0,
+      "LOCKGRANTED": null,
+      "LOCKEDBY": null
+    },
+    "bladex.ACT_DE_DATABASECHANGELOGLOCK": {
+      "LOCKED": 0,
+      "LOCKGRANTED": null,
+      "LOCKEDBY": null
+    },
+    "bladex.ACT_DMN_DATABASECHANGELOGLOCK": {
+      "LOCKED": 0,
+      "LOCKGRANTED": null,
+      "LOCKEDBY": null
+    },
+    "bladex.ACT_FO_DATABASECHANGELOGLOCK": {
+      "LOCKED": 0,
+      "LOCKGRANTED": null,
+      "LOCKEDBY": null
+    }
+  },
+  "repeat_init_passed": true,
+  "tables": [
+    {
+      "table": "bladex.ACT_APP_DATABASECHANGELOG",
+      "kind": "configuration",
+      "rows": 3
+    },
+    {
+      "table": "bladex.ACT_APP_DATABASECHANGELOGLOCK",
+      "kind": "configuration",
+      "rows": 1
+    },
+    {
+      "table": "bladex.ACT_CMMN_DATABASECHANGELOG",
+      "kind": "configuration",
+      "rows": 7
+    },
+    {
+      "table": "bladex.ACT_CMMN_DATABASECHANGELOGLOCK",
+      "kind": "configuration",
+      "rows": 1
+    },
+    {
+      "table": "bladex.ACT_CO_DATABASECHANGELOG",
+      "kind": "configuration",
+      "rows": 2
+    },
+    {
+      "table": "bladex.ACT_CO_DATABASECHANGELOGLOCK",
+      "kind": "configuration",
+      "rows": 1
+    },
+    {
+      "table": "bladex.ACT_DE_DATABASECHANGELOG",
+      "kind": "configuration",
+      "rows": 2
+    },
+    {
+      "table": "bladex.ACT_DE_DATABASECHANGELOGLOCK",
+      "kind": "configuration",
+      "rows": 1
+    },
+    {
+      "table": "bladex.ACT_DMN_DATABASECHANGELOG",
+      "kind": "configuration",
+      "rows": 6
+    },
+    {
+      "table": "bladex.ACT_DMN_DATABASECHANGELOGLOCK",
+      "kind": "configuration",
+      "rows": 1
+    },
+    {
+      "table": "bladex.ACT_FO_DATABASECHANGELOG",
+      "kind": "configuration",
+      "rows": 5
+    },
+    {
+      "table": "bladex.ACT_FO_DATABASECHANGELOGLOCK",
+      "kind": "configuration",
+      "rows": 1
+    },
+    {
+      "table": "bladex.ACT_GE_PROPERTY",
+      "kind": "configuration",
+      "rows": 12
+    },
+    {
+      "table": "bladex.ACT_ID_PROPERTY",
+      "kind": "configuration",
+      "rows": 1
+    },
+    {
+      "table": "bladex.activity_first_deposit_config",
+      "kind": "configuration",
+      "rows": 0
+    },
+    {
+      "table": "bladex.blade_client",
+      "kind": "configuration",
+      "rows": 12
+    },
+    {
+      "table": "bladex.blade_country",
+      "kind": "configuration",
+      "rows": 244
+    },
+    {
+      "table": "bladex.blade_datasource",
+      "kind": "configuration",
+      "rows": 4
+    },
+    {
+      "table": "bladex.blade_dept",
+      "kind": "configuration",
+      "rows": 6
+    },
+    {
+      "table": "bladex.blade_dict",
+      "kind": "configuration",
+      "rows": 77
+    },
+    {
+      "table": "bladex.blade_dict_biz",
+      "kind": "configuration",
+      "rows": 80
+    },
+    {
+      "table": "bladex.blade_email_config",
+      "kind": "configuration",
+      "rows": 0
+    },
+    {
+      "table": "bladex.blade_email_plat_address",
+      "kind": "configuration",
+      "rows": 0
+    },
+    {
+      "table": "bladex.blade_email_plat_from",
+      "kind": "configuration",
+      "rows": 0
+    },
+    {
+      "table": "bladex.blade_email_strategy",
+      "kind": "configuration",
+      "rows": 0
+    },
+    {
+      "table": "bladex.blade_email_template",
+      "kind": "configuration",
+      "rows": 4
+    },
+    {
+      "table": "bladex.blade_menu",
+      "kind": "configuration",
+      "rows": 416
+    },
+    {
+      "table": "bladex.blade_message_template",
+      "kind": "configuration",
+      "rows": 20
+    },
+    {
+      "table": "bladex.blade_message_template_language",
+      "kind": "configuration",
+      "rows": 48
+    },
+    {
+      "table": "bladex.blade_notice",
+      "kind": "configuration",
+      "rows": 3
+    },
+    {
+      "table": "bladex.blade_oss",
+      "kind": "configuration",
+      "rows": 2
+    },
+    {
+      "table": "bladex.blade_param",
+      "kind": "configuration",
+      "rows": 13
+    },
+    {
+      "table": "bladex.blade_post",
+      "kind": "configuration",
+      "rows": 7
+    },
+    {
+      "table": "bladex.blade_region",
+      "kind": "configuration",
+      "rows": 3228
+    },
+    {
+      "table": "bladex.blade_role",
+      "kind": "configuration",
+      "rows": 60
+    },
+    {
+      "table": "bladex.blade_role_menu",
+      "kind": "configuration",
+      "rows": 570
+    },
+    {
+      "table": "bladex.blade_role_scope",
+      "kind": "configuration",
+      "rows": 406
+    },
+    {
+      "table": "bladex.blade_scope_api",
+      "kind": "configuration",
+      "rows": 99
+    },
+    {
+      "table": "bladex.blade_scope_data",
+      "kind": "configuration",
+      "rows": 0
+    },
+    {
+      "table": "bladex.blade_tenant",
+      "kind": "configuration",
+      "rows": 1
+    },
+    {
+      "table": "bladex.blade_tenant_package",
+      "kind": "configuration",
+      "rows": 1
+    },
+    {
+      "table": "bladex.blade_top_menu",
+      "kind": "configuration",
+      "rows": 6
+    },
+    {
+      "table": "bladex.blade_top_menu_setting",
+      "kind": "configuration",
+      "rows": 85
+    },
+    {
+      "table": "bladex.blade_user",
+      "kind": "configuration",
+      "rows": 2
+    },
+    {
+      "table": "bladex.blade_user_dept",
+      "kind": "configuration",
+      "rows": 2
+    },
+    {
+      "table": "bladex.crm_client_group",
+      "kind": "configuration",
+      "rows": 1
+    },
+    {
+      "table": "bladex.market_data_source",
+      "kind": "configuration",
+      "rows": 3
+    },
+    {
+      "table": "bladex.market_datasource",
+      "kind": "configuration",
+      "rows": 4
+    },
+    {
+      "table": "bladex.market_datasource_sub_alias",
+      "kind": "configuration",
+      "rows": 12
+    },
+    {
+      "table": "bladex.market_symbol",
+      "kind": "configuration",
+      "rows": 63
+    },
+    {
+      "table": "bladex.payment_channel_config",
+      "kind": "configuration",
+      "rows": 4
+    },
+    {
+      "table": "bladex.payment_channel_language",
+      "kind": "configuration",
+      "rows": 0
+    },
+    {
+      "table": "bladex.payment_exchange_rate",
+      "kind": "configuration",
+      "rows": 2
+    },
+    {
+      "table": "bladex.payment_receive_resource",
+      "kind": "configuration",
+      "rows": 1
+    },
+    {
+      "table": "bladex.trade_account_group",
+      "kind": "configuration",
+      "rows": 5
+    },
+    {
+      "table": "bladex.trade_account_group_symbols",
+      "kind": "configuration",
+      "rows": 260
+    },
+    {
+      "table": "bladex.trade_holiday",
+      "kind": "configuration",
+      "rows": 13
+    },
+    {
+      "table": "bladex.trade_symbol_conf",
+      "kind": "configuration",
+      "rows": 280
+    },
+    {
+      "table": "bladex.trade_symbol_group",
+      "kind": "configuration",
+      "rows": 5
+    },
+    {
+      "table": "bladex.trade_symbols",
+      "kind": "configuration",
+      "rows": 56
+    },
+    {
+      "table": "bladex.vts_website",
+      "kind": "configuration",
+      "rows": 0
+    },
+    {
+      "table": "xxl-job-v2.4.1.xxl_job_group",
+      "kind": "configuration",
+      "rows": 6
+    },
+    {
+      "table": "xxl-job-v2.4.1.xxl_job_info",
+      "kind": "configuration",
+      "rows": 16
+    },
+    {
+      "table": "xxl-job-v2.4.1.xxl_job_lock",
+      "kind": "configuration",
+      "rows": 1
+    },
+    {
+      "table": "xxl-job-v2.4.1.xxl_job_user",
+      "kind": "configuration",
+      "rows": 1
+    },
+    {
+      "table": "bladex.ACT_APP_APPDEF",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_APP_DEPLOYMENT",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_APP_DEPLOYMENT_RESOURCE",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_CMMN_CASEDEF",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_CMMN_DEPLOYMENT",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_CMMN_DEPLOYMENT_RESOURCE",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_CMMN_HI_CASE_INST",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_CMMN_HI_MIL_INST",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_CMMN_HI_PLAN_ITEM_INST",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_CMMN_RU_CASE_INST",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_CMMN_RU_MIL_INST",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_CMMN_RU_PLAN_ITEM_INST",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_CMMN_RU_SENTRY_PART_INST",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_CO_CONTENT_ITEM",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_DE_MODEL",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_DE_MODEL_HISTORY",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_DE_MODEL_RELATION",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_DMN_DECISION_TABLE",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_DMN_DEPLOYMENT",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_DMN_DEPLOYMENT_RESOURCE",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_DMN_HI_DECISION_EXECUTION",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_EVT_LOG",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_FO_FORM_DEFINITION",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_FO_FORM_DEPLOYMENT",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_FO_FORM_INSTANCE",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_FO_FORM_RESOURCE",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_GE_BYTEARRAY",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_HI_ACTINST",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_HI_ATTACHMENT",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_HI_COMMENT",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_HI_DETAIL",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_HI_ENTITYLINK",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_HI_IDENTITYLINK",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_HI_PROCINST",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_HI_TASKINST",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_HI_TSK_LOG",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_HI_VARINST",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_ID_BYTEARRAY",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_ID_GROUP",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_ID_INFO",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_ID_MEMBERSHIP",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_ID_PRIV",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_ID_PRIV_MAPPING",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_ID_TOKEN",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_ID_USER",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_PROCDEF_INFO",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_RE_DEPLOYMENT",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_RE_MODEL",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_RE_PROCDEF",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_RU_ACTINST",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_RU_DEADLETTER_JOB",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_RU_ENTITYLINK",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_RU_EVENT_SUBSCR",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_RU_EXECUTION",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_RU_HISTORY_JOB",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_RU_IDENTITYLINK",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_RU_JOB",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_RU_SUSPENDED_JOB",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_RU_TASK",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_RU_TIMER_JOB",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.ACT_RU_VARIABLE",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.activity_first_deposit_order",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.activity_first_deposit_order_detail",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.blade_attach",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.blade_code",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.blade_email_inbox",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.blade_email_outbox",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.blade_email_send_records",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.blade_log_api",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.blade_log_error",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.blade_log_usual",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.blade_message",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.blade_message_log",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.blade_message_send_records",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.blade_model",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.blade_model_prototype",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.blade_process_leave",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.blade_report_file",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.blade_sms",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.blade_user_app",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.blade_user_oauth",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.blade_user_other",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.blade_user_web",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.crm_bank_card",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.crm_client",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.crm_kyc_auth",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.crm_manager",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.follow_follower",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.follow_follower_orders",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.follow_follower_record",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.follow_lead",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.follow_lead_orders",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.follow_profit_sharing_record",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.follow_trade_account_earning",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.license_current_auth",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.license_platform",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.license_platform_trade_amount",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.license_tenant",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.license_trade_amount_records",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.market_kline_archive_receipt",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.market_kline_calendar_archive",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.market_kline_history_progress",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.market_kline_rebuild_progress",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.market_kline_write_lock",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.market_symbol_kline",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.market_symbol_price",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.operation_active_user_report_month",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.operation_channel_relayion",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.operation_stat_user",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.operation_user_daymoney",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.payment_callback_log",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.payment_deposit_fill_order",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.payment_deposit_order",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.payment_deposit_receipt",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.payment_exchange_rate_log",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.payment_recharge_address",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.payment_withdrawal_address",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.payment_withdrawal_bank",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.payment_withdrawal_order",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.trade_account",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.trade_bag_order",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.trade_delay_user",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.trade_inventory_fee_settlement",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.trade_listener_cache_sync",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.trade_money_records",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.trade_orders",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.trade_payment_posting",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.trade_records",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "bladex.trade_websocket_client_info",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "xxl-job-v2.4.1.xxl_job_log",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "xxl-job-v2.4.1.xxl_job_log_report",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "xxl-job-v2.4.1.xxl_job_logglue",
+      "kind": "business_or_runtime",
+      "rows": 0
+    },
+    {
+      "table": "xxl-job-v2.4.1.xxl_job_registry",
+      "kind": "business_or_runtime",
+      "rows": 0
+    }
+  ],
+  "fingerprint": "0b8ce75d6a64a75589b122a2a07e1abe0b04a1d5b4d7b2df8549ad0920c511f2",
+  "menu_log_permissions": {
+    "admin": 10,
+    "manager": 0
+  },
+  "applied_migrations": [
+    "20261201-kline-tick-bounds",
+    "20261201-admin-manager-menu-links",
+    "20261201-kline-sunday-week",
+    "20261202-stock-symbol-icons",
+    "20261202-crm-log-admin-only",
+    "20261202-admin-all-menu-permissions"
+  ]
+}

@@ -1,6 +1,6 @@
 {
-  "version": 2,
-  "source": "OrbStack vts-mysql, 2026-12-01",
+  "version": 3,
+  "source": "OrbStack vts-mysql, 2026-12-02",
   "databases": [
     "bladex",
     "xxl-job-v2.4.1"
@@ -98,6 +98,13 @@
       "channel_menchant_no",
       "channel_api_key"
     ],
+    "bladex.payment_receive_resource": [
+      "account",
+      "name",
+      "bank_name",
+      "payment_code",
+      "remark"
+    ],
     "bladex.blade_email_config": [
       "user_name",
       "password",
@@ -134,6 +141,7 @@
       "email": null,
       "phone": null,
       "birthday": null,
+      "update_time": null,
       "last_login_time": null,
       "last_login_ip": null,
       "last_login_address": null
@@ -338,6 +346,14 @@
     {
       "version": "20261202-stock-symbol-icons",
       "file": "../../sql/20261202_stock_symbol_icons.sql"
+    },
+    {
+      "version": "20261202-crm-log-admin-only",
+      "file": "../../sql/20261202_crm_log_access.sql"
+    },
+    {
+      "version": "20261202-admin-all-menu-permissions",
+      "file": "../../sql/20261202_admin_all_menu_permissions.sql"
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "baseline": "20261202-vantage-contracts-v3",
+  "baseline": "20261202-orbstack-config-v4",
   "schema": {
     "objects": [
       [
@@ -37958,8 +37958,8 @@
     "bladex.blade_post": 7,
     "bladex.blade_region": 3228,
     "bladex.blade_role": 60,
-    "bladex.blade_role_menu": 473,
-    "bladex.blade_role_scope": 392,
+    "bladex.blade_role_menu": 570,
+    "bladex.blade_role_scope": 406,
     "bladex.blade_scope_api": 99,
     "bladex.blade_scope_data": 0,
     "bladex.blade_tenant": 1,
@@ -37975,13 +37975,13 @@
     "bladex.market_symbol": 63,
     "bladex.payment_channel_config": 4,
     "bladex.payment_channel_language": 0,
-    "bladex.payment_exchange_rate": 0,
-    "bladex.payment_receive_resource": 0,
+    "bladex.payment_exchange_rate": 2,
+    "bladex.payment_receive_resource": 1,
     "bladex.trade_account_group": 5,
     "bladex.trade_account_group_symbols": 260,
     "bladex.trade_holiday": 13,
     "bladex.trade_symbol_conf": 280,
-    "bladex.trade_symbol_group": 6,
+    "bladex.trade_symbol_group": 5,
     "bladex.trade_symbols": 56,
     "bladex.vts_website": 0,
     "xxl-job-v2.4.1.xxl_job_group": 6,
@@ -38020,36 +38020,36 @@
     "bladex.blade_message_template": "eafb7551a42ed1112f29ff9f2b1fc7ba9ed07347012f023c73cc62287ec99658",
     "bladex.blade_message_template_language": "03a4ef5dd3fcc2629418e369c2881ab0bec76defc9a6225e32a0d333c2442ada",
     "bladex.blade_notice": "310128823e75c968d6166bbf901321214440d8304843a01e2e06a89c07452a0a",
-    "bladex.blade_oss": "133b17d78eec42e170a93107df30e9a7aa466e8471ac962a7edfd71bb876d388",
+    "bladex.blade_oss": "32929d2bc0166018da6223c343a3320e8ca3f7b32a01f0eb3b7a600c8f144bac",
     "bladex.blade_param": "96388019ec8db83e9d87a31d35bea0e53b5451a1c426a7fe17f46683e0355940",
     "bladex.blade_post": "54ef5ecfb71dd85e0e4b1caabbc03d29bafc105f1f1d75a34338850fca90ece3",
     "bladex.blade_region": "0ce2d4826c00a6f30d8dbcb918080f5efcf9744a5858e678fed7d6d20b34121c",
     "bladex.blade_role": "56229699effeed214126b42165b61e32856280145e0681289d50ccd800a53219",
-    "bladex.blade_role_menu": "3a400478e897306da6066c6acafd5670850eb2ae672f0f0dc0b993ea6077c038",
-    "bladex.blade_role_scope": "eeb32a0760351613a492820478c49b3186238e0317478b42edb38b0521caf804",
+    "bladex.blade_role_menu": "9170ddc22c77ab21db87405f53b00cf346777f39685293f0f9d6587eb8c22121",
+    "bladex.blade_role_scope": "43e7660393287ca0b22f4fe3237e4768800626d3519c6b1f53140fd322dd12f9",
     "bladex.blade_scope_api": "b009764483ce2f32ec7ab15bd91ec3e3a72f82dbfe90a26540f1f251d888d7c0",
     "bladex.blade_scope_data": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "bladex.blade_tenant": "30ce153c22d0f1631aa6f62c2e84128c2a600f2270f64fff13e64a66de9dc3fc",
     "bladex.blade_tenant_package": "56ea2f36abe51be781649c12893ff92a035048e31d387b05d82e90a45d253bf7",
     "bladex.blade_top_menu": "373308aea201ded96a4829cace961e3172c30aa99c2abc914491e614829aabb4",
     "bladex.blade_top_menu_setting": "c455cb510f7d48abcd82cbb0b9d30135518513dff8ac9fe363c46a7deaf89a20",
-    "bladex.blade_user": "c6f2bfaac868da3fd0cebe2109c929d66319dafc67e47661d7b20c9677381af1",
+    "bladex.blade_user": "7db9037bd2cfe15eea8e28b566903659bccb75dd575acfb6b920c2bc77763a16",
     "bladex.blade_user_dept": "5ce29dc7e3b6d1a4b093526c74d662ec0c98dd4b99ae3baca059293432bab315",
     "bladex.crm_client_group": "87792c986e81bfc4c1bc86360e3ee63c28b9afaeb732ab7874959e42f97b2d1f",
     "bladex.market_data_source": "afc07f929d57868c405c2b586737d67bac0e2540f5a3c0bbea2490df5d39be40",
     "bladex.market_datasource": "82b53061112c746d7ce231ad6885cbb437460c1e79e3c3ffb26961c7d7df51c3",
     "bladex.market_datasource_sub_alias": "6ea3828977b5c7f38dd56fc1c89e63d38638eb83e88ae095ffa64b34fb925a30",
-    "bladex.market_symbol": "2f4f513328e510fc0cca49662364bead54b18bb0fd46843d82d6b4905eb71286",
-    "bladex.payment_channel_config": "dc29859da403aba244d5372887d4f38bd1ba461e3d50aa06316fc49c44554876",
+    "bladex.market_symbol": "40286e04bb6bd4bfeae2e27256f68585c73f0c72c3d6b2a88ad43e9b257c6ea7",
+    "bladex.payment_channel_config": "0847e3e9c20f2fe51419820a0ce1493bce308518f6941e43706b823fb4f6f35b",
     "bladex.payment_channel_language": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-    "bladex.payment_exchange_rate": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-    "bladex.payment_receive_resource": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "bladex.payment_exchange_rate": "ced339bf4f3e72414de7095b12169625c40ee6be48d607a9ce36a18a3df41cd3",
+    "bladex.payment_receive_resource": "f00f6aef91e26364ce3e5c47257a75be9bbb6077a84abc69e96e18e7e1787656",
     "bladex.trade_account_group": "37f0a1374c43cd2eac2120ab6a61a725c582546252968201a2cd61734e017a42",
-    "bladex.trade_account_group_symbols": "9935618f6bbbc085dde55ea387d26ff865e51b4c35e8a8982bf601c4974b9464",
+    "bladex.trade_account_group_symbols": "94ee4610aae7757c75aef273de740de758ac9ace9fa45d6c8b3de36c0a95077c",
     "bladex.trade_holiday": "ea44f0a27b5adc8019f17de160b17d5e053be00b8eb6408fe29158f1a98bb993",
-    "bladex.trade_symbol_conf": "7c415e67d5d6611552de161d57d3446e917b6e4e107e9371ec90571e3b92df1e",
-    "bladex.trade_symbol_group": "9f663076bb5cc603d49e538ce5ef5324fa4206ea6e8de7b4e53e611663ab67bd",
-    "bladex.trade_symbols": "f4abebe678a51a293107ef94d7e5be59cffe64b7c922ab02883cef5b8bbbcddb",
+    "bladex.trade_symbol_conf": "bdc5fd3c49d5bca68233d886f044b8baa078bf1562f0255e6adab333ac1ee2ad",
+    "bladex.trade_symbol_group": "8716e1e05823fb7ebb91c3f617c7c3930671874ffd7c13b4da8fe8b76d9da88e",
+    "bladex.trade_symbols": "7b2dc85ccb642495cdded23a696eb0acdd3c87ef62be3c0c39ea4e53634f5e77",
     "bladex.vts_website": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "xxl-job-v2.4.1.xxl_job_group": "7d201c7ef870ace72224ca218c07d2c1c617cb773b45a04f4d9709f94b767bf2",
     "xxl-job-v2.4.1.xxl_job_info": "af41807b67bba903554e8fff323a24cd4ed15621c7fe892b60db6eb772337a9f",
@@ -38527,7 +38527,7 @@
     },
     "bladex.blade_attach": {
       "type": "BASE TABLE",
-      "source_rows": 49,
+      "source_rows": 52,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
@@ -38623,19 +38623,19 @@
     },
     "bladex.blade_log_api": {
       "type": "BASE TABLE",
-      "source_rows": 130,
+      "source_rows": 162,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
     "bladex.blade_log_error": {
       "type": "BASE TABLE",
-      "source_rows": 192,
+      "source_rows": 216,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
     "bladex.blade_log_usual": {
       "type": "BASE TABLE",
-      "source_rows": 13,
+      "source_rows": 17,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
@@ -38647,13 +38647,13 @@
     },
     "bladex.blade_message": {
       "type": "BASE TABLE",
-      "source_rows": 124,
+      "source_rows": 130,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
     "bladex.blade_message_log": {
       "type": "BASE TABLE",
-      "source_rows": 124,
+      "source_rows": 130,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
@@ -38737,14 +38737,14 @@
     },
     "bladex.blade_role_menu": {
       "type": "BASE TABLE",
-      "source_rows": 473,
-      "seeded_rows": 473,
+      "source_rows": 570,
+      "seeded_rows": 570,
       "purpose": "configuration"
     },
     "bladex.blade_role_scope": {
       "type": "BASE TABLE",
-      "source_rows": 392,
-      "seeded_rows": 392,
+      "source_rows": 406,
+      "seeded_rows": 406,
       "purpose": "configuration"
     },
     "bladex.blade_scope_api": {
@@ -38947,31 +38947,31 @@
     },
     "bladex.market_kline_archive_receipt": {
       "type": "BASE TABLE",
-      "source_rows": 72,
+      "source_rows": 538,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
     "bladex.market_kline_calendar_archive": {
       "type": "BASE TABLE",
-      "source_rows": 0,
+      "source_rows": 247,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
     "bladex.market_kline_history_progress": {
       "type": "BASE TABLE",
-      "source_rows": 29,
+      "source_rows": 56,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
     "bladex.market_kline_rebuild_progress": {
       "type": "BASE TABLE",
-      "source_rows": 36,
+      "source_rows": 57,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
     "bladex.market_kline_write_lock": {
       "type": "BASE TABLE",
-      "source_rows": 36,
+      "source_rows": 57,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
@@ -38983,7 +38983,7 @@
     },
     "bladex.market_symbol_kline": {
       "type": "BASE TABLE",
-      "source_rows": 36195,
+      "source_rows": 3244494,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
@@ -39007,19 +39007,19 @@
     },
     "bladex.operation_stat_user": {
       "type": "BASE TABLE",
-      "source_rows": 4,
+      "source_rows": 5,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
     "bladex.operation_user_daymoney": {
       "type": "BASE TABLE",
-      "source_rows": 7,
+      "source_rows": 10,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
     "bladex.payment_callback_log": {
       "type": "BASE TABLE",
-      "source_rows": 0,
+      "source_rows": 1,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
@@ -39043,20 +39043,20 @@
     },
     "bladex.payment_deposit_order": {
       "type": "BASE TABLE",
-      "source_rows": 0,
+      "source_rows": 22,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
     "bladex.payment_deposit_receipt": {
       "type": "BASE TABLE",
-      "source_rows": 0,
+      "source_rows": 1,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
     "bladex.payment_exchange_rate": {
       "type": "BASE TABLE",
-      "source_rows": 0,
-      "seeded_rows": 0,
+      "source_rows": 2,
+      "seeded_rows": 2,
       "purpose": "configuration"
     },
     "bladex.payment_exchange_rate_log": {
@@ -39067,13 +39067,13 @@
     },
     "bladex.payment_receive_resource": {
       "type": "BASE TABLE",
-      "source_rows": 0,
-      "seeded_rows": 0,
+      "source_rows": 1,
+      "seeded_rows": 1,
       "purpose": "configuration"
     },
     "bladex.payment_recharge_address": {
       "type": "BASE TABLE",
-      "source_rows": 0,
+      "source_rows": 2,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
@@ -39145,25 +39145,25 @@
     },
     "bladex.trade_money_records": {
       "type": "BASE TABLE",
-      "source_rows": 6,
+      "source_rows": 13,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
     "bladex.trade_orders": {
       "type": "BASE TABLE",
-      "source_rows": 114,
+      "source_rows": 119,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
     "bladex.trade_payment_posting": {
       "type": "BASE TABLE",
-      "source_rows": 0,
+      "source_rows": 1,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
     "bladex.trade_records": {
       "type": "BASE TABLE",
-      "source_rows": 113,
+      "source_rows": 118,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
@@ -39175,8 +39175,8 @@
     },
     "bladex.trade_symbol_group": {
       "type": "BASE TABLE",
-      "source_rows": 6,
-      "seeded_rows": 6,
+      "source_rows": 5,
+      "seeded_rows": 5,
       "purpose": "configuration"
     },
     "bladex.trade_symbols": {
@@ -39193,7 +39193,7 @@
     },
     "bladex.view_symbol_path": {
       "type": "VIEW",
-      "source_rows": 36,
+      "source_rows": 56,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
@@ -39223,13 +39223,13 @@
     },
     "xxl-job-v2.4.1.xxl_job_log": {
       "type": "BASE TABLE",
-      "source_rows": 146009,
+      "source_rows": 200442,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
     "xxl-job-v2.4.1.xxl_job_log_report": {
       "type": "BASE TABLE",
-      "source_rows": 8,
+      "source_rows": 9,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
@@ -39268,14 +39268,22 @@
     {
       "version": "20261202-stock-symbol-icons",
       "file": "../../sql/20261202_stock_symbol_icons.sql"
+    },
+    {
+      "version": "20261202-crm-log-admin-only",
+      "file": "../../sql/20261202_crm_log_access.sql"
+    },
+    {
+      "version": "20261202-admin-all-menu-permissions",
+      "file": "../../sql/20261202_admin_all_menu_permissions.sql"
     }
   ],
   "checksums": {
-    "validate-secrets.sql": "a8685998f322717cb91a3095699eff0ec44c94a117ea190db65d0415cc906267",
-    "private-slots.json": "d2703973258c6f440d5191bf982d5b115472415ad89a7ae53b6ea8d9ef027ece",
-    "10-schema.sql": "986f210a0f8d7235266f1245923d3353cab7c64adae8738c47436152df9d2a17",
+    "validate-secrets.sql": "30a148149bd7da43aac72f02587820bd89fc21d0b9f15e878c8bedf4ed17bc78",
+    "private-slots.json": "393b858ddad9a083130afc54e5cbca4cde7e8f62152e35c5b209a2ac998e57cc",
+    "10-schema.sql": "b2e99e41321f05159873b1995fc97b5827902839d5562da4e4517787c5e6572e",
     "00-databases.sql": "3dfeca9ca8b88ee77dd1424a890dab178823eece910459dd229ce6293ed55d5a",
-    "secrets.example.json": "d4fad37d8f272378549cc6aa356439a14b41f3e0ccc9f3658edb1e54457d4643",
-    "20-seed.sql": "71f5b44e9d0fd0c57bd1629f8b8cf3ef9f1d1bc03cadcbec5b29d70cfb6c40a6"
+    "secrets.example.json": "c3151f995ecf294d9fd0eb2ffc107762fbd15d0622f54fb3b323a5faf68e5960",
+    "20-seed.sql": "5dd949596df419c5d8f0550b6355950d6a2ad524fb2430ab35cca1a49f5c8db8"
   }
 }
