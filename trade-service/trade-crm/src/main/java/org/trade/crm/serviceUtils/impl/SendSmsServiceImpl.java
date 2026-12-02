@@ -88,12 +88,12 @@ public class SendSmsServiceImpl implements ISendSmsService {
 		JSONObject jsonParam = new JSONObject();
 		jsonParam.put("code", code);
 		jsonParam.put("nationCode", nationCode);
+		jsonParam.put("tenantId", AuthUtil.getTenantId());
 		jsonParam.put("phone", phone);
 		TemplateSmsVO templateSms = new TemplateSmsVO(phone, TeamlateCodeEnum.SMS_VALIDATE_CODE.getCode(), jsonParam.toJSONString(), "zh-CN");
 		if (smsOpen) {
 			rabbitTemplate.convertAndSend(RabbitMqConstant.SMS_SEND_SMS_QUEUE, JSON.toJSONString(templateSms));
 		}
-		log.info("{}手机验证码发送成功", phone);
 	}
 
 
@@ -116,7 +116,6 @@ public class SendSmsServiceImpl implements ISendSmsService {
 		int max = 999999, min = 100000;
 		int code = (int) (Math.random() * (max - min) + min);
 		redisTemplate.opsForValue().set(dataKey, code, 600, TimeUnit.SECONDS);
-		log.info("发送手机验证码入参={},{},{}", phone, code, ipAddress);
 		nationCode = nationCode.replace("+", "");
 		smsValidateCode(nationCode, phone, String.valueOf(code));
 	}

@@ -20,7 +20,7 @@ import java.io.IOException;
  * @author yangkai.shen
  */
 @Slf4j
-@RabbitListener(queues = RabbitMqConstant.SMS_SEND_SMS_QUEUE)
+@RabbitListener(queues = RabbitMqConstant.SMS_SEND_SMS_QUEUE, ackMode = "MANUAL")
 @Component
 public class SendSmsQueueHandler {
 
@@ -28,31 +28,22 @@ public class SendSmsQueueHandler {
 	private ISendSmsService sendSmsService;
 
 	@RabbitHandler
-	public void sendSmsHandlerManualAck(String smsParamsStr, Message message, Channel channel) {
-		//  如果手动ACK,消息会被监听消费,但是消息在队列中依旧存在,如果 未配置 acknowledge-mode 默认是会在消费完毕后自动ACK掉
-		final long deliveryTag = message.getMessageProperties().getDeliveryTag();
+	public void sendSmsHandlerManualAck(String payload, Message message, Channel channel) throws IOException {
+		long tag = message.getMessageProperties().getDeliveryTag();
 		try {
-
-			if (JSONObject.isValidObject(smsParamsStr)) {
-				TemplateSmsVO templateSms = JSONObject.parseObject(smsParamsStr, TemplateSmsVO.class);
-				if (templateSms != null) {
-					if ("sms-validate-code".equals(templateSms.getTemplateCode())) {
-						JSONObject paramJson = JSONObject.parseObject(templateSms.getTemplateParam());
-						sendSmsService.sendTencentValidate(paramJson.getString("code"), paramJson.getString("nationCode"), paramJson.getString("phone"));
-					}
-				}
+			TemplateSmsVO sms = JSONObject.parseObject(payload, TemplateSmsVO.class);
+			if (sms == null || !"sms-validate-code".equals(sms.getTemplateCode())) {
+				throw new IllegalArgumentException("Unknown SMS template");
 			}
-		} catch (Exception e) {
-			log.error("发送短信失败={}",e);
-			// 处理失败,重新压入MQ	channel.basicRecover();
-		}finally {
-			// 通知 MQ 消息已被成功消费,可以ACK了
-			try {
-				channel.basicAck(deliveryTag, false);
-			} catch (IOException e) {
-				log.error("发送短信失败={}",e);
-				throw new RuntimeException(e);
+			JSONObject params = JSONObject.parseObject(sms.getTemplateParam());
+			if (!sendSmsService.sendVerificationCode(params.getString("code"), params.getString("nationCode"), params.getString("phone"), params.getString("tenantId"))) {
+				throw new IllegalStateException("SMS provider did not accept verification request");
 			}
+		} catch (RuntimeException failure) {
+			log.warn("SMS submission failed ({})", failure.getClass().getSimpleName());
+			channel.basicNack(tag, false, false);
+			return;
 		}
+		channel.basicAck(tag, false);
 	}
 }

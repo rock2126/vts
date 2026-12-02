@@ -90,7 +90,7 @@ public class SmsClient implements ISmsClient {
 	}
 
 	/**
-	 * 腾讯云【国际】短信验证码发送
+	 * 按租户配置发送短信验证码
 	 *
 	 * @param code       资源编号
 	 * @param nationCode 电话区号
@@ -98,13 +98,15 @@ public class SmsClient implements ISmsClient {
 	 * @return R
 	 */
 	@Override
-	@PostMapping(SEND_TENCENT_VALIDATE)
-	public R sendTencentValidate(@RequestParam("code") String code, @RequestParam("nationCode") String nationCode, @RequestParam("phone") String phone) {
-		Boolean send = sendSmsService.sendTencentValidate(code, nationCode, phone);
-		return R.success(SEND_SUCCESS);
+	@PostMapping(SEND_VERIFICATION_CODE)
+	public R sendVerificationCode(@RequestParam("code") String code, @RequestParam("nationCode") String nationCode, @RequestParam("phone") String phone) {
+		Boolean send = sendSmsService.sendVerificationCode(code, nationCode, phone, null);
+		return Boolean.TRUE.equals(send) ? R.success(SEND_SUCCESS) : R.fail(SEND_FAIL);
 	}
-
-
-
-
+	/** Compatibility for clients deployed before the provider-neutral route. */
+	@PostMapping(API_PREFIX + "/send-tencent-validate")
+	public R legacyVerificationCode(@RequestParam("code") String code, @RequestParam("nationCode") String nationCode,
+		@RequestParam("phone") String phone) {
+		return sendVerificationCode(code, nationCode, phone);
+	}
 }

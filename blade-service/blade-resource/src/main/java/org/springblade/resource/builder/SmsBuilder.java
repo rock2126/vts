@@ -16,7 +16,6 @@
  */
 package org.springblade.resource.builder;
 
-import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.yomahub.liteflow.core.FlowExecutor;
@@ -58,16 +57,13 @@ public class SmsBuilder {
 	private final BladeRedis bladeRedis;
 	private final FlowExecutor flowExecutor;
 
-	/**
-	 * SmsTemplate配置缓存池
-	 */
-	private final Map<String, SmsTemplate> templatePool = new ConcurrentHashMap<>();
+	private record CachedTemplate(Sms settings, SmsTemplate template) {}
+	private final Map<String, CachedTemplate> templates = new ConcurrentHashMap<>();
 
-	/**
-	 * Sms配置缓存池
-	 */
-	private final Map<String, Sms> smsPool = new ConcurrentHashMap<>();
-
+	private String tenantId() {
+		String id = AuthUtil.getTenantId();
+		return StringUtil.isBlank(id) ? "000000" : id;
+	}
 
 	/**
 	 * 获取template
@@ -85,8 +81,7 @@ public class SmsBuilder {
 	 * @return SmsTemplate
 	 */
 	public SmsTemplate template(String code) {
-		String tenantId = AuthUtil.getTenantId();
-		Sms sms = getSms(tenantId, code);
+		Sms sms = getSms(tenantId(), code);
 		return template(sms);
 	}
 
@@ -97,22 +92,30 @@ public class SmsBuilder {
 	 * @return SmsTemplate
 	 */
 	public SmsTemplate template(Sms sms) {
-		String tenantId = AuthUtil.getTenantId();
+		String tenant = StringUtil.isBlank(sms.getTenantId()) ? tenantId() : sms.getTenantId();
+		String key = tenant + ":" + sms.getId();
+		return templates.compute(key, (ignored, cached) -> {
+			if (cached != null && sms.equals(cached.settings())) {
+				return cached;
+			}
+			SmsContext context = new SmsContext();
+			context.setSms(sms);
+			context.setBladeRedis(bladeRedis);
+			LiteflowResponse response = flowExecutor.execute2Resp("smsChain", tenant, context);
+			if (!response.isSuccess() || context.getSmsTemplate() == null) {
+				throw new ServiceException("未获取到对应的短信配置");
+			}
+			return new CachedTemplate(sms, context.getSmsTemplate());
+		}).template();
+	}
 
-		SmsContext smsContext = new SmsContext();
-		smsContext.setSms(sms);
-		smsContext.setSmsProperties(smsProperties);
-		smsContext.setSmsPool(smsPool);
-		smsContext.setTemplatePool(templatePool);
-		smsContext.setBladeRedis(bladeRedis);
-
-		LiteflowResponse resp = flowExecutor.execute2Resp("smsChain", tenantId, smsContext);
-		if (resp.isSuccess()) {
-			SmsContext contextBean = resp.getFirstContextBean();
-			return contextBean.getSmsTemplate();
-		} else {
-			throw new ServiceException("未获取到对应的短信配置");
+	public SmsTemplate verificationTemplate(String tenant) {
+		Sms sms = getConfiguredSms(StringUtil.isBlank(tenant) ? tenantId() : tenant, null);
+		if (!Integer.valueOf(SmsEnum.ALI.getCategory()).equals(sms.getCategory())
+			&& !Integer.valueOf(SmsEnum.TWILIO.getCategory()).equals(sms.getCategory())) {
+			throw new ServiceException("请为此租户启用阿里云或 Twilio 验证码短信配置");
 		}
+		return template(sms);
 	}
 
 	/**
@@ -122,15 +125,14 @@ public class SmsBuilder {
 	 * @return Sms
 	 */
 	public Sms getSms(String tenantId, String code) {
+		var request = WebUtil.getRequest();
+		String smsCode = StringUtil.isBlank(code) && request != null ? request.getParameter(SMS_PARAM_KEY) : code;
+		return getConfiguredSms(tenantId, smsCode);
+	}
+
+	private Sms getConfiguredSms(String tenantId, String smsCode) {
 		String key = tenantId;
 		LambdaQueryWrapper<Sms> lqw = Wrappers.<Sms>query().lambda().eq(Sms::getTenantId, tenantId);
-		// 获取传参的资源编号并查询，若有则返回，若没有则调启用的配置
-		String smsCode = null;
-		try {
-			smsCode = StringUtil.isBlank(code) ? WebUtil.getParameter(SMS_PARAM_KEY) : code;
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
 		if (StringUtil.isNotBlank(smsCode)) {
 			key = key.concat(StringPool.DASH).concat(smsCode);
 			lqw.eq(Sms::getSmsCode, smsCode);
@@ -143,9 +145,14 @@ public class SmsBuilder {
 			if (s == null || s.getId() == null) {
 				Sms defaultSms = new Sms();
 				defaultSms.setId(0L);
+				defaultSms.setTenantId(tenantId);
 				defaultSms.setTemplateId(smsProperties.getTemplateId());
 				defaultSms.setRegionId(smsProperties.getRegionId());
-				defaultSms.setCategory(SmsEnum.of(smsProperties.getName()).getCategory());
+				SmsEnum provider = SmsEnum.of(smsProperties.getName());
+				if (provider == null) {
+					throw new ServiceException("请配置短信服务商");
+				}
+				defaultSms.setCategory(provider.getCategory());
 				defaultSms.setAccessKey(smsProperties.getAccessKey());
 				defaultSms.setSecretKey(smsProperties.getSecretKey());
 				defaultSms.setSignName(smsProperties.getSignName());

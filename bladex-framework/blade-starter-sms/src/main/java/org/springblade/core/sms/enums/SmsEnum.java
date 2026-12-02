@@ -53,10 +53,9 @@ public enum SmsEnum {
 	ALI("ali", 3),
 
 	/**
-	 * tencent
+	 * Twilio
 	 */
-	TENCENT("tencent", 4),
-	;
+	TWILIO("twilio", 6);
 
 	/**
 	 * 名称
@@ -74,6 +73,9 @@ public enum SmsEnum {
 	 * @return OssEnum
 	 */
 	public static SmsEnum of(String name) {
+		if ("aliyun".equals(name)) {
+			return ALI;
+		}
 		if (name == null) {
 			return null;
 		}

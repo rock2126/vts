@@ -42,7 +42,7 @@ public interface ISmsClient {
 	String API_PREFIX = "/client";
 	String SEND_MESSAGE = API_PREFIX + "/send-message";
 	String SEND_VALIDATE = API_PREFIX + "/send-validate";
-	String SEND_TENCENT_VALIDATE = API_PREFIX + "/send-tencent-validate";
+	String SEND_VERIFICATION_CODE = API_PREFIX + "/send-verification-code";
 
 	String UPLOAD_FILE = API_PREFIX + "/upload-file";
 	String VALIDATE_MESSAGE = API_PREFIX + "/validate-message";
@@ -81,15 +81,19 @@ public interface ISmsClient {
 	R validateMessage(@RequestParam("code") String code, @RequestParam("id") String id, @RequestParam("value") String value, @RequestParam("phone") String phone);
 
 	/**
-	 * 腾讯云【国际】短信验证码发送
+	 * 按租户配置发送短信验证码
 	 *
 	 * @param code  资源编号
 	 * @param nationCode  电话区号
 	 * @param phone 手机号
 	 * @return R
 	 */
-	@PostMapping(SEND_TENCENT_VALIDATE)
-	R sendTencentValidate(@RequestParam("code") String code, @RequestParam("nationCode") String nationCode, @RequestParam("phone") String phone);
+	@PostMapping(SEND_VERIFICATION_CODE)
+	R sendVerificationCode(@RequestParam("code") String code, @RequestParam("nationCode") String nationCode, @RequestParam("phone") String phone);
 
-
+	/** Compatibility for applications compiled against the earlier Feign client. */
+	@Deprecated
+	default R sendTencentValidate(String code, String nationCode, String phone) {
+		return sendVerificationCode(code, nationCode, phone);
+	}
 }

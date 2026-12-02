@@ -35,7 +35,7 @@ import org.springblade.core.sms.AliSmsTemplate;
 import org.springblade.core.sms.props.SmsProperties;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 
@@ -48,7 +48,7 @@ import org.springframework.context.annotation.Bean;
 @AllArgsConstructor
 @ConditionalOnClass(IAcsClient.class)
 @EnableConfigurationProperties(SmsProperties.class)
-@ConditionalOnProperty(value = "sms.name", havingValue = "aliyun")
+@ConditionalOnExpression("'ali'.equals(@environment.getProperty('sms.name')) or 'aliyun'.equals(@environment.getProperty('sms.name'))")
 public class AliSmsConfiguration {
 
 	private final BladeRedis bladeRedis;
@@ -56,7 +56,8 @@ public class AliSmsConfiguration {
 	@Bean
 	public AliSmsTemplate aliSmsTemplate(SmsProperties smsProperties) {
 		IClientProfile profile = DefaultProfile.getProfile(smsProperties.getRegionId(), smsProperties.getAccessKey(), smsProperties.getSecretKey());
-		IAcsClient acsClient = new DefaultAcsClient(profile);
+		DefaultAcsClient acsClient = new DefaultAcsClient(profile);
+		acsClient.setAutoRetry(false);
 		return new AliSmsTemplate(smsProperties, acsClient, bladeRedis);
 	}
 

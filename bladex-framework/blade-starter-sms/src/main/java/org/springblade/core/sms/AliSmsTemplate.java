@@ -30,10 +30,9 @@ import com.aliyuncs.CommonResponse;
 import com.aliyuncs.IAcsClient;
 import com.aliyuncs.exceptions.ClientException;
 import com.aliyuncs.http.MethodType;
-import lombok.AllArgsConstructor;
+import com.aliyuncs.http.ProtocolType;
 import lombok.extern.slf4j.Slf4j;
 import org.springblade.core.redis.cache.BladeRedis;
-import org.springblade.core.sms.model.SmsCode;
 import org.springblade.core.sms.model.SmsData;
 import org.springblade.core.sms.model.SmsResponse;
 import org.springblade.core.sms.props.SmsProperties;
@@ -41,7 +40,6 @@ import org.springblade.core.tool.jackson.JsonUtil;
 import org.springblade.core.tool.utils.StringUtil;
 import org.springframework.http.HttpStatus;
 
-import java.time.Duration;
 import java.util.Collection;
 import java.util.Map;
 
@@ -51,8 +49,7 @@ import java.util.Map;
  * @author Chill
  */
 @Slf4j
-@AllArgsConstructor
-public class AliSmsTemplate implements SmsTemplate {
+public class AliSmsTemplate extends CachedSmsTemplate {
 
 	private static final int SUCCESS = 200;
 	private static final String FAIL = "fail";
@@ -63,11 +60,29 @@ public class AliSmsTemplate implements SmsTemplate {
 
 	private final SmsProperties smsProperties;
 	private final IAcsClient acsClient;
-	private final BladeRedis bladeRedis;
+	public AliSmsTemplate(SmsProperties smsProperties, IAcsClient acsClient, BladeRedis bladeRedis) {
+		super(bladeRedis);
+		this.smsProperties = smsProperties;
+		this.acsClient = acsClient;
+	}
+
+	@Override
+	public SmsResponse sendMessage(String nationCode, SmsData smsData, Collection<String> phones) {
+		if (StringUtil.isBlank(nationCode)) {
+			return sendMessage(smsData, phones);
+		}
+		try {
+			return sendMessage(smsData, phones.stream()
+				.map(phone -> SmsPhoneNumber.international(nationCode, phone).substring(1)).toList());
+		} catch (IllegalArgumentException invalidPhone) {
+			return new SmsResponse(false, 400, "Invalid SMS recipient");
+		}
+	}
 
 	@Override
 	public SmsResponse sendMessage(SmsData smsData, Collection<String> phones) {
 		CommonRequest request = new CommonRequest();
+		request.setSysProtocol(ProtocolType.HTTPS);
 		request.setSysMethod(MethodType.POST);
 		request.setSysDomain(DOMAIN);
 		request.setSysVersion(VERSION);
@@ -86,41 +101,13 @@ public class AliSmsTemplate implements SmsTemplate {
 			if (response.getHttpStatus() == SUCCESS && code.equalsIgnoreCase(OK)) {
 				return new SmsResponse(Boolean.TRUE, response.getHttpStatus(), response.getData());
 			} else {
-				log.warn("短信发送失败，phones:{}，code:{}, response:{}", phones, code, response.getData());
+				log.warn("Aliyun SMS rejected request, code={}", code);
 				return new SmsResponse(Boolean.FALSE, response.getHttpStatus(), response.getData());
 			}
 		} catch (ClientException e) {
-			e.printStackTrace();
-			return new SmsResponse(Boolean.FALSE, HttpStatus.INTERNAL_SERVER_ERROR.value(), e.getMessage());
+			log.warn("Aliyun SMS request failed, code={}", e.getErrCode());
+			return new SmsResponse(Boolean.FALSE, HttpStatus.INTERNAL_SERVER_ERROR.value(), "Aliyun SMS request failed");
 		}
-	}
-
-	@Override
-	public SmsCode sendValidate(SmsData smsData, String phone) {
-		SmsCode smsCode = new SmsCode();
-		boolean temp = sendSingle(smsData, phone);
-		if (temp && StringUtil.isNotBlank(smsData.getKey())) {
-			String id = StringUtil.randomUUID();
-			String value = smsData.getParams().get(smsData.getKey());
-			bladeRedis.setEx(cacheKey(phone, id), value, Duration.ofMinutes(30));
-			smsCode.setId(id).setValue(value);
-		} else {
-			smsCode.setSuccess(Boolean.FALSE);
-		}
-		return smsCode;
-	}
-
-	@Override
-	public boolean validateMessage(SmsCode smsCode) {
-		String id = smsCode.getId();
-		String value = smsCode.getValue();
-		String phone = smsCode.getPhone();
-		String cache = bladeRedis.get(cacheKey(phone, id));
-		if (StringUtil.isNotBlank(value) && StringUtil.equalsIgnoreCase(cache, value)) {
-			bladeRedis.del(cacheKey(phone, id));
-			return true;
-		}
-		return false;
 	}
 
 }

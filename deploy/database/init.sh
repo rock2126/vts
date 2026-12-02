@@ -84,3 +84,6 @@ else
 fi
 
 check_schema
+if [ "${VTS_APPLY_SMS_PROVIDER_MIGRATION:-0}" = 1 ]; then
+  run_mysql < "$HERE/migrations/20261203-sms-providers.sql"
+fi

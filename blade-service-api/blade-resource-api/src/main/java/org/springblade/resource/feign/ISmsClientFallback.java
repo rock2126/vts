@@ -43,7 +43,7 @@ public class ISmsClientFallback implements ISmsClient {
 	}
 
 	@Override
-	public R sendTencentValidate(String code, String nationCode, String phone) {
+	public R sendVerificationCode(String code, String nationCode, String phone) {
 		return R.fail("远程调用失败");
 	}
 

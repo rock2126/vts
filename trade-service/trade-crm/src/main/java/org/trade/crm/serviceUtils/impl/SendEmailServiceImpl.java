@@ -81,8 +81,6 @@ public class SendEmailServiceImpl implements ISendEmailService {
 			if (smsOpen) {
 				rabbitTemplate.convertAndSend(RabbitMqConstant.EMAIL_SEND_EMAIL_QUEUE, JSON.toJSONString(templateEmail));
 			}
-			log.info("{}邮箱验证码发送成功", email);
-			log.info("发送邮箱验证码结果{}{}", email, code);
 		}
 
 	}
@@ -157,7 +155,6 @@ public class SendEmailServiceImpl implements ISendEmailService {
 		int max = 999999, min = 100000;
 		int code = (int) (Math.random() * (max - min) + min);
 		redisTemplate.opsForValue().set(dataKey, code, 600, TimeUnit.SECONDS);
-		log.info("发送邮箱入参={},{},{}", email, ipAddress, code);
 		emailValidateCode(email, code);
 	}
 }

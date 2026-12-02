@@ -18,10 +18,11 @@ services:
       MYSQL_PASSWORD: "${VTS_DB_PASSWORD:?Set VTS_DB_PASSWORD via the deployment secret provider}"
       MYSQL_SSL_MODE: "${VTS_DB_SSL_MODE:-REQUIRED}"
       MYSQL_CONNECT_TIMEOUT: "${VTS_DB_CONNECT_TIMEOUT:-10}"
+      VTS_APPLY_SMS_PROVIDER_MIGRATION: "1"
       VTS_DATABASE_ACTION: "${VTS_DATABASE_ACTION:-init}"
       VTS_SEED_SECRETS_JSON: "${VTS_SEED_SECRETS_JSON:-}"
     volumes:
-      - ../database:/opt/vts-database:ro
+      - "${VTS_DATABASE_BUNDLE:-../database}:/opt/vts-database:ro"
 
 
   ####################################################################################################
@@ -154,6 +155,10 @@ services:
     hostname: "blade-email"
     container_name: "blade-email"
     environment:
+      - VTS_EMAIL_VERIFICATION_PROVIDER=${VTS_EMAIL_VERIFICATION_PROVIDER:-tencent}
+      - VTS_EMAIL_CLOUDFLARE_ACCOUNT=${VTS_EMAIL_CLOUDFLARE_ACCOUNT:-}
+      - VTS_EMAIL_CLOUDFLARE_TOKEN=${VTS_EMAIL_CLOUDFLARE_TOKEN:-}
+      - VTS_EMAIL_CLOUDFLARE_FROM=${VTS_EMAIL_CLOUDFLARE_FROM:-}
       - TZ=Asia/Shanghai
     command:
       - --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}

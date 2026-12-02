@@ -52,7 +52,6 @@
 
         <aliyun.sms.version>4.7.6</aliyun.sms.version>
         <yunpian.sms.version>1.2.7</yunpian.sms.version>
-        <tencent.sms.version>3.1.1281</tencent.sms.version>
 
         <mysql.connector.version>9.4.0</mysql.connector.version>
         <oracle17.connector.version>23.8.0.25.04</oracle17.connector.version>
@@ -789,11 +788,6 @@
                 <version>${yunpian.sms.version}</version>
             </dependency>
             <!--腾讯SMS-->
-            <dependency>
-                <groupId>com.tencentcloudapi</groupId>
-                <artifactId>tencentcloud-sdk-java-sms</artifactId>
-                <version>${tencent.sms.version}</version>
-            </dependency>
             <!-- findbugs -->
             <dependency>
                 <groupId>com.google.code.findbugs</groupId>

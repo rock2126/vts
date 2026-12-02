@@ -95,7 +95,29 @@ docker --context orbstack compose -f deploy/docker-compose/cloudflare-tunnel.yml
 
 ### Maven 依赖来源
 
-CI 从 Maven Central 下载第三方依赖，本地开发默认使用阿里云公共镜像。先安装 BladeX 框架，再构建业务模块。支付使用 Cregis 官方 SDK，Oracle 与崖山使用可选的公开 JDBC 驱动。腾讯短信沿用 SDK AppID/AppKey 和模板群发接口，赛邮短信使用已审核的模板 ID 和对应的命名变量。
+CI 从 Maven Central 下载第三方依赖，本地开发默认使用阿里云公共镜像。先安装 BladeX 框架，再构建业务模块。支付使用 Cregis 官方 SDK，Oracle 与崖山使用可选的公开 JDBC 驱动。
+
+### 验证码发送渠道
+
+新建 Compose 环境会自动注册短信渠道。已有开发数据库可执行 [短信渠道字典迁移](../deploy/database/migrations/20261203-sms-providers.sql)，再在租户短信配置中启用一个验证码渠道。历史类别 4、5 的凭据不能用于新渠道。
+
+| 短信渠道 | 类别 | accessKey / secretKey | signName | templateId |
+| --- | --- | --- | --- | --- |
+| 阿里云 | 3 | RAM AccessKey ID / Secret | 审核通过的短信签名 | 含 `${code}` 的 `SMS_...` 模板 |
+| Twilio | 6 | Account SID / Auth Token | Messaging Service SID 或 Twilio 发件号码 | 含 `{{1}}` 的 SMS Content SID（HX） |
+
+国际号码使用 E.164 格式，验证码入口也接受分开的国际区号和本地号码。MQ 消费者可使用租户数据库配置，或在资源服务配置 `sms.name=ali` 或 `twilio` 并填写同名渠道字段。服务商受理后由其负责最终投递。[阿里云 SendSms](https://help.aliyun.com/zh/sms/developer-reference/api-dysmsapi-2017-05-25-sendsms) · [Twilio Messages](https://www.twilio.com/docs/messaging/api/message-resource)
+
+要通过 Cloudflare 发送邮箱验证码，先为发件域名开通 Email Sending，再向 `blade-email` 注入以下环境变量。使用 GitHub 生产部署时，可将这些变量存入部署目录下的 `.env.email`，并限制文件读取权限。验证码由 VTS 生成和校验，其他类型的通知继续走原邮件模板。
+
+| 变量 | 值 |
+| --- | --- |
+| `VTS_EMAIL_VERIFICATION_PROVIDER` | `cloudflare` |
+| `VTS_EMAIL_CLOUDFLARE_ACCOUNT` | Cloudflare Account ID |
+| `VTS_EMAIL_CLOUDFLARE_TOKEN` | 具备 Email Sending Write 权限的 API Token |
+| `VTS_EMAIL_CLOUDFLARE_FROM` | 已验证发件域名下的邮箱地址 |
+
+[Cloudflare Email Sending REST API](https://developers.cloudflare.com/email-service/api/send-emails/rest-api/)
 
 生产部署工作流还需要配置环境 Secret `DEPLOY_HOST`、`DEPLOY_USER`、`DEPLOY_DIR` 和 `DEPLOY_SSH_KEY`。手动运行 `VTS CI/CD` 并勾选 `deploy` 后，工作流会登录 GHCR、上传 Compose 文件并重启远程服务。
 

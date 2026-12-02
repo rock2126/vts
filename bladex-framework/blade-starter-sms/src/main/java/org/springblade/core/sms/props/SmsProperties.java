@@ -53,13 +53,6 @@ public class SmsProperties {
 	private String templateId;
 
 	/**
-	 * appId
-	 * <p>
-	 * 目前为腾讯云SDKAppID专属字段
-	 */
-	private String appId;
-
-	/**
 	 * regionId
 	 */
 	private String regionId = "cn-hangzhou";
@@ -68,7 +61,7 @@ public class SmsProperties {
 	 * accessKey
 	 * <p>
 	 * 阿里云-AccessKeyID
-	 * 腾讯云-SecretId
+	 * Twilio-Account SID
 	 * 七牛云-AccessKey
 	 * 云片-ApiKey
 	 */
@@ -78,7 +71,7 @@ public class SmsProperties {
 	 * secretKey
 	 * <p>
 	 * 阿里云-AccessSecret
-	 * 腾讯云-SecretKey
+	 * Twilio-Auth Token
 	 * 七牛云-SecretKey
 	 */
 	private String secretKey;

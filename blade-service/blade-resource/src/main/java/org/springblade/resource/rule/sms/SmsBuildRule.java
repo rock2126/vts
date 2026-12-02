@@ -36,18 +36,14 @@ public class SmsBuildRule extends NodeSwitchComponent {
 		SmsContext contextBean = this.getContextBean(SmsContext.class);
 		Sms sms = contextBean.getSms();
 
-		if (contextBean.getIsCached()) {
-			return "cacheSmsRule";
-		} else if (sms.getCategory() == SmsEnum.YUNPIAN.getCategory()) {
+		if (sms.getCategory() == SmsEnum.YUNPIAN.getCategory()) {
 			return "yunpianSmsRule";
 		} else if (sms.getCategory() == SmsEnum.QINIU.getCategory()) {
 			return "qiniuSmsRule";
 		} else if (sms.getCategory() == SmsEnum.ALI.getCategory()) {
 			return "aliSmsRule";
-		} else if (sms.getCategory() == SmsEnum.TENCENT.getCategory()) {
-			return "tencentSmsRule";
-		}else if (sms.getCategory() == 5) {
-			return "submailSmsRule";
+		} else if (sms.getCategory() == SmsEnum.TWILIO.getCategory()) {
+			return "twilioSmsRule";
 		}
 
 		throw new ServiceException("未找到SMS配置");

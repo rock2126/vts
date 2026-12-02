@@ -7,6 +7,6 @@ public interface ISendSmsService {
 
 
 
-	Boolean sendTencentValidate(String code, String nationCode, String phone);
+	Boolean sendVerificationCode(String code, String nationCode, String phone, String tenantId);
 
 }

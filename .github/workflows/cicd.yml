@@ -148,7 +148,11 @@ jobs:
             -e "s|^IMAGE_REGISTRY=.*|IMAGE_REGISTRY=${IMAGE_REGISTRY}|" \
             -e "s|^IMAGE_VERSION=.*|IMAGE_VERSION=${IMAGE_VERSION}|" \
             deploy/docker-compose/.env.prod > /tmp/vts.env.prod
-          ssh "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p '$DEPLOY_DIR'"
+          bundle="database-$GITHUB_SHA"
+          printf '\nVTS_DATABASE_BUNDLE=./%s\n' "$bundle" >> /tmp/vts.env.prod
+          ssh "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p '$DEPLOY_DIR/$bundle'"
+          tar -czf - -C deploy/database init.sh check-schema.sql schema-check.sha256 baseline.id baseline.checksum SHA256SUMS baseline migrations |
+            ssh "$DEPLOY_USER@$DEPLOY_HOST" "tar -xzf - -C '$DEPLOY_DIR/$bundle'"
           scp deploy/docker-compose/docker-compose_prod.yml "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_DIR/docker-compose.yml"
           scp /tmp/vts.env.prod "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_DIR/.env"
 
@@ -156,4 +160,4 @@ jobs:
         run: |
           printf '%s' "$GHCR_TOKEN" | ssh "$DEPLOY_USER@$DEPLOY_HOST" \
             "docker login ghcr.io --username '$GHCR_USERNAME' --password-stdin"
-          ssh "$DEPLOY_USER@$DEPLOY_HOST" "cd '$DEPLOY_DIR' && docker compose --env-file .env -f docker-compose.yml pull && docker compose --env-file .env -f docker-compose.yml up -d --remove-orphans"
+          ssh "$DEPLOY_USER@$DEPLOY_HOST" "set -e; cd '$DEPLOY_DIR'; set -- --env-file .env; if [ -f .env.email ]; then set -- \"\$@\" --env-file .env.email; fi; docker compose \"\$@\" -f docker-compose.yml pull; docker compose \"\$@\" -f docker-compose.yml up -d --remove-orphans"

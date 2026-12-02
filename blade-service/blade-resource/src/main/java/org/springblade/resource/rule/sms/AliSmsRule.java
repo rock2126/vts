@@ -17,7 +17,6 @@
 package org.springblade.resource.rule.sms;
 
 import com.aliyuncs.DefaultAcsClient;
-import com.aliyuncs.IAcsClient;
 import com.aliyuncs.profile.DefaultProfile;
 import com.aliyuncs.profile.IClientProfile;
 import com.yomahub.liteflow.annotation.LiteflowComponent;
@@ -51,7 +50,8 @@ public class AliSmsRule extends NodeComponent {
 		smsProperties.setRegionId(sms.getRegionId());
 		smsProperties.setSignName(sms.getSignName());
 		IClientProfile profile = DefaultProfile.getProfile(smsProperties.getRegionId(), smsProperties.getAccessKey(), smsProperties.getSecretKey());
-		IAcsClient acsClient = new DefaultAcsClient(profile);
+		DefaultAcsClient acsClient = new DefaultAcsClient(profile);
+		acsClient.setAutoRetry(false);
 		SmsTemplate smsTemplate = new AliSmsTemplate(smsProperties, acsClient, bladeRedis);
 
 
