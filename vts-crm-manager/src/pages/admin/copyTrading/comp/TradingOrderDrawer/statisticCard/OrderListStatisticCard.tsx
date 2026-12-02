@@ -14,7 +14,7 @@ type IProps = {
 }
 
 function SymbolCard({ info, ...res }: IProps) {
-  const quote = getCurrentQuote(info.dataSourceSymbol)
+  const quote = getCurrentQuote(info.quoteSourceSymbol)
   return (
     <ProCard direction="column" bordered={true} ghost layout="center" {...res}>
       <StatisticCard

@@ -217,8 +217,8 @@ declare namespace API {
     /**腾讯人脸审核 */
     | 'TENCENT_FACE_AUTH'
 
-  // 产品数据源状态
-  type SymbolDataSourceStatus =
+  // 行情源状态
+  type SymbolQuoteSourceStatus =
     /**未知 */
     | 'UNKNOWN'
     /**未上线 */
@@ -252,8 +252,8 @@ declare namespace API {
     /**逐仓 */
     | 'ISOLATED_MARGIN'
 
-  // 注册方式 根据业务线识别码
-  type RegisterWayByBusinessLine = {
+  // 注册方式 根据客户组识别码
+  type ClientGroupRegistration = {
     id: string
     accountGroupId: string
     groupName: string

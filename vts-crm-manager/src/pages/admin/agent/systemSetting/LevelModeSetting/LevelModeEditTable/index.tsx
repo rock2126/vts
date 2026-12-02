@@ -22,7 +22,7 @@ export default ({ title, form, name }: IProps) => {
   const formRef = useRef<ProFormInstance<any>>()
   const editorFormRef = useRef<EditableFormInstance<any>>()
   const [editableKeys, setEditableRowKeys] = useState<React.Key[]>([])
-  const [dataSource, setDataSource] = useState<readonly any[]>([])
+  const [rows, setRows] = useState<readonly any[]>([])
   const [modalInfo, setModalInfo] = useState<any>({})
   const modalRef = useRef<any>(null)
 

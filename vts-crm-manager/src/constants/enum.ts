@@ -278,7 +278,7 @@ export const getEnum = () => {
       PHONE: { text: intl.formatMessage({ id: 'mt.shouji' }) }
     },
     // 产品数据源状态
-    SymbolDataSourceStatus: {
+    SymbolQuoteSourceStatus: {
       UNKNOWN: { text: intl.formatMessage({ id: 'mt.weizhi' }) },
       NOT_ONLINE: { text: intl.formatMessage({ id: 'mt.weishangxian' }) },
       PRE_ONLINE: { text: intl.formatMessage({ id: 'mt.yushangxian' }) },
@@ -359,7 +359,7 @@ export const getEnum = () => {
     // 消息接收对象
     MessageRecipientType: {
       ALL_USERS: { text: intl.formatMessage({ id: 'mt.quanbukehu' }) },
-      BUSINESS_LINE: { text: intl.formatMessage({ id: 'mt.yewuxian' }) },
+      CLIENT_GROUP: { text: intl.formatMessage({ id: 'mt.clientGroup' }) },
       CUSTOMER: { text: intl.formatMessage({ id: 'mt.kehu' }) },
       ACCOUNT_TYPE: { text: intl.formatMessage({ id: 'mt.zhanghuleixing' }) }
     },
@@ -530,7 +530,7 @@ export const getEnum = () => {
       // '1year': { text: intl.formatMessage({ id: 'mt.1year' }) }
     },
     // 数据源类型
-    DataSourceType: {
+    QuoteSourceType: {
       PRIMEXM: { text: 'PRIMEXM', icon: '/img/primex-icon.png' },
       MT5: { text: 'MT5', icon: '/img/mt5-icon.png' },
       BINANCE: { text: 'BINANCE', icon: '/img/bian-icon.png' },

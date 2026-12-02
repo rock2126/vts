@@ -62,6 +62,10 @@ public class TradeServiceImpl implements ITradeService {
 	@Autowired
 	private ISymbolsService symbolsService;
 	@Autowired
+	private IAccountGroupService hedgeGroupService;
+	@Autowired
+	private HedgeFillLedger hedgeLedger;
+	@Autowired
 	private ITradeRecordsService tradeRecordsService;
 	@Autowired
 	private IMarginService marginService;
@@ -944,6 +948,20 @@ public class TradeServiceImpl implements ITradeService {
 		bagOrder.setUserId(account.getClientId());
 		boolean bagOrderSave = bagOrderService.saveOrUpdate(bagOrder);
 		Assert.isTrue(accountSave && moneyRecordSave && tradeRecordSave && orderSave && bagOrderSave, I18nUtil.language("return.save_fail"));
+
+		AccountGroupEntity group = hedgeGroupService.getAccountGroup(account.getAccountGroupId());
+		if (Boolean.FALSE.equals(group.getIsSimulate())) {
+			SymbolsEntity symbol = symbolsService.getSymbol(order.getSymbol());
+			BookType book = symbol != null && symbol.getBookType() != null ? symbol.getBookType() : group.getBookType();
+			String source = symbol != null && symbol.getHedgeSourceCode() != null ? symbol.getHedgeSourceCode() : group.getHedgeSourceCode();
+			Integer contractSize = JSON.parseObject(order.getConf(), SymbolConfEntity.class).getContractSize();
+			if (book == BookType.A_BOOK && (source == null || source.isBlank())) {
+				log.error("Missing LP route for A-Book order {}", order.getId());
+			}
+			for (TradeRecordsEntity fill : tradeRecordsUpdateList) {
+				hedgeLedger.record(fill, book == BookType.A_BOOK && source != null && !source.isBlank() ? source : null, contractSize);
+			}
+		}
 
 		// 6、更新 redis 缓存
 		// websocket 清除缓存, 交易账号同步

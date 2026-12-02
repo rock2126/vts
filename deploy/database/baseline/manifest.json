@@ -1,5 +1,5 @@
 {
-  "baseline": "20261202-orbstack-config-v4",
+  "baseline": "20261202-business-naming-v8",
   "schema": {
     "objects": [
       [
@@ -536,6 +536,13 @@
       ],
       [
         "bladex",
+        "activity_first_deposit_credit",
+        "BASE TABLE",
+        "InnoDB",
+        "utf8mb4_unicode_ci"
+      ],
+      [
+        "bladex",
         "activity_first_deposit_order",
         "BASE TABLE",
         "InnoDB",
@@ -1019,27 +1026,6 @@
       ],
       [
         "bladex",
-        "market_data_source",
-        "BASE TABLE",
-        "InnoDB",
-        "utf8mb4_0900_ai_ci"
-      ],
-      [
-        "bladex",
-        "market_datasource",
-        "BASE TABLE",
-        "InnoDB",
-        "utf8mb4_0900_ai_ci"
-      ],
-      [
-        "bladex",
-        "market_datasource_sub_alias",
-        "BASE TABLE",
-        "InnoDB",
-        "utf8mb4_0900_ai_ci"
-      ],
-      [
-        "bladex",
         "market_kline_archive_receipt",
         "BASE TABLE",
         "InnoDB",
@@ -1069,6 +1055,27 @@
       [
         "bladex",
         "market_kline_write_lock",
+        "BASE TABLE",
+        "InnoDB",
+        "utf8mb4_0900_ai_ci"
+      ],
+      [
+        "bladex",
+        "market_quote_provider",
+        "BASE TABLE",
+        "InnoDB",
+        "utf8mb4_0900_ai_ci"
+      ],
+      [
+        "bladex",
+        "market_quote_source",
+        "BASE TABLE",
+        "InnoDB",
+        "utf8mb4_0900_ai_ci"
+      ],
+      [
+        "bladex",
+        "market_quote_source_sub_alias",
         "BASE TABLE",
         "InnoDB",
         "utf8mb4_0900_ai_ci"
@@ -1247,6 +1254,34 @@
         "BASE TABLE",
         "InnoDB",
         "utf8mb4_0900_ai_ci"
+      ],
+      [
+        "bladex",
+        "trade_hedge_allocation",
+        "BASE TABLE",
+        "InnoDB",
+        "utf8mb4_unicode_ci"
+      ],
+      [
+        "bladex",
+        "trade_hedge_fill",
+        "BASE TABLE",
+        "InnoDB",
+        "utf8mb4_unicode_ci"
+      ],
+      [
+        "bladex",
+        "trade_hedge_leg",
+        "BASE TABLE",
+        "InnoDB",
+        "utf8mb4_unicode_ci"
+      ],
+      [
+        "bladex",
+        "trade_hedge_lot",
+        "BASE TABLE",
+        "InnoDB",
+        "utf8mb4_unicode_ci"
       ],
       [
         "bladex",
@@ -11983,6 +12018,30 @@
       ],
       [
         "bladex",
+        "activity_first_deposit_credit",
+        "money_record_id",
+        "bigint",
+        "NO",
+        null,
+        "",
+        null,
+        "",
+        ""
+      ],
+      [
+        "bladex",
+        "activity_first_deposit_credit",
+        "activity_order_no",
+        "varchar(64)",
+        "NO",
+        null,
+        "",
+        "utf8mb4_unicode_ci",
+        "",
+        ""
+      ],
+      [
+        "bladex",
         "activity_first_deposit_order",
         "id",
         "bigint",
@@ -12338,6 +12397,18 @@
         null,
         "",
         "utf8mb4_0900_ai_ci",
+        "",
+        ""
+      ],
+      [
+        "bladex",
+        "activity_first_deposit_order_detail",
+        "close_order_id",
+        "bigint",
+        "YES",
+        null,
+        "",
+        null,
         "",
         ""
       ],
@@ -14696,14 +14767,14 @@
       [
         "bladex",
         "blade_email_send_records",
-        "business_line",
+        "client_group_ids",
         "text",
         "YES",
         null,
         "",
         "utf8mb4_0900_ai_ci",
         "",
-        ""
+        "接收客户组ID，多个逗号隔开"
       ],
       [
         "bladex",
@@ -16520,14 +16591,14 @@
       [
         "bladex",
         "blade_message_send_records",
-        "business_line",
+        "client_group_ids",
         "text",
         "YES",
         null,
         "",
         "utf8mb4_0900_ai_ci",
         "",
-        ""
+        "接收客户组ID，多个逗号隔开"
       ],
       [
         "bladex",
@@ -23431,342 +23502,6 @@
       ],
       [
         "bladex",
-        "market_data_source",
-        "id",
-        "bigint",
-        "NO",
-        null,
-        "",
-        null,
-        "",
-        "主健ID"
-      ],
-      [
-        "bladex",
-        "market_data_source",
-        "name",
-        "varchar(255)",
-        "NO",
-        null,
-        "",
-        "utf8mb4_0900_ai_ci",
-        "",
-        "数据源名称"
-      ],
-      [
-        "bladex",
-        "market_data_source",
-        "code",
-        "varchar(64)",
-        "NO",
-        null,
-        "",
-        "utf8mb4_bin",
-        "",
-        "数据源代码"
-      ],
-      [
-        "bladex",
-        "market_data_source",
-        "img_url",
-        "varchar(255)",
-        "YES",
-        null,
-        "",
-        "utf8mb4_0900_ai_ci",
-        "",
-        "图标"
-      ],
-      [
-        "bladex",
-        "market_data_source",
-        "sync_symbol_url",
-        "varchar(255)",
-        "YES",
-        null,
-        "",
-        "utf8mb4_0900_ai_ci",
-        "",
-        "同步品种数据URL"
-      ],
-      [
-        "bladex",
-        "market_data_source",
-        "sync_kline_url",
-        "varchar(255)",
-        "YES",
-        null,
-        "",
-        "utf8mb4_0900_ai_ci",
-        "",
-        "同步K线数据URL"
-      ],
-      [
-        "bladex",
-        "market_data_source",
-        "status",
-        "varchar(32)",
-        "NO",
-        null,
-        "",
-        "utf8mb4_0900_ai_ci",
-        "",
-        "状态"
-      ],
-      [
-        "bladex",
-        "market_data_source",
-        "remark",
-        "varchar(1024)",
-        "YES",
-        null,
-        "",
-        "utf8mb4_0900_ai_ci",
-        "",
-        "备注"
-      ],
-      [
-        "bladex",
-        "market_data_source",
-        "create_time",
-        "timestamp",
-        "NO",
-        "CURRENT_TIMESTAMP",
-        "DEFAULT_GENERATED",
-        null,
-        "",
-        "创建时间"
-      ],
-      [
-        "bladex",
-        "market_datasource",
-        "id",
-        "bigint",
-        "NO",
-        null,
-        "auto_increment",
-        null,
-        "",
-        "主健ID"
-      ],
-      [
-        "bladex",
-        "market_datasource",
-        "name",
-        "varchar(255)",
-        "NO",
-        null,
-        "",
-        "utf8mb4_0900_ai_ci",
-        "",
-        "数据源名称"
-      ],
-      [
-        "bladex",
-        "market_datasource",
-        "code",
-        "varchar(64)",
-        "NO",
-        null,
-        "",
-        "utf8mb4_bin",
-        "",
-        "数据源代码"
-      ],
-      [
-        "bladex",
-        "market_datasource",
-        "ds_type",
-        "varchar(64)",
-        "NO",
-        null,
-        "",
-        "utf8mb4_0900_ai_ci",
-        "",
-        "行情源类型"
-      ],
-      [
-        "bladex",
-        "market_datasource",
-        "connect_status",
-        "varchar(32)",
-        "YES",
-        null,
-        "",
-        "utf8mb4_0900_ai_ci",
-        "",
-        "连接状态"
-      ],
-      [
-        "bladex",
-        "market_datasource",
-        "symbols",
-        "varchar(255)",
-        "YES",
-        null,
-        "",
-        "utf8mb4_0900_ai_ci",
-        "",
-        "应用品种"
-      ],
-      [
-        "bladex",
-        "market_datasource",
-        "last_connect_time",
-        "timestamp",
-        "YES",
-        null,
-        "",
-        null,
-        "",
-        "上次连接时间"
-      ],
-      [
-        "bladex",
-        "market_datasource",
-        "sort",
-        "int",
-        "YES",
-        null,
-        "",
-        null,
-        "",
-        "优先级排序"
-      ],
-      [
-        "bladex",
-        "market_datasource",
-        "conf_info",
-        "varchar(1024)",
-        "YES",
-        null,
-        "",
-        "utf8mb4_0900_ai_ci",
-        "",
-        "配置信息"
-      ],
-      [
-        "bladex",
-        "market_datasource",
-        "status",
-        "varchar(32)",
-        "NO",
-        null,
-        "",
-        "utf8mb4_0900_ai_ci",
-        "",
-        "状态"
-      ],
-      [
-        "bladex",
-        "market_datasource",
-        "is_deleted",
-        "tinyint",
-        "NO",
-        "0",
-        "",
-        null,
-        "",
-        "deleted flag"
-      ],
-      [
-        "bladex",
-        "market_datasource",
-        "remark",
-        "varchar(1024)",
-        "YES",
-        null,
-        "",
-        "utf8mb4_0900_ai_ci",
-        "",
-        "备注"
-      ],
-      [
-        "bladex",
-        "market_datasource",
-        "symbol_source",
-        "varchar(64)",
-        "YES",
-        null,
-        "",
-        "utf8mb4_0900_ai_ci",
-        "",
-        "symbol source"
-      ],
-      [
-        "bladex",
-        "market_datasource",
-        "create_time",
-        "timestamp",
-        "NO",
-        "CURRENT_TIMESTAMP",
-        "DEFAULT_GENERATED",
-        null,
-        "",
-        "创建时间"
-      ],
-      [
-        "bladex",
-        "market_datasource_sub_alias",
-        "id",
-        "bigint",
-        "NO",
-        null,
-        "auto_increment",
-        null,
-        "",
-        "主健ID"
-      ],
-      [
-        "bladex",
-        "market_datasource_sub_alias",
-        "datasource_id",
-        "bigint",
-        "NO",
-        null,
-        "",
-        null,
-        "",
-        "数据源ID"
-      ],
-      [
-        "bladex",
-        "market_datasource_sub_alias",
-        "subscribe",
-        "varchar(64)",
-        "NO",
-        null,
-        "",
-        "utf8mb4_bin",
-        "",
-        "订阅symbol"
-      ],
-      [
-        "bladex",
-        "market_datasource_sub_alias",
-        "alias",
-        "varchar(64)",
-        "NO",
-        null,
-        "",
-        "utf8mb4_bin",
-        "",
-        "别名"
-      ],
-      [
-        "bladex",
-        "market_datasource_sub_alias",
-        "create_time",
-        "timestamp",
-        "NO",
-        "CURRENT_TIMESTAMP",
-        "DEFAULT_GENERATED",
-        null,
-        "",
-        "创建时间"
-      ],
-      [
-        "bladex",
         "market_kline_archive_receipt",
         "symbol",
         "varchar(64)",
@@ -24115,6 +23850,342 @@
       ],
       [
         "bladex",
+        "market_quote_provider",
+        "id",
+        "bigint",
+        "NO",
+        null,
+        "",
+        null,
+        "",
+        "主健ID"
+      ],
+      [
+        "bladex",
+        "market_quote_provider",
+        "name",
+        "varchar(255)",
+        "NO",
+        null,
+        "",
+        "utf8mb4_0900_ai_ci",
+        "",
+        "行情源名称"
+      ],
+      [
+        "bladex",
+        "market_quote_provider",
+        "code",
+        "varchar(64)",
+        "NO",
+        null,
+        "",
+        "utf8mb4_bin",
+        "",
+        "行情源代码"
+      ],
+      [
+        "bladex",
+        "market_quote_provider",
+        "img_url",
+        "varchar(255)",
+        "YES",
+        null,
+        "",
+        "utf8mb4_0900_ai_ci",
+        "",
+        "图标"
+      ],
+      [
+        "bladex",
+        "market_quote_provider",
+        "sync_symbol_url",
+        "varchar(255)",
+        "YES",
+        null,
+        "",
+        "utf8mb4_0900_ai_ci",
+        "",
+        "同步品种数据URL"
+      ],
+      [
+        "bladex",
+        "market_quote_provider",
+        "sync_kline_url",
+        "varchar(255)",
+        "YES",
+        null,
+        "",
+        "utf8mb4_0900_ai_ci",
+        "",
+        "同步K线数据URL"
+      ],
+      [
+        "bladex",
+        "market_quote_provider",
+        "status",
+        "varchar(32)",
+        "NO",
+        null,
+        "",
+        "utf8mb4_0900_ai_ci",
+        "",
+        "状态"
+      ],
+      [
+        "bladex",
+        "market_quote_provider",
+        "remark",
+        "varchar(1024)",
+        "YES",
+        null,
+        "",
+        "utf8mb4_0900_ai_ci",
+        "",
+        "备注"
+      ],
+      [
+        "bladex",
+        "market_quote_provider",
+        "create_time",
+        "timestamp",
+        "NO",
+        "CURRENT_TIMESTAMP",
+        "DEFAULT_GENERATED",
+        null,
+        "",
+        "创建时间"
+      ],
+      [
+        "bladex",
+        "market_quote_source",
+        "id",
+        "bigint",
+        "NO",
+        null,
+        "auto_increment",
+        null,
+        "",
+        "主健ID"
+      ],
+      [
+        "bladex",
+        "market_quote_source",
+        "name",
+        "varchar(255)",
+        "NO",
+        null,
+        "",
+        "utf8mb4_0900_ai_ci",
+        "",
+        "行情源名称"
+      ],
+      [
+        "bladex",
+        "market_quote_source",
+        "code",
+        "varchar(64)",
+        "NO",
+        null,
+        "",
+        "utf8mb4_bin",
+        "",
+        "行情源代码"
+      ],
+      [
+        "bladex",
+        "market_quote_source",
+        "quote_source_type",
+        "varchar(64)",
+        "NO",
+        null,
+        "",
+        "utf8mb4_0900_ai_ci",
+        "",
+        "行情源类型"
+      ],
+      [
+        "bladex",
+        "market_quote_source",
+        "connect_status",
+        "varchar(32)",
+        "YES",
+        null,
+        "",
+        "utf8mb4_0900_ai_ci",
+        "",
+        "连接状态"
+      ],
+      [
+        "bladex",
+        "market_quote_source",
+        "symbols",
+        "varchar(255)",
+        "YES",
+        null,
+        "",
+        "utf8mb4_0900_ai_ci",
+        "",
+        "应用品种"
+      ],
+      [
+        "bladex",
+        "market_quote_source",
+        "last_connect_time",
+        "timestamp",
+        "YES",
+        null,
+        "",
+        null,
+        "",
+        "上次连接时间"
+      ],
+      [
+        "bladex",
+        "market_quote_source",
+        "sort",
+        "int",
+        "YES",
+        null,
+        "",
+        null,
+        "",
+        "优先级排序"
+      ],
+      [
+        "bladex",
+        "market_quote_source",
+        "conf_info",
+        "varchar(1024)",
+        "YES",
+        null,
+        "",
+        "utf8mb4_0900_ai_ci",
+        "",
+        "配置信息"
+      ],
+      [
+        "bladex",
+        "market_quote_source",
+        "status",
+        "varchar(32)",
+        "NO",
+        null,
+        "",
+        "utf8mb4_0900_ai_ci",
+        "",
+        "状态"
+      ],
+      [
+        "bladex",
+        "market_quote_source",
+        "is_deleted",
+        "tinyint",
+        "NO",
+        "0",
+        "",
+        null,
+        "",
+        "deleted flag"
+      ],
+      [
+        "bladex",
+        "market_quote_source",
+        "remark",
+        "varchar(1024)",
+        "YES",
+        null,
+        "",
+        "utf8mb4_0900_ai_ci",
+        "",
+        "备注"
+      ],
+      [
+        "bladex",
+        "market_quote_source",
+        "symbol_source",
+        "varchar(64)",
+        "YES",
+        null,
+        "",
+        "utf8mb4_0900_ai_ci",
+        "",
+        "symbol source"
+      ],
+      [
+        "bladex",
+        "market_quote_source",
+        "create_time",
+        "timestamp",
+        "NO",
+        "CURRENT_TIMESTAMP",
+        "DEFAULT_GENERATED",
+        null,
+        "",
+        "创建时间"
+      ],
+      [
+        "bladex",
+        "market_quote_source_sub_alias",
+        "id",
+        "bigint",
+        "NO",
+        null,
+        "auto_increment",
+        null,
+        "",
+        "主健ID"
+      ],
+      [
+        "bladex",
+        "market_quote_source_sub_alias",
+        "quote_source_id",
+        "bigint",
+        "NO",
+        null,
+        "",
+        null,
+        "",
+        "行情源ID"
+      ],
+      [
+        "bladex",
+        "market_quote_source_sub_alias",
+        "subscribe",
+        "varchar(64)",
+        "NO",
+        null,
+        "",
+        "utf8mb4_bin",
+        "",
+        "订阅symbol"
+      ],
+      [
+        "bladex",
+        "market_quote_source_sub_alias",
+        "alias",
+        "varchar(64)",
+        "NO",
+        null,
+        "",
+        "utf8mb4_bin",
+        "",
+        "别名"
+      ],
+      [
+        "bladex",
+        "market_quote_source_sub_alias",
+        "create_time",
+        "timestamp",
+        "NO",
+        "CURRENT_TIMESTAMP",
+        "DEFAULT_GENERATED",
+        null,
+        "",
+        "创建时间"
+      ],
+      [
+        "bladex",
         "market_symbol",
         "id",
         "bigint",
@@ -24128,14 +24199,14 @@
       [
         "bladex",
         "market_symbol",
-        "data_source_code",
+        "quote_source_code",
         "varchar(64)",
         "NO",
         null,
         "",
         "utf8mb4_bin",
         "",
-        "数据源code"
+        "行情源代码"
       ],
       [
         "bladex",
@@ -24416,14 +24487,14 @@
       [
         "bladex",
         "market_symbol_price",
-        "data_source_code",
+        "quote_source_code",
         "varchar(64)",
         "NO",
         null,
         "",
         "utf8mb4_bin",
         "",
-        "数据源code"
+        "行情源代码"
       ],
       [
         "bladex",
@@ -28988,14 +29059,14 @@
       [
         "bladex",
         "trade_account_group",
-        "hedge_datasource",
+        "hedge_source_code",
         "varchar(32)",
         "YES",
         null,
         "",
         "utf8mb4_0900_ai_ci",
         "",
-        "LP 数据源编码（A-Book时有效，如 oz1）"
+        "对冲接入代码"
       ],
       [
         "bladex",
@@ -29464,6 +29535,378 @@
         null,
         "",
         "加入时间"
+      ],
+      [
+        "bladex",
+        "trade_hedge_allocation",
+        "lot_id",
+        "bigint",
+        "NO",
+        null,
+        "",
+        null,
+        "",
+        ""
+      ],
+      [
+        "bladex",
+        "trade_hedge_allocation",
+        "close_fill_id",
+        "bigint",
+        "NO",
+        null,
+        "",
+        null,
+        "",
+        ""
+      ],
+      [
+        "bladex",
+        "trade_hedge_allocation",
+        "close_order_id",
+        "bigint",
+        "NO",
+        null,
+        "",
+        null,
+        "",
+        ""
+      ],
+      [
+        "bladex",
+        "trade_hedge_allocation",
+        "lots",
+        "decimal(30,10)",
+        "NO",
+        null,
+        "",
+        null,
+        "",
+        ""
+      ],
+      [
+        "bladex",
+        "trade_hedge_allocation",
+        "price",
+        "decimal(30,10)",
+        "NO",
+        null,
+        "",
+        null,
+        "",
+        ""
+      ],
+      [
+        "bladex",
+        "trade_hedge_fill",
+        "fill_id",
+        "bigint",
+        "NO",
+        null,
+        "",
+        null,
+        "",
+        ""
+      ],
+      [
+        "bladex",
+        "trade_hedge_fill",
+        "position_id",
+        "bigint",
+        "NO",
+        null,
+        "",
+        null,
+        "",
+        ""
+      ],
+      [
+        "bladex",
+        "trade_hedge_fill",
+        "order_id",
+        "bigint",
+        "NO",
+        null,
+        "",
+        null,
+        "",
+        ""
+      ],
+      [
+        "bladex",
+        "trade_hedge_leg",
+        "id",
+        "bigint",
+        "NO",
+        null,
+        "",
+        null,
+        "",
+        ""
+      ],
+      [
+        "bladex",
+        "trade_hedge_leg",
+        "lot_id",
+        "bigint",
+        "NO",
+        null,
+        "",
+        null,
+        "",
+        ""
+      ],
+      [
+        "bladex",
+        "trade_hedge_leg",
+        "fill_id",
+        "bigint",
+        "NO",
+        null,
+        "",
+        null,
+        "",
+        ""
+      ],
+      [
+        "bladex",
+        "trade_hedge_leg",
+        "order_id",
+        "bigint",
+        "NO",
+        null,
+        "",
+        null,
+        "",
+        ""
+      ],
+      [
+        "bladex",
+        "trade_hedge_leg",
+        "opening",
+        "tinyint",
+        "NO",
+        null,
+        "",
+        null,
+        "",
+        ""
+      ],
+      [
+        "bladex",
+        "trade_hedge_leg",
+        "symbol",
+        "varchar(64)",
+        "NO",
+        null,
+        "",
+        "utf8mb4_unicode_ci",
+        "",
+        ""
+      ],
+      [
+        "bladex",
+        "trade_hedge_leg",
+        "side",
+        "varchar(4)",
+        "NO",
+        null,
+        "",
+        "utf8mb4_unicode_ci",
+        "",
+        ""
+      ],
+      [
+        "bladex",
+        "trade_hedge_leg",
+        "source_code",
+        "varchar(100)",
+        "NO",
+        null,
+        "",
+        "utf8mb4_unicode_ci",
+        "",
+        ""
+      ],
+      [
+        "bladex",
+        "trade_hedge_leg",
+        "contract_size",
+        "int",
+        "YES",
+        null,
+        "",
+        null,
+        "",
+        ""
+      ],
+      [
+        "bladex",
+        "trade_hedge_leg",
+        "price",
+        "decimal(30,10)",
+        "NO",
+        null,
+        "",
+        null,
+        "",
+        ""
+      ],
+      [
+        "bladex",
+        "trade_hedge_leg",
+        "lots",
+        "decimal(30,10)",
+        "NO",
+        null,
+        "",
+        null,
+        "",
+        ""
+      ],
+      [
+        "bladex",
+        "trade_hedge_leg",
+        "filled",
+        "decimal(30,10)",
+        "NO",
+        "0.0000000000",
+        "",
+        null,
+        "",
+        ""
+      ],
+      [
+        "bladex",
+        "trade_hedge_leg",
+        "state",
+        "tinyint",
+        "NO",
+        "0",
+        "",
+        null,
+        "",
+        ""
+      ],
+      [
+        "bladex",
+        "trade_hedge_leg",
+        "lp_order_id",
+        "varchar(64)",
+        "YES",
+        null,
+        "",
+        "utf8mb4_unicode_ci",
+        "",
+        ""
+      ],
+      [
+        "bladex",
+        "trade_hedge_leg",
+        "exec_price",
+        "decimal(30,10)",
+        "YES",
+        null,
+        "",
+        null,
+        "",
+        ""
+      ],
+      [
+        "bladex",
+        "trade_hedge_leg",
+        "raw_report",
+        "text",
+        "YES",
+        null,
+        "",
+        "utf8mb4_unicode_ci",
+        "",
+        ""
+      ],
+      [
+        "bladex",
+        "trade_hedge_lot",
+        "fill_id",
+        "bigint",
+        "NO",
+        null,
+        "",
+        null,
+        "",
+        ""
+      ],
+      [
+        "bladex",
+        "trade_hedge_lot",
+        "position_id",
+        "bigint",
+        "NO",
+        null,
+        "",
+        null,
+        "",
+        ""
+      ],
+      [
+        "bladex",
+        "trade_hedge_lot",
+        "open_side",
+        "varchar(4)",
+        "NO",
+        null,
+        "",
+        "utf8mb4_unicode_ci",
+        "",
+        ""
+      ],
+      [
+        "bladex",
+        "trade_hedge_lot",
+        "source_code",
+        "varchar(100)",
+        "YES",
+        null,
+        "",
+        "utf8mb4_unicode_ci",
+        "",
+        ""
+      ],
+      [
+        "bladex",
+        "trade_hedge_lot",
+        "contract_size",
+        "int",
+        "YES",
+        null,
+        "",
+        null,
+        "",
+        ""
+      ],
+      [
+        "bladex",
+        "trade_hedge_lot",
+        "lots",
+        "decimal(30,10)",
+        "NO",
+        null,
+        "",
+        null,
+        "",
+        ""
+      ],
+      [
+        "bladex",
+        "trade_hedge_lot",
+        "closed_internal",
+        "decimal(30,10)",
+        "NO",
+        "0.0000000000",
+        "",
+        null,
+        "",
+        ""
       ],
       [
         "bladex",
@@ -31064,26 +31507,26 @@
       [
         "bladex",
         "trade_symbols",
-        "data_source_code",
+        "quote_source_code",
         "varchar(64)",
         "YES",
         null,
         "",
         "utf8mb4_0900_ai_ci",
         "",
-        "数据源code"
+        "行情源代码"
       ],
       [
         "bladex",
         "trade_symbols",
-        "data_source_symbol",
+        "quote_source_symbol",
         "varchar(64)",
         "YES",
         null,
         "",
         "utf8mb4_0900_ai_ci",
         "",
-        "数据源symbol"
+        "行情源品种名称"
       ],
       [
         "bladex",
@@ -31172,14 +31615,14 @@
       [
         "bladex",
         "trade_symbols",
-        "hedge_datasource",
+        "hedge_source_code",
         "varchar(100)",
         "YES",
         null,
         "",
         "utf8mb4_0900_ai_ci",
         "",
-        "对冲数据源编码（null=继承账户组）"
+        "对冲接入代码"
       ],
       [
         "bladex",
@@ -31412,26 +31855,26 @@
       [
         "bladex",
         "view_symbol_path",
-        "data_source_code",
+        "quote_source_code",
         "varchar(64)",
         "YES",
         null,
         "",
         "utf8mb4_0900_ai_ci",
         "",
-        "数据源code"
+        "行情源代码"
       ],
       [
         "bladex",
         "view_symbol_path",
-        "data_source_symbol",
+        "quote_source_symbol",
         "varchar(64)",
         "YES",
         null,
         "",
         "utf8mb4_0900_ai_ci",
         "",
-        "数据源symbol"
+        "行情源品种名称"
       ],
       [
         "bladex",
@@ -35284,6 +35727,28 @@
       ],
       [
         "bladex",
+        "activity_first_deposit_credit",
+        "idx_first_deposit_credit_order",
+        1,
+        1,
+        "activity_order_no",
+        "A",
+        null,
+        "BTREE"
+      ],
+      [
+        "bladex",
+        "activity_first_deposit_credit",
+        "PRIMARY",
+        0,
+        1,
+        "money_record_id",
+        "A",
+        null,
+        "BTREE"
+      ],
+      [
+        "bladex",
         "activity_first_deposit_order",
         "idx_activity_order_no",
         1,
@@ -35355,6 +35820,17 @@
         0,
         1,
         "id",
+        "A",
+        null,
+        "BTREE"
+      ],
+      [
+        "bladex",
+        "activity_first_deposit_order_detail",
+        "uk_first_deposit_close_order",
+        0,
+        1,
+        "close_order_id",
         "A",
         null,
         "BTREE"
@@ -36340,83 +36816,6 @@
       ],
       [
         "bladex",
-        "market_data_source",
-        "code",
-        0,
-        1,
-        "code",
-        "A",
-        null,
-        "BTREE"
-      ],
-      [
-        "bladex",
-        "market_data_source",
-        "PRIMARY",
-        0,
-        1,
-        "id",
-        "A",
-        null,
-        "BTREE"
-      ],
-      [
-        "bladex",
-        "market_datasource",
-        "code",
-        0,
-        1,
-        "code",
-        "A",
-        null,
-        "BTREE"
-      ],
-      [
-        "bladex",
-        "market_datasource",
-        "PRIMARY",
-        0,
-        1,
-        "id",
-        "A",
-        null,
-        "BTREE"
-      ],
-      [
-        "bladex",
-        "market_datasource_sub_alias",
-        "PRIMARY",
-        0,
-        1,
-        "id",
-        "A",
-        null,
-        "BTREE"
-      ],
-      [
-        "bladex",
-        "market_datasource_sub_alias",
-        "unique_datasource_alias",
-        0,
-        1,
-        "datasource_id",
-        "A",
-        null,
-        "BTREE"
-      ],
-      [
-        "bladex",
-        "market_datasource_sub_alias",
-        "unique_datasource_alias",
-        0,
-        2,
-        "alias",
-        "A",
-        null,
-        "BTREE"
-      ],
-      [
-        "bladex",
         "market_kline_archive_receipt",
         "PRIMARY",
         0,
@@ -36483,22 +36882,77 @@
       ],
       [
         "bladex",
-        "market_symbol",
-        "data_source_code",
+        "market_quote_provider",
+        "code",
         0,
         1,
-        "data_source_code",
+        "code",
         "A",
         null,
         "BTREE"
       ],
       [
         "bladex",
-        "market_symbol",
-        "data_source_code",
+        "market_quote_provider",
+        "PRIMARY",
+        0,
+        1,
+        "id",
+        "A",
+        null,
+        "BTREE"
+      ],
+      [
+        "bladex",
+        "market_quote_source",
+        "code",
+        0,
+        1,
+        "code",
+        "A",
+        null,
+        "BTREE"
+      ],
+      [
+        "bladex",
+        "market_quote_source",
+        "PRIMARY",
+        0,
+        1,
+        "id",
+        "A",
+        null,
+        "BTREE"
+      ],
+      [
+        "bladex",
+        "market_quote_source_sub_alias",
+        "PRIMARY",
+        0,
+        1,
+        "id",
+        "A",
+        null,
+        "BTREE"
+      ],
+      [
+        "bladex",
+        "market_quote_source_sub_alias",
+        "unique_quote_source_alias",
+        0,
+        1,
+        "quote_source_id",
+        "A",
+        null,
+        "BTREE"
+      ],
+      [
+        "bladex",
+        "market_quote_source_sub_alias",
+        "unique_quote_source_alias",
         0,
         2,
-        "symbol",
+        "alias",
         "A",
         null,
         "BTREE"
@@ -36510,6 +36964,28 @@
         0,
         1,
         "id",
+        "A",
+        null,
+        "BTREE"
+      ],
+      [
+        "bladex",
+        "market_symbol",
+        "quote_source_code",
+        0,
+        1,
+        "quote_source_code",
+        "A",
+        null,
+        "BTREE"
+      ],
+      [
+        "bladex",
+        "market_symbol",
+        "quote_source_code",
+        0,
+        2,
+        "symbol",
         "A",
         null,
         "BTREE"
@@ -36906,6 +37382,160 @@
         0,
         1,
         "id",
+        "A",
+        null,
+        "BTREE"
+      ],
+      [
+        "bladex",
+        "trade_hedge_allocation",
+        "PRIMARY",
+        0,
+        1,
+        "lot_id",
+        "A",
+        null,
+        "BTREE"
+      ],
+      [
+        "bladex",
+        "trade_hedge_allocation",
+        "PRIMARY",
+        0,
+        2,
+        "close_fill_id",
+        "A",
+        null,
+        "BTREE"
+      ],
+      [
+        "bladex",
+        "trade_hedge_fill",
+        "PRIMARY",
+        0,
+        1,
+        "fill_id",
+        "A",
+        null,
+        "BTREE"
+      ],
+      [
+        "bladex",
+        "trade_hedge_leg",
+        "idx_hedge_lot",
+        1,
+        1,
+        "lot_id",
+        "A",
+        null,
+        "BTREE"
+      ],
+      [
+        "bladex",
+        "trade_hedge_leg",
+        "idx_hedge_lot",
+        1,
+        2,
+        "opening",
+        "A",
+        null,
+        "BTREE"
+      ],
+      [
+        "bladex",
+        "trade_hedge_leg",
+        "idx_hedge_lot",
+        1,
+        3,
+        "fill_id",
+        "A",
+        null,
+        "BTREE"
+      ],
+      [
+        "bladex",
+        "trade_hedge_leg",
+        "idx_hedge_order",
+        1,
+        1,
+        "order_id",
+        "A",
+        null,
+        "BTREE"
+      ],
+      [
+        "bladex",
+        "trade_hedge_leg",
+        "idx_hedge_ready",
+        1,
+        1,
+        "state",
+        "A",
+        null,
+        "BTREE"
+      ],
+      [
+        "bladex",
+        "trade_hedge_leg",
+        "idx_hedge_ready",
+        1,
+        2,
+        "id",
+        "A",
+        null,
+        "BTREE"
+      ],
+      [
+        "bladex",
+        "trade_hedge_leg",
+        "PRIMARY",
+        0,
+        1,
+        "id",
+        "A",
+        null,
+        "BTREE"
+      ],
+      [
+        "bladex",
+        "trade_hedge_lot",
+        "idx_hedge_position",
+        1,
+        1,
+        "position_id",
+        "A",
+        null,
+        "BTREE"
+      ],
+      [
+        "bladex",
+        "trade_hedge_lot",
+        "idx_hedge_position",
+        1,
+        2,
+        "open_side",
+        "A",
+        null,
+        "BTREE"
+      ],
+      [
+        "bladex",
+        "trade_hedge_lot",
+        "idx_hedge_position",
+        1,
+        3,
+        "fill_id",
+        "A",
+        null,
+        "BTREE"
+      ],
+      [
+        "bladex",
+        "trade_hedge_lot",
+        "PRIMARY",
+        0,
+        1,
+        "fill_id",
         "A",
         null,
         "BTREE"
@@ -37916,7 +38546,7 @@
       [
         "bladex",
         "view_symbol_path",
-        "select `s`.`id` AS `id`,`s`.`symbol` AS `symbol`,`s`.`alias` AS `alias`,`s`.`symbol_group_id` AS `symbol_group_id`,`s`.`symbol_conf_id` AS `symbol_conf_id`,`s`.`sub_symbol` AS `sub_symbol`,`s`.`data_source_code` AS `data_source_code`,`s`.`data_source_symbol` AS `data_source_symbol`,`s`.`symbol_decimal` AS `symbol_decimal`,`s`.`classify` AS `classify`,`s`.`img_url` AS `img_url`,`s`.`status` AS `status`,`s`.`remark` AS `remark`,`s`.`is_deleted` AS `is_deleted`,`s`.`sort_num` AS `sort_num`,concat_ws('/',`sg10`.`group_name`,`sg9`.`group_name`,`sg8`.`group_name`,`sg7`.`group_name`,`sg6`.`group_name`,`sg5`.`group_name`,`sg4`.`group_name`,`sg3`.`group_name`,`sg2`.`group_name`,`sg1`.`group_name`,`s`.`symbol`) AS `symbol_path` from ((((((((((`bladex`.`trade_symbols` `s` left join `bladex`.`trade_symbol_group` `sg1` on((`s`.`symbol_group_id` = `sg1`.`id`))) left join `bladex`.`trade_symbol_group` `sg2` on((`sg1`.`parent_id` = `sg2`.`id`))) left join `bladex`.`trade_symbol_group` `sg3` on((`sg2`.`parent_id` = `sg3`.`id`))) left join `bladex`.`trade_symbol_group` `sg4` on((`sg3`.`parent_id` = `sg4`.`id`))) left join `bladex`.`trade_symbol_group` `sg5` on((`sg4`.`parent_id` = `sg5`.`id`))) left join `bladex`.`trade_symbol_group` `sg6` on((`sg5`.`parent_id` = `sg6`.`id`))) left join `bladex`.`trade_symbol_group` `sg7` on((`sg6`.`parent_id` = `sg7`.`id`))) left join `bladex`.`trade_symbol_group` `sg8` on((`sg7`.`parent_id` = `sg8`.`id`))) left join `bladex`.`trade_symbol_group` `sg9` on((`sg8`.`parent_id` = `sg9`.`id`))) left join `bladex`.`trade_symbol_group` `sg10` on((`sg9`.`parent_id` = `sg10`.`id`)))",
+        "select `s`.`id` AS `id`,`s`.`symbol` AS `symbol`,`s`.`alias` AS `alias`,`s`.`symbol_group_id` AS `symbol_group_id`,`s`.`symbol_conf_id` AS `symbol_conf_id`,`s`.`sub_symbol` AS `sub_symbol`,`s`.`quote_source_code` AS `quote_source_code`,`s`.`quote_source_symbol` AS `quote_source_symbol`,`s`.`symbol_decimal` AS `symbol_decimal`,`s`.`classify` AS `classify`,`s`.`img_url` AS `img_url`,`s`.`status` AS `status`,`s`.`remark` AS `remark`,`s`.`is_deleted` AS `is_deleted`,`s`.`sort_num` AS `sort_num`,concat_ws('/',`sg10`.`group_name`,`sg9`.`group_name`,`sg8`.`group_name`,`sg7`.`group_name`,`sg6`.`group_name`,`sg5`.`group_name`,`sg4`.`group_name`,`sg3`.`group_name`,`sg2`.`group_name`,`sg1`.`group_name`,`s`.`symbol`) AS `symbol_path` from ((((((((((`bladex`.`trade_symbols` `s` left join `bladex`.`trade_symbol_group` `sg1` on((`s`.`symbol_group_id` = `sg1`.`id`))) left join `bladex`.`trade_symbol_group` `sg2` on((`sg1`.`parent_id` = `sg2`.`id`))) left join `bladex`.`trade_symbol_group` `sg3` on((`sg2`.`parent_id` = `sg3`.`id`))) left join `bladex`.`trade_symbol_group` `sg4` on((`sg3`.`parent_id` = `sg4`.`id`))) left join `bladex`.`trade_symbol_group` `sg5` on((`sg4`.`parent_id` = `sg5`.`id`))) left join `bladex`.`trade_symbol_group` `sg6` on((`sg5`.`parent_id` = `sg6`.`id`))) left join `bladex`.`trade_symbol_group` `sg7` on((`sg6`.`parent_id` = `sg7`.`id`))) left join `bladex`.`trade_symbol_group` `sg8` on((`sg7`.`parent_id` = `sg8`.`id`))) left join `bladex`.`trade_symbol_group` `sg9` on((`sg8`.`parent_id` = `sg9`.`id`))) left join `bladex`.`trade_symbol_group` `sg10` on((`sg9`.`parent_id` = `sg10`.`id`)))",
         "NONE",
         "NO"
       ]
@@ -37969,9 +38599,10 @@
     "bladex.blade_user": 2,
     "bladex.blade_user_dept": 2,
     "bladex.crm_client_group": 1,
-    "bladex.market_data_source": 3,
-    "bladex.market_datasource": 4,
-    "bladex.market_datasource_sub_alias": 12,
+    "bladex.crm_manager": 2,
+    "bladex.market_quote_provider": 3,
+    "bladex.market_quote_source": 4,
+    "bladex.market_quote_source_sub_alias": 12,
     "bladex.market_symbol": 63,
     "bladex.payment_channel_config": 4,
     "bladex.payment_channel_language": 0,
@@ -38010,24 +38641,24 @@
     "bladex.blade_datasource": "7f769286f20dd8709f38cba8891b406f063feffb097a112e159fa15b870c59cc",
     "bladex.blade_dept": "a3d8b7eb8fa3511212f15b2d783b0de14058ad959a2eb390e497ca72483bc3d3",
     "bladex.blade_dict": "e332035558333a7b85262d82fb6fd67f370c86df3e17218c092a1fb7f4b65bd4",
-    "bladex.blade_dict_biz": "004b0cd4d1de5128ce275f997899254f8dfa85943e63e07e50351e45b447ac22",
+    "bladex.blade_dict_biz": "a7af6e509b5a9c46443d67669a1d2bbc6d368a6b873f8aa7e4c2804993cb3fc9",
     "bladex.blade_email_config": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "bladex.blade_email_plat_address": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "bladex.blade_email_plat_from": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "bladex.blade_email_strategy": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "bladex.blade_email_template": "907e912dd5a294a5a544199fed9d5060f7670fa3ea182869da0088928459df20",
-    "bladex.blade_menu": "f51d4d5a8bc342e8f5ef3ae370de18b245c25f7353bf3137e359a90d57d865b8",
+    "bladex.blade_menu": "bd4937ff10deb00f61a457b31cd057fbcf34cb8ed8c4252cd959481ef0551eaf",
     "bladex.blade_message_template": "eafb7551a42ed1112f29ff9f2b1fc7ba9ed07347012f023c73cc62287ec99658",
     "bladex.blade_message_template_language": "03a4ef5dd3fcc2629418e369c2881ab0bec76defc9a6225e32a0d333c2442ada",
     "bladex.blade_notice": "310128823e75c968d6166bbf901321214440d8304843a01e2e06a89c07452a0a",
     "bladex.blade_oss": "32929d2bc0166018da6223c343a3320e8ca3f7b32a01f0eb3b7a600c8f144bac",
-    "bladex.blade_param": "96388019ec8db83e9d87a31d35bea0e53b5451a1c426a7fe17f46683e0355940",
+    "bladex.blade_param": "f89a6884fa78364010dd9bca1ed2645414535fb13d2531835b316a81ef5e75bf",
     "bladex.blade_post": "54ef5ecfb71dd85e0e4b1caabbc03d29bafc105f1f1d75a34338850fca90ece3",
     "bladex.blade_region": "0ce2d4826c00a6f30d8dbcb918080f5efcf9744a5858e678fed7d6d20b34121c",
-    "bladex.blade_role": "56229699effeed214126b42165b61e32856280145e0681289d50ccd800a53219",
+    "bladex.blade_role": "c436a320d69c27649ffebe019e4b6177b5cb1a30432f5def9a267e83bf198632",
     "bladex.blade_role_menu": "9170ddc22c77ab21db87405f53b00cf346777f39685293f0f9d6587eb8c22121",
     "bladex.blade_role_scope": "43e7660393287ca0b22f4fe3237e4768800626d3519c6b1f53140fd322dd12f9",
-    "bladex.blade_scope_api": "b009764483ce2f32ec7ab15bd91ec3e3a72f82dbfe90a26540f1f251d888d7c0",
+    "bladex.blade_scope_api": "98e9908e9d3ff79b33efcebd2252875353eaba5ed422735e672916f64f6417d6",
     "bladex.blade_scope_data": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "bladex.blade_tenant": "30ce153c22d0f1631aa6f62c2e84128c2a600f2270f64fff13e64a66de9dc3fc",
     "bladex.blade_tenant_package": "56ea2f36abe51be781649c12893ff92a035048e31d387b05d82e90a45d253bf7",
@@ -38036,20 +38667,21 @@
     "bladex.blade_user": "7db9037bd2cfe15eea8e28b566903659bccb75dd575acfb6b920c2bc77763a16",
     "bladex.blade_user_dept": "5ce29dc7e3b6d1a4b093526c74d662ec0c98dd4b99ae3baca059293432bab315",
     "bladex.crm_client_group": "87792c986e81bfc4c1bc86360e3ee63c28b9afaeb732ab7874959e42f97b2d1f",
-    "bladex.market_data_source": "afc07f929d57868c405c2b586737d67bac0e2540f5a3c0bbea2490df5d39be40",
-    "bladex.market_datasource": "82b53061112c746d7ce231ad6885cbb437460c1e79e3c3ffb26961c7d7df51c3",
-    "bladex.market_datasource_sub_alias": "6ea3828977b5c7f38dd56fc1c89e63d38638eb83e88ae095ffa64b34fb925a30",
-    "bladex.market_symbol": "40286e04bb6bd4bfeae2e27256f68585c73f0c72c3d6b2a88ad43e9b257c6ea7",
+    "bladex.crm_manager": "8fdae3718e4ceca7f33ff53a438410758e4ea8652076f35dc7c0bdcdc40b684a",
+    "bladex.market_quote_provider": "f1a221a9303044e73b71cfdeb56acf3d0aaad289ac09b237c3e2266a028160ac",
+    "bladex.market_quote_source": "95480f8822d8a9c6ed7c44cd8b29836390b6d7a25d552037e9dd6eecde6e3369",
+    "bladex.market_quote_source_sub_alias": "02d76867adf5763385120a1d733adfa10a7f316bc7f1cf714c29d623e8b20a3d",
+    "bladex.market_symbol": "543afc8ca95d22bcf1b7ba2d601ca4490ff9e102380cbf073d975ddef82cd300",
     "bladex.payment_channel_config": "0847e3e9c20f2fe51419820a0ce1493bce308518f6941e43706b823fb4f6f35b",
     "bladex.payment_channel_language": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "bladex.payment_exchange_rate": "ced339bf4f3e72414de7095b12169625c40ee6be48d607a9ce36a18a3df41cd3",
     "bladex.payment_receive_resource": "f00f6aef91e26364ce3e5c47257a75be9bbb6077a84abc69e96e18e7e1787656",
-    "bladex.trade_account_group": "37f0a1374c43cd2eac2120ab6a61a725c582546252968201a2cd61734e017a42",
+    "bladex.trade_account_group": "21b80b9297c7d803544c81cc105938adc8208ef66c457b3e39a4d7897adb514d",
     "bladex.trade_account_group_symbols": "94ee4610aae7757c75aef273de740de758ac9ace9fa45d6c8b3de36c0a95077c",
     "bladex.trade_holiday": "ea44f0a27b5adc8019f17de160b17d5e053be00b8eb6408fe29158f1a98bb993",
     "bladex.trade_symbol_conf": "bdc5fd3c49d5bca68233d886f044b8baa078bf1562f0255e6adab333ac1ee2ad",
     "bladex.trade_symbol_group": "8716e1e05823fb7ebb91c3f617c7c3930671874ffd7c13b4da8fe8b76d9da88e",
-    "bladex.trade_symbols": "7b2dc85ccb642495cdded23a696eb0acdd3c87ef62be3c0c39ea4e53634f5e77",
+    "bladex.trade_symbols": "31cdeeda1a29ca563165514f0356c475d6978e5458fed435a6572e91014f8fef",
     "bladex.vts_website": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "xxl-job-v2.4.1.xxl_job_group": "7d201c7ef870ace72224ca218c07d2c1c617cb773b45a04f4d9709f94b767bf2",
     "xxl-job-v2.4.1.xxl_job_info": "af41807b67bba903554e8fff323a24cd4ed15621c7fe892b60db6eb772337a9f",
@@ -38513,6 +39145,12 @@
       "seeded_rows": 0,
       "purpose": "configuration"
     },
+    "bladex.activity_first_deposit_credit": {
+      "type": "BASE TABLE",
+      "source_rows": 0,
+      "seeded_rows": 0,
+      "purpose": "runtime rows excluded"
+    },
     "bladex.activity_first_deposit_order": {
       "type": "BASE TABLE",
       "source_rows": 0,
@@ -38527,7 +39165,7 @@
     },
     "bladex.blade_attach": {
       "type": "BASE TABLE",
-      "source_rows": 52,
+      "source_rows": 0,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
@@ -38623,19 +39261,19 @@
     },
     "bladex.blade_log_api": {
       "type": "BASE TABLE",
-      "source_rows": 162,
+      "source_rows": 0,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
     "bladex.blade_log_error": {
       "type": "BASE TABLE",
-      "source_rows": 216,
+      "source_rows": 0,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
     "bladex.blade_log_usual": {
       "type": "BASE TABLE",
-      "source_rows": 17,
+      "source_rows": 0,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
@@ -38647,13 +39285,13 @@
     },
     "bladex.blade_message": {
       "type": "BASE TABLE",
-      "source_rows": 130,
+      "source_rows": 0,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
     "bladex.blade_message_log": {
       "type": "BASE TABLE",
-      "source_rows": 130,
+      "source_rows": 0,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
@@ -38725,7 +39363,7 @@
     },
     "bladex.blade_report_file": {
       "type": "BASE TABLE",
-      "source_rows": 1,
+      "source_rows": 0,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
@@ -38791,7 +39429,7 @@
     },
     "bladex.blade_user": {
       "type": "BASE TABLE",
-      "source_rows": 6,
+      "source_rows": 2,
       "seeded_rows": 2,
       "purpose": "configuration"
     },
@@ -38803,7 +39441,7 @@
     },
     "bladex.blade_user_dept": {
       "type": "BASE TABLE",
-      "source_rows": 6,
+      "source_rows": 2,
       "seeded_rows": 2,
       "purpose": "configuration"
     },
@@ -38833,7 +39471,7 @@
     },
     "bladex.crm_client": {
       "type": "BASE TABLE",
-      "source_rows": 2,
+      "source_rows": 0,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
@@ -38851,9 +39489,9 @@
     },
     "bladex.crm_manager": {
       "type": "BASE TABLE",
-      "source_rows": 0,
-      "seeded_rows": 0,
-      "purpose": "runtime rows excluded"
+      "source_rows": 2,
+      "seeded_rows": 2,
+      "purpose": "configuration"
     },
     "bladex.follow_follower": {
       "type": "BASE TABLE",
@@ -38927,53 +39565,53 @@
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
-    "bladex.market_data_source": {
-      "type": "BASE TABLE",
-      "source_rows": 3,
-      "seeded_rows": 3,
-      "purpose": "configuration"
-    },
-    "bladex.market_datasource": {
-      "type": "BASE TABLE",
-      "source_rows": 4,
-      "seeded_rows": 4,
-      "purpose": "configuration"
-    },
-    "bladex.market_datasource_sub_alias": {
-      "type": "BASE TABLE",
-      "source_rows": 12,
-      "seeded_rows": 12,
-      "purpose": "configuration"
-    },
     "bladex.market_kline_archive_receipt": {
       "type": "BASE TABLE",
-      "source_rows": 538,
+      "source_rows": 0,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
     "bladex.market_kline_calendar_archive": {
       "type": "BASE TABLE",
-      "source_rows": 247,
+      "source_rows": 0,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
     "bladex.market_kline_history_progress": {
       "type": "BASE TABLE",
-      "source_rows": 56,
+      "source_rows": 0,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
     "bladex.market_kline_rebuild_progress": {
       "type": "BASE TABLE",
-      "source_rows": 57,
+      "source_rows": 0,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
     "bladex.market_kline_write_lock": {
       "type": "BASE TABLE",
-      "source_rows": 57,
+      "source_rows": 0,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
+    },
+    "bladex.market_quote_provider": {
+      "type": "BASE TABLE",
+      "source_rows": 3,
+      "seeded_rows": 3,
+      "purpose": "configuration"
+    },
+    "bladex.market_quote_source": {
+      "type": "BASE TABLE",
+      "source_rows": 4,
+      "seeded_rows": 4,
+      "purpose": "configuration"
+    },
+    "bladex.market_quote_source_sub_alias": {
+      "type": "BASE TABLE",
+      "source_rows": 12,
+      "seeded_rows": 12,
+      "purpose": "configuration"
     },
     "bladex.market_symbol": {
       "type": "BASE TABLE",
@@ -38983,7 +39621,7 @@
     },
     "bladex.market_symbol_kline": {
       "type": "BASE TABLE",
-      "source_rows": 3244494,
+      "source_rows": 0,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
@@ -39001,25 +39639,25 @@
     },
     "bladex.operation_channel_relayion": {
       "type": "BASE TABLE",
-      "source_rows": 2,
+      "source_rows": 0,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
     "bladex.operation_stat_user": {
       "type": "BASE TABLE",
-      "source_rows": 5,
+      "source_rows": 0,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
     "bladex.operation_user_daymoney": {
       "type": "BASE TABLE",
-      "source_rows": 10,
+      "source_rows": 0,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
     "bladex.payment_callback_log": {
       "type": "BASE TABLE",
-      "source_rows": 1,
+      "source_rows": 0,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
@@ -39043,13 +39681,13 @@
     },
     "bladex.payment_deposit_order": {
       "type": "BASE TABLE",
-      "source_rows": 22,
+      "source_rows": 0,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
     "bladex.payment_deposit_receipt": {
       "type": "BASE TABLE",
-      "source_rows": 1,
+      "source_rows": 0,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
@@ -39073,7 +39711,7 @@
     },
     "bladex.payment_recharge_address": {
       "type": "BASE TABLE",
-      "source_rows": 2,
+      "source_rows": 0,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
@@ -39097,7 +39735,7 @@
     },
     "bladex.trade_account": {
       "type": "BASE TABLE",
-      "source_rows": 3,
+      "source_rows": 0,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
@@ -39115,11 +39753,35 @@
     },
     "bladex.trade_bag_order": {
       "type": "BASE TABLE",
-      "source_rows": 7,
+      "source_rows": 0,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
     "bladex.trade_delay_user": {
+      "type": "BASE TABLE",
+      "source_rows": 0,
+      "seeded_rows": 0,
+      "purpose": "runtime rows excluded"
+    },
+    "bladex.trade_hedge_allocation": {
+      "type": "BASE TABLE",
+      "source_rows": 0,
+      "seeded_rows": 0,
+      "purpose": "runtime rows excluded"
+    },
+    "bladex.trade_hedge_fill": {
+      "type": "BASE TABLE",
+      "source_rows": 0,
+      "seeded_rows": 0,
+      "purpose": "runtime rows excluded"
+    },
+    "bladex.trade_hedge_leg": {
+      "type": "BASE TABLE",
+      "source_rows": 0,
+      "seeded_rows": 0,
+      "purpose": "runtime rows excluded"
+    },
+    "bladex.trade_hedge_lot": {
       "type": "BASE TABLE",
       "source_rows": 0,
       "seeded_rows": 0,
@@ -39145,25 +39807,25 @@
     },
     "bladex.trade_money_records": {
       "type": "BASE TABLE",
-      "source_rows": 13,
+      "source_rows": 0,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
     "bladex.trade_orders": {
       "type": "BASE TABLE",
-      "source_rows": 119,
+      "source_rows": 0,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
     "bladex.trade_payment_posting": {
       "type": "BASE TABLE",
-      "source_rows": 1,
+      "source_rows": 0,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
     "bladex.trade_records": {
       "type": "BASE TABLE",
-      "source_rows": 118,
+      "source_rows": 0,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
@@ -39187,7 +39849,7 @@
     },
     "bladex.trade_websocket_client_info": {
       "type": "BASE TABLE",
-      "source_rows": 4,
+      "source_rows": 0,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
@@ -39223,13 +39885,13 @@
     },
     "xxl-job-v2.4.1.xxl_job_log": {
       "type": "BASE TABLE",
-      "source_rows": 200442,
+      "source_rows": 0,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
     "xxl-job-v2.4.1.xxl_job_log_report": {
       "type": "BASE TABLE",
-      "source_rows": 9,
+      "source_rows": 0,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
@@ -39241,7 +39903,7 @@
     },
     "xxl-job-v2.4.1.xxl_job_registry": {
       "type": "BASE TABLE",
-      "source_rows": 6,
+      "source_rows": 0,
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
@@ -39258,10 +39920,6 @@
       "file": "../../sql/20261201_kline_tick_bounds.sql"
     },
     {
-      "version": "20261201-admin-manager-menu-links",
-      "file": "../../sql/20261201_admin_manager_menu_links.sql"
-    },
-    {
       "version": "20261201-kline-sunday-week",
       "file": "../../sql/20261201_kline_sunday_week.sql"
     },
@@ -39276,14 +39934,26 @@
     {
       "version": "20261202-admin-all-menu-permissions",
       "file": "../../sql/20261202_admin_all_menu_permissions.sql"
+    },
+    {
+      "version": "20261202-first-deposit-credit-receipt",
+      "file": "../../sql/20261202_first_deposit_credit_receipt.sql"
+    },
+    {
+      "version": "20261202-hedge-fill-ledger",
+      "file": "../../sql/20261202_hedge_fill_ledger.sql"
+    },
+    {
+      "version": "20261202-business-naming",
+      "file": "../../sql/20261202_business_naming.sql"
     }
   ],
   "checksums": {
-    "validate-secrets.sql": "30a148149bd7da43aac72f02587820bd89fc21d0b9f15e878c8bedf4ed17bc78",
-    "private-slots.json": "393b858ddad9a083130afc54e5cbca4cde7e8f62152e35c5b209a2ac998e57cc",
-    "10-schema.sql": "b2e99e41321f05159873b1995fc97b5827902839d5562da4e4517787c5e6572e",
+    "validate-secrets.sql": "8d11a65e8437cddbce7dcdcb01e58922bd0a9ade0a0352f47cfd4e1524779237",
+    "private-slots.json": "9a67a06be5690b1ab866b83eb96f7c2319f9a01618c343e3fc429514c632d2c3",
+    "10-schema.sql": "6c9268124d93bf039881584ea93e32bd446b56327f3e128bc5d9c017edd6472f",
     "00-databases.sql": "3dfeca9ca8b88ee77dd1424a890dab178823eece910459dd229ce6293ed55d5a",
-    "secrets.example.json": "c3151f995ecf294d9fd0eb2ffc107762fbd15d0622f54fb3b323a5faf68e5960",
-    "20-seed.sql": "5dd949596df419c5d8f0550b6355950d6a2ad524fb2430ab35cca1a49f5c8db8"
+    "secrets.example.json": "279362009966dae902158fd0511135e9b9ed0ba74acf27938250f4532449cc52",
+    "20-seed.sql": "6df3928097935aa47b5856bd544bd03b815e19180c026c60f2f9730fe5b59444"
   }
 }

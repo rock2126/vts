@@ -44,13 +44,13 @@ export default function Overview({ children }: IProps) {
               // value: status === 'ENABLE',
               onChange: (checked) => {
                 setSwitchLoading(true)
-                // switchDataSourceStatus({
-                //   id: currentDataSourceItem?.id as number,
+                // switchQuoteSourceStatus({
+                //   id: currentQuoteSourceItem?.id as number,
                 //   status: checked ? 'ENABLE' : 'DISABLED'
                 // })
                 //   .then((res) => {
                 //     if (res.success) {
-                //       getDataSource()
+                //       getQuoteSource()
                 //     }
                 //   })
                 //   .finally(() => {

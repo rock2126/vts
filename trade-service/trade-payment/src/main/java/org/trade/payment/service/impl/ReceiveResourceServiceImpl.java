@@ -223,7 +223,7 @@ public class ReceiveResourceServiceImpl extends ServiceImpl<ReceiveResourceMappe
 	public List<PaymentVO> paymentTypeList() {
 		QueryWrapper<ChannelConfigEntity> queryWrapper = new QueryWrapper<>();
 		List<PaymentVO> paymentVOS = new ArrayList<>();
-		queryWrapper.eq("funds_type", 1);
+		queryWrapper.eq("funquote_source_type", 1);
 		queryWrapper.eq("status", 1);
 		queryWrapper.eq("payment_type", 1);
 		List<ChannelConfigEntity> channelConfigEntityList = channelConfigService.list(queryWrapper);

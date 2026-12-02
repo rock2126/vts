@@ -70,8 +70,8 @@ export const calcExchangeRate = ({ value, unit, buySell }: IExchangeRateParams) 
     // 乘法
     const mulName = (unit + 'USD').toUpperCase() // 如 NZDUSD
 
-    // 使用汇率品种的dataSourceCode去获取行情
-    // const dataSourceCode = (allSimpleSymbolsMap[divName] || allSimpleSymbolsMap[mulName] || {})?.dataSourceCode
+    // 使用汇率品种的quoteSourceCode去获取行情
+    // const quoteSourceCode = (allSimpleSymbolsMap[divName] || allSimpleSymbolsMap[mulName] || {})?.quoteSourceCode
     const symbol = (allSimpleSymbolsMap[divName] || allSimpleSymbolsMap[mulName] || {})?.symbol
     const accountGroupId = trade.currentAccountInfo?.accountGroupId
     const divNameKey = symbol ? `${accountGroupId}/${divName}` : ''
@@ -142,7 +142,7 @@ export const calcOrderMarginExchangeRate = ({
 
 /**
  * 将计算的浮动盈亏转化为美元单位
- * @param dataSourceSymbol 数据源品种名称
+ * @param quoteSourceSymbol 行情源品种名称
  * @param positionItem 持仓item
  * @returns
  */
@@ -469,13 +469,13 @@ export function getCurrentQuoteV2(
   let symbol = currentSymbolName // 后台自定义的品种名称，symbol是唯一的, || trade.activeSymbolName 改成外部传入
 
   const currentSymbol = symbolMap?.[symbol] || {}
-  const dataSourceCode = currentSymbol?.dataSourceCode
+  const quoteSourceCode = currentSymbol?.quoteSourceCode
   const accountGroupId = currentSymbol?.accountGroupId
   // 当前品种的详细信息
-  const dataSourceKey = Number(accountGroupId) ? `${accountGroupId}/${symbol}` : `${dataSourceCode}/${symbol}` // 获取行情的KEY，数据源+品种名称去获取
-  const currentQuote = quotes.get(dataSourceKey) // 行情信息
+  const quoteKey = Number(accountGroupId) ? `${accountGroupId}/${symbol}` : `${quoteSourceCode}/${symbol}` // 获取行情的KEY，行情源+品种名称去获取
+  const currentQuote = quotes.get(quoteKey) // 行情信息
 
-  const dataSourceSymbol = currentSymbol?.dataSourceSymbol
+  const quoteSourceSymbol = currentSymbol?.quoteSourceSymbol
   const symbolConf = currentSymbol?.symbolConf as Symbol.SymbolConf // 当前品种配置
   const prepaymentConf = currentSymbol?.symbolConf?.prepaymentConf as Symbol.PrepaymentConf // 当前品种预付款配置
   const transactionFeeConf = currentSymbol?.symbolConf?.transactionFeeConf as Symbol.TransactionFeeConf // 当前品种手续费配置
@@ -497,8 +497,8 @@ export function getCurrentQuoteV2(
 
   const result = {
     symbol, // 用于展示的symbol自定义名称
-    dataSourceSymbol, // 数据源品种
-    dataSourceKey, // 获取行情源的key
+    quoteSourceSymbol, // 行情源品种
+    quoteKey, // 获取行情源的key
     digits,
     currentQuote,
     quoteTimeStamp,

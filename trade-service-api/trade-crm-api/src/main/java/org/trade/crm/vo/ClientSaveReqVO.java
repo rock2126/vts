@@ -133,7 +133,7 @@ public class ClientSaveReqVO implements Serializable {
 	@Schema(description = "用户类型")
 	private Integer userType;
 
-	@Schema(description = "业务线码123456")
+	@Schema(description = "客户组码123456")
 	private String code;
 
 }

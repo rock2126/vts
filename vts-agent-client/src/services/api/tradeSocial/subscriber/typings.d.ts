@@ -134,13 +134,13 @@ declare namespace TradeSocialFollower {
      */
     conf?: string
     /**
-     * 数据源code
+     * 行情源代码
      */
-    dataSourceCode?: string
+    quoteSourceCode?: string
     /**
-     * 数据源Symbol
+     * 行情源品种
      */
-    dataSourceSymbol?: string
+    quoteSourceSymbol?: string
     /**
      * 手续费
      */
@@ -285,13 +285,13 @@ declare namespace TradeSocialFollower {
      */
     createTime?: Date
     /**
-     * 数据源code
+     * 行情源代码
      */
-    dataSourceCode?: string
+    quoteSourceCode?: string
     /**
-     * 数据源Symbol
+     * 行情源品种
      */
-    dataSourceSymbol?: string
+    quoteSourceSymbol?: string
     /**
      * 手续费
      */
@@ -397,13 +397,13 @@ declare namespace TradeSocialFollower {
      */
     conf?: string
     /**
-     * 数据源code
+     * 行情源代码
      */
-    dataSourceCode?: string
+    quoteSourceCode?: string
     /**
-     * 数据源Symbol
+     * 行情源品种
      */
-    dataSourceSymbol?: string
+    quoteSourceSymbol?: string
     /**
      * 手续费
      */

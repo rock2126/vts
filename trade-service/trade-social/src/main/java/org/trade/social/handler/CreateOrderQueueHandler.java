@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.trade.core.entity.OrdersEntity;
 import org.trade.core.enums.TradeType;
+import org.trade.core.enums.OrderStatus;
 import org.trade.social.service.IApplicationService;
 
 import java.io.IOException;
@@ -22,7 +23,7 @@ import java.io.IOException;
  * @author yangkai.shen
  */
 @Slf4j
-@RabbitListener(queues = RabbitMqConstant.FOLLOW_CREATE_ORDER_QUEUE)
+@RabbitListener(queues = RabbitMqConstant.FOLLOW_CREATE_ORDER_QUEUE, ackMode = "MANUAL")
 @Component
 public class CreateOrderQueueHandler {
 	private static final Gson ORDER_JSON = new GsonBuilder().setDateFormat("yyyy-MM-dd HH:mm:ss").create();
@@ -31,33 +32,19 @@ public class CreateOrderQueueHandler {
 	private IApplicationService applicationService;
 
 	@RabbitHandler
-	public void createOrderHandlerManualAck(String messageParams, Message message, Channel channel) {
-		//  如果手动ACK,消息会被监听消费,但是消息在队列中依旧存在,如果 未配置 acknowledge-mode 默认是会在消费完毕后自动ACK掉
-		final long deliveryTag = message.getMessageProperties().getDeliveryTag();
-		try {
-			log.info("创建订单队列，手动ACK，接收消息：{}", messageParams);
-			OrdersEntity ordersEntity = ORDER_JSON.fromJson(messageParams, OrdersEntity.class);
-			if (ordersEntity == null) {
-				channel.basicAck(deliveryTag, false);
-				return;
-			}
-			/*if (!OrderMode.LOCKED_POSITION.getCode().equals(ordersEntity.getMode().getCode())) {
-				channel.basicAck(deliveryTag, false);
-			}*/
-			if (TradeType.IN.getCode().equals(ordersEntity.getInOut().getCode())) {
-				applicationService.bagOrderHandler(ordersEntity);
-			} else if (TradeType.OUT.getCode().equals(ordersEntity.getInOut().getCode())) {
-				applicationService.outOrderHandler(ordersEntity);
-			}
-			// 通知 MQ 消息已被成功消费,可以ACK了
-			channel.basicAck(deliveryTag, false);
-		} catch (IOException e) {
-			try {
-				// 处理失败,重新压入MQ
-				channel.basicRecover();
-			} catch (IOException e1) {
-				e1.printStackTrace();
+	public void createOrderHandlerManualAck(String messageParams, Message message, Channel channel) throws IOException {
+		OrdersEntity order = ORDER_JSON.fromJson(messageParams, OrdersEntity.class);
+		if (order != null) {
+			TradeType direction = order.getInOut();
+			if (direction == TradeType.IN) {
+				applicationService.bagOrderHandler(order);
+			} else if (direction == TradeType.OUT) {
+				applicationService.outOrderHandler(order);
+			} else if (direction == null && !(order.getStatus() == OrderStatus.CANCEL
+				&& order.getTradingVolume() != null && order.getTradingVolume().signum() == 0)) {
+				throw new IllegalArgumentException("Missing execution direction for follow order " + order.getId());
 			}
 		}
+		channel.basicAck(message.getMessageProperties().getDeliveryTag(), false);
 	}
 }

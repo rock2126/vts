@@ -55,14 +55,14 @@ market:
       files-per-direction: 2
       recheck-hours: 24
       max-file-bytes: 67108864
-    # 未配置并核验历史时间语义前不开启；凭据复用现有数据源配置。
+    # 未配置并核验历史时间语义前不开启；凭据复用现有行情源配置。
     mt5-history:
       enabled: ${MARKET_MT5_HISTORY_ENABLED:false}
       window-minutes: 500
       timeout-millis: 15000
       interval-ms: 1000
       initial-delay-ms: 30000
-      datasource: ${MARKET_MT5_HISTORY_DATASOURCE:mt51}
+      quote-source-code: ${MARKET_MT5_HISTORY_QUOTE_SOURCE_CODE:mt51}
       from: "2024-11-30T00:00:00Z"
       timestamp-zone: ${MARKET_MT5_HISTORY_TIMESTAMP_ZONE:}
       calendar-zone: ${MARKET_MT5_HISTORY_CALENDAR_ZONE:}

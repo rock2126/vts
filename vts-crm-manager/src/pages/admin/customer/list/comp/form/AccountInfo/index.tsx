@@ -12,7 +12,7 @@ import Button from '@/components/Base/Button'
 import StoredImage from '@/components/Base/StoredImage'
 import { getEnum } from '@/constants/enum'
 import { getEnv } from '@/env'
-import { getClientGroupList } from '@/services/api/crm/customerGroup'
+import { getClientGroupList } from '@/services/api/crm/clientGroup'
 import { approveKycAuth, getKycAuthList } from '@/services/api/crm/kycAuth'
 import { message } from '@/utils/message'
 
@@ -111,7 +111,7 @@ export default forwardRef(({ style, onFieldsChange, onValuesChange, initialValue
           <ProFormSelect
             name="clientGroupId"
             required
-            label={intl.formatMessage({ id: 'mt.yewuxianming' })}
+            label={intl.formatMessage({ id: 'mt.clientGroupName' })}
             request={async () => {
               const res = await getClientGroupList({ current: 1, size: 999 })
               return (res?.data?.records || []).map((item) => {

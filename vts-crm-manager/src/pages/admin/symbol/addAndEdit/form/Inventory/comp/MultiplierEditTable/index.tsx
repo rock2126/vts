@@ -27,7 +27,7 @@ export default ({ form, layout, name = ['holdingCostConf', 'multiplier'], showCu
   const formRef = useRef<ProFormInstance<any>>()
   const editorFormRef = useRef<EditableFormInstance<any>>()
   const [editableKeys, setEditableRowKeys] = useState<React.Key[]>([])
-  const [dataSource, setDataSource] = useState<readonly any[]>([])
+  const [rows, setRows] = useState<readonly any[]>([])
   const [presetsButtonType, setPresetsButtonType] = useState('') // 预设按钮类型
   const isAdd = !initialValues?.id
   const isForex = presetsButtonType === 'FOREIGN' // 是否是外汇

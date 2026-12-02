@@ -87,7 +87,7 @@ public class ChannelConfigServiceImpl extends ServiceImpl<ChannelConfigMapper, C
 		QueryWrapper<ChannelConfigEntity> queryWrapper = new QueryWrapper<>();
 		queryWrapper.eq("status", 1);
 		queryWrapper.eq("is_deleted", 0);
-		queryWrapper.eq("funds_type", fundsType);
+		queryWrapper.eq("funquote_source_type", fundsType);
 		List<ChannelConfigEntity> channelConfigEntityList = baseMapper.selectList(queryWrapper);
 		List<PaymentTypeVO> paymentTypeVOList = new ArrayList<>(10);
 		if (!CollectionUtils.isEmpty(channelConfigEntityList)) {

@@ -6,17 +6,17 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springblade.core.redis.lock.LockType;
 import org.springblade.core.redis.lock.RedisLock;
-import org.springblade.core.secure.utils.AuthUtil;
 import org.springblade.core.tool.api.R;
 import org.springblade.system.entity.User;
 import org.springblade.system.feign.IUserClient;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.util.Assert;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import org.springframework.util.CollectionUtils;
 import org.trade.activity.constant.KeyConstant;
 import org.trade.activity.dto.FirstDepositOrderDTO;
@@ -33,14 +33,13 @@ import org.trade.core.dto.MoneyRecordsDTO;
 import org.trade.core.enums.MoneyRecordsType;
 import org.trade.core.feign.IAccountClient;
 import org.trade.core.feign.ITradeMoneyRecordsClient;
-import org.trade.core.vo.HandRechargeVO;
 import org.trade.core.vo.MoneyRecordsVO;
 
 import jakarta.annotation.Resource;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.LocalDateTime;
 import java.util.Calendar;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -70,6 +69,9 @@ public class FirstDepositOrderServiceImpl extends ServiceImpl<FirstDepositOrderM
 	@Autowired
 	private IAccountClient accountClient;
 
+	@Resource
+	private TransactionTemplate transactions;
+
 	@Override
 	public IPage<FirstDepositOrderVO> selectOrderPage(IPage<FirstDepositOrderVO> page, FirstDepositOrderDTO firstDepositOrderDTO) {
 		IPage<FirstDepositOrderVO> firstDepositOrderVOIPage = firstDepositOrderMapper.selectOrderPage(page, firstDepositOrderDTO);
@@ -94,9 +96,8 @@ public class FirstDepositOrderServiceImpl extends ServiceImpl<FirstDepositOrderM
 
 	@Override
 	public Boolean stopActivity(FirstDepositOrderStopDTO firstDepositOrderStopDTO) {
-		FirstDepositOrderEntity firstDepositOrderEntity = super.getById(firstDepositOrderStopDTO.getId());
-		firstDepositOrderEntity.setStatus(firstDepositOrderStopDTO.getStatus());
-		return firstDepositOrderMapper.updateById(firstDepositOrderEntity) > 0;
+		return lambdaUpdate().eq(FirstDepositOrderEntity::getId, firstDepositOrderStopDTO.getId())
+			.set(FirstDepositOrderEntity::getStatus, firstDepositOrderStopDTO.getStatus()).update();
 	}
 
 	@Override
@@ -110,7 +111,7 @@ public class FirstDepositOrderServiceImpl extends ServiceImpl<FirstDepositOrderM
 		}
 		FirstDepositConfigVO config = firstDepositConfigService.firstDepositConfigQuery();
 		myActivityListVOList.forEach(myActivityListVO -> {
-			myActivityListVO.setActivityName(config.getActivityName());
+			if (config != null) myActivityListVO.setActivityName(config.getActivityName());
 			if(myActivityListVO.getEndTime().before(new Date())||myActivityListVO.getEndTime().equals(new Date())){
 				myActivityListVO.setStatus(Boolean.FALSE);
 			}
@@ -121,249 +122,185 @@ public class FirstDepositOrderServiceImpl extends ServiceImpl<FirstDepositOrderM
 	@Override
 	@RedisLock(value = KeyConstant.USER_CHECK_LCOK, param = "#depositParamVO.userId", type = LockType.FAIR)
 	public Boolean activityOrderHandler(DepositParamVO depositParamVO) {
-		// 暂停2秒以处理充值事务延迟
-		sleepForDelay();
-		// 1.前置条件检查
 		FirstDepositConfigVO config = firstDepositConfigService.firstDepositConfigQuery();
-		if (!config.getActivitySwitch()) return Boolean.TRUE;
+		if (config == null || !Boolean.TRUE.equals(config.getActivitySwitch())) return true;
+
 		MoneyRecordsDTO dto = new MoneyRecordsDTO();
-		dto.setUserId(depositParamVO.getUserId());
 		dto.setType(MoneyRecordsType.DEPOSIT);
-		List<MoneyRecordsVO> records = tradeMoneyRecordsClient.getUserMoneyByType(dto).getData();
-		if (CollectionUtils.isEmpty(records)) return Boolean.TRUE;
-		MoneyRecordsVO record = records.get(0);
-		BigDecimal rewardRate = config.getRewardPercentage().divide(BigDecimal.valueOf(100), 8, RoundingMode.HALF_DOWN);
-		BigDecimal currentReward = depositParamVO.getBaseReceiptAmount().multiply(rewardRate);
-		// 2.核心业务逻辑
-		FirstDepositOrderEntity order = super.getBaseMapper().selectByUserId(depositParamVO.getUserId());
-		if (order == null && shouldCreateOrder(records, record, config)) {
-			createFirstDepositOrder(depositParamVO, record, config, currentReward);
-		} else if (order != null) {
-			// 获取当前时间
-			Date now = new Date();
-			// 判断订单报名时间与当前时间的差异
-			long timeDiff = now.getTime() - order.getSignupTime().getTime();
-			long hoursDiff = TimeUnit.MILLISECONDS.toHours(timeDiff);
-			//首充时间24小时内累加，超过不累加
-			if (hoursDiff < 24) {
-				updateExistingOrder(order, record, currentReward, depositParamVO);
+		dto.setUserId(depositParamVO.getUserId());
+		R<List<MoneyRecordsVO>> response = tradeMoneyRecordsClient.getUserMoneyByType(dto);
+		Assert.state(response != null && response.isSuccess() && !CollectionUtils.isEmpty(response.getData()),
+			"首充入金流水尚未就绪");
+		var records = response.getData().stream()
+			.sorted(Comparator.comparing(MoneyRecordsVO::getCreateTime).thenComparing(MoneyRecordsVO::getId)).toList();
+		var first = records.get(0);
+		if (!first.getAccountId().equals(depositParamVO.getTradeAccountId())) return true;
+		var deposits = records.stream().filter(r -> first.getAccountId().equals(r.getAccountId()))
+			.filter(r -> matchesDeposit(depositParamVO, r)).toList();
+		Assert.state(!deposits.isEmpty(), "未找到对应的已入账流水");
+		transactions.executeWithoutResult(tx -> {
+			var order = firstDepositOrderMapper.lockByUserId(dto.getUserId());
+			boolean enrolling = order == null;
+			if (enrolling) {
+				if (first.getMoney().compareTo(config.getMinRechargeAmount()) < 0) return;
+				// A second notification can overtake the first one. Only enrol from a later
+				// notification when the first posting belongs to the current configuration.
+				if (!deposits.contains(first) && (config.getUpdateTime() == null
+					|| first.getCreateTime().before(config.getUpdateTime())
+					|| deposits.get(0).getCreateTime().getTime() - first.getCreateTime().getTime() >= TimeUnit.DAYS.toMillis(1))) return;
+				order = newOrder(depositParamVO, first, config);
 			}
-		}
-		return Boolean.TRUE;
-	}
-
-	@SneakyThrows
-	@Override
-	@RedisLock(value = KeyConstant.USER_ORDER_CHECK_LCOK, param = "#tradeRecordsMsgDTO.userId", type = LockType.FAIR)
-	public Boolean tradeOrderHandler(TradeRecordsMsgDTO tradeRecordsMsgDTO) {
-		// 查询活动配置
-		FirstDepositConfigVO config = firstDepositConfigService.firstDepositConfigQuery();
-		if (config == null || !Boolean.TRUE.equals(config.getActivitySwitch()) || config.getVarietyRewards() == null) return Boolean.TRUE;
-		List<SymbolGroupVO> symbolGroupVOList = JSON.parseArray(config.getVarietyRewards(), SymbolGroupVO.class);
-		// 检查交易账户组是否符合条件
-		if (!isGroupIncluded(symbolGroupVOList, tradeRecordsMsgDTO.getSymbolGroupId())) {
-			return Boolean.TRUE;
-		}
-		// 获取每手金额
-		BigDecimal handValue = getHandValue(symbolGroupVOList, tradeRecordsMsgDTO.getSymbolGroupId());
-		// 只有活动启用且品种符合条件时，才等待交易事务完成后查询报名记录。
-		sleepForDelay();
-		FirstDepositOrderEntity orderEntity = firstDepositOrderMapper.selectByUserId(tradeRecordsMsgDTO.getUserId());
-		// 检查交易条件
-		if (orderEntity == null || !tradeRecordsMsgDTO.getTradeAccountId().equals(orderEntity.getTradeAccountId())
-			|| !Boolean.TRUE.equals(orderEntity.getStatus()) || orderEntity.getEndTime() == null) {
-			return Boolean.TRUE;
-		}
-		Date now = new Date();
-		// 当时时间大于活动结束时间，返回 true
-		if (now.after(orderEntity.getEndTime())) {
-			return Boolean.TRUE;
-		}
-		// 检查交易条件
-		if (isTradeConditionMet(tradeRecordsMsgDTO)) {
-			handleTradeVolume(tradeRecordsMsgDTO, handValue);
-			// 调用处理剩余交易量的方法
-			processRemainingTradeVolume(tradeRecordsMsgDTO, handValue);
-		}
-		return Boolean.TRUE;
-	}
-
-	// 处理剩余交易量的累加和发放
-	private void processRemainingTradeVolume(TradeRecordsMsgDTO tradeRecordsMsgDTO, BigDecimal handValue) {
-		FirstDepositOrderEntity orderEntity = firstDepositOrderMapper.selectByUserId(tradeRecordsMsgDTO.getUserId());
-		if (orderEntity != null) {
-			BigDecimal remainingVolume = orderEntity.getRemainingTradeVolume();
-			// 检查是否可以发放奖励
-			if (remainingVolume.compareTo(BigDecimal.ONE) >= 0) {
-				// 计算可发放的整手数量
-				BigDecimal fullLots = remainingVolume.divide(BigDecimal.ONE, 0, RoundingMode.DOWN);
-				//实际发放手数
-				BigDecimal rewardAmount = fullLots.multiply(handValue);
-				// 发放奖励
-				saveRewardToDatabase(tradeRecordsMsgDTO.getUserId(), tradeRecordsMsgDTO.getTradeVolume(), fullLots, tradeRecordsMsgDTO, remainingVolume);
+			if (!Boolean.TRUE.equals(order.getStatus()) || !order.getTradeAccountId().equals(first.getAccountId())) return;
+			long cutoff = order.getSignupTime().getTime() + TimeUnit.DAYS.toMillis(1);
+			BigDecimal increase = BigDecimal.ZERO;
+			if (enrolling) increase = claimDeposit(first, order.getActivityOrderNo());
+			if (!enrolling && firstDepositOrderMapper.creditExists(first.getId()) == 0) {
+				restoreLegacyReceipts(order, records, first, cutoff);
 			}
-		}
+			for (var deposit : deposits) {
+				if (deposit.getCreateTime().getTime() < cutoff) {
+					increase = increase.add(claimDeposit(deposit, order.getActivityOrderNo()));
+				}
+			}
+			if (increase.signum() <= 0) return;
+			BigDecimal reward = increase.multiply(config.getRewardPercentage()).movePointLeft(2)
+				.setScale(8, RoundingMode.HALF_UP);
+			order.setRemainingRewardAmount(order.getRemainingRewardAmount().add(reward));
+			order.setTotalRechargeAmount(order.getTotalRechargeAmount().add(increase));
+			int changed = enrolling ? firstDepositOrderMapper.insert(order) : firstDepositOrderMapper.updateById(order);
+			Assert.state(changed == 1, "首充额度更新失败");
+		});
+		return true;
 	}
 
-	private BigDecimal getHandValue(List<SymbolGroupVO> symbolGroupVOList, Long symbolGroupId) {
-		return symbolGroupVOList.stream()
-			.filter(group -> group.getSymbolGroupId().equals(symbolGroupId))
-			.map(SymbolGroupVO::getRewardAmount)
-			.findFirst()
-			.orElse(BigDecimal.ZERO);
-	}
-
-	private void sleepForDelay() {
-		try {
-			Thread.sleep(3000);
-		} catch (InterruptedException e) {
-			Thread.currentThread().interrupt();
-			log.error(e.getMessage());
-		}
-	}
-
-	private boolean isGroupIncluded(List<SymbolGroupVO> symbolGroupVOList, Long symbolGroupId) {
-		return symbolGroupVOList.stream()
-			.anyMatch(group -> group.getSymbolGroupId().equals(symbolGroupId));
-	}
-
-	private boolean isTradeConditionMet(TradeRecordsMsgDTO tradeRecordsMsgDTO) {
-		return tradeRecordsMsgDTO.getTradeVolume().equals(tradeRecordsMsgDTO.getOrderVolume());
-	}
-
-	private void handleTradeVolume(TradeRecordsMsgDTO tradeRecordsMsgDTO, BigDecimal handValue) {
-		BigDecimal totalTradeVolume = tradeRecordsMsgDTO.getTradeVolume();
-		BigDecimal remainingTradeVolume = getRemainingTradeVolume(tradeRecordsMsgDTO.getUserId());
-		BigDecimal totalToProcess = totalTradeVolume.add(remainingTradeVolume);
-		// 计算整手数量
-		BigDecimal fullLots = totalToProcess.divide(BigDecimal.ONE, 0, RoundingMode.DOWN); //整手数量
-		BigDecimal rewardAmount = fullLots.multiply(handValue); // 使用 handValue 计算奖励
-		if (fullLots.compareTo(BigDecimal.ZERO) > 0) {
-			// 发放整手奖励
-			saveRewardToDatabase(tradeRecordsMsgDTO.getUserId(), rewardAmount, fullLots, tradeRecordsMsgDTO, totalToProcess);
+	private void restoreLegacyReceipts(FirstDepositOrderEntity order, List<MoneyRecordsVO> records, MoneyRecordsVO first, long cutoff) {
+		// The old schema retained only the credited total. Backfill only when the ledger
+		// proves which deposits made up that total. A guessed match could pay twice.
+		List<MoneyRecordsVO> credited;
+		if (first.getMoney().compareTo(order.getTotalRechargeAmount()) == 0) {
+			credited = List.of(first);
 		} else {
-			// 不满一手，更新剩余交易量
-			updateRemainingTradeVolume(tradeRecordsMsgDTO, totalTradeVolume);
-		}
-	}
-
-	private BigDecimal getRemainingTradeVolume(Long userId) {
-		FirstDepositOrderEntity orderEntity = firstDepositOrderMapper.selectByUserId(userId);
-		return (orderEntity != null) ? orderEntity.getRemainingTradeVolume() : BigDecimal.ZERO;
-	}
-
-	@Transactional(rollbackFor = Exception.class)
-	private void updateRemainingTradeVolume(TradeRecordsMsgDTO tradeRecordsMsgDTO, BigDecimal remainingVolume) {
-		FirstDepositOrderEntity orderEntity = firstDepositOrderMapper.selectByUserId(tradeRecordsMsgDTO.getUserId());
-		if (orderEntity != null) {
-			orderEntity.setRemainingTradeVolume(orderEntity.getRemainingTradeVolume().add(remainingVolume));
-			orderEntity.setTradeOrderNum(orderEntity.getTradeOrderNum() + 1);
-			orderEntity.setTotalTradeVolume(orderEntity.getTotalTradeVolume().add(remainingVolume));
-			super.updateById(orderEntity);
-		}
-		FirstDepositOrderDetailEntity detail = new FirstDepositOrderDetailEntity();
-		detail.setActivityOrderNo(orderEntity.getActivityOrderNo());
-		detail.setTradeVolume(remainingVolume);
-		detail.setSettleTradeVolume(BigDecimal.ZERO);
-		detail.setClaimedAmount(BigDecimal.ZERO);
-		detail.setSymbol(tradeRecordsMsgDTO.getSymbol());
-		detail.setSymbolGroupId(tradeRecordsMsgDTO.getSymbolGroupId());
-		detail.setStatus(Boolean.TRUE);
-		detail.setTradeOrderNo(String.valueOf(tradeRecordsMsgDTO.getBagOrderId()));
-		detail.setSymbolGroupName(tradeRecordsMsgDTO.getSymbolGroupName());
-		detail.setCreateTime(new Date());
-		firstDepositOrderDetailService.saveOrUpdate(detail);
-	}
-
-	@Transactional(rollbackFor = Exception.class)
-	private void saveRewardToDatabase(Long userId, BigDecimal rewardAmount, BigDecimal settleTradeVolume, TradeRecordsMsgDTO tradeRecordsMsgDTO, BigDecimal totalVolume) {
-		FirstDepositOrderEntity orderEntity = firstDepositOrderMapper.selectByUserId(userId);
-		if (orderEntity != null) {
-			FirstDepositOrderDetailEntity detail = new FirstDepositOrderDetailEntity();
-			detail.setActivityOrderNo(orderEntity.getActivityOrderNo());
-			detail.setTradeVolume(tradeRecordsMsgDTO.getTradeVolume());
-			detail.setSettleTradeVolume(settleTradeVolume);
-			detail.setClaimedAmount(rewardAmount);
-			detail.setSymbol(tradeRecordsMsgDTO.getSymbol());
-			detail.setSymbolGroupId(tradeRecordsMsgDTO.getSymbolGroupId());
-			detail.setStatus(Boolean.TRUE);
-			detail.setTradeOrderNo(String.valueOf(tradeRecordsMsgDTO.getBagOrderId()));
-			detail.setSymbolGroupName(tradeRecordsMsgDTO.getSymbolGroupName());
-			detail.setCreateTime(new Date());
-			firstDepositOrderDetailService.saveOrUpdate(detail);
-			orderEntity.setTotalTradeVolume(orderEntity.getTotalTradeVolume().add(tradeRecordsMsgDTO.getTradeVolume()));
-			orderEntity.setRemainingRewardAmount(orderEntity.getRemainingRewardAmount().subtract(rewardAmount));
-			// 更新剩余交易量
-			BigDecimal newRemainingVolume = totalVolume.subtract(settleTradeVolume);
-			orderEntity.setRemainingTradeVolume(newRemainingVolume);
-			orderEntity.setTotalClaimedAmount(orderEntity.getTotalClaimedAmount().add(rewardAmount));
-			orderEntity.setTradeOrderNum(orderEntity.getTradeOrderNum() + 1);
-			super.updateById(orderEntity);
-			//自动审核提三方平台结余接口
-			HandRechargeVO handRechargeVO = new HandRechargeVO();
-			handRechargeVO.setType(MoneyRecordsType.ACTIVITY);
-			handRechargeVO.setRemark("首充活动");
-			handRechargeVO.setAccountId(orderEntity.getTradeAccountId());
-			handRechargeVO.setMoney(rewardAmount);
-			log.info("结余请求入参={}", com.alibaba.fastjson2.JSON.toJSON(handRechargeVO));
-			R result = accountClient.recharge(handRechargeVO);
-			log.info("结余请求结果={}", com.alibaba.fastjson2.JSON.toJSON(result));
-			if (!result.isSuccess()) {
-				throw new IllegalArgumentException("结余失败,请稍候再试");
+			var eligible = records.stream().filter(r -> order.getTradeAccountId().equals(r.getAccountId())
+				&& r.getMoney().signum() > 0 && r.getCreateTime().getTime() < cutoff).toList();
+			credited = eligible;
+			if (sumDeposits(eligible).compareTo(order.getTotalRechargeAmount()) != 0) {
+				Assert.state(order.getUpdateTime() != null, "历史首充累计金额需对账");
+				// MySQL timestamps have second precision. Include the entire last update second.
+				long updatedSecond = order.getUpdateTime().getTime() / 1000;
+				credited = eligible.stream().filter(r -> r.getCreateTime().getTime() / 1000 <= updatedSecond).toList();
 			}
-
+			Assert.state(sumDeposits(credited).compareTo(order.getTotalRechargeAmount()) == 0, "历史首充累计金额需对账");
 		}
+		for (var row : credited) claimDeposit(row, order.getActivityOrderNo());
 	}
 
-
-	// 辅助方法定义
-	private boolean shouldCreateOrder(List<MoneyRecordsVO> records, MoneyRecordsVO record, FirstDepositConfigVO config) {
-		return !CollectionUtils.isEmpty(records) && records.size() == 1 && record.getMoney().compareTo(config.getMinRechargeAmount()) >= 0;
+	private static BigDecimal sumDeposits(List<MoneyRecordsVO> rows) {
+		return rows.stream().map(MoneyRecordsVO::getMoney).reduce(BigDecimal.ZERO, BigDecimal::add);
 	}
 
-	private void createFirstDepositOrder(DepositParamVO param, MoneyRecordsVO record, FirstDepositConfigVO config, BigDecimal reward) {
-		User user = userClient.userInfoById(param.getUserId()).getData();
-		Date now = new Date();
-		// 计算结束时间
-		Calendar calendar = Calendar.getInstance();
-		calendar.setTime(now);
-		calendar.add(Calendar.DAY_OF_MONTH, config.getActivityDuration());
-		Date endTime = calendar.getTime();
-		FirstDepositOrderEntity order = new FirstDepositOrderEntity();
+	private static boolean matchesDeposit(DepositParamVO event, MoneyRecordsVO row) {
+		if (row.getMoney().signum() <= 0) return false;
+		if (event.getOrderNo() != null) return event.getOrderNo().equals(row.getOrderNo());
+		// Older manual deposits have no order number. Reconcile only actual unkeyed
+		// postings of this amount; distinct ledger IDs still have distinct receipts.
+		return row.getOrderNo() == null && event.getBaseReceiptAmount() != null
+			&& row.getMoney().compareTo(event.getBaseReceiptAmount()) == 0;
+	}
+
+	private BigDecimal claimDeposit(MoneyRecordsVO deposit, String orderNo) {
+		if (firstDepositOrderMapper.creditExists(deposit.getId()) > 0) return BigDecimal.ZERO;
+		Assert.state(firstDepositOrderMapper.recordCredit(deposit.getId(), orderNo) == 1, "入金流水登记失败");
+		return deposit.getMoney();
+	}
+
+	private FirstDepositOrderEntity newOrder(DepositParamVO deposit, MoneyRecordsVO first, FirstDepositConfigVO config) {
+		User user = userClient.userInfoById(deposit.getUserId()).getData();
+		Calendar end = Calendar.getInstance();
+		end.setTime(first.getCreateTime());
+		end.add(Calendar.DAY_OF_MONTH, config.getActivityDuration());
+		var order = new FirstDepositOrderEntity();
 		order.setActivityOrderNo(IdWorker.getIdStr());
-		order.setStatus(Boolean.TRUE);
-		order.setCreateTime(now);
-		order.setEndTime(calculateEndTime(now, config.getActivityDuration()));
-		order.setCustomerUid(param.getAccount());
+		order.setStatus(true);
+		order.setCreateTime(new Date());
+		order.setSignupTime(first.getCreateTime());
+		order.setEndTime(end.getTime());
+		order.setCustomerUid(user.getAccount());
 		order.setPhone(user.getPhone());
 		order.setEmail(user.getEmail());
-		order.setSignupTime(now);
-		order.setEndTime(endTime);
-		order.setTradeAccountId(param.getTradeAccountId());
-		order.setUserId(param.getUserId());
-		order.setTotalRechargeAmount(record.getMoney());
+		order.setTradeAccountId(first.getAccountId());
+		order.setUserId(deposit.getUserId());
+		order.setTotalRechargeAmount(BigDecimal.ZERO);
 		order.setTotalClaimedAmount(BigDecimal.ZERO);
-		order.setRemainingRewardAmount(reward);
+		order.setRemainingRewardAmount(BigDecimal.ZERO);
 		order.setTotalTradeVolume(BigDecimal.ZERO);
-		order.setCustomerUid(user.getAccount());
-		super.saveOrUpdate(order);
+		return order;
 	}
 
-	private Date calculateEndTime(Date start, int durationDays) {
-		Calendar calendar = Calendar.getInstance();
-		calendar.setTime(start);
-		calendar.add(Calendar.DAY_OF_MONTH, durationDays);
-		return calendar.getTime();
-	}
-
-	private void updateExistingOrder(FirstDepositOrderEntity order, MoneyRecordsVO record, BigDecimal reward, DepositParamVO depositParamVO) {
-		if (!order.getTradeAccountId().equals(depositParamVO.getTradeAccountId())) {
-			//第二次充值交易账户不是首充，不处理
-			return;
+	@Override
+	@RedisLock(value = KeyConstant.USER_CHECK_LCOK, param = "#trade.userId", type = LockType.FAIR)
+	public Boolean tradeOrderHandler(TradeRecordsMsgDTO trade) {
+		FirstDepositConfigVO config = firstDepositConfigService.firstDepositConfigQuery();
+		boolean enabled = config != null && Boolean.TRUE.equals(config.getActivitySwitch());
+		if (trade.getOrderId() == null) {
+			Assert.state(!enabled, "首充结算缺少平仓订单号");
+			return true;
 		}
-		//第二次还是首充，累加充值金额和赠送金额
-		order.setTotalRechargeAmount(order.getTotalRechargeAmount().add(depositParamVO.getBaseReceiptAmount()));
-		order.setRemainingRewardAmount(order.getRemainingRewardAmount().add(reward));
-		super.saveOrUpdate(order);
+		// A redelivery must finish an already reserved credit, even if the campaign was subsequently stopped.
+		var pending = firstDepositOrderDetailService.getOne(Wrappers.<FirstDepositOrderDetailEntity>lambdaQuery()
+			.eq(FirstDepositOrderDetailEntity::getCloseOrderId, trade.getOrderId()).eq(FirstDepositOrderDetailEntity::getStatus, false));
+		if (pending == null && enabled && config.getVarietyRewards() != null) {
+			var rate = JSON.parseArray(config.getVarietyRewards(), SymbolGroupVO.class).stream()
+				.filter(group -> group.getSymbolGroupId().equals(trade.getSymbolGroupId()))
+				.map(SymbolGroupVO::getRewardAmount).findFirst().orElse(BigDecimal.ZERO);
+			if (rate.signum() > 0 && trade.getTradeVolume() != null && trade.getTradeVolume().signum() > 0
+				&& trade.getOrderVolume() != null && trade.getTradeVolume().compareTo(trade.getOrderVolume()) == 0) {
+				pending = transactions.execute(tx -> reserveReward(trade, rate));
+			}
+		}
+		if (pending != null) {
+			R<Boolean> result = accountClient.settleFirstDepositReward(pending.getId());
+			Assert.state(result != null && result.isSuccess() && Boolean.TRUE.equals(result.getData()), "首充奖励入账未确认");
+		}
+		return true;
+	}
+
+	private FirstDepositOrderDetailEntity reserveReward(TradeRecordsMsgDTO trade, BigDecimal rate) {
+		var order = firstDepositOrderMapper.lockByUserId(trade.getUserId());
+		if (order == null || !order.getTradeAccountId().equals(trade.getTradeAccountId())) return null;
+		var query = Wrappers.<FirstDepositOrderDetailEntity>lambdaQuery()
+			.eq(FirstDepositOrderDetailEntity::getActivityOrderNo, order.getActivityOrderNo())
+			.eq(FirstDepositOrderDetailEntity::getCloseOrderId, trade.getOrderId());
+		var existing = firstDepositOrderDetailService.getOne(query);
+		if (existing != null) return Boolean.FALSE.equals(existing.getStatus()) ? existing : null;
+		if (!Boolean.TRUE.equals(order.getStatus()) || order.getEndTime() == null || new Date().after(order.getEndTime())) return null;
+		// Old settled details used the position ID and cannot be identified by the closing order ID.
+		if (trade.getBagOrderId() != null && firstDepositOrderDetailService.count(Wrappers.<FirstDepositOrderDetailEntity>lambdaQuery()
+			.eq(FirstDepositOrderDetailEntity::getActivityOrderNo, order.getActivityOrderNo())
+			.isNull(FirstDepositOrderDetailEntity::getCloseOrderId)
+			.eq(FirstDepositOrderDetailEntity::getTradeOrderNo, trade.getBagOrderId().toString())) > 0) return null;
+
+		BigDecimal available = order.getRemainingRewardAmount();
+		BigDecimal volume = order.getRemainingTradeVolume().add(trade.getTradeVolume());
+		BigDecimal lots = volume.setScale(0, RoundingMode.DOWN);
+		BigDecimal amount = lots.multiply(rate).setScale(8, RoundingMode.DOWN).min(available.max(BigDecimal.ZERO));
+		var detail = new FirstDepositOrderDetailEntity();
+		detail.setActivityOrderNo(order.getActivityOrderNo());
+		detail.setCloseOrderId(trade.getOrderId());
+		detail.setTradeOrderNo(trade.getBagOrderId() == null ? null : trade.getBagOrderId().toString());
+		detail.setSymbol(trade.getSymbol());
+		detail.setSymbolGroupId(trade.getSymbolGroupId());
+		detail.setSymbolGroupName(trade.getSymbolGroupName());
+		detail.setTradeVolume(trade.getTradeVolume());
+		detail.setSettleTradeVolume(lots);
+		detail.setClaimedAmount(amount);
+		detail.setStatus(amount.signum() == 0);
+		detail.setCreateTime(new Date());
+		Assert.state(firstDepositOrderDetailService.save(detail), "首充结算明细保存失败");
+		order.setRemainingRewardAmount(available.subtract(amount));
+		order.setTradeOrderNum(order.getTradeOrderNum() + 1);
+		order.setTotalTradeVolume(order.getTotalTradeVolume().add(trade.getTradeVolume()));
+		order.setRemainingTradeVolume(volume.subtract(lots));
+		Assert.state(firstDepositOrderMapper.updateById(order) == 1, "首充额度预留失败");
+		return amount.signum() > 0 ? detail : null;
 	}
 }

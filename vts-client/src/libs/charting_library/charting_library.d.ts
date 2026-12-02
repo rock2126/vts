@@ -10484,7 +10484,7 @@ export interface IChartWidgetApi {
    * @param entityId A drawing ID.
    * @returns An API object for interacting with the drawing.
    */
-  getShapeById(entityId: EntityId): ILineDataSourceApi
+  getShapeById(entityId: EntityId): ILineQuoteSourceApi
   /**
    * Remove an entity (e.g. drawing or study) from the chart.
    *
@@ -12315,7 +12315,7 @@ export interface IImageStorageAdapter {
  *
  * You can retrieve this interface by using the {@link IChartWidgetApi.getShapeById} method.
  */
-export interface ILineDataSourceApi {
+export interface ILineQuoteSourceApi {
   /**
    * Is the drawing selectable by the user.
    * @returns `true` when the drawing can be selected
@@ -12371,7 +12371,7 @@ export interface ILineDataSourceApi {
   getProperties(): Record<string, any>
   /**
    * Sets the properties of the drawing.
-   * @param  {object} newProperties - Drawing properties to be set on the drawing. It should have the same structure as an object from {@link ILineDataSourceApi.getProperties}. It can only include the properties that you want to override.
+   * @param  {object} newProperties - Drawing properties to be set on the drawing. It should have the same structure as an object from {@link ILineQuoteSourceApi.getProperties}. It can only include the properties that you want to override.
    * @param  {boolean} saveDefaults - If `true`, the properties will be saved as defaults for the drawing. Defaults are used when the drawing is created.
    */
   setProperties(newProperties: object, saveDefaults?: boolean): void

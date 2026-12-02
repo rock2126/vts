@@ -2,13 +2,13 @@ import { ProColumns } from '@ant-design/pro-components'
 import { FormattedMessage, useIntl } from '@umijs/max'
 
 import { getEnum } from '@/constants/enum'
-import { getClientGroupList } from '@/services/api/crm/customerGroup'
+import { getClientGroupList } from '@/services/api/crm/clientGroup'
 import { formatNum } from '@/utils'
 
 export const getColumns = ({ showModal, setModalInfo, setTabActiveKey }: any): ProColumns<Customer.ListItem>[] => {
   return [
     {
-      title: <FormattedMessage id="mt.yewuxianming" />, // 与 antd 中基本相同，但是支持通过传入一个方法
+      title: <FormattedMessage id="mt.clientGroupName" />, // 与 antd 中基本相同，但是支持通过传入一个方法
       dataIndex: 'clientGroupId',
       hideInSearch: true, // 在 table的查询表单 中隐藏
       ellipsis: true,
@@ -229,7 +229,7 @@ export const getColumns = ({ showModal, setModalInfo, setTabActiveKey }: any): P
       },
       fieldProps: {
         className: '!w-[120px]',
-        placeholder: useIntl().formatMessage({ id: 'mt.yewuxianming' })
+        placeholder: useIntl().formatMessage({ id: 'mt.clientGroupName' })
       },
       colSize: 0.9
     },

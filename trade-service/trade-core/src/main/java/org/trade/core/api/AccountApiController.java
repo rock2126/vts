@@ -42,6 +42,7 @@ import org.trade.core.entity.AccountEntity;
 import org.trade.core.entity.AccountGroupEntity;
 import org.trade.core.entity.MoneyRecordsEntity;
 import org.trade.core.enums.AccountFundTransfer;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import org.trade.core.enums.MoneyRecordsType;
 import org.trade.core.service.IAccountGroupService;
 import org.trade.core.service.IAccountService;
@@ -185,8 +186,9 @@ public class AccountApiController extends BladeController {
 	public R recharge(@Valid @RequestBody HandRechargeVO handRechargeVO) {
 		AccountEntity account = accountService.getAccount(handRechargeVO.getAccountId());
 		Assert.isTrue(commonService.operateClientAuth(account.getClientId()), I18nUtil.language("validate.no_data_permission"));
-		AccountEntity accountEntity = accountService.accountChangeLock(handRechargeVO.getAccountId(), handRechargeVO.getType(), handRechargeVO.getMoney(), handRechargeVO.getRemark(), AuthUtil.getUserAccount(),null);
-		accountService.sendMessage(handRechargeVO);
+		String orderNo = handRechargeVO.getType() == MoneyRecordsType.DEPOSIT ? "manual:" + IdWorker.getIdStr() : null;
+		AccountEntity accountEntity = accountService.accountChangeLock(handRechargeVO.getAccountId(), handRechargeVO.getType(), handRechargeVO.getMoney(), handRechargeVO.getRemark(), AuthUtil.getUserAccount(), orderNo);
+		if (accountEntity != null) accountService.sendMessage(handRechargeVO, orderNo);
 		return R.status(accountEntity != null);
 	}
 

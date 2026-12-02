@@ -15,6 +15,7 @@ class FirstDepositDisabledTest {
             when(configs.firstDepositConfigQuery()).thenReturn(config);
             var f=service.getClass().getDeclaredField("firstDepositConfigService");f.setAccessible(true);f.set(service,configs);
             // 未注入结算DAO和资金客户端：未启用活动时不得访问它们。
+            assertTrue(service.activityOrderHandler(new org.trade.activity.vo.DepositParamVO()));
             assertTrue(service.tradeOrderHandler(new TradeRecordsMsgDTO()));
         }
     }

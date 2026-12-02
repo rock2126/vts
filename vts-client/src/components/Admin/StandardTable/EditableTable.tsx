@@ -79,7 +79,7 @@ export default <T extends Record<string, any>, U extends ParamsType>({
   ...res
 }: IProps<T, U>) => {
   const [editableKeys, setEditableRowKeys] = useState<React.Key[]>([])
-  const [dataSource, setDataSource] = useState<readonly T[]>([])
+  const [rows, setRows] = useState<readonly T[]>([])
   const editorFormRef = useRef<EditableFormInstance<T>>()
   const [currentRow, setCurrentRow] = useState<any>(undefined) // 点击编辑保存当前行数据
 
@@ -87,7 +87,7 @@ export default <T extends Record<string, any>, U extends ParamsType>({
 
   useEffect(() => {
     if (initialValue?.length) {
-      setDataSource(initialValue)
+      setRows(initialValue)
     }
   }, [initialValue])
 
@@ -126,10 +126,10 @@ export default <T extends Record<string, any>, U extends ParamsType>({
             <Popconfirm
               title={intl.formatMessage({ id: 'common.confirmDelete' })}
               onConfirm={async () => {
-                const tableDataSource = form?.getFieldValue('table') || []
+                const tableQuoteSource = form?.getFieldValue('table') || []
                 // 注意：这个需要通过外部的form来接管状态
                 form?.setFieldsValue({
-                  table: tableDataSource.filter((item: any) => item?.id !== record?.id)
+                  table: tableQuoteSource.filter((item: any) => item?.id !== record?.id)
                 })
               }}
               key="delete"
@@ -219,7 +219,7 @@ export default <T extends Record<string, any>, U extends ParamsType>({
         // value: [],
         // onChange	dataSource 修改时触发，删除和修改都会触发，如果设置了 value，Table 会成为一个受控组件。
         // value={dataSource}
-        // onChange={setDataSource}
+        // onChange={setQuoteSource}
         bordered
         // table 所有的 form，带了一些表格特有的操作
         editableFormRef={editorFormRef}

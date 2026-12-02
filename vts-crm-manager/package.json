@@ -60,7 +60,7 @@
     "@wangeditor/editor": "^5.1.23",
     "@wangeditor/editor-for-react": "^1.0.6",
     "ahooks": "^3.7.8",
-    "antd": "^5.24.9",
+    "antd": "5.29.3",
     "antd-mobile": "^5.33.0",
     "axios": "1",
     "big.js": "^7.0.1",

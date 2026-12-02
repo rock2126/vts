@@ -59,7 +59,7 @@ public interface IUserClient {
 	String REMOVE_USER = API_PREFIX + "/remove-user";
 	String UPDATE_USER_LOGIN = API_PREFIX + "/update-user-login";
 
-	String USER_LIST_BY_BUSIN= API_PREFIX+"userListByBusinessLine";
+	String USER_LIST_BY_CLIENT_GROUP= API_PREFIX+"userListByClientGroup";
 
 	String USER_LIST_BY_UID= API_PREFIX+"userListByUid";
 
@@ -198,8 +198,8 @@ public interface IUserClient {
 	R<Boolean> updateUserLogin(@RequestParam("id") Long id, @RequestParam("ip") String ip);
 
 
-	@PostMapping(USER_LIST_BY_BUSIN)
-	R<List<User>> userListByBusinessLine(@RequestParam("businessLine") String businessLine);
+	@PostMapping(USER_LIST_BY_CLIENT_GROUP)
+	R<List<User>> userListByClientGroup(@RequestParam("clientGroupIds") String clientGroupIds);
 
 	@PostMapping(USER_LIST_BY_UID)
 	R<List<User>> userListByUserUid(@RequestParam("userUid")String userUid);

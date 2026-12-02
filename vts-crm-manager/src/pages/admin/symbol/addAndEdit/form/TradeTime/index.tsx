@@ -19,7 +19,7 @@ export default forwardRef(({ style, onFieldsChange, onValuesChange, initialValue
   const intl = useIntl()
   const [formData, setFormData] = useState<any>({})
   const [form] = Form.useForm()
-  const [dataSource, setDataSource] = useState<any[]>([])
+  const [rows, setRows] = useState<any[]>([])
 
   useImperativeHandle(ref, () => {
     return form
@@ -29,13 +29,13 @@ export default forwardRef(({ style, onFieldsChange, onValuesChange, initialValue
     // 转换交易时间配置
     if (initialValues?.tradeTimeConf) {
       const tradeTimeConf = initialValues.tradeTimeConf
-      setDataSource(tradeTimeConf)
+      setRows(tradeTimeConf)
     }
   }, [initialValues])
 
   useEffect(() => {
     // 默认值
-    setDataSource([
+    setRows([
       { weekDay: 'MONDAY', trade: [0, 1440], price: [0, 1440], isAlone: false },
       { weekDay: 'TUESDAY', trade: [0, 1440], price: [0, 1440], isAlone: false },
       { weekDay: 'WEDNESDAY', trade: [0, 1440], price: [0, 1440], isAlone: false },
@@ -48,8 +48,8 @@ export default forwardRef(({ style, onFieldsChange, onValuesChange, initialValue
 
   useEffect(() => {
     // 实时设置表单值
-    form.setFieldValue('tradeTimeConf', dataSource)
-  }, [dataSource])
+    form.setFieldValue('tradeTimeConf', rows)
+  }, [rows])
 
   return (
     <Form
@@ -91,7 +91,7 @@ export default forwardRef(({ style, onFieldsChange, onValuesChange, initialValue
               <FormattedMessage id="common.op" />
             </Col>
           </Row>
-          {dataSource.map((item, idx) => {
+          {rows.map((item, idx) => {
             const weekDayName = transferWeekDay(item?.weekDay)
             return (
               <Row key={idx} className="border-b last:border-none border-gray-150">
@@ -116,7 +116,7 @@ export default forwardRef(({ style, onFieldsChange, onValuesChange, initialValue
                   }}
                   onFinish={(values: any) => {
                     // console.log('values', values)
-                    setDataSource((data) =>
+                    setRows((data) =>
                       data.map((v) => {
                         if (v.weekDay === item.weekDay && values?.price?.length) {
                           v.trade = values.trade

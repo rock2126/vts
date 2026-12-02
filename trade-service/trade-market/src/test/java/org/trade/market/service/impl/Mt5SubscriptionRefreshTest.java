@@ -10,9 +10,9 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 import org.trade.market.conf.StaticCacheInfo;
-import org.trade.market.entity.DatasourceEntity;
-import org.trade.market.enums.MarketDsEnum;
-import org.trade.market.mapper.DatasourceMapper;
+import org.trade.market.entity.QuoteSourceEntity;
+import org.trade.market.enums.QuoteSourceType;
+import org.trade.market.mapper.QuoteSourceMapper;
 import org.trade.market.vo.SubscribeSymbolVO;
 
 import java.util.*;
@@ -25,8 +25,8 @@ import static org.mockito.Mockito.*;
 class Mt5SubscriptionRefreshTest {
     private LettuceConnectionFactory factory;
     private BladeRedis redis;
-    private DatasourceServiceImpl service;
-    private DatasourceMapper mapper;
+    private QuoteSourceServiceImpl service;
+    private QuoteSourceMapper mapper;
     private ConcurrentHashMap<String,List<String>> previousRoutes;
 
     @BeforeEach void setup() throws Exception {
@@ -38,22 +38,22 @@ class Mt5SubscriptionRefreshTest {
         template.setValueSerializer(new ProtoStuffSerializer()); template.setHashValueSerializer(new ProtoStuffSerializer());
         template.afterPropertiesSet();
         redis = new BladeRedis(template, new StringRedisTemplate(factory));
-        redis.del(RedisKey.MARKET_DATASOURCE_SUBSCRIBE);
-        service = new DatasourceServiceImpl(); mapper = mock(DatasourceMapper.class);
+        redis.del(RedisKey.MARKET_QUOTE_SOURCE_SUBSCRIBE);
+        service = new QuoteSourceServiceImpl(); mapper = mock(QuoteSourceMapper.class);
         field(service,"bladeRedis",redis); field(service,"baseMapper",mapper);
         previousRoutes = StaticCacheInfo.subscribeSymbolMap;
         for (String code : List.of("test-mt5-one","test-mt5-two")) {
-            DatasourceEntity source = new DatasourceEntity(); source.setDsType(MarketDsEnum.MT5);
-            StaticCacheInfo.dsConfMap.put(code,source);
+            QuoteSourceEntity source = new QuoteSourceEntity(); source.setQuoteSourceType(QuoteSourceType.MT5);
+            StaticCacheInfo.quoteSourceConfigMap.put(code,source);
         }
-        StaticCacheInfo.dsSymbolListMap.put("test-mt5-one",List.of("BTCUSD","ETHUSD","ETHUSD.pro"));
-        StaticCacheInfo.dsSymbolListMap.put("test-mt5-two",List.of("BTCUSD.a","ETHUSD.a"));
+        StaticCacheInfo.quoteSourceSymbolsMap.put("test-mt5-one",List.of("BTCUSD","ETHUSD","ETHUSD.pro"));
+        StaticCacheInfo.quoteSourceSymbolsMap.put("test-mt5-two",List.of("BTCUSD.a","ETHUSD.a"));
     }
 
     @AfterEach void cleanup() {
         StaticCacheInfo.subscribeSymbolMap = previousRoutes;
         for (String code : List.of("test-mt5-one","test-mt5-two")) {
-            StaticCacheInfo.dsConfMap.remove(code); StaticCacheInfo.dsSymbolListMap.remove(code);
+            StaticCacheInfo.quoteSourceConfigMap.remove(code); StaticCacheInfo.quoteSourceSymbolsMap.remove(code);
         }
         if (factory != null) factory.destroy();
     }
@@ -62,28 +62,28 @@ class Mt5SubscriptionRefreshTest {
         when(mapper.subscribeSymbol(null)).thenReturn(List.of(
             row("test-mt5-one","BTC","BTC",false), row("test-mt5-one","ETH","ETHUSD.pro",true),
             row("test-mt5-two","BTC","BTC",false), row("test-mt5-two","ETH","ETH",false)));
-        service.clearOrUpdateRedisDsSubSymbol();
-        assertEquals(4L, redis.getHashOps().size(RedisKey.MARKET_DATASOURCE_SUBSCRIBE));
-        assertEquals(List.of("BTC"),redis.getHashOps().get(RedisKey.MARKET_DATASOURCE_SUBSCRIBE,"test-mt5-one-BTCUSD"));
-        assertEquals(List.of("ETH"),redis.getHashOps().get(RedisKey.MARKET_DATASOURCE_SUBSCRIBE,"test-mt5-one-ETHUSD.pro"));
-        assertEquals(List.of("BTC"),redis.getHashOps().get(RedisKey.MARKET_DATASOURCE_SUBSCRIBE,"test-mt5-two-BTCUSD.a"));
+        service.refreshQuoteSourceSubscriptions();
+        assertEquals(4L, redis.getHashOps().size(RedisKey.MARKET_QUOTE_SOURCE_SUBSCRIBE));
+        assertEquals(List.of("BTC"),redis.getHashOps().get(RedisKey.MARKET_QUOTE_SOURCE_SUBSCRIBE,"test-mt5-one-BTCUSD"));
+        assertEquals(List.of("ETH"),redis.getHashOps().get(RedisKey.MARKET_QUOTE_SOURCE_SUBSCRIBE,"test-mt5-one-ETHUSD.pro"));
+        assertEquals(List.of("BTC"),redis.getHashOps().get(RedisKey.MARKET_QUOTE_SOURCE_SUBSCRIBE,"test-mt5-two-BTCUSD.a"));
         assertEquals(List.of("ETH"),StaticCacheInfo.subscribeSymbolMap.get("test-mt5-two-ETHUSD.a"));
-        assertEquals(-1L,redis.ttl(RedisKey.MARKET_DATASOURCE_SUBSCRIBE));
-        StaticCacheInfo.dsSymbolListMap.put("test-mt5-two",List.of("BTCUSDm","ETHUSDm"));
-        service.clearOrUpdateRedisDsSubSymbol();
-        assertNull(redis.getHashOps().get(RedisKey.MARKET_DATASOURCE_SUBSCRIBE,"test-mt5-two-BTCUSD.a"));
-        assertEquals(List.of("BTC"),redis.getHashOps().get(RedisKey.MARKET_DATASOURCE_SUBSCRIBE,"test-mt5-two-BTCUSDm"));
+        assertEquals(-1L,redis.ttl(RedisKey.MARKET_QUOTE_SOURCE_SUBSCRIBE));
+        StaticCacheInfo.quoteSourceSymbolsMap.put("test-mt5-two",List.of("BTCUSDm","ETHUSDm"));
+        service.refreshQuoteSourceSubscriptions();
+        assertNull(redis.getHashOps().get(RedisKey.MARKET_QUOTE_SOURCE_SUBSCRIBE,"test-mt5-two-BTCUSD.a"));
+        assertEquals(List.of("BTC"),redis.getHashOps().get(RedisKey.MARKET_QUOTE_SOURCE_SUBSCRIBE,"test-mt5-two-BTCUSDm"));
     }
 
     @Test void queryFailurePreservesLiveRoutes() {
-        redis.getHashOps().put(RedisKey.MARKET_DATASOURCE_SUBSCRIBE,"previous",new ArrayList<>(List.of("synthetic")));
+        redis.getHashOps().put(RedisKey.MARKET_QUOTE_SOURCE_SUBSCRIBE,"previous",new ArrayList<>(List.of("synthetic")));
         when(mapper.subscribeSymbol(null)).thenThrow(new IllegalStateException("synthetic query failure"));
-        assertThrows(IllegalStateException.class,service::clearOrUpdateRedisDsSubSymbol);
-        assertEquals(List.of("synthetic"),redis.getHashOps().get(RedisKey.MARKET_DATASOURCE_SUBSCRIBE,"previous"));
+        assertThrows(IllegalStateException.class,service::refreshQuoteSourceSubscriptions);
+        assertEquals(List.of("synthetic"),redis.getHashOps().get(RedisKey.MARKET_QUOTE_SOURCE_SUBSCRIBE,"previous"));
     }
 
     private SubscribeSymbolVO row(String source, String platform, String configured, boolean explicit) {
-        SubscribeSymbolVO row = new SubscribeSymbolVO(); row.setDatasource(source); row.setSymbol(platform);
+        SubscribeSymbolVO row = new SubscribeSymbolVO(); row.setQuoteSourceCode(source); row.setSymbol(platform);
         row.setSubSymbol(configured); row.setExplicitMapping(explicit); return row;
     }
 

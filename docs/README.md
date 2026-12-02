@@ -39,7 +39,7 @@ CRM 的品牌素材从 `vts-crm-manager/docs/platform-assets/vts/` 只读挂载�
 
 ### 本地 MinIO 图标
 
-首次启动本地 MinIO 并完成数据库初始化后，从仓库根目录导入发布包自带的品种、数据源及支付渠道图标：
+首次启动本地 MinIO 并完成数据库初始化后，从仓库根目录导入发布包自带的品种、行情源及支付渠道图标：
 
 ```bash
 python3 -m venv /tmp/vts-minio-icons-venv
@@ -47,7 +47,7 @@ python3 -m venv /tmp/vts-minio-icons-venv
 /tmp/vts-minio-icons-venv/bin/python deploy/minio_upload_icons.py --configure-payment-channels
 ```
 
-开发环境客户端和 CRM 的 `imgDomain` 使用 `/trade/`，由各自 Nginx 代理至本地 MinIO，支持 localhost 和 Tunnel 域名。脚本包含黄金、白银及加密货币的文件名别名，并上传银行、USDT、TRC20 支付图标至 `upload/payment/`。匿名读取开放品种和数据源图标目录，以及这三个支付图标文件；合并访问策略时保留 MinIO 已有规则。重复执行会覆盖同名的发布包图标。
+开发环境客户端和 CRM 的 `imgDomain` 使用 `/trade/`，由各自 Nginx 代理至本地 MinIO，支持 localhost 和 Tunnel 域名。脚本包含黄金、白银及加密货币的文件名别名，并上传银行、USDT、TRC20 支付图标至 `upload/payment/`。匿名读取开放品种和行情源图标目录，以及这三个支付图标文件；合并访问策略时保留 MinIO 已有规则。重复执行会覆盖同名的发布包图标。
 
 `--configure-payment-channels` 会在上传成功后对本地 `vts-mysql / bladex` 执行 `deploy/sql/payment_channel_icons.sql`，为银行和 USDT 入金、出金渠道补齐默认图标，迁移首次手工上传的旧图标路径，保留后台手动配置的其他图标。只需上传文件时省略此参数；其他本地容器或数据库使用 `--mysql-container`、`--mysql-database` 指定。MinIO 连接信息可通过 `VTS_MINIO_URL`、`VTS_MINIO_ACCESS_KEY`、`VTS_MINIO_SECRET_KEY`、`VTS_MINIO_BUCKET` 覆盖，默认沿用本地开发环境配置。
 
@@ -129,7 +129,7 @@ CI 优先从 Maven Central 下载公开依赖，缺失的制品再从当前仓�
 2. blade-common          ← 通用工具
 3. blade-service-api     ← Blade 服务 API
 4. trade-service-api     ← 交易服务 API
-5. trade-datasource-jar  ← 数据源适配器
+5. trade-quote-source-plugins  ← 行情源适配器
 6. blade-service         ← Blade 服务集群
 7. trade-service         ← 交易服务集群
 ```
@@ -418,6 +418,8 @@ Dev/Test 的 MQTT 统一由 RabbitMQ 的 `rabbitmq_mqtt` 插件提供，连接�
 启动测试环境前，通过部署环境注入 `VTS_RABBITMQ_PASSWORD`。对已有 RabbitMQ 数据卷，使用测试用户当前的密码；`RABBITMQ_DEFAULT_PASS` 只在首次初始化时设置用户密码。
 
 生产应用从 `vts-prod/DEFAULT_GROUP` 读取 `blade-prod.yaml`。CI 只部署应用 Compose，已有环境需把 MQTT 配置段合入线上 Nacos，保留现场的地址、主题前缀及 QoS。在共享 Nacos 中配置 RabbitMQ 认证，或在执行生产 Compose 时提供 `SPRING_RABBITMQ_USERNAME` 和 `SPRING_RABBITMQ_PASSWORD`。独立部署的 RabbitMQ 需启用 `rabbitmq_mqtt`。发布包按同机部署使用 `127.0.0.1:1883`，分机部署时填写应用可达的 RabbitMQ 地址。
+
+新建 RabbitMQ 后，在部署目录所在主机执行 `deploy/docker-compose/rabbitmq/market-quote-policy.sh <RabbitMQ容器名>`（可选第二个参数为 vhost，默认 `/`）。策略仅匹配 WebSocket 的专用行情订阅队列，积压超过 10,000 条时丢弃队头，未送达的报价与深度在 5 秒后过期。重复执行会更新同名策略。
 
 **启动顺序**:
 
@@ -794,7 +796,7 @@ SELECT sa.id, sa.scope_name, sa.scope_path, sa.resource_code,
        rs.id AS role_scope_id
 FROM blade_scope_api sa
 LEFT JOIN blade_role_scope rs ON rs.scope_id = sa.id AND rs.role_id = 1123598816738675201 AND rs.scope_category = 2
-WHERE sa.scope_path LIKE '%dataSource%'   -- 替换关键词
+WHERE sa.scope_path LIKE '%quoteSource%'   -- 替换关键词
 ORDER BY rs.id IS NULL DESC;
 -- role_scope_id 为 NULL 的行即未授权
 ```
@@ -802,7 +804,7 @@ ORDER BY rs.id IS NULL DESC;
 **修复**：将目标模块下所有缺失的 scope 一次性补全：
 
 ```sql
--- 以 dataSource 模块为例，替换 LIKE 条件中的关键词即可复用
+-- 以 quoteSource 模块为例，替换 LIKE 条件中的关键词即可复用
 SET @role_id = 1123598816738675201;
 SET @base_id = 1914500000000000000;  -- 需大于 SELECT MAX(id) FROM blade_role_scope
 SET @rownum = 0;
@@ -814,7 +816,7 @@ SELECT
   sa.id AS scope_id,
   @role_id AS role_id
 FROM blade_scope_api sa
-WHERE (sa.scope_path LIKE '%dataSource%' OR sa.resource_code LIKE '%dataSource%')
+WHERE (sa.scope_path LIKE '%quoteSource%' OR sa.resource_code LIKE '%quoteSource%')
   AND sa.id NOT IN (
     SELECT scope_id FROM blade_role_scope WHERE role_id = @role_id AND scope_category = 2
   );

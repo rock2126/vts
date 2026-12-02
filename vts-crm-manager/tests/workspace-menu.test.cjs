@@ -26,7 +26,7 @@ test('only authorized workspaces appear, in the selected business order', () => 
   const menus = [item('logs'), item('payment'), item('customer')]
   assert.deepEqual(
     groupWorkspaceMenus(menus, 'zh-CN').map((g) => g.name),
-    ['customers', 'funds', 'system']
+    ['customers', 'funds', 'settings']
   )
   assert.deepEqual(groupWorkspaceMenus([], 'zh-CN'), [])
 })
@@ -68,20 +68,20 @@ test('group click targets a visible real page, even after ProLayout strips heade
 test('deep links select the correct top workspace through ProLayout parent keys', () => {
   const grouped = groupWorkspaceMenus(
     [
-      item('crms', [
+      item('operations', [
         {
-          code: 'crms:user-rank',
+          code: 'operations:user-rank',
           name: 'user-rank',
-          path: '/zh-CN/crms/user-rank'
+          path: '/zh-CN/operations/user-rank'
         }
       ])
     ],
     'zh-CN'
   )
   const { menuData } = transformRoute(grouped, true, ({ id }) => id, true)
-  const matched = getMatchMenu('/zh-CN/crms/user-rank', menuData, true)
+  const matched = getMatchMenu('/zh-CN/operations/user-rank', menuData, true)
   assert.ok(matched.some((menu) => menu.key === '/zh-CN/workspace/operations'))
-  assert.ok(matched.some((menu) => menu.path === '/zh-CN/crms/user-rank'))
+  assert.ok(matched.some((menu) => menu.path === '/zh-CN/operations/user-rank'))
 })
 
 test('language switches rebuild group paths and preserve explicit locale overrides', () => {
@@ -92,7 +92,7 @@ test('language switches rebuild group paths and preserve explicit locale overrid
 })
 
 test('new authorized modules stay accessible under System; hidden-only groups stay absent', () => {
-  assert.equal(groupWorkspaceMenus([item('future-module')], 'zh-CN')[0].name, 'system')
+  assert.equal(groupWorkspaceMenus([item('future-module')], 'zh-CN')[0].name, 'settings')
   assert.deepEqual(groupWorkspaceMenus([{ ...item('customer'), hideInMenu: true }], 'zh-CN'), [])
 })
 
@@ -118,14 +118,14 @@ test('all visible menu routes have a business-specific icon, including template 
 })
 
 test('detail pages inherit their menu icon across locales; reports and approvals remain distinct', () => {
-  assert.equal(getMenuIconName('/zh-CN/crms/customer/view/1001'), 'ContactsOutlined')
+  assert.equal(getMenuIconName('/zh-CN/operations/customer/view/1001'), 'ContactsOutlined')
   assert.equal(getMenuIconName('/en-US/customer/account/edit/101?tab=info'), 'IdcardOutlined')
-  assert.equal(getMenuIconName('/zh-TW/crms/user-rank'), 'TrophyOutlined')
+  assert.equal(getMenuIconName('/zh-TW/operations/user-rank'), 'TrophyOutlined')
   assert.notEqual(getMenuIconName('/payment/withdrawal-approve'), getMenuIconName('/payment/platform-report'))
 })
 
 test('Operations opens the dashboard rather than a messaging configuration page', () => {
-  const group = groupWorkspaceMenus([item('msg', [item('email')]), item('crms', [item('dashboard')])], 'zh-CN')[0]
-  assert.equal(group.children[0].code, 'crms')
+  const group = groupWorkspaceMenus([item('msg', [item('email')]), item('operations', [item('dashboard')])], 'zh-CN')[0]
+  assert.equal(group.children[0].code, 'operations')
   assert.equal(group.workspacePath, '/zh-CN/dashboard')
 })

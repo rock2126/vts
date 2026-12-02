@@ -1378,6 +1378,13 @@ CREATE TABLE IF NOT EXISTS `activity_first_deposit_config` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+CREATE TABLE IF NOT EXISTS `activity_first_deposit_credit` (
+  `money_record_id` bigint NOT NULL,
+  `activity_order_no` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  PRIMARY KEY (`money_record_id`),
+  KEY `idx_first_deposit_credit_order` (`activity_order_no`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `activity_first_deposit_order` (
   `id` bigint NOT NULL,
   `create_time` datetime DEFAULT CURRENT_TIMESTAMP,
@@ -1416,7 +1423,9 @@ CREATE TABLE IF NOT EXISTS `activity_first_deposit_order_detail` (
   `claimed_amount` decimal(24,8) DEFAULT NULL,
   `trade_order_no` varchar(64) DEFAULT NULL,
   `activity_order_no` varchar(64) DEFAULT NULL,
+  `close_order_id` bigint DEFAULT NULL,
   PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_first_deposit_close_order` (`close_order_id`),
   KEY `idx_trade_order_no` (`trade_order_no`),
   KEY `idx_activity_order_no` (`activity_order_no`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
@@ -1491,13 +1500,13 @@ CREATE TABLE IF NOT EXISTS `blade_code` (
 
 CREATE TABLE IF NOT EXISTS `blade_country` (
   `id` bigint NOT NULL COMMENT '国家数字代码',
-  `abbr` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '缩码',
-  `name_en` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '国家(地区)名(英文)',
-  `name_cn` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '国家(地区)名(简体)',
-  `name_tw` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '国家(地区)名(繁体)',
-  `area_code` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '国际电话区号',
+  `abbr` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '缩码',
+  `name_en` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '国家(地区)名(英文)',
+  `name_cn` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '国家(地区)名(简体)',
+  `name_tw` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '国家(地区)名(繁体)',
+  `area_code` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '国际电话区号',
   `sort` int DEFAULT NULL COMMENT '排序',
-  `remark` varchar(1024) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
+  `remark` varchar(1024) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
   PRIMARY KEY (`id`),
   UNIQUE KEY `unique_abbr` (`abbr`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='国家';
@@ -1510,7 +1519,7 @@ CREATE TABLE IF NOT EXISTS `blade_datasource` (
   `url` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '连接地址',
   `username` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '用户名',
   `password` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '密码',
-  `sharding_config` longtext COLLATE utf8mb4_general_ci COMMENT '分库分表配置',
+  `sharding_config` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci COMMENT '分库分表配置',
   `remark` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '备注',
   `create_user` bigint DEFAULT NULL COMMENT '创建人',
   `create_dept` bigint DEFAULT NULL COMMENT '创建部门',
@@ -1671,7 +1680,7 @@ CREATE TABLE IF NOT EXISTS `blade_email_send_records` (
   `id` bigint NOT NULL,
   `title` varchar(512) DEFAULT NULL,
   `content` longtext,
-  `business_line` text,
+  `client_group_ids` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci COMMENT '接收客户组ID，多个逗号隔开',
   `account_group_id` text,
   `user_uid` longtext,
   `recipient_type` int DEFAULT NULL,
@@ -1746,7 +1755,7 @@ CREATE TABLE IF NOT EXISTS `blade_log_api` (
   `method_class` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '方法类',
   `method_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '方法名',
   `params` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci COMMENT '操作提交的数据',
-  `client` varchar(64) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '客户端',
+  `client` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '客户端',
   `time` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '执行时间',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '创建者',
   `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
@@ -1772,7 +1781,7 @@ CREATE TABLE IF NOT EXISTS `blade_log_error` (
   `file_name` varchar(1000) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '文件名',
   `method_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '方法名',
   `params` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci COMMENT '操作提交的数据',
-  `client` varchar(64) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '客户端',
+  `client` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '客户端',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '创建者',
   `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   PRIMARY KEY (`id`) USING BTREE
@@ -1795,7 +1804,7 @@ CREATE TABLE IF NOT EXISTS `blade_log_usual` (
   `method_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '方法名',
   `user_agent` varchar(1000) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '用户代理',
   `params` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci COMMENT '操作提交的数据',
-  `client` varchar(64) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '客户端',
+  `client` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '客户端',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '创建者',
   `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   PRIMARY KEY (`id`) USING BTREE
@@ -1861,7 +1870,7 @@ CREATE TABLE IF NOT EXISTS `blade_message_send_records` (
   `id` bigint NOT NULL,
   `title` varchar(512) DEFAULT NULL,
   `content` longtext,
-  `business_line` text,
+  `client_group_ids` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci COMMENT '接收客户组ID，多个逗号隔开',
   `account_group_id` text,
   `user_uid` longtext,
   `recipient_type` int DEFAULT NULL,
@@ -1882,14 +1891,14 @@ CREATE TABLE IF NOT EXISTS `blade_message_send_records` (
 CREATE TABLE IF NOT EXISTS `blade_message_template` (
   `id` bigint NOT NULL COMMENT '主健ID',
   `code` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT '消息Code',
-  `type` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '消息类型',
-  `title` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '标题',
-  `content` varchar(1024) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '内容',
-  `grade` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '消息等级',
-  `language` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '语言',
+  `type` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '消息类型',
+  `title` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '标题',
+  `content` varchar(1024) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '内容',
+  `grade` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '消息等级',
+  `language` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '语言',
   `send_switch` int NOT NULL COMMENT '发送开关',
   `is_save` int NOT NULL COMMENT '是否保存',
-  `remark` varchar(1024) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
+  `remark` varchar(1024) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
   `create_time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   PRIMARY KEY (`id`),
   UNIQUE KEY `unique_code_language` (`code`,`language`)
@@ -2626,49 +2635,6 @@ CREATE TABLE IF NOT EXISTS `license_trade_amount_records` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='交易额记录表';
 
-CREATE TABLE IF NOT EXISTS `market_data_source` (
-  `id` bigint NOT NULL COMMENT '主健ID',
-  `name` varchar(255) NOT NULL COMMENT '数据源名称',
-  `code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT '数据源代码',
-  `img_url` varchar(255) DEFAULT NULL COMMENT '图标',
-  `sync_symbol_url` varchar(255) DEFAULT NULL COMMENT '同步品种数据URL',
-  `sync_kline_url` varchar(255) DEFAULT NULL COMMENT '同步K线数据URL',
-  `status` varchar(32) NOT NULL COMMENT '状态',
-  `remark` varchar(1024) DEFAULT NULL COMMENT '备注',
-  `create_time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `code` (`code`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='行情数据源';
-
-CREATE TABLE IF NOT EXISTS `market_datasource` (
-  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主健ID',
-  `name` varchar(255) NOT NULL COMMENT '数据源名称',
-  `code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT '数据源代码',
-  `ds_type` varchar(64) NOT NULL COMMENT '行情源类型',
-  `connect_status` varchar(32) DEFAULT NULL COMMENT '连接状态',
-  `symbols` varchar(255) DEFAULT NULL COMMENT '应用品种',
-  `last_connect_time` timestamp NULL DEFAULT NULL COMMENT '上次连接时间',
-  `sort` int DEFAULT NULL COMMENT '优先级排序',
-  `conf_info` varchar(1024) DEFAULT NULL COMMENT '配置信息',
-  `status` varchar(32) NOT NULL COMMENT '状态',
-  `is_deleted` tinyint NOT NULL DEFAULT '0' COMMENT 'deleted flag',
-  `remark` varchar(1024) DEFAULT NULL COMMENT '备注',
-  `symbol_source` varchar(64) DEFAULT NULL COMMENT 'symbol source',
-  `create_time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `code` (`code`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='行情源配置';
-
-CREATE TABLE IF NOT EXISTS `market_datasource_sub_alias` (
-  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主健ID',
-  `datasource_id` bigint NOT NULL COMMENT '数据源ID',
-  `subscribe` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT '订阅symbol',
-  `alias` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT '别名',
-  `create_time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `unique_datasource_alias` (`datasource_id`,`alias`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='行情源订阅别名';
-
 CREATE TABLE IF NOT EXISTS `market_kline_archive_receipt` (
   `symbol` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
   `file_hour` bigint NOT NULL COMMENT '归档小时 UTC 毫秒',
@@ -2718,9 +2684,52 @@ CREATE TABLE IF NOT EXISTS `market_kline_write_lock` (
   PRIMARY KEY (`symbol`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+CREATE TABLE IF NOT EXISTS `market_quote_provider` (
+  `id` bigint NOT NULL COMMENT '主健ID',
+  `name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '行情源名称',
+  `code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT '行情源代码',
+  `img_url` varchar(255) DEFAULT NULL COMMENT '图标',
+  `sync_symbol_url` varchar(255) DEFAULT NULL COMMENT '同步品种数据URL',
+  `sync_kline_url` varchar(255) DEFAULT NULL COMMENT '同步K线数据URL',
+  `status` varchar(32) NOT NULL COMMENT '状态',
+  `remark` varchar(1024) DEFAULT NULL COMMENT '备注',
+  `create_time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `code` (`code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='行情提供商目录';
+
+CREATE TABLE IF NOT EXISTS `market_quote_source` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主健ID',
+  `name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '行情源名称',
+  `code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT '行情源代码',
+  `quote_source_type` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '行情源类型',
+  `connect_status` varchar(32) DEFAULT NULL COMMENT '连接状态',
+  `symbols` varchar(255) DEFAULT NULL COMMENT '应用品种',
+  `last_connect_time` timestamp NULL DEFAULT NULL COMMENT '上次连接时间',
+  `sort` int DEFAULT NULL COMMENT '优先级排序',
+  `conf_info` varchar(1024) DEFAULT NULL COMMENT '配置信息',
+  `status` varchar(32) NOT NULL COMMENT '状态',
+  `is_deleted` tinyint NOT NULL DEFAULT '0' COMMENT 'deleted flag',
+  `remark` varchar(1024) DEFAULT NULL COMMENT '备注',
+  `symbol_source` varchar(64) DEFAULT NULL COMMENT 'symbol source',
+  `create_time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `code` (`code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='行情源配置';
+
+CREATE TABLE IF NOT EXISTS `market_quote_source_sub_alias` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主健ID',
+  `quote_source_id` bigint NOT NULL COMMENT '行情源ID',
+  `subscribe` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT '订阅symbol',
+  `alias` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT '别名',
+  `create_time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `unique_quote_source_alias` (`quote_source_id`,`alias`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='行情源订阅别名';
+
 CREATE TABLE IF NOT EXISTS `market_symbol` (
   `id` bigint NOT NULL COMMENT '主健ID',
-  `data_source_code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT '数据源code',
+  `quote_source_code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT '行情源代码',
   `symbol` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT '品种代码',
   `name` varchar(64) NOT NULL COMMENT '品种名称',
   `base_currency` varchar(32) DEFAULT NULL COMMENT '基础货币',
@@ -2731,8 +2740,8 @@ CREATE TABLE IF NOT EXISTS `market_symbol` (
   `create_time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `update_time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`id`),
-  UNIQUE KEY `data_source_code` (`data_source_code`,`symbol`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='数据源产品';
+  UNIQUE KEY `quote_source_code` (`quote_source_code`,`symbol`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='行情源品种';
 
 CREATE TABLE IF NOT EXISTS `market_symbol_kline` (
   `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主健ID',
@@ -2755,7 +2764,7 @@ CREATE TABLE IF NOT EXISTS `market_symbol_kline` (
 
 CREATE TABLE IF NOT EXISTS `market_symbol_price` (
   `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主健ID',
-  `data_source_code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT '数据源code',
+  `quote_source_code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT '行情源代码',
   `symbol` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT '交易品种',
   `buy` decimal(24,8) DEFAULT NULL COMMENT '买一价',
   `buy_size` decimal(24,8) DEFAULT NULL COMMENT '买一量',
@@ -3217,7 +3226,7 @@ CREATE TABLE IF NOT EXISTS `trade_account_group` (
   `remark` varchar(1024) DEFAULT NULL COMMENT '备注',
   `is_deleted` int NOT NULL DEFAULT '0' COMMENT '是否删除',
   `book_type` varchar(1) DEFAULT 'B' COMMENT 'A/B-Book 类型: B=内部成交 A=飞单对冲',
-  `hedge_datasource` varchar(32) DEFAULT NULL COMMENT 'LP 数据源编码（A-Book时有效，如 oz1）',
+  `hedge_source_code` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '对冲接入代码',
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='交易账户组';
 
@@ -3272,6 +3281,57 @@ CREATE TABLE IF NOT EXISTS `trade_delay_user` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='交易延迟用户记录表';
 
+CREATE TABLE IF NOT EXISTS `trade_hedge_allocation` (
+  `lot_id` bigint NOT NULL,
+  `close_fill_id` bigint NOT NULL,
+  `close_order_id` bigint NOT NULL,
+  `lots` decimal(30,10) NOT NULL,
+  `price` decimal(30,10) NOT NULL,
+  PRIMARY KEY (`lot_id`,`close_fill_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `trade_hedge_fill` (
+  `fill_id` bigint NOT NULL,
+  `position_id` bigint NOT NULL,
+  `order_id` bigint NOT NULL,
+  PRIMARY KEY (`fill_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `trade_hedge_leg` (
+  `id` bigint NOT NULL,
+  `lot_id` bigint NOT NULL,
+  `fill_id` bigint NOT NULL,
+  `order_id` bigint NOT NULL,
+  `opening` tinyint NOT NULL,
+  `symbol` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `side` varchar(4) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `source_code` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `contract_size` int DEFAULT NULL,
+  `price` decimal(30,10) NOT NULL,
+  `lots` decimal(30,10) NOT NULL,
+  `filled` decimal(30,10) NOT NULL DEFAULT '0.0000000000',
+  `state` tinyint NOT NULL DEFAULT '0',
+  `lp_order_id` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `exec_price` decimal(30,10) DEFAULT NULL,
+  `raw_report` text COLLATE utf8mb4_unicode_ci,
+  PRIMARY KEY (`id`),
+  KEY `idx_hedge_ready` (`state`,`id`),
+  KEY `idx_hedge_lot` (`lot_id`,`opening`,`fill_id`),
+  KEY `idx_hedge_order` (`order_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `trade_hedge_lot` (
+  `fill_id` bigint NOT NULL,
+  `position_id` bigint NOT NULL,
+  `open_side` varchar(4) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `source_code` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `contract_size` int DEFAULT NULL,
+  `lots` decimal(30,10) NOT NULL,
+  `closed_internal` decimal(30,10) NOT NULL DEFAULT '0.0000000000',
+  PRIMARY KEY (`fill_id`),
+  KEY `idx_hedge_position` (`position_id`,`open_side`,`fill_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `trade_holiday` (
   `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主健ID',
   `start_time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '开始时间',
@@ -3287,7 +3347,7 @@ CREATE TABLE IF NOT EXISTS `trade_holiday` (
 CREATE TABLE IF NOT EXISTS `trade_inventory_fee_settlement` (
   `bag_order_id` bigint NOT NULL,
   `settlement_date` date NOT NULL,
-  `currency` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `currency` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `native_fees` decimal(24,8) NOT NULL,
   `usd_fees` decimal(24,8) NOT NULL,
   `created_at` timestamp(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
@@ -3444,8 +3504,8 @@ CREATE TABLE IF NOT EXISTS `trade_symbols` (
   `symbol_group_id` bigint DEFAULT NULL COMMENT '品种组ID',
   `symbol_conf_id` bigint DEFAULT NULL COMMENT '配置ID',
   `sub_symbol` varchar(64) DEFAULT NULL COMMENT '子品种',
-  `data_source_code` varchar(64) DEFAULT NULL COMMENT '数据源code',
-  `data_source_symbol` varchar(64) DEFAULT NULL COMMENT '数据源symbol',
+  `quote_source_code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '行情源代码',
+  `quote_source_symbol` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '行情源品种名称',
   `symbol_decimal` int DEFAULT NULL COMMENT '品种小数位',
   `classify` varchar(32) NOT NULL COMMENT '分类',
   `img_url` varchar(255) DEFAULT NULL COMMENT '图标',
@@ -3453,7 +3513,7 @@ CREATE TABLE IF NOT EXISTS `trade_symbols` (
   `remark` varchar(1024) DEFAULT NULL COMMENT '备注',
   `is_deleted` int NOT NULL DEFAULT '0' COMMENT '是否删除',
   `book_type` varchar(20) DEFAULT NULL COMMENT 'Book类型 A_BOOK/B_BOOK（null=继承账户组）',
-  `hedge_datasource` varchar(100) DEFAULT NULL COMMENT '对冲数据源编码（null=继承账户组）',
+  `hedge_source_code` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '对冲接入代码',
   `sort_num` int DEFAULT '0',
   PRIMARY KEY (`id`),
   UNIQUE KEY `unique_symbol` (`symbol`)
@@ -3476,6 +3536,13 @@ CREATE TABLE IF NOT EXISTS `trade_websocket_client_info` (
   KEY `tenant_id` (`tenant_id`,`is_deleted`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci ROW_FORMAT=DYNAMIC COMMENT='客户端信息';
 
+CREATE TABLE IF NOT EXISTS `vts_deploy_migrations` (
+  `version` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `checksum` char(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `applied_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`version`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `vts_website` (
   `id` bigint NOT NULL COMMENT 'ID',
   `blog_type` varchar(255) DEFAULT NULL COMMENT '类型',
@@ -3488,9 +3555,9 @@ CREATE TABLE IF NOT EXISTS `vts_website` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='VTS网站内容';
 
-SET NAMES 'utf8mb4' COLLATE 'utf8mb4_unicode_ci';
+SET NAMES 'utf8mb4' COLLATE 'utf8mb4_0900_ai_ci';
 
-CREATE OR REPLACE SQL SECURITY INVOKER VIEW `view_symbol_path` AS select `s`.`id` AS `id`,`s`.`symbol` AS `symbol`,`s`.`alias` AS `alias`,`s`.`symbol_group_id` AS `symbol_group_id`,`s`.`symbol_conf_id` AS `symbol_conf_id`,`s`.`sub_symbol` AS `sub_symbol`,`s`.`data_source_code` AS `data_source_code`,`s`.`data_source_symbol` AS `data_source_symbol`,`s`.`symbol_decimal` AS `symbol_decimal`,`s`.`classify` AS `classify`,`s`.`img_url` AS `img_url`,`s`.`status` AS `status`,`s`.`remark` AS `remark`,`s`.`is_deleted` AS `is_deleted`,`s`.`sort_num` AS `sort_num`,concat_ws('/',`sg10`.`group_name`,`sg9`.`group_name`,`sg8`.`group_name`,`sg7`.`group_name`,`sg6`.`group_name`,`sg5`.`group_name`,`sg4`.`group_name`,`sg3`.`group_name`,`sg2`.`group_name`,`sg1`.`group_name`,`s`.`symbol`) AS `symbol_path` from ((((((((((`trade_symbols` `s` left join `trade_symbol_group` `sg1` on((`s`.`symbol_group_id` = `sg1`.`id`))) left join `trade_symbol_group` `sg2` on((`sg1`.`parent_id` = `sg2`.`id`))) left join `trade_symbol_group` `sg3` on((`sg2`.`parent_id` = `sg3`.`id`))) left join `trade_symbol_group` `sg4` on((`sg3`.`parent_id` = `sg4`.`id`))) left join `trade_symbol_group` `sg5` on((`sg4`.`parent_id` = `sg5`.`id`))) left join `trade_symbol_group` `sg6` on((`sg5`.`parent_id` = `sg6`.`id`))) left join `trade_symbol_group` `sg7` on((`sg6`.`parent_id` = `sg7`.`id`))) left join `trade_symbol_group` `sg8` on((`sg7`.`parent_id` = `sg8`.`id`))) left join `trade_symbol_group` `sg9` on((`sg8`.`parent_id` = `sg9`.`id`))) left join `trade_symbol_group` `sg10` on((`sg9`.`parent_id` = `sg10`.`id`)));
+CREATE OR REPLACE SQL SECURITY INVOKER VIEW `view_symbol_path` AS select `s`.`id` AS `id`,`s`.`symbol` AS `symbol`,`s`.`alias` AS `alias`,`s`.`symbol_group_id` AS `symbol_group_id`,`s`.`symbol_conf_id` AS `symbol_conf_id`,`s`.`sub_symbol` AS `sub_symbol`,`s`.`quote_source_code` AS `quote_source_code`,`s`.`quote_source_symbol` AS `quote_source_symbol`,`s`.`symbol_decimal` AS `symbol_decimal`,`s`.`classify` AS `classify`,`s`.`img_url` AS `img_url`,`s`.`status` AS `status`,`s`.`remark` AS `remark`,`s`.`is_deleted` AS `is_deleted`,`s`.`sort_num` AS `sort_num`,concat_ws('/',`sg10`.`group_name`,`sg9`.`group_name`,`sg8`.`group_name`,`sg7`.`group_name`,`sg6`.`group_name`,`sg5`.`group_name`,`sg4`.`group_name`,`sg3`.`group_name`,`sg2`.`group_name`,`sg1`.`group_name`,`s`.`symbol`) AS `symbol_path` from ((((((((((`trade_symbols` `s` left join `trade_symbol_group` `sg1` on((`s`.`symbol_group_id` = `sg1`.`id`))) left join `trade_symbol_group` `sg2` on((`sg1`.`parent_id` = `sg2`.`id`))) left join `trade_symbol_group` `sg3` on((`sg2`.`parent_id` = `sg3`.`id`))) left join `trade_symbol_group` `sg4` on((`sg3`.`parent_id` = `sg4`.`id`))) left join `trade_symbol_group` `sg5` on((`sg4`.`parent_id` = `sg5`.`id`))) left join `trade_symbol_group` `sg6` on((`sg5`.`parent_id` = `sg6`.`id`))) left join `trade_symbol_group` `sg7` on((`sg6`.`parent_id` = `sg7`.`id`))) left join `trade_symbol_group` `sg8` on((`sg7`.`parent_id` = `sg8`.`id`))) left join `trade_symbol_group` `sg9` on((`sg8`.`parent_id` = `sg9`.`id`))) left join `trade_symbol_group` `sg10` on((`sg9`.`parent_id` = `sg10`.`id`)));
 
 CREATE DATABASE /*!32312 IF NOT EXISTS*/ `xxl-job-v2.4.1` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
 

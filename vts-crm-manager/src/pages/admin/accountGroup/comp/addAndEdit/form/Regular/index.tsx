@@ -156,8 +156,8 @@ export default forwardRef(({ style, onFieldsChange, onValuesChange, initialValue
             ]}
             initialValue="B_BOOK"
           />
-          {/* 仅 A-Book 显示对冲数据源 */}
-          {formData.bookType === 'A_BOOK' && <ProFormText name="hedgeDatasource" label="对冲数据源" placeholder="如：oz1 / pxm1" />}
+          {/* 仅 A-Book 显示对冲接入 */}
+          {formData.bookType === 'A_BOOK' && <ProFormText name="hedgeSourceCode" label="对冲接入" placeholder="如：oz1 / pxm1" />}
         </div>
       </div>
     </Form>

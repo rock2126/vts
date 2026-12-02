@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.market.mapper.QuoteSourceSubAliasMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="quoteSourceSubAliasResultMap" type="org.trade.market.entity.QuoteSourceSubAliasEntity">
+        <result column="id" property="id"/>
+        <result column="quote_source_id" property="quoteSourceId"/>
+        <result column="subscribe" property="subscribe"/>
+        <result column="alias" property="alias"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+
+    <select id="selectQuoteSourceSubAliasPage" resultMap="quoteSourceSubAliasResultMap">
+        select * from market_quote_source_sub_alias where is_deleted = 0
+    </select>
+
+
+    <select id="exportQuoteSourceSubAlias" resultType="org.trade.market.excel.QuoteSourceSubAliasExcel">
+        SELECT * FROM market_quote_source_sub_alias ${ew.customSqlSegment}
+    </select>
+
+</mapper>

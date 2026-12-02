@@ -27,9 +27,9 @@ public class SymbolDepthDTO implements Serializable {
 	private Long ts;
 
 	/**
-	 * 数据源
+	 * 行情源
 	 */
-	private String datasource;
+	private String quoteSourceCode;
 
 	/**
 	 * 交易品种

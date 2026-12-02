@@ -24,8 +24,8 @@ public final class SymbolService {
 			topicBodyStr.append(",");
 		} else topicBodyStr.append("0,0,0,0,0,");
 		// 数据源
-		if (symbolPriceDTO.getSymbol() == null && symbolPriceDTO.getAccountGroupId() == null && symbolPriceDTO.getDatasource() != null)
-			topicBodyStr.append(symbolPriceDTO.getDatasource()); else topicBodyStr.append("0");
+		if (symbolPriceDTO.getSymbol() == null && symbolPriceDTO.getAccountGroupId() == null && symbolPriceDTO.getQuoteSourceCode() != null)
+			topicBodyStr.append(symbolPriceDTO.getQuoteSourceCode()); else topicBodyStr.append("0");
 		topicBodyStr.append(",");
 		// 交易品种
 		if (symbolPriceDTO.getSymbol() != null) topicBodyStr.append(symbolPriceDTO.getSymbol()); else topicBodyStr.append("0");

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import PageContainer from '@/components/Admin/PageContainer'
 import StandardTable, { Instance } from '@/components/Admin/StandardTable'
 import { useStores } from '@/context/mobxProvider'
-import { formatOrderResult, getBgaOrderPage, updateBgaOrderDataSource } from '@/services/api/tradeCore/order'
+import { formatOrderResult, getBgaOrderPage, updateBgaOrderQuoteSource } from '@/services/api/tradeCore/order'
 import { push } from '@/utils/navigator'
 import { getCurrentQuote } from '@/utils/wsUtil'
 
@@ -42,7 +42,7 @@ function List() {
 
   const queryHanlder = async (params: any) => {
     if (JSON.stringify(params) === JSON.stringify(storeParams.current) && initialed) {
-      let records = await updateBgaOrderDataSource(storeRes.current.data.records)
+      let records = await updateBgaOrderQuoteSource(storeRes.current.data.records)
       const data = {
         ...storeRes.current,
         data: {
@@ -58,7 +58,7 @@ function List() {
 
     const res = await getBgaOrderPage(params)
     const data = formatOrderResult(res)
-    data.data.records = await updateBgaOrderDataSource(data.data.records)
+    data.data.records = await updateBgaOrderQuoteSource(data.data.records)
 
     setInitialed(true)
     storeRes.current = data

@@ -58,8 +58,6 @@ import org.trade.core.vo.save.OrderCreateVO;
 import org.trade.core.vo.save.OrderEditVO;
 import org.trade.core.vo.save.StopProfitLossVO;
 import org.trade.core.vo.search.OrdersSearchVO;
-import org.trade.market.feign.IHedgeClient;
-import org.trade.market.vo.HedgeOrderVO;
 
 import javax.swing.*;
 import java.math.BigDecimal;
@@ -106,8 +104,6 @@ public class OrdersServiceImpl extends ServiceImpl<OrdersMapper, OrdersEntity> i
 	private ITradeService tradeService;
 	@Autowired
 	private ITradeValidateService tradeValidateService;
-	@Autowired
-	private IHedgeClient hedgeClient;
 
 	/**
 	 * 订单全部详情
@@ -532,31 +528,6 @@ public class OrdersServiceImpl extends ServiceImpl<OrdersMapper, OrdersEntity> i
 
 				// 保存持久化交易数据
 				BigDecimal tradeVolume = tradeService.saveTradeData(order, bagOrder, tradeRecordsUpdateList, symbolMarginExchangeRate, account, accountGroup);
-
-				// A-Book 飞单对冲：先检查品种级别配置，再 fallback 到账户组
-				SymbolsEntity symConf = symbolsService.getSymbol(order.getSymbol());
-				BookType effectiveBookType = (symConf != null && symConf.getBookType() != null)
-						? symConf.getBookType() : accountGroup.getBookType();
-				String effectiveDatasource = (symConf != null && symConf.getHedgeDatasource() != null)
-						? symConf.getHedgeDatasource() : accountGroup.getHedgeDatasource();
-				if (BookType.A_BOOK.equals(effectiveBookType)
-						&& effectiveDatasource != null
-						&& order.getType() == OrderType.MARKET_ORDER) {
-					try {
-						order.setLpStatus(LpStatus.SENT);
-						updateById(order);
-						HedgeOrderVO hedgeVO = new HedgeOrderVO();
-						hedgeVO.setDatasource(effectiveDatasource);
-						hedgeVO.setOrderId(order.getId());
-						hedgeVO.setSymbol(order.getSymbol());
-						hedgeVO.setBuySell(order.getBuySell() != null ? order.getBuySell().name() : null);
-						hedgeVO.setQty(order.getOrderVolume());
-						hedgeVO.setPrice(order.getTradePrice());
-						hedgeClient.submitHedge(hedgeVO);
-					} catch (Exception e) {
-						log.error("A-Book hedge submitHedge failed for orderId={}: {}", order.getId(), e.getMessage(), e);
-					}
-				}
 
 				// 其他操作
 				takeProfit = order.getTakeProfit();

@@ -9,6 +9,8 @@ import java.math.BigDecimal;
  */
 @Data
 public class LpCallbackDTO {
+	private BigDecimal cumulativeQty;
+	private boolean baseUnits;
 
 	/**
 	 * trade-core 原始订单 ID
@@ -46,7 +48,7 @@ public class LpCallbackDTO {
 	private String rawResponse;
 
 	/**
-	 * 行情源编码 (datasource code，用于填写 lp_name)
+	 * 行情源编码 (quoteSource code，用于填写 lp_name)
 	 */
-	private String datasource;
+	private String quoteSourceCode;
 }

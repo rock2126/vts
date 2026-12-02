@@ -160,48 +160,48 @@ export default [
     ]
   },
   {
-    path: '/:lng/datasources',
-    name: 'datasources',
+    path: '/:lng/quote-sources',
+    name: 'quote-sources',
     icon: 'icon-caidan-shujuyuan',
-    code: 'datasources', // 需要与后台配置的菜单编号code一致
+    code: 'quote-sources', // 需要与后台配置的菜单编号code一致
     routes: [
       {
-        path: '/:lng/datasources/list',
-        component: './admin/dataSource/list',
+        path: '/:lng/quote-sources/list',
+        component: './admin/quoteSource/list',
         name: 'list',
         access: 'canAdmin', // 权限配置
-        code: 'datasources:list' // 需要与后台配置的菜单编号code一致
+        code: 'quote-sources:list' // 需要与后台配置的菜单编号code一致
       },
       {
-        path: '/:lng/datasources/list/add',
-        component: './admin/dataSource/submitForm',
+        path: '/:lng/quote-sources/list/add',
+        component: './admin/quoteSource/submitForm',
         name: 'add',
         access: 'canAdmin', // 权限配置
         hideInMenu: true,
-        code: 'datasources:list:add' // 需要与后台配置的菜单编号code一致
+        code: 'quote-sources:list:add' // 需要与后台配置的菜单编号code一致
       },
       {
-        path: '/:lng/datasources/list/edit/:id',
-        component: './admin/dataSource/submitForm',
+        path: '/:lng/quote-sources/list/edit/:id',
+        component: './admin/quoteSource/submitForm',
         name: 'edit',
         access: 'canAdmin', // 权限配置
         hideInMenu: true,
-        code: 'datasources:list:edit' // 需要与后台配置的菜单编号code一致
+        code: 'quote-sources:list:edit' // 需要与后台配置的菜单编号code一致
       },
       {
-        path: '/:lng/datasources/history-price',
-        component: './admin/dataSource/historyPrice',
+        path: '/:lng/quote-sources/history-price',
+        component: './admin/quoteSource/historyPrice',
         name: 'history-price',
         access: 'canAdmin', // 权限配置
-        code: 'datasources:history-price' // 需要与后台配置的菜单编号code一致
+        code: 'quote-sources:history-price' // 需要与后台配置的菜单编号code一致
       },
       {
-        path: '/:lng/datasources/history-kline',
-        component: './admin/dataSource/historyKLine',
+        path: '/:lng/quote-sources/history-kline',
+        component: './admin/quoteSource/historyKLine',
         name: 'history-kline',
         access: 'canAdmin', // 权限配置
-        code: 'datasources:history-kline' // 需要与后台配置的菜单编号code一致
-      },
+        code: 'quote-sources:history-kline' // 需要与后台配置的菜单编号code一致
+      }
     ]
   },
   {
@@ -387,24 +387,24 @@ export default [
     ]
   },
   {
-    path: '/:lng/customer-group',
-    name: 'customer-group',
+    path: '/:lng/client-groups',
+    name: 'client-groups',
     icon: 'icon-kehuzu1',
     access: 'canAdmin', // 权限配置
-    component: './admin/customerGroup',
-    code: 'customer-group', // 需要与后台配置的菜单编号code一致
+    component: './admin/clientGroup',
+    code: 'client-groups' // 需要与后台配置的菜单编号code一致
   },
   {
-    path: '/:lng/customer-group/add',
+    path: '/:lng/client-groups/add',
     access: 'canAdmin', // 权限配置
-    component: './admin/customerGroup/submitForm',
-    code: 'customer-group:add', // 需要与后台配置的菜单编号code一致
+    component: './admin/clientGroup/submitForm',
+    code: 'client-groups:add' // 需要与后台配置的菜单编号code一致
   },
   {
-    path: '/:lng/customer-group/edit/:id',
+    path: '/:lng/client-groups/edit/:id',
     access: 'canAdmin', // 权限配置
-    component: './admin/customerGroup/submitForm',
-    code: 'customer-group:edit', // 需要与后台配置的菜单编号code一致
+    component: './admin/clientGroup/submitForm',
+    code: 'client-groups:edit' // 需要与后台配置的菜单编号code一致
   },
   {
     path: '/:lng/msg',
@@ -474,7 +474,7 @@ export default [
         name: 'station-msg',
         access: 'canAdmin', // 权限配置
         code: 'msg:station-msg:edit-template' // 需要与后台配置的菜单编号code一致
-      },
+      }
     ]
   },
   // 暂时隐藏不做
@@ -529,116 +529,116 @@ export default [
   //   ]
   // },
   {
-    path: '/:lng/crms',
-    name: 'crms',
+    path: '/:lng/operations',
+    name: 'operations',
     icon: 'icon-yunyingguanli',
-    code: 'crms', // 需要与后台配置的菜单编号code一致
+    code: 'operations', // 需要与后台配置的菜单编号code一致
     routes: [
       {
-        path: '/:lng/crms/dashboard',
-        component: './admin/crms/dashboard',
+        path: '/:lng/operations/dashboard',
+        component: './admin/operations/dashboard',
         name: 'dashboard',
         access: 'canAdmin', // 权限配置
-        code: 'crms:dashboard' // 需要与后台配置的菜单编号code一致
+        code: 'operations:dashboard' // 需要与后台配置的菜单编号code一致
       },
       {
-        path: '/:lng/crms/product-rank',
-        component: './admin/crms/productRank',
+        path: '/:lng/operations/product-rank',
+        component: './admin/operations/productRank',
         name: 'product-rank',
         access: 'canAdmin', // 权限配置
-        code: 'crms:product-rank' // 需要与后台配置的菜单编号code一致
+        code: 'operations:product-rank' // 需要与后台配置的菜单编号code一致
       },
       {
-        path: '/:lng/crms/user-rank',
-        component: './admin/crms/userRank/list',
+        path: '/:lng/operations/user-rank',
+        component: './admin/operations/userRank/list',
         name: 'list',
         access: 'canAdmin', // 权限配置
-        code: 'crms:user-rank' // 需要与后台配置的菜单编号code一致
+        code: 'operations:user-rank' // 需要与后台配置的菜单编号code一致
       },
       {
-        path: '/:lng/crms/statistics',
-        component: './admin/crms/userRank/statistics',
+        path: '/:lng/operations/statistics',
+        component: './admin/operations/userRank/statistics',
         name: 'statistics',
         access: 'canAdmin', // 权限配置
-        code: 'crms:statistics' // 需要与后台配置的菜单编号code一致
+        code: 'operations:statistics' // 需要与后台配置的菜单编号code一致
       },
       {
-        path: '/:lng/crms/retention',
-        component: './admin/crms/userRank/retention',
+        path: '/:lng/operations/retention',
+        component: './admin/operations/userRank/retention',
         name: 'retention',
         access: 'canAdmin', // 权限配置
-        code: 'crms:retention' // 需要与后台配置的菜单编号code一致
+        code: 'operations:retention' // 需要与后台配置的菜单编号code一致
       },
       {
-        path: '/:lng/crms/active-user',
-        component: './admin/crms/activeUser',
+        path: '/:lng/operations/active-user',
+        component: './admin/operations/activeUser',
         name: 'retention',
         access: 'canAdmin', // 权限配置
-        code: 'crms:active-user' // 需要与后台配置的菜单编号code一致
+        code: 'operations:active-user' // 需要与后台配置的菜单编号code一致
       },
       {
-        path: '/:lng/crms/channel',
-        component: './admin/crms/channel',
+        path: '/:lng/operations/channel',
+        component: './admin/operations/channel',
         name: 'channel',
         access: 'canAdmin', // 权限配置
-        code: 'crms:channel' // 需要与后台配置的菜单编号code一致
+        code: 'operations:channel' // 需要与后台配置的菜单编号code一致
       },
       {
-        path: '/:lng/crms/position-order',
-        component: './admin/crms/position/list',
+        path: '/:lng/operations/position-order',
+        component: './admin/operations/position/list',
         name: 'position-order',
         access: 'canAdmin', // 权限配置
-        code: 'crms:position-order' // 需要与后台配置的菜单编号code一致
+        code: 'operations:position-order' // 需要与后台配置的菜单编号code一致
       },
       {
-        path: '/:lng/crms/close-position',
-        component: './admin/crms/position/order',
+        path: '/:lng/operations/close-position',
+        component: './admin/operations/position/order',
         name: 'close-position',
         access: 'canAdmin', // 权限配置
-        code: 'crms:close-position' // 需要与后台配置的菜单编号code一致
+        code: 'operations:close-position' // 需要与后台配置的菜单编号code一致
       },
       {
-        path: '/:lng/crms/customer',
-        component: './admin/crms/customer/list',
+        path: '/:lng/operations/customer',
+        component: './admin/operations/customer/list',
         name: 'customer',
         access: 'canAdmin', // 权限配置
-        code: 'crms:customer' // 需要与后台配置的菜单编号code一致
+        code: 'operations:customer' // 需要与后台配置的菜单编号code一致
       },
       {
-        path: '/:lng/crms/customer/view/:id',
-        component: './admin/crms/customer/view',
+        path: '/:lng/operations/customer/view/:id',
+        component: './admin/operations/customer/view',
         hideInMenu: true,
         access: 'canAdmin', // 权限配置
-        code: 'crms:customer:view' // 需要与后台配置的菜单编号code一致
+        code: 'operations:customer:view' // 需要与后台配置的菜单编号code一致
       },
       {
-        path: '/:lng/crms/deposit',
-        component: './admin/crms/deposit',
+        path: '/:lng/operations/deposit',
+        component: './admin/operations/deposit',
         name: 'deposit',
         access: 'canAdmin', // 权限配置
-        code: 'crms:deposit' // 需要与后台配置的菜单编号code一致
+        code: 'operations:deposit' // 需要与后台配置的菜单编号code一致
       },
       {
-        path: '/:lng/crms/withdraw',
-        component: './admin/crms/withdraw',
+        path: '/:lng/operations/withdraw',
+        component: './admin/operations/withdraw',
         name: 'withdraw',
         access: 'canAdmin', // 权限配置
-        code: 'crms:withdraw' // 需要与后台配置的菜单编号code一致
+        code: 'operations:withdraw' // 需要与后台配置的菜单编号code一致
       },
       {
-        path: '/:lng/crms/channels',
-        component: './admin/crms/channels',
+        path: '/:lng/operations/channels',
+        component: './admin/operations/channels',
         name: 'channels',
         access: 'canAdmin', // 权限配置
-        code: 'crms:channels' // 需要与后台配置的菜单编号code一致
+        code: 'operations:channels' // 需要与后台配置的菜单编号code一致
       }
       // 2024-11-11，删除
       // {
-      //   path: '/:lng/crms/first-user',
-      //   component: './admin/crms/firstAUser',
+      //   path: '/:lng/operations/first-user',
+      //   component: './admin/operations/firstAUser',
       //   name: 'first-user',
       //   access: 'canAdmin', // 权限配置
-      //   code: 'crms:first-user' // 需要与后台配置的菜单编号code一致
+      //   code: 'operations:first-user' // 需要与后台配置的菜单编号code一致
       // }
     ]
   },
@@ -921,7 +921,7 @@ export default [
         name: 'personal',
         access: 'canAdmin', // 权限配置
         code: 'logs:personal' // 需要与后台配置的菜单编号code一致
-      },
+      }
     ]
   },
   // ================= 代理系统菜单 start =================
@@ -966,7 +966,7 @@ export default [
         access: 'canAdmin', // 权限配置
         component: './admin/agent/systemSetting',
         code: 'agent:agent-system-setting' // 需要与后台配置的菜单编号code一致
-      },
+      }
     ]
   },
   // ================= 代理系统菜单 end =================
@@ -1008,7 +1008,7 @@ export default [
         access: 'canAdmin', // 权限配置
         component: './admin/activity/firstChargeActivity',
         code: 'activity:first-charge-activity' // 需要与后台配置的菜单编号code一致
-      },
+      }
     ]
   },
   {

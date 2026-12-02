@@ -14,9 +14,9 @@ declare namespace MarketSymbol {
      */
     count?: number
     /**
-     * 数据源code
+     * 行情源代码
      */
-    dataSourceCode?: string
+    quoteSourceCode?: string
     /**
      * 本阶段最高价
      */
@@ -84,9 +84,9 @@ declare namespace MarketSymbol {
      */
     buySize?: number
     /**
-     * 数据源code
+     * 行情源代码
      */
-    dataSourceCode?: string
+    quoteSourceCode?: string
     /**
      * 主键
      */

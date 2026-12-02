@@ -46,7 +46,7 @@
     </select>
 
     <select id="listBagOrders" resultType="org.trade.social.vo.detail.LeadBagOrderVO">
-        select lo.id as lead_order_d, bo.*,COUNT(DISTINCT fo.follower_id) AS follower_number,s.alias,s.symbol_group_id,s.symbol_conf_id,s.data_source_code,s.data_source_symbol,s.classify,s.symbol_decimal,s.img_url ,lo.lead_id,l.account_group_name,l.project_name,ag.group_code from follow_lead_orders lo
+        select lo.id as lead_order_d, bo.*,COUNT(DISTINCT fo.follower_id) AS follower_number,s.alias,s.symbol_group_id,s.symbol_conf_id,s.quote_source_code,s.quote_source_symbol,s.classify,s.symbol_decimal,s.img_url ,lo.lead_id,l.account_group_name,l.project_name,ag.group_code from follow_lead_orders lo
         left join follow_lead l on l.id = lo.lead_id
         left join trade_account_group ag on ag.id = l.account_group_id
         left join trade_bag_order bo on bo.id = lo.bag_order_id and lo.trade_account_id = bo.trade_account_id
@@ -80,7 +80,7 @@
 
 
     <select id="listHistoryOrders" resultType="org.trade.social.vo.detail.HistoryOrderVO">
-        select bo.*,COUNT(DISTINCT fo.follower_id) AS follower_number,s.alias,s.symbol_group_id,s.symbol_conf_id,s.data_source_code,s.data_source_symbol,s.classify,s.symbol_decimal,s.img_url  from follow_lead_orders lo
+        select bo.*,COUNT(DISTINCT fo.follower_id) AS follower_number,s.alias,s.symbol_group_id,s.symbol_conf_id,s.quote_source_code,s.quote_source_symbol,s.classify,s.symbol_decimal,s.img_url  from follow_lead_orders lo
         left join trade_bag_order bo on bo.id = lo.bag_order_id and lo.trade_account_id = bo.trade_account_id
         left join follow_follower_orders fo on fo.lead_order_id = lo.id
         left join trade_symbols s on s.symbol = bo.symbol

@@ -22,20 +22,20 @@ export default forwardRef(({ title, form, name, getEditableKeys }: IProps, ref: 
   const formRef = useRef<ProFormInstance<any>>()
   const editorFormRef = useRef<EditableFormInstance<any>>()
   const [editableKeys, setEditableRowKeys] = useState<React.Key[]>([])
-  const [dataSource, setDataSource] = useState<readonly any[]>([])
+  const [rows, setRows] = useState<readonly any[]>([])
   const tableRef = useRef<EditDragSortTableRef>(null)
   const intl = useIntl()
 
   const { data: accountGroupRes } = useRequest(accountGroupList)
 
-  const handleDragSortEnd = (beforeIndex: number, afterIndex: number, newDataSource: any) => {
-    console.log('排序后的数据', newDataSource)
-    // setDataSource(newDataSource);
+  const handleDragSortEnd = (beforeIndex: number, afterIndex: number, newQuoteSource: any) => {
+    console.log('排序后的数据', newQuoteSource)
+    // setQuoteSource(newQuoteSource);
     // message.info('修改列表排序成功')
 
     form.setFieldValue(
       name,
-      newDataSource.map((item: any, idx: number) => ({ ...item, sortIndex: idx + 1 }))
+      newQuoteSource.map((item: any, idx: number) => ({ ...item, sortIndex: idx + 1 }))
     )
   }
 

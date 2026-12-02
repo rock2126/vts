@@ -14,6 +14,9 @@ public class Mt5HistoryRepair {
     private final Mt5HistorySource source;
     private final KlineHistoryMapper mapper;
     private final KlineWriter writer;
+    private record BlockedWindow(long cursor, String identity, long retryAfter) {}
+    private final java.util.concurrent.ConcurrentMap<String, BlockedWindow> ambiguousWindows =
+        new java.util.concurrent.ConcurrentHashMap<>();
     private int recentRoute;
     private int pastRoute;
 
@@ -61,11 +64,17 @@ public class Mt5HistoryRepair {
     }
 
     void runDirection(Mt5HistoryProperties.Route route, String identity, boolean forward, long end) {
+        String key = route.getSymbol() + (forward ? "/forward" : "/backward");
+        long cursor = -1;
         try {
             HistoryProgress progress = mapper.progress(route.getSymbol());
             if (progress == null || !identity.equals(progress.getSourceIdentity()) || progress.getStartTime() != route.start())
                 throw new IllegalStateException("HISTORY_SOURCE_CHANGED_REQUIRES_NEW_PLAN");
-            long cursor = forward ? progress.getForwardCursor() : progress.getBackwardCursor();
+            cursor = forward ? progress.getForwardCursor() : progress.getBackwardCursor();
+            BlockedWindow blocked = ambiguousWindows.get(key);
+            if (blocked != null && blocked.cursor() == cursor && blocked.identity().equals(identity)
+                    && System.currentTimeMillis() < blocked.retryAfter()) return;
+            ambiguousWindows.remove(key);
             long window = properties.getWindowMinutes() * 60_000L;
             long from = forward ? cursor : Math.max(progress.getStartTime(), cursor - window);
             long to = forward ? Math.min(end, cursor + window) : cursor;
@@ -82,8 +91,16 @@ public class Mt5HistoryRepair {
                 forward ? "FORWARD" : "BACKWARD", from, to, result.bars().size());
         } catch (Exception failure) {
             if (failure instanceof InterruptedException) Thread.currentThread().interrupt();
-            log.error("MT5历史窗口失败，保留进度 symbol={} direction={} error={}", route.getSymbol(),
-                forward ? "FORWARD" : "BACKWARD", errorCode(failure));
+            String code = errorCode(failure);
+            if ("AMBIGUOUS_HISTORY_TIMESTAMP".equals(code)) {
+                ambiguousWindows.put(key, new BlockedWindow(cursor, identity, System.currentTimeMillis() + 1_800_000));
+            } else if ("KLINE_WRITE_BUSY".equals(code)) {
+                log.warn("K线写锁被占用，下轮从原游标重试 symbol={} direction={} cursor={}", route.getSymbol(),
+                    forward ? "FORWARD" : "BACKWARD", cursor);
+                return;
+            }
+            log.error("MT5历史窗口失败，保留进度 symbol={} direction={} cursor={} error={}", route.getSymbol(),
+                forward ? "FORWARD" : "BACKWARD", cursor, code);
         }
     }
 }

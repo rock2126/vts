@@ -52,8 +52,8 @@ export default {
           alias: '以太坊',
           symbolGroupId: '1782990731468640257',
           symbolConfId: '1787377389832024065',
-          dataSourceCode: 'huobi',
-          dataSourceSymbol: 'ethusdt',
+          quoteSourceCode: 'huobi',
+          quoteSourceSymbol: 'ethusdt',
           symbolDecimal: 2,
           imgUrl: '无',
           status: 'ENABLE',
@@ -92,7 +92,7 @@ export default {
             transactionFeeConf: '{}'
           },
           symbolNewTicker: {
-            dataSourceCode: 'huobi',
+            quoteSourceCode: 'huobi',
             symbol: 'ethusdt',
             open: '3844.4',
             close: '3812.74',
@@ -106,8 +106,8 @@ export default {
           alias: '比特币',
           symbolGroupId: '1782990731468640257',
           symbolConfId: '1787377482316427265',
-          dataSourceCode: 'huobi',
-          dataSourceSymbol: 'btcusdt',
+          quoteSourceCode: 'huobi',
+          quoteSourceSymbol: 'btcusdt',
           symbolDecimal: 2,
           imgUrl: '无',
           status: 'ENABLE',
@@ -147,7 +147,7 @@ export default {
               '{"type":"trade_hand","trade_hand":[{"from":0,"to":10,"compute_mode":"percentage","market_fee":10,"limit_fee":10,"min_value":1,"max_value":100}]}'
           },
           symbolNewTicker: {
-            dataSourceCode: 'huobi',
+            quoteSourceCode: 'huobi',
             symbol: 'btcusdt',
             open: '71293.1',
             close: '71401.73',
@@ -161,8 +161,8 @@ export default {
           alias: '白银',
           symbolGroupId: '1793559417371856898',
           symbolConfId: '1794971992177369090',
-          dataSourceCode: 'huobi',
-          dataSourceSymbol: 'sillyusdt',
+          quoteSourceCode: 'huobi',
+          quoteSourceSymbol: 'sillyusdt',
           symbolDecimal: 7,
           imgUrl: '',
           status: 'DISABLED',
@@ -210,8 +210,8 @@ export default {
           alias: '欧元美元',
           symbolGroupId: '1793559495180390402',
           symbolConfId: '1796110578905874433',
-          dataSourceCode: 'huobi',
-          dataSourceSymbol: 'ugaseth',
+          quoteSourceCode: 'huobi',
+          quoteSourceSymbol: 'ugaseth',
           symbolDecimal: 2,
           imgUrl: '',
           status: 'DISABLED',
@@ -484,8 +484,8 @@ export default {
             conf: '{"baseCurrency":"USD","baseCurrencyDecimal":2,"calculationType":"FOREIGN_CURRENCY","contractSize":10000,"depthOfMarket":0,"enableHoldingCost":false,"gtc":"DAY_VALID","holdingCostConf":"{}","id":"1787377389832024065","limitStopLevel":5,"maxTrade":20.00000000,"minTrade":0.01000000,"nominalValue":0.01000000,"orderType":"10","prepaymentConf":"{\\"mode\\":\\"fixed_margin\\",\\"fixed_margin\\":{\\"initial_margin\\":1000,\\"locked_position_margin\\":500,\\"is_unilateral\\":true,},\\"fixed_leverage\\":{\\"is_unilateral\\":true,\\"leverage_multiple\\":100},\\"float_leverage\\":[{\\"nominal_start_value\\":1000,\\"leverage_multiple\\":100},{\\"nominal_start_value\\":5000,\\"leverage_multiple\\":10},{\\"nominal_start_value\\":10000,\\"leverage_multiple\\":1}]}","prepaymentCurrency":"USD","prepaymentCurrencyDecimal":2,"profitCurrency":"USD","profitCurrencyDecimal":2,"quotationConf":"{}","quotationDelay":5,"spreadConf":"{}","tradeLicense":"ENABLE","tradeLimit":0.01000000,"tradeStep":0.01000000,"tradeTimeConf":"{\\"MONDAY\\":{\\"isAlone\\":false,\\"trade\\":[{\\"start\\":0,\\"end\\":1440}],\\"price\\":[{\\"start\\":0,\\"end\\":1440}]},\\"TUESDAY\\":{\\"isAlone\\":false,\\"trade\\":[{\\"start\\":0,\\"end\\":915}],\\"price\\":[{\\"start\\":0,\\"end\\":915}]},\\"WEDNESDAY\\":{\\"isAlone\\":false,\\"trade\\":[{\\"start\\":0,\\"end\\":1440}],\\"price\\":[{\\"start\\":0,\\"end\\":1440}]},\\"THURSDAY\\":{\\"isAlone\\":false,\\"trade\\":[{\\"start\\":0,\\"end\\":1440}],\\"price\\":[{\\"start\\":0,\\"end\\":1440}]},\\"FRIDAY\\":{\\"isAlone\\":false,\\"trade\\":[{\\"start\\":0,\\"end\\":1440}],\\"price\\":[{\\"start\\":0,\\"end\\":1440}]},\\"SATURDAY\\":{\\"isAlone\\":false,\\"trade\\":[{\\"start\\":0,\\"end\\":1440}],\\"price\\":[{\\"start\\":0,\\"end\\":1440}]},\\"SUNDAY\\":{\\"isAlone\\":false,\\"trade\\":[{\\"start\\":0,\\"end\\":1440}],\\"price\\":[{\\"start\\":0,\\"end\\":1440}]}}","transactionFeeConf":"{}"}',
             createTime: '2024-06-07 11:56:44',
             updateTime: '2024-06-07 11:56:44',
-            dataSourceCode: 'huobi',
-            dataSourceSymbol: 'ethusdt',
+            quoteSourceCode: 'huobi',
+            quoteSourceSymbol: 'ethusdt',
             symbolDecimal: 2,
             imgUrl: '无'
           },
@@ -511,8 +511,8 @@ export default {
             conf: '{"baseCurrency":"USD","baseCurrencyDecimal":2,"calculationType":"FOREIGN_CURRENCY","contractSize":1,"depthOfMarket":0,"enableHoldingCost":false,"expire":"CLIENT_CANCEL","gtc":"DAY_VALID","holdingCostConf":"{}","limitStopLevel":5,"maxTrade":20.00000000,"minTrade":0.01000000,"nominalValue":0.01000000,"orderType":"10","prepaymentConf":"{\\"mode\\":\\"fixed_margin\\",\\"fixed_margin\\":{\\"initial_margin\\":1000,\\"locked_position_margin\\":500,\\"is_unilateral\\":true,},\\"fixed_leverage\\":{\\"is_unilateral\\":true,\\"leverage_multiple\\":100},\\"float_leverage\\":[{\\"nominal_start_value\\":1000,\\"leverage_multiple\\":100},{\\"nominal_start_value\\":5000,\\"leverage_multiple\\":10},{\\"nominal_start_value\\":10000,\\"leverage_multiple\\":1}]}","prepaymentCurrency":"USD","prepaymentCurrencyDecimal":2,"profitCurrency":"USD","profitCurrencyDecimal":2,"quotationConf":"{}","quotationDelay":5,"spreadConf":"{}","tradeLicense":"ENABLE","tradeLimit":0.01000000,"tradeStep":0.01000000,"tradeTimeConf":"{\\"MONDAY\\":{\\"isAlone\\":false,\\"trade\\":[{\\"start\\":0,\\"end\\":1440}],\\"price\\":[{\\"start\\":0,\\"end\\":1440}]},\\"TUESDAY\\":{\\"isAlone\\":false,\\"trade\\":[{\\"start\\":0,\\"end\\":915}],\\"price\\":[{\\"start\\":0,\\"end\\":915}]},\\"WEDNESDAY\\":{\\"isAlone\\":false,\\"trade\\":[{\\"start\\":0,\\"end\\":1440}],\\"price\\":[{\\"start\\":0,\\"end\\":1440}]},\\"THURSDAY\\":{\\"isAlone\\":false,\\"trade\\":[{\\"start\\":0,\\"end\\":1440}],\\"price\\":[{\\"start\\":0,\\"end\\":1440}]},\\"FRIDAY\\":{\\"isAlone\\":false,\\"trade\\":[{\\"start\\":0,\\"end\\":1440}],\\"price\\":[{\\"start\\":0,\\"end\\":1440}]},\\"SATURDAY\\":{\\"isAlone\\":false,\\"trade\\":[{\\"start\\":0,\\"end\\":1440}],\\"price\\":[{\\"start\\":0,\\"end\\":1440}]},\\"SUNDAY\\":{\\"isAlone\\":false,\\"trade\\":[{\\"start\\":0,\\"end\\":1440}],\\"price\\":[{\\"start\\":0,\\"end\\":1440}]}}","transactionFeeConf":"{}"}',
             createTime: '2024-06-03 19:31:22',
             updateTime: '2024-06-03 19:31:22',
-            dataSourceCode: 'huobi',
-            dataSourceSymbol: 'btcusdt',
+            quoteSourceCode: 'huobi',
+            quoteSourceSymbol: 'btcusdt',
             symbolDecimal: 2,
             imgUrl: '无'
           },
@@ -538,8 +538,8 @@ export default {
             conf: '{"baseCurrency":"USD","baseCurrencyDecimal":2,"calculationType":"FOREIGN_CURRENCY","contractSize":1,"depthOfMarket":0,"enableHoldingCost":false,"expire":"CLIENT_CANCEL","gtc":"DAY_VALID","holdingCostConf":"{}","id":"1787377482316427265","limitStopLevel":5,"maxTrade":20.00000000,"minTrade":0.01000000,"nominalValue":0.01000000,"prepaymentConf":"{\\"mode\\":\\"fixed_margin\\",\\"fixed_margin\\":{\\"initial_margin\\":1000,\\"locked_position_margin\\":500,\\"is_unilateral\\":true,},\\"fixed_leverage\\":{\\"is_unilateral\\":true,\\"leverage_multiple\\":100},\\"float_leverage\\":[{\\"nominal_value\\":1000,\\"leverage_multiple\\":100},{\\"nominal_value\\":5000,\\"leverage_multiple\\":10},{\\"nominal_value\\":10000,\\"leverage_multiple\\":1}]}","prepaymentCurrency":"USD","prepaymentCurrencyDecimal":2,"profitCurrency":"USD","profitCurrencyDecimal":2,"quotationConf":"{}","quotationDelay":5,"spreadConf":"{}","tradeBuySell":"BUY","tradeLicense":"ENABLE","tradeLimit":0.01000000,"tradeStep":0.01000000,"tradeTimeConf":"{\\"MONDAY\\":{\\"price\\":[{\\"start\\":\\"00:00\\",\\"end\\":\\"04:55\\"},{\\"start\\":\\"06:00\\",\\"end\\":\\"23:59\\"}],\\"trade\\":[{\\"start\\":\\"00:00\\",\\"end\\":\\"04:55\\"},{\\"start\\":\\"06:00\\",\\"end\\":\\"23:59\\"}]},\\"TUESDAY\\":{\\"price\\":[{\\"start\\":\\"00:00\\",\\"end\\":\\"04:55\\"},{\\"start\\":\\"06:00\\",\\"end\\":\\"23:59\\"}],\\"trade\\":[{\\"start\\":\\"00:00\\",\\"end\\":\\"04:55\\"},{\\"start\\":\\"06:00\\",\\"end\\":\\"23:59\\"}]},\\"WEDNESDAY\\":{\\"price\\":[{\\"start\\":\\"00:00\\",\\"end\\":\\"04:55\\"},{\\"start\\":\\"06:00\\",\\"end\\":\\"23:59\\"}],\\"trade\\":[{\\"start\\":\\"00:00\\",\\"end\\":\\"04:55\\"},{\\"start\\":\\"06:00\\",\\"end\\":\\"23:59\\"}]},\\"THURSDAY\\":{\\"price\\":[{\\"start\\":\\"00:00\\",\\"end\\":\\"04:55\\"},{\\"start\\":\\"06:00\\",\\"end\\":\\"23:59\\"}],\\"trade\\":[{\\"start\\":\\"00:00\\",\\"end\\":\\"04:55\\"},{\\"start\\":\\"06:00\\",\\"end\\":\\"23:59\\"}]},\\"FRIDAY\\":{\\"price\\":[{\\"start\\":\\"00:00\\",\\"end\\":\\"04:55\\"},{\\"start\\":\\"06:00\\",\\"end\\":\\"23:59\\"}],\\"trade\\":[{\\"start\\":\\"00:00\\",\\"end\\":\\"04:55\\"},{\\"start\\":\\"06:00\\",\\"end\\":\\"23:59\\"}]},\\"SATURDAY\\":{\\"price\\":[{\\"start\\":\\"00:00\\",\\"end\\":\\"04:55\\"},{\\"start\\":\\"06:00\\",\\"end\\":\\"23:59\\"}],\\"trade\\":[{\\"start\\":\\"00:00\\",\\"end\\":\\"04:55\\"},{\\"start\\":\\"06:00\\",\\"end\\":\\"23:59\\"}]},\\"SUNDAY\\":{\\"price\\":[{\\"start\\":\\"07:00\\",\\"end\\":\\"23:59\\"}],\\"trade\\":[{\\"start\\":\\"07:00\\",\\"end\\":\\"23:59\\"}]},}","transactionFeeConf":"{}"}',
             createTime: '2024-05-29 10:37:54',
             updateTime: '2024-05-29 10:37:54',
-            dataSourceCode: 'huobi',
-            dataSourceSymbol: 'btcusdt',
+            quoteSourceCode: 'huobi',
+            quoteSourceSymbol: 'btcusdt',
             symbolDecimal: 2,
             imgUrl: '无'
           }
@@ -590,8 +590,8 @@ export default {
             operatorId: '1792414621664026625',
             createTime: '2024-06-07 13:58:05',
             updateTime: '2024-06-07 13:58:05',
-            dataSourceCode: 'huobi',
-            dataSourceSymbol: 'ethusdt',
+            quoteSourceCode: 'huobi',
+            quoteSourceSymbol: 'ethusdt',
             symbolDecimal: 2,
             imgUrl: '无'
           }
@@ -816,62 +816,62 @@ export default {
         {
           id: '1806228806628356098',
           symbol: 'BTC',
-          dataSourceCode: 'binance',
-          dataSourceSymbol: 'BTCUSDT'
+          quoteSourceCode: 'binance',
+          quoteSourceSymbol: 'BTCUSDT'
         },
         {
           id: '1806229837382758401',
           symbol: 'LTC',
-          dataSourceCode: 'binance',
-          dataSourceSymbol: 'LTCUSDT'
+          quoteSourceCode: 'binance',
+          quoteSourceSymbol: 'LTCUSDT'
         },
         {
           id: '1806231775646134274',
           symbol: 'ETH',
-          dataSourceCode: 'binance',
-          dataSourceSymbol: 'ETHUSDT'
+          quoteSourceCode: 'binance',
+          quoteSourceSymbol: 'ETHUSDT'
         },
         {
           id: '1807709029528096770',
           symbol: 'BTCUSDT',
-          dataSourceCode: 'binance',
-          dataSourceSymbol: 'BTCUSDT'
+          quoteSourceCode: 'binance',
+          quoteSourceSymbol: 'BTCUSDT'
         },
         {
           id: '1807710393574477826',
           symbol: 'ETHUSDT',
-          dataSourceCode: 'binance',
-          dataSourceSymbol: 'ETHUSDT'
+          quoteSourceCode: 'binance',
+          quoteSourceSymbol: 'ETHUSDT'
         },
         {
           id: '1808329258267357185',
           symbol: 'EOS',
-          dataSourceCode: 'binance',
-          dataSourceSymbol: 'ETHUSDT'
+          quoteSourceCode: 'binance',
+          quoteSourceSymbol: 'ETHUSDT'
         },
         {
           id: '1808444845169618946',
           symbol: 'DOT',
-          dataSourceCode: 'huobi',
-          dataSourceSymbol: 'dotusdt'
+          quoteSourceCode: 'huobi',
+          quoteSourceSymbol: 'dotusdt'
         },
         {
           id: '1815575838636175362',
           symbol: 'ADA',
-          dataSourceCode: 'binance',
-          dataSourceSymbol: 'ADAUSDT'
+          quoteSourceCode: 'binance',
+          quoteSourceSymbol: 'ADAUSDT'
         },
         {
           id: '1819261278334541826',
           symbol: 'EURUSD',
-          dataSourceCode: 'mt5',
-          dataSourceSymbol: 'EURUSD'
+          quoteSourceCode: 'mt5',
+          quoteSourceSymbol: 'EURUSD'
         },
         {
           id: '1821788269461942274',
           symbol: 'USDHKD',
-          dataSourceCode: 'mt5',
-          dataSourceSymbol: 'USDHKD'
+          quoteSourceCode: 'mt5',
+          quoteSourceSymbol: 'USDHKD'
         }
       ],
       msg: '操作成功'

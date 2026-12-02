@@ -138,8 +138,8 @@ public class MessageSendRecordsServiceImpl extends ServiceImpl<MessageSendRecord
 				case ALL_USERS:
 					sendToUsers(record, () -> userClient.userListByType("1"));
 					break;
-				case BUSINESS_LINE:
-					sendToUsers(record, () -> userClient.userListByBusinessLine(record.getBusinessLine()));
+				case CLIENT_GROUP:
+					sendToUsers(record, () -> userClient.userListByClientGroup(record.getClientGroupIds()));
 					break;
 				case ACCOUNT_TYPE:
 					sendToUsers(record, () -> userClient.userListByAccountType(record.getAccountGroupId()));

@@ -606,7 +606,7 @@ public class AccountServiceImpl extends ServiceImpl<AccountMapper, AccountEntity
 	}
 
 	@Override
-	public void sendMessage(HandRechargeVO handRechargeVO) {
+	public void sendMessage(HandRechargeVO handRechargeVO, String orderNo) {
 		AccountEntity account = getAccount(handRechargeVO.getAccountId());
 		String language = (String) redisTemplate.opsForValue().get(CacheKeys.USER_LANGUAGE_KEY + account.getClientId());
 		language = (language == null || language.trim().isEmpty()) ? "zh-TW" : language;
@@ -619,6 +619,7 @@ public class AccountServiceImpl extends ServiceImpl<AccountMapper, AccountEntity
 		sendNotifications(account.getClientId(), handRechargeVO.getType(), jsonParam, user.getEmail());
 		//发送活动通知
 		DepositParamVO depositParamVO=new DepositParamVO();
+		depositParamVO.setOrderNo(orderNo);
 		depositParamVO.setUserId(account.getClientId());
 		depositParamVO.setBaseReceiptAmount(handRechargeVO.getMoney());
 		depositParamVO.setTradeAccountId(handRechargeVO.getAccountId());

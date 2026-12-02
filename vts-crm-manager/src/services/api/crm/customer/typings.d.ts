@@ -204,7 +204,7 @@ declare namespace Customer {
        */
       totalWithdrawal?: number
     }
-    // 业务线信息
+    // 客户组信息
     clientGroup?: {
       /**
        * 账户组ID

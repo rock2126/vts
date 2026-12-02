@@ -35,9 +35,9 @@ public class SyncInfoCron {
 		try {
 			ConcurrentHashMap<String, List<String>> newSubscribeSymbolMap = new ConcurrentHashMap<>();
 			// 品种配置信息
-			Map<Object, Object> dsSubMap = bladeRedis.getHashOps().entries(RedisKey.MARKET_DATASOURCE_SUBSCRIBE);
-			for (Object obj : dsSubMap.keySet()) {
-				List<String> symbols = (List<String>) dsSubMap.get(obj);
+			Map<Object, Object> quoteSourceSubscriptions = bladeRedis.getHashOps().entries(RedisKey.MARKET_QUOTE_SOURCE_SUBSCRIBE);
+			for (Object obj : quoteSourceSubscriptions.keySet()) {
+				List<String> symbols = (List<String>) quoteSourceSubscriptions.get(obj);
 				newSubscribeSymbolMap.put(obj.toString(), symbols);
 			}
 			StaticCacheInfo.subscribeSymbolMap = newSubscribeSymbolMap;

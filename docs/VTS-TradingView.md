@@ -8,7 +8,7 @@
 - 提供分钟、小时、日、周、月等图表周期
 - 提供 MA、MACD 等技术指标
 - 支持画线、图表类型切换、主题和涨跌颜色配置
-- 根据品种、账户组和行情数据源订阅报价
+- 根据品种、账户组和行情行情源订阅报价
 - 支持独立网页部署和 React Native WebView 离线加载
 
 该模块属于**行情可视化层**，不负责账户、持仓、保证金校验和订单提交。
@@ -40,7 +40,7 @@
 
 ### 1. 品种解析
 
-TradingView 在加载图表前需要获取品种描述、报价精度和数据源信息。模块通过 `trade-core` 查询品种详情：
+TradingView 在加载图表前需要获取品种描述、报价精度和行情源信息。模块通过 `trade-core` 查询品种详情：
 
 ```text
 GET /api/trade-core/coreApi/symbols/symbol/detail
@@ -65,11 +65,11 @@ GET /api/trade-market/marketApi/kline/symbol/klineList?chart=true
 
 ### 3. 实时行情
 
-模块通过 WebSocket 订阅实时报价。订阅主题根据业务场景分为账户组品种和原始数据源品种两类：
+模块通过 WebSocket 订阅实时报价。订阅主题根据业务场景分为账户组品种和原始行情源品种两类：
 
 ```text
 /000000/symbol/{symbol}/{accountGroupId}
-/000000/symbol/{dataSourceCode}/{dataSourceSymbol}
+/000000/symbol/{quoteSourceCode}/{quoteSourceSymbol}
 ```
 
 收到报价后，前端使用买价更新当前 K 线的开盘价、最高价、最低价和收盘价，并调用 TradingView 的实时回调刷新图表。
@@ -104,7 +104,7 @@ flowchart LR
     Redis[(Redis)]
     DB[(数据库)]
     WS[trade-websocket]
-    Quote[行情数据源]
+    Quote[行情行情源]
 
     TV -->|查询品种信息| Core
     TV -->|查询历史 K 线| Market
@@ -116,7 +116,7 @@ flowchart LR
 
 整体流程如下：
 
-1. 图表通过 `trade-core` 获取品种名称、精度和数据源信息。
+1. 图表通过 `trade-core` 获取品种名称、精度和行情源信息。
 2. 图表通过 `trade-market` 获取指定周期的历史 K 线。
 3. `trade-websocket` 接收行情源报价并推送给前端。
 4. 前端将报价合成为当前周期 K 线并实时刷新 TradingView。

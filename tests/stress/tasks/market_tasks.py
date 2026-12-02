@@ -21,7 +21,7 @@ class MarketTasks(TaskSet):
     @task(1)
     def data_source_page(self):
         self.client.get(
-            "/trade-market/marketApi/dataSource/page",
+            "/trade-market/marketApi/quoteSource/page",
             params={"current": 1, "size": 10},
             name="[market] dataSource/page",
         )

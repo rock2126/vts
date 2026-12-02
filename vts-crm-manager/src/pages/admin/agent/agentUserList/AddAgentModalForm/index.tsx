@@ -21,7 +21,7 @@ import LevelRebateConfigTable from '../LevelRebateConfigTable'
 
 type IProps = {
   trigger?: JSX.Element
-  info?: CustomerGroup.ListItem
+  info?: ClientGroup.ListItem
   reload?: () => void
   onClose?: () => void
 }

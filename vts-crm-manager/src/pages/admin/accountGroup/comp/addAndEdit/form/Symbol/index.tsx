@@ -27,7 +27,7 @@ export default forwardRef(({ style, onFieldsChange, onValuesChange, initialValue
   const [form] = Form.useForm()
   const [currentRow, setCurrentRow] = useState<Partial<AccountGroup.AccountGroupSymbolPageListItem>>({})
   const [open, setOpen] = useState(false)
-  const [dataSource, setDataSource] = useState<any[]>([])
+  const [rows, setRows] = useState<any[]>([])
   const instanceRef = useRef<Instance>()
 
   const params = useParams()
@@ -38,9 +38,9 @@ export default forwardRef(({ style, onFieldsChange, onValuesChange, initialValue
   })
 
   useEffect(() => {
-    form?.setFieldValue('symbolTableList', dataSource)
-    console.log('dataSource', dataSource)
-  }, [dataSource])
+    form?.setFieldValue('symbolTableList', rows)
+    console.log('rows', rows)
+  }, [rows])
 
   // 动态回显表单项值，不能通过initialValues回显
   useEffect(() => {

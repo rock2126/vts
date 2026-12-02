@@ -211,7 +211,7 @@ public interface IUserService extends BaseService<User> {
 
 	List<User> userListByType(String userType);
 
-	List<User> userListByBusinessLine(String businessLine);
+	List<User> userListByClientGroup(String clientGroupIds);
 
 	List<User> userListByUid(String userUid);
 

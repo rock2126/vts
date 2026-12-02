@@ -38,7 +38,7 @@ const Tradingview = () => {
     setActiveSymbolInfo: ws.setActiveSymbolInfo, // 记录当前的symbol
     removeActiveSymbol: ws.removeActiveSymbol, // 取消订阅移除symbol
     getDataFeedBarCallback: ws.getDataFeedBarCallback, // 获取k线柱数据回调
-    dataSourceCode: query.dataSourceCode // 数据源
+    quoteSourceCode: query.quoteSourceCode // 数据源
   }
 
   const params = {

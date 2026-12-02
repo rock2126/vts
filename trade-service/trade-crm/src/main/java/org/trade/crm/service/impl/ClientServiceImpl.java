@@ -145,7 +145,7 @@ public class ClientServiceImpl extends ServiceImpl<ClientMapper, ClientEntity> i
 		clientSearch.setClientId(clientId);
 		ClientDetailVO clientDetail = getClientDetailVO(clientSearch);
 
-		// 业务线信息
+		// 客户组信息
 		ClientGroupEntity clientGroup = clientGroupService.getById(clientDetail.getClientGroupId());
 		ClientGroupDetailVO clientGroupDetail = new ClientGroupDetailVO();
 		BeanUtils.copyProperties(clientGroup, clientGroupDetail);

@@ -2,7 +2,7 @@ package org.trade.market.history;
 
 import org.junit.jupiter.api.*;
 import org.trade.market.conf.StaticCacheInfo;
-import org.trade.market.entity.DatasourceEntity;
+import org.trade.market.entity.QuoteSourceEntity;
 import org.trade.market.enums.*;
 import org.trade.market.mt5.mt5.Bar;
 import java.time.*;
@@ -18,7 +18,7 @@ class Mt5HistorySourceTest {
         }
     }
     static Mt5HistoryProperties.Route route() {
-        var r = new Mt5HistoryProperties.Route(); r.setSymbol("TEST"); r.setDatasource("history-test");
+        var r = new Mt5HistoryProperties.Route(); r.setSymbol("TEST"); r.setQuoteSourceCode("history-test");
         r.setSourceSymbol("EURUSD.a"); r.setFrom("2026-01-01T00:00:00Z");
         r.setTimestampZone("UTC"); r.setCalendarZone("Europe/Helsinki"); return r;
     }
@@ -26,16 +26,16 @@ class Mt5HistorySourceTest {
         Bar b = new Bar(); b.Time=time; b.OpenPrice=100; b.HighPrice=110; b.LowPrice=90; b.ClosePrice=105; return b;
     }
     @BeforeEach void setup() {
-        var ds = new DatasourceEntity(); ds.setDsType(MarketDsEnum.MT5); ds.setStatus(UsableStatus.ENABLE);
-        ds.setConfInfo("{\"host\":\"localhost\",\"port\":443,\"login\":1,\"password\":\"test-only\"}");
-        StaticCacheInfo.dsConfMap.put("history-test",ds);
+        var quoteSource = new QuoteSourceEntity(); quoteSource.setQuoteSourceType(QuoteSourceType.MT5); quoteSource.setStatus(UsableStatus.ENABLE);
+        quoteSource.setConfInfo("{\"host\":\"localhost\",\"port\":443,\"login\":1,\"password\":\"test-only\"}");
+        StaticCacheInfo.quoteSourceConfigMap.put("history-test",quoteSource);
     }
-    @AfterEach void clean() { StaticCacheInfo.dsConfMap.remove("history-test"); }
+    @AfterEach void clean() { StaticCacheInfo.quoteSourceConfigMap.remove("history-test"); }
 
     @Test void discoversOnlyResolvedMt51MappingsAndUsesFixedTwoYearStart() {
-        var props=new Mt5HistoryProperties();props.setEnabled(true);props.setDatasource("mt51");
+        var props=new Mt5HistoryProperties();props.setEnabled(true);props.setQuoteSourceCode("mt51");
         props.setFrom("2024-11-30T00:00:00Z");props.setTimestampZone("UTC");props.setCalendarZone("Europe/Helsinki");
-        StaticCacheInfo.dsSymbolListMap.put("mt51",List.of("EURUSD.a"));
+        StaticCacheInfo.quoteSourceSymbolsMap.put("mt51",List.of("EURUSD.a"));
         StaticCacheInfo.subscribeSymbolMap.put("mt51-EURUSD.a",List.of("EURUSD"));
         StaticCacheInfo.subscribeSymbolMap.put("mt51-MISSING",List.of("MISSING"));
         try {
@@ -43,7 +43,7 @@ class Mt5HistorySourceTest {
             assertEquals("EURUSD.a",props.route("EURUSD").getSourceSymbol());
             assertEquals("2024-11-30T00:00:00Z",props.route("EURUSD").getFrom());
         } finally {
-            StaticCacheInfo.dsSymbolListMap.remove("mt51");
+            StaticCacheInfo.quoteSourceSymbolsMap.remove("mt51");
             StaticCacheInfo.subscribeSymbolMap.remove("mt51-EURUSD.a");StaticCacheInfo.subscribeSymbolMap.remove("mt51-MISSING");
         }
     }
@@ -62,6 +62,22 @@ class Mt5HistorySourceTest {
         assertEquals(from,result.bars().get(0).getTimestamp());
         assertEquals(from+60000,result.bars().get(1).getTimestamp());
     }
+    @Test void fallBackOutsideRequestedWindowCannotBlockOtherHoursOfTheDay() throws Exception {
+        var route = route();
+        route.setTimestampZone("Europe/Helsinki");
+        var source = new Mt5HistorySource() {
+            protected List<Bar> readDay(long l, String p, String h, int port, String s, LocalDate d, int timeout) {
+                return List.of(bar(d.atTime(3, 30)), bar(d.atTime(7, 0)));
+            }
+        };
+        long morning = Instant.parse("2026-10-25T05:00:00Z").toEpochMilli();
+        assertEquals(1, source.fetch(route, morning, morning + 60_000, 1000).bars().size());
+        for (String overlap : List.of("2026-10-25T00:30:00Z", "2026-10-25T01:30:00Z")) {
+            long start = Instant.parse(overlap).toEpochMilli();
+            assertThrows(IllegalArgumentException.class, () -> source.fetch(route, start, start + 60_000, 1000));
+        }
+    }
+
     @Test void successfulEmptyDayIsDifferentFromFailure() throws Exception {
         var source=new Mt5HistorySource() {
             protected List<Bar> readDay(long l,String p,String h,int port,String s,LocalDate d,int timeout) { return List.of(); }

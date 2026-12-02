@@ -25,22 +25,22 @@ export default forwardRef(({ style, onFieldsChange, onValuesChange, initialValue
   const [formData, setFormData] = useState<any>({})
   const [form] = Form.useForm()
 
-  const [dataSource, setDataSource] = useState<any[]>([])
+  const [rows, setRows] = useState<any[]>([])
 
   useImperativeHandle(ref, () => {
     return form
   })
 
   // useEffect(() => {
-  //   form?.setFieldValue('symbolTableList', dataSource)
-  //   console.log('dataSource', dataSource)
-  // }, [dataSource])
+  //   form?.setFieldValue('symbolTableList', rows)
+  //   console.log('rows', rows)
+  // }, [rows])
 
   // 编辑弹窗保存
   const onModalFinish = (values: any) => {
     console.log('onModalFinish', values)
-    setDataSource((dataSource) =>
-      dataSource.map((item) => {
+    setRows((rows) =>
+      rows.map((item) => {
         if (item.id === values.id) {
           return {
             ...item,
@@ -86,9 +86,9 @@ export default forwardRef(({ style, onFieldsChange, onValuesChange, initialValue
       >
         <Form.Item name="symbolTableList" noStyle>
           <StandardTable
-            columns={getColumns(setDataSource)}
+            columns={getColumns(setRows)}
             onDelete={(record: any) => {
-              setDataSource((dataSource: any) => dataSource.filter((item: any) => item?.id !== record?.id))
+              setRows((rows: any) => rows.filter((item: any) => item?.id !== record?.id))
             }}
             renderEditBtn={(record: any) => {
               const isDefault = !record.config || record.config === '1' // 默认，编辑按钮禁用
@@ -121,8 +121,8 @@ export default forwardRef(({ style, onFieldsChange, onValuesChange, initialValue
                     console.log('values', values)
 
                     // 选择交易品种后，默认生成一行数据
-                    setDataSource([
-                      ...dataSource,
+                    setRows([
+                      ...rows,
                       {
                         id: String(Date.now()),
                         symbol: values.symbol
@@ -152,7 +152,7 @@ export default forwardRef(({ style, onFieldsChange, onValuesChange, initialValue
             //       params
             //     })
             // }}
-            dataSource={dataSource}
+            dataSource={rows}
           />
         </Form.Item>
       </Form>

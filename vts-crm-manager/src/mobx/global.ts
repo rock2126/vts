@@ -112,8 +112,8 @@ export class GlobalStore {
       // 获取菜单权限
       const menu = await getMenuRoutes().catch((e) => e)
       const buttons = await getMenuButtons().catch((e) => e)
-      const menuData = menu?.length ? menu : (STORAGE_GET_MENU() as User.MenuItem[]) // 获取菜单
-      const menuButtons = buttons?.length ? buttons : STORAGE_GET_MENU_BUTTON() // 获取按钮权限  // 根据菜单获取菜单编码
+      const menuData = Array.isArray(menu) ? menu : (STORAGE_GET_MENU() as User.MenuItem[]) // 获取菜单
+      const menuButtons = Array.isArray(buttons) ? buttons : STORAGE_GET_MENU_BUTTON() // 获取按钮权限  // 根据菜单获取菜单编码
       const localUserInfo = STORAGE_GET_USER_INFO() || {}
 
       const currentUser = {

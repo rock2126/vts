@@ -120,9 +120,9 @@ public class SymbolsEntity implements Serializable {
 	private BookType bookType;
 
 	/**
-	 * 品种级别对冲数据源，覆盖账户组配置（null = 继承账户组配置）
+	 * 品种级别对冲接入，覆盖账户组配置（null = 继承账户组配置）
 	 */
-	@Schema(description = "对冲数据源编码（null=继承账户组）")
-	private String hedgeDatasource;
+	@Schema(description = "对冲接入代码（null=继承账户组）")
+	private String hedgeSourceCode;
 
 }

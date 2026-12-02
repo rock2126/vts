@@ -264,8 +264,8 @@ export const getColumns = (): ProColumns<Order.BgaOrderPageListItem>[] => {
         // if (record.status === 'BAG') {
         //   // 计算持仓中的浮动盈亏
         //   profit = covertProfit(record, {
-        //     symbol: record.dataSourceSymbol,
-        //     dataSourceCode: record.dataSourceCode,
+        //     symbol: record.quoteSourceSymbol,
+        //     quoteSourceCode: record.quoteSourceCode,
         //     currentQuote: record.currentQuote
         //   })
         // } else {

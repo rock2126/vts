@@ -68,8 +68,8 @@ class KlineStore {
     const symbolInfo = this.activeSymbolInfo.symbolInfo
     if (symbolInfo && quotes.size) {
       const symbol = symbolInfo.name
-      // const dataSourceCode = symbolInfo.dataSourceCode
-      // const data = quotes.get(`${dataSourceCode}/${symbol}`)
+      // const quoteSourceCode = symbolInfo.quoteSourceCode
+      // const data = quotes.get(`${quoteSourceCode}/${symbol}`)
       const accountGroupId = symbolInfo.accountGroupId
       const data = quotes.get(`${accountGroupId}/${symbol}`)
       // 追加当前行情的最新一条跟页面显示的保持一致
@@ -169,7 +169,7 @@ class KlineStore {
       }
       const res = await request('/api/trade-market/marketApi/kline/symbol/klineList', {
         params: {
-          symbol: symbolInfo.symbol, // 数据源品种
+          symbol: symbolInfo.symbol, // 行情源品种
           chart: true,
           first: firstDataRequest, // 标识是否首次请求
           current: 1,

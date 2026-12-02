@@ -50,8 +50,8 @@ public final class DepthService {
 		} else topicBodyStr.append("0");
 		topicBodyStr.append(",");
 		// 数据源
-		if (symbolDepthDTO.getSymbol() == null && symbolDepthDTO.getAccountGroupId() == null && symbolDepthDTO.getDatasource() != null)
-			topicBodyStr.append(symbolDepthDTO.getDatasource()); else topicBodyStr.append("0");
+		if (symbolDepthDTO.getSymbol() == null && symbolDepthDTO.getAccountGroupId() == null && symbolDepthDTO.getQuoteSourceCode() != null)
+			topicBodyStr.append(symbolDepthDTO.getQuoteSourceCode()); else topicBodyStr.append("0");
 		topicBodyStr.append(",");
 		// 交易品种
 		if (symbolDepthDTO.getSymbol() != null) topicBodyStr.append(symbolDepthDTO.getSymbol()); else topicBodyStr.append("0");

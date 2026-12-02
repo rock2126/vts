@@ -277,7 +277,7 @@ def initialize(target, source=None):
     fingerprint = digest(manifest["checksums"])
     if manifest["baseline"] in versions and versions[manifest["baseline"]] != fingerprint:
         raise RuntimeError("Applied baseline checksum changed; use an explicit migration")
-    # A seed-only release can reuse a completed predecessor receipt on existing installations.
+    # A supported upgrade reuses a completed predecessor receipt, then runs explicit migrations.
     predecessor = False
     for line in (HERE / "compatible-baselines.tsv").read_text().splitlines():
         current, version, checksum = line.split("\t")

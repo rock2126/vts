@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import PageContainer from '@/components/Admin/PageContainer'
 import StandardTable from '@/components/Admin/StandardTable'
 import { useStores } from '@/context/mobxProvider'
-import { formatOrderResult, getBgaOrderPage, updateBgaOrderDataSource } from '@/services/api/tradeCore/order'
+import { formatOrderResult, getBgaOrderPage, updateBgaOrderQuoteSource } from '@/services/api/tradeCore/order'
 import { push } from '@/utils/navigator'
 import { getCurrentQuote } from '@/utils/wsUtil'
 
@@ -76,7 +76,7 @@ function List() {
           query: (params) =>
             getBgaOrderPage({ ...params }).then(async (res) => {
               const data = formatOrderResult(res)
-              data.data.records = await updateBgaOrderDataSource(data.data.records)
+              data.data.records = await updateBgaOrderQuoteSource(data.data.records)
 
               return data
             })

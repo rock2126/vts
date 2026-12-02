@@ -50,21 +50,21 @@ public interface AppNameConstant {
 	String TRADE_LISTENER = "trade-listener";
 
 	/**
-	 * OneZero数据源模块名
+	 * OneZero行情源模块名
 	 */
-	String DS_ONEZERO = "ds-onezero";
+	String QUOTE_SOURCE_ONEZERO = "quote-source-onezero";
 	/**
-	 * 币安数据源模块名
+	 * 币安行情源模块名
 	 */
-	String DS_BINANCE = "ds-binance";
+	String QUOTE_SOURCE_BINANCE = "quote-source-binance";
 	/**
-	 *  MT5 数据源模块
+	 *  MT5 行情源模块
 	 */
-	String DS_MT5 = "ds-mt5";
+	String QUOTE_SOURCE_MT5 = "quote-source-mt5";
 	/**
-	 *  Primexm 数据源模块
+	 *  Primexm 行情源模块
 	 */
-	String DS_PRIMEXM = "ds-primexm";
+	String QUOTE_SOURCE_PRIMEXM = "quote-source-primexm";
 
 	/**
 	 * 消息插件模块名

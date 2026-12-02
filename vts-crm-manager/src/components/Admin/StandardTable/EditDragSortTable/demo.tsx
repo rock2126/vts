@@ -13,7 +13,7 @@ const waitTime = (time = 100) => {
   })
 }
 
-type DataSourceType = {
+type QuoteSourceType = {
   id: React.Key
   title?: string
   readonly?: string
@@ -21,10 +21,10 @@ type DataSourceType = {
   state?: string
   created_at?: number
   update_at?: number
-  children?: DataSourceType[]
+  children?: QuoteSourceType[]
 }
 
-const defaultData: DataSourceType[] = [
+const defaultData: QuoteSourceType[] = [
   {
     id: '624748504',
     title: '活动名称一',
@@ -56,10 +56,10 @@ const defaultData: DataSourceType[] = [
 
 export default () => {
   const [editableKeys, setEditableRowKeys] = useState<React.Key[]>([])
-  const [dataSource, setDataSource] = useState<readonly DataSourceType[]>(defaultData)
+  const [rows, setRows] = useState<readonly QuoteSourceType[]>(defaultData)
   const [position, setPosition] = useState<'top' | 'bottom' | 'hidden'>('bottom')
 
-  const columns: ProColumns<DataSourceType>[] = [
+  const columns: ProColumns<QuoteSourceType>[] = [
     {
       title: '排序',
       dataIndex: 'sort',
@@ -133,12 +133,12 @@ export default () => {
     }
   ]
 
-  const handleDragSortEnd = (beforeIndex: number, afterIndex: number, newDataSource: any) => {
-    console.log('排序后的数据', newDataSource)
-    // setDataSource(newDataSource);
+  const handleDragSortEnd = (beforeIndex: number, afterIndex: number, newQuoteSource: any) => {
+    console.log('排序后的数据', newQuoteSource)
+    // setQuoteSource(newQuoteSource);
     message.info('修改列表排序成功')
 
-    form.setFieldValue('testTable', newDataSource)
+    form.setFieldValue('testTable', newQuoteSource)
   }
 
   const [form] = Form.useForm()

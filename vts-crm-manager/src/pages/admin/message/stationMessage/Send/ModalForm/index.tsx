@@ -9,8 +9,8 @@ import ProFormSelect from '@/components/Admin/Form/ProFormSelect'
 import FormText from '@/components/Admin/Form/ProFormText'
 import Modal from '@/components/Admin/ModalForm'
 import { getEnum } from '@/constants/enum'
+import { getClientGroupList } from '@/services/api/crm/clientGroup'
 import { getClientList } from '@/services/api/crm/customer'
-import { getClientGroupList } from '@/services/api/crm/customerGroup'
 import { submitMessageSend } from '@/services/api/message/messageSend'
 import { getAccountGroupPageList } from '@/services/api/tradeCore/accountGroup'
 import { message } from '@/utils/message'
@@ -73,8 +73,8 @@ function ModalForm({ trigger, info = {}, reload, onClose }: IProps, ref: any) {
     if (recipientType === 'CUSTOMER') {
       queryClientList({ size: 999, current: 1 })
     }
-    // 业务线
-    if (recipientType === 'BUSINESS_LINE') {
+    // 客户组
+    if (recipientType === 'CLIENT_GROUP') {
       queryClientGroupList({ size: 999, current: 1 })
     }
     // 账户类型
@@ -88,7 +88,7 @@ function ModalForm({ trigger, info = {}, reload, onClose }: IProps, ref: any) {
       ...info,
       userUid: info?.userUid?.split(',') || [],
       accountGroupId: info?.accountGroupId?.split(',') || [],
-      businessLine: info?.businessLine?.split(',') || []
+      clientGroupIds: info?.clientGroupIds?.split(',') || []
     })
   }, [info])
 
@@ -101,8 +101,8 @@ function ModalForm({ trigger, info = {}, reload, onClose }: IProps, ref: any) {
             ...values
           }
 
-          if (values.businessLine?.length) {
-            params.businessLine = values.businessLine?.join(',')
+          if (values.clientGroupIds?.length) {
+            params.clientGroupIds = values.clientGroupIds?.join(',')
           }
           if (values.userUid?.length) {
             params.userUid = values.userUid?.join(',')
@@ -167,10 +167,10 @@ function ModalForm({ trigger, info = {}, reload, onClose }: IProps, ref: any) {
             initialValue={'ALL_USERS'}
             disabled={!isAdd}
           />
-          {recipientType === 'BUSINESS_LINE' && (
+          {recipientType === 'CLIENT_GROUP' && (
             <ProFormSelect
-              label={intl.formatMessage({ id: 'mt.yewuxian' })}
-              name="businessLine"
+              label={intl.formatMessage({ id: 'mt.clientGroup' })}
+              name="clientGroupIds"
               required={isAdd}
               mode="multiple"
               fieldProps={{

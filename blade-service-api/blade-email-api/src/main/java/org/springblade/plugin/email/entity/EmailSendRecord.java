@@ -19,8 +19,8 @@ public class EmailSendRecord {
 	@Schema(description = "邮件内容")
 	private String content;
 
-	@Schema(description = "业务线ID，多个逗号隔开")
-	private String businessLine;
+	@Schema(description = "客户组ID，多个逗号隔开")
+	private String clientGroupIds;
 
 	@Schema(description = "用户UID，多个逗号隔开")
 	private String userUid;
@@ -31,7 +31,7 @@ public class EmailSendRecord {
 	@Schema(description = "密送人ID")
 	private String bccToId;
 
-	@Schema(description = "接收对象类型（1全部用户，2业务线，3客户，4账户类型）")
+	@Schema(description = "接收对象类型（1全部用户，2客户组，3客户，4账户类型）")
 	private Integer recipientType;
 
 	@Schema(description = "发送类型，0短信，1邮件，2站内信")

@@ -561,10 +561,10 @@ const DragSortTable = <T extends Record<string, any>, U extends ParamsType = Par
     }
   })
 
-  const [dataSource, setDataSource] = useState<T[]>([])
+  const [rows, setRows] = useState<T[]>([])
   const dataShow = useMemo(() => {
-    return adapter ? adapter(dataSource) : dataSource
-  }, [dataSource, adapter])
+    return adapter ? adapter(rows) : rows
+  }, [rows, adapter])
 
   const DragHandle = (rowData: any, idx: any) => (
     <div className="hover:bg-gray-150 px-3 -ml-3 py-1 flex rounded-lg">
@@ -643,7 +643,7 @@ const DragSortTable = <T extends Record<string, any>, U extends ParamsType = Par
           dataList = adapter(dataList)
         }
 
-        setDataSource(dataList)
+        setRows(dataList)
 
         const result = {
           data: dataList,

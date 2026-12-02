@@ -276,7 +276,7 @@ public class WebSocketService extends TextWebSocketHandler {
 		String topicBodyStr = payloadJson.getString("body");
 		String[] topicBodySplit = topicBodyStr.split(",");
 		if (isDepth && topicBodySplit.length == 6) {
-//			priceInfo.put("dataSource", topicBodySplit[2]);
+//			priceInfo.put("quoteSource", topicBodySplit[2]);
 			priceInfo.put("symbol", topicBodySplit[3]);
 			priceInfo.put("accountGroupId", topicBodySplit[4]);
 			priceInfo.put("ts", topicBodySplit[5]);
@@ -311,7 +311,7 @@ public class WebSocketService extends TextWebSocketHandler {
 				priceInfo.put("bids", bids);
 			}
 		} else if (!isDepth && topicBodySplit.length == 8){
-//			priceInfo.put("dataSource", topicBodySplit[5]);
+//			priceInfo.put("quoteSource", topicBodySplit[5]);
 			priceInfo.put("symbol", topicBodySplit[6]);
 			priceInfo.put("accountGroupId", topicBodySplit[7]);
 			// priceData

@@ -31,11 +31,11 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StopWatch;
 import org.trade.market.conf.StaticCacheInfo;
-import org.trade.market.entity.DatasourceEntity;
+import org.trade.market.entity.QuoteSourceEntity;
 import org.trade.market.enums.KlineTypeEnum;
 import org.trade.market.enums.PriceDiscardReasonEnum;
 import org.trade.market.job.BatchSavePriceCron;
-import org.trade.market.service.IDatasourceService;
+import org.trade.market.service.IQuoteSourceService;
 import org.trade.market.service.IMarketService;
 import org.trade.market.utils.KlineUtil;
 import org.trade.market.mq.MarketQuotePublisher;
@@ -61,8 +61,8 @@ import java.util.concurrent.TimeUnit;
 @Service
 public class MarketServiceImpl implements IMarketService {
 
-    @org.springframework.beans.factory.annotation.Value("${market.quotes.required-datasource:}")
-    private String requiredDatasource = "";
+    @org.springframework.beans.factory.annotation.Value("${market.quotes.required-quote-source:}")
+    private String requiredQuoteSource = "";
 
 	public static ThreadPoolExecutor sendMarketThreadPool = new ThreadPoolExecutor(
 		5, 10, 100, TimeUnit.SECONDS, new LinkedBlockingQueue<>(10000));
@@ -80,7 +80,7 @@ public class MarketServiceImpl implements IMarketService {
 	@Autowired
 	private IPriceSendClient priceSendClient;
 	@Autowired
-	private IDatasourceService datasourceService;
+	private IQuoteSourceService quoteSourceService;
 
 	/**
 	 * 发送价格薄
@@ -93,13 +93,13 @@ public class MarketServiceImpl implements IMarketService {
 		priceStopWatch.start();
 
 		try {
-            if (!requiredDatasource.isEmpty() && !java.util.Objects.equals(
-                    requiredDatasource + "-" + symbolDepthDTO.getSymbol(), symbolDepthDTO.getDatasource())) return;
-			Long dsTime = symbolDepthDTO.getTs();	// 原行情源时间
+            if (!requiredQuoteSource.isEmpty() && !java.util.Objects.equals(
+                    requiredQuoteSource + "-" + symbolDepthDTO.getSymbol(), symbolDepthDTO.getQuoteSourceCode())) return;
+			Long sourceTimestamp = symbolDepthDTO.getTs();	// 原行情源时间
 			Long timestamp = System.currentTimeMillis();	// 统一以当前时间为行情源时间
-			long quoteTime = requiredDatasource.isEmpty() ? timestamp : dsTime;
+			long quoteTime = requiredQuoteSource.isEmpty() ? timestamp : sourceTimestamp;
 			symbolDepthDTO.setTs(quoteTime);
-			String dataSourceSymbol = symbolDepthDTO.getDatasource();
+			String quoteSourceKey = symbolDepthDTO.getQuoteSourceCode();
 
 			if (symbolDepthDTO != null && symbolDepthDTO.getBids().size() > 0 && symbolDepthDTO.getAsks().size() > 0) {
 				BigDecimal firstBid = symbolDepthDTO.getBids().get(0).getPrice();
@@ -109,16 +109,16 @@ public class MarketServiceImpl implements IMarketService {
 				if (firstBid.compareTo(BigDecimal.ZERO) > 0 && firstAsk.compareTo(BigDecimal.ZERO) > 0) {
 					// 发送源数据报价至RabbitMQ 买一卖一发生变化推送
 					String newPrice = firstBid + "," + symbolDepthDTO.getBids().get(0).getAmount() + "," + firstAsk + "," + symbolDepthDTO.getAsks().get(0).getAmount();
-					boolean lastVary = !(StaticCacheInfo.lastDsPriceMap.get(dataSourceSymbol) != null && StaticCacheInfo.lastDsPriceMap.get(dataSourceSymbol).equals(newPrice));
+					boolean lastVary = !(StaticCacheInfo.latestQuoteSourcePriceMap.get(quoteSourceKey) != null && StaticCacheInfo.latestQuoteSourcePriceMap.get(quoteSourceKey).equals(newPrice));
 					// 发送源数据报价至WS (已改用RabbitMQ通道，Feign调用注释掉)
-					// if (lastVary) sendPriceFeign(timestamp, dataSourceSymbol,
+					// if (lastVary) sendPriceFeign(timestamp, quoteSourceKey,
 					// 		firstBid, symbolDepthDTO.getBids().get(0).getAmount(), firstAsk, symbolDepthDTO.getAsks().get(0).getAmount(), lastVary, null, null);
 					// 发送源数据深度至WS
-					// sendDepthFeign(timestamp, dataSourceSymbol, symbolDepthDTO.getBids(), symbolDepthDTO.getAsks(), null, null);
+					// sendDepthFeign(timestamp, quoteSourceKey, symbolDepthDTO.getBids(), symbolDepthDTO.getAsks(), null, null);
 
 					String priceBook = JSON.toJSONString(symbolDepthDTO);
 					// 将行情分发给订阅的交易品种, 加点差后发送至RabbitMQ
-					List<String> subscribeSymbolList = StaticCacheInfo.subscribeSymbolMap.get(dataSourceSymbol);
+					List<String> subscribeSymbolList = StaticCacheInfo.subscribeSymbolMap.get(quoteSourceKey);
 					if (subscribeSymbolList != null && subscribeSymbolList.size() > 0) {
 						for (String symbol : subscribeSymbolList) {
 							// 判断交易品种是否是交易时间或假期
@@ -132,35 +132,35 @@ public class MarketServiceImpl implements IMarketService {
 									String quotationConf = symbolInfoJson.getString("quotationConf"); // 报价过滤配置
 
 									// 报价信息分发，判断报价延迟，切换行情源
-									String[] split = dataSourceSymbol.split("-", 2);
+									String[] split = quoteSourceKey.split("-", 2);
 									String actualSymbol = symbolDepthDTO.getSymbol();
-									boolean exactSource = actualSymbol != null && dataSourceSymbol.endsWith("-" + actualSymbol);
+									boolean exactSource = actualSymbol != null && quoteSourceKey.endsWith("-" + actualSymbol);
 									// MT5携带完整合约名，行情源编码或合约后缀含连字符时也能正确拆分。
-									String datasource = exactSource ? dataSourceSymbol.substring(0, dataSourceSymbol.length() - actualSymbol.length() - 1) : split[0];
-									String dsSymbol = exactSource ? actualSymbol : split[1];
-									Integer sort = StaticCacheInfo.dsSortMap.get(datasource);
+									String quoteSource = exactSource ? quoteSourceKey.substring(0, quoteSourceKey.length() - actualSymbol.length() - 1) : split[0];
+									String quoteSourceSymbol = exactSource ? actualSymbol : split[1];
+									Integer sort = StaticCacheInfo.quoteSourcePriorityMap.get(quoteSource);
 									if (sort != null) {
-										Integer symbolSort = StaticCacheInfo.symbolDsSortMap.get(symbol);
+										Integer symbolSort = StaticCacheInfo.symbolQuoteSourcePriorityMap.get(symbol);
 										if (symbolSort == null || sort <= symbolSort) {
 											// 更新当前品种行情源排序
-											if (symbolSort == null || sort < symbolSort) StaticCacheInfo.symbolDsSortMap.put(symbol, sort);
+											if (symbolSort == null || sort < symbolSort) StaticCacheInfo.symbolQuoteSourcePriorityMap.put(symbol, sort);
 											// 更新当前品种行情同步时间
 											StaticCacheInfo.lastSymbolTimeMap.put(symbol, System.currentTimeMillis());
 
 											// 报价过滤
-											PriceDiscardReasonEnum priceDiscardReason = priceFilter(symbol, datasource, timestamp, firstAsk, firstBid, quotationConf, symbolDecimal);
+											PriceDiscardReasonEnum priceDiscardReason = priceFilter(symbol, quoteSource, timestamp, firstAsk, firstBid, quotationConf, symbolDecimal);
 											if (priceDiscardReason != PriceDiscardReasonEnum.NORMAL) {
-												savePrice(symbol, quoteTime, firstBid, firstAsk, datasource, dsSymbol, dsTime, priceDiscardReason);
+												savePrice(symbol, quoteTime, firstBid, firstAsk, quoteSource, quoteSourceSymbol, sourceTimestamp, priceDiscardReason);
 												return;
 											}
 
 											// 通过过滤后才记录去重基准，保证连续丢弃后获准的相同报价仍能更新缓存和推送。
-											StaticCacheInfo.lastDsPriceMap.put(dataSourceSymbol, newPrice);
+											StaticCacheInfo.latestQuoteSourcePriceMap.put(quoteSourceKey, newPrice);
 
 											// 存储行情报价到数据库， 重复行情不存储
 											if (lastVary) {
 												// Redis 保存未加点报价数据
-												SymbolPriceDTO symbolPriceDTO = new SymbolPriceDTO(datasource, symbol, null, new PriceDataDTO(quoteTime, firstAsk, firstAskSize, firstBid, firstBidSize));
+												SymbolPriceDTO symbolPriceDTO = new SymbolPriceDTO(quoteSource, symbol, null, new PriceDataDTO(quoteTime, firstAsk, firstAskSize, firstBid, firstBidSize));
 												bladeRedis.getHashOps().put(RedisKey.MARKET_LATEST_PRICE, symbol, JSON.toJSONString(symbolPriceDTO));
 												// Redis 保存未加点深度数据
 												bladeRedis.getHashOps().put(RedisKey.MARKET_LATEST_DEPTH, symbol, priceBook);
@@ -169,7 +169,7 @@ public class MarketServiceImpl implements IMarketService {
 												String newSavePrice = firstBid + "," + firstAsk;
 												boolean isSavePrice = !StaticCacheInfo.lastSymbolSaveMap.containsKey(symbol) || isSavePrice(symbol, timestamp, newSavePrice);
 												if (isSavePrice) {
-													savePrice(symbol, quoteTime, firstBid, firstAsk, datasource, dsSymbol, dsTime, PriceDiscardReasonEnum.NORMAL);
+													savePrice(symbol, quoteTime, firstBid, firstAsk, quoteSource, quoteSourceSymbol, sourceTimestamp, PriceDiscardReasonEnum.NORMAL);
 													// 存储1分钟价格到redis, 用于统计1分钟K线
 													bladeRedis.getListOps().rightPush(RedisKey.MARKET_PRICE_1MIN + ":" + symbol + ":" + KlineUtil.convertKlineTypeTime(quoteTime, KlineTypeEnum.MIN1.getCode()), quoteTime + "|" + firstBid.toPlainString());
 													Object[] savePrice = {timestamp, newSavePrice};
@@ -189,7 +189,7 @@ public class MarketServiceImpl implements IMarketService {
 											}
 										}
 									} else {
-										log.error("{} 获取数据源信息失败！", datasource);
+										log.error("{} 获取行情源信息失败！", quoteSource);
 									}
 								}
 							}
@@ -212,38 +212,38 @@ public class MarketServiceImpl implements IMarketService {
 	 * @param timestamp
 	 * @param firstBid
 	 * @param firstAsk
-	 * @param datasource
-	 * @param dsSymbol
-	 * @param dsTime
+	 * @param quoteSource
+	 * @param quoteSourceSymbol
+	 * @param sourceTimestamp
 	 * @param priceDiscardReason
 	 */
-	private static void savePrice(String symbol, Long timestamp, BigDecimal firstBid, BigDecimal firstAsk, String datasource, String dsSymbol, Long dsTime, PriceDiscardReasonEnum priceDiscardReason) {
+	private static void savePrice(String symbol, Long timestamp, BigDecimal firstBid, BigDecimal firstAsk, String quoteSource, String quoteSourceSymbol, Long sourceTimestamp, PriceDiscardReasonEnum priceDiscardReason) {
 		// 记录丢弃价格
 		StringBuilder dataSb = new StringBuilder();
 		dataSb.append("\"").append(timestamp).append(",").append(firstBid.stripTrailingZeros().toPlainString()).append(",")
-			.append(firstAsk.stripTrailingZeros().toPlainString()).append(",").append(datasource).append(",").append(dsSymbol).append(",").append(dsTime)
+			.append(firstAsk.stripTrailingZeros().toPlainString()).append(",").append(quoteSource).append(",").append(quoteSourceSymbol).append(",").append(sourceTimestamp)
 			.append(",").append(priceDiscardReason.name()).append("\"");
 		String dataInfo = dataSb.toString();
 		BatchSavePriceCron.addPriceMap(symbol, timestamp, dataInfo);
 	}
 
 	@Override
-	public void refreshSymbolSubscriptions(String datasource, List<String> symbols) {
-		StaticCacheInfo.dsSymbolListMap.put(datasource, List.copyOf(symbols));
-		datasourceService.clearOrUpdateRedisDsSubSymbol();
-		log.info("MT5合约目录已更新，datasource={}, symbols={}", datasource, symbols.size());
+	public void refreshSymbolSubscriptions(String quoteSource, List<String> symbols) {
+		StaticCacheInfo.quoteSourceSymbolsMap.put(quoteSource, List.copyOf(symbols));
+		quoteSourceService.refreshQuoteSourceSubscriptions();
+		log.info("MT5合约目录已更新，quoteSource={}, symbols={}", quoteSource, symbols.size());
 	}
 
 	/**
 	 * 保存最后连接时间
-	 * @param dsId
+	 * @param quoteSourceId
 	 */
 	@Override
-	public void saveLastConnectTime(Long dsId) {
-		DatasourceEntity datasource = new DatasourceEntity();
-		datasource.setId(dsId);
-		datasource.setLastConnectTime(new Date());
-		datasourceService.updateById(datasource);
+	public void saveLastConnectTime(Long quoteSourceId) {
+		QuoteSourceEntity quoteSource = new QuoteSourceEntity();
+		quoteSource.setId(quoteSourceId);
+		quoteSource.setLastConnectTime(new Date());
+		quoteSourceService.updateById(quoteSource);
 	}
 
 	/**
@@ -391,10 +391,10 @@ public class MarketServiceImpl implements IMarketService {
 				}
 
 				// 发送加点后报价至RabbitMQ
-				sendPriceRabbit(symbolDepth.getTs(), symbolDepth.getDatasource(),
+				sendPriceRabbit(symbolDepth.getTs(), symbolDepth.getQuoteSourceCode(),
 					bidList.get(0).getPrice(), bidList.get(0).getAmount(), askList.get(0).getPrice(), askList.get(0).getAmount(), lastVary, tradeSymbol, accountGroupId);
 				// 发送加点后深度至RabbitMQ
-				sendDepthRabbit(symbolDepth.getTs(), symbolDepth.getDatasource(), bidList, askList, tradeSymbol, accountGroupId);
+				sendDepthRabbit(symbolDepth.getTs(), symbolDepth.getQuoteSourceCode(), bidList, askList, tradeSymbol, accountGroupId);
 			}
 		} catch (Exception e) {
 			log.error("价格薄加点差异常：", e);
@@ -404,7 +404,7 @@ public class MarketServiceImpl implements IMarketService {
 	/**
 	 * 发送价格 Feign
 	 * @param ts
-	 * @param dataSource
+	 * @param quoteSource
 	 * @param bid
 	 * @param bidSize
 	 * @param ask
@@ -413,10 +413,10 @@ public class MarketServiceImpl implements IMarketService {
 	 * @param tradeSymbol
 	 * @param accountGroupId
 	 */
-	private void sendPriceFeign(Long ts, String dataSource, BigDecimal bid, BigDecimal bidSize, BigDecimal ask, BigDecimal askSize, Boolean lastVary, String tradeSymbol, Long accountGroupId) {
+	private void sendPriceFeign(Long ts, String quoteSource, BigDecimal bid, BigDecimal bidSize, BigDecimal ask, BigDecimal askSize, Boolean lastVary, String tradeSymbol, Long accountGroupId) {
 		// TODO trade-weboskcet 部署多个时，需要发送到所有实例
 
-		SymbolPriceDTO symbolPriceDTO = new SymbolPriceDTO(dataSource, tradeSymbol, accountGroupId, new PriceDataDTO(ts, ask, askSize, bid, bidSize));
+		SymbolPriceDTO symbolPriceDTO = new SymbolPriceDTO(quoteSource, tradeSymbol, accountGroupId, new PriceDataDTO(ts, ask, askSize, bid, bidSize));
 		// 加点差后的价格加入交易品种和交易账户组，并保存Redis
 		if (tradeSymbol != null && accountGroupId != null) {
 			// Redis 保存加点后报价数据
@@ -434,16 +434,16 @@ public class MarketServiceImpl implements IMarketService {
 	/**
 	 * 发送深度 Feign
 	 * @param ts
-	 * @param dataSource
+	 * @param quoteSource
 	 * @param bids
 	 * @param asks
 	 * @param tradeSymbol
 	 * @param accountGroupId
 	 */
-	private void sendDepthFeign(Long ts, String dataSource, List<DepthDataDTO> bids, List<DepthDataDTO> asks, String tradeSymbol, Long accountGroupId) {
+	private void sendDepthFeign(Long ts, String quoteSource, List<DepthDataDTO> bids, List<DepthDataDTO> asks, String tradeSymbol, Long accountGroupId) {
 		// TODO trade-weboskcet 部署多个时，需要发送到所有实例
 
-		SymbolDepthDTO symbolDepthDTO = new SymbolDepthDTO(ts, dataSource, tradeSymbol, accountGroupId, asks, bids);
+		SymbolDepthDTO symbolDepthDTO = new SymbolDepthDTO(ts, quoteSource, tradeSymbol, accountGroupId, asks, bids);
 		// 加点差后的深度加入交易品种和交易账户组，并保存Redis
 		if (tradeSymbol != null && accountGroupId != null) {
 			// Redis 保存加点后深度数据
@@ -459,7 +459,7 @@ public class MarketServiceImpl implements IMarketService {
 	/**
 	 * 发送价格RabbitMQ
 	 * @param ts
-	 * @param dataSource
+	 * @param quoteSource
 	 * @param bid
 	 * @param bidSize
 	 * @param ask
@@ -468,10 +468,10 @@ public class MarketServiceImpl implements IMarketService {
 	 * @param tradeSymbol
 	 * @param accountGroupId
 	 */
-	private void sendPriceRabbit(Long ts, String dataSource, BigDecimal bid, BigDecimal bidSize, BigDecimal ask, BigDecimal askSize, Boolean lastVary, String tradeSymbol, Long accountGroupId) {
+	private void sendPriceRabbit(Long ts, String quoteSource, BigDecimal bid, BigDecimal bidSize, BigDecimal ask, BigDecimal askSize, Boolean lastVary, String tradeSymbol, Long accountGroupId) {
 
 		// body 为消息体
-		SymbolPriceDTO symbolPriceDTO = new SymbolPriceDTO(dataSource, tradeSymbol, accountGroupId, new PriceDataDTO(ts, ask, askSize, bid, bidSize));
+		SymbolPriceDTO symbolPriceDTO = new SymbolPriceDTO(quoteSource, tradeSymbol, accountGroupId, new PriceDataDTO(ts, ask, askSize, bid, bidSize));
 
 		// 加点差后的价格加入交易品种和交易账户组，并保存Redis
 		if (tradeSymbol != null && accountGroupId != null) {
@@ -480,15 +480,15 @@ public class MarketServiceImpl implements IMarketService {
 		}
 
 		// 推送行情到 RabbitMQ （行情源基础行情）
-//		System.out.println("【Price】" + dataSourceSymbol + " - " + JSON.toJSONString(topicBody));
+//		System.out.println("【Price】" + quoteSourceSymbol + " - " + JSON.toJSONString(topicBody));
 		if (lastVary) { // 价格发生改变推送数据
 			marketQuotePublisher.price(symbolPriceDTO);
 		}
 	}
 
-	private void sendDepthRabbit(Long ts, String dataSource, List<DepthDataDTO> bids, List<DepthDataDTO> asks, String tradeSymbol, Long accountGroupId) {
+	private void sendDepthRabbit(Long ts, String quoteSource, List<DepthDataDTO> bids, List<DepthDataDTO> asks, String tradeSymbol, Long accountGroupId) {
 		// body :消息体
-		SymbolDepthDTO symbolDepthDTO = new SymbolDepthDTO(ts, dataSource, tradeSymbol, accountGroupId, asks, bids);
+		SymbolDepthDTO symbolDepthDTO = new SymbolDepthDTO(ts, quoteSource, tradeSymbol, accountGroupId, asks, bids);
 
 		// 加点差后的深度加入交易品种和交易账户组，并保存Redis
 		if (tradeSymbol != null && accountGroupId != null) {

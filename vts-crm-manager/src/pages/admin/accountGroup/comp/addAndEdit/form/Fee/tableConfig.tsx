@@ -3,7 +3,7 @@ import { FormattedMessage, useIntl } from '@umijs/max'
 
 import Iconfont from '@/components/Base/Iconfont'
 
-export const getColumns = (setDataSource: any): ProColumns<any>[] => {
+export const getColumns = (setRows: any): ProColumns<any>[] => {
   const intl = useIntl()
 
   const options = [
@@ -48,8 +48,8 @@ export const getColumns = (setDataSource: any): ProColumns<any>[] => {
                   className="flex items-center cursor-pointer"
                   key={idx}
                   onClick={() => {
-                    setDataSource((dataSource: any) =>
-                      dataSource.map((v: any) => {
+                    setRows((currentRows: any) =>
+                      currentRows.map((v: any) => {
                         if (v.id === record.id) {
                           return {
                             ...v,

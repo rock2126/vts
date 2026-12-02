@@ -13,7 +13,7 @@ declare namespace CrmClient {
     API.SearchTimeParams
   type PositionsItem = {
     /**
-     * 当前行情 通过 updateBgaOrderDataSource 构造
+     * 当前行情 通过 updateBgaOrderQuoteSource 构造
      */
     currentQuote?: IQuoteItem
     /**
@@ -97,9 +97,9 @@ declare namespace CrmClient {
      */
     tradeAccountId?: number
     /**数据源 */
-    dataSourceCode?: string
-    /**数据源品种 */
-    dataSourceSymbol?: string
+    quoteSourceCode?: string
+    /**行情源品种 */
+    quoteSourceSymbol?: string
     /**品种配置 */
     conf?: Symbol.SymbolConf
   }
@@ -249,9 +249,9 @@ declare namespace CrmClient {
 
   type CurrentOrderItem = {
     /**数据源 */
-    dataSourceCode?: string
-    /**数据源品种 */
-    dataSourceSymbol?: string
+    quoteSourceCode?: string
+    /**行情源品种 */
+    quoteSourceSymbol?: string
     /**
      * 持仓ID
      */

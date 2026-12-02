@@ -2,7 +2,7 @@ import { DEFAULT_REGISTER_WAY } from '@/constants'
 import { stores } from '@/context/mobxProvider'
 import serverConf from '@/env/server'
 import MessageStore from '@/pages/webapp/pages/UserCenter/Message/MessageStore'
-import { getRegisterWay, getRegisterWayByBusinessLine } from '@/services/api/common'
+import { getRegisterWay, getRegisterWayByClientGroup } from '@/services/api/common'
 import { getClientDetail } from '@/services/api/crm/customer'
 import { getMyMessageList } from '@/services/api/message'
 import { onLogout } from '@/utils/navigator'
@@ -207,8 +207,8 @@ export class GlobalStore {
     const code = STORAGE_GET_REGISTER_CODE()
     // 如果地址上存在注册码
     if (code) {
-      // 根据业务线来获取注册方式
-      const res = await getRegisterWayByBusinessLine(code)
+      // 根据客户组来获取注册方式
+      const res = await getRegisterWayByClientGroup(code)
       if (res.success) {
         const registerWay = res.data?.registerWay as API.RegisterWay
         this.registerWay = registerWay

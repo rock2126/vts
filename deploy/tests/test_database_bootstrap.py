@@ -100,6 +100,78 @@ class DatabaseBootstrapTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "baseline checksum changed"):
             DB.initialize(self.container)
 
+    def test_system_user_profiles_list_existing_accounts_and_repair_is_repeat_safe(self):
+        import xml.etree.ElementTree as ET
+        DB.initialize(self.container)
+        mapper = ET.parse(ROOT / "trade-service/trade-crm/src/main/java/org/trade/crm/mapper/ManagerMapper.xml")
+        node = mapper.find("./select[@id='selectManagerPage']")
+        # Execute the real mapper's unfiltered query, omitting inactive <if> branches.
+        sql = node.text + "".join(child.tail or "" for child in node)
+        def accounts(query=sql):
+            return [next(value for value in row.split("\t") if value in ("admin", "manager"))
+                    for row in DB.mysql(self.container, "USE bladex;" + query + ";").splitlines()]
+        self.assertEqual(["admin", "manager"], accounts())
+        self.assertEqual(["admin"], accounts(sql + " LIMIT 0,1"))
+        self.assertEqual(["manager"], accounts(sql + " LIMIT 1,1"))
+        protected = "SELECT JSON_ARRAY(id,password,role_id,status) FROM bladex.blade_user ORDER BY id"
+        users_before = DB.query(self.container, protected)
+        DB.mysql(self.container, "UPDATE bladex.crm_manager SET client_group='preserved-group' WHERE id=1123598821738675201;"
+                 "DELETE FROM bladex.crm_manager WHERE id=1123598821738675203;")
+        migration = (ROOT / "deploy/sql/20261202_system_user_profiles_and_permission_labels.sql").read_text()
+        DB.mysql(self.container, migration)
+        DB.mysql(self.container, migration)
+        self.assertEqual(["admin", "manager"], accounts())
+        self.assertEqual(users_before, DB.query(self.container, protected))
+        self.assertEqual([["preserved-group"]], DB.query(self.container,
+            "SELECT JSON_ARRAY(client_group) FROM bladex.crm_manager WHERE id=1123598821738675201"))
+
+    def test_business_naming_upgrade_preserves_rows_and_refuses_conflicting_objects(self):
+        DB.initialize(self.container)
+        migration = (ROOT / "deploy/sql/20261202_business_naming.sql").read_text()
+        protected = "SELECT JSON_ARRAY(id,password,role_id,status) FROM bladex.blade_user ORDER BY id"
+        users = DB.query(self.container, protected)
+        canonical = DB.metadata(self.container)
+        # Recreate the supported legacy schema in place, retaining the same records and IDs.
+        table_names = {"market_quote_source": "market_datasource",
+                       "market_quote_source_sub_alias": "market_datasource_sub_alias",
+                       "market_quote_provider": "market_data_source"}
+        columns = [("market_quote_source", "quote_source_type", "ds_type"),
+                   ("market_quote_source_sub_alias", "quote_source_id", "datasource_id"),
+                   ("market_symbol", "quote_source_code", "data_source_code"),
+                   ("market_symbol_price", "quote_source_code", "data_source_code"),
+                   ("trade_symbols", "quote_source_code", "data_source_code"),
+                   ("trade_symbols", "quote_source_symbol", "data_source_symbol"),
+                   ("trade_symbols", "hedge_source_code", "hedge_datasource"),
+                   ("trade_account_group", "hedge_source_code", "hedge_datasource"),
+                   ("blade_email_send_records", "client_group_ids", "business_line"),
+                   ("blade_message_send_records", "client_group_ids", "business_line")]
+        view = DB.query(self.container, "SELECT JSON_ARRAY(VIEW_DEFINITION) FROM information_schema.views "
+                        "WHERE table_schema='bladex' AND table_name='view_symbol_path'")[0][0]
+        DB.mysql(self.container, "DROP VIEW bladex.view_symbol_path;" + "".join(
+            "ALTER TABLE bladex.`"+t+"` RENAME COLUMN `"+new+"` TO `"+old+"`;" for t,new,old in columns)
+            + "".join("RENAME TABLE bladex.`"+new+"` TO bladex.`"+old+"`;" for new,old in table_names.items())
+            + "CREATE SQL SECURITY INVOKER VIEW bladex.view_symbol_path AS "
+            + view.replace("quote_source_code", "data_source_code").replace("quote_source_symbol", "data_source_symbol") + ";")
+        def rows(table):
+            cols = [row[0] for row in DB.query(self.container,
+                "SELECT JSON_ARRAY(COLUMN_NAME) FROM information_schema.columns WHERE table_schema='bladex' "
+                "AND table_name="+DB.literal(table)+" ORDER BY ORDINAL_POSITION")]
+            return DB.query(self.container, "SELECT JSON_ARRAY("+",".join(DB.ident(c) for c in cols)
+                            +") FROM bladex."+DB.ident(table)+" ORDER BY id")
+        source_rows = rows("market_datasource")
+        DB.mysql(self.container, migration)
+        self.assertEqual(source_rows, rows("market_quote_source"))
+        self.assertEqual(users, DB.query(self.container, protected))
+        self.assertEqual(canonical, DB.metadata(self.container))
+        DB.mysql(self.container, migration)
+        self.assertEqual(canonical, DB.metadata(self.container))
+        DB.mysql(self.container, "CREATE TABLE bladex.market_datasource(id BIGINT PRIMARY KEY);")
+        with self.assertRaises(RuntimeError):
+            DB.mysql(self.container, migration)
+        self.assertEqual([[1]], DB.query(self.container,
+            "SELECT JSON_ARRAY(COUNT(*)) FROM information_schema.views "
+            "WHERE table_schema='bladex' AND table_name='view_symbol_path'"))
+
     def test_fresh_seed_has_vantage_contracts_in_all_active_groups(self):
         DB.initialize(self.container)
         values = DB.query(self.container, """
@@ -134,6 +206,7 @@ class DatabaseBootstrapTest(unittest.TestCase):
         migration = (ROOT / "deploy/sql/20261201_admin_manager_menu_links.sql").read_text()
         values = re.search(r"INSERT INTO vts_original_orphan_links .*? VALUES\n(.*?);", migration, re.S).group(1)
         DB.mysql(self.container,
+            "UPDATE bladex.blade_menu SET code='datasources' WHERE id=1793182050816131074; "
             "DELETE FROM bladex.blade_role_menu WHERE id=1838558106849193985; "
             "INSERT INTO bladex.blade_role_menu(id,role_id,menu_id) VALUES " + values + ";")
         return migration

@@ -172,5 +172,9 @@ public interface IAccountService extends IService<AccountEntity> {
 	 */
 	Boolean followProfit(SocialProfitVO followProfitVO);
 
-	void sendMessage(HandRechargeVO handRechargeVO);
+	default void sendMessage(HandRechargeVO handRechargeVO) {
+		sendMessage(handRechargeVO, null);
+	}
+
+	void sendMessage(HandRechargeVO handRechargeVO, String orderNo);
 }

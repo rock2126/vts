@@ -27,7 +27,7 @@ public interface IHedgeClient {
 
 	/**
 	 * 撤销对冲挂单（OrderCancelRequest）
-	 * @param vo 撤单信息（datasource, orderId, clOrdId）
+	 * @param vo 撤单信息（quoteSource, orderId, clOrdId）
 	 * @return true=撤单请求已发送
 	 */
 	@PostMapping(API_PREFIX + "/cancel")

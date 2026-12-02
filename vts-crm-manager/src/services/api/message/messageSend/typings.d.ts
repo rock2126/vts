@@ -6,9 +6,9 @@ declare namespace MessageSend {
   type ImmediateSend = 'IMMEDIATE' | 'SCHEDULED'
 
   /**
-   * 接收对象类型（ALL_USERS全部用户，BUSINESS_LINE业务线，CUSTOMER客户，ACCOUNT_TYPE账户类型）
+   * 接收对象类型（ALL_USERS全部用户，CLIENT_GROUP客户组，CUSTOMER客户，ACCOUNT_TYPE账户类型）
    */
-  type RecipientType = 'ALL_USERS' | 'BUSINESS_LINE' | 'CUSTOMER' | 'ACCOUNT_TYPE'
+  type RecipientType = 'ALL_USERS' | 'CLIENT_GROUP' | 'CUSTOMER' | 'ACCOUNT_TYPE'
 
   /**
    * 状态（SENDING待发送，SUCCESS已发送，FAIL发送失败）
@@ -48,9 +48,9 @@ declare namespace MessageSend {
      */
     accountGroupId?: string
     /**
-     * 业务线ID
+     * 客户组ID
      */
-    businessLine?: string
+    clientGroupIds?: string
     /**
      * 内容
      */
@@ -76,7 +76,7 @@ declare namespace MessageSend {
      */
     isDeleted?: number
     /**
-     * 接收对象类型（ALL_USERS全部用户，BUSINESS_LINE业务线，CUSTOMER客户，ACCOUNT_TYPE账户类型）
+     * 接收对象类型（ALL_USERS全部用户，CLIENT_GROUP客户组，CUSTOMER客户，ACCOUNT_TYPE账户类型）
      */
     recipientType?: RecipientType
     /**
@@ -119,9 +119,9 @@ declare namespace MessageSend {
      */
     accountGroupId?: string
     /**
-     * 业务线ID
+     * 客户组ID
      */
-    businessLine?: string
+    clientGroupIds?: string
     /**
      * 内容
      */
@@ -135,7 +135,7 @@ declare namespace MessageSend {
      */
     immediateSend?: ImmediateSend
     /**
-     * 接收对象类型（ALL_USERS全部用户，BUSINESS_LINE业务线，CUSTOMER客户，ACCOUNT_TYPE账户类型）
+     * 接收对象类型（ALL_USERS全部用户，CLIENT_GROUP客户组，CUSTOMER客户，ACCOUNT_TYPE账户类型）
      */
     recipientType?: RecipientType
     /**

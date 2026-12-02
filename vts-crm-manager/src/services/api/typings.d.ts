@@ -229,8 +229,8 @@ declare namespace API {
     | 'TENCENT_THREE_AUTH'
     /**腾讯人脸审核 */
     | 'TENCENT_FACE_AUTH'
-  // 产品数据源状态
-  type SymbolDataSourceStatus =
+  // 行情源状态
+  type SymbolQuoteSourceStatus =
     /**未知 */
     | 'UNKNOWN'
     /**未上线 */

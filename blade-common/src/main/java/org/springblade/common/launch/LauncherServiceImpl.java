@@ -42,7 +42,7 @@ public class LauncherServiceImpl implements LauncherService {
 		PropsUtil.setProperty(props, "spring.cloud.nacos.config.server-addr", LauncherConstant.nacosAddr(profile));
 		PropsUtil.setProperty(props, "spring.cloud.sentinel.transport.dashboard", LauncherConstant.sentinelAddr(profile));
 		PropsUtil.setProperty(props, "spring.zipkin.base-url", LauncherConstant.zipkinAddr(profile));
-		PropsUtil.setProperty(props, "spring.datasource.dynamic.enabled", "false");
+		PropsUtil.setProperty(props, "spring.quoteSource.dynamic.enabled", "false");
 
 		PropsUtil.setProperty(props, "spring.cloud.nacos.discovery.namespace", "bladex-saber-331");
 		PropsUtil.setProperty(props, "spring.cloud.nacos.config.namespace", "bladex-saber-331");

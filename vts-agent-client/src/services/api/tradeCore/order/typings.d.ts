@@ -302,9 +302,9 @@ declare namespace Order {
     /**用户名称 */
     userName: string
     /**数据源 huobi */
-    dataSourceCode: string
-    /**数据源品种 */
-    dataSourceSymbol: string
+    quoteSourceCode: string
+    /**行情源品种 */
+    quoteSourceSymbol: string
     /**小数位 */
     symbolDecimal?: number
     /**追加预付款比例 */
@@ -414,13 +414,13 @@ declare namespace Order {
      */
     createTime?: string
     /**
-     * 数据源code
+     * 行情源代码
      */
-    dataSourceCode?: string
+    quoteSourceCode?: string
     /**
-     * 数据源Symbol
+     * 行情源品种
      */
-    dataSourceSymbol?: string
+    quoteSourceSymbol?: string
     /**
      * 手续费
      */
@@ -588,13 +588,13 @@ declare namespace Order {
      */
     createTime?: string
     /**
-     * 数据源code
+     * 行情源代码
      */
-    dataSourceCode?: string
+    quoteSourceCode?: string
     /**
-     * 数据源Symbol
+     * 行情源品种
      */
-    dataSourceSymbol?: string
+    quoteSourceSymbol?: string
     /**
      * 手续费
      */

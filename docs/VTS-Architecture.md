@@ -361,7 +361,7 @@ OneZero 通过统一的 FIX 4.4 会话同时提供**行情**和**交易**两条�
 
 ### 10.2 PrimeXM（PE）FIX 4.4
 
-PrimeXM 在当前 VTS 实现中**仅用作行情数据源**，交易通道未实现：
+PrimeXM 在当前 VTS 实现中**仅用作行情源**，交易通道未实现：
 
 | FIX 消息 | 方向 | 说明 |
 |----------|------|------|
@@ -371,7 +371,7 @@ PrimeXM 在当前 VTS 实现中**仅用作行情数据源**，交易通道未实
 | NewOrderSingle (D) | ❌ 未实现 | 交易通道待开发 |
 | ExecutionReport (8) | ❌ 未实现 | 成交回报待开发 |
 
-实现类：`trade-datasource-jar/ds-primexm-jar/…/PrimexmMarketServiceImpl.java`
+实现类：`trade-quote-source-plugins/quote-source-primexm/…/PrimexmMarketServiceImpl.java`
 
 ### 10.3 VTS 当前 B-Book 架构说明
 
@@ -390,7 +390,7 @@ PrimeXM 在当前 VTS 实现中**仅用作行情数据源**，交易通道未实
 LP（PrimexM / OneZero）
    │ FIX 4.4（行情通道）
    ▼
-trade-market（DatasourceServiceImpl 工厂）
+trade-market（QuoteSourceServiceImpl 工厂）
    ├── PrimexmMarketServiceImpl   — MassQuote + MarketDataSnapshot
    ├── Mt5MarketServiceImpl       — MT5 API tick
    ├── BinanceMarketServiceImpl   — WebSocket
@@ -409,7 +409,7 @@ trade-core（下单时读取报价）
 
 LP（OneZero / PrimexM）
    ↑↓ FIX 4.4（交易通道）
-ds-onezero-jar / ds-primexm-jar（新增交易方法）
+quote-source-onezero / quote-source-primexm（新增交易方法）
    ↑↓
 IDsMarketService#placeOrder / onExecutionReport
    ↑↓

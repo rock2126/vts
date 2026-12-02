@@ -1,7 +1,7 @@
 """
 trade-market 服务测试：
   - /marketApi/symbol/*       品种行情
-  - /marketApi/dataSource/*   数据源管理
+  - /marketApi/quoteSource/*   数据源管理
   - /marketApi/kline/*        K线数据
   - /marketApi/public/*       公开行情接口
 """
@@ -115,7 +115,7 @@ class TestMarketSymbol:
 # ═══════════════════════════════════════════════════════════════════════════════
 
 class TestDataSource:
-    """行情数据源管理。"""
+    """行情源管理。"""
 
     def test_datasource_list_no_token(self):
         _no_token_401(f"{MARKET}/dataSource/list")

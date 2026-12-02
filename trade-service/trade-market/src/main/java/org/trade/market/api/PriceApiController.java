@@ -58,7 +58,7 @@ public class PriceApiController extends BladeController {
 	 */
 	@GetMapping("/symbol")
 	@ApiOperationSupport(order = 10)
-	@Operation(summary = "查询时间段交易品种价格数据", description = "返回数据格式：timestamp(时间), bid(买盘[卖价]), ask(卖盘[买价]), ds(行情源), symbol(行情源品种), dsTime(行情源时间)")
+	@Operation(summary = "查询时间段交易品种价格数据", description = "返回数据格式：timestamp(时间), bid(买盘[卖价]), ask(卖盘[买价]), quoteSourceCode(行情源代码), symbol(行情源品种), sourceTimestamp(行情源时间)")
 	public R<JSONArray> symbolPrice(@Parameter(description = "交易品种", required = true) @RequestParam String symbol,
 									@Parameter(description = "开始时间") @RequestParam(required = false) Long queryTime) throws IOException {
 		long fileTime = queryTime - (queryTime % (60*60*1000));

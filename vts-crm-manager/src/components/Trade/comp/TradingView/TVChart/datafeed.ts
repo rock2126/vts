@@ -56,8 +56,8 @@ class DataFeedBase {
       symbol: info.symbol,
       alias: info.alias,
       symbolGroupId: info.symbolGroupId,
-      dataSourceCode: info.dataSourceCode,
-      dataSourceSymbol: info.dataSourceSymbol,
+      quoteSourceCode: info.quoteSourceCode,
+      quoteSourceSymbol: info.quoteSourceSymbol,
       accountGroupId: info.accountGroupId,
       symbolDecimal: info.symbolDecimal,
       classify: info.classify,
@@ -71,7 +71,7 @@ class DataFeedBase {
       exchange: ENV.name, // 交易所名称
       session: '24x7',
       name: symbolInfo.symbol, // 展示的自定义名称
-      dataSourceCode: symbolInfo.dataSourceCode // 数据源名称
+      quoteSourceCode: symbolInfo.quoteSourceCode // 数据源名称
     }
     // https://www.tradingview.com/charting-library-docs/latest/api/interfaces/Charting_Library.LibrarySymbolInfo
     const commonSymbolInfo = {

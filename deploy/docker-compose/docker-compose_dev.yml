@@ -594,8 +594,8 @@ services:
       <<: *local-trading-java
       MT5_COMPUTE_WORKER: "/opt/mt5/compute"
       MT5_TERMINAL_IMAGE: "/opt/mt5/terminal-image"
-      MARKET_QUOTES_REQUIRED_DATASOURCE: "${MARKET_QUOTES_REQUIRED_DATASOURCE:-mt51}"
-      MARKET_MT5_HISTORY_DATASOURCE: "${MARKET_QUOTES_REQUIRED_DATASOURCE:-mt51}"
+      MARKET_QUOTES_REQUIRED_QUOTE_SOURCE: "${MARKET_QUOTES_REQUIRED_QUOTE_SOURCE:-mt51}"
+      MARKET_MT5_HISTORY_QUOTE_SOURCE_CODE: "${MARKET_QUOTES_REQUIRED_QUOTE_SOURCE:-mt51}"
       MARKET_MT5_HISTORY_ENABLED: "${MARKET_MT5_HISTORY_ENABLED:-true}"
       MARKET_MT5_HISTORY_TIMESTAMP_ZONE: "${MARKET_MT5_HISTORY_TIMESTAMP_ZONE:-Broker/NewYorkClose}"
       MARKET_MT5_HISTORY_CALENDAR_ZONE: "${MARKET_MT5_HISTORY_CALENDAR_ZONE:-Broker/NewYorkClose}"
@@ -629,8 +629,8 @@ services:
     volumes:
       - ./logs/trade-market:/logs
       - market-price-archive:/price
-      - ../../trade-datasource-jar/ds-mt5-jar/native/mt5-worker/compute-linux-arm64:/opt/mt5/compute:ro
-      - ../../trade-datasource-jar/ds-mt5-jar/native/mt5-worker/terminal-image:/opt/mt5/terminal-image:ro
+      - ../../trade-quote-source-plugins/quote-source-mt5/native/mt5-worker/compute-linux-arm64:/opt/mt5/compute:ro
+      - ../../trade-quote-source-plugins/quote-source-mt5/native/mt5-worker/terminal-image:/opt/mt5/terminal-image:ro
     extra_hosts:
       - "taker-conformance-uat.onezero.com:host-gateway"
     expose:
@@ -915,10 +915,10 @@ services:
   ###=================================  以下为数据源服务模块  =====================================###
   ####################################################################################################
 
-#  ds-onezero:
-#    image: "vts/trade-snapshot/ds-onezero:4.7.0.RELEASE"
-#    container_name: "ds-onezero"
-#    hostname: "ds-onezero"
+#  quote-source-onezero:
+#    image: "vts/trade-snapshot/quote-source-onezero:4.7.0.RELEASE"
+#    container_name: "quote-source-onezero"
+#    hostname: "quote-source-onezero"
 #    environment:
 #      - TZ=Asia/Shanghai
 #      - SPRING_PROFILES_ACTIVE=dev
@@ -940,7 +940,7 @@ services:
 #      --spring.cloud.nacos.config.namespace=vts-dev
 #      --spring.profiles.active=test
 #    volumes:
-#      - ./logs/ds-onezero:/logs
+#      - ./logs/quote-source-onezero:/logs
 #    expose:
 #      - "8203"
 #    ports:
@@ -949,10 +949,10 @@ services:
 #      vts_dev_net:
 #        ipv4_address: 172.36.0.203
 
-#  ds-binance:
-#    image: "vts/trade-snapshot/ds-binance:4.7.0.RELEASE"
-#    container_name: "ds-binance"
-#    hostname: "ds-binance"
+#  quote-source-binance:
+#    image: "vts/trade-snapshot/quote-source-binance:4.7.0.RELEASE"
+#    container_name: "quote-source-binance"
+#    hostname: "quote-source-binance"
 #    environment:
 #      - TZ=Asia/Shanghai
 #      - SPRING_PROFILES_ACTIVE=dev
@@ -974,7 +974,7 @@ services:
 #      --spring.cloud.nacos.config.namespace=vts-dev
 #      --spring.profiles.active=test
 #    volumes:
-#      - ./logs/ds-binance:/logs
+#      - ./logs/quote-source-binance:/logs
 #    expose:
 #      - "8204"
 #    ports:
@@ -983,11 +983,11 @@ services:
 #      vts_dev_net:
 #        ipv4_address: 172.36.0.204
 
-# ds-mt5-jar 是纯库，已内嵌于 trade-market，无独立启动类，注释掉避免restart loop
-#  ds-mt5:
-#    image: "vts/ds-mt5:4.7.0.RELEASE"
-#    container_name: "ds-mt5"
-#    hostname: "ds-mt5"
+# quote-source-mt5 是纯库，已内嵌于 trade-market，无独立启动类，注释掉避免restart loop
+#  quote-source-mt5:
+#    image: "vts/quote-source-mt5:4.7.0.RELEASE"
+#    container_name: "quote-source-mt5"
+#    hostname: "quote-source-mt5"
 #    environment:
 #      - TZ=Asia/Shanghai
 #      - SPRING_PROFILES_ACTIVE=dev
@@ -1005,7 +1005,7 @@ services:
 #      --spring.cloud.nacos.config.namespace=vts-dev
 #      --spring.profiles.active=test
 #    volumes:
-#      - ./logs/ds-mt5:/logs
+#      - ./logs/quote-source-mt5:/logs
 #    expose:
 #      - "8205"
 #    ports:
@@ -1014,10 +1014,10 @@ services:
 #      vts_dev_net:
 #        ipv4_address: 172.36.0.205
 
-#  ds-primexm:
-#    image: "vts/trade-snapshot/ds-primexm:4.7.0.RELEASE"
-#    container_name: "ds-primexm"
-#    hostname: "ds-primexm"
+#  quote-source-primexm:
+#    image: "vts/trade-snapshot/quote-source-primexm:4.7.0.RELEASE"
+#    container_name: "quote-source-primexm"
+#    hostname: "quote-source-primexm"
 #    environment:
 #      - TZ=Asia/Shanghai
 #      - SPRING_PROFILES_ACTIVE=dev
@@ -1039,7 +1039,7 @@ services:
 #      --spring.cloud.nacos.config.namespace=vts-dev
 #      --spring.profiles.active=test
 #    volumes:
-#      - ./logs/ds-primexm:/logs
+#      - ./logs/quote-source-primexm:/logs
 #    expose:
 #      - "8206"
 #    ports:

@@ -106,6 +106,9 @@ public interface IAccountClient {
 	@PostMapping(API_PREFIX + "/followProfit")
 	R followProfit(@RequestBody SocialProfitVO followProfitVO);
 
+	@PostMapping(API_PREFIX + "/settleFirstDepositReward")
+	R<Boolean> settleFirstDepositReward(@RequestParam("detailId") Long detailId);
+
 	@PostMapping(API_PREFIX + "/recharge")
 	public R recharge(@Valid @RequestBody HandRechargeVO handRechargeVO);
 }

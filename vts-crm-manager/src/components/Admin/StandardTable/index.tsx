@@ -583,10 +583,10 @@ const StandardTableComp: ForwardRefRenderFunction<StandardTableRef, IStandardTab
     }
   })
 
-  const [dataSource, setDataSource] = useState<T[]>([])
+  const [rows, setRows] = useState<T[]>([])
   const dataShow = useMemo(() => {
-    return adapter ? adapter(dataSource) : dataSource
-  }, [dataSource, adapter])
+    return adapter ? adapter(rows) : rows
+  }, [rows, adapter])
 
   return (
     <ProTable<T, U>
@@ -658,7 +658,7 @@ const StandardTableComp: ForwardRefRenderFunction<StandardTableRef, IStandardTab
           dataList = adapter(dataList)
         }
 
-        setDataSource(dataList)
+        setRows(dataList)
 
         const result = {
           data: dataList,

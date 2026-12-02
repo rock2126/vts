@@ -5,11 +5,3 @@ message:
     # test 环境有 RabbitMQ，使用 rabbitDirectSender
     name: rabbitDirectSender
     serve-rabbitmq: true
-
-spring:
-  rabbitmq:
-    host: vts-rabbitmq
-    port: 5672
-    username: trade
-    password: 1qazse4
-    virtual-host: /

@@ -119,7 +119,7 @@ export const DragHandle: React.FC = () => {
 
 export interface UseDragSortOptions<T> {
   dataSource?: T[]
-  onDragSortEnd?: (beforeIndex: number, afterIndex: number, newDataSource: T[]) => Promise<void> | void
+  onDragSortEnd?: (beforeIndex: number, afterIndex: number, newQuoteSource: T[]) => Promise<void> | void
   dragSortKey?: string
   components?: TableComponents<T>
   rowKey: any
@@ -138,9 +138,9 @@ export function useDragSort<T>(props: UseDragSortOptions<T>) {
   let { dataSource = [], onDragSortEnd, DragHandle, dragSortKey, useFormMode, form, name, onDragEndBefore } = props
   const sensors = useSensors(useSensor(PointerSensor), useSensor(MouseSensor))
 
-  const getDatasource = useCallback(() => {
-    const formDataSource = form?.getFieldValue(name) || []
-    return useFormMode ? formDataSource || [] : dataSource
+  const getRows = useCallback(() => {
+    const formRows = form?.getFieldValue(name) || []
+    return useFormMode ? formRows || [] : dataSource
     // 如果是使用表单管理数据，则不需要根据dataSource变化，否则需要深度监听dataSource变化
   }, [useFormMode ? dataSource.length : dataSource, useFormMode, form])
 
@@ -152,15 +152,15 @@ export function useDragSort<T>(props: UseDragSortOptions<T>) {
         if (onDragEndBefore?.() === false) {
           return
         }
-        const newData = arrayMove<T>(getDatasource() || [], parseInt(active.id as string), parseInt(over.id as string))
+        const newData = arrayMove<T>(getRows() || [], parseInt(active.id as string), parseInt(over.id as string))
         onDragSortEnd?.(parseInt(active.id as string), parseInt(over.id as string), newData.filter((v) => v) || [])
       }
     },
-    [getDatasource, onDragSortEnd, onDragEndBefore]
+    [getRows, onDragSortEnd, onDragEndBefore]
   )
 
   const DraggableContainer = useRefFunction((p: any) => (
-    <SortableContext items={getDatasource().map((_: any, index: number) => index?.toString())} strategy={verticalListSortingStrategy}>
+    <SortableContext items={getRows().map((_: any, index: number) => index?.toString())} strategy={verticalListSortingStrategy}>
       <SortContainer {...p} />
     </SortableContext>
   ))
@@ -168,7 +168,7 @@ export function useDragSort<T>(props: UseDragSortOptions<T>) {
   const DraggableBodyRow = useRefFunction((p: any) => {
     const { ...restProps } = p
     // function findIndex base on Table rowKey props and should always be a right array index
-    const index = getDatasource()
+    const index = getRows()
       .findIndex((item: any) => item[props.rowKey ?? 'index'] === restProps['data-row-key'])
       ?.toString()
 

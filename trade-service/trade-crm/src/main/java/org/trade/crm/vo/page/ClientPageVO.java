@@ -72,6 +72,6 @@ public class ClientPageVO extends ClientEntity {
 	@Schema(description = "银行卡认证信息")
 	private List<BankCardVO> bankCardAuth;
 
-	@Schema(description = "业务线名称")
+	@Schema(description = "客户组名称")
 	private String groupName;
 }

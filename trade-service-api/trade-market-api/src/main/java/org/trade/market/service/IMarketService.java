@@ -15,12 +15,12 @@ public interface IMarketService {
 	void sendPriceBook(SymbolDepthDTO symbolDepthDTO);
 
 	/** MT5连接同步完成后，使用该服务器的完整合约目录重新构建订阅映射。 */
-	default void refreshSymbolSubscriptions(String datasource, List<String> symbols) {}
+	default void refreshSymbolSubscriptions(String quoteSource, List<String> symbols) {}
 
 	/**
 	 * 保存最后连接时间
-	 * @param dsId
+	 * @param quoteSourceId
 	 */
-	void saveLastConnectTime(Long dsId);
+	void saveLastConnectTime(Long quoteSourceId);
 
 }

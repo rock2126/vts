@@ -79,7 +79,7 @@ function Detail({ type }: IProps) {
   const [pageLoading, setPageLoading] = useState(false)
   const [expandedRowKeys, setExpandedRowKeys] = useState<any>([])
   const { ws } = useStores()
-  const [orderDataSource, setOrderDataSource] = useState<any>([]) // 委托单数据
+  const [orderQuoteSource, setOrderQuoteSource] = useState<any>([]) // 委托单数据
 
   const isOrderDetail = type === 'order' // 委托订单详情
   const allDetail = data?.data
@@ -101,14 +101,14 @@ function Detail({ type }: IProps) {
       //       row_type: 'order' // 弹窗类型标识
       //     }
       //   ]
-      orderDataSource
+      orderQuoteSource
     : [
         // 三层结构：持仓单、委托单、成交单
         transferTableData(info)
       ]
 
   // 订单详情，根据bagOrderIds拆解依次获取订单详情
-  const getOrderDetailForDataSource = async () => {
+  const getOrderDetailForQuoteSource = async () => {
     const result: any = []
     const bagIds = (id || '').split(',') // 委托单id可能有多个，处理传递多个的情况
     for (let bagId of bagIds) {
@@ -117,7 +117,7 @@ function Detail({ type }: IProps) {
       result.push(transferTableData(data))
     }
     console.log('result', result)
-    setOrderDataSource(result)
+    setOrderQuoteSource(result)
     setPageLoading(false)
   }
 
@@ -127,7 +127,7 @@ function Detail({ type }: IProps) {
       if (isOrderDetail) {
         // queryOrderDetail({ id })
         setPageLoading(true)
-        getOrderDetailForDataSource()
+        getOrderDetailForQuoteSource()
       } else {
         // 持仓单/成交记录详情
         run({ id })
@@ -142,7 +142,7 @@ function Detail({ type }: IProps) {
     }
   }, [info])
 
-  const orderDataSourceItem = orderDataSource[0] // 订单详情 有多条获取第一条
+  const orderQuoteSourceItem = orderQuoteSource[0] // 订单详情 有多条获取第一条
 
   return (
     <PageContainer
@@ -164,13 +164,13 @@ function Detail({ type }: IProps) {
               <div>
                 {/* 组名 */}
                 <span className="text-primary text-lg font-semibold pr-3">
-                  {info?.accountDetail?.name || orderDataSourceItem?.accountDetail?.name}
+                  {info?.accountDetail?.name || orderQuoteSourceItem?.accountDetail?.name}
                 </span>
               </div>
             </div>
             <div className="text-primary text-sm pt-2">
-              {info?.accountDetail?.groupCode || orderDataSourceItem?.accountDetail?.groupCode}
-              <span className="pl-3">#{info?.tradeAccountId || orderDataSourceItem?.tradeAccountId}</span>
+              {info?.accountDetail?.groupCode || orderQuoteSourceItem?.accountDetail?.groupCode}
+              <span className="pl-3">#{info?.tradeAccountId || orderQuoteSourceItem?.tradeAccountId}</span>
             </div>
           </div>
           <StandardTable
@@ -202,7 +202,7 @@ function Detail({ type }: IProps) {
                           // 按需订阅品种行情
                           if (info?.symbol) {
                             ws.batchSubscribeSymbol({
-                              list: [{ dataSourceCode: info?.dataSourceCode, symbol: info?.symbol }]
+                              list: [{ quoteSourceCode: info?.quoteSourceCode, symbol: info?.symbol }]
                             })
                           }
                         }}

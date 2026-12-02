@@ -26,7 +26,7 @@ export const formatOrderResult = (res: any) => {
 }
 
 // 更新持仓订单数据源,构造标记价格和盈亏
-export const updateBgaOrderDataSource = async (dataRaw: Order.BgaOrderPageListItem[]) => {
+export const updateBgaOrderQuoteSource = async (dataRaw: Order.BgaOrderPageListItem[]) => {
   const list = dataRaw.filter((item: any) => item.status === 'BAG') || []
   const asgoArrayStr = list.map((item: any) => `${item.tradeAccountId}-${item.symbol}-${item.accountGroupId}-${item.id}`).join(',')
 

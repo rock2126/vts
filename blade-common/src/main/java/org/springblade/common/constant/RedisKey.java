@@ -6,9 +6,9 @@ package org.springblade.common.constant;
 public interface RedisKey {
 
 	// 行情
-	String MARKET_DATASOURCE_CONF = "market:datasource:conf";				// 行情数据源配置信息
-	String MARKET_DATASOURCE_SUBSCRIBE = "market:datasource:subscribe";		// 行情数据源订阅信息
-	String MARKET_SYMBOL_CONF = "market:symbol:conf";				// 行情数据源品种配置信息
+	String MARKET_QUOTE_SOURCE_CONF = "market:quote-source:conf";				// 行情源配置信息
+	String MARKET_QUOTE_SOURCE_SUBSCRIBE = "market:quote-source:subscribe";		// 行情源订阅信息
+	String MARKET_SYMBOL_CONF = "market:symbol:conf";				// 行情源品种配置信息
 	String MARKET_NEW_TICKER = "market:new-ticker";					// 交易对的最新Tickers
 	String MARKET_LATEST_PRICE = "market:latest:price";				// 最新行情报价
 	String MARKET_LATEST_DEPTH = "market:latest:depth";				// 最新行情深度

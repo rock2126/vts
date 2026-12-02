@@ -92,13 +92,13 @@ declare namespace TradeSocialProject {
      */
     createTime?: Date
     /**
-     * 数据源code
+     * 行情源代码
      */
-    dataSourceCode?: string
+    quoteSourceCode?: string
     /**
-     * 数据源Symbol
+     * 行情源品种
      */
-    dataSourceSymbol?: string
+    quoteSourceSymbol?: string
     /**
      * 跟单人数
      */

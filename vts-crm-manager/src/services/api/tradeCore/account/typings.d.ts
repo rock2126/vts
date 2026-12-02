@@ -23,13 +23,13 @@ declare namespace Account {
      */
     alias?: string
     /**
-     * 数据源code
+     * 行情源代码
      */
-    dataSourceCode?: string
+    quoteSourceCode?: string
     /**
-     * 数据源Symbol
+     * 行情源品种
      */
-    dataSourceSymbol?: string
+    quoteSourceSymbol?: string
     /**
      * 主键
      */
@@ -284,7 +284,7 @@ declare namespace Account {
   }
   // 高开低收，初始值
   type SymbolNewTicker = {
-    dataSourceCode: string
+    quoteSourceCode: string
     symbol: string
     /**开盘价 */
     open: string

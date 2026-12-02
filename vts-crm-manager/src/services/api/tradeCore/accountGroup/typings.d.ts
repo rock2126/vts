@@ -85,7 +85,7 @@ declare namespace AccountGroup {
     /**
      * 对冲数据源
      */
-    hedgeDatasource?: string
+    hedgeSourceCode?: string
   }
   // 交易账户组关联产品配置 修改
   type UpdateAccountGroupConfig = {
@@ -438,7 +438,7 @@ declare namespace AccountGroup {
     /**
      * 对冲数据源
      */
-    hedgeDatasource?: string
+    hedgeSourceCode?: string
   }
   // 这里的字段前端自己定义的，以字符串存储在synopsis字段中
   type SynopsisConf = {

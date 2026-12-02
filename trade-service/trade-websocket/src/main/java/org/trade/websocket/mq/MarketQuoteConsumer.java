@@ -24,7 +24,7 @@ public class MarketQuoteConsumer {
         return (id, topic, header, body) -> {
             if (!isFresh(header) || !(body instanceof JSONObject json)) return false;
             SymbolPriceDTO price = json.toJavaObject(SymbolPriceDTO.class);
-            if (price.getPriceData() == null || price.getDatasource() == null) return false;
+            if (price.getPriceData() == null || price.getQuoteSourceCode() == null) return false;
             market.sendPriceWs(price);
             return true;
         };
@@ -35,7 +35,7 @@ public class MarketQuoteConsumer {
         return (id, topic, header, body) -> {
             if (!isFresh(header) || !(body instanceof JSONObject json)) return false;
             SymbolDepthDTO depth = json.toJavaObject(SymbolDepthDTO.class);
-            if (depth.getDatasource() == null || depth.getAsks() == null || depth.getBids() == null) return false;
+            if (depth.getQuoteSourceCode() == null || depth.getAsks() == null || depth.getBids() == null) return false;
             market.sendDepthWs(depth);
             return true;
         };

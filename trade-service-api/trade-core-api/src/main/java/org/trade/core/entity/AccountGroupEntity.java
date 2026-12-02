@@ -164,9 +164,9 @@ public class AccountGroupEntity implements Serializable {
 	private BookType bookType;
 
 	/**
-	 * 对冲 LP 数据源编码（A-Book 时有效，对应 market_datasource.code）
+	 * 对冲 LP 接入代码（A-Book 时有效，对应 market_quote_source.code）
 	 */
-	@Schema(description = "对冲 LP 数据源编码，例如 oz1")
-	private String hedgeDatasource;
+	@Schema(description = "对冲 LP 接入代码，例如 oz1")
+	private String hedgeSourceCode;
 
 }

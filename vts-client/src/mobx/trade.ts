@@ -565,7 +565,7 @@ class TradeStore {
           JSON.stringify({
             accountGroupId: item?.accountGroupId,
             symbol: item.symbol,
-            // dataSourceCode: item.dataSourceCode,
+            // quoteSourceCode: item.quoteSourceCode,
             conf: {
               profitCurrency: item.conf?.profitCurrency
             }
@@ -607,7 +607,7 @@ class TradeStore {
           JSON.stringify({
             accountGroupId: item?.accountGroupId,
             symbol: item.symbol,
-            // dataSourceCode: item.dataSourceCode,
+            // quoteSourceCode: item.quoteSourceCode,
             conf: {
               profitCurrency: item.conf?.profitCurrency
             }
@@ -646,7 +646,7 @@ class TradeStore {
           JSON.stringify({
             accountGroupId: accountGroupId,
             symbol: item.symbol,
-            // dataSourceCode: item.dataSourceCode,
+            // quoteSourceCode: item.quoteSourceCode,
             conf: {
               profitCurrency: item.conf?.profitCurrency
             }
@@ -698,10 +698,10 @@ class TradeStore {
     return info as Account.TradeSymbolListItem
   }
 
-  // 获取激活品种的dataSourceSymbol，用于获取websocket品种对应的行情
-  getActiveDataSourceSymbol = () => {
+  // 获取激活品种的quoteSourceSymbol，用于获取websocket品种对应的行情
+  getActiveQuoteSourceSymbol = () => {
     const symbolInfo = this.getActiveSymbolInfo()
-    return symbolInfo?.dataSourceSymbol || ''
+    return symbolInfo?.quoteSourceSymbol || ''
   }
 
   // 记录打开的symbol
@@ -888,7 +888,7 @@ class TradeStore {
     if (params.classify === '0') {
       delete params.classify
     }
-    const cacheSymbolList = STORAGE_GET_CONF_INFO(`${accountId}.symbolList`) || []
+    const cacheSymbolList = STORAGE_GET_CONF_INFO(`${accountId}.quoteSymbolsV2`) || []
     // 如果缓存有优先取一次缓存的展示
     if (accountId === this.currentAccountInfo?.id && cacheSymbolList?.length) {
       this.symbolList = cacheSymbolList
@@ -908,7 +908,7 @@ class TradeStore {
     const res = await getTradeSymbolList({ ...params, accountId }).catch((e) => e)
     // 账户切换后，旧请求的结果只能用于该账户自己的缓存。
     if (accountId !== this.currentAccountInfo?.id) {
-      if (res.success && !params.classify) STORAGE_SET_CONF_INFO(res.data || [], `${accountId}.symbolList`)
+      if (res.success && !params.classify) STORAGE_SET_CONF_INFO(res.data || [], `${accountId}.quoteSymbolsV2`)
       return
     }
     runInAction(() => {
@@ -930,7 +930,7 @@ class TradeStore {
           this.symbolMapAll = keyBy(symbolList, 'symbol') // 缓存全部品种列表的map
 
           // 缓存当前账号的品种列表
-          STORAGE_SET_CONF_INFO(symbolList, `${accountId}.symbolList`)
+          STORAGE_SET_CONF_INFO(symbolList, `${accountId}.quoteSymbolsV2`)
         }
 
         // 切换accountId后请求的品种列表可能不一致，设置第一个默认的品种名称

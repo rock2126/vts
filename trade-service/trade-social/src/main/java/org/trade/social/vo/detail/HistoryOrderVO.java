@@ -125,15 +125,15 @@ public class HistoryOrderVO implements Serializable {
 	@Schema(description = "品种组配置ID")
 	private Long symbolConfId;
 	/**
-	 * 数据源code
+	 * 行情源代码
 	 */
-	@Schema(description = "数据源code")
-	private String dataSourceCode;
+	@Schema(description = "行情源代码")
+	private String quoteSourceCode;
 	/**
-	 * 数据源Symbol
+	 * 行情源品种
 	 */
-	@Schema(description = "数据源Symbol")
-	private String dataSourceSymbol;
+	@Schema(description = "行情源品种")
+	private String quoteSourceSymbol;
 	/**
 	 * 品种小数位
 	 */

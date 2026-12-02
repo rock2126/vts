@@ -1,11 +1,11 @@
 export default {
-  // ======== 数据源管理 开始 =========
-  'mt.datasource': 'Data Source',
+  // ======== 行情源管理 开始 =========
+  'mt.quoteSource': 'Data Source',
   'mt.zhangfu': 'Growth Rate',
   'mt.diancha': 'Spread',
   'mt.zuixinbaojiashijian': 'Latest Quote Timestamp',
-  'mt.datasourceopen': 'The data source is currently enabled',
-  'mt.datasourceclose': 'The data source is currently disabled',
+  'mt.quoteSourceEnabled': 'The data source is currently enabled',
+  'mt.quoteSourceDisabled': 'The data source is currently disabled',
   'mt.paixu': 'Sort',
   'mt.lianjiezhuangtai': 'Connection Status',
   'mt.hangqingyuandizhi': 'Quote Source Address',
@@ -60,7 +60,7 @@ export default {
   'mt.xuanzedingyuepinzhong': 'Select Subscription Symbol',
   'mt.qingbianjicanshuzhi': 'Please edit parameter value',
   'mt.xiugailiepaixuchenggong': 'List order modified successfully',
-  // ======== 数据源管理 结束 =========
+  // ======== 行情源管理 结束 =========
 
   // ======== 交易品种管理 开始 =========
   'mt.symbol': 'Symbol',
@@ -772,7 +772,7 @@ export default {
   'mt.lishizongyingkui': 'Total P&L History',
   'mt.zongshouyilv': 'Total ROI',
   'mt.daidanyingkui': 'Lead Trading P/L',
-  'mt.yewuxianming': 'Client Group Name',
+  'mt.clientGroupName': 'Client Group Name',
   'mt.qiangping': 'Forced Liquidation',
   'mt.gendanyonghuyingkui': 'Copy Trader P/L',
   'mt.guanlizichanguimo': 'Lead Scale',
@@ -1918,7 +1918,7 @@ export default {
   'mt.dingshifasongshijian': 'Scheduled Send Time',
   'mt.fasongtongdao': 'Send Channel',
   'mt.quanbukehu': 'All Customers',
-  'mt.yewuxian': 'Client Group',
+  'mt.clientGroup': 'Client Group',
   'mt.mubancode': 'Template Code',
   'mt.mubanmiaoshu': 'Template Description',
   'mt.xinzengzhanneixin': 'Add Station Message',
@@ -2043,8 +2043,8 @@ export default {
   'mt.fubenzubie': 'Copy Group',
   'mt.fubenmingcheng': 'Copy Name',
   'mt.jibenxinxi': 'BaseInfo',
-  'mt.yewuxianbianhao': 'Client Group Code',
-  'mt.yewuxianbianma': 'Business Line Code',
+  'mt.clientGroupCode': 'Client Group Code',
+  'mt.clientGroupCodeLegacy': 'Business Line Code',
   'mt.zhongduanfangwendizhi': 'Client Group Registration Link',
   'mt.zuihoujiaoyikaishijian': 'Last Trading Start Time',
   'mt.zuihoujiaoyijieshushijian': 'Last Trading End Time',
@@ -2064,8 +2064,8 @@ export default {
   'mt.tian': 'days',
   'mt.chujinjineleiji': 'Withdrawal amount (cumulative)',
   'mt.panduanzhouqi': 'Judgment cycle (natural day)',
-  'mt.xinzengyewuxian': 'Add Client Group',
-  'mt.bianjiyewuxian': 'Edit Client Group',
+  'mt.addClientGroup': 'Add Client Group',
+  'mt.editClientGroup': 'Edit Client Group',
   'mt.qingxuanzezhenshijiaoyi': 'Select Real Account Group',
   'mt.qingxuanzemonijiaoyi': 'Select Demo Account Group',
   'mt.huodongxiangqing': 'Activity Details',

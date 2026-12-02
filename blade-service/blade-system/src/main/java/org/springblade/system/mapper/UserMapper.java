@@ -77,7 +77,7 @@ public interface UserMapper extends BaseMapper<User> {
 	 */
 	List<Long> selectUserId(String accountEmailPhone, Long clientId);
 
-   List<User> userListByBusinessLine(String businessLine);
+   List<User> userListByClientGroup(String clientGroupIds);
 
 	List<User> userListByUid(String userUid);
 

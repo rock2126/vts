@@ -70,8 +70,8 @@ export const calcExchangeRate = ({ value, unit, buySell }: IExchangeRateParams) 
     // 乘法
     const mulName = (unit + 'USD').toUpperCase() // 如 NZDUSD
 
-    // 使用汇率品种的dataSourceCode去获取行情
-    // const dataSourceCode = (allSimpleSymbolsMap[divName] || allSimpleSymbolsMap[mulName] || {})?.dataSourceCode
+    // 使用汇率品种的quoteSourceCode去获取行情
+    // const quoteSourceCode = (allSimpleSymbolsMap[divName] || allSimpleSymbolsMap[mulName] || {})?.quoteSourceCode
     const symbol = (allSimpleSymbolsMap[divName] || allSimpleSymbolsMap[mulName] || {})?.symbol
     const accountGroupId = trade.currentAccountInfo?.accountGroupId
     const divNameKey = symbol ? `${accountGroupId}/${divName}` : ''
@@ -144,7 +144,7 @@ export const calcOrderMarginExchangeRate = ({
 
 /**
  * 将计算的浮动盈亏转化为美元单位
- * @param dataSourceSymbol 数据源品种名称
+ * @param quoteSourceSymbol 行情源品种名称
  * @param positionItem 持仓item
  * @returns
  */
@@ -461,7 +461,7 @@ export function getCurrentDepth(currentSymbolName?: string) {
   const { ws, trade } = stores
   const { depth } = ws
   const symbol = currentSymbolName || trade.activeSymbolName
-  const { dataSourceCode, accountGroupId } = trade.getActiveSymbolInfo(symbol)
+  const { quoteSourceCode, accountGroupId } = trade.getActiveSymbolInfo(symbol)
 
   const currentDepth = depth.get(`${accountGroupId}/${symbol}`)
 
@@ -476,9 +476,9 @@ export function getCurrentDepth(currentSymbolName?: string) {
 type IOptions = {
   /**品种名称 */
   symbol: any
-  /**数据源 */
-  dataSourceCode: any
-  from?: 'DataSourceList'
+  /**行情源 */
+  quoteSourceCode: any
+  from?: 'QuoteSourceList'
   /**价格精度 */
   digits?: number
   /**品种配置 */
@@ -507,12 +507,12 @@ export function getCurrentQuote(currentSymbolName?: string | IOptions) {
 
   // 当前品种的详细信息
   const currentSymbol = trade.symbolMapAll?.[symbol] || {}
-  const dataSourceSymbol = currentSymbol?.dataSourceSymbol as string
-  const dataSourceCode = opts?.dataSourceCode
+  const quoteSourceSymbol = currentSymbol?.quoteSourceSymbol as string
+  const quoteSourceCode = opts?.quoteSourceCode
   const accountGroupId = currentSymbol?.accountGroupId
-  const dataSourceKey = Number(accountGroupId) ? `${accountGroupId}/${symbol}` : `${dataSourceCode}/${symbol}` // 获取行情的KEY，数据源+品种名称去获取
+  const quoteKey = Number(accountGroupId) ? `${accountGroupId}/${symbol}` : `${quoteSourceCode}/${symbol}` // 获取行情的KEY，行情源+品种名称去获取
 
-  const currentQuote = opts?.currentQuote || quotes.get(dataSourceKey) // 行情信息
+  const currentQuote = opts?.currentQuote || quotes.get(quoteKey) // 行情信息
   const symbolConf = currentSymbol?.symbolConf as Symbol.SymbolConf // 当前品种配置
   const prepaymentConf = currentSymbol?.symbolConf?.prepaymentConf as Symbol.PrepaymentConf // 当前品种预付款配置
   const transactionFeeConf = currentSymbol?.symbolConf?.transactionFeeConf as Symbol.TransactionFeeConf // 当前品种手续费配置
@@ -521,10 +521,10 @@ export function getCurrentQuote(currentSymbolName?: string | IOptions) {
   const tradeTimeConf = currentSymbol?.symbolConf?.tradeTimeConf as Symbol.TradeTimeConf // 当前品种交易时间配置
   const quotationConf = currentSymbol?.symbolConf?.quotationConf as Symbol.QuotationConf // 当前品种交易时间配置
 
-  // symbolTicker 根据数据源获取的高开低收，用于数据源列表，currentSymbol?.symbolNewTicker品种列表中的高开低收，用于交易页面品种展示
+  // symbolTicker 根据行情源获取的高开低收，用于行情源列表，currentSymbol?.symbolNewTicker品种列表中的高开低收，用于交易页面品种展示
   const symbolNewTicker =
-    opts?.from === 'DataSourceList'
-      ? (symbolTicker[symbol] as DataSource.SymbolTicker)
+    opts?.from === 'QuoteSourceList'
+      ? (symbolTicker[symbol] as QuoteSource.SymbolTicker)
       : trade.tradeSymbolTickerMap[symbol] || currentSymbol?.symbolNewTicker // 品种高开低收 高开低收价格信息，只加载一次，不会实时跳动，需要使用ws的覆盖
   const symbolNewPrice = currentSymbol.symbolNewPrice // 第一口报价信息，只加载一次，不会实时跳动，需要使用ws的覆盖
 
@@ -544,8 +544,8 @@ export function getCurrentQuote(currentSymbolName?: string | IOptions) {
 
   return {
     symbol, // 用于展示的symbol自定义名称
-    dataSourceSymbol, // 数据源品种
-    dataSourceKey, // 获取行情源的key
+    quoteSourceSymbol, // 行情源品种
+    quoteKey, // 获取行情源的key
     digits,
     currentQuote,
     currentSymbol, // 当前品种信息

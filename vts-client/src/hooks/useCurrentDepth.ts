@@ -9,13 +9,13 @@ export default function useCurrentDepth(currentSymbolName?: string) {
   const { ws, trade } = useStores()
   const { depth } = ws
   const symbol = currentSymbolName || trade.activeSymbolName
-  // const { dataSourceCode } = trade.getActiveSymbolInfo(symbol, trade.symbolListAll)
+  // const { quoteSourceCode } = trade.getActiveSymbolInfo(symbol, trade.symbolListAll)
 
-  const { dataSourceCode, accountGroupId } = trade.symbolMapAll?.[symbol] || {}
+  const { quoteSourceCode, accountGroupId } = trade.symbolMapAll?.[symbol] || {}
 
-  const dataSourceKey = `${accountGroupId}/${symbol}`
+  const quoteKey = `${accountGroupId}/${symbol}`
 
-  const currentDepth = depth.get(dataSourceKey)
+  const currentDepth = depth.get(quoteKey)
 
   return currentDepth
 }

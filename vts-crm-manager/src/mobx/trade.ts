@@ -4,7 +4,7 @@ import { action, computed, configure, makeObservable, observable, runInAction } 
 
 import { getSymbolCategory } from '@/services/api/common'
 import { getClientDetail } from '@/services/api/crm/customer'
-import { getSymbolTicker } from '@/services/api/dataSource'
+import { getSymbolTicker } from '@/services/api/quoteSource'
 import { getAccountDetail, getTradeSymbolList } from '@/services/api/tradeCore/account'
 import { getSymbolIsHoliday } from '@/services/api/tradeCore/holiday'
 import {
@@ -150,12 +150,12 @@ class TradeStore {
   // ============================
 
   @observable holidaySymbolMap = {} as any // 假期品种map true是正常交易 false是假期内暂停交易
-  @observable tradeSymbolTickerMap = {} as Record<string, DataSource.SymbolNewTicker> // 品种列表页面侧边栏 当前品种的ticker 高开低收
+  @observable tradeSymbolTickerMap = {} as Record<string, QuoteSource.SymbolNewTicker> // 品种列表页面侧边栏 当前品种的ticker 高开低收
 
   @observable currentLiquidationSelectBgaId = 'CROSS_MARGIN' // 默认全仓，右下角爆仓选择逐仓、全仓切换
 
   @observable allSimpleSymbolsMap = {} as { [key: string]: Symbol.AllSymbolItem } // 全部品种列表map，校验汇率品种用到
-  @observable symbolTicker = {} as Record<string, DataSource.SymbolTicker> // 品种对应的高开低收
+  @observable symbolTicker = {} as Record<string, QuoteSource.SymbolTicker> // 品种对应的高开低收
   @observable tradePageActive = false // 交易页窗口是否激活
 
   // 初始化加载
@@ -532,10 +532,10 @@ class TradeStore {
     return info as Account.TradeSymbolListItem
   }
 
-  // 获取激活品种的dataSourceSymbol，用于获取websocket品种对应的行情
-  getActiveDataSourceSymbol = () => {
+  // 获取激活品种的quoteSourceSymbol，用于获取websocket品种对应的行情
+  getActiveQuoteSourceSymbol = () => {
     const symbolInfo = this.getActiveSymbolInfo()
-    return symbolInfo?.dataSourceSymbol || ''
+    return symbolInfo?.quoteSourceSymbol || ''
   }
 
   // 记录打开的symbol
@@ -782,7 +782,7 @@ class TradeStore {
   @action
   queryTradeSymbolTicker = async (symbol: string) => {
     const res = await getSymbolTicker({ symbol })
-    const data = (res?.data || {}) as DataSource.SymbolNewTicker
+    const data = (res?.data || {}) as QuoteSource.SymbolNewTicker
     runInAction(() => {
       this.tradeSymbolTickerMap = {
         ...this.tradeSymbolTickerMap,

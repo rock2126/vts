@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.trade.market.mapper.QuoteSourceMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="quoteSourceResultMap" type="org.trade.market.entity.QuoteSourceEntity">
+        <result column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="code" property="code"/>
+        <result column="quote_source_type" property="quoteSourceType"/>
+        <result column="connect_status" property="connectStatus"/>
+        <result column="symbols" property="symbols"/>
+        <result column="last_connect_time" property="lastConnectTime"/>
+        <result column="sort" property="sort"/>
+        <result column="conf_info" property="confInfo"/>
+        <result column="status" property="status"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+
+    <select id="selectQuoteSourcePage" resultMap="quoteSourceResultMap">
+        select * from market_quote_source where is_deleted = 0
+    </select>
+
+
+    <select id="exportQuoteSource" resultType="org.trade.market.excel.QuoteSourceExcel">
+        SELECT * FROM market_quote_source ${ew.customSqlSegment}
+    </select>
+
+
+    <!-- 查询行情源订阅品种 -->
+    <select id="subscribeSymbol" resultType="org.trade.market.vo.SubscribeSymbolVO">
+        select distinct
+            quote_source.code as quote_source_code,
+            COALESCE(source_alias.subscribe, source_alias.alias,
+                CASE WHEN quote_source.quote_source_type='binance' THEN COALESCE(NULLIF(vsp.quote_source_symbol,''),vsp.sub_symbol,vsp.symbol)
+                ELSE COALESCE(vsp.sub_symbol,vsp.symbol) END) as sub_symbol,
+            COALESCE(source_alias.alias, vsp.sub_symbol, vsp.symbol) as sub_alias,
+            COALESCE(vsp.sub_symbol, vsp.symbol) as quote_source_alias,
+            vsp.symbol, vsp.symbol_path,
+            CASE WHEN source_alias.id IS NOT NULL OR vsp.sub_symbol IS NOT NULL THEN 1 ELSE 0 END AS explicit_mapping
+        from (
+            SELECT td.*, substring_index(substring_index(td.symbols, ',', b.help_topic_id + 1), ',', -1) AS symbol_path_str
+            FROM market_quote_source td
+            JOIN mysql.help_topic b ON b.help_topic_id &lt; length(td.symbols) - length(REPLACE(td.symbols, ',', '')) + 1
+            where td.status = "1"
+        ) quote_source
+        cross join view_symbol_path vsp on vsp.symbol_path like REPLACE(quote_source.symbol_path_str, '*', '%') or vsp.symbol = quote_source.symbol_path_str
+        left join market_quote_source_sub_alias source_alias on source_alias.quote_source_id = quote_source.id and source_alias.alias = COALESCE(vsp.sub_symbol, vsp.symbol)
+        where vsp.is_deleted = 0 and vsp.status = 1
+        <if test="quoteSourceCode != null">
+            and quote_source.code = #{quoteSourceCode}
+        </if>
+    </select>
+
+</mapper>

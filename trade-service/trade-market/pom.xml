@@ -57,22 +57,22 @@
         <!-- 行情源 -->
         <dependency>
             <groupId>org.trade</groupId>
-            <artifactId>ds-mt5-jar</artifactId>
+            <artifactId>quote-source-mt5</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>org.trade</groupId>
-            <artifactId>ds-primexm-jar</artifactId>
+            <artifactId>quote-source-primexm</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>org.trade</groupId>
-            <artifactId>ds-onezero-jar</artifactId>
+            <artifactId>quote-source-onezero</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>org.trade</groupId>
-            <artifactId>ds-binance-jar</artifactId>
+            <artifactId>quote-source-binance</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>

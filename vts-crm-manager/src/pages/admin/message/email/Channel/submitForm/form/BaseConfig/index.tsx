@@ -26,7 +26,7 @@ export default forwardRef(({ style, onFieldsChange, onValuesChange, initialValue
   const { data: channelTypeCodeRes } = useRequest(getChannelTypeCode)
   const channelTypeCodeOptions = channelTypeCodeRes?.data || []
   const channelTypeCodeOption = useMemo(() => {
-    return channelTypeCodeOptions.find((item) => item.value === channelTypeCode) || ({} as DataSource.DataSourceTypeItem)
+    return channelTypeCodeOptions.find((item) => item.value === channelTypeCode) || ({} as QuoteSource.QuoteSourceTypeItem)
   }, [channelTypeCode, channelTypeCodeOptions])
 
   useImperativeHandle(ref, () => {

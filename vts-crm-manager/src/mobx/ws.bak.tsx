@@ -33,10 +33,10 @@ export type IQuoteItem = {
   accountGroupId?: string
   /**价格数据 */
   priceData: IQuotePriceItem
-  /**数据源code+数据源品种 例如huobi-btcusdt */
-  dataSource: string
-  /**数据源key */
-  dataSourceKey: string
+  /**行情源代码+行情源品种 例如huobi-btcusdt */
+  quoteSource: string
+  /**行情键 */
+  quoteKey: string
   /**前端计算的 卖价 上一口报价和下一口报价对比 */
   bidDiff?: number
   /**前端计算的 买价 上一口报价和下一口报价对比 */
@@ -57,16 +57,16 @@ export type IDepthPriceItem = {
 export type IDepth = {
   /**品种名称（后台创建品种，自定义填写的品种名称，唯一）通过账户组订阅的品种行情才会有symbol */
   symbol: string
-  /**数据源code+数据源品种 例如huobi-btcusdt */
-  dataSource: string
+  /**行情源代码+行情源品种 例如huobi-btcusdt */
+  quoteSource: string
   asks: IDepthPriceItem[]
   bids: IDepthPriceItem[]
   /**13位时间戳 */
   ts?: number
   /**账户组id */
   accountGroupId?: string
-  /** 数据源key */
-  dataSourceKey: string
+  /** 行情键 */
+  quoteKey: string
 }
 
 enum MessageType {
@@ -150,7 +150,7 @@ class WSStore {
   quotesCache = [] as any[] // 行情缓存区
   depthCache = [] as any[] // 深度缓存区
   klinePriceCache = [] as { symbol: string; price: number; id: number }[] // 储存买盘卖价 绘制k线的价格（低价） 没有点差的
-  @observable symbolTicker = {} as Record<string, DataSource.SymbolTicker> // 品种对应的高开低收
+  @observable symbolTicker = {} as Record<string, QuoteSource.SymbolTicker> // 品种对应的高开低收
   @observable symbols = {} // 储存品种请求列表
   lastQuoteUpdateTime = 0
   lastDepthUpdateTime = 0
@@ -258,13 +258,13 @@ class WSStore {
   }
 
   // 批量订阅行情
-  batchSubscribeSymbol = (symbolList?: Array<{ symbol: any; dataSourceCode?: any }>, cancel?: boolean) => {
+  batchSubscribeSymbol = (symbolList?: Array<{ symbol: any; quoteSourceCode?: any }>, cancel?: boolean) => {
     const list = symbolList?.length ? symbolList : trade.symbolListAll
 
     if (!list.length) return
     setTimeout(() => {
       list.forEach((item: any) => {
-        const topicNoAccount = `/000000/symbol/${item.dataSourceCode}/${item.symbol}`
+        const topicNoAccount = `/000000/symbol/${item.quoteSourceCode}/${item.symbol}`
         const topicAccount = `/000000/symbol/${item.symbol}/${item.accountGroupId}`
         // 如果有账户id，订阅该账户组下的行情，此时行情会加上点差
         const topic = item.accountGroupId ? topicAccount : topicNoAccount
@@ -297,7 +297,7 @@ class WSStore {
 
     this.batchSubscribeSymbol([
       {
-        dataSourceCode: symbolInfo.dataSourceCode,
+        quoteSourceCode: symbolInfo.quoteSourceCode,
         symbol: symbolInfo.symbol
       }
     ])
@@ -309,7 +309,7 @@ class WSStore {
     // 深度为0 不需要订阅深度
     if (!symbolInfo?.symbol || symbolInfo.symbolConf?.depthOfMarket === 0) return
 
-    const topicNoAccount = `/000000/depth/${symbolInfo.dataSourceCode}/${symbolInfo.symbol}`
+    const topicNoAccount = `/000000/depth/${symbolInfo.quoteSourceCode}/${symbolInfo.symbol}`
     const topicAccount = `/000000/depth/${symbolInfo.symbol}/${symbolInfo?.accountGroupId}`
     // 区分带账户组id和不带账户组情况
     const topic = symbolInfo?.accountGroupId ? topicAccount : topicNoAccount
@@ -393,9 +393,9 @@ class WSStore {
       // 按symbol分组
       const symbolMap = groupBy(quotesCacheItems, 'symbol')
       quotesCacheItems.forEach((item: IQuoteItem) => {
-        const dataSourceKey = item.dataSourceKey
-        if (!dataSourceKey) return
-        const quoteData = this.quotes.get(dataSourceKey)
+        const quoteKey = item.quoteKey
+        if (!quoteKey) return
+        const quoteData = this.quotes.get(quoteKey)
         // 价格数据去重
         let klineList = uniqueObjectArray(
           (symbolMap[item.symbol] || []).map((item) => {
@@ -424,7 +424,7 @@ class WSStore {
 
           // 增量更新有变化的数据
           if (flag && (buy !== prevBuy || sell !== prevSell)) {
-            this.quotes.set(dataSourceKey, {
+            this.quotes.set(quoteKey, {
               ...item,
               // 储存原始数据 ，用于K线图播放走一遍全部报价，避免数据过滤丢失绘制的k线跟后台历史数据不一样
               klineList
@@ -432,7 +432,7 @@ class WSStore {
           }
         } else {
           // 新增行情
-          this.quotes.set(dataSourceKey, {
+          this.quotes.set(quoteKey, {
             ...item,
             klineList
           })
@@ -478,15 +478,15 @@ class WSStore {
     if (this.depthCache.length) {
       this.depthCache.forEach((str) => {
         const item = this.parseDepthBodyData(str)
-        const dataSourceKey = item.dataSourceKey
-        if (dataSourceKey) {
+        const quoteKey = item.quoteKey
+        if (quoteKey) {
           if (typeof item.asks === 'string') {
             item.asks = item.asks ? JSON.parse(item.asks) : []
           }
           if (typeof item.bids === 'string') {
             item.bids = item.bids ? JSON.parse(item.bids) : []
           }
-          this.depth.set(dataSourceKey, item)
+          this.depth.set(quoteKey, item)
         }
       })
 
@@ -521,25 +521,25 @@ class WSStore {
   // 解析行情body数据
   parseQuoteBodyData = (body: string) => {
     // 原格式
-    // {"header":{"msgId":"symbol"},"body":{"dataSource":"binance-SOLUSDT","priceData":{"sellSize":"63.38200000","sell":206.61200000,"buy":"206.61000000","id":1735807731722,"buySize":"61.67900000"},"symbol":"SOL","accountGroupId":"3"}}
+    // {"header":{"msgId":"symbol"},"body":{"quoteSource":"binance-SOLUSDT","priceData":{"sellSize":"63.38200000","sell":206.61200000,"buy":"206.61000000","id":1735807731722,"buySize":"61.67900000"},"symbol":"SOL","accountGroupId":"3"}}
     // 新格式
-    // 报价数据格式：id,buy,buySize,sell,sellSize,dataSource,symbol,accountGroupId
+    // 报价数据格式：id,buy,buySize,sell,sellSize,quoteSource,symbol,accountGroupId
     // 使用账户组订阅数据格式
     // { "header": { "msgId": "symbol" }, "body": "1735636763941,94044.6,0,94047.325,0,mt5-BTCUSD,BTC,1826081893542576129" }
-    // 没有使用账户组订阅数据格式，最后两个为0占位。比如管理端数据源列表不能使用账户组订阅
+    // 没有使用账户组订阅数据格式，最后两个为0占位。比如管理端行情源列表不能使用账户组订阅
     // { "header": { "msgId": "symbol" }, "body": "1735636763941,94044.6,0,94047.325,0,mt5-BTCUSD,0,0" }
     const quoteItem = {} as IQuoteItem
     if (body && typeof body === 'string') {
-      const [id, buy, buySize, sell, sellSize, dataSource, symbol, accountGroupId] = body.split(',')
-      const [dataSourceCode, dataSourceSymbol] = (dataSource || '').split('-').filter((v: any) => v)
-      const sbl = symbol === '0' ? dataSourceSymbol : symbol // 兼容没有使用账户组订阅情况
-      // 1.数据源 + 品种名称作为唯一标识 通过该方式订阅的没有账户组 const topicNoAccount = `/000000/symbol/${item.dataSourceCode}/${item.symbol}`
+      const [id, buy, buySize, sell, sellSize, quoteSource, symbol, accountGroupId] = body.split(',')
+      const [quoteSourceCode, quoteSourceSymbol] = (quoteSource || '').split('-').filter((v: any) => v)
+      const sbl = symbol === '0' ? quoteSourceSymbol : symbol // 兼容没有使用账户组订阅情况
+      // 1.行情源 + 品种名称作为唯一标识 通过该方式订阅的没有账户组 const topicNoAccount = `/000000/symbol/${item.quoteSourceCode}/${item.symbol}`
       // 2.账户组 + 品种名称作为唯一标识 通过该方式订阅的有账户组 const topicAccount = `/000000/symbol/${item.symbol}/${item.accountGroupId}`
-      const dataSourceKey = Number(accountGroupId) ? `${accountGroupId}/${sbl}` : `${dataSourceCode}/${sbl}`
+      const quoteKey = Number(accountGroupId) ? `${accountGroupId}/${sbl}` : `${quoteSourceCode}/${sbl}`
 
       quoteItem.symbol = sbl
-      quoteItem.dataSource = dataSource
-      quoteItem.dataSourceKey = dataSourceKey
+      quoteItem.quoteSource = quoteSource
+      quoteItem.quoteKey = quoteKey
       quoteItem.accountGroupId = accountGroupId
       quoteItem.priceData = {
         sellSize: Number(sellSize || 0),
@@ -555,20 +555,20 @@ class WSStore {
   // 解析深度body数据
   parseDepthBodyData = (body: string) => {
     // 原格式
-    // {"header":{"msgId":"depth"},"body":{"symbol":"BTC","accountGroupId":"3","asks":"[{\"amount\":0.01403000,\"price\":96012.69000000},{\"amount\":0.00012000,\"price\":96012.70000000},{\"amount\":0.00012000,\"price\":96012.71000000},{\"amount\":0.00018000,\"price\":96012.73000000},{\"amount\":0.00118000,\"price\":96012.75000000},{\"amount\":0.00200000,\"price\":96012.76000000},{\"amount\":0.00178000,\"price\":96012.77000000},{\"amount\":0.00012000,\"price\":96012.78000000},{\"amount\":0.00111000,\"price\":96012.79000000},{\"amount\":0.00037000,\"price\":96012.80000000},{\"amount\":0.00012000,\"price\":96012.96000000},{\"amount\":0.00012000,\"price\":96013.05000000},{\"amount\":0.00037000,\"price\":96013.17000000},{\"amount\":0.00018000,\"price\":96013.27000000},{\"amount\":0.00198000,\"price\":96013.44000000},{\"amount\":0.00572000,\"price\":96013.45000000},{\"amount\":0.00011000,\"price\":96013.56000000},{\"amount\":0.00300000,\"price\":96013.91000000},{\"amount\":0.00006000,\"price\":96013.92000000},{\"amount\":0.00012000,\"price\":96013.93000000}]","bids":"[{\"amount\":7.99949000,\"price\":96000.00000000},{\"amount\":3.79417000,\"price\":95999.99000000},{\"amount\":0.00065000,\"price\":95999.96000000},{\"amount\":0.11040000,\"price\":95999.95000000},{\"amount\":0.00012000,\"price\":95999.90000000},{\"amount\":0.00111000,\"price\":95999.89000000},{\"amount\":0.00012000,\"price\":95999.63000000},{\"amount\":0.00012000,\"price\":95999.57000000},{\"amount\":0.00187000,\"price\":95999.56000000},{\"amount\":0.00012000,\"price\":95999.51000000},{\"amount\":0.00023000,\"price\":95999.42000000},{\"amount\":0.00012000,\"price\":95999.39000000},{\"amount\":0.00012000,\"price\":95999.34000000},{\"amount\":0.05220000,\"price\":95999.27000000},{\"amount\":0.00012000,\"price\":95999.24000000},{\"amount\":0.04170000,\"price\":95999.20000000},{\"amount\":0.22837000,\"price\":95999.04000000},{\"amount\":0.20861000,\"price\":95999.03000000},{\"amount\":0.00208000,\"price\":95999.00000000},{\"amount\":0.04167000,\"price\":95998.83000000}]","dataSource":"binance-BTCUSDT","ts":1735807767042}}
+    // {"header":{"msgId":"depth"},"body":{"symbol":"BTC","accountGroupId":"3","asks":"[{\"amount\":0.01403000,\"price\":96012.69000000},{\"amount\":0.00012000,\"price\":96012.70000000},{\"amount\":0.00012000,\"price\":96012.71000000},{\"amount\":0.00018000,\"price\":96012.73000000},{\"amount\":0.00118000,\"price\":96012.75000000},{\"amount\":0.00200000,\"price\":96012.76000000},{\"amount\":0.00178000,\"price\":96012.77000000},{\"amount\":0.00012000,\"price\":96012.78000000},{\"amount\":0.00111000,\"price\":96012.79000000},{\"amount\":0.00037000,\"price\":96012.80000000},{\"amount\":0.00012000,\"price\":96012.96000000},{\"amount\":0.00012000,\"price\":96013.05000000},{\"amount\":0.00037000,\"price\":96013.17000000},{\"amount\":0.00018000,\"price\":96013.27000000},{\"amount\":0.00198000,\"price\":96013.44000000},{\"amount\":0.00572000,\"price\":96013.45000000},{\"amount\":0.00011000,\"price\":96013.56000000},{\"amount\":0.00300000,\"price\":96013.91000000},{\"amount\":0.00006000,\"price\":96013.92000000},{\"amount\":0.00012000,\"price\":96013.93000000}]","bids":"[{\"amount\":7.99949000,\"price\":96000.00000000},{\"amount\":3.79417000,\"price\":95999.99000000},{\"amount\":0.00065000,\"price\":95999.96000000},{\"amount\":0.11040000,\"price\":95999.95000000},{\"amount\":0.00012000,\"price\":95999.90000000},{\"amount\":0.00111000,\"price\":95999.89000000},{\"amount\":0.00012000,\"price\":95999.63000000},{\"amount\":0.00012000,\"price\":95999.57000000},{\"amount\":0.00187000,\"price\":95999.56000000},{\"amount\":0.00012000,\"price\":95999.51000000},{\"amount\":0.00023000,\"price\":95999.42000000},{\"amount\":0.00012000,\"price\":95999.39000000},{\"amount\":0.00012000,\"price\":95999.34000000},{\"amount\":0.05220000,\"price\":95999.27000000},{\"amount\":0.00012000,\"price\":95999.24000000},{\"amount\":0.04170000,\"price\":95999.20000000},{\"amount\":0.22837000,\"price\":95999.04000000},{\"amount\":0.20861000,\"price\":95999.03000000},{\"amount\":0.00208000,\"price\":95999.00000000},{\"amount\":0.04167000,\"price\":95998.83000000}]","quoteSource":"binance-BTCUSDT","ts":1735807767042}}
     // 新格式
-    // 深度数据格式：asks(price_amount;price_amount;...),bids(price_amount;price_amount;...),dataSource,symbol,accountGroupId,ts
+    // 深度数据格式：asks(price_amount;price_amount;...),bids(price_amount;price_amount;...),quoteSource,symbol,accountGroupId,ts
     // { "header": { "msgId": "depth" }, "body": "94399.495*3.40948;94400.275*0.00052;94400.895*2.06585;94400.905*0.00499;94401.005*0.19438;94401.215*0.0424;94401.915*0.0424;94402.115*0.078;94402.125*0.84533;94402.135*0.15867;94402.405*0.07399;94402.415*0.11009;94402.715*0.00774;94402.865*0.00006;94404.395*0.04126;94404.455*0.02648;94404.715*0.0424;94406.055*0.05296;94406.635*0.05296;94407.435*0.00011,94396.77*0.21542;94396.63*0.0018;94396.3*0.00006;94396.29*0.08861;94396.26*0.00011;94396*0.0072;94395*0.00008;94394.16*0.00012;94393.93*0.00008;94393.58*0.00029;94393.27*0.003;94393.12*0.00008;94392.8*0.0424;94392.28*0.00012;94392*0.00729;94390.78*0.00017;94390.24*0.00012;94389.76*0.00006;94389.24*0.00012;94389.09*0.00015,binance-BTCUSDT,BTC,1,1735634057242" }
     const depthData = {} as IDepth
     if (body && typeof body === 'string') {
-      const [asks, bids, dataSource, symbol, accountGroupId, ts] = body.split(',')
-      const [dataSourceCode, dataSourceSymbol] = (dataSource || '').split('-').filter((v: any) => v)
-      const sbl = symbol === '0' ? dataSourceSymbol : symbol // 兼容没有使用账户组订阅情况
+      const [asks, bids, quoteSource, symbol, accountGroupId, ts] = body.split(',')
+      const [quoteSourceCode, quoteSourceSymbol] = (quoteSource || '').split('-').filter((v: any) => v)
+      const sbl = symbol === '0' ? quoteSourceSymbol : symbol // 兼容没有使用账户组订阅情况
       // 账户组 + 品种名称作为唯一标识
-      const dataSourceKey = Number(accountGroupId) ? `${accountGroupId}/${sbl}` : `${dataSourceCode}/${sbl}`
+      const quoteKey = Number(accountGroupId) ? `${accountGroupId}/${sbl}` : `${quoteSourceCode}/${sbl}`
       depthData.symbol = sbl
-      depthData.dataSource = dataSource
-      depthData.dataSourceKey = dataSourceKey
+      depthData.quoteSource = quoteSource
+      depthData.quoteKey = quoteKey
       depthData.accountGroupId = accountGroupId
       depthData.ts = Number(ts || 0)
       depthData.asks = asks

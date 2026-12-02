@@ -42,8 +42,8 @@ export type IQuoteItem = {
   accountGroupId?: string
   /**价格数据 */
   priceData: IQuotePriceItem
-  /**数据源code+数据源品种 例如huobi-btcusdt */
-  dataSource: string
+  /**行情源代码+行情源品种 例如huobi-btcusdt */
+  quoteSource: string
   /**前端计算的 卖价 上一口报价和下一口报价对比 */
   bidDiff?: number
   /**前端计算的 买价 上一口报价和下一口报价对比 */
@@ -69,8 +69,8 @@ export type IDepthPriceItem = {
 export type IDepth = {
   /**品种名称（后台创建品种，自定义填写的品种名称，唯一）通过账户组订阅的品种行情才会有symbol */
   symbol: string
-  /**数据源code+数据源品种 例如huobi-btcusdt */
-  dataSource: string
+  /**行情源代码+行情源品种 例如huobi-btcusdt */
+  quoteSource: string
   asks: IDepthPriceItem[]
   bids: IDepthPriceItem[]
   /**13位时间戳 */
@@ -156,13 +156,13 @@ class WsStore {
       // debug: process.env.NODE_ENV === 'development' // 测试环境打开调试
     })
 
-    const dataSourceSymbol = searchParams.get('dataSourceSymbol')
+    const quoteSourceSymbol = searchParams.get('quoteSourceSymbol')
     const symbolName = searchParams.get('symbolName') || ENV?.injectParams?.symbolName
-    const dataSourceCode = searchParams.get('dataSourceCode') || ENV?.injectParams?.dataSourceCode
+    const quoteSourceCode = searchParams.get('quoteSourceCode') || ENV?.injectParams?.quoteSourceCode
     const accountGroupId = searchParams.get('accountGroupId') || ENV?.injectParams?.accountGroupId
 
     this.socket.addEventListener('open', () => {
-      const topicNoAccount = `/000000/symbol/${dataSourceCode}/${symbolName}`
+      const topicNoAccount = `/000000/symbol/${quoteSourceCode}/${symbolName}`
       const topicAccount = `/000000/symbol/${symbolName}/${accountGroupId}`
       // 如果有账户id，订阅该账户组下的行情，此时行情会加上点差
       const topic = accountGroupId ? topicAccount : topicNoAccount
@@ -221,17 +221,17 @@ class WsStore {
 
   // 解析行情body数据
   parseQuoteBodyData = (body: string) => {
-    // 报价数据格式：id,buy,buySize,sell,sellSize,dataSource,symbol,accountGroupId
+    // 报价数据格式：id,buy,buySize,sell,sellSize,quoteSource,symbol,accountGroupId
     // 使用账户组订阅数据格式
     // { "header": { "msgId": "symbol" }, "body": "1735636763941,94044.6,0,94047.325,0,mt5-BTCUSD,BTC,1826081893542576129" }
-    // 没有使用账户组订阅数据格式，最后两个为0占位。比如管理端数据源列表不能使用账户组订阅
+    // 没有使用账户组订阅数据格式，最后两个为0占位。比如管理端行情源列表不能使用账户组订阅
     // { "header": { "msgId": "symbol" }, "body": "1735636763941,94044.6,0,94047.325,0,mt5-BTCUSD,0,0" }
     const quoteItem = {} as IQuoteItem
     if (body && typeof body === 'string') {
-      const [id, buy, buySize, sell, sellSize, dataSource, symbol, accountGroupId] = body.split(',')
-      const [dataSourceCode, dataSourceSymbol] = String(dataSource || '').split('-')
-      quoteItem.symbol = symbol === '0' ? dataSourceSymbol : symbol // 兼容没有使用账户组订阅情况
-      quoteItem.dataSource = dataSource
+      const [id, buy, buySize, sell, sellSize, quoteSource, symbol, accountGroupId] = body.split(',')
+      const [quoteSourceCode, quoteSourceSymbol] = String(quoteSource || '').split('-')
+      quoteItem.symbol = symbol === '0' ? quoteSourceSymbol : symbol // 兼容没有使用账户组订阅情况
+      quoteItem.quoteSource = quoteSource
       quoteItem.accountGroupId = accountGroupId
       quoteItem.priceData = {
         sellSize: Number(sellSize || 0),
@@ -256,7 +256,7 @@ class WsStore {
       const quoteBody = this.parseQuoteBodyData(data)
       if (symbolInfo) {
         const symbol = symbolInfo.name // 自定义名称
-        const dataSourceSymbol = symbolInfo.dataSourceSymbol
+        const quoteSourceSymbol = symbolInfo.quoteSourceSymbol
         if (quoteBody?.symbol === symbol) {
           const resolution = this.activeSymbolInfo.resolution
           const precision = symbolInfo.precision

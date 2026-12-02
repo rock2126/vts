@@ -74,13 +74,13 @@ declare namespace Symbol {
      */
     limitStopLevel?: number
     /**
-     * 数据源code 例如 huobi
+     * 行情源代码 例如 huobi
      */
-    dataSourceCode?: string
+    quoteSourceCode?: string
     /**
-     * 数据源选择对应的symbol 例如 BTCUSDT
+     * 行情源对应的品种 例如 BTCUSDT
      */
-    dataSourceSymbol?: string
+    quoteSourceSymbol?: string
     /**
      * 交易量-最大单量
      */
@@ -313,13 +313,13 @@ declare namespace Symbol {
      */
     alias?: string
     /**
-     * 数据源code 例如 huobi
+     * 行情源代码 例如 huobi
      */
-    dataSourceCode?: string
+    quoteSourceCode?: string
     /**
-     * 数据源选择对应的symbol 例如 BTCUSDT
+     * 行情源对应的品种 例如 BTCUSDT
      */
-    dataSourceSymbol?: string
+    quoteSourceSymbol?: string
     /**
      * 主键
      */
@@ -477,7 +477,7 @@ declare namespace Symbol {
   type AllSymbolItem = {
     id: string
     symbol: string
-    dataSourceCode: string
-    dataSourceSymbol: string
+    quoteSourceCode: string
+    quoteSourceSymbol: string
   }
 }

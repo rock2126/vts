@@ -37,9 +37,9 @@ export async function getRegisterWay() {
   })
 }
 
-// 查询注册方式 根据业务线识别码
-export async function getRegisterWayByBusinessLine(code: string) {
-  return request<API.Response<API.RegisterWayByBusinessLine>>(`/api/trade-crm/crmClient/public/clientGroup/${code}`, {
+// 查询注册方式 根据客户组识别码
+export async function getRegisterWayByClientGroup(code: string) {
+  return request<API.Response<API.ClientGroupRegistration>>(`/api/trade-crm/crmClient/public/clientGroup/${code}`, {
     method: 'GET',
     needToken: false,
     skipErrorHandler: true

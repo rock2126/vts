@@ -78,8 +78,8 @@ export type IQuoteItem = {
   accountGroupId?: string
   /**价格数据 */
   priceData: IQuotePriceItem
-  /**数据源code+数据源品种 例如huobi-btcusdt */
-  dataSource: string
+  /**行情源代码+行情源品种 例如huobi-btcusdt */
+  quoteSource: string
   /**前端计算的 卖价 上一口报价和下一口报价对比 */
   bidDiff?: number
   /**前端计算的 买价 上一口报价和下一口报价对比 */
@@ -94,8 +94,8 @@ export type IDepthPriceItem = {
 export type IDepth = {
   /**品种名称（后台创建品种，自定义填写的品种名称，唯一）通过账户组订阅的品种行情才会有symbol */
   symbol: string
-  /**数据源code+数据源品种 例如huobi-btcusdt */
-  dataSource: string
+  /**行情源代码+行情源品种 例如huobi-btcusdt */
+  quoteSource: string
   asks: IDepthPriceItem[]
   bids: IDepthPriceItem[]
   /**13位时间戳 */

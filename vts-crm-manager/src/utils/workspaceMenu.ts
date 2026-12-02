@@ -6,11 +6,11 @@ type WorkspaceMenuItem = Omit<MenuDataItem, 'children' | 'routes'> & {
 }
 
 const workspaces = [
-  { id: 'customers', roots: ['customer', 'customer-group', 'agent'] },
-  { id: 'trading', roots: ['symbol', 'order', 'datasources', 'account-group', 'copy-trading'] },
+  { id: 'customers', roots: ['customer', 'client-groups', 'agent'] },
+  { id: 'trading', roots: ['symbol', 'order', 'quote-sources', 'account-group', 'copy-trading'] },
   { id: 'funds', roots: ['payment', 'receive-payment', 'asset'] },
-  { id: 'operations', roots: ['crms', 'activity', 'msg'] },
-  { id: 'system', roots: ['sys', 'system-user', 'logs', 'version', 'dict'] }
+  { id: 'operations', roots: ['operations', 'activity', 'msg'] },
+  { id: 'settings', roots: ['sys', 'system-user', 'logs', 'version', 'dict'] }
 ]
 
 /** A workspace is a navigation group, never a new application route. */
@@ -46,7 +46,7 @@ export const groupWorkspaceMenus = (menus: WorkspaceMenuItem[], lng: string): Me
   const groups = new Map<string, MenuDataItem[]>()
   for (const item of localize(menus)) {
     const roots = [String(item.code || '').split(':')[0], item.path?.split('/').filter(Boolean)[1]]
-    const group = workspaces.find((workspace) => workspace.roots.some((root) => roots.includes(root)))?.id || 'system'
+    const group = workspaces.find((workspace) => workspace.roots.some((root) => roots.includes(root)))?.id || 'settings'
     groups.set(group, [...(groups.get(group) || []), item])
   }
 

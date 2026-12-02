@@ -172,7 +172,7 @@ declare namespace User {
     firstName?: string
     /** 證件號 */
     identificationCode?: string
-    // 业务线信息
+    // 客户组信息
     clientGroup?: {
       /**
        * 账户组ID

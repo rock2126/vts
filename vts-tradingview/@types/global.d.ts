@@ -1,10 +1,10 @@
 type InjectParams = {
   /**品种名称 */
   symbolName: string
-  /**数据源品种 */
-  dataSourceSymbol: string
-  /**数据源code */
-  dataSourceCode: string
+  /**行情源品种 */
+  quoteSourceSymbol: string
+  /**行情源代码 */
+  quoteSourceCode: string
   /**账户组id */
   accountGroupId: string
   /**登录token */

@@ -13,9 +13,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.trade.market.entity.DatasourceEntity;
-import org.trade.market.service.IDatasourceService;
-import org.trade.market.service.IDsMarketService;
+import org.trade.market.entity.QuoteSourceEntity;
+import org.trade.market.service.IQuoteSourceService;
+import org.trade.market.service.IQuoteSourceMarketService;
 import org.trade.market.vo.HedgeCancelVO;
 import org.trade.market.vo.HedgeOrderVO;
 
@@ -31,24 +31,29 @@ import java.util.List;
 @Tag(name = "A-Book 对冲订单")
 public class LpApiController extends BladeController {
 
-    private final IDatasourceService datasourceService;
+    private final IQuoteSourceService quoteSourceService;
 
     @PostMapping("/submit")
     @Operation(summary = "发送对冲订单到 LP")
     public R<String> submitHedge(@RequestBody HedgeOrderVO vo) {
-        log.info("HedgeApiController.submitHedge: orderId={} datasource={} symbol={} side={} qty={} price={}",
-                vo.getOrderId(), vo.getDatasource(), vo.getSymbol(), vo.getBuySell(), vo.getQty(), vo.getPrice());
+        if (vo.getOrderId() == null || vo.getQty() == null || vo.getQty().signum() <= 0 || vo.getSymbol() == null || vo.getSymbol().isBlank()
+                || !("BUY".equals(vo.getBuySell()) || "SELL".equals(vo.getBuySell()))) {
+            return R.fail("Invalid hedge order id, symbol, quantity or side");
+        }
+        log.info("HedgeApiController.submitHedge: orderId={} quoteSource={} symbol={} side={} qty={} price={}",
+                vo.getOrderId(), vo.getQuoteSourceCode(), vo.getSymbol(), vo.getBuySell(), vo.getQty(), vo.getPrice());
 
-        QueryWrapper<DatasourceEntity> qw = new QueryWrapper<>();
-        qw.eq("code", vo.getDatasource()).last("limit 1");
-        DatasourceEntity ds = datasourceService.getOne(qw);
-        if (ds == null) {
-            log.error("HedgeApiController: datasource not found for code={}", vo.getDatasource());
-            return R.fail("datasource not found: " + vo.getDatasource());
+        QueryWrapper<QuoteSourceEntity> qw = new QueryWrapper<>();
+        qw.eq("code", vo.getQuoteSourceCode()).last("limit 1");
+        QuoteSourceEntity quoteSource = quoteSourceService.getOne(qw);
+        if (quoteSource == null) {
+            log.error("HedgeApiController: quoteSource not found for code={}", vo.getQuoteSourceCode());
+            return R.fail("quoteSource not found: " + vo.getQuoteSourceCode());
         }
 
-        IDsMarketService dsMarketService = datasourceService.getDsMarketService(ds.getDsType());
-        String clOrdId = dsMarketService.placeOrder(vo);
+        if (quoteSource.getStatus() != org.trade.market.enums.UsableStatus.ENABLE) return R.fail("Hedge quoteSource disabled");
+        IQuoteSourceMarketService quoteSourceMarketService = quoteSourceService.getQuoteSourceMarketService(quoteSource.getQuoteSourceType());
+        String clOrdId = quoteSourceMarketService.placeOrder(vo);
         if (clOrdId == null) {
             return R.fail("placeOrder failed — LP not connected or error");
         }
@@ -58,34 +63,34 @@ public class LpApiController extends BladeController {
     @PostMapping("/cancel")
     @Operation(summary = "撤销对冲挂单（OrderCancelRequest 35=F）")
     public R<Boolean> cancelHedge(@RequestBody HedgeCancelVO vo) {
-        log.info("HedgeApiController.cancelHedge: orderId={} datasource={} clOrdId={}",
-                vo.getOrderId(), vo.getDatasource(), vo.getClOrdId());
+        log.info("HedgeApiController.cancelHedge: orderId={} quoteSource={} clOrdId={}",
+                vo.getOrderId(), vo.getQuoteSourceCode(), vo.getClOrdId());
 
-        QueryWrapper<DatasourceEntity> qw = new QueryWrapper<>();
-        qw.eq("code", vo.getDatasource()).last("limit 1");
-        DatasourceEntity ds = datasourceService.getOne(qw);
-        if (ds == null) {
-            log.error("HedgeApiController.cancelHedge: datasource not found for code={}", vo.getDatasource());
-            return R.fail("datasource not found: " + vo.getDatasource());
+        QueryWrapper<QuoteSourceEntity> qw = new QueryWrapper<>();
+        qw.eq("code", vo.getQuoteSourceCode()).last("limit 1");
+        QuoteSourceEntity quoteSource = quoteSourceService.getOne(qw);
+        if (quoteSource == null) {
+            log.error("HedgeApiController.cancelHedge: quoteSource not found for code={}", vo.getQuoteSourceCode());
+            return R.fail("quoteSource not found: " + vo.getQuoteSourceCode());
         }
 
-        IDsMarketService dsMarketService = datasourceService.getDsMarketService(ds.getDsType());
-        boolean sent = dsMarketService.cancelOrder(vo);
+        IQuoteSourceMarketService quoteSourceMarketService = quoteSourceService.getQuoteSourceMarketService(quoteSource.getQuoteSourceType());
+        boolean sent = quoteSourceMarketService.cancelOrder(vo);
         return R.data(sent);
     }
 
     @GetMapping("/symbols")
     @Operation(summary = "查询 LP 可交易品种列表（来自 SecurityList 35=y，登录时自动获取）")
-    public R<List<String>> dsSymbols(@RequestParam String datasource) {
-        QueryWrapper<DatasourceEntity> qw = new QueryWrapper<>();
-        qw.eq("code", datasource).last("limit 1");
-        DatasourceEntity ds = datasourceService.getOne(qw);
-        if (ds == null) {
-            return R.fail("datasource not found: " + datasource);
+    public R<List<String>> quoteSourceSymbols(@RequestParam String quoteSourceCode) {
+        QueryWrapper<QuoteSourceEntity> qw = new QueryWrapper<>();
+        qw.eq("code", quoteSourceCode).last("limit 1");
+        QuoteSourceEntity quoteSource = quoteSourceService.getOne(qw);
+        if (quoteSource == null) {
+            return R.fail("quoteSource not found: " + quoteSourceCode);
         }
-        IDsMarketService dsMarketService = datasourceService.getDsMarketService(ds.getDsType());
-        // 若配置了 symbolSource，则从关联的行情数据源读取品种列表（例如 onezero5 → onezero4）
-        String symbolKey = ds.getSymbolSource() != null ? ds.getSymbolSource() : datasource;
-        return R.data(dsMarketService.querySymbols(symbolKey));
+        IQuoteSourceMarketService quoteSourceMarketService = quoteSourceService.getQuoteSourceMarketService(quoteSource.getQuoteSourceType());
+        // 若配置了 symbolSource，则从关联的行情源读取品种列表（例如 onezero5 → onezero4）
+        String symbolKey = quoteSource.getSymbolSource() != null ? quoteSource.getSymbolSource() : quoteSourceCode;
+        return R.data(quoteSourceMarketService.querySymbols(symbolKey));
     }
 }

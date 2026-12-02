@@ -141,7 +141,7 @@ declare namespace Customer {
     isBaseAuth?: boolean
     children?: User.AccountItem[]
     accountList?: User.AccountItem[]
-    // 业务线信息
+    // 客户组信息
     clientGroup?: {
       /**
        * 账户组ID

@@ -32,4 +32,16 @@ class CreateOrderQueueHandlerTest {
         new CreateOrderQueueHandler().createOrderHandlerManualAck("null",new Message(new byte[0],props),channel);
         verify(channel,times(1)).basicAck(4L,false);verifyNoMoreInteractions(channel);
     }
+    @Test void unfilledCancellationIsAcknowledgedButAnExecutedOrderWithoutDirectionIsNot() throws Exception {
+        var handler = new CreateOrderQueueHandler();
+        var channel = mock(Channel.class);
+        var props = new MessageProperties();
+        props.setDeliveryTag(7L);
+        var message = new Message(new byte[0], props);
+        handler.createOrderHandlerManualAck("{\"status\":\"CANCEL\",\"tradingVolume\":0}", message, channel);
+        verify(channel).basicAck(7L, false);
+        assertThrows(IllegalArgumentException.class, () -> handler.createOrderHandlerManualAck(
+            "{\"status\":\"CANCEL\",\"tradingVolume\":0.5}", message, channel));
+        verifyNoMoreInteractions(channel);
+    }
 }

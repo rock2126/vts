@@ -9,11 +9,12 @@ import java.math.BigDecimal;
  */
 @Data
 public class HedgeOrderVO {
+	private Long legId;
 
 	/**
-	 * LP 数据源编码（对应 market_datasource.code，例如 oz1）
+	 * LP 行情源编码（对应 market_quote_source.code，例如 oz1）
 	 */
-	private String datasource;
+	private String quoteSourceCode;
 
 	/**
 	 * trade-core 原始订单 ID（ExecutionReport 回调时用于对应）
@@ -34,6 +35,9 @@ public class HedgeOrderVO {
 	 * 手数（lot size）
 	 */
 	private BigDecimal qty;
+
+	/** 每手合约数量，OneZero 的 OrderQty 使用标的数量。 */
+	private Integer contractSize;
 
 	/**
 	 * 成交价格（最优报价）

@@ -6,11 +6,6 @@ spring:
     password: ${blade.datasource.test.password}
 
   rabbitmq:
-    host: 172.31.26.28
-    port: 5672
-    username: trade
-    password: 1qazse4
-    virtual-host: /
     # 手动提交消息
     listener:
       simple:

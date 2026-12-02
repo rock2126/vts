@@ -11,7 +11,7 @@ import SymbolFormTreeSelect from '@/components/Admin/Form/SymbolFormTreeSelect'
 import { getEnum } from '@/constants/enum'
 import { useEnv } from '@/context/envProvider'
 import { getSymbolCategory } from '@/services/api/common'
-import { getSymbolTree } from '@/services/api/dataSource'
+import { getSymbolTree } from '@/services/api/quoteSource'
 
 import MarketDepthFormItem from './comp/MarketDepthFormItem'
 

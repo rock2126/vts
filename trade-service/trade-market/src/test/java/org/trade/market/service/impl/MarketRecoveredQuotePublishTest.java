@@ -28,7 +28,7 @@ class MarketRecoveredQuotePublishTest {
         MarketQuotePublisher publisher = mock(MarketQuotePublisher.class);
         field(service, "bladeRedis").set(service, redis);
         field(service, "marketQuotePublisher").set(service, publisher);
-        StaticCacheInfo.dsSortMap.put(source, 1);
+        StaticCacheInfo.quoteSourcePriorityMap.put(source, 1);
         StaticCacheInfo.subscribeSymbolMap.put(key, List.of(symbol));
         StaticCacheInfo.priceTimeOnOffMap.put(symbol, true);
         StaticCacheInfo.tradeSymbolConfMap.put(symbol,
@@ -37,10 +37,10 @@ class MarketRecoveredQuotePublishTest {
             "{\"spreadConf\":{\"type\":\"float\",\"float\":{\"buy\":0,\"sell\":0}}}");
         try {
             service.sendPriceBook(book(key, symbol, "100"));
-            String previous = StaticCacheInfo.lastDsPriceMap.get(key);
+            String previous = StaticCacheInfo.latestQuoteSourcePriceMap.get(key);
             assertNotNull(previous);
             service.sendPriceBook(book(key, symbol, "102"));
-            assertEquals(previous, StaticCacheInfo.lastDsPriceMap.get(key));
+            assertEquals(previous, StaticCacheInfo.latestQuoteSourcePriceMap.get(key));
 
             // 使用明确的接收时间准备4条连续报价，第5条走完整缓存和消息发布链路。
             ((QuoteDiscardRecovery) field(service, "discardRecovery").get(service)).reset(symbol);
@@ -56,18 +56,18 @@ class MarketRecoveredQuotePublishTest {
             ArgumentCaptor<SymbolPriceDTO> price = ArgumentCaptor.forClass(SymbolPriceDTO.class);
             verify(publisher, times(2)).price(price.capture());
             assertEquals(new BigDecimal("102"), price.getValue().getPriceData().getBuy());
-            assertNotEquals(previous, StaticCacheInfo.lastDsPriceMap.get(key));
+            assertNotEquals(previous, StaticCacheInfo.latestQuoteSourcePriceMap.get(key));
             assertEquals(new BigDecimal("102"), StaticCacheInfo.filterLastSymbolBidMap.get(symbol));
         } finally {
-            StaticCacheInfo.dsSortMap.remove(source);
+            StaticCacheInfo.quoteSourcePriorityMap.remove(source);
             StaticCacheInfo.subscribeSymbolMap.remove(key);
             StaticCacheInfo.priceTimeOnOffMap.remove(symbol);
             StaticCacheInfo.tradeSymbolConfMap.remove(symbol);
             StaticCacheInfo.tradeAccountGroupConfMap.remove(symbol + "-1");
-            StaticCacheInfo.lastDsPriceMap.remove(key);
+            StaticCacheInfo.latestQuoteSourcePriceMap.remove(key);
             StaticCacheInfo.lastSymbolTimeMap.remove(symbol);
             StaticCacheInfo.lastSymbolSaveMap.remove(symbol);
-            StaticCacheInfo.symbolDsSortMap.remove(symbol);
+            StaticCacheInfo.symbolQuoteSourcePriorityMap.remove(symbol);
             StaticCacheInfo.filterLastSymbolBidMap.remove(symbol);
             StaticCacheInfo.filterSymbolBidNumMap.remove(symbol);
             BatchSavePriceCron.savePriceMap.keySet().removeIf(k -> k.startsWith(symbol + "-"));

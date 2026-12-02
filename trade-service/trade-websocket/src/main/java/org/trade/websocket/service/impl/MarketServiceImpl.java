@@ -39,8 +39,8 @@ public class MarketServiceImpl implements IMarketService {
 	public void sendPriceWs(SymbolPriceDTO symbolPriceDTO) {
 		String symbolPriceStr = JSON.toJSONString(symbolPriceDTO);
 		SymbolPriceDTO symbolPrice = JSON.parseObject(symbolPriceStr, SymbolPriceDTO.class);// 转换消息体对象
-		String dataSource = symbolPrice.getDatasource();
-		String[] dataSourceSplit = dataSource.split("-");
+		String quoteSource = symbolPrice.getQuoteSourceCode();
+		String[] quoteSourceParts = quoteSource.split("-");
 
 		// 转换 topic 消息内容值 Socket 对象
 		String topicBodyStr = SymbolService.zipTopicBody(symbolPrice);
@@ -50,7 +50,7 @@ public class MarketServiceImpl implements IMarketService {
 		String websocketTopic = null;
 		if (symbolPrice.getSymbol() != null && symbolPrice.getAccountGroupId() != null)
 			websocketTopic = String.format("/%s/symbol/%s/%s", "000000", symbolPrice.getSymbol(), symbolPrice.getAccountGroupId());
-		else  websocketTopic = String.format("/%s/symbol/%s/%s", "000000", dataSourceSplit[0], dataSourceSplit[1]);
+		else  websocketTopic = String.format("/%s/symbol/%s/%s", "000000", quoteSourceParts[0], quoteSourceParts[1]);
 
 		List<String> sessionIdList = subscribeManager.findAllSessionIdByTopic(websocketTopic);
 		if (Func.isNotEmpty(sessionIdList)) {
@@ -74,8 +74,8 @@ public class MarketServiceImpl implements IMarketService {
 		String symbolDepthStr = JSON.toJSONString(symbolDepthDTO);
 		SymbolDepthDTO symbolDepth = JSON.parseObject(symbolDepthStr, SymbolDepthDTO.class);
 
-		String dataSource = symbolDepth.getDatasource();
-		String[] dataSourceSplit = dataSource.split("-");
+		String quoteSource = symbolDepth.getQuoteSourceCode();
+		String[] quoteSourceParts = quoteSource.split("-");
 
 		// 转换 topic 消息内容值 Socket 对象
 		String topicBodyStr = DepthService.zipTopicBody(symbolDepth);
@@ -85,7 +85,7 @@ public class MarketServiceImpl implements IMarketService {
 		String websocketTopic = null;
 		if (symbolDepth.getSymbol() != null && symbolDepth.getAccountGroupId() != null)
 			websocketTopic = String.format("/%s/depth/%s/%s", "000000", symbolDepth.getSymbol(), symbolDepth.getAccountGroupId());
-		else  websocketTopic = String.format("/%s/depth/%s/%s", "000000", dataSourceSplit[0], dataSourceSplit[1]);
+		else  websocketTopic = String.format("/%s/depth/%s/%s", "000000", quoteSourceParts[0], quoteSourceParts[1]);
 
 		List<String> sessionIdList = subscribeManager.findAllSessionIdByTopic(websocketTopic);
 		if (Func.isNotEmpty(sessionIdList)) {

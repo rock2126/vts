@@ -21,9 +21,9 @@ public class SymbolPriceDTO implements Serializable {
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * 数据源
+	 * 行情源
 	 */
-	private String datasource;
+	private String quoteSourceCode;
 
 	/**
 	 * 交易品种

@@ -53,8 +53,8 @@ public class MessageSendRecordsEntity implements Serializable {
 	@Schema(description = "内容")
 	private String content;
 
-	@Schema(description = "业务线ID")
-	private String businessLine;
+	@Schema(description = "客户组ID")
+	private String clientGroupIds;
 
 	@Schema(description = "账户组ID，多个逗号隔开")
 	private String accountGroupId;
@@ -62,7 +62,7 @@ public class MessageSendRecordsEntity implements Serializable {
 	@Schema(description = "用户UID，多个逗号隔开")
 	private String userUid;
 
-	@Schema(description = "接收对象类型（ALL_USERS全部用户，BUSINESS_LINE业务线，CUSTOMER客户，ACCOUNT_TYPE账户类型）")
+	@Schema(description = "接收对象类型（ALL_USERS全部用户，CLIENT_GROUP客户组，CUSTOMER客户，ACCOUNT_TYPE账户类型）")
 	private RecipientTypeEnum recipientType;
 
 	@Schema(description = "发送类型，0短信，1邮件，2站内信")

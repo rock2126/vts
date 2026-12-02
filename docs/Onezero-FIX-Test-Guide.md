@@ -1,7 +1,7 @@
 # VTS OZ FIX 4.4 端到端测试指南
 
 **服务**: `trade-market`（port 6003）  
-**FIX 协议**: FIX 4.4 / ds-onezero-jar  
+**FIX 协议**: FIX 4.4 / quote-source-onezero  
 **测试日期**: 2026-04-15  
 **测试结论**: ✅ 全部核心用例通过
 
@@ -86,7 +86,7 @@ AUTH_HEADERS=(
 验证 LP 已连接并返回有效品种列表。
 
 ```bash
-curl -s "http://localhost:6003/tradeMarket/hedge/symbols?datasource=onezero5" \
+curl -s "http://localhost:6003/tradeMarket/hedge/symbols?quoteSourceCode=onezero5" \
   -H "Blade-Auth: bearer $TOKEN" \
   -H "Blade-Requested-With: BladeHttpRequest"
 ```
@@ -117,7 +117,7 @@ curl -s -X POST "http://localhost:6003/tradeMarket/hedge/submit" \
   -H "Content-Type: application/json" \
   -d '{
     "orderId": 9999001,
-    "datasource": "onezero5",
+    "quoteSourceCode": "onezero5",
     "symbol": "EURUSD",
     "buySell": "BUY",
     "qty": 10000,
@@ -136,7 +136,7 @@ curl -s -X POST "http://localhost:6003/tradeMarket/hedge/submit" \
 }
 ```
 
-`data` 字段为 `clOrdId`（ClOrdID Tag 11），格式为 `{datasource}-{timestamp}`。
+`data` 字段为 `clOrdId`（ClOrdID Tag 11），格式为 `{quoteSource}-{timestamp}`。
 
 ### 4.2 市价卖单（SELL Market）
 
@@ -147,7 +147,7 @@ curl -s -X POST "http://localhost:6003/tradeMarket/hedge/submit" \
   -H "Content-Type: application/json" \
   -d '{
     "orderId": 9999002,
-    "datasource": "onezero5",
+    "quoteSourceCode": "onezero5",
     "symbol": "EURUSD",
     "buySell": "SELL",
     "qty": 10000,
@@ -164,7 +164,7 @@ curl -s -X POST "http://localhost:6003/tradeMarket/hedge/submit" \
   -H "Content-Type: application/json" \
   -d '{
     "orderId": 9999003,
-    "datasource": "onezero5",
+    "quoteSourceCode": "onezero5",
     "symbol": "EURUSD",
     "buySell": "BUY",
     "qty": 10000,
@@ -190,7 +190,7 @@ docker logs trade-market 2>&1 | grep -E "ExecutionReport|NewOrderSingle|HedgeRes
 INFO  StreamInitiator       : OneZero [onezero5] NewOrderSingle sent: clOrdId=onezero5-xxx symbol=EURUSD side=BUY qty=10000 ordType=MARKET price=null
 INFO  StreamInitiator       : OneZero [onezero5] ExecutionReport: clOrdId=onezero5-xxx lpOrderId=279524 execType=A ordStatus=A execPrice=null
 INFO  StreamInitiator       : OneZero [onezero5] ExecutionReport: clOrdId=onezero5-xxx lpOrderId=279524 execType=F ordStatus=2 execPrice=1.12353
-INFO  LpResultListenerImpl  : HedgeResultListener: orderId=9999001 lpOrderId=279524 clOrdId=onezero5-xxx status=2 execPrice=1.12353 reject=null datasource=onezero5
+INFO  LpResultListenerImpl  : HedgeResultListener: orderId=9999001 lpOrderId=279524 clOrdId=onezero5-xxx status=2 execPrice=1.12353 reject=null quoteSourceCode=onezero5
 ```
 
 **限价单挂单流程（`price != null`）**：
@@ -229,7 +229,7 @@ curl -s -X POST "http://localhost:6003/tradeMarket/hedge/cancel" \
   -H "Blade-Requested-With: BladeHttpRequest" \
   -H "Content-Type: application/json" \
   -d "{
-    \"datasource\": \"onezero5\",
+    \"quoteSourceCode\": \"onezero5\",
     \"orderId\": 9999003,
     \"clOrdId\": \"$CLORD_ID\"
   }"
@@ -250,7 +250,7 @@ curl -s -X POST "http://localhost:6003/tradeMarket/hedge/cancel" \
 
 ```
 INFO  StreamInitiator      : OneZero [onezero5] ExecutionReport: clOrdId=xxx lpOrderId=279528 execType=4 ordStatus=4 execPrice=null
-INFO  LpResultListenerImpl : HedgeResultListener: orderId=9999003 lpOrderId=279528 ... status=3 execPrice=null reject=Failed to fill any volume from liquidity sources. datasource=onezero5
+INFO  LpResultListenerImpl : HedgeResultListener: orderId=9999003 lpOrderId=279528 ... status=3 execPrice=null reject=Failed to fill any volume from liquidity sources. quoteSourceCode=onezero5
 ```
 
 **LP 拒绝撤单日志**（OrderCancelReject / 35=9，订单已成交或不存在）：
@@ -357,7 +357,7 @@ echo "[1] Token OK"
 
 # 2. 查询品种列表
 echo "[2] 查询 LP 品种列表..."
-SYMBOLS=$(curl -s "http://localhost:6003/tradeMarket/hedge/symbols?datasource=onezero5" \
+SYMBOLS=$(curl -s "http://localhost:6003/tradeMarket/hedge/symbols?quoteSourceCode=onezero5" \
   -H "Blade-Auth: bearer $TOKEN" \
   -H "Blade-Requested-With: BladeHttpRequest")
 echo "[2] Symbols: $SYMBOLS"
@@ -369,7 +369,7 @@ RESP=$(curl -s -X POST "http://localhost:6003/tradeMarket/hedge/submit" \
   -H "Blade-Auth: bearer $TOKEN" \
   -H "Blade-Requested-With: BladeHttpRequest" \
   -H "Content-Type: application/json" \
-  -d "{\"orderId\": $ORDER_ID, \"datasource\": \"onezero5\", \"symbol\": \"EURUSD\", \"buySell\": \"BUY\", \"qty\": 10000, \"price\": null}")
+  -d "{\"orderId\": $ORDER_ID, \"quoteSourceCode\": \"onezero5\", \"symbol\": \"EURUSD\", \"buySell\": \"BUY\", \"qty\": 10000, \"price\": null}")
 echo "[3] Response: $RESP"
 CLORD=$(echo $RESP | python3 -c "import sys,json; print(json.load(sys.stdin).get('data',''))")
 echo "[3] clOrdId: $CLORD"
@@ -428,7 +428,7 @@ echo "=== Test Complete ==="
 INFO  StreamInitiator         : OneZero [onezero5] NewOrderSingle sent: clOrdId=onezero5-1776229689577 symbol=EURUSD side=BUY qty=10000 ordType=MARKET price=null
 INFO  StreamInitiator         : OneZero [onezero5] ExecutionReport: clOrdId=onezero5-1776229689577 lpOrderId=279572 execType=A ordStatus=A execPrice=null
 INFO  StreamInitiator         : OneZero [onezero5] ExecutionReport: clOrdId=onezero5-1776229689577 lpOrderId=279572 execType=F ordStatus=2 execPrice=1.12356
-INFO  LpResultListenerImpl    : LpResultListener: orderId=9992001 lpOrderId=279572 clOrdId=onezero5-1776229689577 status=2 execPrice=1.12356 reject=null datasource=onezero5
+INFO  LpResultListenerImpl    : LpResultListener: orderId=9992001 lpOrderId=279572 clOrdId=onezero5-1776229689577 status=2 execPrice=1.12356 reject=null quoteSourceCode=onezero5
 ```
 
 ### TC-03: SELL EURUSD 10000 市价成交
@@ -437,7 +437,7 @@ INFO  LpResultListenerImpl    : LpResultListener: orderId=9992001 lpOrderId=2795
 INFO  StreamInitiator         : OneZero [onezero5] NewOrderSingle sent: clOrdId=onezero5-1776229689578 symbol=EURUSD side=SELL qty=10000 ordType=MARKET price=null
 INFO  StreamInitiator         : OneZero [onezero5] ExecutionReport: clOrdId=onezero5-1776229689578 lpOrderId=279573 execType=A ordStatus=A execPrice=null
 INFO  StreamInitiator         : OneZero [onezero5] ExecutionReport: clOrdId=onezero5-1776229689578 lpOrderId=279573 execType=F ordStatus=2 execPrice=1.12354
-INFO  LpResultListenerImpl    : LpResultListener: orderId=9992002 lpOrderId=279573 clOrdId=onezero5-1776229689578 status=2 execPrice=1.12354 reject=null datasource=onezero5
+INFO  LpResultListenerImpl    : LpResultListener: orderId=9992002 lpOrderId=279573 clOrdId=onezero5-1776229689578 status=2 execPrice=1.12354 reject=null quoteSourceCode=onezero5
 ```
 
 ### TC-04: BUY EURUSD Limit@1.10000（限价挂单，停在PendingNew）
@@ -455,7 +455,7 @@ INFO  StreamInitiator         : OneZero [onezero5] ExecutionReport: clOrdId=onez
 ```
 INFO  StreamInitiator      : OneZero [onezero5] OrderCancelRequest sent: origClOrdId=onezero5-1776229689579 orderId=9992003
 INFO  StreamInitiator      : OneZero [onezero5] ExecutionReport: clOrdId=onezero5-1776229689579 lpOrderId=279574 execType=4 ordStatus=4 execPrice=null
-INFO  LpResultListenerImpl : LpResultListener: orderId=9992003 lpOrderId=279574 clOrdId=onezero5-1776229689579 status=3 execPrice=null reject=Failed to fill any volume from liquidity sources. datasource=onezero5
+INFO  LpResultListenerImpl : LpResultListener: orderId=9992003 lpOrderId=279574 clOrdId=onezero5-1776229689579 status=3 execPrice=null reject=Failed to fill any volume from liquidity sources. quoteSourceCode=onezero5
 ```
 
 ### TC-06: 撤单（已成交订单 → CancelReject, skip callback）
@@ -482,7 +482,7 @@ WARN  StreamInitiator  : OneZero [onezero5] OrderCancelReject: no active orderId
 INFO  StreamInitiator         : OneZero [onezero5] NewOrderSingle sent: clOrdId=onezero5-1776229689583 symbol=GBPUSD side=BUY qty=10000 ordType=MARKET price=null
 INFO  StreamInitiator         : OneZero [onezero5] ExecutionReport: clOrdId=onezero5-1776229689583 lpOrderId=279575 execType=A ordStatus=A execPrice=null
 INFO  StreamInitiator         : OneZero [onezero5] ExecutionReport: clOrdId=onezero5-1776229689583 lpOrderId=279575 execType=F ordStatus=2 execPrice=1.9099
-INFO  LpResultListenerImpl    : LpResultListener: orderId=9992008 lpOrderId=279575 clOrdId=onezero5-1776229689583 status=2 execPrice=1.9099 reject=null datasource=onezero5
+INFO  LpResultListenerImpl    : LpResultListener: orderId=9992008 lpOrderId=279575 clOrdId=onezero5-1776229689583 status=2 execPrice=1.9099 reject=null quoteSourceCode=onezero5
 ```
 
 ---

@@ -176,7 +176,7 @@ class KlineWriterTest {
         history = new SqlSessionTemplate(new SqlSessionFactoryBuilder().build(configuration)).getMapper(org.trade.market.mapper.KlineHistoryMapper.class);
         var props = new org.trade.market.history.Mt5HistoryProperties();
         var route = new org.trade.market.history.Mt5HistoryProperties.Route();
-        route.setSymbol("EURUSD");route.setDatasource("test");route.setSourceSymbol("EURUSD");
+        route.setSymbol("EURUSD");route.setQuoteSourceCode("test");route.setSourceSymbol("EURUSD");
         route.setTimestampZone("UTC");route.setCalendarZone("UTC");route.setFrom("1970-01-01T00:00:00Z");
         props.setRoutes(List.of(route));writer.configureHistory(props, history);
         history.initialize("EURUSD", "source", 0, 180000, "UTC");

@@ -75,10 +75,10 @@
     </select>
 
 
-    <select id="userListByBusinessLine" resultMap="userResultMap">
+    <select id="userListByClientGroup" resultMap="userResultMap">
         select u.* from
         crm_client c left join blade_user u on u.id=c.id
-        where c.client_group_id=#{businessLine}
+        where c.client_group_id=#{clientGroupIds}
     </select>
     <select id="userListByAccountType" resultMap="userResultMap">
         select u.* from

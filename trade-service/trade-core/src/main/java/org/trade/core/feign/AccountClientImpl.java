@@ -18,6 +18,7 @@ import org.springblade.common.constant.RedisKey;
 import org.trade.core.entity.AccountEntity;
 import org.trade.core.enums.AccountStatus;
 import org.trade.core.service.IAccountService;
+import org.trade.core.service.FirstDepositRewardPostingService;
 import org.trade.core.service.PaymentPostingService;
 import org.trade.core.serviceUtils.ICacheService;
 import org.trade.core.vo.AccountUnsealSocialVO;
@@ -43,6 +44,15 @@ public class AccountClientImpl implements IAccountClient {
 	private BladeRedis bladeRedis;
 	@Autowired
 	private PaymentPostingService paymentPostingService;
+
+	@Autowired
+	private FirstDepositRewardPostingService firstDepositRewards;
+
+	@Override
+	public R<Boolean> settleFirstDepositReward(Long detailId) {
+		firstDepositRewards.post(detailId);
+		return R.data(true);
+	}
 
 	/**
 	 * 支付账户金额

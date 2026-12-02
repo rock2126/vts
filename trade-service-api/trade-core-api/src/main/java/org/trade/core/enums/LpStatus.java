@@ -15,7 +15,10 @@ public enum LpStatus {
 	SENT(1,    "已发送"),
 	FILLED(2,  "已成交"),
 	REJECTED(3,"被拒绝"),
-	PARTIAL(4, "部分成交");
+	PARTIAL(4, "部分成交"),
+	CANCELED(6, "已撤销或过期"),
+	UNCONFIRMED(7, "发送结果待核对"),
+	PARTIAL_CLOSED(8, "部分成交后余量已撤销");
 
 	/** 编码 */
 	@EnumValue

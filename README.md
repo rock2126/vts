@@ -47,7 +47,7 @@ vts-projects/
 │   ├── trade-listener       # 事件监听（9009）
 │   └── trade-activity       # 活动服务（9010）
 ├── trade-service-api/       # 交易服务 API 定义
-├── trade-datasource-jar/    # 数据源适配器（Binance/MT5/PrimeXM）
+├── trade-quote-source-plugins/    # 行情源适配器（Binance/MT5/PrimeXM）
 ├── vts-agent-client/        # 代理商前端
 ├── vts-crm-manager/         # 管理后台前端
 └── vts-client/              # 用户客户端前端
@@ -76,7 +76,7 @@ make quick
 编译顺序（`make all` 自动处理）：
 ```
 1. bladex-framework  →  2. blade-common  →  3. blade-service-api
-→  4. trade-service-api  →  5. trade-datasource-jar
+→  4. trade-service-api  →  5. trade-quote-source-plugins
 →  6. blade-service  →  7. trade-service
 ```
 

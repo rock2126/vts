@@ -78,7 +78,7 @@ interface IProps<T, U> extends EditableProTableProps<T, U> {
   /** @name 渲染自定义拖动排序把手的函数 如配置了 dragSortKey 但未配置此参数，则使用默认把手图标 */
   dragSortHandlerRender?: (rowData: T, idx: number) => React.ReactNode
   /** @name 拖动排序完成回调 */
-  onDragSortEnd?: (beforeIndex: number, afterIndex: number, newDataSource: T[]) => Promise<void> | void
+  onDragSortEnd?: (beforeIndex: number, afterIndex: number, newQuoteSource: T[]) => Promise<void> | void
   /**使用表单模式管理拖拽数据 */
   useFormMode?: boolean
   /** 获取正在编辑的key */
@@ -145,7 +145,7 @@ const EditableTable = <T extends Record<string, any>, U extends ParamsType>(
   ref: React.Ref<EditDragSortTableRef>
 ) => {
   const [editableKeys, setEditableRowKeys] = useState<React.Key[]>([])
-  const [dataSource, setDataSource] = useState<readonly T[]>([])
+  const [rows, setRows] = useState<readonly T[]>([])
   const editorFormRef = useRef<EditableFormInstance<T>>()
   const [currentRow, setCurrentRow] = useState<any>(undefined) // 点击编辑保存当前行数据
   const formRef = useRef<ProFormInstance>()
@@ -155,16 +155,16 @@ const EditableTable = <T extends Record<string, any>, U extends ParamsType>(
 
   useEffect(() => {
     if (initialValue?.length) {
-      setDataSource(initialValue)
+      setRows(initialValue)
     }
   }, [initialValue])
 
   const handleDeleteConfirm = (record: T) => {
-    const tableDataSource = form?.getFieldValue(name) || []
+    const tableQuoteSource = form?.getFieldValue(name) || []
     // 注意：这个需要通过外部的form来接管状态
     form?.setFieldValue(
       name,
-      tableDataSource.filter((item: any) => item?.id !== record?.id)
+      tableQuoteSource.filter((item: any) => item?.id !== record?.id)
     )
   }
 
@@ -351,7 +351,7 @@ const EditableTable = <T extends Record<string, any>, U extends ParamsType>(
 
   // 使用自定义hooks获取拖拽相关组件的components集合
   const { components, DndContext } = useDragSort<T>({
-    dataSource: useFormMode ? [] : dataSource?.slice(),
+    dataSource: useFormMode ? [] : rows?.slice(),
     dragSortKey,
     onDragSortEnd,
     components: {},
@@ -364,7 +364,7 @@ const EditableTable = <T extends Record<string, any>, U extends ParamsType>(
   })
 
   const wrapOnload = async (ds: T[]) => {
-    setDataSource(ds)
+    setRows(ds)
   }
 
   const renderTable = useMemo(() => {
@@ -385,7 +385,7 @@ const EditableTable = <T extends Record<string, any>, U extends ParamsType>(
         // value: [],
         // onChange	dataSource 修改时触发，删除和修改都会触发，如果设置了 value，Table 会成为一个受控组件。
         // value={dataSource}
-        // onChange={setDataSource}
+        // onChange={setQuoteSource}
         actionRef={actionRef}
         formRef={formRef}
         bordered

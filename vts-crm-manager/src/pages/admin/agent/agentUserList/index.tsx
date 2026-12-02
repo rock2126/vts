@@ -28,7 +28,7 @@ export default function List() {
   const commissionRecordModalRef = useRef<any>(null)
   const addAgentModalFormRef = useRef<any>(null)
   const [expandedRowKeys, setExpandedRowKeys] = useState([])
-  const [dataSource, setDataSource] = useState<AgentUser.AgentUserPageListItem[]>([])
+  const [rows, setRows] = useState<AgentUser.AgentUserPageListItem[]>([])
   const [currentExpandRow, setCurrentExpandRow] = useState<AgentUser.AgentUserPageListItem>({})
   const [params, setParams] = useState<any>({})
   const isSmallScreen = breakPoint === 'xl'
@@ -127,7 +127,7 @@ export default function List() {
       if (children.length > 0) {
         console.log('children', children)
         const newData = updateTreeNodeChildren(
-          dataSource,
+          rows,
           { id: params.userId },
           children.map((item) => {
             if (item.hasChildren) {
@@ -138,13 +138,13 @@ export default function List() {
           })
         )
         console.log('newData', newData)
-        setDataSource(newData)
+        setRows(newData)
       }
     }
   })
 
   useEffect(() => {
-    setDataSource(
+    setRows(
       records.map((item) => {
         if (item.hasChildren) {
           // 空文件夹-行渲染一个展开按钮
@@ -237,7 +237,7 @@ export default function List() {
         //     })
         //   }
         // }}
-        dataSource={dataSource}
+        dataSource={rows}
         getInstance={(instance) => (instanceRef.current = instance)}
         beforeSearchSubmit={(params: any) => {
           setParams(params)

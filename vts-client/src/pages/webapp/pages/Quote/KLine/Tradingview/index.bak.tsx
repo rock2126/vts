@@ -28,8 +28,8 @@ const TradingViewComp = ({ style }: IProps) => {
 
   const symbol = trade.activeSymbolName
   const symbolInfo = trade.symbolListAll.find((item) => item.symbol === symbol)
-  const dataSourceCode = symbolInfo?.dataSourceCode
-  const dataSourceSymbol = symbolInfo?.dataSourceSymbol
+  const quoteSourceCode = symbolInfo?.quoteSourceCode
+  const quoteSourceSymbol = symbolInfo?.quoteSourceSymbol
   const accountGroupId = trade.currentAccountInfo.accountGroupId
 
   const token = STORAGE_GET_TOKEN()
@@ -41,7 +41,7 @@ const TradingViewComp = ({ style }: IProps) => {
       : '' // 网络图片地址 水印图片尺寸大小 522 × 146
   // const klineUrl = `${
   //   ENV.tradingViewUrl
-  // }?locale=${getTradingViewLng()}&symbolName=${symbol}&dataSourceCode=${dataSourceCode}&dataSourceSymbol=${dataSourceSymbol}&colorType=${
+  // }?locale=${getTradingViewLng()}&symbolName=${symbol}&quoteSourceCode=${quoteSourceCode}&quoteSourceSymbol=${quoteSourceSymbol}&colorType=${
   //   theme.direction + 1
   // }&accountGroupId=${accountGroupId}&token=${token}&hideWatermarkLogo=1&watermarkLogoUrl=${watermarkLogoUrl}`
 

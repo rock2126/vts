@@ -27,10 +27,6 @@ public class TopicDefaultLicense implements ApplicationRunner {
 				MqttUtil.getRealTopic(TopicServiceConst.TOPIC_NOTICE, ""),
 				// 监听指定频道订阅主题
 				MqttUtil.getRealTopic(TopicServiceConst.TOPIC_DIRECTED, ""),
-				// 监听行情数据订阅主题
-				MqttUtil.getRealTopic(TopicServiceConst.TOPIC_SYMBOL, ""),
-				// 监听行情深度数据订阅主题
-				MqttUtil.getRealTopic(TopicServiceConst.TOPIC_DEPTH, ""),
 				// 监听交易数据订阅主题
 				MqttUtil.getRealTopic(TopicServiceConst.TOPIC_TRADE, ""),
 				//业务点对点用户发送

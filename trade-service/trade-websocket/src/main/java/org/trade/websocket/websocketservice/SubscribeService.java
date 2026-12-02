@@ -81,7 +81,7 @@ public class SubscribeService implements ISocketService {
 			return true;
 		}
 
-		// TODO 验证dataSource和symbol是否存在
+		// TODO 验证行情源代码和品种是否存在
 
 		// 获取到session 会话信息
 		Session session = sessionManager.findBySessionId(Session.buildId(data.getChannel()));

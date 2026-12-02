@@ -158,9 +158,9 @@ public class UserClient implements IUserClient {
 	}
 
 	@Override
-	@PostMapping(USER_LIST_BY_BUSIN)
-	public R<List<User>> userListByBusinessLine(String businessLine) {
-		return R.data(service.userListByBusinessLine(businessLine));
+	@PostMapping(USER_LIST_BY_CLIENT_GROUP)
+	public R<List<User>> userListByClientGroup(String clientGroupIds) {
+		return R.data(service.userListByClientGroup(clientGroupIds));
 	}
 
 	@Override

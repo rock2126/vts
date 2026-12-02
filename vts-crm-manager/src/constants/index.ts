@@ -7,10 +7,10 @@ export const ICONFONT_URL =
   process.env.NODE_ENV === 'development' ? '//at.alicdn.com/t/c/font_4512169_dlneaa140v.js' : '/iconfont/iconfont.js'
 
 // 默认首页地址
-export const DEFAULT_HOME_PAGE = '/datasources/list'
+export const DEFAULT_HOME_PAGE = '/quote-sources/list'
 
 // 首页
-export const KEY_HOME_PAGE = NAMESPACE + '_' + 'home_path'
+export const KEY_HOME_PAGE = NAMESPACE + '_' + 'home_path_v6'
 
 // 本地存储-用户信息-键
 export const KEY_TOKEN = NAMESPACE + '_' + 'token'
@@ -26,12 +26,12 @@ export const KEY_TEMP_LNG = NAMESPACE + '_' + 'temp_lang'
 export const KEY_LOCATION_INFO = NAMESPACE + '_' + 'location_info'
 
 // 打开的菜单路径
-export const KEY_OPEN_MENU_LIST = NAMESPACE + '_' + 'open_menu_list'
-export const KEY_ACTIVE_MENU_PATH = NAMESPACE + '_' + 'active_menu_path'
+export const KEY_OPEN_MENU_LIST = NAMESPACE + '_' + 'open_menu_list_v6'
+export const KEY_ACTIVE_MENU_PATH = NAMESPACE + '_' + 'active_menu_path_v6'
 
 // 菜单按钮权限
-export const KEY_MENU = NAMESPACE + '_' + 'menu'
-export const KEY_MENU_BUTTON = NAMESPACE + '_' + 'menu_button'
+export const KEY_MENU = NAMESPACE + '_' + 'menu_v6'
+export const KEY_MENU_BUTTON = NAMESPACE + '_' + 'menu_button_v6'
 
 // 当前切换的主题色
 export const KEY_THEME = NAMESPACE + '_' + 'theme'

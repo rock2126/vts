@@ -35,11 +35,11 @@ export type IReadyState =
 export type SymbolWSItem = {
   accountGroupId?: any
   symbol: string
-  dataSourceCode?: any
+  quoteSourceCode?: any
 }
 export type SymbolWSItemSemi = {
   symbol: string
-  dataSourceCode?: string
+  quoteSourceCode?: string
 }
 
 // 禁用 MobX 严格模式
@@ -172,8 +172,8 @@ class WSStore {
         // 增量更新行情
         runInAction(() => {
           if (data && data.size) {
-            data.forEach((item: IQuoteItem, dataSourceKey: string) => {
-              this.quotes.set(dataSourceKey, item)
+            data.forEach((item: IQuoteItem, quoteKey: string) => {
+              this.quotes.set(quoteKey, item)
             })
             // 更新k线数据
             klineStore.updateKlineData(this.quotes)
@@ -183,8 +183,8 @@ class WSStore {
       case 'DEPTH_RES':
         // 更新深度
         if (data && data.size) {
-          data.forEach((item: IDepth, dataSourceKey: string) => {
-            this.depth.set(dataSourceKey, item)
+          data.forEach((item: IDepth, quoteKey: string) => {
+            this.depth.set(quoteKey, item)
           })
         }
         break
@@ -501,7 +501,7 @@ class WSStore {
     const symbolMap = trade.symbolMapAll
     const symbolSemis = symbols.map((symbol) => ({
       symbol,
-      dataSourceCode: symbolMap?.[symbol]?.dataSourceCode
+      quoteSourceCode: symbolMap?.[symbol]?.quoteSourceCode
     })) as SymbolWSItemSemi[]
 
     const accountGroupId = _accountGroupId || trade.currentAccountInfo.accountGroupId
@@ -525,16 +525,16 @@ class WSStore {
 
   /** 符号转字符串(唯一识别) */
   symbolToString = (symbol: SymbolWSItem) => {
-    // 如果 accountGroupId 存在，则使用 accountGroupId，否则使用 dataSourceCode
-    return symbol.accountGroupId ? `${symbol.symbol}-${symbol.accountGroupId}` : `${symbol.symbol}-${symbol.dataSourceCode}`
+    // 如果 accountGroupId 存在，则使用 accountGroupId，否则使用 quoteSourceCode
+    return symbol.accountGroupId ? `${symbol.symbol}-${symbol.accountGroupId}` : `${symbol.symbol}-${symbol.quoteSourceCode}`
   }
 
   stringToSymbol = (str: string) => {
-    const [symbol, accountGroupId, dataSourceCode] = str.split('-')
+    const [symbol, accountGroupId, quoteSourceCode] = str.split('-')
     return {
       symbol: symbol === 'undefined' ? undefined : symbol,
       accountGroupId: accountGroupId === 'undefined' ? undefined : accountGroupId,
-      dataSourceCode: dataSourceCode === 'undefined' ? undefined : dataSourceCode
+      quoteSourceCode: quoteSourceCode === 'undefined' ? undefined : quoteSourceCode
     }
   }
 

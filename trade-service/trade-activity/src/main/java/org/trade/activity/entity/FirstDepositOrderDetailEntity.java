@@ -69,6 +69,10 @@ public class FirstDepositOrderDetailEntity {
 	@Schema(description = "交易订单号")
 	private String tradeOrderNo;
 
+	@Schema(description = "平仓委托单ID")
+	@JsonSerialize(using = ToStringSerializer.class)
+	private Long closeOrderId;
+
 	@Schema(description = "活动订单号")
 	private String activityOrderNo;
 

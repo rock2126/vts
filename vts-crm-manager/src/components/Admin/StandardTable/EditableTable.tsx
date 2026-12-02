@@ -128,7 +128,7 @@ const EditableTable = <T extends Record<string, any>, U extends ParamsType>(
   ref: React.Ref<EditableTableRef>
 ) => {
   const [editableKeys, setEditableRowKeys] = useState<React.Key[]>([])
-  const [dataSource, setDataSource] = useState<readonly T[]>([])
+  const [rows, setRows] = useState<readonly T[]>([])
   const editorFormRef = useRef<EditableFormInstance<T>>()
   const [currentRow, setCurrentRow] = useState<any>(undefined) // 点击编辑保存当前行数据
   const formRef = useRef<ProFormInstance>()
@@ -137,16 +137,16 @@ const EditableTable = <T extends Record<string, any>, U extends ParamsType>(
 
   useEffect(() => {
     if (initialValue?.length) {
-      setDataSource(initialValue)
+      setRows(initialValue)
     }
   }, [initialValue])
 
   const handleDeleteConfirm = (record: T) => {
-    const tableDataSource = form?.getFieldValue(name) || []
+    const tableQuoteSource = form?.getFieldValue(name) || []
     // 注意：这个需要通过外部的form来接管状态
     form?.setFieldValue(
       name,
-      tableDataSource.filter((item: any) => item?.id !== record?.id)
+      tableQuoteSource.filter((item: any) => item?.id !== record?.id)
     )
   }
 
@@ -332,7 +332,7 @@ const EditableTable = <T extends Record<string, any>, U extends ParamsType>(
         // value: [],
         // onChange	dataSource 修改时触发，删除和修改都会触发，如果设置了 value，Table 会成为一个受控组件。
         // value={dataSource}
-        // onChange={setDataSource}
+        // onChange={setQuoteSource}
         bordered
         // table 所有的 form，带了一些表格特有的操作
         editableFormRef={editorFormRef}

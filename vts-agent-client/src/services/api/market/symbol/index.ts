@@ -28,9 +28,9 @@ export async function getSymbolPriceList(params?: API.PageParam & { priceValueId
 }
 
 // 单个接口获取品种高开低收信息
-export async function getSymbolPriceInfo(params: { dataSourceCode: any; dataSourceSymbol: any }) {
+export async function getSymbolPriceInfo(params: { quoteSourceCode: any; quoteSourceSymbol: any }) {
   return request<API.Response<Account.SymbolNewTicker>>(
-    `/api/trade-market/marketApi/public/symbol/newTicker/${params.dataSourceCode}/${params.dataSourceSymbol}`,
+    `/api/trade-market/marketApi/public/symbol/newTicker/${params.quoteSourceCode}/${params.quoteSourceSymbol}`,
     {
       method: 'GET',
       params

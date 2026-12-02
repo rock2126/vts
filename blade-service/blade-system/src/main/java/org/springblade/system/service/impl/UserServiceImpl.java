@@ -449,8 +449,8 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User> implement
 	}
 
 	@Override
-	public List<User> userListByBusinessLine(String businessLine) {
-		return baseMapper.userListByBusinessLine(businessLine);
+	public List<User> userListByClientGroup(String clientGroupIds) {
+		return baseMapper.userListByClientGroup(clientGroupIds);
 	}
 
 	@Override

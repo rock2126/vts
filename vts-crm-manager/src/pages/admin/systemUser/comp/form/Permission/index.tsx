@@ -6,8 +6,9 @@ import { forwardRef, useEffect, useImperativeHandle, useState } from 'react'
 import PermissionTree from '@/components/Admin/Form/PermissionTree'
 import ProFormSelect from '@/components/Admin/Form/ProFormSelect'
 import { getPresetsPermissions } from '@/services/api/common'
-import { getClientGroupList } from '@/services/api/crm/customerGroup'
+import { getClientGroupList } from '@/services/api/crm/clientGroup'
 import { getRoleTree } from '@/services/api/crm/manager'
+import { presentPermissionTree } from '@/utils/permissionPresentation'
 import { flatTreeData } from '@/utils/tree'
 
 type IProps = {
@@ -17,7 +18,7 @@ type IProps = {
   initialValues?: any
 }
 
-function formatPerssionsData(originalData: any) {
+function formatPresetPermissions(originalData: any) {
   const result: any = []
   const groupedData: any = {}
 
@@ -64,15 +65,15 @@ export default forwardRef(({ style, onFieldsChange, onValuesChange, initialValue
 
   const { run: queryPresetsPermissions, data: presetsPermissionsRes } = useRequest(getPresetsPermissions, { manual: true })
   const presetsPermissionsData = presetsPermissionsRes?.data || []
-  const perssionsData = formatPerssionsData(presetsPermissionsData)
+  const presetPermissionGroups = formatPresetPermissions(presetsPermissionsData)
 
-  const permissionTreeData = data?.data?.[1]?.children || [] // 第二条是功能权限树
+  const permissionTreeData = presentPermissionTree(data?.data?.[1]?.children || [], (id) => intl.formatMessage({ id }))
   const flatPermissionTreeData = flatTreeData(permissionTreeData, 'id') // 拍平树结构
 
   const roleList = (data?.data?.[0]?.children || []).map((item) => {
     // 根据角色预设权限
-    const seniorAlias = (perssionsData.find((item: any) => item.key === 'senior')?.children || []).map((v: any) => v.key) || [] // 字典配置的权限别名预设
-    const ordinaryAlias = (perssionsData.find((item: any) => item.key === 'ordinary')?.children || []).map((v: any) => v.key) || [] // 字典配置的权限别名预设
+    const seniorAlias = (presetPermissionGroups.find((item: any) => item.key === 'senior')?.children || []).map((v: any) => v.key) || [] // 字典配置的权限别名预设
+    const ordinaryAlias = (presetPermissionGroups.find((item: any) => item.key === 'ordinary')?.children || []).map((v: any) => v.key) || [] // 字典配置的权限别名预设
 
     const presetsPermissions =
       {

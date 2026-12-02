@@ -11,11 +11,11 @@ import java.io.Serializable;
 public class MarketConnectInfo implements Serializable {
 	private static final long serialVersionUID = 1L;
 
-	/** 数据源Id */
+	/** 行情源Id */
 	private Long id;
 
-	/** 数据源code */
-	private String datasource;
+	/** 行情源code */
+	private String quoteSourceCode;
 
 	/** 访问地址 */
 	private String host;

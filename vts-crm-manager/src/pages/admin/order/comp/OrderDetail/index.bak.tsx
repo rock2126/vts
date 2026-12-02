@@ -159,7 +159,7 @@ function Detail({ type }: IProps) {
                         // 按需订阅品种行情
                         if (info?.symbol) {
                           ws.batchSubscribeSymbol({
-                            list: [{ dataSourceCode: info?.dataSourceCode, symbol: info?.symbol }]
+                            list: [{ quoteSourceCode: info?.quoteSourceCode, symbol: info?.symbol }]
                           })
                         }
                       }}

@@ -7,7 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
 import org.trade.market.entity.SymbolKlineEntity;
 import org.trade.market.enums.KlineTypeEnum;
-import org.trade.market.service.IDatasourceService;
+import org.trade.market.service.IQuoteSourceService;
 import org.trade.market.service.ISymbolKlineService;
 import org.trade.market.vo.SymbolNewTickerVO;
 
@@ -25,16 +25,16 @@ public class InitConfig {
 	@Autowired
 	private BladeRedis bladeRedis;
 	@Autowired
-	private IDatasourceService datasourceService;
+	private IQuoteSourceService quoteSourceService;
 	@Autowired
 	private ISymbolKlineService symbolKlineService;
 
 	@PostConstruct
 	public void init() {
 		// 初始化行情源
-		datasourceService.clearOrUpdateRedisDatasource();
+		quoteSourceService.clearOrUpdateRedisQuoteSource();
 		// 初始化行情源订阅交易品种行情信息
-		datasourceService.clearOrUpdateRedisDsSubSymbol();
+		quoteSourceService.refreshQuoteSourceSubscriptions();
 	}
 
 	/**

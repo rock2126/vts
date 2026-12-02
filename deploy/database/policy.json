@@ -50,10 +50,13 @@
       "blade_tenant_package",
       "blade_top_menu",
       "blade_top_menu_setting",
+      "blade_user",
+      "blade_user_dept",
       "crm_client_group",
-      "market_data_source",
-      "market_datasource",
-      "market_datasource_sub_alias",
+      "crm_manager",
+      "market_quote_provider",
+      "market_quote_source",
+      "market_quote_source_sub_alias",
       "market_symbol",
       "payment_channel_config",
       "payment_channel_language",
@@ -65,9 +68,7 @@
       "trade_symbol_conf",
       "trade_symbol_group",
       "trade_symbols",
-      "vts_website",
-      "blade_user",
-      "blade_user_dept"
+      "vts_website"
     ],
     "xxl-job-v2.4.1": [
       "xxl_job_group",
@@ -91,7 +92,7 @@
       "secret_key",
       "app_id"
     ],
-    "bladex.market_datasource": [
+    "bladex.market_quote_source": [
       "conf_info"
     ],
     "bladex.payment_channel_config": [
@@ -133,7 +134,7 @@
     ]
   },
   "reset_columns": {
-    "bladex.market_datasource": {
+    "bladex.market_quote_source": {
       "connect_status": "0",
       "last_connect_time": null
     },
@@ -188,7 +189,8 @@
   "exclude_reason": "Customers, accounts, orders, money, logs, tokens, attachments, live sessions and progress cursors are runtime data; schemas are retained, rows are not initial configuration.",
   "seed_filters": {
     "bladex.blade_user": "id IN (1123598821738675201,1123598821738675203)",
-    "bladex.blade_user_dept": "user_id IN (1123598821738675201,1123598821738675203)"
+    "bladex.blade_user_dept": "user_id IN (1123598821738675201,1123598821738675203)",
+    "bladex.crm_manager": "id IN (1123598821738675201,1123598821738675203)"
   },
   "runtime_tables": {
     "bladex": [
@@ -253,6 +255,7 @@
       "ACT_RU_TASK",
       "ACT_RU_TIMER_JOB",
       "ACT_RU_VARIABLE",
+      "activity_first_deposit_credit",
       "activity_first_deposit_order",
       "activity_first_deposit_order_detail",
       "blade_attach",
@@ -278,7 +281,6 @@
       "crm_bank_card",
       "crm_client",
       "crm_kyc_auth",
-      "crm_manager",
       "follow_follower",
       "follow_follower_orders",
       "follow_follower_record",
@@ -321,7 +323,11 @@
       "trade_payment_posting",
       "trade_records",
       "trade_websocket_client_info",
-      "view_symbol_path"
+      "view_symbol_path",
+      "trade_hedge_fill",
+      "trade_hedge_lot",
+      "trade_hedge_allocation",
+      "trade_hedge_leg"
     ],
     "xxl-job-v2.4.1": [
       "xxl_job_log",
@@ -334,10 +340,6 @@
     {
       "version": "20261201-kline-tick-bounds",
       "file": "../../sql/20261201_kline_tick_bounds.sql"
-    },
-    {
-      "version": "20261201-admin-manager-menu-links",
-      "file": "../../sql/20261201_admin_manager_menu_links.sql"
     },
     {
       "version": "20261201-kline-sunday-week",
@@ -354,6 +356,28 @@
     {
       "version": "20261202-admin-all-menu-permissions",
       "file": "../../sql/20261202_admin_all_menu_permissions.sql"
+    },
+    {
+      "version": "20261202-first-deposit-credit-receipt",
+      "file": "../../sql/20261202_first_deposit_credit_receipt.sql"
+    },
+    {
+      "version": "20261202-hedge-fill-ledger",
+      "file": "../../sql/20261202_hedge_fill_ledger.sql"
+    },
+    {
+      "version": "20261202-business-naming",
+      "file": "../../sql/20261202_business_naming.sql"
+    }
+  ],
+  "embedded_migrations": [
+    {
+      "version": "20261201-admin-manager-menu-links",
+      "file": "../../sql/20261201_admin_manager_menu_links.sql"
+    },
+    {
+      "version": "20261202-system-users-and-permission-labels",
+      "file": "../../sql/20261202_system_user_profiles_and_permission_labels.sql"
     }
   ]
 }

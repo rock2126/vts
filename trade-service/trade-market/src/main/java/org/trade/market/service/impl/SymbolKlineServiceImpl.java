@@ -54,8 +54,8 @@ public class SymbolKlineServiceImpl extends ServiceImpl<SymbolKlineMapper, Symbo
 	@Autowired
 	private BladeRedis bladeRedis;
 
-    @org.springframework.beans.factory.annotation.Value("${market.quotes.required-datasource:}")
-    private String requiredDatasource = "";
+    @org.springframework.beans.factory.annotation.Value("${market.quotes.required-quote-source:}")
+    private String requiredQuoteSource = "";
     @Autowired
     private org.trade.market.history.Mt5HistoryProperties brokerHistory;
 
@@ -120,7 +120,7 @@ public class SymbolKlineServiceImpl extends ServiceImpl<SymbolKlineMapper, Symbo
 		if (size != null) symbolKlineSearch.setSize(size);
 		symbolKlineSearch.setStartKlineTime(startKlineTime);
 		symbolKlineSearch.setEndKlineTime(endKlineTime);
-        if (requiredDatasource.isBlank() || !brokerHistory.isEnabled())
+        if (requiredQuoteSource.isBlank() || !brokerHistory.isEnabled())
             return baseMapper.symbolKlineHistory(symbolKlineSearch);
         // 券商模式的历史页只返回已确认的柱。尚未完成校准的已收盘柱留待下一次请求。
         symbolKlineSearch.setBrokerConfirmed(true);

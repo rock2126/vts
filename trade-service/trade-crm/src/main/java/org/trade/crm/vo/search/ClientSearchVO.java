@@ -109,7 +109,7 @@ public class ClientSearchVO implements Serializable {
 	@Schema(description = "状态")
 	private ExamineStatus status;
 
-	@Schema(description = "业务线")
+	@Schema(description = "客户组")
 	private String groupName;
 
 

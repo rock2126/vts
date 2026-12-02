@@ -23,21 +23,21 @@
 
 //   const activeSymbolName = trade.activeSymbolName
 //   const symbolInfo = trade.getActiveSymbolInfo(trade.activeSymbolName, trade.symbolListAll)
-//   const dataSourceCode = symbolInfo?.dataSourceCode
-//   const dataSourceSymbol = symbolInfo?.dataSourceSymbol
+//   const quoteSourceCode = symbolInfo?.quoteSourceCode
+//   const quoteSourceSymbol = symbolInfo?.quoteSourceSymbol
 
 //   useEffect(() => {
-//     if (dataSourceSymbol) {
+//     if (quoteSourceSymbol) {
 //       setLoading(true)
 //       setTradeUrl(
 //         `${
 //           ENV.tradingViewUrl
-//         }/?lang=${getTradingViewLng()}&dataSourceSymbol=${dataSourceSymbol}&dataSourceCode=${dataSourceCode}&symbolName=${
+//         }/?lang=${getTradingViewLng()}&quoteSourceSymbol=${quoteSourceSymbol}&quoteSourceCode=${quoteSourceCode}&symbolName=${
 //           symbolInfo?.symbol
 //         }`
 //       )
 //     }
-//   }, [lng, activeSymbolName, dataSourceCode])
+//   }, [lng, activeSymbolName, quoteSourceCode])
 
 //   const iframeDom = useMemo(() => {
 //     return (

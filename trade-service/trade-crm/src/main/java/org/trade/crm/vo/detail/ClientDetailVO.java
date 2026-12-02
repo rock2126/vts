@@ -78,9 +78,9 @@ public class ClientDetailVO extends ClientEntity {
 	private List<BankCardVO> bankCardAuth;
 
 	/**
-	 * 业务线信息
+	 * 客户组信息
 	 */
-	@Schema(description = "业务线信息")
+	@Schema(description = "客户组信息")
 	private ClientGroupDetailVO clientGroup;
 
 }

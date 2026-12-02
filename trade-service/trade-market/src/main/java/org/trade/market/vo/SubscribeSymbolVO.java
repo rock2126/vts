@@ -14,7 +14,7 @@ public class SubscribeSymbolVO implements Serializable {
 	 * 行情源
 	 */
 	@Schema(description = "行情源")
-	private String datasource;
+	private String quoteSourceCode;
 
 	/**
 	 * 行情源 - 订阅交易品种
@@ -32,7 +32,7 @@ public class SubscribeSymbolVO implements Serializable {
 	 * 交易品种 - 对应行情源别名
 	 */
 	@Schema(description = "交易品种-对应行情源别名")
-	private String dsAlias;
+	private String quoteSourceAlias;
 
 	/**
 	 * 交易品种 - 交易品种

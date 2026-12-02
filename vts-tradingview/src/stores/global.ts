@@ -25,10 +25,10 @@ export type ISymbolInfo = {
   alias: string
   /**品种组ID */
   symbolGroupId: string
-  /**数据源code*/
-  dataSourceCode: string
-  /**数据源Symbol */
-  dataSourceSymbol: string
+  /**行情源代码*/
+  quoteSourceCode: string
+  /**行情源品种 */
+  quoteSourceSymbol: string
   /**账户组id */
   accountGroupId: string
   /**品种小数位 */
