@@ -52,7 +52,7 @@ jobs:
       - name: Build BladeX framework and backend services
         run: |
           mvn -B -ntp -s .github/maven-settings.xml -f bladex-framework/pom.xml clean install -Dmaven.test.skip=false -Dmaven.javadoc.skip=true
-          bash tests/with-test-services.sh mvn -B -ntp -s .github/maven-settings.xml clean package -Dmaven.test.skip=false -Dmaven.javadoc.skip=true -T 4C
+          bash tests/with-test-services.sh mvn -B -ntp -s .github/maven-settings.xml clean package -Dmaven.test.skip=false -Dmaven.javadoc.skip=true
 
       - name: Set up Node.js and pnpm
         uses: actions/setup-node@v6
