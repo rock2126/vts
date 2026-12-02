@@ -160,4 +160,13 @@ jobs:
         run: |
           printf '%s' "$GHCR_TOKEN" | ssh "$DEPLOY_USER@$DEPLOY_HOST" \
             "docker login ghcr.io --username '$GHCR_USERNAME' --password-stdin"
-          ssh "$DEPLOY_USER@$DEPLOY_HOST" "set -e; cd '$DEPLOY_DIR'; set -- --env-file .env; if [ -f .env.email ]; then set -- \"\$@\" --env-file .env.email; fi; docker compose \"\$@\" -f docker-compose.yml pull; docker compose \"\$@\" -f docker-compose.yml up -d --remove-orphans"
+          ssh "$DEPLOY_USER@$DEPLOY_HOST" "cd '$DEPLOY_DIR' && sh -se" <<'REMOTE'
+          set -- --env-file .env
+          for config in .env.database.prod.local .env.email; do
+            if [ -f "$config" ]; then
+              set -- "$@" --env-file "$config"
+            fi
+          done
+          docker compose "$@" -f docker-compose.yml pull
+          docker compose "$@" -f docker-compose.yml up -d --remove-orphans
+          REMOTE
