@@ -168,30 +168,30 @@
     "position": 3
   },
   {
-    "slot": "s0025",
-    "table": "bladex.blade_oss",
-    "row_key": "1132486733992468482",
-    "column": "access_key",
-    "position": 0
-  },
-  {
-    "slot": "s0026",
-    "table": "bladex.blade_oss",
-    "row_key": "1132486733992468482",
-    "column": "secret_key",
-    "position": 0
-  },
-  {
     "slot": "s0027",
     "table": "bladex.blade_oss",
     "row_key": "1132487155981393922",
     "column": "access_key",
-    "position": 1
+    "position": 0
   },
   {
     "slot": "s0028",
     "table": "bladex.blade_oss",
     "row_key": "1132487155981393922",
+    "column": "secret_key",
+    "position": 0
+  },
+  {
+    "slot": "s0025",
+    "table": "bladex.blade_oss",
+    "row_key": "1132486733992468482",
+    "column": "access_key",
+    "position": 1
+  },
+  {
+    "slot": "s0026",
+    "table": "bladex.blade_oss",
+    "row_key": "1132486733992468482",
     "column": "secret_key",
     "position": 1
   },

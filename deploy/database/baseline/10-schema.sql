@@ -1380,7 +1380,7 @@ CREATE TABLE IF NOT EXISTS `activity_first_deposit_config` (
 
 CREATE TABLE IF NOT EXISTS `activity_first_deposit_credit` (
   `money_record_id` bigint NOT NULL,
-  `activity_order_no` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `activity_order_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
   PRIMARY KEY (`money_record_id`),
   KEY `idx_first_deposit_credit_order` (`activity_order_no`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -1500,13 +1500,13 @@ CREATE TABLE IF NOT EXISTS `blade_code` (
 
 CREATE TABLE IF NOT EXISTS `blade_country` (
   `id` bigint NOT NULL COMMENT '国家数字代码',
-  `abbr` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '缩码',
-  `name_en` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '国家(地区)名(英文)',
-  `name_cn` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '国家(地区)名(简体)',
-  `name_tw` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '国家(地区)名(繁体)',
-  `area_code` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '国际电话区号',
+  `abbr` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '缩码',
+  `name_en` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '国家(地区)名(英文)',
+  `name_cn` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '国家(地区)名(简体)',
+  `name_tw` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '国家(地区)名(繁体)',
+  `area_code` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '国际电话区号',
   `sort` int DEFAULT NULL COMMENT '排序',
-  `remark` varchar(1024) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
+  `remark` varchar(1024) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
   PRIMARY KEY (`id`),
   UNIQUE KEY `unique_abbr` (`abbr`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='国家';
@@ -1519,7 +1519,7 @@ CREATE TABLE IF NOT EXISTS `blade_datasource` (
   `url` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '连接地址',
   `username` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '用户名',
   `password` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '密码',
-  `sharding_config` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci COMMENT '分库分表配置',
+  `sharding_config` longtext COLLATE utf8mb4_general_ci COMMENT '分库分表配置',
   `remark` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '备注',
   `create_user` bigint DEFAULT NULL COMMENT '创建人',
   `create_dept` bigint DEFAULT NULL COMMENT '创建部门',
@@ -1755,7 +1755,7 @@ CREATE TABLE IF NOT EXISTS `blade_log_api` (
   `method_class` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '方法类',
   `method_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '方法名',
   `params` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci COMMENT '操作提交的数据',
-  `client` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '客户端',
+  `client` varchar(64) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '客户端',
   `time` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '执行时间',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '创建者',
   `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
@@ -1781,7 +1781,7 @@ CREATE TABLE IF NOT EXISTS `blade_log_error` (
   `file_name` varchar(1000) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '文件名',
   `method_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '方法名',
   `params` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci COMMENT '操作提交的数据',
-  `client` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '客户端',
+  `client` varchar(64) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '客户端',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '创建者',
   `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   PRIMARY KEY (`id`) USING BTREE
@@ -1804,7 +1804,7 @@ CREATE TABLE IF NOT EXISTS `blade_log_usual` (
   `method_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '方法名',
   `user_agent` varchar(1000) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '用户代理',
   `params` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci COMMENT '操作提交的数据',
-  `client` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '客户端',
+  `client` varchar(64) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '客户端',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '创建者',
   `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   PRIMARY KEY (`id`) USING BTREE
@@ -1891,14 +1891,14 @@ CREATE TABLE IF NOT EXISTS `blade_message_send_records` (
 CREATE TABLE IF NOT EXISTS `blade_message_template` (
   `id` bigint NOT NULL COMMENT '主健ID',
   `code` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT '消息Code',
-  `type` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '消息类型',
-  `title` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '标题',
-  `content` varchar(1024) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '内容',
-  `grade` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '消息等级',
-  `language` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '语言',
+  `type` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '消息类型',
+  `title` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '标题',
+  `content` varchar(1024) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '内容',
+  `grade` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '消息等级',
+  `language` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '语言',
   `send_switch` int NOT NULL COMMENT '发送开关',
   `is_save` int NOT NULL COMMENT '是否保存',
-  `remark` varchar(1024) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
+  `remark` varchar(1024) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
   `create_time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   PRIMARY KEY (`id`),
   UNIQUE KEY `unique_code_language` (`code`,`language`)
@@ -3347,7 +3347,7 @@ CREATE TABLE IF NOT EXISTS `trade_holiday` (
 CREATE TABLE IF NOT EXISTS `trade_inventory_fee_settlement` (
   `bag_order_id` bigint NOT NULL,
   `settlement_date` date NOT NULL,
-  `currency` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `currency` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
   `native_fees` decimal(24,8) NOT NULL,
   `usd_fees` decimal(24,8) NOT NULL,
   `created_at` timestamp(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),

@@ -4,7 +4,7 @@ VTS 使用 Cregis WaaS 子地址模式：交易账户分配收款地址，到账
 
 ## 部署和配置
 
-1. 在支付数据库先执行 `deploy/sql/payment_safety_20261130.sql`，再执行 `deploy/sql/cregis_integration_20261201.sql`，然后发布 trade-core、trade-payment 和管理端。第一份脚本涉及支付幂等凭据、地址账户绑定和回调收件箱；第二份增加渠道 Token ID。
+1. 按[数据库部署说明](../deploy/database/README.md)初始化或核对支付数据库。基线已包含支付幂等凭据、地址账户绑定、回调收件箱与渠道 Token ID。确认结构后发布 trade-core、trade-payment 和管理端。
 2. 在管理端支付渠道的系统对接配置中填写项目 ID（`channelMenchantNo`）、API Key（`channelApiKey`）、项目 Base URL（`channelApiUrl`）和 Token ID（`channelTokenId`）。Base URL 从 Cregis App 的 WaaS 项目设置复制，不默认套用统一 API 域名。Nacos 的 `cregis.*` 不是业务渠道密钥来源，实际请求使用渠道表配置。
 3. 每条网络分别配置入金和出金渠道。渠道链标识 `channelNoValue` 使用项目支持币种中的 `chain_id`；`symbol` 由渠道关联汇率币种生成，例如 USDT。`channelNo` 是 VTS 内部渠道编码，可以是 `usdt_trc20`，不可当作 Cregis 币种标识。后台通道编号来自支付渠道字典，需确保对应字典项的 key 是项目实际 `chain_id`；不要选择合约地址或遗留占位值。
 4. 可先保存关闭状态的渠道，再用管理员鉴权访问 `GET /trade-payment/paymentApi/channelConfig/cregisCoins?id=<渠道ID>`。它只查询币种，不创建地址、不提币。入金核对 `address_coins`，出金核对 `payout_coins`，从对应项目和网络复制 `token_id`。提币请求会自动构造 `chain_id@token_id`；USDT 的 Token ID 是代币合约，不能填 USDT 字样或原生币 ID。
@@ -32,7 +32,7 @@ channel:
 
 复用现有订单字段，不新增金额字段或数据库迁移：`base_order_amount` 保存申请入账金额，`order_amount` 在付款前保存应付币数、到账后记录实际转入币数，`base_receipt_amount` 仅在到账处理后记录实际净入账。客户端通过已有订单详情接口读取金额、订单号、汇率和手续费，创建订单响应不重复扩展这些字段。到账记账仍以回调实际金额计算，不能按申请金额直接加款；申请金额不会被到账金额覆盖。历史未确定金额保持 NULL，相关金额字段单独返回 null，列表显示“—”，不批量回填为 0，不修改全局数字序列化规则。
 
-出金表单同样支持 Fiat / Crypto 分类与对应渠道选择，切换渠道清除原收款资料并重算手续费，保留原密码、验证码与管理员审核流程。用户已明确要求启用本机 TRC20 出金渠道 2001：已复用本机 USDT/USD 测试汇率，补齐渠道汇率和汇差后开启，限额 50–50,000 USD，手续费 5 USD，仍需审核。幂等配置脚本为 `deploy/sql/cregis_local_withdrawal_enable.sql`，只启用已配置完整的指定渠道，不改变余额。
+出金表单同样支持 Fiat / Crypto 分类与对应渠道选择，切换渠道清除原收款资料并重算手续费，保留原密码、验证码与管理员审核流程。用户已明确要求启用本机 TRC20 出金渠道 2001：已复用本机 USDT/USD 测试汇率，补齐渠道汇率和汇差后开启，限额 50–50,000 USD，手续费 5 USD，仍需审核。新库的渠道初值见配置基线。
 
 ## 业务验证
 
@@ -83,6 +83,6 @@ Tunnel 令牌存于仓库外的 `/Users/a1/.cloudflared/vts-tunnel.token`，文�
 
 Fiat / Crypto 入口使用两张独立的标准卡片，与现有管理端按钮、字号和边框一致。链上入金表单拆分为流程控制、金额步骤、付款步骤组件；入口不再使用横跨整行的原生灰色按钮。
 
-银行入金渠道 1003 的本机 USD/USD 同币种汇率通过 `deploy/sql/payment_local_bank_rate.sql` 补齐为 1:1，保留原有 25 USD 客户手续费。该脚本不创建收款银行资料；商户必须在 CRM 收款资源管理中配置真实且可用的收款账户。渠道没有收款资源时明确提示暂无可用收款账户，不将其误报为通道繁忙。创建与查询入金订单的错误由页面统一展示一次，避免全局提示与页面提示重复。
+银行入金渠道 1003 的本机 USD/USD 同币种汇率已配置为 1:1，保留原有 25 USD 客户手续费。商户须在 CRM 收款资源管理中配置可用的收款账户。渠道没有收款资源时明确提示暂无可用收款账户，不将其误报为通道繁忙。创建与查询入金订单的错误由页面统一展示一次，避免全局提示与页面提示重复。
 
-本机页面联调用 `deploy/sql/payment_local_bank_test_resource.sql` 显式添加招商银行测试资源，银行、户名均标注请勿转账，账号为无效占位值 `TEST-CMB-0001`。该脚本不自动加入部署初始化；仅用于本机页面验证，上线前须禁用测试资源并改用真实收款资料。
+本机页面联调使用标注“请勿转账”的测试收款资源。部署时通过私密参数注入收款资料，上线前须核对启用状态并配置真实收款账户。

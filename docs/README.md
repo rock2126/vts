@@ -33,9 +33,7 @@
 
 CRM 的品牌素材从 `vts-crm-manager/docs/platform-assets/vts/` 只读挂载到 Nginx 的 `/usr/share/nginx/html/platform/`，运行配置由 `deploy/docker-compose/web-trade-crm-manager/platform/config.json` 单独覆盖。构建脚本会清空镜像中的 `dist/platform`，因此部署时须同时提供品牌素材和运行配置，确保展开、折叠 Logo 均可读取。
 
-导入旧版交易库后，在仓库根目录启动 MySQL 客户端，选中本地 `bladex` 数据库，执行 `SOURCE deploy/sql/dev_symbol_sort.sql` 以更新品种排序字段和视图。
-
-本地 `bladex` 完成业务表结构迁移后，可运行 `docker --context orbstack exec vts-mysql sh /opt/vts-seed.sh` 补充发布包中的品种、行情和通知模板。脚本需要现有业务库，不会随 MySQL 重启自动执行。账户组、交易日历等业务配置须单独核对，避免重复导入。
+新库按[数据库部署说明](../deploy/database/README.md)初始化品种排序字段、视图、行情配置和通知模板。已有交易库先通过同一入口核对结构和版本。
 
 ### 本地 MinIO 图标
 
@@ -61,11 +59,11 @@ python3 -m venv /tmp/vts-minio-icons-venv
 
 ### 开仓手续费与库存费迁移
 
-更新费用结算版本前，对本地 `bladex` 执行 `deploy/sql/trade_fee_settlement.sql`，新增已扣开仓手续费字段及库存费每日结算账本。随后部署 `trade-core`，确认“更新Redis持仓单数据完成”后启动 `trade-listener`，并部署两个前端。
+数据库基线包含持仓已扣开仓手续费字段及库存费每日结算账本。随后部署 `trade-core`，确认“更新Redis持仓单数据完成”后启动 `trade-listener`，并部署两个前端。
 
-执行 `deploy/sql/account_group_commission_policy.sql` 为四个账户组的 36 个品种建立独立收费配置。各组均保留黄金、SOL、ETH、LTC、DOGE 的已有费率及上下限；其余品种在标准、标准模拟、美分账户明确免手续费，在裸点账户按每手 3.50 USD 记录手续费，平仓时按手数比例扣款。0.01 手对应 0.035 USD，后台保留八位小数，页面金额按账户显示精度取舍。历史订单不补扣。
+账户组的独立收费配置随基线种子加载。各组均保留黄金、SOL、ETH、LTC、DOGE 的已有费率及上下限；其余品种在标准、标准模拟、美分账户明确免手续费，在裸点账户按每手 3.50 USD 记录手续费，平仓时按手数比例扣款。0.01 手对应 0.035 USD，后台保留八位小数，页面金额按账户显示精度取舍。历史订单不补扣。
 
-迁移保留原有品种默认配置、点差、保证金和库存费设置，不覆盖已明确配置的账户组收费策略，可重复执行。完成后清理 Redis `trade:group-symbol:conf` 中这四个账户组对应的字段，使新订单读取新策略。首次数据初始化脚本也会执行此迁移。CRM 的账户组品种表显示“免手续费／按费率收费／费率待配置”，编辑费率后会保存策略状态及平仓扣费时点。
+在既有环境调整收费策略后，清理 Redis `trade:group-symbol:conf` 中对应的账户组字段，使新订单读取新策略。CRM 的账户组品种表显示“免手续费／按费率收费／费率待配置”，编辑费率后会保存策略状态及平仓扣费时点。
 
 持仓展示未结算手续费，净值计算计入未扣部分。系统兼容已按 OPEN 配置扣款的仓位，平仓时排除已扣部分，避免重复收费。
 
