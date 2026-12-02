@@ -30,25 +30,17 @@ import java.util.List;
 /**
  * 汇率管理表 服务类
  *
- * @author sam
  * @since 2024-12-12
  */
 public interface IExchangeRateService extends IService<ExchangeRateEntity> {
 	/**
 	 * 自定义分页
-	 *
-	 * @param page
-	 * @param exchangeRate
-	 * @return
 	 */
 	IPage<ExchangeRateVO> selectExchangeRatePage(IPage<ExchangeRateVO> page, ExchangeRateVO exchangeRate);
 
 
 	/**
 	 * 导出数据
-	 *
-	 * @param queryWrapper
-	 * @return
 	 */
 	List<ExchangeRateExcel> exportExchangeRate(Wrapper<ExchangeRateEntity> queryWrapper);
 

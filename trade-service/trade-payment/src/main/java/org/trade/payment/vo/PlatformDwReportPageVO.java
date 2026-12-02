@@ -25,7 +25,6 @@ import java.math.BigDecimal;
 /**
  * 渠道出金结算报表 视图实体类
  *
- * @author sam
  * @since 2024-12-13
  */
 @Data
@@ -57,9 +56,6 @@ public class PlatformDwReportPageVO{
 	private BigDecimal customerDepositAmount;
 
 
-	/**
-	 * 客户入金手续费
-	 */
 	@Schema(description = "客户入金手续费")
 	private BigDecimal customerDepositFee;
 
@@ -77,15 +73,9 @@ public class PlatformDwReportPageVO{
 	private BigDecimal customerWithdrawFee;
 
 
-	/**
-	 * 客户到账金额
-	 */
 	@Schema(description = "客户到账金额")
 	private BigDecimal customrReceiptAmount;
 
-	/**
-	 * 平台出金手续费
-	 */
 	@Schema(description = "平台出金手续费")
 	private BigDecimal platformWithdrawFee;
 

@@ -30,7 +30,6 @@ import java.io.Serializable;
 /**
  * 产品K线数据 Excel实体类
  *
- * @author wynn
  * @since 2025-05-15
  */
 @Data

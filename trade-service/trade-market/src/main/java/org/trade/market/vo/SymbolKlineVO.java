@@ -24,7 +24,6 @@ import lombok.EqualsAndHashCode;
 /**
  * 产品K线数据 视图实体类
  *
- * @author wynn
  * @since 2025-05-15
  */
 @Data

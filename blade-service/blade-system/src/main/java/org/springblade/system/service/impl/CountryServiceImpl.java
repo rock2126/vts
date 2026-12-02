@@ -71,11 +71,7 @@ public class CountryServiceImpl extends ServiceImpl<CountryMapper, CountryEntity
 
 	@Override
 	public List<CountryExcel> exportCountry(Wrapper<CountryEntity> queryWrapper) {
-		List<CountryExcel> countryList = baseMapper.exportCountry(queryWrapper);
-		//countryList.forEach(country -> {
-		//	country.setTypeName(DictCache.getValue(DictEnum.YES_NO, Country.getType()));
-		//});
-		return countryList;
+		return baseMapper.exportCountry(queryWrapper);
 	}
 
 }

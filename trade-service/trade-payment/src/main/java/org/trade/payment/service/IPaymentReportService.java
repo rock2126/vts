@@ -29,16 +29,11 @@ import java.util.List;
 /**
  * 渠道入金结算报表 服务类
  *
- * @author sam
  * @since 2024-12-13
  */
 public interface IPaymentReportService {
 	/**
 	 * 自定义分页
-	 *
-	 * @param page
-	 * @param channelDepositReport
-	 * @return
 	 */
 	IPage<ChannelDepositReportPageVO> selectChannelDepositReportPage(IPage<ChannelDepositReportPageVO> page, ChannelDepositReportDTO channelDepositReport);
 

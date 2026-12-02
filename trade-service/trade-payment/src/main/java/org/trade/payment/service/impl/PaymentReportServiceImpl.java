@@ -36,12 +36,12 @@ import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 /**
  * 渠道入金结算报表 服务实现类
  *
- * @author sam
  * @since 2024-12-13
  */
 @Service
@@ -56,11 +56,10 @@ public class PaymentReportServiceImpl implements IPaymentReportService {
 	@Resource
 	private ReceiveResourceMapper receiveResourceMapper;
 
-	private final Integer maxSize = 500000;
+	private static final int EXPORT_LIMIT = 500_000;
 
 	@Override
 	public IPage<ChannelDepositReportPageVO> selectChannelDepositReportPage(IPage<ChannelDepositReportPageVO> page, ChannelDepositReportDTO channelDepositReport) {
-		//根据日/月维度统计数据
 		List<ChannelDepositReportPageVO> channelDepositReportPageVOList = depositOrderMapper.selectChannelDepositReportPage(page, channelDepositReport);
 		if(!CollectionUtils.isEmpty(channelDepositReportPageVOList)){
 			channelDepositReportPageVOList.forEach(channelDepositReportPageVO -> {
@@ -74,115 +73,69 @@ public class PaymentReportServiceImpl implements IPaymentReportService {
 
 	@Override
 	public IPage<ChannelWithdrawalReportPageVO> selectChannelWithdrawalReportPage(IPage<ChannelWithdrawalReportPageVO> page, ChannelWithdrawalReportDTO channelWithdrawalReportDTO) {
-		//根据日/月维度统计数据
-		List<ChannelWithdrawalReportPageVO> channelDepositReportPageVOList = withdrawalOrderMapper.selectChannelWithdrawalReportPage(page, channelWithdrawalReportDTO);
-		return page.setRecords(channelDepositReportPageVOList);
+		return page.setRecords(withdrawalOrderMapper.selectChannelWithdrawalReportPage(page, channelWithdrawalReportDTO));
 	}
 
 
 	@Override
 	public IPage<PlatformDwReportPageVO> selectPlatformDwReportPage(IPage<PlatformDwReportPageVO> page, PlatformDwReportDTO platformDwReportDTO) {
-		//根据日/月维度统计数据
-		List<PlatformDwReportPageVO> platformDwReportPageVOS = withdrawalOrderMapper.selectPlatformDwReportPage(page, platformDwReportDTO);
-		if (!CollectionUtils.isEmpty(platformDwReportPageVOS)) {
-			platformDwReportPageVOS.forEach(platformDwReportPageVO -> {
-				//平台结余=客户入金金额-客户到账金额-平台手续费合计
-				platformDwReportPageVO.setPlatformBalance(platformDwReportPageVO.getCustomerDepositAmount()
-					.subtract(platformDwReportPageVO.getCustomrReceiptAmount())
-					.subtract(platformDwReportPageVO.getPlatformTotalFee()).setScale(2, RoundingMode.DOWN));
-			});
+		List<PlatformDwReportPageVO> rows = withdrawalOrderMapper.selectPlatformDwReportPage(page, platformDwReportDTO);
+		if (rows != null) {
+			rows.forEach(PaymentReportServiceImpl::setPlatformBalance);
 		}
-		return page.setRecords(platformDwReportPageVOS);
+		return page.setRecords(rows);
 	}
 
 	@Override
 	public List<UserReportExportVO> selectUserReportExport(UserReportVO userReportVO) {
-		IPage<UserReportPageVO> page = new Page<>();
-		page.setSize(maxSize);
-		IPage<UserReportCountVO> iPage = withdrawalOrderMapper.selectUserReportPage(page, userReportVO);
-		List<UserReportExportVO> userReportExportVOList = new ArrayList<>();
-		if (!CollectionUtils.isEmpty(iPage.getRecords())) {
-			iPage.getRecords().forEach(userReportCountVO -> {
-				UserReportExportVO userReportExportVO = new UserReportExportVO();
-				BeanUtils.copyProperties(userReportCountVO, userReportExportVO);
-				userReportExportVOList.add(userReportExportVO);
-			});
+		IPage<UserReportCountVO> page = withdrawalOrderMapper.selectUserReportPage(new Page<>(1, EXPORT_LIMIT), userReportVO);
+		List<UserReportExportVO> rows = copyExportRows(page.getRecords(), UserReportExportVO::new);
+		for (UserReportExportVO row : rows) {
+			row.setTotalHandlingFee(row.getDepositHandlingFee().add(row.getWithdrawHandlingFee()));
+			row.setTotalDwAmount(row.getCustomerDepositAmount().add(row.getCustomerWithdrawAmount()));
 		}
-		if (!CollectionUtils.isEmpty(userReportExportVOList)) {
-			userReportExportVOList.forEach(userReportCountVO -> {
-				userReportCountVO.setTotalHandlingFee(userReportCountVO.getDepositHandlingFee().
-					add(userReportCountVO.getWithdrawHandlingFee()));
-				userReportCountVO.setTotalDwAmount(userReportCountVO.getCustomerDepositAmount().
-					add(userReportCountVO.getCustomerWithdrawAmount()));
-			});
-		}
-		return userReportExportVOList;
+		return rows;
 	}
 
 	@Override
 	public List<ChannelDepositReportExportVO> exportChannelDepositReportList(ChannelDepositReportDTO channelDepositReportDTO) {
-		//根据日/月维度统计数据
-		IPage<ChannelDepositReportPageVO> page = new Page<>();
-		page.setSize(maxSize);
-		List<ChannelDepositReportPageVO> channelDepositReportPageVOList = depositOrderMapper.selectChannelDepositReportPage(page, channelDepositReportDTO);
-		List<ChannelDepositReportExportVO> channelDepositReportExportVOList = new ArrayList<>();
-		if (!CollectionUtils.isEmpty(channelDepositReportPageVOList)) {
-			channelDepositReportPageVOList.forEach(channelDepositReportPageVO -> {
-				ChannelDepositReportExportVO channelDepositReportExportVO = new ChannelDepositReportExportVO();
-				BeanUtils.copyProperties(channelDepositReportPageVO, channelDepositReportExportVO);
-				channelDepositReportExportVOList.add(channelDepositReportExportVO);
-			});
-		}
-
-		return channelDepositReportExportVOList;
+		List<ChannelDepositReportPageVO> rows = depositOrderMapper.selectChannelDepositReportPage(new Page<>(1, EXPORT_LIMIT), channelDepositReportDTO);
+		return copyExportRows(rows, ChannelDepositReportExportVO::new);
 	}
 
 	@Override
 	public List<ChannelWithdrawalReportExportVO> exportChannelWithdrawalReportList(ChannelWithdrawalReportDTO channelWithdrawalReportDTO) {
-		//根据日/月维度统计数据
-		IPage<ChannelWithdrawalReportDTO> page = new Page<>();
-		page.setSize(maxSize);
-		List<ChannelWithdrawalReportExportVO> channelWithdrawalReportExportVOList = new ArrayList<>();
-		List<ChannelWithdrawalReportPageVO> channelDepositReportPageVOList = withdrawalOrderMapper.selectChannelWithdrawalReportPage(page, channelWithdrawalReportDTO);
-		if (!CollectionUtils.isEmpty(channelDepositReportPageVOList)) {
-			channelDepositReportPageVOList.forEach(channelWithdrawalReportPageVO -> {
-				ChannelWithdrawalReportExportVO channelWithdrawalReportExportVO = new ChannelWithdrawalReportExportVO();
-				BeanUtils.copyProperties(channelWithdrawalReportPageVO, channelWithdrawalReportExportVO);
-				channelWithdrawalReportExportVOList.add(channelWithdrawalReportExportVO);
-			});
-		}
-		return channelWithdrawalReportExportVOList;
+		List<ChannelWithdrawalReportPageVO> rows = withdrawalOrderMapper.selectChannelWithdrawalReportPage(new Page<>(1, EXPORT_LIMIT), channelWithdrawalReportDTO);
+		return copyExportRows(rows, ChannelWithdrawalReportExportVO::new);
 	}
 
 	@Override
 	public List<PlatformDwReportExportVO> exportPlatformReportList(PlatformDwReportDTO platformDwReportDTO) {
-		//根据日/月维度统计数据
-		List<PlatformDwReportExportVO> platformDwReportExportVOList = new ArrayList<>();
-		IPage<PlatformDwReportPageVO> page = new Page<>();
-		page.setSize(maxSize);
-		List<PlatformDwReportPageVO> platformDwReportPageVOS = withdrawalOrderMapper.selectPlatformDwReportPage(page, platformDwReportDTO);
-		if (!CollectionUtils.isEmpty(platformDwReportPageVOS)) {
-			platformDwReportPageVOS.forEach(platformDwReportPageVO -> {
-				PlatformDwReportExportVO platformDwReportExportVO = new PlatformDwReportExportVO();
-				BeanUtils.copyProperties(platformDwReportPageVO, platformDwReportExportVO);
-				platformDwReportExportVOList.add(platformDwReportExportVO);
-			});
+		List<PlatformDwReportPageVO> rows = selectPlatformDwReportPage(new Page<>(1, EXPORT_LIMIT), platformDwReportDTO).getRecords();
+		return copyExportRows(rows, PlatformDwReportExportVO::new);
+	}
+
+	private static void setPlatformBalance(PlatformDwReportPageVO row) {
+		row.setPlatformBalance(row.getCustomerDepositAmount()
+			.subtract(row.getCustomrReceiptAmount())
+			.subtract(row.getPlatformTotalFee()).setScale(2, RoundingMode.DOWN));
+	}
+
+	private static <T> List<T> copyExportRows(List<?> rows, Supplier<T> newRow) {
+		List<T> exports = new ArrayList<>();
+		if (rows != null) {
+			for (Object row : rows) {
+				T export = newRow.get();
+				BeanUtils.copyProperties(row, export);
+				exports.add(export);
+			}
 		}
-		if (!CollectionUtils.isEmpty(platformDwReportExportVOList)) {
-			platformDwReportExportVOList.forEach(platformDwReportPageVO -> {
-				//平台结余=客户入金金额-客户到账金额-平台手续费合计
-				platformDwReportPageVO.setPlatformBalance(platformDwReportPageVO.getCustomerDepositAmount()
-					.subtract(platformDwReportPageVO.getCustomrReceiptAmount())
-					.subtract(platformDwReportPageVO.getPlatformTotalFee()).setScale(2, RoundingMode.DOWN));
-			});
-		}
-		return platformDwReportExportVOList;
+		return exports;
 	}
 
 	@Override
 	public UserReportCountVO userReportCount(UserReportVO userReportVO) {
-		UserReportCountVO userReportCountVO = withdrawalOrderMapper.selectUserReportCount(userReportVO);
-		return userReportCountVO;
+		return withdrawalOrderMapper.selectUserReportCount(userReportVO);
 	}
 
 	@Override
@@ -201,14 +154,11 @@ public class PaymentReportServiceImpl implements IPaymentReportService {
 
 	@Override
 	public PlatformDwReportPageVO platformReportCount(PlatformDwReportVO platformDwReportVO) {
-		PlatformDwReportPageVO platformDwReportPageVO = withdrawalOrderMapper.selectPlatformDwReportCount(platformDwReportVO);
-		if (null != platformDwReportPageVO) {
-			//平台结余=客户入金金额-客户到账金额-平台手续费合计
-			platformDwReportPageVO.setPlatformBalance(platformDwReportPageVO.getCustomerDepositAmount()
-				.subtract(platformDwReportPageVO.getCustomrReceiptAmount())
-				.subtract(platformDwReportPageVO.getPlatformTotalFee()).setScale(2, RoundingMode.DOWN));
+		PlatformDwReportPageVO totals = withdrawalOrderMapper.selectPlatformDwReportCount(platformDwReportVO);
+		if (totals != null) {
+			setPlatformBalance(totals);
 		}
-		return platformDwReportPageVO;
+		return totals;
 	}
 
 	@Override
@@ -233,7 +183,7 @@ public class PaymentReportServiceImpl implements IPaymentReportService {
 	@Override
 	public List<ResourceReportExportVO> exportReceiveResourceReportList(ResourceReportDTO resourceReportDTO) {
 		IPage page = new Page();
-		page.setSize(maxSize);
+		page.setSize(EXPORT_LIMIT);
 		DepositOrderReviewQueryDTO depositOrderReviewQueryDTO = new DepositOrderReviewQueryDTO();
 		BeanUtils.copyProperties(resourceReportDTO, depositOrderReviewQueryDTO);
 		depositOrderReviewQueryDTO.setStatus(2);

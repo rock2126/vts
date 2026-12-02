@@ -28,7 +28,6 @@ import java.math.BigDecimal;
 /**
  * 汇率管理表 视图实体类
  *
- * @author sam
  * @since 2024-12-12
  */
 @Data

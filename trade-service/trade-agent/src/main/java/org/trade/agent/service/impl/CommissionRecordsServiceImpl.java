@@ -172,11 +172,7 @@ public class CommissionRecordsServiceImpl extends ServiceImpl<CommissionRecordsM
 	}
 	@Override
 	public List<CommissionRecordsExcel> exportCommissionRecords(Wrapper<CommissionRecordsEntity> queryWrapper) {
-		List<CommissionRecordsExcel> commissionRecordsList = baseMapper.exportCommissionRecords(queryWrapper);
-		//commissionRecordsList.forEach(commissionRecords -> {
-		//	commissionRecords.setTypeName(DictCache.getValue(DictEnum.YES_NO, CommissionRecords.getType()));
-		//});
-		return commissionRecordsList;
+		return baseMapper.exportCommissionRecords(queryWrapper);
 	}
 
 	@Override

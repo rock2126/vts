@@ -99,11 +99,7 @@ public class RebateConfigServiceImpl extends ServiceImpl<RebateConfigMapper, Reb
 
 	@Override
 	public List<RebateConfigExcel> exportRebateConfig(Wrapper<RebateConfigEntity> queryWrapper) {
-		List<RebateConfigExcel> rebateConfigList = baseMapper.exportRebateConfig(queryWrapper);
-		//rebateConfigList.forEach(rebateConfig -> {
-		//	rebateConfig.setTypeName(DictCache.getValue(DictEnum.YES_NO, RebateConfig.getType()));
-		//});
-		return rebateConfigList;
+		return baseMapper.exportRebateConfig(queryWrapper);
 	}
 
 	@Override

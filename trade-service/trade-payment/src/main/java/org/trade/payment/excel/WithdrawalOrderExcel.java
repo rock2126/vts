@@ -31,7 +31,6 @@ import java.io.Serializable;
 /**
  * 出金订单管理表 Excel实体类
  *
- * @author sam
  * @since 2024-12-11
  */
 @Data

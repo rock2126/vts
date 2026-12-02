@@ -30,7 +30,6 @@ import java.util.Date;
 /**
  * 入金订单表 实体类
  *
- * @author sam
  * @since 2024-12-11
  */
 @Data
@@ -38,9 +37,6 @@ import java.util.Date;
 @Schema(description = "WithdrawalOrder对象")
 public class WithdrawalOrderApprovalPageVO extends WithdrawalOrderEntity {
 
-	/**
-	 * 渠道收取金额
-	 */
 	@Schema(description = "渠道收取金额")
 	private BigDecimal channelFee;
 

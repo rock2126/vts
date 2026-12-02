@@ -113,11 +113,7 @@ public class UserStatisticsServiceImpl extends ServiceImpl<UserStatisticsMapper,
 
 	@Override
 	public List<UserStatisticsExcel> exportUserStatistics(Wrapper<UserStatisticsEntity> queryWrapper) {
-		List<UserStatisticsExcel> userStatisticsList = baseMapper.exportUserStatistics(queryWrapper);
-		//userStatisticsList.forEach(userStatistics -> {
-		//	userStatistics.setTypeName(DictCache.getValue(DictEnum.YES_NO, UserStatistics.getType()));
-		//});
-		return userStatisticsList;
+		return baseMapper.exportUserStatistics(queryWrapper);
 	}
 
 	@Override

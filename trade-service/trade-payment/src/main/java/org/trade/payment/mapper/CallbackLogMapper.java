@@ -30,26 +30,18 @@ import java.util.List;
 /**
  * 充提提币订单回调日志表 Mapper 接口
  *
- * @author sam
  * @since 2024-12-12
  */
 public interface CallbackLogMapper extends BaseMapper<CallbackLogEntity> {
 
 	/**
 	 * 自定义分页
-	 *
-	 * @param page
-	 * @param callbackLog
-	 * @return
 	 */
 	List<CallbackWithdrawalLogVO> selectCallbackLogPage(IPage page, CallbackWithdrawalLogDTO callbackLog);
 
 
 	/**
 	 * 获取导出数据
-	 *
-	 * @param queryWrapper
-	 * @return
 	 */
 	List<CallbackLogExcel> exportCallbackLog(@Param("ew") Wrapper<CallbackLogEntity> queryWrapper);
 

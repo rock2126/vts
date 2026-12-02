@@ -48,7 +48,6 @@ import jakarta.servlet.http.HttpServletResponse;
 /**
  * 产品K线数据 控制器
  *
- * @author wynn
  * @since 2025-05-15
  */
 @RestController

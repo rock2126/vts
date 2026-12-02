@@ -28,7 +28,6 @@ import java.math.BigDecimal;
 /**
  * 渠道出金结算报表 视图实体类
  *
- * @author sam
  * @since 2024-12-13
  */
 @Data

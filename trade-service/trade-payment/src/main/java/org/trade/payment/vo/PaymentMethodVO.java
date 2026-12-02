@@ -27,7 +27,6 @@ import java.math.BigDecimal;
 /**
  * 渠道管理配置表 视图实体类
  *
- * @author sam
  * @since 2024-12-10
  */
 @Data
@@ -72,19 +71,10 @@ public class   PaymentMethodVO {
 	@Schema(description = "平台汇率")
 	private  BigDecimal exchangeRate;
 
-	/**
-	 * 客户单笔最低手续费
-	 */
 	@Schema(description = "客户单笔最低手续费")
 	private BigDecimal userSingleLeastFee;
-	/**
-	 *
-	 */
 	@Schema(description = "客户单笔固定手续费")
 	private BigDecimal userSingleFixedFee;
-	/**
-	 * 客户交易百分比手续费
-	 */
 	@Schema(description = "客户交易百分比手续费")
 	private BigDecimal userTradePercentageFee;
 

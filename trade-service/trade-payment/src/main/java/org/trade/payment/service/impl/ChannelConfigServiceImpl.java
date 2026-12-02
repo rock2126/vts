@@ -53,7 +53,6 @@ import java.util.List;
 /**
  * 渠道管理配置表 服务实现类
  *
- * @author sam
  * @since 2024-12-10
  */
 @Service
@@ -159,8 +158,6 @@ public class ChannelConfigServiceImpl extends ServiceImpl<ChannelConfigMapper, C
 
 	/**
 	 * 字典值转换成支付类型
-	 *
-	 * @param channelNoValue
 	 */
 	private ChanelPaymentTypeEnum convertPaymentType(String channelNoValue) {
 		if (channelNoValue.contains("wechat") || channelNoValue.contains("WECHAT") || channelNoValue.contains("alipay") ||

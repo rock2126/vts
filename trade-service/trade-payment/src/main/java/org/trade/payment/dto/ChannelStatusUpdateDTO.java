@@ -30,7 +30,6 @@ import java.util.List;
 /**
  * 渠道管理配置表 实体类
  *
- * @author sam
  * @since 2024-12-10
  */
 @Data

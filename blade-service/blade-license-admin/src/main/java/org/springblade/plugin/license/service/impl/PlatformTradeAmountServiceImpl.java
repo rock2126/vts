@@ -45,11 +45,7 @@ public class PlatformTradeAmountServiceImpl extends ServiceImpl<PlatformTradeAmo
 
 	@Override
 	public List<PlatformTradeAmountExcel> exportPlatformTradeAmount(Wrapper<PlatformTradeAmountEntity> queryWrapper) {
-		List<PlatformTradeAmountExcel> platformTradeAmountList = baseMapper.exportPlatformTradeAmount(queryWrapper);
-		//platformTradeAmountList.forEach(platformTradeAmount -> {
-		//	platformTradeAmount.setTypeName(DictCache.getValue(DictEnum.YES_NO, PlatformTradeAmount.getType()));
-		//});
-		return platformTradeAmountList;
+		return baseMapper.exportPlatformTradeAmount(queryWrapper);
 	}
 
 	@Override

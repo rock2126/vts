@@ -47,11 +47,7 @@ public class TradeSymbolsServiceImpl extends ServiceImpl<TradeSymbolsMapper, Age
 
 	@Override
 	public List<TradeSymbolsExcel> exportTradeSymbols(Wrapper<AgentTradeSymbolsEntity> queryWrapper) {
-		List<TradeSymbolsExcel> tradeSymbolsList = baseMapper.exportTradeSymbols(queryWrapper);
-		//tradeSymbolsList.forEach(tradeSymbols -> {
-		//	tradeSymbols.setTypeName(DictCache.getValue(DictEnum.YES_NO, TradeSymbols.getType()));
-		//});
-		return tradeSymbolsList;
+		return baseMapper.exportTradeSymbols(queryWrapper);
 	}
 
 }

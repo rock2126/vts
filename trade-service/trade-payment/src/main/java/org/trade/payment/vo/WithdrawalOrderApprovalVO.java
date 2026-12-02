@@ -28,7 +28,6 @@ import java.math.BigDecimal;
 /**
  * 出金审批
  *
- * @author sam
  * @since 2024-12-11
  */
 @Data

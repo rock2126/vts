@@ -36,7 +36,6 @@ import java.util.Date;
 /**
  * 充提提币订单回调日志表 实体类
  *
- * @author sam
  * @since 2024-12-12
  */
 @Data
@@ -59,59 +58,26 @@ public class CallbackLogEntity{
 	@Schema(description = "业务状态1初始化状态2已处理，3处理失败")
 	private Integer status;
 
-	/**
-	 * 1为充值回调，2为提币回调,3为订单回调
-	 */
 	@Schema(description = "1为充值回调，2为提币回调,3为订单回调")
 	private Integer callbackType;
-	/**
-	 * 渠道编号
-	 */
 	@Schema(description = "渠道编号")
 	private String channelNo;
-	/**
-	 * 订单号标识
-	 */
 	@Schema(description = "订单号标识")
 	private String orderNo;
-	/**
-	 * 币种标识
-	 */
 	@Schema(description = "币种标识")
 	private String symbol;
-	/**
-	 * 充值地址
-	 */
 	@Schema(description = "充值地址")
 	private String address;
-	/**
-	 * 充值金额
-	 */
 	@Schema(description = "充值金额")
 	private BigDecimal amount;
-	/**
-	 * 交易哈希值
-	 */
 	@Schema(description = "交易哈希值")
 	private String txid;
-	/**
-	 *
-	 */
 	@Schema(description = "")
 	private String memo;
-	/**
-	 * 区块高度
-	 */
 	@Schema(description = "区块高度")
 	private String blockHeight;
-	/**
-	 *
-	 */
 	@Schema(description = "")
 	private Integer blockTime;
-	/**
-	 * 原始数据报文体
-	 */
 	@Schema(description = "原始数据报文体")
 	private String dataBody;
 

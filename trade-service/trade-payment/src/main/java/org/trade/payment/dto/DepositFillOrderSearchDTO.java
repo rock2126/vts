@@ -23,15 +23,11 @@ import org.trade.payment.enums.DFOrdrderSatusEnum;
 /**
  * 入金补单表 视图实体类
  *
- * @author sam
  * @since 2024-12-12
  */
 @Data
 public class DepositFillOrderSearchDTO {
 	private static final long serialVersionUID = 1L;
-	/**
-	 * 补单订单号
-	 */
 	@Schema(description = "补单订单号")
 	private String fillOrderNo;
 
@@ -39,14 +35,8 @@ public class DepositFillOrderSearchDTO {
 	@Schema(description = "客户订单号")
 	private String userOrderNo;
 
-	/**
-	 * 客户账户
-	 */
 	@Schema(description = "客户账户")
 	private String account;
-	/**
-	 * 交易账户ID
-	 */
 	@Schema(description = "交易账户ID")
 	private Long tradeAccountId;
 

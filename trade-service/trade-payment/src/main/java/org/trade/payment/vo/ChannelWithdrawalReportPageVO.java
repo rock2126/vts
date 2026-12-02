@@ -25,7 +25,6 @@ import java.math.BigDecimal;
 /**
  * 渠道出金结算报表 视图实体类
  *
- * @author sam
  * @since 2024-12-13
  */
 @Data
@@ -49,64 +48,31 @@ public class ChannelWithdrawalReportPageVO{
 	 */
 	@Schema(description = "出金订单数")
 	private Long orderQuantity;
-	/**
-	 * 出金成功数
-	 */
 	@Schema(description = "出金成功数")
 	private Long successesQuantity;
 
 
 	@Schema(description = "通道名称")
 	private String channelRevealName;
-	/**
-	 * 渠道出金金额
-	 */
 	@Schema(description = "渠道出金金额")
 	private BigDecimal channelWithdrawAmount;
-	/**
-	 * 渠道出金手续费
-	 */
 	@Schema(description = "渠道出金手续费")
 	private BigDecimal channelWithdrawFee;
-	/**
-	 * 渠道出金汇率
-	 */
 	@Schema(description = "渠道出金汇率")
 	private BigDecimal channelWithdrawExchangeRate;
-	/**
-	 * 渠道出金合计
-	 */
 	@Schema(description = "渠道出金合计")
 	private BigDecimal channelWithdrawTotalAmount;
-	/**
-	 * 客户出金金额
-	 */
 	@Schema(description = "客户出金金额")
 	private BigDecimal baseOrderAmount;
-	/**
-	 * 客户出金手续费
-	 */
 	@Schema(description = "客户出金手续费")
 	private BigDecimal baseHandlingFee;
 
-	/**
-	 * 客户到账金额
-	 */
 	@Schema(description = "客户到账金额")
 	private BigDecimal customerReceiptAmount;
-	/**
-	 * 平台出金手续费
-	 */
 	@Schema(description = "平台出金手续费")
 	private BigDecimal platformWithdrawFee;
-	/**
-	 * 平台汇率
-	 */
 	@Schema(description = "平台汇率")
 	private BigDecimal platformExchangeRate;
-	/**
-	 * 平台实际出金
-	 */
 	@Schema(description = "平台实际出金")
 	private BigDecimal platformActualAmount;
 }

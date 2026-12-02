@@ -36,7 +36,6 @@ import java.util.List;
 /**
  * 用户出金地址管理表 服务类
  *
- * @author sam
  * @since 2024-12-11
  */
 public interface IWithdrawalBankService extends IService<WithdrawalBankEntity> {

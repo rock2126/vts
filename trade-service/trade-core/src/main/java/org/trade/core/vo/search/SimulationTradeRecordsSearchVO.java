@@ -32,7 +32,6 @@ import java.util.Date;
 /**
  * TradeRecord搜索对象
  *
- * @author wynn
  * @since 2024-04-24
  */
 @Data

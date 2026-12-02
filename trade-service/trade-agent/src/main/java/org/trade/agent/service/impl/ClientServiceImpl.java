@@ -47,11 +47,7 @@ public class ClientServiceImpl extends ServiceImpl<ClientMapper, AgentClientEnti
 
 	@Override
 	public List<ClientExcel> exportClient(Wrapper<AgentClientEntity> queryWrapper) {
-		List<ClientExcel> clientList = baseMapper.exportClient(queryWrapper);
-		//clientList.forEach(client -> {
-		//	client.setTypeName(DictCache.getValue(DictEnum.YES_NO, Client.getType()));
-		//});
-		return clientList;
+		return baseMapper.exportClient(queryWrapper);
 	}
 
 }

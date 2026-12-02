@@ -48,7 +48,6 @@ import java.util.List;
 /**
  * 汇率管理表 服务实现类
  *
- * @author sam
  * @since 2024-12-12
  */
 @Service
@@ -66,11 +65,7 @@ public class ExchangeRateServiceImpl extends ServiceImpl<ExchangeRateMapper, Exc
 
 	@Override
 	public List<ExchangeRateExcel> exportExchangeRate(Wrapper<ExchangeRateEntity> queryWrapper) {
-		List<ExchangeRateExcel> exchangeRateList = baseMapper.exportExchangeRate(queryWrapper);
-		//exchangeRateList.forEach(exchangeRate -> {
-		//	exchangeRate.setTypeName(DictCache.getValue(DictEnum.YES_NO, ExchangeRate.getType()));
-		//});
-		return exchangeRateList;
+		return baseMapper.exportExchangeRate(queryWrapper);
 	}
 
 	@Override

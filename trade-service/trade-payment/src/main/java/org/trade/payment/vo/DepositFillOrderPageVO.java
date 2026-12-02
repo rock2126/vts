@@ -33,7 +33,6 @@ import java.util.Date;
 /**
  * 入金补单表 视图实体类
  *
- * @author sam
  * @since 2024-12-12
  */
 @Data
@@ -45,29 +44,14 @@ public class DepositFillOrderPageVO extends DepositFillOrderEntity{
 	@Schema(description = "id")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long id;
-	/**
-	 * 补单订单号
-	 */
 	@Schema(description = "补单订单号")
 	private String fillOrderNo;
-	/**
-	 * 用户订单号
-	 */
 	@Schema(description = "用户订单号")
 	private String userOrderNo;
-	/**
-	 * 渠道订单号
-	 */
 	@Schema(description = "渠道订单号")
 	private String channelOrderNo;
-	/**
-	 * 客户账户
-	 */
 	@Schema(description = "客户账户")
 	private String account;
-	/**
-	 * 交易账户ID
-	 */
 	@Schema(description = "交易账户ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long tradeAccountId;
@@ -107,9 +91,6 @@ public class DepositFillOrderPageVO extends DepositFillOrderEntity{
 
 	@Schema(description = "交易凭证图片")
 	private String voucherPicture;
-	/**
-	 * 备注
-	 */
 	@Schema(description = "备注")
 	private String remark;
 

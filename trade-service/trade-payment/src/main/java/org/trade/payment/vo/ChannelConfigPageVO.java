@@ -34,7 +34,6 @@ import java.util.Date;
 /**
  * 渠道管理配置表 视图实体类
  *
- * @author sam
  * @since 2024-12-10
  */
 @Data
@@ -55,9 +54,6 @@ public class ChannelConfigPageVO{
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long exchangeRateId;
 
-	/**
-	 * 支付通道编号
-	 */
 	@Schema(description = "支付通道编号")
 	private String channelNo;
 
@@ -80,9 +76,6 @@ public class ChannelConfigPageVO{
 
 	@Schema(description = "渠道名称展示字段")
 	private String channelRevealName;
-	/**
-	 * 出入金币种
-	 */
 	@Schema(description = "出入金币种")
 	private String symbol;
 	/**
@@ -93,19 +86,10 @@ public class ChannelConfigPageVO{
 
 	@Schema(description = "渠道结算结准货币")
 	private String channelSettlementCurrency;
-	/**
-	 * 渠道排序
-	 */
 	@Schema(description = "渠道排序")
 	private Short channelSort;
-	/**
-	 * 渠道单笔固定手续费
-	 */
 	@Schema(description = "渠道单笔固定手续费")
 	private BigDecimal channelSingleFixedFee;
-	/**
-	 * 渠道交易百分比手续费
-	 */
 	@Schema(description = "渠道交易百分比手续费")
 	private BigDecimal channelTradePercentageFee;
 
@@ -116,19 +100,10 @@ public class ChannelConfigPageVO{
 	private String channelIcon;
 
 
-	/**
-	 * 客户单笔最低手续费
-	 */
 	@Schema(description = "客户单笔最低手续费")
 	private BigDecimal userSingleLeastFee;
-	/**
-	 *
-	 */
 	@Schema(description = "客户单笔固定手续费")
 	private BigDecimal userSingleFixedFee;
-	/**
-	 * 客户交易百分比手续费
-	 */
 	@Schema(description = "客户交易百分比手续费")
 	private BigDecimal userTradePercentageFee;
 
@@ -136,9 +111,6 @@ public class ChannelConfigPageVO{
 	private BigDecimal userExchangeDifferencePercentage;
 
 
-	/**
-	 * 交易单笔最低手续费
-	 */
 	@Schema(description = "交易单笔最低手续费")
 	private BigDecimal channelSingleLeastFee;
 
@@ -152,9 +124,6 @@ public class ChannelConfigPageVO{
 	 */
 	@Schema(description = "单笔入金限制最大金额 ")
 	private BigDecimal singleAmountMax;
-	/**
-	 * 备注
-	 */
 	@Schema(description = "备注")
 	private String remark;
 
@@ -164,16 +133,10 @@ public class ChannelConfigPageVO{
 	@Schema(description = "说明")
 	private String explanation;
 
-	/**
-	 * 创建时间
-	 */
 	@Schema(description = "创建时间")
 	private Date createTime;
 
 
-	/**
-	 * 更新时间
-	 */
 	@Schema(description = "更新时间")
 	private Date updateTime;
 

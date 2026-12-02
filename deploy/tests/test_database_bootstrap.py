@@ -63,6 +63,9 @@ class DatabaseBootstrapTest(unittest.TestCase):
             self.assertEqual(manifest["seed_counts"].get(table, 0), count, table)
         self.assertEqual([["admin"], ["manager"]], DB.query(self.container,
                          "SELECT JSON_ARRAY(account) FROM bladex.blade_user ORDER BY account"))
+        self.assertEqual([[15]], DB.query(self.container,
+            "SELECT JSON_ARRAY(COUNT(*)) FROM `xxl-job-v2.4.1`.`xxl_job_info` "
+            "WHERE id BETWEEN 2 AND 16 AND author='VTS'"))
         self.assertEqual([[2]], DB.query(self.container, "SELECT JSON_ARRAY(COUNT(*)) FROM bladex.blade_user_dept"))
         log_grants = DB.query(self.container, """
             SELECT JSON_ARRAY(u.account,COUNT(DISTINCT m.id)) FROM bladex.blade_user u

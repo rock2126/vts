@@ -100,14 +100,4 @@ public class DelayUserServiceImpl extends ServiceImpl<DelayUserMapper, DelayUser
 		log.info("更新Redis延迟用户数据完成！");
 	}
 
-
-//	@Override
-//	public List<DelayUserExcel> exportDelayUser(Wrapper<DelayUserEntity> queryWrapper) {
-//		List<DelayUserExcel> delayUserList = baseMapper.exportDelayUser(queryWrapper);
-//		//delayUserList.forEach(delayUser -> {
-//		//	delayUser.setTypeName(DictCache.getValue(DictEnum.YES_NO, DelayUser.getType()));
-//		//});
-//		return delayUserList;
-//	}
-
 }

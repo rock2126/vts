@@ -73,6 +73,7 @@ import org.trade.crm.vo.UserDetailVO;
 import org.trade.operation.feign.IOperationChannelClient;
 import org.trade.operation.util.DateUtil;
 import org.trade.operation.vo.OperationChannelRelayionVO;
+import org.trade.payment.common.PaymentFees;
 import org.trade.payment.common.IWsMsgTypeService;
 import org.trade.payment.common.PaymentValidation;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -100,7 +101,6 @@ import java.util.stream.Collectors;
 /**
  * 入金订单表 服务实现类
  *
- * @author sam
  * @since 2024-12-11
  */
 @Service
@@ -268,7 +268,7 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 			depositOrderResultVO.setCreateTime(currentTime);
 			//汇差收取
 			BigDecimal userDifferenceFee = channelConfigEntity.getUserExchangeDifferencePercentage().multiply(depositOrderAddDTO.getBaseOrderAmount());
-			BigDecimal baseHandlingFee = getBaseHandlingFee(channelConfigEntity, depositOrderAddDTO.getBaseOrderAmount());
+			BigDecimal baseHandlingFee = PaymentFees.userFee(channelConfigEntity, depositOrderAddDTO.getBaseOrderAmount(), 2);
 			depositOrderEntity.setBaseHandlingFee(baseHandlingFee);
 			//换汇含汇差
 			BigDecimal exchangeRate = exchangeRateEntity.getExchangeRatio().multiply(BigDecimal.valueOf(1).add(null != channelConfigEntity.getUserExchangeDifferencePercentage() ? channelConfigEntity.getUserExchangeDifferencePercentage().divide(BigDecimal.valueOf(100), 8, RoundingMode.DOWN) : BigDecimal.ZERO.divide(BigDecimal.valueOf(100), 8, RoundingMode.DOWN)));
@@ -285,7 +285,7 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 			depositOrderEntity.setExchangeDifferencePercentage(channelConfigEntity.getUserExchangeDifferencePercentage());
 			depositOrderEntity.setExchangeDifferenceFee(userDifferenceFee);
 			//平台手续费（渠道收）
-			depositOrderEntity.setChannelHandlingFee(getChannelHandlingFee(channelConfigEntity, depositOrderAddDTO.getBaseOrderAmount().add(baseHandlingFee)));
+			depositOrderEntity.setChannelHandlingFee(PaymentFees.depositChannelFee(channelConfigEntity, depositOrderAddDTO.getBaseOrderAmount().add(baseHandlingFee)));
 			depositOrderEntity.setChannelExchangeRate(channelConfigEntity.getChannelExchangeRate());
 			//收款资源查找
 			ReceiveResource receiveResource = getReceiveResource(channelConfigEntity, depositOrderEntity);
@@ -421,151 +421,39 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 	}
 
 
-	private BigDecimal getBaseHandlingFee(ChannelConfigEntity channelConfigEntity, BigDecimal baseOrderAmount) {
-		//计费手续费，单笔收费+交易百分比（固定USD)，如果小于，用最低的
-		BigDecimal userSingleFixedFee = channelConfigEntity.getUserSingleFixedFee();
-		BigDecimal fee = userSingleFixedFee.add(channelConfigEntity.getUserTradePercentageFee().multiply(baseOrderAmount).divide(BigDecimal.valueOf(100), 2, RoundingMode.DOWN));
-		if (fee.compareTo(channelConfigEntity.getUserSingleLeastFee()) < 0) {
-			return channelConfigEntity.getUserSingleLeastFee();
-		}
-		return fee;
-	}
-
-	/**
-	 * 手續費：單筆最低手續費 或 入金金額 * 交易百分比手續費 + 單筆固定手續費
-	 * 出金平臺匯差： 1 - 匯差
-	 * 入金平臺匯差： 1 + 匯差
-	 * 出金匯率：平臺匯率 * 出金匯差
-	 * 入金匯率：平臺匯率 * 入金匯差
-	 * 實出金額： （金額 - 手續費） * 出金匯率
-	 * 實入金額：  （金額 + 手續費） * 入金匯率
-	 *
-	 * @param channelConfigEntity
-	 * @param depositOrderAddDTO
-	 * @return
-	 */
 	private BigDecimal getReceiptAmount(ExchangeRateEntity exchangeRateEntity, ChannelConfigEntity channelConfigEntity, DepositOrderAddDTO depositOrderAddDTO) {
-		BigDecimal baseHandlingFee = getBaseHandlingFee(channelConfigEntity, depositOrderAddDTO);
+		BigDecimal baseHandlingFee = PaymentFees.userFee(channelConfigEntity, depositOrderAddDTO.getBaseOrderAmount(), 8);
 		BigDecimal userExchangeDifference = exchangeRateEntity.getExchangeRatio().multiply(BigDecimal.valueOf(1).add(channelConfigEntity.getUserExchangeDifferencePercentage().divide(BigDecimal.valueOf(100), 8, RoundingMode.DOWN)));
 		return depositOrderAddDTO.getBaseOrderAmount().add(baseHandlingFee).multiply(userExchangeDifference);
 	}
 
 
-	private BigDecimal getBaseHandlingFee(ChannelConfigEntity channelConfigEntity, DepositOrderAddDTO depositOrderAddDTO) {
-		//计费手续费，单笔收费+交易百分比（固定USD)，如果小于，用最低的
-		BigDecimal userSingleFixedFee = channelConfigEntity.getUserSingleFixedFee();
-		BigDecimal fee = userSingleFixedFee.add(channelConfigEntity.getUserTradePercentageFee().multiply(depositOrderAddDTO.getBaseOrderAmount()).divide(BigDecimal.valueOf(100), 8, RoundingMode.DOWN));
-		if (fee.compareTo(channelConfigEntity.getUserSingleLeastFee()) < 0) {
-			return channelConfigEntity.getUserSingleLeastFee();
-		}
-		return fee;
-	}
-
-
 	/**
 	 * 获取收款资源
-	 *
-	 * @param channelConfigEntity
-	 * @param depositOrderEntity
-	 * @return
 	 */
 	@RedisLock(value = PaymentLockConstant.USER_PAYMENT_CODE, param = "#channelConfigEntity.id")
 	private ReceiveResource getReceiveResource(ChannelConfigEntity channelConfigEntity, DepositOrderEntity depositOrderEntity) {
 		List<ReceiveResource> receiveResources = receiveResourceService.getByChannelId(channelConfigEntity.getId(), null);
 		Assert.isTrue(!CollectionUtils.isEmpty(receiveResources), I18nUtil.language("payment.receiving_account_missing"));
-		Set<Long> checkedIds = new HashSet<>(); // 存储已检查的资源 ID
-		Boolean foundValidResource = false;
-		while (!foundValidResource) {
-			// 检查限额
-			if (checkLimitData(receiveResources, depositOrderEntity.getReceiptAmount())) {
-				foundValidResource = true; // 找到有效的支付资源
-				break; // 退出循环
+		Set<Long> checkedIds = new HashSet<>();
+		while (!CollectionUtils.isEmpty(receiveResources)) {
+			ReceiveResource candidate = receiveResources.get(0);
+			if (withinReceiptLimits(candidate, depositOrderEntity.getReceiptAmount())) {
+				candidate.setStatus(ReceiveEnum.OCCUPY);
+				receiveResourceService.updateById(candidate);
+				return candidate;
 			}
-			// 如果没有找到有效资源，保存已检查的 ID
-			Long currentId = receiveResources.get(0).getId();
-			checkedIds.add(currentId);
-			// 获取下一个资源，排除已检查的资源
+			checkedIds.add(candidate.getId());
 			receiveResources = receiveResourceService.getByChannelId(channelConfigEntity.getId(), checkedIds);
-			// 检查是否还有资源可检查
-			if (CollectionUtils.isEmpty(receiveResources)) {
-				break; // 退出循环
-			}
 		}
-		// 如果找到了有效资源，获取支付信息
-		ReceiveResource receiveResource = null;
-		if (foundValidResource) {
-			receiveResource = getReceiveResource(receiveResources);
-		} else {
-			// 报错处理
-			throw new IllegalArgumentException(I18nUtil.language("payment.amount.limit"));
-		}
-		return receiveResource;
+		throw new IllegalArgumentException(I18nUtil.language("payment.amount.limit"));
 	}
-
-	/**
-	 * 平台USD手续费
-	 *
-	 * @param channelConfigEntity
-	 * @param baseOrderAmount
-	 * @return
-	 */
-	private BigDecimal getChannelHandlingFee(ChannelConfigEntity channelConfigEntity, BigDecimal baseOrderAmount) {
-		try {
-			//计费手续费，单笔收费+交易百分比（固定USD)，如果小于，用最低的
-			BigDecimal baseHandlingFee = channelConfigEntity.getChannelSingleFixedFee().add(channelConfigEntity.getChannelTradePercentageFee().multiply(baseOrderAmount).divide(BigDecimal.valueOf(100), 2, RoundingMode.DOWN));
-			if (baseHandlingFee.compareTo(channelConfigEntity.getChannelSingleLeastFee()) < 0) {
-				baseHandlingFee = channelConfigEntity.getChannelSingleLeastFee();
-			}
-			return baseHandlingFee;
-		} catch (Exception e) {
-			return BigDecimal.ZERO;
-		}
-	}
-
-	private BigDecimal getChannelHandlingFee(DepositOrderEntity depositOrderEntity, BigDecimal baseOrderAmount) {
-		try {
-			//计费手续费，单笔收费+交易百分比（固定USD)，如果小于，用最低的
-			BigDecimal baseHandlingFee = depositOrderEntity.getChannelSingleFixedFee().add(depositOrderEntity.getChannelTradePercentageFee().multiply(baseOrderAmount).divide(BigDecimal.valueOf(100), 2, RoundingMode.DOWN));
-			if (baseHandlingFee.compareTo(depositOrderEntity.getChannelSingleLeastFee()) < 0) {
-				baseHandlingFee = depositOrderEntity.getChannelSingleLeastFee();
-			}
-			return baseHandlingFee;
-		} catch (Exception e) {
-			return BigDecimal.ZERO;
-		}
-	}
-
-
-	/**
-	 * 手续费
-	 *
-	 * @param depositOrderEntity
-	 * @param baseOrderAmount
-	 * @return
-	 */
-	private BigDecimal getBaseHandlingFee(DepositOrderEntity depositOrderEntity, BigDecimal baseOrderAmount) {
-		try {
-			//计费手续费，单笔收费+交易百分比（固定USD)，如果小于，用最低的
-			BigDecimal baseHandlingFee = depositOrderEntity.getUserSingleFixedFee().add(depositOrderEntity.getUserTradePercentageFee().multiply(baseOrderAmount).divide(BigDecimal.valueOf(100), 2, RoundingMode.DOWN));
-			if (baseHandlingFee.compareTo(depositOrderEntity.getUserSingleLeastFee()) < 0) {
-				baseHandlingFee = depositOrderEntity.getUserSingleLeastFee();
-			}
-			return baseHandlingFee;
-		} catch (Exception e) {
-			return BigDecimal.ZERO;
-		}
-	}
-
 
 	/**
 	 * 限额校验
-	 *
-	 * @param receiveResources
-	 * @param receiptAmount
 	 */
-	private Boolean checkLimitData(List<ReceiveResource> receiveResources, BigDecimal receiptAmount) {
+	private boolean withinReceiptLimits(ReceiveResource receiveResource, BigDecimal receiptAmount) {
 		BigDecimal rate = BigDecimal.valueOf(0.9);
-		ReceiveResource receiveResource = receiveResources.get(0);
 		ReceiveResouceDTO receiveResouceDTO = new ReceiveResouceDTO();
 		BeanUtils.copyProperties(receiveResource, receiveResouceDTO);
 		receiveResouceDTO.setChannelId(receiveResource.getChannelId());
@@ -593,33 +481,6 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 			}
 		}
 		return Boolean.TRUE;
-	}
-
-	private BigDecimal getPaymentAmount(ChannelConfigEntity channelConfigEntity, DepositOrderAddDTO depositOrderAddDTO) {
-		try {
-			BigDecimal orderAmount = depositOrderAddDTO.getBaseOrderAmount();
-			//计费手续费，单笔收费+交易百分比（固定USD)，如果小于，用最低的
-			BigDecimal baseHandlingFee = channelConfigEntity.getChannelSingleFixedFee().add(channelConfigEntity.getUserTradePercentageFee().multiply(orderAmount).divide(BigDecimal.valueOf(100), 2, RoundingMode.DOWN));
-			if (baseHandlingFee.compareTo(channelConfigEntity.getChannelSingleLeastFee()) < 0) {
-				baseHandlingFee = channelConfigEntity.getChannelSingleLeastFee();
-			}
-			//汇差收取
-			BigDecimal userDifferenceFee = channelConfigEntity.getUserExchangeDifferencePercentage().multiply(depositOrderAddDTO.getBaseOrderAmount()).divide(BigDecimal.valueOf(100), 2, RoundingMode.DOWN);
-			BigDecimal baseFee = orderAmount.add(baseHandlingFee).add(userDifferenceFee);
-			BigDecimal exchangeRate = exchangeRateService.getById(channelConfigEntity.getExchangeRateId()).getExchangeRatio();
-			BigDecimal fee = baseFee.multiply(exchangeRate);
-			return fee;
-		} catch (Exception e) {
-			return BigDecimal.ZERO;
-		}
-	}
-
-
-	private ReceiveResource getReceiveResource(List<ReceiveResource> receiveResources) {
-		ReceiveResource receiveResource = receiveResources.get(0);
-		receiveResource.setStatus(ReceiveEnum.OCCUPY);
-		receiveResourceService.updateById(receiveResource);
-		return receiveResource;
 	}
 
 	private DepositOrderEntity getDepositOrderByParam(DepositOrderAddDTO depositOrderVO) {
@@ -696,8 +557,6 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 
 	/**
 	 * 订单创建时间超过24小时没处理的更新为失败
-	 *
-	 * @param param
 	 */
 	@Override
 	public void updateOtcOrdertatus(String param) {
@@ -811,7 +670,7 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 		//基准货币手续费
 		//渠道到账金额法币转计价货币
 		BigDecimal baseOrderAmount = orderAmount.divide(exchangeRate, 8, RoundingMode.DOWN);
-		BigDecimal baseHandlingFee = getBaseHandlingFee(depositOrderEntity, baseOrderAmount);
+		BigDecimal baseHandlingFee = PaymentFees.depositUserFee(depositOrderEntity, baseOrderAmount);
 		depositOrderEntity.setBaseHandlingFee(baseHandlingFee);
 		depositOrderEntity.setHandlingFee(baseHandlingFee.multiply(exchangeRate));
 		//汇差收取费用USD
@@ -826,7 +685,7 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 		depositOrderEntity.setExchangeDifferenceFee(baseExchangeDifferenceAmount);
 		depositOrderEntity.setTxid(callbackRechargeLogDTO.getTxid());
 		depositOrderEntity.setReleaseStatus(ReleaseStatusEnum.IDLE.getStatus());
-		depositOrderEntity.setChannelHandlingFee(getChannelHandlingFee(depositOrderEntity, depositOrderEntity.getOrderAmount()));
+		depositOrderEntity.setChannelHandlingFee(PaymentFees.depositChannelFee(depositOrderEntity, depositOrderEntity.getOrderAmount()));
 		super.updateById(depositOrderEntity);
 		//入金失败发送站内信
 		if (depositOrderEntity.getStatus().equals(DOrdrderSatusEnum.FAIL)) {
@@ -930,16 +789,6 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 
 	@Resource
 	private IUserClient userClient;
-
-	private BigDecimal getBaseHandlingFee(DepositOrderEntity depositOrderEntity) {
-		//计费手续费，单笔收费+交易百分比（固定USD)，如果小于，用最低的
-		BigDecimal userSingleFixedFee = depositOrderEntity.getUserSingleFixedFee();
-		BigDecimal fee = userSingleFixedFee.add(depositOrderEntity.getUserTradePercentageFee().multiply(depositOrderEntity.getBaseOrderAmount()).divide(BigDecimal.valueOf(100), 8, RoundingMode.DOWN));
-		if (fee.compareTo(depositOrderEntity.getUserSingleLeastFee()) < 0) {
-			return depositOrderEntity.getUserSingleLeastFee();
-		}
-		return fee;
-	}
 
 	@Override
 	public Page<DepositOrderCPageVO> depositCrmOrderPageList(DepositOrderReqDTO depositOrderReqDTO) {
@@ -1062,18 +911,18 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 			payAccountChangeVO.setType(MoneyRecordsType.DEPOSIT);
 			payAccountChangeVO.setAccountId(depositOrderEntityQry.getTradeAccountId());
 			//实际到账金额
-			BigDecimal baseReceiptAmount = BigDecimal.ZERO;
-			BigDecimal baseHandlingFee = BigDecimal.ZERO;
+			BigDecimal baseReceiptAmount;
+			BigDecimal baseHandlingFee;
 			//实际金额换汇
 			BigDecimal userExchangeDifferencePercentage = depositOrderEntity.getExchangeRate().multiply(BigDecimal.valueOf(1).add(depositOrderEntity.getExchangeDifferencePercentage().divide(BigDecimal.valueOf(100), 8, RoundingMode.DOWN)));
 			BigDecimal receiptAmount = depositOrderEntity.getReceiptAmount().setScale(2, RoundingMode.DOWN);
 			BigDecimal actualAmount = depositOrderReviewDTO.getActualAmount().setScale(2, RoundingMode.DOWN);
 			if (actualAmount.compareTo(receiptAmount) != 0) {
 				BigDecimal baseOrderAmount = depositOrderReviewDTO.getActualAmount().divide(userExchangeDifferencePercentage, 8, RoundingMode.DOWN);
-				baseHandlingFee = this.getBaseHandlingFee(depositOrderEntity, baseOrderAmount);
-				baseReceiptAmount = getBaseActualAmount(depositOrderEntity, depositOrderReviewDTO.getActualAmount());
-			} else if (actualAmount.compareTo(receiptAmount) == 0) {
-				//值相等用原来的值
+				baseHandlingFee = PaymentFees.depositUserFee(depositOrderEntity, baseOrderAmount);
+				baseReceiptAmount = baseOrderAmount.subtract(baseHandlingFee);
+			} else {
+				// OTC 到账金额按两位小数匹配时沿用原单金额和手续费。
 				baseReceiptAmount = depositOrderEntity.getBaseReceiptAmount();
 				baseHandlingFee = depositOrderEntity.getBaseHandlingFee();
 			}
@@ -1090,7 +939,7 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 			depositOrderEntity.setBaseHandlingFee(baseHandlingFee);
 			depositOrderEntity.setHandlingFee(baseHandlingFee.multiply(userExchangeDifferencePercentage));
 			//渠道手续费
-			depositOrderEntity.setChannelHandlingFee(getChannelHandlingFee(depositOrderEntity, depositOrderReviewDTO.getActualAmount()));
+			depositOrderEntity.setChannelHandlingFee(PaymentFees.depositChannelFee(depositOrderEntity, depositOrderReviewDTO.getActualAmount()));
 			//释放收款资源
 			receiveResourceService.releaseResources(depositOrderEntity);
 			depositOrderEntity.setReleaseStatus(ReleaseStatusEnum.IDLE.getStatus());
@@ -1156,24 +1005,6 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 	}
 
 
-	/**
-	 * 实际转入金额
-	 * 基准货币金额 = (实际转入金额 / (基准汇率*（1+汇差） )  )
-	 * 入账金额 = 基准货币金额 -（手续费计算判断公式）
-	 *
-	 * @param depositOrderEntity
-	 * @param actualAmount
-	 * @return
-	 */
-	private BigDecimal getBaseActualAmount(DepositOrderEntity depositOrderEntity, BigDecimal actualAmount) {
-		BigDecimal exchangeDiffercnce = BigDecimal.valueOf(1).add(depositOrderEntity.getExchangeDifferencePercentage().divide(BigDecimal.valueOf(100), 8, RoundingMode.DOWN));
-		BigDecimal userExchangeDifferencePercentage = depositOrderEntity.getExchangeRate().multiply(exchangeDiffercnce);
-		BigDecimal baseOrderAmount = actualAmount.divide(userExchangeDifferencePercentage, 8, RoundingMode.DOWN);
-		BigDecimal baseReceiptAmount = baseOrderAmount.subtract(this.getBaseHandlingFee(depositOrderEntity, baseOrderAmount));
-		return baseReceiptAmount;
-	}
-
-
 	@Override
 	@Transactional(rollbackFor = Exception.class)
 	public Boolean submitCertificate(DepositOrderCertificateAddDTO depositOrderAddDTO) {
@@ -1227,8 +1058,6 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 
 	/**
 	 * 凌晨更新一次日限制自动停用状态
-	 *
-	 * @param param
 	 */
 	@Override
 	public void updateResourceStatus(String param) {

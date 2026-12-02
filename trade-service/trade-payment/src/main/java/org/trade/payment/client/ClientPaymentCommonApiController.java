@@ -43,7 +43,6 @@ import java.util.List;
 /**
  * 渠道管理
  *
- * @author sam
  * @since 2024-12-10
  */
 @RestController

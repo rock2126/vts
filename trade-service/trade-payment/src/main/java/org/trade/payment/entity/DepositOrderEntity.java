@@ -34,7 +34,6 @@ import java.util.Date;
 /**
  * 入金订单表 实体类
  *
- * @author sam
  * @since 2024-12-11
  */
 @Data
@@ -48,9 +47,6 @@ public class DepositOrderEntity {
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 
-	/**
-	 * 订单编号
-	 */
 	@Schema(description = "订单编号")
 	private String orderNo;
 
@@ -94,19 +90,10 @@ public class DepositOrderEntity {
 	@Schema(description = "支付通道编号")
 	private String channelNo;
 
-	/**
-	 * 客户单笔最低手续费
-	 */
 	@Schema(description = "客户单笔最低手续费")
 	private BigDecimal userSingleLeastFee;
-	/**
-	 *
-	 */
 	@Schema(description = "客户单笔固定手续费")
 	private BigDecimal userSingleFixedFee;
-	/**
-	 * 客户交易百分比手续费
-	 */
 	@Schema(description = "客户交易百分比手续费")
 	private BigDecimal userTradePercentageFee;
 
@@ -120,9 +107,6 @@ public class DepositOrderEntity {
 	@Schema(description = "渠道交易百分比手续费")
 	private BigDecimal channelTradePercentageFee;
 
-	/**
-	 * 客户账户
-	 */
 	@Schema(description = "客户账户")
 	private String account;
 
@@ -135,9 +119,6 @@ public class DepositOrderEntity {
 
 	@Schema(description = "基准货币手续费")
 	private BigDecimal baseHandlingFee;
-	/**
-	 * 交易账户ID
-	 */
 	@Schema(description = "交易账户ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long tradeAccountId;
@@ -155,9 +136,6 @@ public class DepositOrderEntity {
 
 	@Schema(description = "支付渠道类型")
 	private String channelType;
-	/**
-	 * 订单金额
-	 */
 	@Schema(description = "订单金额")
 	private BigDecimal orderAmount;
 
@@ -180,9 +158,6 @@ public class DepositOrderEntity {
 
 	@Schema(description = "到账时间")
 	private Date receiptTime;
-	/**
-	 * 汇率
-	 */
 	@Schema(description = "汇率")
 	private BigDecimal exchangeRate;
 
@@ -191,14 +166,8 @@ public class DepositOrderEntity {
 
 	@Schema(description = "汇差收取费用")
 	private BigDecimal exchangeDifferenceFee;
-	/**
-	 *
-	 */
 	@Schema(description = "渠道入账金额")
 	private BigDecimal channelAccountAmount;
-	/**
-	 *
-	 */
 	@Schema(description = "渠道结算汇率")
 	private BigDecimal channelExchangeRate;
 
@@ -225,9 +194,6 @@ public class DepositOrderEntity {
 
 	@Schema(description = "更新时间")
 	private Date updateTime;
-	/**
-	 * 备注
-	 */
 	@Schema(description = "备注")
 	private String remark;
 

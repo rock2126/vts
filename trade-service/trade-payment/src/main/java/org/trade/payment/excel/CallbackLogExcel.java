@@ -30,7 +30,6 @@ import java.math.BigDecimal;
 /**
  * 充提提币订单回调日志表 Excel实体类
  *
- * @author sam
  * @since 2024-12-12
  */
 @Data
@@ -83,9 +82,6 @@ public class CallbackLogExcel implements Serializable {
 	@ColumnWidth(20)
 	@ExcelProperty("交易哈希值")
 	private String txid;
-	/**
-	 *
-	 */
 	@ColumnWidth(20)
 	@ExcelProperty("")
 	private String memo;
@@ -95,9 +91,6 @@ public class CallbackLogExcel implements Serializable {
 	@ColumnWidth(20)
 	@ExcelProperty("区块高度")
 	private String blockHeight;
-	/**
-	 *
-	 */
 	@ColumnWidth(20)
 	@ExcelProperty("")
 	private Integer blockTime;

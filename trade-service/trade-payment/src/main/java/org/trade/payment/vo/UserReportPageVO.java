@@ -25,7 +25,6 @@ import java.util.List;
 /**
  * 渠道入金结算报表 视图实体类
  *
- * @author sam
  * @since 2024-12-13
  */
 @Data

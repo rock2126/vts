@@ -26,7 +26,6 @@ import java.util.Objects;
 /**
  * 渠道管理配置表 包装类,返回视图层所需的字段
  *
- * @author sam
  * @since 2024-12-10
  */
 public class DepositConfigWrapper extends BaseEntityWrapper<ChannelConfigEntity, PaymentMethodVO>  {

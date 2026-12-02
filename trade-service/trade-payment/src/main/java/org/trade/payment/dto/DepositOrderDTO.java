@@ -23,7 +23,6 @@ import lombok.EqualsAndHashCode;
 /**
  * 入金订单表 数据传输对象实体类
  *
- * @author sam
  * @since 2024-12-11
  */
 @Data

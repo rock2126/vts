@@ -31,7 +31,6 @@ import java.io.Serializable;
 /**
  * 入金订单表 Excel实体类
  *
- * @author sam
  * @since 2024-12-11
  */
 @Data
@@ -96,15 +95,9 @@ public class DepositOrderExcel implements Serializable {
 	@ColumnWidth(20)
 	@ExcelProperty("汇率")
 	private BigDecimal exchangeRate;
-	/**
-	 *
-	 */
 	@ColumnWidth(20)
 	@ExcelProperty("")
 	private BigDecimal channelAccountAmount;
-	/**
-	 *
-	 */
 	@ColumnWidth(20)
 	@ExcelProperty("")
 	private BigDecimal channelSettlementExchaneRate;

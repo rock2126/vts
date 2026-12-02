@@ -47,11 +47,7 @@ public class CommonMultiLevelConfigServiceImpl extends ServiceImpl<CommonMultiLe
 
 	@Override
 	public List<CommonMultiLevelConfigExcel> exportCommonMultiLevelConfig(Wrapper<CommonMultiLevelConfigEntity> queryWrapper) {
-		List<CommonMultiLevelConfigExcel> commonMultiLevelConfigList = baseMapper.exportCommonMultiLevelConfig(queryWrapper);
-		//commonMultiLevelConfigList.forEach(commonMultiLevelConfig -> {
-		//	commonMultiLevelConfig.setTypeName(DictCache.getValue(DictEnum.YES_NO, CommonMultiLevelConfig.getType()));
-		//});
-		return commonMultiLevelConfigList;
+		return baseMapper.exportCommonMultiLevelConfig(queryWrapper);
 	}
 
 }

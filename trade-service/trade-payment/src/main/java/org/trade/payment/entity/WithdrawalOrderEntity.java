@@ -34,7 +34,6 @@ import org.trade.payment.enums.WOrdrderSatusEnum;
 /**
  * 出金订单管理表 实体类
  *
- * @author sam
  * @since 2024-12-11
  */
 @Data
@@ -50,23 +49,14 @@ public class WithdrawalOrderEntity {
 	@Schema(description = "扣款确认：0待核对，1已扣款")
 	private Integer fundsStatus;
 
-	/**
-	 * 订单编号
-	 */
 	@Schema(description = "订单编号")
 	private String orderNo;
-	/**
-	 * 渠道订单编号
-	 */
 	@Schema(description = "渠道订单编号")
 	private String channelOrderNo;
 
 	@Schema(description = "渠道订ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private String channelId;
-	/**
-	 * 客户账户
-	 */
 	@Schema(description = "客户账户")
 	private String account;
 	/**
@@ -107,9 +97,6 @@ public class WithdrawalOrderEntity {
 
 	@Schema(description = "客户姓名")
 	private String userName;
-	/**
-	 * 交易品种
-	 */
 	@Schema(description = "交易品种")
 	private String symbol;
 
@@ -121,9 +108,6 @@ public class WithdrawalOrderEntity {
 
 	@Schema(description = "通道编号")
 	private String channelNo;
-	/**
-	 * 基准货币单位
-	 */
 	@Schema(description = "基准货币单位")
 	private String baseCurrency;
 
@@ -133,14 +117,8 @@ public class WithdrawalOrderEntity {
 
 	@Schema(description = "支付渠道类型")
 	private String channelType;
-	/**
-	 * 平台手续费
-	 */
 	@Schema(description = "平台手续费")
 	private BigDecimal handlingFee;
-	/**
-	 * 订单金额
-	 */
 	@Schema(description = "订单金额")
 	private BigDecimal orderAmount;
 
@@ -149,9 +127,6 @@ public class WithdrawalOrderEntity {
 
 	@Schema(description = "平台手续费")
 	private BigDecimal baseHandlingFee;
-	/**
-	 * 支付（到账）金额
-	 */
 	@Schema(description = "支付（到账）金额")
 	private BigDecimal receiptAmount;
 
@@ -164,9 +139,6 @@ public class WithdrawalOrderEntity {
 	@Schema(description = "渠道手续费基准")
 	private BigDecimal channelHandlingFee;
 
-	/**
-	 * 渠道汇率
-	 */
 	@Schema(description = "渠道汇率")
 	private BigDecimal channelExchangeRate;
 
@@ -175,9 +147,6 @@ public class WithdrawalOrderEntity {
 
 	@Schema(description = "交易hash")
 	private String txid;
-	/**
-	 * 兑换汇率
-	 */
 	@Schema(description = "兑换汇率")
 	private BigDecimal exchangeRate;
 	/**
@@ -185,18 +154,12 @@ public class WithdrawalOrderEntity {
 	 */
 	@Schema(description = "收款账号")
 	private String address;
-	/**
-	 * 审批人
-	 */
 	@Schema(description = "审批人")
 	private String approver;
 
 	@Schema(description = "出金后余额")
 	private BigDecimal balance;
 
-	/**
-	 * 创建时间
-	 */
 	@Schema(description = "创建时间")
 	private Date createTime;
 
@@ -205,20 +168,11 @@ public class WithdrawalOrderEntity {
 	private Date receiptTime;
 
 
-	/**
-	 * 更新时间
-	 */
 	@Schema(description = "更新时间")
 	private Date updateTime;
 
-	/**
-	 * 审批时间
-	 */
 	@Schema(description = "审批时间")
 	private Date approverTime;
-	/**
-	 * 备注
-	 */
 	@Schema(description = "备注")
 	private String remark;
 

@@ -27,7 +27,6 @@ import java.math.BigDecimal;
 /**
  * 入金补单表 实体类
  *
- * @author sam
  * @since 2024-12-12
  */
 @Data
@@ -43,9 +42,6 @@ public class DepositFillOrderAddDTO {
 	private String userOrderNo;
 
 
-	/**
-	 * 实际转入金额
-	 */
 	@Schema(description = "实际转入金额")
 	@NotNull(message = "{param.not_null}")
 	private BigDecimal actualAmount;

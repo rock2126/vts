@@ -24,7 +24,6 @@ import java.math.BigDecimal;
 /**
  * 渠道入金结算报表 视图实体类
  *
- * @author sam
  * @since 2024-12-13
  */
 @Data
@@ -34,9 +33,6 @@ public class ChannelDepositReportPageVO {
 
 	@Schema(description = "渠道名称")
 	private String channelName;
-	/**
-	 * 入金币种
-	 */
 	@Schema(description = "入金币种")
 	private String symbol;
 	/**
@@ -47,14 +43,8 @@ public class ChannelDepositReportPageVO {
 
 	@Schema(description = "通道名称")
 	private String channelRevealName;
-	/**
-	 * 入金订单数
-	 */
 	@Schema(description = "入金订单数")
 	private Long orderQuantity;
-	/**
-	 * 入金成功数
-	 */
 	@Schema(description = "入金成功数")
 	private Long successesQuantity;
 
@@ -69,32 +59,20 @@ public class ChannelDepositReportPageVO {
 
 
 
-	/**
-	 * 渠道汇率
-	 */
 	@Schema(description = "渠道汇率")
 	private BigDecimal channelExchangeRate;
 
 
-	/**
-	 * 平台汇率
-	 */
 	@Schema(description = "平台汇率")
 	private BigDecimal platformExchangeRate;
 
 
 
-	/**
-	 * 平台汇收益
-	 */
 	@Schema(description = "平台汇收益")
 	private BigDecimal platformExchangeIncome;
 
 
 
-	/**
-	 * 渠道结算金额
-	 */
 	@Schema(description = "渠道结算金额")
 	private BigDecimal channelSettlementAmount;
 
@@ -105,9 +83,6 @@ public class ChannelDepositReportPageVO {
 	@Schema(description = "客户入金手续费基准")
 	private BigDecimal baseHandlingFee;
 
-	/**
-	 * 渠道到账合计
-	 */
 	@Schema(description = "渠道到账合计")
 	private BigDecimal channelReceiptAmount;
 
@@ -151,9 +126,6 @@ public class ChannelDepositReportPageVO {
 	@Schema(description = "平台入金手续费基准")
 	private BigDecimal platformBaseDepositFee;
 
-	/**
-	 * 平台入账合计
-	 */
 	@Schema(description = "平台入账合计")
 	private BigDecimal platformAccountAmount;
 

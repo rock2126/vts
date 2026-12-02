@@ -2129,7 +2129,7 @@
         en: 'Sat',
         es: ['Sáb'],
         fa: 'Sat',
-        fr: ['Sam'],
+        fr: ['Sa'],
         he_IL: ['שבת'],
         hu_HU: ['Szom'],
         id_ID: ['Sab'],

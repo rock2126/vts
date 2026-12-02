@@ -29,31 +29,22 @@ import java.util.List;
 /**
  * 渠道管理配置表 服务类
  *
- * @author sam
  * @since 2024-12-10
  */
 public interface IChannelConfigService extends IService<ChannelConfigEntity> {
 	/**
 	 * 自定义分页
-	 *
-	 * @param page
-	 * @param channelConfig
-	 * @return
 	 */
 	IPage<ChannelConfigPageVO> selectChannelConfigPage(IPage<ChannelConfigPageVO> page, ChannelConfigSearchDTO channelConfig);
 
 
 	/**
 	 * 导出数据
-	 *
-	 * @param queryWrapper
-	 * @return
 	 */
 	List<ChannelConfigExcel> exportChannelConfig(Wrapper<ChannelConfigEntity> queryWrapper);
 
 	/**
 	 * 支付方式列表
-	 * @return
 	 */
 	List<PaymentTypeVO> paymentTypeList(Integer fundsType);
 

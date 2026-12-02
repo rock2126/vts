@@ -28,26 +28,18 @@ import java.util.List;
 /**
  * 汇率管理表 Mapper 接口
  *
- * @author sam
  * @since 2024-12-12
  */
 public interface ExchangeRateMapper extends BaseMapper<ExchangeRateEntity> {
 
 	/**
 	 * 自定义分页
-	 *
-	 * @param page
-	 * @param exchangeRate
-	 * @return
 	 */
 	List<ExchangeRateVO> selectExchangeRatePage(IPage page, ExchangeRateVO exchangeRate);
 
 
 	/**
 	 * 获取导出数据
-	 *
-	 * @param queryWrapper
-	 * @return
 	 */
 	List<ExchangeRateExcel> exportExchangeRate(@Param("ew") Wrapper<ExchangeRateEntity> queryWrapper);
 

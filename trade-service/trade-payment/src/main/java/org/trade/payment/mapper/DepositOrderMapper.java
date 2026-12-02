@@ -33,7 +33,6 @@ import java.util.List;
 /**
  * 入金订单表 Mapper 接口
  *
- * @author sam
  * @since 2024-12-11
  */
 public interface DepositOrderMapper extends BaseMapper<DepositOrderEntity> {
@@ -52,9 +51,6 @@ public interface DepositOrderMapper extends BaseMapper<DepositOrderEntity> {
 
 	/**
 	 * 获取导出数据
-	 *
-	 * @param queryWrapper
-	 * @return
 	 */
 	List<DepositOrderExcel> exportDepositOrder(@Param("ew") Wrapper<DepositOrderEntity> queryWrapper);
 
@@ -63,9 +59,6 @@ public interface DepositOrderMapper extends BaseMapper<DepositOrderEntity> {
 
 	/**
 	 * 渠道入金报表
-	 * @param page
-	 * @param channelDepositReport
-	 * @return
 	 */
 	List<ChannelDepositReportPageVO> selectChannelDepositReportPage(IPage<ChannelDepositReportPageVO> page, @Param("dto") ChannelDepositReportDTO channelDepositReport);
 

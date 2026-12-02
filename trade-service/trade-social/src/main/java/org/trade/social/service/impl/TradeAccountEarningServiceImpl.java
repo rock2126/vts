@@ -51,11 +51,7 @@ public class TradeAccountEarningServiceImpl extends ServiceImpl<TradeAccountEarn
 
 	@Override
 	public List<TradeAccountEarningExcel> exportTradeAccountEarning(Wrapper<TradeAccountEarningEntity> queryWrapper) {
-		List<TradeAccountEarningExcel> tradeAccountEarningList = baseMapper.exportTradeAccountEarning(queryWrapper);
-		//tradeAccountEarningList.forEach(tradeAccountEarning -> {
-		//	tradeAccountEarning.setTypeName(DictCache.getValue(DictEnum.YES_NO, TradeAccountEarning.getType()));
-		//});
-		return tradeAccountEarningList;
+		return baseMapper.exportTradeAccountEarning(queryWrapper);
 	}
 
 	@Override

@@ -26,7 +26,6 @@ import java.util.Objects;
 /**
  * 出金订单管理表 包装类,返回视图层所需的字段
  *
- * @author sam
  * @since 2024-12-11
  */
 public class WithdrawalOrderWrapper extends BaseEntityWrapper<WithdrawalOrderEntity, WithdrawalOrderAddDTO>  {

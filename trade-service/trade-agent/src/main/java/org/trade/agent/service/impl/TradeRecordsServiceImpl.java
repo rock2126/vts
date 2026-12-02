@@ -35,11 +35,7 @@ public class TradeRecordsServiceImpl extends ServiceImpl<TradeRecordsMapper, Age
 
 	@Override
 	public List<TradeRecordsExcel> exportTradeRecords(Wrapper<AgentTradeRecordsEntity> queryWrapper) {
-		List<TradeRecordsExcel> tradeRecordsList = baseMapper.exportTradeRecords(queryWrapper);
-		//tradeRecordsList.forEach(tradeRecords -> {
-		//	tradeRecords.setTypeName(DictCache.getValue(DictEnum.YES_NO, TradeRecords.getType()));
-		//});
-		return tradeRecordsList;
+		return baseMapper.exportTradeRecords(queryWrapper);
 	}
 
 	@Override

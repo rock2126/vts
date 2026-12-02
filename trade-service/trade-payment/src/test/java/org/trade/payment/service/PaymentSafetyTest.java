@@ -3,6 +3,7 @@ package org.trade.payment.service;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import org.junit.jupiter.api.Test;
 import org.springblade.core.tool.api.R;
+import org.springblade.common.utils.I18nUtil;
 import org.springblade.system.entity.User;
 import org.springblade.system.feign.IUserClient;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -22,6 +23,8 @@ import org.trade.payment.service.impl.*;
 
 import java.lang.reflect.Field;
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -51,6 +54,35 @@ class PaymentSafetyTest {
         assertEquals(DOrdrderSatusEnum.FAIL, order.getStatus());
         assertEquals(2, order.getReleaseStatus());
         assertEquals(0, address.getStatus());
+    }
+
+    @Test
+    void skipsOverLimitResourceAndOccupiesOnlyTheNextEligibleAccount() throws Exception {
+        var service = new DepositOrderServiceImpl();
+        var resources = mock(IReceiveResourceService.class);
+        var mapper = mock(DepositOrderMapper.class);
+        inject(service, "receiveResourceService", resources);
+        inject(service, "baseMapper", mapper);
+
+        var channel = new ChannelConfigEntity();
+        channel.setId(7L);
+        var order = new DepositOrderEntity();
+        order.setReceiptAmount(BigDecimal.TEN);
+        var first = new ReceiveResource();
+        first.setId(1L);
+        first.setTotalLimitAmount(BigDecimal.TEN);
+        var second = new ReceiveResource();
+        second.setId(2L);
+        when(resources.getByChannelId(7L, null)).thenReturn(List.of(first, second));
+        when(resources.getByChannelId(7L, Set.of(1L))).thenReturn(List.of(second));
+        var select = DepositOrderServiceImpl.class.getDeclaredMethod("getReceiveResource", ChannelConfigEntity.class, DepositOrderEntity.class);
+        select.setAccessible(true);
+        try (var translations = mockStatic(I18nUtil.class)) {
+            assertSame(second, select.invoke(service, channel, order));
+        }
+        assertEquals(ReceiveEnum.OCCUPY, second.getStatus());
+        verify(resources).updateById(second);
+        verify(resources, never()).updateById(first);
     }
 
     static void inject(Object target, String fieldName, Object value) throws Exception {

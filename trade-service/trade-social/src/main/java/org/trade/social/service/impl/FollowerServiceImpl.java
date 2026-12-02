@@ -84,11 +84,7 @@ public class FollowerServiceImpl extends ServiceImpl<FollowerMapper, FollowerEnt
 
 	@Override
 	public List<FollowerExcel> exportFollower(Wrapper<FollowerEntity> queryWrapper) {
-		List<FollowerExcel> followerList = baseMapper.exportFollower(queryWrapper);
-		//followerList.forEach(follower -> {
-		//	follower.setTypeName(DictCache.getValue(DictEnum.YES_NO, Follower.getType()));
-		//});
-		return followerList;
+		return baseMapper.exportFollower(queryWrapper);
 	}
 
 	@Override

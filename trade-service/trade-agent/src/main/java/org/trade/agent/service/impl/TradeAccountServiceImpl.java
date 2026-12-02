@@ -47,11 +47,7 @@ public class TradeAccountServiceImpl extends ServiceImpl<TradeAccountMapper, Age
 
 	@Override
 	public List<TradeAccountExcel> exportTradeAccount(Wrapper<AgentTradeAccountEntity> queryWrapper) {
-		List<TradeAccountExcel> tradeAccountList = baseMapper.exportTradeAccount(queryWrapper);
-		//tradeAccountList.forEach(tradeAccount -> {
-		//	tradeAccount.setTypeName(DictCache.getValue(DictEnum.YES_NO, TradeAccount.getType()));
-		//});
-		return tradeAccountList;
+		return baseMapper.exportTradeAccount(queryWrapper);
 	}
 
 	@Override

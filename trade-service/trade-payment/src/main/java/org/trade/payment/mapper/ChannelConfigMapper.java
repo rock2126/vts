@@ -32,26 +32,18 @@ import java.util.List;
 /**
  * 渠道管理配置表 Mapper 接口
  *
- * @author sam
  * @since 2024-12-10
  */
 public interface ChannelConfigMapper extends BaseMapper<ChannelConfigEntity> {
 
 	/**
 	 * 自定义分页
-	 *
-	 * @param page
-	 * @param channelConfigSearchDTO
-	 * @return
 	 */
 	List<ChannelConfigPageVO> selectChannelConfigPage(IPage page, @Param("dto") ChannelConfigSearchDTO channelConfigSearchDTO);
 
 
 	/**
 	 * 获取导出数据
-	 *
-	 * @param queryWrapper
-	 * @return
 	 */
 	List<ChannelConfigExcel> exportChannelConfig(@Param("ew") Wrapper<ChannelConfigEntity> queryWrapper);
 

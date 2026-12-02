@@ -22,15 +22,11 @@ import lombok.Data;
 /**
  * 汇率管理表 视图实体类
  *
- * @author sam
  * @since 2024-12-12
  */
 @Data
 public class ExchangeRateSearchDTO {
 	private static final long serialVersionUID = 1L;
-	/**
-	 * 货币名称
-	 */
 	@Schema(description = "货币名称")
 	private String currencyName;
 

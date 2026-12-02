@@ -44,11 +44,7 @@ public class WebsiteConsultServiceImpl extends ServiceImpl<WebsiteConsultMapper,
 
 	@Override
 	public List<WebsiteConsultExcel> exportWebsiteConsult(Wrapper<WebsiteConsultEntity> queryWrapper) {
-		List<WebsiteConsultExcel> websiteConsultList = baseMapper.exportWebsiteConsult(queryWrapper);
-		//websiteConsultList.forEach(websiteConsult -> {
-		//	websiteConsult.setTypeName(DictCache.getValue(DictEnum.YES_NO, WebsiteConsult.getType()));
-		//});
-		return websiteConsultList;
+		return baseMapper.exportWebsiteConsult(queryWrapper);
 	}
 
 }

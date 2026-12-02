@@ -38,7 +38,6 @@ import java.util.Date;
 /**
  * 渠道管理配置表 实体类
  *
- * @author sam
  * @since 2024-12-10
  */
 @Data
@@ -85,9 +84,6 @@ public class ChannelConfigEntity implements Serializable {
 
 	@Schema(description = "通道名称")
 	private String channelRevealName;
-	/**
-	 * 出入金币种
-	 */
 	@Schema(description = "出入金币种")
 	private String symbol;
 	/**
@@ -98,20 +94,11 @@ public class ChannelConfigEntity implements Serializable {
 
 	@Schema(description = "渠道结算结准货币")
 	private String channelSettlementCurrency;
-	/**
-	 * 渠道排序
-	 */
 	@Schema(description = "渠道排序")
 	private Short channelSort;
-	/**
-	 * 渠道单笔固定手续费
-	 */
 	@Schema(description = "渠道单笔固定手续费")
 	@TableField(updateStrategy = FieldStrategy.ALWAYS)
 	private BigDecimal channelSingleFixedFee;
-	/**
-	 * 渠道交易百分比手续费
-	 */
 	@Schema(description = "渠道交易百分比手续费")
 	@TableField(updateStrategy = FieldStrategy.ALWAYS)
 	private BigDecimal channelTradePercentageFee;
@@ -121,21 +108,12 @@ public class ChannelConfigEntity implements Serializable {
 	@Schema(description = "渠道图标URL地址", requiredMode = Schema.RequiredMode.REQUIRED)
 	private String channelIcon;
 
-	/**
-	 * 客户单笔最低手续费
-	 */
 	@Schema(description = "客户单笔最低手续费")
 	@TableField(updateStrategy = FieldStrategy.ALWAYS)
 	private BigDecimal userSingleLeastFee;
-	/**
-	 *
-	 */
 	@Schema(description = "客户单笔固定手续费")
 	@TableField(updateStrategy = FieldStrategy.ALWAYS)
 	private BigDecimal userSingleFixedFee;
-	/**
-	 * 客户交易百分比手续费
-	 */
 	@Schema(description = "客户交易百分比手续费")
 	@TableField(updateStrategy = FieldStrategy.ALWAYS)
 	private BigDecimal userTradePercentageFee;
@@ -146,9 +124,6 @@ public class ChannelConfigEntity implements Serializable {
 	private BigDecimal userExchangeDifferencePercentage;
 
 
-	/**
-	 * 交易单笔最低手续费
-	 */
 	@Schema(description = "交易单笔最低手续费")
 	@TableField(updateStrategy = FieldStrategy.ALWAYS)
 	private BigDecimal channelSingleLeastFee;
@@ -163,9 +138,6 @@ public class ChannelConfigEntity implements Serializable {
 	 */
 	@Schema(description = "单笔入金限制最大金额 ")
 	private BigDecimal singleAmountMax;
-	/**
-	 * 备注
-	 */
 	@Schema(description = "备注")
 	private String remark;
 
@@ -175,16 +147,10 @@ public class ChannelConfigEntity implements Serializable {
 	@Schema(description = "说明")
 	private String explanation;
 
-	/**
-	 * 创建时间
-	 */
 	@Schema(description = "创建时间")
 	private Date createTime;
 
 
-	/**
-	 * 更新时间
-	 */
 	@Schema(description = "更新时间")
 	private Date updateTime;
 

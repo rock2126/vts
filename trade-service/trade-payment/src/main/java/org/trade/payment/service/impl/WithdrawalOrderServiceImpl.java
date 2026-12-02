@@ -65,6 +65,7 @@ import org.trade.crm.entity.ClientEntity;
 import org.trade.crm.entity.KycAuthEntity;
 import org.trade.crm.vo.UserDetailVO;
 import org.trade.operation.vo.OperationChannelRelayionVO;
+import org.trade.payment.common.PaymentFees;
 import org.trade.payment.constant.KeyConstant;
 import org.trade.payment.common.PaymentValidation;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -90,7 +91,6 @@ import java.util.stream.Collectors;
 /**
  * 出金订单管理表 服务实现类
  *
- * @author sam
  * @since 2024-12-11
  */
 @Service
@@ -155,18 +155,11 @@ public class WithdrawalOrderServiceImpl extends ServiceImpl<WithdrawalOrderMappe
 
 	@Override
 	public List<WithdrawalOrderExcel> exportWithdrawalOrder(Wrapper<WithdrawalOrderEntity> queryWrapper) {
-		List<WithdrawalOrderExcel> withdrawalOrderList = baseMapper.exportWithdrawalOrder(queryWrapper);
-		withdrawalOrderList.forEach(withdrawalOrder -> {
-			///withdrawalOrder.setTypeName(DictCache.getValue(DictEnum.YES_NO, WithdrawalOrder.getType()));
-		});
-		return withdrawalOrderList;
+		return baseMapper.exportWithdrawalOrder(queryWrapper);
 	}
 
 	/**
 	 * 该方法有分布式事务问题，后续优化
-	 *
-	 * @param withdrawalOrderAddDTO
-	 * @return
 	 */
 	@Override
 	@Transactional(rollbackFor = Exception.class)
@@ -245,7 +238,7 @@ public class WithdrawalOrderServiceImpl extends ServiceImpl<WithdrawalOrderMappe
 		BigDecimal exchangeRate = exchangeRateEntity.getExchangeRatio().multiply(BigDecimal.valueOf(1).subtract(null != channelConfigEntity.getUserExchangeDifferencePercentage() ? channelConfigEntity.getUserExchangeDifferencePercentage().divide(BigDecimal.valueOf(100), 8, RoundingMode.DOWN) : BigDecimal.ZERO.divide(BigDecimal.valueOf(100), 8, RoundingMode.DOWN)));
 		if (ChanelPaymentTypeEnum.CHAIN.equals(channelConfigEntity.getPaymentType())) {
 			BigDecimal baseOrderAmount = withdrawalOrderAddDTO.getBaseOrderAmount();
-			BigDecimal baseHandlingFee = getBaseHandlingFee(channelConfigEntity, withdrawalOrderAddDTO.getBaseOrderAmount());
+			BigDecimal baseHandlingFee = PaymentFees.userFee(channelConfigEntity, withdrawalOrderAddDTO.getBaseOrderAmount(), 8);
 			withdrawalOrderEntity.setBaseHandlingFee(baseHandlingFee);
 			//转法币手续费
 			BigDecimal handlingFee = baseHandlingFee.multiply(exchangeRate).setScale(8, RoundingMode.DOWN);
@@ -265,7 +258,7 @@ public class WithdrawalOrderServiceImpl extends ServiceImpl<WithdrawalOrderMappe
 			withdrawalOrderEntity.setBaseReceiptAmount(baseReceiptAmount);
 
 			//渠道手续费=客户到账金额换汇USDT
-			withdrawalOrderEntity.setChannelHandlingFee(getChannelHandlingFee(channelConfigEntity,receiptAmount));
+			withdrawalOrderEntity.setChannelHandlingFee(PaymentFees.channelFee(channelConfigEntity, receiptAmount, 8));
 			withdrawalOrderEntity.setChannelExchangeRate(channelConfigEntity.getChannelExchangeRate());
 			//提币地址校验
 			Result<AddressLegal> result = cregisClient.addressLegal(channelConfigEntity.getChannelApiUrl(), channelConfigEntity.getChannelMenchantNo(), channelConfigEntity.getChannelApiKey(), channelConfigEntity.getChannelNoValue(), withdrawalOrderAddDTO.getAddress());
@@ -293,7 +286,7 @@ public class WithdrawalOrderServiceImpl extends ServiceImpl<WithdrawalOrderMappe
 			boolean isInRange = channelConfigEntity.getSingleAmountMax().compareTo(withdrawalOrderAddDTO.getBaseOrderAmount()) >= 0 && channelConfigEntity.getSingleAmountMin().compareTo(withdrawalOrderAddDTO.getBaseOrderAmount()) <= 0;
 			Assert.isTrue(isInRange, I18nUtil.language("payment.d.limit"));
 			BigDecimal baseOrderAmount = withdrawalOrderAddDTO.getBaseOrderAmount();
-			BigDecimal baseHandlingFee = getBaseHandlingFee(channelConfigEntity, withdrawalOrderAddDTO.getBaseOrderAmount());
+			BigDecimal baseHandlingFee = PaymentFees.userFee(channelConfigEntity, withdrawalOrderAddDTO.getBaseOrderAmount(), 8);
 			withdrawalOrderEntity.setBaseHandlingFee(baseHandlingFee);
 			//转法币手续费
 			BigDecimal handlingFee = baseHandlingFee.multiply(exchangeRate).setScale(8, RoundingMode.DOWN);
@@ -312,7 +305,7 @@ public class WithdrawalOrderServiceImpl extends ServiceImpl<WithdrawalOrderMappe
 			withdrawalOrderEntity.setReceiptAmount(receiptAmount);
 			withdrawalOrderEntity.setBaseReceiptAmount(baseReceiptAmount);
 			//渠道手续费
-			withdrawalOrderEntity.setChannelHandlingFee(getChannelHandlingFee(channelConfigEntity, baseReceiptAmount).multiply(channelConfigEntity.getChannelExchangeRate()));
+			withdrawalOrderEntity.setChannelHandlingFee(PaymentFees.channelFee(channelConfigEntity, baseReceiptAmount, 8).multiply(channelConfigEntity.getChannelExchangeRate()));
 		}
         WithdrawalOrderEntity pending = super.getOne(new QueryWrapper<WithdrawalOrderEntity>()
             .eq("trade_account_id", withdrawalOrderAddDTO.getTradeAccountId())
@@ -351,48 +344,8 @@ public class WithdrawalOrderServiceImpl extends ServiceImpl<WithdrawalOrderMappe
 		return withdrawalOrderResultVO;
 	}
 
-	/**
-	 * 渠道出金手续费
-	 *
-	 * @param channelConfigEntity
-	 * @param baseReceiptAmount
-	 * @return
-	 */
-	private BigDecimal getChannelHandlingFee(ChannelConfigEntity channelConfigEntity, BigDecimal baseReceiptAmount) {
-		//计费渠道手续费，单笔收费+交易百分比（固定USD)，如果小于，用最低的
-		BigDecimal channelSingleFixedFee = channelConfigEntity.getChannelSingleFixedFee();
-		BigDecimal fee = channelSingleFixedFee.add(channelConfigEntity.getChannelTradePercentageFee().multiply(baseReceiptAmount).divide(BigDecimal.valueOf(100), 8, RoundingMode.DOWN));
-		if (fee.compareTo(channelConfigEntity.getChannelSingleLeastFee()) < 0) {
-			return channelConfigEntity.getChannelSingleLeastFee();
-		}
-		return fee;
-	}
-
-	private BigDecimal getBaseHandlingFee(ChannelConfigEntity channelConfigEntity, BigDecimal baseOrderAmount) {
-		//计费手续费，单笔收费+交易百分比（固定USD)，如果小于，用最低的
-		BigDecimal userSingleFixedFee = channelConfigEntity.getUserSingleFixedFee();
-		BigDecimal fee = userSingleFixedFee.add(channelConfigEntity.getUserTradePercentageFee().multiply(baseOrderAmount).divide(BigDecimal.valueOf(100), 8, RoundingMode.DOWN));
-		if (fee.compareTo(channelConfigEntity.getUserSingleLeastFee()) < 0) {
-			return channelConfigEntity.getUserSingleLeastFee();
-		}
-		return fee;
-	}
-
-	/**
-	 * 手續費：單筆最低手續費 或 入金金額 * 交易百分比手續費 + 單筆固定手續費
-	 * 出金平臺匯差： 1 - 匯差
-	 * 入金平臺匯差： 1 + 匯差
-	 * 出金匯率：平臺匯率 * 出金匯差
-	 * 入金匯率：平臺匯率 * 入金匯差
-	 * 實出金額： （金額 - 手續費） * 出金匯率
-	 * 實入金額：  （金額 + 手續費） * 入金匯率
-	 *
-	 * @param channelConfigEntity
-	 * @param baseOrderAmount
-	 * @return
-	 */
 	private BigDecimal getReceiptAmount(ExchangeRateEntity exchangeRateEntity, ChannelConfigEntity channelConfigEntity, BigDecimal baseOrderAmount) {
-		BigDecimal baseHandlingFee = getBaseHandlingFee(channelConfigEntity,baseOrderAmount);
+		BigDecimal baseHandlingFee = PaymentFees.userFee(channelConfigEntity, baseOrderAmount, 8);
 		BigDecimal userExchangeDifference = exchangeRateEntity.getExchangeRatio().multiply(BigDecimal.valueOf(1).subtract(channelConfigEntity.getUserExchangeDifferencePercentage().divide(BigDecimal.valueOf(100), 8, RoundingMode.DOWN)));
 		return (baseOrderAmount.subtract(baseHandlingFee)).multiply(userExchangeDifference);
 	}

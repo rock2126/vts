@@ -31,11 +31,7 @@ public class AccountGroupServiceImpl extends ServiceImpl<AccountGroupMapper, Age
 
 	@Override
 	public List<AccountGroupExcel> exportAccountGroup(Wrapper<AgentAccountGroupEntity> queryWrapper) {
-		List<AccountGroupExcel> accountGroupList = baseMapper.exportAccountGroup(queryWrapper);
-		//accountGroupList.forEach(accountGroup -> {
-		//	accountGroup.setTypeName(DictCache.getValue(DictEnum.YES_NO, AccountGroup.getType()));
-		//});
-		return accountGroupList;
+		return baseMapper.exportAccountGroup(queryWrapper);
 	}
 
 

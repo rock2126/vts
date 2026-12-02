@@ -31,7 +31,6 @@ import java.io.Serializable;
 /**
  * 渠道出金结算报表 Excel实体类
  *
- * @author sam
  * @since 2024-12-13
  */
 @Data

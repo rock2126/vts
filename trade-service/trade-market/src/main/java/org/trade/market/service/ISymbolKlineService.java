@@ -28,61 +28,37 @@ import java.util.List;
 /**
  * 产品K线数据 服务类
  *
- * @author wynn
  * @since 2025-05-15
  */
 public interface ISymbolKlineService extends IService<SymbolKlineEntity> {
 	/**
 	 * 自定义分页
-	 *
-	 * @param page
-	 * @param symbolKline
-	 * @return
 	 */
 	IPage<SymbolKlineVO> selectSymbolKlinePage(IPage<SymbolKlineVO> page, SymbolKlineVO symbolKline);
 
 
 	/**
 	 * 导出数据
-	 *
-	 * @param queryWrapper
-	 * @return
 	 */
 	List<SymbolKlineExcel> exportSymbolKline(Wrapper<SymbolKlineEntity> queryWrapper);
 
 	/**
 	 * 查询单条K线数据
-	 * @param symbol
-	 * @param klineType
-	 * @param timestamp
 	 */
 	SymbolKlineEntity queryRecordKline(String symbol, String klineType, Long timestamp);
 
 	/**
 	 * 查询最新1条K线数据
-	 * @param symbol
-	 * @param klineType
-	 * @return
 	 */
 	SymbolKlineEntity queryLastKline(String symbol, String klineType);
 
 	/**
 	 * 查询K线历史数据
-	 * @param symbol
-	 * @param klineType
-	 * @param queryTime
-	 * @param size
-	 * @param startKlineTime
-	 * @param endKlineTime
-	 * @return
 	 */
 	List<String> queryKlineHistory(String symbol, String klineType, Long queryTime, Integer size, Long startKlineTime, Long endKlineTime);
 
 	/**
 	 * 保存更新单条K线数据
-	 * @param symbol
-	 * @param klineType
-	 * @param klineUpdateMin1
 	 */
 	void saveOrUpdateRecordKline(String symbol, String klineType, SaveKlineVO klineUpdateMin1);
 

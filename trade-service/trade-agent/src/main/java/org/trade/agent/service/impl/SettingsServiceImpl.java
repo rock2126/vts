@@ -88,11 +88,7 @@ public class SettingsServiceImpl extends ServiceImpl<SettingsMapper, SettingsEnt
 
 	@Override
 	public List<SettingsExcel> exportSettings(Wrapper<SettingsEntity> queryWrapper) {
-		List<SettingsExcel> settingsList = baseMapper.exportSettings(queryWrapper);
-		//settingsList.forEach(settings -> {
-		//	settings.setTypeName(DictCache.getValue(DictEnum.YES_NO, Settings.getType()));
-		//});
-		return settingsList;
+		return baseMapper.exportSettings(queryWrapper);
 	}
 
 	@Override

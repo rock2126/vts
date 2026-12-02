@@ -30,7 +30,6 @@ import java.io.Serializable;
 /**
  * 用户出金地址管理表 Excel实体类
  *
- * @author sam
  * @since 2024-12-11
  */
 @Data

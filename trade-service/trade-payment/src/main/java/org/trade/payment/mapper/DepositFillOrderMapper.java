@@ -29,26 +29,18 @@ import java.util.List;
 /**
  * 入金补单表 Mapper 接口
  *
- * @author sam
  * @since 2024-12-12
  */
 public interface DepositFillOrderMapper extends BaseMapper<DepositFillOrderEntity> {
 
 	/**
 	 * 自定义分页
-	 *
-	 * @param page
-	 * @param depositFillOrderSearchDTO
-	 * @return
 	 */
 	List<DepositFillOrderPageVO> selectDepositFillOrderPage(IPage page, @Param("dto") DepositFillOrderSearchDTO depositFillOrderSearchDTO);
 
 
 	/**
 	 * 获取导出数据
-	 *
-	 * @param queryWrapper
-	 * @return
 	 */
 	List<DepositFillOrderExcel> exportDepositFillOrder(@Param("ew") Wrapper<DepositFillOrderEntity> queryWrapper);
 

@@ -64,11 +64,7 @@ public class TradeSymbolGroupServiceImpl extends ServiceImpl<TradeSymbolGroupMap
 
 	@Override
 	public List<TradeSymbolGroupExcel> exportTradeSymbolGroup(Wrapper<AgentTradeSymbolGroupEntity> queryWrapper) {
-		List<TradeSymbolGroupExcel> tradeSymbolGroupList = baseMapper.exportTradeSymbolGroup(queryWrapper);
-		//tradeSymbolGroupList.forEach(tradeSymbolGroup -> {
-		//	tradeSymbolGroup.setTypeName(DictCache.getValue(DictEnum.YES_NO, TradeSymbolGroup.getType()));
-		//});
-		return tradeSymbolGroupList;
+		return baseMapper.exportTradeSymbolGroup(queryWrapper);
 	}
 
 	public List<AgentTradeSymbolGroupVO> getSymbolGroupsWithSymbols(Long accountGroupId) {

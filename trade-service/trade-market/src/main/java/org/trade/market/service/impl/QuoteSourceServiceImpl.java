@@ -73,11 +73,7 @@ public class QuoteSourceServiceImpl extends ServiceImpl<QuoteSourceMapper, Quote
 
 	@Override
 	public List<QuoteSourceExcel> exportQuoteSource(Wrapper<QuoteSourceEntity> queryWrapper) {
-		List<QuoteSourceExcel> quoteSourceList = baseMapper.exportQuoteSource(queryWrapper);
-		//quoteSourceList.forEach(quoteSource -> {
-		//	quoteSource.setTypeName(DictCache.getValue(DictEnum.YES_NO, QuoteSource.getType()));
-		//});
-		return quoteSourceList;
+		return baseMapper.exportQuoteSource(queryWrapper);
 	}
 
 	/**

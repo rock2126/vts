@@ -31,16 +31,12 @@ import java.util.List;
 /**
  * 用户出金地址管理表 Mapper 接口
  *
- * @author sam
  * @since 2024-12-11
  */
 public interface WithdrawalBankMapper extends BaseMapper<WithdrawalBankEntity> {
 
 	/**
 	 * 自定义分页
-	 *
-	 * @param page
-	 * @return
 	 */
 	List<WithdrawalBankPageVO> selectWithdrawalBankPage(IPage page, @Param("userId") Long userId);
 

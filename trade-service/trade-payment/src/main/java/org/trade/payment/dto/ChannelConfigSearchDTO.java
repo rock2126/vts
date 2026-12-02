@@ -25,16 +25,12 @@ import jakarta.validation.constraints.NotNull;
 /**
  * 渠道管理配置表 视图实体类
  *
- * @author sam
  * @since 2024-12-10
  */
 @Data
 public class ChannelConfigSearchDTO {
 	private static final long serialVersionUID = 1L;
 
-	/**
-	 * 渠道名称
-	 */
 	@Schema(description = "渠道名称")
 	private String channelName;
 

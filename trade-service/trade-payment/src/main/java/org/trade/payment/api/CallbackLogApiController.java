@@ -56,7 +56,6 @@ import org.trade.payment.constant.PaymentLockConstant;
 /**
  * 充提提币订单回调日志表 控制器
  *
- * @author sam
  * @since 2024-12-12
  */
 @RestController

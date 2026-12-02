@@ -235,7 +235,7 @@
       e.exports = ['Code source']
     },
     36835: (e) => {
-      e.exports = ['Sam']
+      e.exports = ['Sa']
     },
     1144: (e) => {
       e.exports = ['Samedi']

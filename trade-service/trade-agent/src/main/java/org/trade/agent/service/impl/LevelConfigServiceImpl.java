@@ -73,11 +73,7 @@ public class LevelConfigServiceImpl extends ServiceImpl<LevelConfigMapper, Level
 
 	@Override
 	public List<LevelConfigExcel> exportLevelConfig(Wrapper<LevelConfigEntity> queryWrapper) {
-		List<LevelConfigExcel> levelConfigList = baseMapper.exportLevelConfig(queryWrapper);
-		//levelConfigList.forEach(levelConfig -> {
-		//	levelConfig.setTypeName(DictCache.getValue(DictEnum.YES_NO, LevelConfig.getType()));
-		//});
-		return levelConfigList;
+		return baseMapper.exportLevelConfig(queryWrapper);
 	}
 
 	@Override

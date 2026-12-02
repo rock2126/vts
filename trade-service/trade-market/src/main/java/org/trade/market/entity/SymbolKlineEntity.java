@@ -29,7 +29,6 @@ import java.io.Serializable;
 /**
  * 产品K线数据 实体类
  *
- * @author wynn
  * @since 2025-05-15
  */
 @Data
@@ -50,39 +49,18 @@ public class SymbolKlineEntity implements Serializable {
 	@TableId(value = "id", type = IdType.AUTO)
 	private Long id;
 
-	/**
-	 * 交易品种
-	 */
 	@Schema(description = "交易品种")
 	private String symbol;
-	/**
-	 * K线时间
-	 */
 	@Schema(description = "K线时间")
 	private Long klineTime;
-	/**
-	 * K线类型
-	 */
 	@Schema(description = "K线类型")
 	private String klineType;
-	/**
-	 * 本阶段开盘价
-	 */
 	@Schema(description = "本阶段开盘价")
 	private BigDecimal open;
-	/**
-	 * 本阶段最高价
-	 */
 	@Schema(description = "本阶段最高价")
 	private BigDecimal high;
-	/**
-	 * 本阶段最低价
-	 */
 	@Schema(description = "本阶段最低价")
 	private BigDecimal low;
-	/**
-	 * 本阶段收盘价
-	 */
 	@Schema(description = "本阶段收盘价")
 	private BigDecimal close;
 

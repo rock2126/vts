@@ -35,7 +35,6 @@ import org.springblade.core.tenant.mp.TenantEntity;
 /**
  * 汇率管理表 实体类
  *
- * @author sam
  * @since 2024-12-12
  */
 @Data
@@ -48,9 +47,6 @@ public class ExchangeRateEntity  implements Serializable {
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
 
-	/**
-	 * 货币名称
-	 */
 	@Schema(description = "货币名称")
 	private String currencyName;
 
@@ -59,35 +55,17 @@ public class ExchangeRateEntity  implements Serializable {
 	 */
 	@Schema(description = "货币编号")
 	private String currencyCode;
-	/**
-	 * 基准货币
-	 */
 	@Schema(description = "基准货币")
 	private String baseCurrency;
-	/**
-	 * 兑换比例
-	 */
 	@Schema(description = "兑换比例")
 	private BigDecimal exchangeRatio;
-	/**
-	 * 货币符号
-	 */
 	@Schema(description = "货币符号")
 	private String currencySymbol;
-	/**
-	 * 备注
-	 */
 	@Schema(description = "备注")
 	private String remark;
-	/**
-	 * 更新时间
-	 */
 	@Schema(description = "更新时间")
 	private Date updateTime;
 
-	/**
-	 * 创建时间
-	 */
 	@Schema(description = "创建时间")
 	private Date createTime;
 

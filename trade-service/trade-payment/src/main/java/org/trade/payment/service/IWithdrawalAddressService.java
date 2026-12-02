@@ -31,24 +31,17 @@ import java.util.List;
 /**
  * 用户出金地址管理表 服务类
  *
- * @author sam
  * @since 2024-12-11
  */
 public interface IWithdrawalAddressService extends IService<WithdrawalAddressEntity> {
 	/**
 	 * 自定义分页
-	 *
-	 * @param page
-	 * @return
 	 */
 	IPage<WithdrawalAddressPageVO> selectWithdrawalAddressPage(IPage<WithdrawalAddressPageVO> page);
 
 
 	/**
 	 * 导出数据
-	 *
-	 * @param queryWrapper
-	 * @return
 	 */
 	List<WithdrawalAddressExcel> exportWithdrawalAddress(Wrapper<WithdrawalAddressEntity> queryWrapper);
 

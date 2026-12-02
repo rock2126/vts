@@ -44,11 +44,7 @@ public class FollowerConfigServiceImpl extends ServiceImpl<FollowerConfigMapper,
 
 	@Override
 	public List<FollowerConfigExcel> exportFollowerConfig(Wrapper<FollowerConfigEntity> queryWrapper) {
-		List<FollowerConfigExcel> followerConfigList = baseMapper.exportFollowerConfig(queryWrapper);
-		//followerConfigList.forEach(followerConfig -> {
-		//	followerConfig.setTypeName(DictCache.getValue(DictEnum.YES_NO, FollowerConfig.getType()));
-		//});
-		return followerConfigList;
+		return baseMapper.exportFollowerConfig(queryWrapper);
 	}
 
 }

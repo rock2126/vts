@@ -30,7 +30,6 @@ import java.util.List;
 /**
  * 出金订单管理表 Mapper 接口
  *
- * @author sam
  * @since 2024-12-11
  */
 public interface WithdrawalOrderMapper extends BaseMapper<WithdrawalOrderEntity> {
@@ -49,36 +48,24 @@ public interface WithdrawalOrderMapper extends BaseMapper<WithdrawalOrderEntity>
 
 	/**
 	 * 获取导出数据
-	 *
-	 * @param queryWrapper
-	 * @return
 	 */
 	List<WithdrawalOrderExcel> exportWithdrawalOrder(@Param("ew") Wrapper<WithdrawalOrderEntity> queryWrapper);
 
 
 	/**
 	 * 客户出入金报表
-	 * @param page
-	 * @param userReportVO
-	 * @return
 	 */
 	IPage<UserReportCountVO> selectUserReportPage(IPage<UserReportPageVO> page, @Param("dto") UserReportVO userReportVO);
 
 
 	/**
 	 * 渠道出金报表
-	 * @param page
-	 * @param channelWithdrawalReport
-	 * @return
 	 */
 	List<ChannelWithdrawalReportPageVO> selectChannelWithdrawalReportPage(IPage page,@Param("dto") ChannelWithdrawalReportDTO channelWithdrawalReport);
 
 
 	/**
 	 * 平台出入金报表
-	 * @param page
-	 * @param platformDwReportDTO
-	 * @return
 	 */
 	List<PlatformDwReportPageVO> selectPlatformDwReportPage(IPage<PlatformDwReportPageVO> page, @Param("dto") PlatformDwReportDTO platformDwReportDTO);
 

@@ -32,7 +32,6 @@ import java.util.Date;
 /**
  * 汇率管理表 实体类
  *
- * @author sam
  * @since 2024-12-12
  */
 @Data
@@ -63,20 +62,11 @@ public class WithdrawalBankEntity implements Serializable {
 	@Schema(description = "用户ID")
 	private Long userId;
 
-	/**
-	 * 备注
-	 */
 	@Schema(description = "备注")
 	private String remark;
-	/**
-	 * 更新时间
-	 */
 	@Schema(description = "更新时间")
 	private Date updateTime;
 
-	/**
-	 * 创建时间
-	 */
 	@Schema(description = "创建时间")
 	private Date createTime;
 

@@ -23,6 +23,7 @@ services:
       - TZ=Asia/Shanghai
       - JVM_XMS=256m
       - JVM_XMX=512m
+      - JVM_XMN=96m
       - JAVA_OPT_EXT=-XX:ActiveProcessorCount=2 -Dio.netty.eventLoopThreads=4
       - NACOS_AUTH_ENABLE=false
       - NACOS_AUTH_TOKEN=VtsSecretKey0123456789012345678901234567890123456789

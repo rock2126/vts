@@ -31,16 +31,12 @@ import java.util.List;
 /**
  * 出金订单管理表 服务类
  *
- * @author sam
  * @since 2024-12-11
  */
 public interface IWithdrawalOrderService extends IService<WithdrawalOrderEntity> {
 
 	/**
 	 * 导出数据
-	 *
-	 * @param queryWrapper
-	 * @return
 	 */
 	List<WithdrawalOrderExcel> exportWithdrawalOrder(Wrapper<WithdrawalOrderEntity> queryWrapper);
 

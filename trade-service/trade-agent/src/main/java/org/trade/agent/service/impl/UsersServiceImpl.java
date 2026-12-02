@@ -130,11 +130,7 @@ public class UsersServiceImpl extends ServiceImpl<UsersMapper, UsersEntity> impl
 
 	@Override
 	public List<UsersExcel> exportUsers(Wrapper<UsersEntity> queryWrapper) {
-		List<UsersExcel> usersList = baseMapper.exportUsers(queryWrapper);
-		//usersList.forEach(users -> {
-		//	users.setTypeName(DictCache.getValue(DictEnum.YES_NO, Users.getType()));
-		//});
-		return usersList;
+		return baseMapper.exportUsers(queryWrapper);
 	}
 
 	@Override

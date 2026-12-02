@@ -22,7 +22,6 @@ import lombok.Data;
 /**
  * 充提提币订单回调日志表 视图实体类
  *
- * @author sam
  * @since 2024-12-12
  */
 @Data

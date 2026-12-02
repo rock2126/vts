@@ -25,7 +25,6 @@ import java.util.Objects;
 /**
  * 入金订单表 包装类,返回视图层所需的字段
  *
- * @author sam
  * @since 2024-12-11
  */
 public class DepositOrderWrapper extends BaseEntityWrapper<DepositOrderEntity, DepositOrderVO>  {

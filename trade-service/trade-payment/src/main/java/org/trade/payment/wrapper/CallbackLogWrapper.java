@@ -26,7 +26,6 @@ import java.util.Objects;
 /**
  * 充提提币订单回调日志表 包装类,返回视图层所需的字段
  *
- * @author sam
  * @since 2024-12-12
  */
 public class CallbackLogWrapper extends BaseEntityWrapper<CallbackLogEntity, CallbackWithdrawalLogDTO>  {

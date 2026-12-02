@@ -57,11 +57,7 @@ public class LeadOrdersServiceImpl extends ServiceImpl<LeadOrdersMapper, LeadOrd
 
 	@Override
 	public List<LeadOrdersExcel> exportLeadOrders(Wrapper<LeadOrdersEntity> queryWrapper) {
-		List<LeadOrdersExcel> leadOrdersList = baseMapper.exportLeadOrders(queryWrapper);
-		//leadOrdersList.forEach(leadOrders -> {
-		//	leadOrders.setTypeName(DictCache.getValue(DictEnum.YES_NO, LeadOrders.getType()));
-		//});
-		return leadOrdersList;
+		return baseMapper.exportLeadOrders(queryWrapper);
 	}
 
 	@Override

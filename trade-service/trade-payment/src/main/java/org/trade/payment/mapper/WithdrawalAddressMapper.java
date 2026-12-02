@@ -29,25 +29,18 @@ import java.util.List;
 /**
  * 用户出金地址管理表 Mapper 接口
  *
- * @author sam
  * @since 2024-12-11
  */
 public interface WithdrawalAddressMapper extends BaseMapper<WithdrawalAddressEntity> {
 
 	/**
 	 * 自定义分页
-	 *
-	 * @param page
-	 * @return
 	 */
 	List<WithdrawalAddressPageVO> selectWithdrawalAddressPage(IPage page,@Param("userId") Long userId);
 
 
 	/**
 	 * 获取导出数据
-	 *
-	 * @param queryWrapper
-	 * @return
 	 */
 	List<WithdrawalAddressExcel> exportWithdrawalAddress(@Param("ew") Wrapper<WithdrawalAddressEntity> queryWrapper);
 

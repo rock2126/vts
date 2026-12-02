@@ -81,11 +81,7 @@ public class LeadServiceImpl extends ServiceImpl<LeadMapper, LeadEntity> impleme
 
 	@Override
 	public List<LeadExcel> exportLead(Wrapper<LeadEntity> queryWrapper) {
-		List<LeadExcel> leadList = baseMapper.exportLead(queryWrapper);
-		//leadList.forEach(lead -> {
-		//	lead.setTypeName(DictCache.getValue(DictEnum.YES_NO, Lead.getType()));
-		//});
-		return leadList;
+		return baseMapper.exportLead(queryWrapper);
 	}
 
 	@Override

@@ -47,11 +47,7 @@ public class UsersClosureServiceImpl extends ServiceImpl<UsersClosureMapper, Use
 
 	@Override
 	public List<UsersClosureExcel> exportUsersClosure(Wrapper<UsersClosureEntity> queryWrapper) {
-		List<UsersClosureExcel> usersClosureList = baseMapper.exportUsersClosure(queryWrapper);
-		//usersClosureList.forEach(usersClosure -> {
-		//	usersClosure.setTypeName(DictCache.getValue(DictEnum.YES_NO, UsersClosure.getType()));
-		//});
-		return usersClosureList;
+		return baseMapper.exportUsersClosure(queryWrapper);
 	}
 
 }

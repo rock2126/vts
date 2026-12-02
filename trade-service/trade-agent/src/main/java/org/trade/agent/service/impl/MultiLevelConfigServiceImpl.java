@@ -66,11 +66,7 @@ public class MultiLevelConfigServiceImpl extends ServiceImpl<MultiLevelConfigMap
 
 	@Override
 	public List<MultiLevelConfigExcel> exportMultiLevelConfig(Wrapper<MultiLevelConfigEntity> queryWrapper) {
-		List<MultiLevelConfigExcel> multiLevelConfigList = baseMapper.exportMultiLevelConfig(queryWrapper);
-		//multiLevelConfigList.forEach(multiLevelConfig -> {
-		//	multiLevelConfig.setTypeName(DictCache.getValue(DictEnum.YES_NO, MultiLevelConfig.getType()));
-		//});
-		return multiLevelConfigList;
+		return baseMapper.exportMultiLevelConfig(queryWrapper);
 	}
 
 	@Override

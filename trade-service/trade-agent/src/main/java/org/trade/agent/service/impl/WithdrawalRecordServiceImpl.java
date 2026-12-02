@@ -92,11 +92,7 @@ public class WithdrawalRecordServiceImpl extends ServiceImpl<WithdrawalRecordMap
 
 	@Override
 	public List<WithdrawalRecordExcel> exportWithdrawalRecord(Wrapper<WithdrawalRecordEntity> queryWrapper) {
-		List<WithdrawalRecordExcel> withdrawalRecordList = baseMapper.exportWithdrawalRecord(queryWrapper);
-		//withdrawalRecordList.forEach(withdrawalRecord -> {
-		//	withdrawalRecord.setTypeName(DictCache.getValue(DictEnum.YES_NO, WithdrawalRecord.getType()));
-		//});
-		return withdrawalRecordList;
+		return baseMapper.exportWithdrawalRecord(queryWrapper);
 	}
 
 	@Override

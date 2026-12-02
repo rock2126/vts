@@ -31,25 +31,17 @@ import java.util.List;
 /**
  * 入金订单表 服务类
  *
- * @author sam
  * @since 2024-12-11
  */
 public interface IDepositOrderService extends IService<DepositOrderEntity> {
 	/**
 	 * 自定义分页
-	 *
-	 * @param page
-	 * @param depositOrderClientQueryDTO
-	 * @return
 	 */
 	IPage<DepositOrderClientPageVO> selectDepositOrderPage(IPage<DepositOrderClientPageVO> page, DepositOrderClientQueryDTO depositOrderClientQueryDTO);
 
 
 	/**
 	 * 导出数据
-	 *
-	 * @param queryWrapper
-	 * @return
 	 */
 	List<DepositOrderExcel> exportDepositOrder(Wrapper<DepositOrderEntity> queryWrapper);
 

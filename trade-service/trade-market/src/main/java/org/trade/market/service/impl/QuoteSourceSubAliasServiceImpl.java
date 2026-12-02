@@ -44,11 +44,7 @@ public class QuoteSourceSubAliasServiceImpl extends ServiceImpl<QuoteSourceSubAl
 
 	@Override
 	public List<QuoteSourceSubAliasExcel> exportQuoteSourceSubAlias(Wrapper<QuoteSourceSubAliasEntity> queryWrapper) {
-		List<QuoteSourceSubAliasExcel> quoteSourceSubAliasList = baseMapper.exportQuoteSourceSubAlias(queryWrapper);
-		//quoteSourceSubAliasList.forEach(quoteSourceSubAlias -> {
-		//	quoteSourceSubAlias.setTypeName(DictCache.getValue(DictEnum.YES_NO, QuoteSourceSubAlias.getType()));
-		//});
-		return quoteSourceSubAliasList;
+		return baseMapper.exportQuoteSourceSubAlias(queryWrapper);
 	}
 
 }

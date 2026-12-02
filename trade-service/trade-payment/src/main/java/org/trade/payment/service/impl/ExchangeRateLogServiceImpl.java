@@ -45,11 +45,7 @@ public class ExchangeRateLogServiceImpl extends ServiceImpl<ExchangeRateLogMappe
 
 	@Override
 	public List<ExchangeRateLogExcel> exportExchangeRateLog(Wrapper<ExchangeRateLogEntity> queryWrapper) {
-		List<ExchangeRateLogExcel> exchangeRateLogList = baseMapper.exportExchangeRateLog(queryWrapper);
-		//exchangeRateLogList.forEach(exchangeRateLog -> {
-		//	exchangeRateLog.setTypeName(DictCache.getValue(DictEnum.YES_NO, ExchangeRateLog.getType()));
-		//});
-		return exchangeRateLogList;
+		return baseMapper.exportExchangeRateLog(queryWrapper);
 	}
 
 }

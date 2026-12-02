@@ -30,34 +30,23 @@ import org.trade.market.vo.SaveKlineVO;
 /**
  * 产品K线数据 Mapper 接口
  *
- * @author wynn
  * @since 2025-05-15
  */
 public interface SymbolKlineMapper extends BaseMapper<SymbolKlineEntity> {
 
 	/**
 	 * 自定义分页
-	 *
-	 * @param page
-	 * @param symbolKline
-	 * @return
 	 */
 	List<SymbolKlineVO> selectSymbolKlinePage(IPage page, SymbolKlineVO symbolKline);
 
 
 	/**
 	 * 获取导出数据
-	 *
-	 * @param queryWrapper
-	 * @return
 	 */
 	List<SymbolKlineExcel> exportSymbolKline(@Param("ew") Wrapper<SymbolKlineEntity> queryWrapper);
 
 	/**
 	 * 产品K线数据 分页（优化）
-	 *
-	 * @param symbolKlineSearch
-	 * @return
 	 */
 	List<String> symbolKlineHistory(SymbolKlineSearchVO symbolKlineSearch);
 

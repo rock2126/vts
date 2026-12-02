@@ -9194,7 +9194,7 @@ export default {
           {
             rank: 12,
             clientId: '1806235851923918850',
-            account: 'wynn@163.com',
+            account: 'demo.trader@example.com',
             deposit: 0e-8,
             withdrawal: 0e-8,
             netIncome: 0e-8,

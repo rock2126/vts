@@ -25,7 +25,6 @@ import java.util.Objects;
 /**
  * 用户出金地址管理表 包装类,返回视图层所需的字段
  *
- * @author sam
  * @since 2024-12-11
  */
 public class WithdrawalAddressWrapper extends BaseEntityWrapper<WithdrawalAddressEntity, WithdrawalAddressVO>  {

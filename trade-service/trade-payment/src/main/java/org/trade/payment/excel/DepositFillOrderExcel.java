@@ -31,7 +31,6 @@ import java.io.Serializable;
 /**
  * 入金补单表 Excel实体类
  *
- * @author sam
  * @since 2024-12-12
  */
 @Data
@@ -90,9 +89,6 @@ public class DepositFillOrderExcel implements Serializable {
 	@ColumnWidth(20)
 	@ExcelProperty("订单金额")
 	private BigDecimal orderAmount;
-	/**
-	 *
-	 */
 	@ColumnWidth(20)
 	@ExcelProperty("")
 	private BigDecimal receiptAmount;

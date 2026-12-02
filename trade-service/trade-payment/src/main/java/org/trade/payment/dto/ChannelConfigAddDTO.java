@@ -31,7 +31,6 @@ import java.util.List;
 /**
  * 渠道管理配置表 实体类
  *
- * @author sam
  * @since 2024-12-10
  */
 @Data
@@ -97,34 +96,16 @@ public class ChannelConfigAddDTO implements Serializable {
 	@NotNull(message = "{param.not_null}")
 	@Schema(description = "渠道排序",requiredMode = Schema.RequiredMode.REQUIRED)
 	private Short channelSort;
-	/**
-	 * 渠道单笔固定手续费
-	 */
 	@Schema(description = "渠道单笔固定手续费")
 	private BigDecimal channelSingleFixedFee;
-	/**
-	 * 渠道交易百分比手续费
-	 */
 	@Schema(description = "渠道交易百分比手续费")
 	private BigDecimal channelTradePercentageFee;
-	/**
-	 * 客户单笔最低手续费
-	 */
 	@Schema(description = "客户单笔最低手续费")
 	private BigDecimal userSingleLeastFee;
-	/**
-	 *
-	 */
 	@Schema(description = "客户单笔固定手续费")
 	private BigDecimal userSingleFixedFee;
-	/**
-	 * 客户交易百分比手续费
-	 */
 	@Schema(description = "客户交易百分比手续费")
 	private BigDecimal userTradePercentageFee;
-	/**
-	 * 交易单笔最低手续费
-	 */
 	@Schema(description = "交易单笔最低手续费")
 	private BigDecimal channelSingleLeastFee;
 
@@ -133,14 +114,8 @@ public class ChannelConfigAddDTO implements Serializable {
 	 */
 	@Schema(description = "单笔入金限制起始金额 ")
 	private BigDecimal singleAmountMin;
-	/**
-	 * 单笔入金限制最大金额
-	 */
 	@Schema(description = "单笔入金限制最大金额")
 	private BigDecimal singleAmountMax;
-	/**
-	 * 备注
-	 */
 	@Schema(description = "备注")
 	private String remark;
 

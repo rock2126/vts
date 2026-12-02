@@ -25,7 +25,6 @@ import java.util.Objects;
 /**
  * 产品K线数据 包装类,返回视图层所需的字段
  *
- * @author wynn
  * @since 2025-05-15
  */
 public class SymbolKlineWrapper extends BaseEntityWrapper<SymbolKlineEntity, SymbolKlineVO>  {

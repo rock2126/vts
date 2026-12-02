@@ -45,7 +45,6 @@ import java.util.Map;
 /**
  * 汇率管理表 控制器
  *
- * @author sam
  * @since 2024-12-12
  */
 @RestController

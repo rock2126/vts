@@ -27,7 +27,6 @@ import java.math.BigDecimal;
 /**
  * 入金补单表 视图实体类
  *
- * @author sam
  * @since 2024-12-12
  */
 @Data

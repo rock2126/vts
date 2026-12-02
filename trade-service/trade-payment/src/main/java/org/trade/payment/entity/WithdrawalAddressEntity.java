@@ -31,7 +31,6 @@ import org.springblade.core.tenant.mp.TenantEntity;
 /**
  * 用户出金地址管理表 实体类
  *
- * @author sam
  * @since 2024-12-11
  */
 @Data
@@ -52,9 +51,6 @@ public class WithdrawalAddressEntity  {
 	@Schema(description = "渠道ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long channelId;
-	/**
-	 * 钱包充值地址
-	 */
 	@Schema(description = "钱包充值地址")
 	private String address;
 	/**
@@ -62,27 +58,15 @@ public class WithdrawalAddressEntity  {
 	 */
 	@Schema(description = "渠道显示名称")
 	private String channelName;
-	/**
-	 * 币种标识
-	 */
 	@Schema(description = "币种标识")
 	private String symbol;
-	/**
-	 * 备注
-	 */
 	@Schema(description = "备注")
 	private String remark;
 
-	/**
-	 * 创建时间
-	 */
 	@Schema(description = "创建时间")
 	private Date createTime;
 
 
-	/**
-	 * 更新时间
-	 */
 	@Schema(description = "更新时间")
 	private Date updateTime;
 

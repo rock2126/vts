@@ -39,7 +39,6 @@ import jakarta.validation.Valid;
 /**
  * 用户出金地址管理表 控制器
  *
- * @author sam
  * @since 2024-12-11
  */
 @RestController

@@ -293,7 +293,7 @@
       e.exports = { en: ['Source code'], fr: ['Code source'] }
     },
     32273: (e) => {
-      e.exports = { en: ['Sat'], fr: ['Sam'] }
+      e.exports = { en: ['Sat'], fr: ['Sa'] }
     },
     30348: (e) => {
       e.exports = { en: ['Saturday'], fr: ['Samedi'] }

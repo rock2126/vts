@@ -37,7 +37,6 @@ import java.util.Date;
 /**
  * 渠道管理配置表 实体类
  *
- * @author sam
  * @since 2024-12-10
  */
 @Data
@@ -68,23 +67,14 @@ public class ChannelLanguageEntity implements Serializable {
 	@Schema(description = "是否默认语言1是0不是")
 	private LanguageDefEnum defaultFlag;
 
-	/**
-	 * 备注
-	 */
 	@Schema(description = "备注")
 	private String remark;
 
 
-	/**
-	 * 创建时间
-	 */
 	@Schema(description = "创建时间")
 	private Date createTime;
 
 
-	/**
-	 * 更新时间
-	 */
 	@Schema(description = "更新时间")
 	private Date updateTime;
 

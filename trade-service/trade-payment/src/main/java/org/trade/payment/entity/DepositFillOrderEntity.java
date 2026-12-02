@@ -33,7 +33,6 @@ import org.trade.payment.enums.DFOrdrderSatusEnum;
 /**
  * 入金补单表 实体类
  *
- * @author sam
  * @since 2024-12-12
  */
 @Data
@@ -44,29 +43,14 @@ public class DepositFillOrderEntity {
 	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
-	/**
-	 * 补单订单号
-	 */
 	@Schema(description = "补单订单号")
 	private String fillOrderNo;
-	/**
-	 * 用户订单号
-	 */
 	@Schema(description = "用户订单号")
 	private String userOrderNo;
-	/**
-	 * 渠道订单号
-	 */
 	@Schema(description = "渠道订单号")
 	private String channelOrderNo;
-	/**
-	 * 客户账户
-	 */
 	@Schema(description = "客户账户")
 	private String account;
-	/**
-	 * 交易账户ID
-	 */
 	@Schema(description = "交易账户ID")
 	@JsonSerialize(using = ToStringSerializer.class)
 	private Long tradeAccountId;
@@ -102,9 +86,6 @@ public class DepositFillOrderEntity {
 
 	@Schema(description = "支付金额法币")
 	private BigDecimal orderAmount;
-	/**
-	 * 实际转入金额
-	 */
 	@Schema(description = "实际转入金额")
 	private BigDecimal actualAmount;
 
@@ -117,9 +98,6 @@ public class DepositFillOrderEntity {
 
 	@Schema(description = "支付通道名称")
 	private String channelRevealName;
-	/**
-	 * 备注
-	 */
 	@Schema(description = "备注")
 	private String remark;
 

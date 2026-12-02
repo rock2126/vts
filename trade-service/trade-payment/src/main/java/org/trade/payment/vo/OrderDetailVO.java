@@ -30,7 +30,6 @@ import java.util.Date;
 /**
  * 入金订单表 实体类
  *
- * @author sam
  * @since 2024-12-11
  */
 @Data

@@ -30,7 +30,6 @@ import java.math.BigDecimal;
 /**
  * 渠道管理配置表 Excel实体类
  *
- * @author sam
  * @since 2024-12-10
  */
 @Data
@@ -101,9 +100,6 @@ public class ChannelConfigExcel implements Serializable {
 	@ColumnWidth(20)
 	@ExcelProperty("客户单笔最低手续费")
 	private BigDecimal userSingleLeastFee;
-	/**
-	 *
-	 */
 	@ColumnWidth(20)
 	@ExcelProperty("")
 	private BigDecimal userChannelSingleFixedFee;
