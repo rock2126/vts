@@ -2,7 +2,6 @@
 import importlib.util
 import json
 import os
-import re
 from pathlib import Path
 import subprocess
 import time
@@ -22,7 +21,7 @@ class DatabaseBootstrapTest(unittest.TestCase):
         subprocess.run(["docker", "run", "-d", "--name", cls.container, "--network", "none",
                         "--tmpfs", "/var/lib/mysql", "-e", "MYSQL_ALLOW_EMPTY_PASSWORD=yes",
                         "-v", str(ROOT / "deploy/database") + ":/opt/vts-database:ro",
-                        "-v", str(ROOT / "deploy/sql") + ":/opt/vts-sql:ro", "mysql:8.0",
+                        "mysql:8.0",
                         "--innodb-buffer-pool-size=64M", "--performance-schema=OFF", "--max-connections=30"],
                        check=True, capture_output=True)
         cls.addClassCleanup(lambda: subprocess.run(["docker", "rm", "-f", cls.container], capture_output=True))
@@ -55,6 +54,7 @@ class DatabaseBootstrapTest(unittest.TestCase):
             self.assertEqual({"missing": [], "extra_or_changed": []}, report[category])
         self.assertTrue(all(r["matches"] for r in report["seed_tables"].values()))
         manifest = json.loads((DB.HERE / "baseline/manifest.json").read_text())
+        self.assertIn(["bladex", "follow_lead_rating", "BASE TABLE"], [row[:3] for row in manifest["schema"]["objects"]])
         counts = DB.query(self.container, " UNION ALL ".join(
             "SELECT JSON_ARRAY(" + DB.literal(db + "." + table) + ",COUNT(*)) FROM "
             + DB.ident(db) + "." + DB.ident(table)
@@ -95,12 +95,12 @@ class DatabaseBootstrapTest(unittest.TestCase):
         DB.initialize(self.container)
         self.assertEqual([["operator-customized"]], DB.query(self.container, "SELECT JSON_ARRAY(name_en) FROM bladex.blade_country WHERE id=4"))
         manifest = json.loads((DB.HERE / "baseline/manifest.json").read_text())
-        self.assertEqual([[1 + len(manifest["migrations"])]], DB.query(self.container, "SELECT JSON_ARRAY(COUNT(*)) FROM bladex.vts_deploy_migrations"))
+        self.assertEqual([[1]], DB.query(self.container, "SELECT JSON_ARRAY(COUNT(*)) FROM bladex.vts_deploy_migrations"))
         DB.mysql(self.container, "UPDATE bladex.vts_deploy_migrations SET checksum=REPEAT('0',64) WHERE version=" + DB.literal(manifest["baseline"]))
         with self.assertRaisesRegex(RuntimeError, "baseline checksum changed"):
             DB.initialize(self.container)
 
-    def test_system_user_profiles_list_existing_accounts_and_repair_is_repeat_safe(self):
+    def test_system_user_profiles_list_existing_accounts(self):
         import xml.etree.ElementTree as ET
         DB.initialize(self.container)
         mapper = ET.parse(ROOT / "trade-service/trade-crm/src/main/java/org/trade/crm/mapper/ManagerMapper.xml")
@@ -113,64 +113,6 @@ class DatabaseBootstrapTest(unittest.TestCase):
         self.assertEqual(["admin", "manager"], accounts())
         self.assertEqual(["admin"], accounts(sql + " LIMIT 0,1"))
         self.assertEqual(["manager"], accounts(sql + " LIMIT 1,1"))
-        protected = "SELECT JSON_ARRAY(id,password,role_id,status) FROM bladex.blade_user ORDER BY id"
-        users_before = DB.query(self.container, protected)
-        DB.mysql(self.container, "UPDATE bladex.crm_manager SET client_group='preserved-group' WHERE id=1123598821738675201;"
-                 "DELETE FROM bladex.crm_manager WHERE id=1123598821738675203;")
-        migration = (ROOT / "deploy/sql/20261202_system_user_profiles_and_permission_labels.sql").read_text()
-        DB.mysql(self.container, migration)
-        DB.mysql(self.container, migration)
-        self.assertEqual(["admin", "manager"], accounts())
-        self.assertEqual(users_before, DB.query(self.container, protected))
-        self.assertEqual([["preserved-group"]], DB.query(self.container,
-            "SELECT JSON_ARRAY(client_group) FROM bladex.crm_manager WHERE id=1123598821738675201"))
-
-    def test_business_naming_upgrade_preserves_rows_and_refuses_conflicting_objects(self):
-        DB.initialize(self.container)
-        migration = (ROOT / "deploy/sql/20261202_business_naming.sql").read_text()
-        protected = "SELECT JSON_ARRAY(id,password,role_id,status) FROM bladex.blade_user ORDER BY id"
-        users = DB.query(self.container, protected)
-        canonical = DB.metadata(self.container)
-        # Recreate the supported legacy schema in place, retaining the same records and IDs.
-        table_names = {"market_quote_source": "market_datasource",
-                       "market_quote_source_sub_alias": "market_datasource_sub_alias",
-                       "market_quote_provider": "market_data_source"}
-        columns = [("market_quote_source", "quote_source_type", "ds_type"),
-                   ("market_quote_source_sub_alias", "quote_source_id", "datasource_id"),
-                   ("market_symbol", "quote_source_code", "data_source_code"),
-                   ("market_symbol_price", "quote_source_code", "data_source_code"),
-                   ("trade_symbols", "quote_source_code", "data_source_code"),
-                   ("trade_symbols", "quote_source_symbol", "data_source_symbol"),
-                   ("trade_symbols", "hedge_source_code", "hedge_datasource"),
-                   ("trade_account_group", "hedge_source_code", "hedge_datasource"),
-                   ("blade_email_send_records", "client_group_ids", "business_line"),
-                   ("blade_message_send_records", "client_group_ids", "business_line")]
-        view = DB.query(self.container, "SELECT JSON_ARRAY(VIEW_DEFINITION) FROM information_schema.views "
-                        "WHERE table_schema='bladex' AND table_name='view_symbol_path'")[0][0]
-        DB.mysql(self.container, "DROP VIEW bladex.view_symbol_path;" + "".join(
-            "ALTER TABLE bladex.`"+t+"` RENAME COLUMN `"+new+"` TO `"+old+"`;" for t,new,old in columns)
-            + "".join("RENAME TABLE bladex.`"+new+"` TO bladex.`"+old+"`;" for new,old in table_names.items())
-            + "CREATE SQL SECURITY INVOKER VIEW bladex.view_symbol_path AS "
-            + view.replace("quote_source_code", "data_source_code").replace("quote_source_symbol", "data_source_symbol") + ";")
-        def rows(table):
-            cols = [row[0] for row in DB.query(self.container,
-                "SELECT JSON_ARRAY(COLUMN_NAME) FROM information_schema.columns WHERE table_schema='bladex' "
-                "AND table_name="+DB.literal(table)+" ORDER BY ORDINAL_POSITION")]
-            return DB.query(self.container, "SELECT JSON_ARRAY("+",".join(DB.ident(c) for c in cols)
-                            +") FROM bladex."+DB.ident(table)+" ORDER BY id")
-        source_rows = rows("market_datasource")
-        DB.mysql(self.container, migration)
-        self.assertEqual(source_rows, rows("market_quote_source"))
-        self.assertEqual(users, DB.query(self.container, protected))
-        self.assertEqual(canonical, DB.metadata(self.container))
-        DB.mysql(self.container, migration)
-        self.assertEqual(canonical, DB.metadata(self.container))
-        DB.mysql(self.container, "CREATE TABLE bladex.market_datasource(id BIGINT PRIMARY KEY);")
-        with self.assertRaises(RuntimeError):
-            DB.mysql(self.container, migration)
-        self.assertEqual([[1]], DB.query(self.container,
-            "SELECT JSON_ARRAY(COUNT(*)) FROM information_schema.views "
-            "WHERE table_schema='bladex' AND table_name='view_symbol_path'"))
 
     def test_fresh_seed_has_vantage_contracts_in_all_active_groups(self):
         DB.initialize(self.container)
@@ -202,55 +144,6 @@ class DatabaseBootstrapTest(unittest.TestCase):
             self.assertTrue(url.startswith("upload/symbol/"), url)
             self.assertTrue((attach / url[len("upload/"):]).is_file(), url)
 
-    def original_orphan_fixture(self):
-        migration = (ROOT / "deploy/sql/20261201_admin_manager_menu_links.sql").read_text()
-        values = re.search(r"INSERT INTO vts_original_orphan_links .*? VALUES\n(.*?);", migration, re.S).group(1)
-        DB.mysql(self.container,
-            "UPDATE bladex.blade_menu SET code='datasources' WHERE id=1793182050816131074; "
-            "DELETE FROM bladex.blade_role_menu WHERE id=1838558106849193985; "
-            "INSERT INTO bladex.blade_role_menu(id,role_id,menu_id) VALUES " + values + ";")
-        return migration
-
-    def test_permission_upgrade_only_repairs_recorded_orphans_and_is_repeatable(self):
-        DB.initialize(self.container)
-        migration = self.original_orphan_fixture()
-        # An unrelated orphan and a formerly broken tuple now repaired by an operator
-        # must both survive this narrowly scoped migration.
-        DB.mysql(self.container,
-            "INSERT INTO bladex.blade_role_menu VALUES(2000000000000000201,1793182050816131074,987654321); "
-            "UPDATE bladex.blade_role_menu SET role_id=1792376460753772546,menu_id=1906518447678611457 "
-            "WHERE id=1123598817738675363;")
-        grants = lambda: DB.query(self.container, "SELECT JSON_ARRAY(id,role_id,menu_id) FROM bladex.blade_role_menu ORDER BY id")
-        before = grants()
-        DB.mysql(self.container, "USE bladex; " + migration)
-        after = grants()
-        self.assertEqual(98, len([r for r in before if r not in after]))
-        self.assertIn([2000000000000000201,987654321,1793182050816131074], after)
-        self.assertIn([1123598817738675363,1792376460753772546,1906518447678611457], after)
-        self.assertEqual([[2]], DB.query(self.container,
-            "SELECT JSON_ARRAY(COUNT(*)) FROM bladex.blade_role_menu WHERE menu_id=1793182050816131074 "
-            "AND role_id IN (1123598816738675201,1792376460753772546)"))
-        DB.mysql(self.container, "USE bladex; " + migration)
-        self.assertEqual(after, grants())
-
-    def test_permission_upgrade_rolls_back_if_target_role_membership_or_insert_id_changed(self):
-        DB.initialize(self.container)
-        migration = self.original_orphan_fixture()
-        grants = lambda: DB.query(self.container, "SELECT JSON_ARRAY(id,role_id,menu_id) FROM bladex.blade_role_menu ORDER BY id")
-        before = grants()
-        DB.mysql(self.container, "UPDATE bladex.blade_user SET role_id='' WHERE account='manager'")
-        with self.assertRaises(RuntimeError):
-            DB.mysql(self.container, "USE bladex; " + migration)
-        self.assertEqual(before, grants())
-        DB.mysql(self.container,
-            "UPDATE bladex.blade_user SET role_id='1792376460753772546' WHERE account='manager'; "
-            "UPDATE bladex.blade_role_menu SET role_id=1792376460753772546,menu_id=1906518447678611457 "
-            "WHERE id=1838558106849193985")
-        before = grants()
-        with self.assertRaises(RuntimeError):
-            DB.mysql(self.container, "USE bladex; " + migration)
-        self.assertEqual(before, grants())
-
     def test_snapshot_requires_an_explicit_unused_baseline_version(self):
         current = json.loads((DB.HERE / "baseline/manifest.json").read_text())["baseline"]
         for version in [None, current]:
@@ -278,6 +171,16 @@ class DatabaseBootstrapTest(unittest.TestCase):
         DB.mysql(self.container, "CREATE DATABASE bladex; CREATE TABLE bladex.operator_data(id INT); INSERT INTO bladex.operator_data VALUES(7);")
         with self.assertRaisesRegex(RuntimeError, "not empty"):
             DB.initialize(self.container)
+        # A receipt from a previous baseline must not enable a second import.
+        DB.mysql(self.container, "CREATE TABLE bladex.vts_deploy_migrations(version VARCHAR(128) PRIMARY KEY,checksum CHAR(64)); "
+                 "INSERT INTO bladex.vts_deploy_migrations VALUES ('20261202-orbstack-config-v9',REPEAT('9',64));")
+        with self.assertRaisesRegex(RuntimeError, "not empty"):
+            DB.initialize(self.container)
+        result = subprocess.run(["docker", "exec", self.container, "/opt/vts-database/init.sh"], capture_output=True, text=True)
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("nonempty database", result.stderr)
+        self.assertEqual([["20261202-orbstack-config-v9"]], DB.query(self.container,
+            "SELECT JSON_ARRAY(version) FROM bladex.vts_deploy_migrations"))
         self.assertEqual([[7]], DB.query(self.container, "SELECT JSON_ARRAY(id) FROM bladex.operator_data"))
 
     def test_audit_reports_missing_tables_instead_of_failing_with_unknown_column(self):
@@ -310,7 +213,7 @@ class DatabaseBootstrapTest(unittest.TestCase):
                         "-e", "VTS_SEED_SECRETS_JSON=" + self.secrets,
                         "-v", str(ROOT / "deploy/database") + ":/opt/vts-database:ro",
                         "-v", str(ROOT / "deploy/database/docker-init.sh") + ":/docker-entrypoint-initdb.d/10-vts-database.sh:ro",
-                        "-v", str(ROOT / "deploy/sql") + ":/opt/vts-sql:ro", "mysql:8.0",
+                        "mysql:8.0",
                         "--innodb-buffer-pool-size=64M", "--performance-schema=OFF", "--max-connections=30",
                         "--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"], check=True, capture_output=True)
         self.addCleanup(lambda: subprocess.run(["docker", "rm", "-f", cold], capture_output=True))

@@ -24,9 +24,9 @@ public class KlineSchemaVerifier {
                 + "LEFT JOIN market_kline_history_progress p ON p.symbol=k.symbol "
                 + "WHERE p.symbol IS NULL AND k.kline_type IN ('1week','1mon') AND MOD(k.kline_time,86400000)=0", Integer.class);
             if (oldBuckets != null && oldBuckets > 0)
-                throw new IllegalStateException("KLINE_CALENDAR_MIGRATION_REQUIRED: execute deploy/sql/20261201_kline_legacy_calendar.sql before starting trade-market");
+                throw new IllegalStateException("KLINE_CALENDAR_MIGRATION_REQUIRED: legacy UTC week/month buckets found; check the trading calendar before starting trade-market");
         } catch (DataAccessException failure) {
-            throw new IllegalStateException("KLINE_SCHEMA_NOT_READY: apply migrations listed in docs/kline-upgrade-20261201.md before starting trade-market", failure);
+            throw new IllegalStateException("KLINE_SCHEMA_NOT_READY: verify the database against deploy/database/baseline before starting trade-market", failure);
         }
     }
 }

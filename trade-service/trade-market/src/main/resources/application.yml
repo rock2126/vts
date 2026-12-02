@@ -44,7 +44,6 @@ xxl:
     executor:
       port: 20030
 
-# K线自动修复：发布前先执行 deploy/sql/20261130_kline_repair.sql。
 market:
   kline:
     price-root: ${MARKET_PRICE_ROOT:/price}

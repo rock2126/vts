@@ -955,11 +955,8 @@ public class TradeServiceImpl implements ITradeService {
 			BookType book = symbol != null && symbol.getBookType() != null ? symbol.getBookType() : group.getBookType();
 			String source = symbol != null && symbol.getHedgeSourceCode() != null ? symbol.getHedgeSourceCode() : group.getHedgeSourceCode();
 			Integer contractSize = JSON.parseObject(order.getConf(), SymbolConfEntity.class).getContractSize();
-			if (book == BookType.A_BOOK && (source == null || source.isBlank())) {
-				log.error("Missing LP route for A-Book order {}", order.getId());
-			}
 			for (TradeRecordsEntity fill : tradeRecordsUpdateList) {
-				hedgeLedger.record(fill, book == BookType.A_BOOK && source != null && !source.isBlank() ? source : null, contractSize);
+				hedgeLedger.record(fill, book, source, contractSize);
 			}
 		}
 

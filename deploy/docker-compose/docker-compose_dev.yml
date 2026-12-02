@@ -70,7 +70,6 @@ services:
       - ./data/mysql/logs:/var/log/mysql
       - ../database:/opt/vts-database:ro
       - ../database/docker-init.sh:/docker-entrypoint-initdb.d/10-vts-database.sh:ro
-      - ../../deploy/sql:/opt/vts-sql:ro
       - ./mysql-init/20-vts-seed.sh:/opt/vts-seed.sh:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]

@@ -137,7 +137,7 @@ def snapshot(container, version):
         raise RuntimeError("snapshot requires --baseline-version with an explicit new version")
     previous = HERE / "baseline/manifest.json"
     if previous.exists() and json.loads(previous.read_text())["baseline"] == version:
-        raise RuntimeError("Baseline version already exists; choose a new version and review the upgrade path")
+        raise RuntimeError("Baseline version already exists; choose a new snapshot version")
     schema = metadata(container)
     schemas = ",".join(literal(x) for x in DATABASES)
     for catalog, schema_column in [("routines", "ROUTINE_SCHEMA"), ("triggers", "TRIGGER_SCHEMA"), ("events", "EVENT_SCHEMA")]:
@@ -148,6 +148,9 @@ def snapshot(container, version):
     unknown = [(db, table) for db, table, _, _, _ in schema["objects"] if (db, table) not in known]
     if unknown:
         raise RuntimeError("Unclassified database objects: update policy.json before exporting: " + str(unknown))
+    missing = known - {(db, table) for db, table, *_ in schema["objects"]}
+    if missing:
+        raise RuntimeError("Snapshot source lacks required baseline objects: " + str(sorted(missing)))
     baseline = HERE / "baseline"
     baseline.mkdir(exist_ok=True)
     databases = []
@@ -233,8 +236,7 @@ def snapshot(container, version):
     if metadata(container) != schema:
         raise RuntimeError("Source schema changed during snapshot; repeat after the other migration finishes")
     manifest = {"baseline": version, "schema": schema, "seed_counts": counts,
-                "seed_hashes": hashes, "inventory": inventory,
-                "migrations": POLICY["migrations"]}
+                "seed_hashes": hashes, "inventory": inventory}
     checks = ["JSON_EXTRACT(@vts_seed_secrets,'$."+x["slot"]+"') IS NOT NULL AND JSON_TYPE(JSON_EXTRACT(@vts_seed_secrets,'$."+x["slot"]+"'))='STRING' AND JSON_UNQUOTE(JSON_EXTRACT(@vts_seed_secrets,'$."+x["slot"]+"')) NOT IN ('','<supply-at-deployment>')" for x in requirements]
     (baseline / "validate-secrets.sql").write_text("SELECT JSON_VALID(@vts_seed_secrets) AND " + " AND ".join(checks) + ";\n")
     manifest["checksums"] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
@@ -243,7 +245,6 @@ def snapshot(container, version):
     (HERE / "SHA256SUMS").write_text("".join(value+"  baseline/"+name+"\n" for name,value in sorted(manifest["checksums"].items())))
     (HERE / "baseline.id").write_text(manifest["baseline"]+"\n")
     (HERE / "baseline.checksum").write_text(digest(manifest["checksums"])+"\n")
-    (HERE / "migrations.tsv").write_text("".join(m["version"]+"\t"+hashlib.sha256((baseline/m["file"]).read_bytes()).hexdigest()+"\t"+Path(m["file"]).name+"\n" for m in manifest["migrations"]))
     print(json.dumps({"objects": len(schema["objects"]), "columns": len(schema["columns"]),
                       "seed_tables": len(seeds), "seed_rows": sum(counts.values()), "private_slots": len(requirements)}))
 
@@ -276,21 +277,13 @@ def initialize(target, source=None):
         versions = {}
     fingerprint = digest(manifest["checksums"])
     if manifest["baseline"] in versions and versions[manifest["baseline"]] != fingerprint:
-        raise RuntimeError("Applied baseline checksum changed; use an explicit migration")
-    # A supported upgrade reuses a completed predecessor receipt, then runs explicit migrations.
-    predecessor = False
-    for line in (HERE / "compatible-baselines.tsv").read_text().splitlines():
-        current, version, checksum = line.split("\t")
-        if current == manifest["baseline"] and version in versions:
-            if versions[version] != checksum:
-                raise RuntimeError("Applied baseline checksum changed: " + version)
-            predecessor = True
-    if manifest["baseline"] not in versions and not (predecessor and manifest["baseline"] + ":preparing" not in versions):
+        raise RuntimeError("Applied baseline checksum changed")
+    if manifest["baseline"] not in versions:
         preparing = versions.get(manifest["baseline"]+":preparing")
         if preparing is not None and preparing != fingerprint:
             raise RuntimeError("Interrupted baseline checksum changed")
         if existing and preparing is None:
-            raise RuntimeError("Target is not empty. Baseline import refused; audit and use explicit upgrades. Existing data is never overwritten.")
+            raise RuntimeError("Target is not empty. Baseline import requires an empty database.")
         secrets = runtime_secrets(source) if source else json.loads(os.environ.get("VTS_SEED_SECRETS_JSON", "{}"))
         required = [s["slot"] for s in json.loads((baseline / "private-slots.json").read_text())]
         if any(not isinstance(secrets.get(slot), str) or secrets.get(slot) in ("", "<supply-at-deployment>") for slot in required):
@@ -305,17 +298,6 @@ def initialize(target, source=None):
         print("Baseline initialized (private values streamed in memory; not saved)")
     else:
         print("Baseline already applied; rows preserved")
-    for migration in manifest["migrations"]:
-        path = (baseline / migration["file"]).resolve()
-        content = path.read_text()
-        checksum = hashlib.sha256(content.encode()).hexdigest()
-        if migration["version"] in versions:
-            if versions[migration["version"]] != checksum:
-                raise RuntimeError("Applied migration checksum changed: " + migration["version"])
-            continue
-        mysql(target, "USE bladex;\n" + content)
-        mysql(target, "INSERT INTO bladex.vts_deploy_migrations(version,checksum) VALUES (" + literal(migration["version"]) + "," + literal(checksum) + ")")
-        print("Migration applied: " + migration["version"])
 
 
 def audit(container, output=None):
@@ -342,7 +324,7 @@ def adopt(container):
     """Register an already aligned database without importing or replacing its data."""
     report = audit(container)
     if any(any(value.values()) for key, value in report.items() if key != "seed_tables"):
-        raise RuntimeError("Existing schema differs from the baseline; review the audit and apply explicit migrations first")
+        raise RuntimeError("Existing schema differs from the baseline; review the audit before registration")
     manifest = json.loads((HERE / "baseline/manifest.json").read_text())
     for filename, checksum in manifest["checksums"].items():
         if hashlib.sha256((HERE / "baseline" / filename).read_bytes()).hexdigest() != checksum:

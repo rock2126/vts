@@ -39,16 +39,6 @@ if [ "$ledger" = 1 ]; then
   applied=$(run_mysql -e "SELECT checksum FROM bladex.vts_deploy_migrations WHERE version='$version'")
   preparing=$(run_mysql -e "SELECT checksum FROM bladex.vts_deploy_migrations WHERE version='$version:preparing'")
 fi
-predecessor=""
-if [ "$ledger" = 1 ]; then
-  while IFS="$(printf '\t')" read -r current previous expected; do
-    [ "$current" = "$version" ] || continue
-    receipt=$(run_mysql -e "SELECT checksum FROM bladex.vts_deploy_migrations WHERE version='$previous'")
-    [ -n "$receipt" ] || continue
-    [ "$receipt" = "$expected" ] || { echo 'Applied predecessor baseline checksum changed.' >&2; exit 1; }
-    predecessor=$previous
-  done < "$HERE/compatible-baselines.tsv"
-fi
 if [ "$action" = adopt ]; then
   [ -z "$preparing" ] || { echo 'Unfinished seed import: resume with init rather than adopt.' >&2; exit 1; }
   check_schema
@@ -59,14 +49,12 @@ if [ "$action" = adopt ]; then
   fi
 fi
 if [ -n "$applied" ]; then
-  [ "$applied" = "$checksum" ] || { echo 'Applied baseline checksum changed; an explicit migration is required.' >&2; exit 1; }
+  [ "$applied" = "$checksum" ] || { echo 'Applied baseline checksum changed.' >&2; exit 1; }
   echo 'Baseline already applied; existing rows preserved.'
-elif [ -n "$predecessor" ] && [ -z "$preparing" ]; then
-  echo "Keeping registered seed baseline $predecessor."
 else
   existing=$(run_mysql -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema IN ('bladex','xxl-job-v2.4.1') AND table_name NOT LIKE 'vts_deploy_%'")
   if [ "$existing" -gt 0 ] && [ "$preparing" != "$checksum" ]; then
-    echo 'Refusing baseline import into a nonempty database. Audit and use explicit upgrades; existing data is preserved.' >&2
+    echo 'Refusing baseline import into a nonempty database. Existing data is preserved.' >&2
     exit 1
   fi
   if [ -n "$preparing" ] && [ "$preparing" != "$checksum" ]; then
@@ -95,19 +83,4 @@ else
   echo 'OrbStack schema and configuration baseline initialized.'
 fi
 
-tab=$(printf '\t')
-while IFS="$tab" read -r migration expected file; do
-  [ -n "$migration" ] || continue
-  migration_file="${VTS_SQL_DIR:-/opt/vts-sql}/$file"
-  actual=$(sha256sum "$migration_file" | cut -d ' ' -f1)
-  [ "$actual" = "$expected" ] || { echo "Migration checksum mismatch: $migration" >&2; exit 1; }
-  applied=$(run_mysql -e "SELECT checksum FROM bladex.vts_deploy_migrations WHERE version='$migration'")
-  if [ -n "$applied" ]; then
-    [ "$applied" = "$expected" ] || { echo "Applied migration checksum changed: $migration" >&2; exit 1; }
-    continue
-  fi
-  { printf 'USE bladex;\n'; cat "$migration_file"; } | run_mysql
-  run_mysql -e "INSERT INTO bladex.vts_deploy_migrations(version,checksum) VALUES('$migration','$expected')"
-  echo "Applied migration: $migration"
-done < "$HERE/migrations.tsv"
 check_schema

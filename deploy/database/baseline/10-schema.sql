@@ -2516,6 +2516,29 @@ CREATE TABLE IF NOT EXISTS `follow_lead_orders` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='带单人订单';
 
+CREATE TABLE IF NOT EXISTS `follow_lead_rating` (
+  `id` bigint NOT NULL COMMENT '主键',
+  `lead_id` bigint NOT NULL COMMENT '带单人ID',
+  `trade_account_id` bigint NOT NULL COMMENT '交易账户ID',
+  `rating_date` date NOT NULL COMMENT '统计日期',
+  `total_return` decimal(20,4) DEFAULT NULL COMMENT '总收益率(%)',
+  `return_week` decimal(20,4) DEFAULT NULL COMMENT '近一周收益率(%)',
+  `return_month` decimal(20,4) DEFAULT NULL COMMENT '近一月收益率(%)',
+  `return_quarter` decimal(20,4) DEFAULT NULL COMMENT '近一季度收益率(%)',
+  `return_half_year` decimal(20,4) DEFAULT NULL COMMENT '近半年收益率(%)',
+  `return_year` decimal(20,4) DEFAULT NULL COMMENT '近一年收益率(%)',
+  `max_drawdown` decimal(20,4) DEFAULT NULL COMMENT '最大回撤(%)',
+  `sharpe_ratio` decimal(20,4) DEFAULT NULL COMMENT '夏普比率',
+  `recovery_factor` decimal(20,4) DEFAULT NULL COMMENT '恢复系数',
+  `volatility` decimal(20,4) DEFAULT NULL COMMENT '收益波动率(%，年化)',
+  `win_rate` decimal(20,4) DEFAULT NULL COMMENT '胜率(%)',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_lead_rating_date` (`lead_id`,`rating_date`),
+  KEY `idx_trade_account_id` (`trade_account_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='带单人评级统计表';
+
 CREATE TABLE IF NOT EXISTS `follow_profit_sharing_record` (
   `id` bigint NOT NULL COMMENT '主键',
   `follower_order_id` bigint DEFAULT NULL COMMENT '跟单人订单Id',

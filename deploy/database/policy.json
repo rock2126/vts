@@ -285,6 +285,7 @@
       "follow_follower_orders",
       "follow_follower_record",
       "follow_lead",
+      "follow_lead_rating",
       "follow_lead_orders",
       "follow_profit_sharing_record",
       "follow_trade_account_earning",
@@ -335,49 +336,5 @@
       "xxl_job_logglue",
       "xxl_job_registry"
     ]
-  },
-  "migrations": [
-    {
-      "version": "20261201-kline-tick-bounds",
-      "file": "../../sql/20261201_kline_tick_bounds.sql"
-    },
-    {
-      "version": "20261201-kline-sunday-week",
-      "file": "../../sql/20261201_kline_sunday_week.sql"
-    },
-    {
-      "version": "20261202-stock-symbol-icons",
-      "file": "../../sql/20261202_stock_symbol_icons.sql"
-    },
-    {
-      "version": "20261202-crm-log-admin-only",
-      "file": "../../sql/20261202_crm_log_access.sql"
-    },
-    {
-      "version": "20261202-admin-all-menu-permissions",
-      "file": "../../sql/20261202_admin_all_menu_permissions.sql"
-    },
-    {
-      "version": "20261202-first-deposit-credit-receipt",
-      "file": "../../sql/20261202_first_deposit_credit_receipt.sql"
-    },
-    {
-      "version": "20261202-hedge-fill-ledger",
-      "file": "../../sql/20261202_hedge_fill_ledger.sql"
-    },
-    {
-      "version": "20261202-business-naming",
-      "file": "../../sql/20261202_business_naming.sql"
-    }
-  ],
-  "embedded_migrations": [
-    {
-      "version": "20261201-admin-manager-menu-links",
-      "file": "../../sql/20261201_admin_manager_menu_links.sql"
-    },
-    {
-      "version": "20261202-system-users-and-permission-labels",
-      "file": "../../sql/20261202_system_user_profiles_and_permission_labels.sql"
-    }
-  ]
+  }
 }

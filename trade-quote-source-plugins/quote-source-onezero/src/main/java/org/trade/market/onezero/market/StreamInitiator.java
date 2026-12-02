@@ -27,8 +27,10 @@ import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
@@ -62,8 +64,12 @@ public class StreamInitiator extends MessageCracker implements Application {
 	public final ConcurrentHashMap<String, Long> clOrdToOrderId = new ConcurrentHashMap<>();
 	/** A-Book: map clOrdId → original HedgeOrderVO (for cancellation) */
 	public final ConcurrentHashMap<String, HedgeOrderVO> clOrdToVO = new ConcurrentHashMap<>();
-	/** A-Book: map orderId → current clOrdId (reverse lookup for cancel) */
-	public final ConcurrentHashMap<Long, String> orderIdToClOrdId = new ConcurrentHashMap<>();
+	/** A-Book: active FIX legs grouped by trade-core order ID. */
+	private final ConcurrentHashMap<Long, ActiveClOrdIds> activeClOrdIdsByOrderId = new ConcurrentHashMap<>();
+
+	private static final class ActiveClOrdIds {
+		private final Set<String> values = new HashSet<>();
+	}
 
     public StreamInitiator(String quoteSourceCode, String fixUsername, String fixPassword, String sender, String target) {
         super();
@@ -511,17 +517,13 @@ public class StreamInitiator extends MessageCracker implements Application {
                 order.set(new TimeInForce(TimeInForce.IMMEDIATE_OR_CANCEL));
             }
 
-            clOrdToOrderId.put(clOrdId, vo.getOrderId());
-            clOrdToVO.put(clOrdId, vo);
-            orderIdToClOrdId.put(vo.getOrderId(), clOrdId);
+            registerActiveOrder(clOrdId, vo);
             if (!Session.sendToTarget(order, sessionId)) throw new IllegalStateException("FIX send failed");
             log.info("OneZero [{}] NewOrderSingle sent: clOrdId={} symbol={} side={} qty={} ordType={} price={}",
                 quoteSourceCode, clOrdId, vo.getSymbol(), vo.getBuySell(), vo.getQty(),
                 isLimit ? "LIMIT" : "MARKET", isLimit ? vo.getPrice() : null);
         } catch (Exception e) {
-            clOrdToOrderId.remove(clOrdId);
-            clOrdToVO.remove(clOrdId);
-            orderIdToClOrdId.remove(vo.getOrderId());
+            removeActiveOrder(clOrdId, vo.getOrderId(), vo);
             log.error("OneZero [{}] sendOrder error: {}", quoteSourceCode, e.getMessage(), e);
             return null;
         }
@@ -532,20 +534,21 @@ public class StreamInitiator extends MessageCracker implements Application {
      * A-Book 撤单：发送 OrderCancelRequest (35=F) 到 OneZero LP
      *
      * @param orderId  trade-core 订单 ID（用于反查 clOrdId）
-     * @param clOrdId  可选，若非 null 则直接使用；否则从 orderIdToClOrdId 反查
+     * @param clOrdId  可选；未提供时仅允许该 orderId 恰好对应一个活跃 FIX leg
      */
     public boolean cancelOrder(Long orderId, String clOrdId) {
         if (sessionId == null) {
             log.error("OneZero [{}] cancelOrder failed — not connected", quoteSourceCode);
             return false;
         }
-        String resolvedClOrdId = clOrdId != null ? clOrdId : orderIdToClOrdId.get(orderId);
+        String resolvedClOrdId = resolveCancelClOrdId(orderId, clOrdId);
         if (resolvedClOrdId == null) {
-            log.warn("OneZero [{}] cancelOrder: no active clOrdId for orderId={}", quoteSourceCode, orderId);
+            log.warn("OneZero [{}] cancelOrder: no unambiguous active clOrdId for orderId={} clOrdId={}",
+                quoteSourceCode, orderId, clOrdId);
             return false;
         }
         HedgeOrderVO origVO = clOrdToVO.get(resolvedClOrdId);
-        if (origVO == null || !origVO.getOrderId().equals(orderId)) return false;
+        if (origVO == null || !Objects.equals(origVO.getOrderId(), orderId)) return false;
         try {
             OrderCancelRequest cancelReq = new OrderCancelRequest(
                 new OrigClOrdID(resolvedClOrdId),
@@ -555,6 +558,58 @@ public class StreamInitiator extends MessageCracker implements Application {
             );
             if (origVO != null) {
                 cancelReq.set(new Symbol(origVO.getSymbol()));
+            }
+
+            private void registerActiveOrder(String clOrdId, HedgeOrderVO vo) {
+                if (vo.getOrderId() == null) throw new IllegalArgumentException("Missing trade-core order ID");
+                Long existingOrderId = clOrdToOrderId.putIfAbsent(clOrdId, vo.getOrderId());
+                if (existingOrderId != null) throw new IllegalStateException("ClOrdID already active: " + clOrdId);
+                if (clOrdToVO.putIfAbsent(clOrdId, vo) != null) {
+                    clOrdToOrderId.remove(clOrdId, vo.getOrderId());
+                    throw new IllegalStateException("ClOrdID already active: " + clOrdId);
+                }
+
+                while (true) {
+                    ActiveClOrdIds active = activeClOrdIdsByOrderId.computeIfAbsent(vo.getOrderId(), ignored -> new ActiveClOrdIds());
+                    synchronized (active) {
+                        if (activeClOrdIdsByOrderId.get(vo.getOrderId()) != active) continue;
+                        active.values.add(clOrdId);
+                        return;
+                    }
+                }
+            }
+
+            private void removeActiveOrder(String clOrdId, Long orderId, HedgeOrderVO vo) {
+                clOrdToOrderId.remove(clOrdId, orderId);
+                clOrdToVO.remove(clOrdId, vo);
+                ActiveClOrdIds active = activeClOrdIdsByOrderId.get(orderId);
+                if (active == null) return;
+                synchronized (active) {
+                    active.values.remove(clOrdId);
+                    if (active.values.isEmpty()) activeClOrdIdsByOrderId.remove(orderId, active);
+                }
+            }
+
+            private String resolveCancelClOrdId(Long orderId, String requestedClOrdId) {
+                if (orderId == null) return null;
+                if (requestedClOrdId != null && !requestedClOrdId.isBlank()) {
+                    ActiveClOrdIds active = activeClOrdIdsByOrderId.get(orderId);
+                    if (active == null) return null;
+                    synchronized (active) {
+                        if (activeClOrdIdsByOrderId.get(orderId) != active || !active.values.contains(requestedClOrdId)) return null;
+                    }
+                    return Objects.equals(clOrdToOrderId.get(requestedClOrdId), orderId) ? requestedClOrdId : null;
+                }
+
+                while (true) {
+                    ActiveClOrdIds active = activeClOrdIdsByOrderId.get(orderId);
+                    if (active == null) return null;
+                    synchronized (active) {
+                        if (activeClOrdIdsByOrderId.get(orderId) != active) continue;
+                        if (active.values.size() != 1) return null;
+                        return active.values.iterator().next();
+                    }
+                }
             }
             if (!Session.sendToTarget(cancelReq, sessionId)) return false;
             log.info("OneZero [{}] OrderCancelRequest sent: origClOrdId={} orderId={}", quoteSourceCode, resolvedClOrdId, orderId);
@@ -608,10 +663,19 @@ public class StreamInitiator extends MessageCracker implements Application {
                 if (outcome.terminal) {
                     clOrdToOrderId.remove(clOrdId);
                     clOrdToVO.remove(clOrdId);
-                    if (tradeOrderId != null) orderIdToClOrdId.remove(tradeOrderId, clOrdId);
+                    if (tradeOrderId != null) removeActiveClOrdId(tradeOrderId, clOrdId);
                 }
             } catch (Exception e) {
                 log.error("OneZero [{}] LP callback error for orderId={}: {}", quoteSourceCode, tradeOrderId, e.getMessage(), e);
+            }
+
+            private void removeActiveClOrdId(Long orderId, String clOrdId) {
+                ActiveClOrdIds active = activeClOrdIdsByOrderId.get(orderId);
+                if (active == null) return;
+                synchronized (active) {
+                    active.values.remove(clOrdId);
+                    if (active.values.isEmpty()) activeClOrdIdsByOrderId.remove(orderId, active);
+                }
             }
         } catch (Exception e) {
             log.error("OneZero ExecutionReport parse error: {}", e.getMessage(), e);

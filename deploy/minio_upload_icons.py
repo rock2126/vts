@@ -91,7 +91,25 @@ def upload_icons(s3, bucket, attach_dir=ATTACH_DIR):
 def configure_payment_channels(container, database):
     if not re.fullmatch(r"[A-Za-z0-9_]+", database):
         raise ValueError("Invalid MySQL database name")
-    sql = (ROOT / "sql/payment_channel_icons.sql").read_bytes()
+    sql = b"""
+START TRANSACTION;
+UPDATE payment_channel_config
+SET channel_icon = 'upload/payment/trc20.png', update_time = CURRENT_TIMESTAMP
+WHERE channel_no IN ('usdt_trc20', 'usdt_trc20_wd') AND is_deleted = 0
+  AND (channel_icon IS NULL OR TRIM(channel_icon) = ''
+       OR channel_icon = 'upload/payment/trc20-f5d541b5d824.png');
+UPDATE payment_channel_config
+SET channel_icon = 'upload/payment/usdt.png', update_time = CURRENT_TIMESTAMP
+WHERE channel_no IN ('usdt_erc20', 'usdt_erc20_wd') AND is_deleted = 0
+  AND (channel_icon IS NULL OR TRIM(channel_icon) = ''
+       OR channel_icon = 'upload/payment/usdt-e65dd07e788e.png');
+UPDATE payment_channel_config
+SET channel_icon = 'upload/payment/bank.svg', update_time = CURRENT_TIMESTAMP
+WHERE channel_no = 'bank_wire' AND is_deleted = 0
+  AND (channel_icon IS NULL OR TRIM(channel_icon) = ''
+       OR channel_icon = 'upload/payment/bank-6d16f7e78cb0.svg');
+COMMIT;
+"""
     subprocess.run(
         ["docker", "exec", "-i", container, "sh", "-c",
          'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql -uroot "$1"', "sh", database],

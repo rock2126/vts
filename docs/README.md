@@ -47,7 +47,7 @@ python3 -m venv /tmp/vts-minio-icons-venv
 
 开发环境客户端和 CRM 的 `imgDomain` 使用 `/trade/`，由各自 Nginx 代理至本地 MinIO，支持 localhost 和 Tunnel 域名。脚本包含黄金、白银及加密货币的文件名别名，并上传银行、USDT、TRC20 支付图标至 `upload/payment/`。匿名读取开放品种和行情源图标目录，以及这三个支付图标文件；合并访问策略时保留 MinIO 已有规则。重复执行会覆盖同名的发布包图标。
 
-`--configure-payment-channels` 会在上传成功后对本地 `vts-mysql / bladex` 执行 `deploy/sql/payment_channel_icons.sql`，为银行和 USDT 入金、出金渠道补齐默认图标，迁移首次手工上传的旧图标路径，保留后台手动配置的其他图标。只需上传文件时省略此参数；其他本地容器或数据库使用 `--mysql-container`、`--mysql-database` 指定。MinIO 连接信息可通过 `VTS_MINIO_URL`、`VTS_MINIO_ACCESS_KEY`、`VTS_MINIO_SECRET_KEY`、`VTS_MINIO_BUCKET` 覆盖，默认沿用本地开发环境配置。
+`--configure-payment-channels` 会在上传成功后更新本地 `vts-mysql / bladex` 的支付渠道图标，为银行和 USDT 入金、出金渠道补齐默认图标，迁移首次手工上传的旧图标路径，保留后台手动配置的其他图标。只需上传文件时省略此参数；其他本地容器或数据库使用 `--mysql-container`、`--mysql-database` 指定。MinIO 连接信息可通过 `VTS_MINIO_URL`、`VTS_MINIO_ACCESS_KEY`、`VTS_MINIO_SECRET_KEY`、`VTS_MINIO_BUCKET` 覆盖，默认沿用本地开发环境配置。
 
 本机图片上传还需补齐数据库中的 OSS 配置：给上述命令加 `--configure-upload-storage`。此选项只修正发布包自带的 MinIO 记录，使用容器地址 `http://vts-minio:9000`、现有 `trade` 桶及传入的 MinIO 密钥，并清理该租户的 OSS 缓存、重启 `blade-resource`。Nacos 默认配置不会覆盖数据库里已启用的旧记录，因此只改 Nacos 仍可能连接到容器自己的 `127.0.0.1:9000`。
 
@@ -921,8 +921,6 @@ VALUES (910000001, 1775376544697000999, 6, 'Standard Demo', 10000.00, '1', 0, NO
 
 **场景**：美国、欧洲、英国每年两次夏/冬令时切换，导致交易品种的开收市时间（GMT+8）偏移；需更新 `trade_symbol_conf` 表并清除 Redis 行情缓存。
 
-**脚本位置**：`deploy/sql/forex_trading_hours_dst_fix.sql`
-
 #### 涵盖品种（29 个，按组分类）
 
 | 组 | 品种 | DST 时区 |
@@ -947,35 +945,9 @@ VALUES (910000001, 1775376544697000999, 6, 'Standard Demo', 10000.00, '1', 0, NO
 | C UKOIL | 夏令 BST | 435 (7:15) | 235 (3:55) | 235 |
 | C UKOIL | 冬令 GMT | 495 (8:15) | 295 (4:55) | 295 |
 
-#### 切换日历
+#### 更新后刷新缓存
 
-> ⚠️ **美国与欧洲/英国 DST 切换日期不同，需分两次执行！**
-
-| 日期 | 操作 | 变量 |
-|------|------|------|
-| 2026-10-25 | 欧洲/英国切冬令 | `SET @eu_dst_mode = 'winter'` |
-| 2026-11-01 | 美国切冬令 | `SET @dst_mode = 'winter'` |
-| 2027-03-14 | 美国切夏令 | `SET @dst_mode = 'summer'` |
-| 2027-03-28 | 欧洲/英国切夏令 | `SET @eu_dst_mode = 'summer'` |
-
-#### 执行步骤
-
-**1. 编辑脚本，在文件开头设置当前模式**：
-
-```sql
--- deploy/sql/forex_trading_hours_dst_fix.sql
-SET @dst_mode = 'summer';       -- 美国：'summer'(EDT) 或 'winter'(EST)
-SET @eu_dst_mode = 'summer';    -- 欧洲/英国：'summer'(CEST/BST) 或 'winter'(CET/GMT)
-```
-
-**2. 执行脚本**：
-
-```bash
-docker exec -i vts-mysql mysql -uroot -proot bladex \
-  < deploy/sql/forex_trading_hours_dst_fix.sql
-```
-
-**3. 清除 Redis 行情缓存并重启 trade-core**（必须，否则旧值继续生效）：
+新库的初始交易时段见数据库基线。按对应交易所日历在管理端调整品种时段后，刷新行情配置缓存。
 
 ```bash
 # 清除行情符号配置缓存

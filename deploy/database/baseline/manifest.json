@@ -1,5 +1,5 @@
 {
-  "baseline": "20261202-orbstack-config-v9",
+  "baseline": "20261202-baseline-only-v10",
   "schema": {
     "objects": [
       [
@@ -971,6 +971,13 @@
       [
         "bladex",
         "follow_lead_orders",
+        "BASE TABLE",
+        "InnoDB",
+        "utf8mb4_0900_ai_ci"
+      ],
+      [
+        "bladex",
+        "follow_lead_rating",
         "BASE TABLE",
         "InnoDB",
         "utf8mb4_0900_ai_ci"
@@ -22446,6 +22453,210 @@
       ],
       [
         "bladex",
+        "follow_lead_rating",
+        "id",
+        "bigint",
+        "NO",
+        null,
+        "",
+        null,
+        "",
+        "主键"
+      ],
+      [
+        "bladex",
+        "follow_lead_rating",
+        "lead_id",
+        "bigint",
+        "NO",
+        null,
+        "",
+        null,
+        "",
+        "带单人ID"
+      ],
+      [
+        "bladex",
+        "follow_lead_rating",
+        "trade_account_id",
+        "bigint",
+        "NO",
+        null,
+        "",
+        null,
+        "",
+        "交易账户ID"
+      ],
+      [
+        "bladex",
+        "follow_lead_rating",
+        "rating_date",
+        "date",
+        "NO",
+        null,
+        "",
+        null,
+        "",
+        "统计日期"
+      ],
+      [
+        "bladex",
+        "follow_lead_rating",
+        "total_return",
+        "decimal(20,4)",
+        "YES",
+        null,
+        "",
+        null,
+        "",
+        "总收益率(%)"
+      ],
+      [
+        "bladex",
+        "follow_lead_rating",
+        "return_week",
+        "decimal(20,4)",
+        "YES",
+        null,
+        "",
+        null,
+        "",
+        "近一周收益率(%)"
+      ],
+      [
+        "bladex",
+        "follow_lead_rating",
+        "return_month",
+        "decimal(20,4)",
+        "YES",
+        null,
+        "",
+        null,
+        "",
+        "近一月收益率(%)"
+      ],
+      [
+        "bladex",
+        "follow_lead_rating",
+        "return_quarter",
+        "decimal(20,4)",
+        "YES",
+        null,
+        "",
+        null,
+        "",
+        "近一季度收益率(%)"
+      ],
+      [
+        "bladex",
+        "follow_lead_rating",
+        "return_half_year",
+        "decimal(20,4)",
+        "YES",
+        null,
+        "",
+        null,
+        "",
+        "近半年收益率(%)"
+      ],
+      [
+        "bladex",
+        "follow_lead_rating",
+        "return_year",
+        "decimal(20,4)",
+        "YES",
+        null,
+        "",
+        null,
+        "",
+        "近一年收益率(%)"
+      ],
+      [
+        "bladex",
+        "follow_lead_rating",
+        "max_drawdown",
+        "decimal(20,4)",
+        "YES",
+        null,
+        "",
+        null,
+        "",
+        "最大回撤(%)"
+      ],
+      [
+        "bladex",
+        "follow_lead_rating",
+        "sharpe_ratio",
+        "decimal(20,4)",
+        "YES",
+        null,
+        "",
+        null,
+        "",
+        "夏普比率"
+      ],
+      [
+        "bladex",
+        "follow_lead_rating",
+        "recovery_factor",
+        "decimal(20,4)",
+        "YES",
+        null,
+        "",
+        null,
+        "",
+        "恢复系数"
+      ],
+      [
+        "bladex",
+        "follow_lead_rating",
+        "volatility",
+        "decimal(20,4)",
+        "YES",
+        null,
+        "",
+        null,
+        "",
+        "收益波动率(%，年化)"
+      ],
+      [
+        "bladex",
+        "follow_lead_rating",
+        "win_rate",
+        "decimal(20,4)",
+        "YES",
+        null,
+        "",
+        null,
+        "",
+        "胜率(%)"
+      ],
+      [
+        "bladex",
+        "follow_lead_rating",
+        "create_time",
+        "datetime",
+        "YES",
+        null,
+        "",
+        null,
+        "",
+        "创建时间"
+      ],
+      [
+        "bladex",
+        "follow_lead_rating",
+        "update_time",
+        "datetime",
+        "YES",
+        null,
+        "",
+        null,
+        "",
+        "更新时间"
+      ],
+      [
+        "bladex",
         "follow_profit_sharing_record",
         "id",
         "bigint",
@@ -36673,6 +36884,50 @@
       ],
       [
         "bladex",
+        "follow_lead_rating",
+        "idx_trade_account_id",
+        1,
+        1,
+        "trade_account_id",
+        "A",
+        null,
+        "BTREE"
+      ],
+      [
+        "bladex",
+        "follow_lead_rating",
+        "PRIMARY",
+        0,
+        1,
+        "id",
+        "A",
+        null,
+        "BTREE"
+      ],
+      [
+        "bladex",
+        "follow_lead_rating",
+        "uk_lead_rating_date",
+        0,
+        1,
+        "lead_id",
+        "A",
+        null,
+        "BTREE"
+      ],
+      [
+        "bladex",
+        "follow_lead_rating",
+        "uk_lead_rating_date",
+        0,
+        2,
+        "rating_date",
+        "A",
+        null,
+        "BTREE"
+      ],
+      [
+        "bladex",
         "follow_profit_sharing_record",
         "PRIMARY",
         0,
@@ -39523,6 +39778,12 @@
       "seeded_rows": 0,
       "purpose": "runtime rows excluded"
     },
+    "bladex.follow_lead_rating": {
+      "type": "BASE TABLE",
+      "source_rows": 0,
+      "seeded_rows": 0,
+      "purpose": "runtime rows excluded"
+    },
     "bladex.follow_profit_sharing_record": {
       "type": "BASE TABLE",
       "source_rows": 0,
@@ -39914,44 +40175,10 @@
       "purpose": "configuration"
     }
   },
-  "migrations": [
-    {
-      "version": "20261201-kline-tick-bounds",
-      "file": "../../sql/20261201_kline_tick_bounds.sql"
-    },
-    {
-      "version": "20261201-kline-sunday-week",
-      "file": "../../sql/20261201_kline_sunday_week.sql"
-    },
-    {
-      "version": "20261202-stock-symbol-icons",
-      "file": "../../sql/20261202_stock_symbol_icons.sql"
-    },
-    {
-      "version": "20261202-crm-log-admin-only",
-      "file": "../../sql/20261202_crm_log_access.sql"
-    },
-    {
-      "version": "20261202-admin-all-menu-permissions",
-      "file": "../../sql/20261202_admin_all_menu_permissions.sql"
-    },
-    {
-      "version": "20261202-first-deposit-credit-receipt",
-      "file": "../../sql/20261202_first_deposit_credit_receipt.sql"
-    },
-    {
-      "version": "20261202-hedge-fill-ledger",
-      "file": "../../sql/20261202_hedge_fill_ledger.sql"
-    },
-    {
-      "version": "20261202-business-naming",
-      "file": "../../sql/20261202_business_naming.sql"
-    }
-  ],
   "checksums": {
     "validate-secrets.sql": "30a148149bd7da43aac72f02587820bd89fc21d0b9f15e878c8bedf4ed17bc78",
     "private-slots.json": "4b5b21a1a3a7a347c6cac018f46908ac418b3876b1568d428bd92489e703ab12",
-    "10-schema.sql": "1b0284db5c62da898361124153167c68b21d895e7ef975cd32a4b5d46a9068e4",
+    "10-schema.sql": "31613c4741273d802a1d08993ef012c27f60f11dd560e937d8eb9501bd373ad1",
     "00-databases.sql": "3dfeca9ca8b88ee77dd1424a890dab178823eece910459dd229ce6293ed55d5a",
     "secrets.example.json": "c3151f995ecf294d9fd0eb2ffc107762fbd15d0622f54fb3b323a5faf68e5960",
     "20-seed.sql": "e7d8c3b2e25622fa3664a548c507da5c9a7207e9bf4dbdee3f56710c60cff9d9"

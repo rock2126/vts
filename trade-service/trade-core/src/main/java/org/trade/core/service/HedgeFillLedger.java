@@ -5,9 +5,13 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.trade.core.dto.LpCallbackDTO;
 import org.trade.core.entity.TradeRecordsEntity;
+import org.trade.core.enums.BookType;
+import org.trade.core.enums.LpStatus;
 import org.trade.core.enums.TradeDirection;
 import org.trade.core.enums.TradeType;
 import org.trade.market.vo.HedgeOrderVO;
@@ -21,12 +25,18 @@ import java.util.List;
 @RequiredArgsConstructor
 public class HedgeFillLedger {
     private final JdbcTemplate db;
+    private static final int MAX_CLOSE_REPLACEMENTS = 1;
 
-    public void record(TradeRecordsEntity fill, String openingSource, Integer contractSize) {
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void record(TradeRecordsEntity fill, BookType book, String configuredSource, Integer contractSize) {
         if (fill.getTradingVolume().signum() <= 0) return;
         if (db.update("INSERT IGNORE INTO trade_hedge_fill(fill_id,position_id,order_id) VALUES(?,?,?)",
                 fill.getId(), fill.getBagOrderId(), fill.getOrderId()) == 0) return;
         if (fill.getInOut() == TradeType.IN) {
+            String openingSource = book == BookType.A_BOOK ? configuredSource : null;
+            if (book == BookType.A_BOOK && (openingSource == null || openingSource.isBlank())) {
+                throw new IllegalStateException("Missing LP route for A-Book opening fill " + fill.getId());
+            }
             db.update("INSERT INTO trade_hedge_lot(fill_id,position_id,open_side,source_code,contract_size,lots) VALUES(?,?,?,?,?,?)",
                 fill.getId(),fill.getBagOrderId(),fill.getBuySell().name(),openingSource,contractSize,fill.getTradingVolume());
             if (openingSource != null) {
@@ -59,18 +69,31 @@ public class HedgeFillLedger {
     private void planCloses(long lotId) {
         var open = db.queryForMap("SELECT filled,symbol,side,source_code,contract_size FROM trade_hedge_leg WHERE lot_id=? AND opening=1 FOR UPDATE",lotId);
         BigDecimal available = (BigDecimal)open.get("filled");
-        var reservations = db.queryForList("SELECT fill_id,lots FROM trade_hedge_leg WHERE lot_id=? AND opening=0 FOR UPDATE",lotId);
+        BigDecimal unallocated = available;
+        var reservations = db.queryForList("SELECT fill_id,lots,filled,state FROM trade_hedge_leg WHERE lot_id=? AND opening=0 FOR UPDATE",lotId);
         var reserved = new java.util.HashMap<Long,BigDecimal>();
+        var failedAttempts = new java.util.HashMap<Long,Integer>();
         for (var leg : reservations) {
-            BigDecimal lots = (BigDecimal)leg.get("lots");
-            reserved.merge(((Number)leg.get("fill_id")).longValue(),lots,BigDecimal::add);
+            long fill = ((Number)leg.get("fill_id")).longValue();
+            int state = ((Number)leg.get("state")).intValue();
+            boolean terminal = state==2 || state==3 || state==6 || state==8;
+            BigDecimal requested = (BigDecimal)leg.get("lots");
+            BigDecimal lots = terminal ? (BigDecimal)leg.get("filled") : requested;
+            if (terminal && lots.compareTo(requested)<0) failedAttempts.merge(fill,1,Integer::sum);
+            reserved.merge(fill,lots,BigDecimal::add);
             available = available.subtract(lots);
         }
         for (var a : db.queryForList("SELECT close_fill_id,close_order_id,lots,price FROM trade_hedge_allocation WHERE lot_id=? ORDER BY close_fill_id FOR UPDATE",lotId)) {
             if (available.signum() <= 0) break;
             long fill = ((Number)a.get("close_fill_id")).longValue();
-            BigDecimal qty = available.min(((BigDecimal)a.get("lots")).subtract(reserved.getOrDefault(fill,BigDecimal.ZERO)));
+            BigDecimal entitlement = unallocated.min((BigDecimal)a.get("lots"));
+            unallocated = unallocated.subtract(entitlement);
+            BigDecimal qty = available.min(entitlement.subtract(reserved.getOrDefault(fill,BigDecimal.ZERO)));
             if (qty.signum() <= 0) continue;
+            if (failedAttempts.getOrDefault(fill,0)>MAX_CLOSE_REPLACEMENTS) {
+                log.error("LP close requires reconciliation lot={} closeFill={} unfilledLots={}",lotId,fill,qty);
+                continue;
+            }
             insertLeg(lotId,fill,((Number)a.get("close_order_id")).longValue(),false,(String)open.get("symbol"),
                 "BUY".equals(open.get("side")) ? "SELL" : "BUY",(String)open.get("source_code"),
                 (Integer)open.get("contract_size"),(BigDecimal)a.get("price"),qty);
@@ -105,12 +128,12 @@ public class HedgeFillLedger {
         },id);
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public void sent(long id,long orderId) {
         if (db.update("UPDATE trade_hedge_leg SET state=1 WHERE id=? AND state=7",id)>0) summarize(orderId);
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public boolean acknowledge(long id,LpCallbackDTO report) {
         var rows = db.queryForList("SELECT lot_id FROM trade_hedge_leg WHERE id=? AND source_code=?",id,report.getQuoteSourceCode());
         if (rows.size()!=1) return false;
@@ -133,7 +156,8 @@ public class HedgeFillLedger {
         if (filled.compareTo(previous)<0) return next==4;
         db.update("UPDATE trade_hedge_leg SET state=?,filled=?,lp_order_id=COALESCE(?,lp_order_id),exec_price=COALESCE(?,exec_price),raw_report=? WHERE id=?",
             next,filled,report.getLpOrderId(),report.getExecPrice(),report.getRawResponse(),id);
-        if (((Number)leg.get("opening")).intValue()==1 && filled.compareTo(previous)>0) planCloses(lot);
+        boolean opening = ((Number)leg.get("opening")).intValue()==1;
+        if ((opening && filled.compareTo(previous)>0) || (!opening && (next==3 || next==6 || next==8))) planCloses(lot);
         db.update("UPDATE trade_orders SET lp_order_id=COALESCE(?,lp_order_id),lp_exec_price=COALESCE(?,lp_exec_price),lp_response=? WHERE id=?",
             report.getLpOrderId(),report.getExecPrice(),report.getRawResponse(),order);
         summarize(order);
@@ -142,9 +166,26 @@ public class HedgeFillLedger {
 
     private void summarize(long order) {
         db.queryForObject("SELECT id FROM trade_orders WHERE id=? FOR UPDATE",Long.class,order);
-        var states = db.queryForList("SELECT state FROM trade_hedge_leg WHERE order_id=?",Integer.class,order);
-        int first=states.get(0);
-        int summary = states.contains(0)||states.contains(7) ? 7 : states.stream().allMatch(s->s==first) ? first : 4;
-        db.update("UPDATE trade_orders SET hedge_status=? WHERE id=?",summary,order);
+        var legs = db.queryForList("SELECT state,filled,lots,opening FROM trade_hedge_leg WHERE order_id=?",order);
+        boolean unknown=false, live=false, rejected=false;
+        BigDecimal filled=BigDecimal.ZERO, target=BigDecimal.ZERO;
+        for (var leg : legs) {
+            int state=((Number)leg.get("state")).intValue();
+            unknown |= state==0 || state==7;
+            live |= state==1 || state==4;
+            rejected |= state==3;
+            filled=filled.add((BigDecimal)leg.get("filled"));
+            if (((Number)leg.get("opening")).intValue()==1) target=target.add((BigDecimal)leg.get("lots"));
+        }
+        // An unhedged portion of an internal opening is never a target for an LP close.
+        target=target.add(db.queryForObject("SELECT COALESCE(SUM(LEAST(a.lots,GREATEST(0,o.filled-" +
+            "(SELECT COALESCE(SUM(prev.lots),0) FROM trade_hedge_allocation prev WHERE prev.lot_id=a.lot_id AND prev.close_fill_id<a.close_fill_id)))),0) " +
+            "FROM trade_hedge_allocation a JOIN trade_hedge_leg o ON o.lot_id=a.lot_id AND o.opening=1 WHERE a.close_order_id=?",BigDecimal.class,order));
+        LpStatus summary;
+        if (unknown) summary=LpStatus.UNCONFIRMED;
+        else if (live) summary=filled.signum()>0 ? LpStatus.PARTIAL : LpStatus.SENT;
+        else if (filled.signum()==0) summary=rejected ? LpStatus.REJECTED : LpStatus.CANCELED;
+        else summary=filled.compareTo(target)==0 ? LpStatus.FILLED : LpStatus.PARTIAL_CLOSED;
+        db.update("UPDATE trade_orders SET hedge_status=? WHERE id=?",summary.getCode(),order);
     }
 }

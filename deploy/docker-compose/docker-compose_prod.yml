@@ -22,7 +22,6 @@ services:
       VTS_SEED_SECRETS_JSON: "${VTS_SEED_SECRETS_JSON:-}"
     volumes:
       - ../database:/opt/vts-database:ro
-      - ../sql:/opt/vts-sql:ro
 
 
   ####################################################################################################
