@@ -30,7 +30,7 @@ export default {
   'menu.workspace.trading': 'Trading',
   'menu.workspace.funds': 'Funds',
   'menu.workspace.operations': 'Operations',
-  'menu.workspace.system': 'System',
+  'menu.workspace.system': 'Settings',
   'menu.workspace.pages': 'Open pages',
   'menu.workspace.expand': 'Expand sidebar',
   'menu.workspace.collapse': 'Collapse sidebar',

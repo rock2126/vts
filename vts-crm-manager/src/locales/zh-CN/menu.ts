@@ -29,7 +29,7 @@ export default {
   'menu.workspace.trading': '交易',
   'menu.workspace.funds': '资金',
   'menu.workspace.operations': '运营',
-  'menu.workspace.system': '系统',
+  'menu.workspace.system': '设置',
   'menu.workspace.pages': '已打开页面',
   'menu.workspace.expand': '展开侧栏',
   'menu.workspace.collapse': '收起侧栏',

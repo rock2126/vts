@@ -29,7 +29,7 @@ export default {
   'menu.workspace.trading': '交易',
   'menu.workspace.funds': '資金',
   'menu.workspace.operations': '營運',
-  'menu.workspace.system': '系統',
+  'menu.workspace.system': '設定',
   'menu.workspace.pages': '已開啟頁面',
   'menu.workspace.expand': '展開側欄',
   'menu.workspace.collapse': '收起側欄',
