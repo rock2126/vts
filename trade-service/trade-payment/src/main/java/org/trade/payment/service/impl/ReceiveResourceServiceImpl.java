@@ -22,10 +22,6 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.cregis.core.client.CregisClient;
-import com.cregis.core.model.AddressInner;
-import com.cregis.core.model.ProjectAddress;
-import com.cregis.core.model.Result;
 import io.jsonwebtoken.lang.Assert;
 import lombok.extern.slf4j.Slf4j;
 import org.springblade.common.constant.RedisLockConstant;
@@ -194,7 +190,7 @@ public class ReceiveResourceServiceImpl extends ServiceImpl<ReceiveResourceMappe
 		}
 		receiveResource.setUpdateTime(new Date());
 		Boolean flag = super.saveOrUpdate(receiveResource);
-		log.info("{}资源更新结果={},{}", receiveResource.getAccount(), JSON.toJSON(receiveResource), flag);
+		log.debug("收款资源状态已更新 id={}", receiveResource.getId());
 		return flag;
 	}
 
@@ -203,7 +199,7 @@ public class ReceiveResourceServiceImpl extends ServiceImpl<ReceiveResourceMappe
 		log.info("支付资源operation入参={}",JSON.toJSON(receiveResourceOperationDTO));
 		ReceiveResource receiveResource = super.getById(receiveResourceOperationDTO.getId());
 		receiveResource.setStatus(receiveResourceOperationDTO.getStatus());
-		log.info("{}资源更新结果operation={},{}", receiveResource.getAccount(), JSON.toJSON(receiveResource), true);
+		log.debug("收款资源状态已更新 id={}", receiveResource.getId());
 		return super.saveOrUpdate(receiveResource);
 	}
 
@@ -247,7 +243,7 @@ public class ReceiveResourceServiceImpl extends ServiceImpl<ReceiveResourceMappe
 		receiveResourceQueryWrapper.eq("account", depositOrderEntity.getAddress());
 		ReceiveResource receiveResource = super.getOne(receiveResourceQueryWrapper);
 		receiveResource.setStatus(ReceiveEnum.IDLE);
-		log.info("{}资源更新结果releaseResources={},{}", receiveResource.getAccount(), JSON.toJSON(receiveResource), true);
+		log.debug("收款资源状态已更新 id={}", receiveResource.getId());
 		return super.saveOrUpdate(receiveResource);
 
 	}

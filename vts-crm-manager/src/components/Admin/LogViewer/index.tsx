@@ -14,9 +14,19 @@ export default function LogPage() {
   const kind = pathname.split('/').filter(Boolean).pop() as LogKind
   const [detail, setDetail] = useState<LogRecord>()
   const t = (key: string) => intl.formatMessage({ id: `logs.${key}` })
+  const keywordField = kind === 'system-error' ? 'exception' : kind === 'sms' ? 'sms' : kind === 'email' ? 'email' : 'operation'
+  const operatorField = kind === 'client' ? 'customer' : kind === 'admin' ? 'admin' : 'operator'
   const columns: ProColumns<LogRecord>[] = [
     { title: t('time'), dataIndex: 'createTime', hideInSearch: true, width: 180 },
-    { title: t('summary'), dataIndex: 'title', hideInSearch: false, width: 240, renderText: (_, record) => logSummary(record) || '—' },
+    {
+      title: t('summary'),
+      dataIndex: 'title',
+      hideInSearch: false,
+      width: 240,
+      formItemProps: { label: t(`filter.${keywordField}`) },
+      fieldProps: { placeholder: t(`filter.${keywordField}Placeholder`), allowClear: true },
+      renderText: (_, record) => logSummary(record) || '—'
+    },
     ...(kind === 'email'
       ? [
           {
@@ -33,7 +43,14 @@ export default function LogPage() {
           { title: t('channel'), dataIndex: 'sendChannel', hideInSearch: true, width: 160 }
         ]
       : [
-          { title: t('operator'), dataIndex: 'createBy', hideInSearch: kind === 'personal', width: 160 },
+          {
+            title: t('operator'),
+            dataIndex: 'createBy',
+            hideInSearch: kind === 'personal',
+            width: 160,
+            formItemProps: { label: t(`filter.${operatorField}`) },
+            fieldProps: { placeholder: t(`filter.${operatorField}Placeholder`), allowClear: true }
+          },
           { title: t('service'), dataIndex: 'serviceId', hideInSearch: true, width: 170 },
           { title: t('method'), dataIndex: 'method', hideInSearch: true, width: 100 },
           { title: t('uri'), dataIndex: 'requestUri', hideInSearch: true, width: 260 },
@@ -50,17 +67,25 @@ export default function LogPage() {
                 }
               ])
         ]),
-    { title: t('range'), dataIndex: 'dateRangeNoTime', valueType: 'dateRange', hideInTable: true, fieldProps: { style: { width: 240 } } }
+    {
+      title: t('filter.date'),
+      dataIndex: 'dateRangeNoTime',
+      valueType: 'dateRange',
+      hideInTable: true,
+      fieldProps: { placeholder: [t('filter.startDate'), t('filter.endDate')], style: { width: '100%' } }
+    }
   ]
   return (
     <PageContainer pageBgColorMode="gray">
       <StandardTable<LogRecord>
         key={kind}
+        className="crm-log-viewer"
         columns={columns}
         showOptionColumn
         hiddenEditBtn
         hiddenDeleteBtn
-        search={{ span: 6 }}
+        form={{ layout: 'vertical', labelWidth: 'auto' }}
+        search={{ span: 6, layout: 'vertical', labelWidth: 'auto', submitterColSpanProps: { span: 6 } }}
         action={{ query: (params) => getLogPage(kind, params, initialState?.currentUser?.account) }}
         renderOptionColumn={(record) => <TableAction onClick={() => setDetail(record)}>{t('details')}</TableAction>}
       />

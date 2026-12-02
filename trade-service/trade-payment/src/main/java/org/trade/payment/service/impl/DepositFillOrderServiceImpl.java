@@ -134,7 +134,7 @@ public class DepositFillOrderServiceImpl extends ServiceImpl<DepositFillOrderMap
 	@Transactional(rollbackFor = Exception.class)
 	@RedisLock(value = PaymentLockConstant.CREATE_CHANNEL, param = "#depositFillOrderAddDTO.userOrderNo")
 	public Boolean saveDepositFillOrder(DepositFillOrderAddDTO depositFillOrderAddDTO) {
-		log.info("提交补单入参={}", JSON.toJSON(depositFillOrderAddDTO));
+		log.info("提交补单 orderNo={}", depositFillOrderAddDTO.getUserOrderNo());
 
 		//校验是否存在补单记录
 		QueryWrapper<DepositFillOrderEntity> queryWrapperOrder = new QueryWrapper<>();
@@ -144,6 +144,7 @@ public class DepositFillOrderServiceImpl extends ServiceImpl<DepositFillOrderMap
 		QueryWrapper<DepositOrderEntity> queryWrapper = new QueryWrapper<>();
 		queryWrapper.eq("order_no", depositFillOrderAddDTO.getUserOrderNo());
 		DepositOrderEntity depositOrderEntity = depositOrderService.getOne(queryWrapper);
+		Assert.notNull(depositOrderEntity, I18nUtil.language("payment.deposit_order_error"));
 		//从原订单表拷贝数据到补单
 		DepositFillOrderEntity depositFillOrderEntity = new DepositFillOrderEntity();
 		BeanUtils.copyProperties(depositFillOrderAddDTO, depositFillOrderEntity);
@@ -152,7 +153,8 @@ public class DepositFillOrderServiceImpl extends ServiceImpl<DepositFillOrderMap
 		depositFillOrderEntity.setFillOrderNo(orderNo);
 
 		ChannelConfigEntity channelConfigEntity = channelConfigService.getById(depositOrderEntity.getChannelId());
-		BeanUtils.copyProperties(depositOrderEntity, depositFillOrderEntity);
+		Assert.notNull(channelConfigEntity, I18nUtil.language("payment.deposit_order_error"));
+		BeanUtils.copyProperties(depositOrderEntity, depositFillOrderEntity, "id", "createTime");
 		//记录原订单支付金额
 		depositFillOrderEntity.setOrderAmount(depositOrderEntity.getReceiptAmount());
 		//原订单金额
@@ -181,7 +183,7 @@ public class DepositFillOrderServiceImpl extends ServiceImpl<DepositFillOrderMap
 		}
 		//补单后金额即到账金额
 		depositFillOrderEntity.setBaseReceiptAmount(baseReceiptAmount);
-		super.saveOrUpdate(depositFillOrderEntity);
+		Assert.isTrue(super.save(depositFillOrderEntity), I18nUtil.language("payment.deposit_order_error"));
 
 		//实际支付的金额原始货币
 		depositOrderEntity.setReceiptAmount(depositFillOrderAddDTO.getActualAmount());
@@ -203,7 +205,7 @@ public class DepositFillOrderServiceImpl extends ServiceImpl<DepositFillOrderMap
 		//渠道收平台手续费
 		depositOrderEntity.setChannelHandlingFee(PaymentFees.depositChannelFee(channelConfigEntity, depositFillOrderAddDTO.getActualAmount()));
 		//更新原订单状态为成功
-		depositOrderService.updateById(depositOrderEntity);
+		Assert.isTrue(depositOrderService.updateById(depositOrderEntity), I18nUtil.language("payment.deposit_order_error"));
 
 		if(depositOrderEntity.getPaymentType().getStatus().equals(ChanelPaymentTypeEnum.CHAIN.getStatus())){
 			//释放钱包地址
@@ -218,32 +220,27 @@ public class DepositFillOrderServiceImpl extends ServiceImpl<DepositFillOrderMap
 			}
 		}
 		//限额逻辑处理
-		if (null != channelConfigEntity) {
-			//小于充值最低限制同时扣除手续费后为负数，扣除手续费后最终入金金额是负数：标记订单入金金额为0，并标记失败；订单备注：扣除手续费后可入金金额小于0，如有疑问请联系客服
-			if(depositOrderEntity.getBaseOrderAmount().subtract(baseHandlingFee).compareTo(BigDecimal.ZERO) < 0){
-				//负数置为0
-				//depositOrderEntity.setBaseReceiptAmount(BigDecimal.ZERO);
-				depositOrderEntity.setBaseOrderAmount(BigDecimal.ZERO);
-				//depositOrderEntity.setReceiptAmount(BigDecimal.ZERO);
-				//depositOrderEntity.setOrderAmount(BigDecimal.ZERO);
-				depositOrderEntity.setRemark("扣除手续费后可入金金额小于0，如有疑问请联系客服");
-				depositOrderEntity.setStatus( DOrdrderSatusEnum.FAIL);
-				depositOrderService.updateById(depositOrderEntity);
-				depositFillOrderEntity.setRemark("扣除手续费后可入金金额小于0");
-				depositFillOrderEntity.setBaseReceiptAmount(BigDecimal.ZERO);
-				super.saveOrUpdate(depositFillOrderEntity);
-				return Boolean.TRUE;
-			}else if (depositOrderEntity.getBaseOrderAmount().compareTo(channelConfigEntity.getSingleAmountMin()) < 0 ||
-				depositOrderEntity.getBaseOrderAmount().compareTo(channelConfigEntity.getSingleAmountMax()) > 0) {
-				//入金金额大于小于单笔入金限制；订单金额按实际金额修改，并标记失败；订单备注：入金金额超出限制范围，如有疑问请联系客服；
-				depositOrderEntity.setStatus( DOrdrderSatusEnum.FAIL);
-				depositOrderEntity.setRemark("入金金额超出限制范围，如有疑问请联系客服");
-				depositOrderService.updateById(depositOrderEntity);
-				depositFillOrderEntity.setRemark("入金金额超出限制范围");
-				depositFillOrderEntity.setBaseReceiptAmount(BigDecimal.ZERO);
-				super.saveOrUpdate(depositFillOrderEntity);
-				return Boolean.TRUE;
-			}
+		//小于充值最低限制同时扣除手续费后为负数，扣除手续费后最终入金金额是负数：标记订单入金金额为0，并标记失败；订单备注：扣除手续费后可入金金额小于0，如有疑问请联系客服
+		if(depositOrderEntity.getBaseOrderAmount().subtract(baseHandlingFee).compareTo(BigDecimal.ZERO) < 0){
+			//负数置为0
+			depositOrderEntity.setBaseOrderAmount(BigDecimal.ZERO);
+			depositOrderEntity.setRemark("扣除手续费后可入金金额小于0，如有疑问请联系客服");
+			depositOrderEntity.setStatus( DOrdrderSatusEnum.FAIL);
+			Assert.isTrue(depositOrderService.updateById(depositOrderEntity), I18nUtil.language("payment.deposit_order_error"));
+			depositFillOrderEntity.setRemark("扣除手续费后可入金金额小于0");
+			depositFillOrderEntity.setBaseReceiptAmount(BigDecimal.ZERO);
+			Assert.isTrue(super.updateById(depositFillOrderEntity), I18nUtil.language("payment.deposit_order_error"));
+			return Boolean.TRUE;
+		}else if (depositOrderEntity.getBaseOrderAmount().compareTo(channelConfigEntity.getSingleAmountMin()) < 0 ||
+			depositOrderEntity.getBaseOrderAmount().compareTo(channelConfigEntity.getSingleAmountMax()) > 0) {
+			//入金金额大于小于单笔入金限制；订单金额按实际金额修改，并标记失败；订单备注：入金金额超出限制范围，如有疑问请联系客服；
+			depositOrderEntity.setStatus( DOrdrderSatusEnum.FAIL);
+			depositOrderEntity.setRemark("入金金额超出限制范围，如有疑问请联系客服");
+			Assert.isTrue(depositOrderService.updateById(depositOrderEntity), I18nUtil.language("payment.deposit_order_error"));
+			depositFillOrderEntity.setRemark("入金金额超出限制范围");
+			depositFillOrderEntity.setBaseReceiptAmount(BigDecimal.ZERO);
+			Assert.isTrue(super.updateById(depositFillOrderEntity), I18nUtil.language("payment.deposit_order_error"));
+			return Boolean.TRUE;
 		}
 		PayAccountChangeVO payAccountChangeVO = new PayAccountChangeVO();
 		payAccountChangeVO.setType(MoneyRecordsType.DEPOSIT);
@@ -252,8 +249,8 @@ public class DepositFillOrderServiceImpl extends ServiceImpl<DepositFillOrderMap
 		payAccountChangeVO.setRemark(depositOrderEntity.getRemark());
 		payAccountChangeVO.setOrderNo(depositOrderEntity.getOrderNo());
 		R<AccountEntity> booleanR = accountClient.payAccountChange(payAccountChangeVO);
-		Assert.isTrue(booleanR.getData() != null, I18nUtil.language("return.send_fail"));
-		log.info("提交补单成功结果={}", JSON.toJSON(booleanR));
+		Assert.isTrue(booleanR != null && booleanR.isSuccess() && booleanR.getData() != null, I18nUtil.language("return.send_fail"));
+		log.info("补单已入账 orderNo={}", payAccountChangeVO.getOrderNo());
 		depositOrderEntity.setBaseReceiptAmount(baseReceiptAmount);
 	    sendMessage(depositOrderEntity);
 		return Boolean.TRUE;
@@ -262,7 +259,7 @@ public class DepositFillOrderServiceImpl extends ServiceImpl<DepositFillOrderMap
 
 	private void sendMessage(DepositOrderEntity depositOrderEntity){
 		//发送活动通知
-		log.info("首充入金推送消息成功={}", com.alibaba.fastjson.JSON.toJSONString(depositOrderEntity));
+		log.debug("准备发送首充通知 orderNo={}", depositOrderEntity.getOrderNo());
 		rabbitTemplate.convertAndSend(RabbitMqConstant.FIRST_DEPOSIT_ACTIVITY_QUEUE, com.alibaba.fastjson.JSON.toJSONString(depositOrderEntity));
 
 		String language = (String) redisTemplate.opsForValue().get(CacheKeys.USER_LANGUAGE_KEY + depositOrderEntity.getUserId());

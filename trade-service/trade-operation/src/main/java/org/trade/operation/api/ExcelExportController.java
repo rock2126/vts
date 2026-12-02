@@ -171,7 +171,7 @@ public class ExcelExportController {
 			Assert.notNull(sqlField, I18nUtil.language("validate.not_null","sqlField"));
 
 			map.put("orderByField",orderByField);
-			map.put("orderBy",orderBy);
+			map.put("orderBy", OrderByUtil.OrderBy.parse(orderBy));
 		}
 
 		List<StatUserTradingVO> list = tradingService.findAllUserTrading(map);

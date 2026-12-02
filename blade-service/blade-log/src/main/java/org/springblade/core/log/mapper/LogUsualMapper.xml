@@ -24,37 +24,37 @@
         select * from blade_log_usual
         where 1 = 1
         <if test="logUsualSearchVO.serviceId != null and logUsualSearchVO.serviceId != ''">
-            and service_id like '%${logUsualSearchVO.serviceId}%'
+            and service_id LIKE CONCAT('%', #{logUsualSearchVO.serviceId}, '%')
         </if>
         <if test="logUsualSearchVO.serverHost != null and logUsualSearchVO.serverHost != ''">
-            and server_host like '%${logUsualSearchVO.serverHost}%'
+            and server_host LIKE CONCAT('%', #{logUsualSearchVO.serverHost}, '%')
         </if>
         <if test="logUsualSearchVO.serverIp != null and logUsualSearchVO.serverIp != ''">
-            and server_ip like '%${logUsualSearchVO.serverIp}%'
+            and server_ip LIKE CONCAT('%', #{logUsualSearchVO.serverIp}, '%')
         </if>
         <if test="logUsualSearchVO.logId != null and logUsualSearchVO.logId != ''">
-            and log_id like '%${logUsualSearchVO.logId}%'
+            and log_id LIKE CONCAT('%', #{logUsualSearchVO.logId}, '%')
         </if>
         <if test="logUsualSearchVO.logLevel != null and logUsualSearchVO.logLevel != ''">
-            and log_level like '%${logUsualSearchVO.logLevel}%'
+            and log_level LIKE CONCAT('%', #{logUsualSearchVO.logLevel}, '%')
         </if>
         <if test="logUsualSearchVO.logData != null and logUsualSearchVO.logData != ''">
-            and log_data like '%${logUsualSearchVO.logData}%'
+            and log_data LIKE CONCAT('%', #{logUsualSearchVO.logData}, '%')
         </if>
         <if test="logUsualSearchVO.type != null and logUsualSearchVO.type != ''">
-            and type like '%${logUsualSearchVO.type}%'
+            and type LIKE CONCAT('%', #{logUsualSearchVO.type}, '%')
         </if>
         <if test="logUsualSearchVO.title != null and logUsualSearchVO.title != ''">
-            and title like '%${logUsualSearchVO.title}%'
+            and title LIKE CONCAT('%', #{logUsualSearchVO.title}, '%')
         </if>
         <if test="logUsualSearchVO.requestUri != null and logUsualSearchVO.requestUri != ''">
-            and request_uri like '%${logUsualSearchVO.requestUri}%'
+            and request_uri LIKE CONCAT('%', #{logUsualSearchVO.requestUri}, '%')
         </if>
         <if test="logUsualSearchVO.client != null and logUsualSearchVO.client != ''">
-            and client like '%${logUsualSearchVO.client}%'
+            and client LIKE CONCAT('%', #{logUsualSearchVO.client}, '%')
         </if>
         <if test="logUsualSearchVO.createBy != null and logUsualSearchVO.createBy != ''">
-            and create_by like '%${logUsualSearchVO.createBy}%'
+            and create_by LIKE CONCAT('%', #{logUsualSearchVO.createBy}, '%')
         </if>
         <if test="logUsualSearchVO.startTime != null and logUsualSearchVO.endTime != null">
             and create_time between #{logUsualSearchVO.startTime} and #{logUsualSearchVO.endTime}

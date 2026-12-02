@@ -1,172 +1,74 @@
 package org.trade.websocket.server.session;
 
-import lombok.extern.slf4j.Slf4j;
-import org.springblade.core.tool.utils.Func;
-
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.BiConsumer;
-import java.util.stream.Collectors;
 
-/**
- * @Description session管理器
- * @Author zhaoxz
- * @Date 2021/12/20
- */
-@Slf4j
+/** 按连接 ID 查找会话，按租户和用户维护同一账号的多个设备。 */
 public class SessionManager {
 
-	private static volatile SessionManager instance = null;
-	/**
-	 * 生成的sessionID和Session的对应关系
-	 */
-	private Map<String, Session> sessionIdMap;
-	/**
-	 * 用户ID和netty生成的sessionID的对应关系
-	 * 一对多，同一个用户，在不同设备登录，例如admin在多个浏览器登录，且账号不互踢
-	 */
-	private Map<String, List<String>> userIdMap;
+	private record Account(String tenantId, String userId) {}
+	private record Registration(Account account, Session session) {}
 
-	/**
-	 * 获取实例
-	 * @return
-	 */
+	private static final SessionManager INSTANCE = new SessionManager();
+	private final Map<String, Registration> sessions = new ConcurrentHashMap<>();
+	private final Map<Account, Set<String>> sessionsByAccount = new HashMap<>();
+
 	public static SessionManager getInstance() {
-		if (instance == null) {
-			synchronized (SessionManager.class) {
-				if (instance == null) {
-					instance = new SessionManager();
-				}
-			}
-		}
-		return instance;
+		return INSTANCE;
 	}
 
-	public SessionManager() {
-		this.sessionIdMap = new ConcurrentHashMap<>();
-		this.userIdMap = new ConcurrentHashMap<>();
+	public Session findBySessionId(String id) {
+		Registration entry = sessions.get(id);
+		return entry == null ? null : entry.session();
 	}
 
-	public boolean containsKey(String sessionId) {
-		return sessionIdMap.containsKey(sessionId);
+	public synchronized List<Session> findByTenantUserId(String tenantId, String userId) {
+		Set<String> ids = sessionsByAccount.get(new Account(tenantId, userId));
+		if (ids == null) return List.of();
+		return ids.stream().map(this::findBySessionId).toList();
 	}
 
-	public boolean containsSession(Session session) {
-		return sessionIdMap.containsValue(session);
+	/** 在同一次索引更新中找到需要下线的旧连接，握手未完成的连接不会参与投递。 */
+	public synchronized List<Session> registerConnection(Session session, boolean singleDevice) {
+		List<Session> previous = singleDevice ? findByTenantUserId(session.getTenantId(), session.getUserId()) : List.of();
+		put(session.getId(), session);
+		return previous;
 	}
 
-	/**
-	 * 根据sessionId 查找session
-	 *
-	 * @param sessionId
-	 * @return
-	 */
-	public Session findBySessionId(String sessionId) {
-		return sessionIdMap.get(sessionId);
-	}
-
-	/**
-	 * 根据sessionId列表返回session列表
-	 *
-	 * @param list
-	 * @return
-	 */
-	public List<Session> findBySessionId(List<String> list) {
-		return list.stream().map(sessionId -> sessionIdMap.get(sessionId)).collect(Collectors.toList());
-	}
-
-	/**
-	 * 根据手机号获取session信息
-	 *
-	 * @param userId 用户ID
-	 * @return
-	 */
-	public List<Session> findByTenantUserId(String userId) {
-		List<String> sessionIdList = this.userIdMap.get(userId);
-		if (Func.isEmpty(sessionIdList)) {
-			return null;
-		}
-		return this.findBySessionId(sessionIdList);
-	}
-
-	/**
-	 * 保存session信息
-	 *
-	 * @param sessionId
-	 * @param session   session对象
-	 * @return
-	 */
-	public synchronized Session put(String sessionId, Session session) {
-		// 用户ID不为空，处理用户ID与sessionID的映射
-		if (Func.isNotEmpty(session.getUserId())) {
-			List<String> sessionIds = this.userIdMap.get(session.getUserId());
-			if (Func.isEmpty(sessionIds)) {
-				sessionIds = new ArrayList<>();
-				sessionIds.add(sessionId);
-				this.userIdMap.put(session.getUserId(), sessionIds);
-			} else {
-				// 不为空，判断是否存在此ID
-				if (!sessionIds.contains(sessionId)) {
-					sessionIds.add(sessionId);
-				}
-			}
-		}
-		sessionIdMap.put(sessionId, session);
-		return session;
-	}
-
-	/**
-	 * 根据sessionId移除session对象
-	 *
-	 * @param sessionId
-	 * @return
-	 */
-	public synchronized Session removeBySessionId(String sessionId) {
-		if (Func.isEmpty(sessionId)) {
-			return null;
-		}
-		Session session = sessionIdMap.remove(sessionId);
-
-		if (Func.isEmpty(session)) {
-			return null;
-		}
-		// 存在用户关系映射，删除映射关系
-		if (Func.isNotEmpty(session.getUserId())) {
-			List<String> sessionIds = userIdMap.get(session.getUserId());
-			// 存在一个用户多个session，按照sessionID移除
-			if (Func.isNotEmpty(sessionIds) && sessionIds.contains(sessionId)) {
-				sessionIds.remove(sessionId);
-				// 移除后剩余数量为0，移除键值对
-				if (Func.isEmpty(sessionIds) || sessionIds.size() == 0) {
-					userIdMap.remove(session.getUserId());
-				}
-			}
+	public synchronized Session put(String id, Session session) {
+		Account account = new Account(session.getTenantId(), session.getUserId());
+		Registration previous = sessions.put(id, new Registration(account, session));
+		if (previous != null) removeFromAccount(previous.account(), id);
+		if (session.isAuthenticated() && account.userId() != null && !account.userId().isEmpty()) {
+			sessionsByAccount.computeIfAbsent(account, ignored -> new LinkedHashSet<>()).add(id);
 		}
 		return session;
 	}
 
-	public Set<String> keySet() {
-		return sessionIdMap.keySet();
+	public synchronized Session removeBySessionId(String id) {
+		if (id == null) return null;
+		Registration entry = sessions.remove(id);
+		if (entry == null) return null;
+		removeFromAccount(entry.account(), id);
+		return entry.session();
 	}
 
-	public void forEach(BiConsumer<? super String, ? super Session> action) {
-		sessionIdMap.forEach(action);
+	private void removeFromAccount(Account account, String id) {
+		Set<String> ids = sessionsByAccount.get(account);
+		if (ids != null) {
+			ids.remove(id);
+			if (ids.isEmpty()) sessionsByAccount.remove(account);
+		}
 	}
 
-	public Set<Entry<String, Session>> entrySet() {
-		return sessionIdMap.entrySet();
-	}
-
-	/**
-	 * 获取会话列表
-	 * @return
-	 */
 	public List<Session> toList() {
-		return this.sessionIdMap.entrySet().stream().map(e -> e.getValue()).collect(Collectors.toList());
+		List<Session> snapshot = new ArrayList<>(sessions.size());
+		sessions.values().forEach(entry -> snapshot.add(entry.session()));
+		return snapshot;
 	}
-
 }

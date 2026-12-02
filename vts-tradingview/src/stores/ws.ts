@@ -10,7 +10,7 @@ import { getEnv } from '@/env'
 import request from '@/utils/request'
 import { arrayBufferToBase64, base64ToFloat32, base64ToInt, intToBin, stringToBin } from '@/utils/tools'
 
-import { applyQuote } from '../../../packages/kline-chart.mjs'
+import { applyQuote, loadChartPage } from '../../../packages/kline-chart.mjs'
 
 NP.enableBoundaryChecking(false)
 
@@ -375,132 +375,57 @@ class WsStore {
    * @param firstDataRequest 首次请求
    * @returns
    */
-  getHttpHistoryBars = async (symbolInfo, resolution, from, to, countBack, firstDataRequest) => {
-    const ENV = getEnv()
-    const precision = symbolInfo.precision
-    const klineType =
-      {
-        1: '1min',
-        5: '5min',
-        15: '15min',
-        30: '30min',
-        60: '60min',
-        240: '4hour',
-        '1D': '1day',
-        '1W': '1week',
-        '1M': '1mon',
-        '1Y': '1year'
-      }[resolution] || '1min'
-
-    // const symbolName = [
-    //   ...stringToBin(symbolInfo.name, 12),
-    //   ...intToBin(resolutionToMin),
-    //   ...intToBin(300), // 请求返回多少个数据
-    //   ...intToBin(0),
-    //   ...intToBin(to + 8 * 60 * 60)
-    // ]
-    // const b = Base64.btoa(
-    //   quoteUtil.stringToBin(symbolInfo.mtName || symbolInfo.name, 12) + // 品种
-    //     quoteUtil.intToBin(resolutionToMin) + // K线周期
-    //     quoteUtil.intToBin(countBack) + // 请求返回多少个数据
-    //     quoteUtil.timeToBin(to + 8 * 60 * 60) +
-    //     quoteUtil.timeToBin(0)
-    // )
-    console.log('symbolInfo', symbolInfo)
-    try {
-      if (!to) {
-        return this.bars
-      }
-      const url = ENV.isApp ? ENV.baseUrl : ''
-      const res = await request
-        .get(`${url}/api/trade-market/marketApi/kline/symbol/klineList`, {
-          params: {
-            symbol: symbolInfo.symbol, // 品种
-            chart: true,
-            first: firstDataRequest, // 标识是否首次请求
-            current: 1,
-            size: document.documentElement.clientWidth >= 1200 ? 500 : 200, // 条数
-            klineType, // 时间类型
-            // klineTime: to + 8 * 60 * 60 // 查询截止时间之前的k线数据
-            klineTime: to * 1000 // 数据库存的都是零时区的，查询参数也必须是零时区
-          }
-        })
-        .catch((e) => e)
-        .finally(() => {
-          runInAction(() => {
-            this.loading = false
-          })
-        })
-      const series = JSON.stringify([symbolInfo.symbol, resolution])
-      if (
-        firstDataRequest &&
-        res?.data &&
-        symbolInfo.symbol === this.activeSymbolInfo.symbolInfo?.symbol &&
-        resolution === this.activeSymbolInfo.resolution
-      ) {
-        runInAction(() => {
-          this.chartSeries = series
-          this.chartBuckets = res.data.buckets
-          this.calendarRefreshAfter = 0
-        })
-      }
-      const list = res?.data?.bars || []
-      if (list?.length) {
-        const bars = list
-          .map((item) => {
-            // 时间,开,高,低,收
-            const [klineTime, open, high, low, close, chartTime] = (item || '').split(',')
-            const timeStamp = Number(klineTime)
-            return {
-              open: NP.round(open, precision),
-              close: NP.round(close, precision),
-              high: NP.round(high, precision),
-              low: NP.round(low, precision),
-              // volume: NP.round(vol, precision),
-              time: Number(chartTime),
-              klineTime: timeStamp,
-              series,
-              mytime: dayjs(timeStamp).format('YYYY-MM-DD HH:mm:ss')
-            }
-          })
-          .reverse() // 反转数据，按时间从大到小排序
-        runInAction(() => {
-          this.bars = bars
-        })
-        return bars
-      } else {
-        return []
-      }
-    } catch (err) {
-      console.log(err)
-      return []
-    }
-  }
-  // datafeed getBars回调处理
-  // 首次加载/切换分辨率/左右移动时间轴触发，http方式获取k线柱历史数据
-  @action
-  getDataFeedBarCallback = (obj = {}) => {
-    const ENV = getEnv()
-    const { symbolInfo, resolution, firstDataRequest, from, to, countBack } = obj
+  getDataFeedBarCallback = async (obj) => {
+    const { symbolInfo, resolution, firstDataRequest, to } = obj
     this.datafeedBarCallbackObj = obj
-
-    const end = firstDataRequest ? to : this.lastBarTime
-    this.getHttpHistoryBars(symbolInfo, resolution, from, end, countBack, firstDataRequest).then((bars) => {
-      if (this.activeSymbolInfo.symbolInfo?.symbol !== symbolInfo.symbol || this.activeSymbolInfo.resolution !== resolution) {
-        obj.onHistoryCallback([], { noData: true })
-        return
-      }
-      const cursor = bars?.[0]?.klineTime / 1000
-      if (!bars?.length || (!firstDataRequest && cursor === this.lastBarTime)) {
-        obj.onHistoryCallback([], { noData: true })
-        return
-      }
+    const end = firstDataRequest ? to : this.lastBarTime || to
+    const env = getEnv()
+    const base = env.isApp ? env.baseUrl : ''
+    let page
+    try {
+      page = await loadChartPage(
+        (params) => request.get(`${base}/api/trade-market/marketApi/kline/symbol/klineList`, { params }),
+        {
+          symbol: symbolInfo.symbol,
+          resolution,
+          end,
+          size: document.documentElement.clientWidth >= 1200 ? 500 : 200,
+          first: firstDataRequest
+        },
+        (price) => NP.round(price, symbolInfo.precision),
+        (time) => dayjs(time).format('YYYY-MM-DD HH:mm:ss')
+      )
+    } catch (error) {
+      obj.onErrorCallback(error instanceof Error ? error.message : 'Chart history unavailable')
+      return
+    } finally {
       runInAction(() => {
-        this.lastBarTime = cursor
-        if (firstDataRequest) this.lastbar = bars.at(-1)
+        this.loading = false
       })
-      obj.onHistoryCallback(bars, { noData: false })
+    }
+    if (this.activeSymbolInfo.symbolInfo?.symbol !== symbolInfo.symbol || this.activeSymbolInfo.resolution !== resolution) {
+      obj.onHistoryCallback([], { noData: true })
+      return
+    }
+    const { bars, series, buckets } = page
+    const cursor = bars[0]?.klineTime / 1000
+    runInAction(() => {
+      if (firstDataRequest) {
+        this.chartSeries = series
+        this.chartBuckets = buckets
+        this.calendarRefreshAfter = 0
+      }
     })
+    if (!bars.length || (!firstDataRequest && cursor === this.lastBarTime)) {
+      obj.onHistoryCallback([], { noData: true })
+      return
+    }
+    runInAction(() => {
+      this.bars = bars
+      this.lastBarTime = cursor
+      if (firstDataRequest) this.lastbar = bars.at(-1)
+    })
+    obj.onHistoryCallback(bars, { noData: false })
   }
 
   // 记录tvWidget初始化实例
@@ -518,9 +443,10 @@ class WsStore {
     }
   }
 
-  // 取消订阅，暂不处理
+  @action
   removeActiveSymbol = (subscriberUID) => {
     if (this.activeSymbolInfo.subscriberUID === subscriberUID) {
+      this.activeSymbolInfo = { symbolInfo: this.activeSymbolInfo.symbolInfo, resolution: this.activeSymbolInfo.resolution }
     }
   }
 }

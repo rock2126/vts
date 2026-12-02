@@ -24,4 +24,7 @@ spring:
   jackson:
     serialization:
       write-big-decimal-as-plain: true
-
+# SDK debug messages include signing input and payment request fields.
+logging:
+  level:
+    com.cregis.core: WARN

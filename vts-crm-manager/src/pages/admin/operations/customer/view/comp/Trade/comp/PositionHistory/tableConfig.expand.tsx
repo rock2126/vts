@@ -127,11 +127,11 @@ export const getExpandColumns = (): ProColumns<Order.BgaOrderPageListItem>[] => 
         return (
           <div>
             <span className="!text-[13px] text-primary">
-              {record?.takeProfit ? formatNum(record?.takeProfit, { precision: record.symbolDecimal || 2 }) : '--'}
+              {record?.takeProfit ? formatNum(record?.takeProfit, { precision: record.symbolDecimal ?? 2 }) : '--'}
             </span>
             <span className="dark:text-gray-95"> / </span>
             <span className="!text-[13px] text-primary">
-              {record?.stopLoss ? formatNum(record?.stopLoss, { precision: record.symbolDecimal || 2 }) : '--'}
+              {record?.stopLoss ? formatNum(record?.stopLoss, { precision: record.symbolDecimal ?? 2 }) : '--'}
             </span>
           </div>
         )

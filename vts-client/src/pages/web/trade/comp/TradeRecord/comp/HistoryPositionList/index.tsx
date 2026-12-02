@@ -112,7 +112,7 @@ function HistoryPositionList({ query }: { query: HistoryQuery }) {
                           row_type: 'order', // 弹窗类型标识
                           direction: getEnum().Enum.TradeBuySell[item.buySell as string]?.text, // 交易方向
                           price: item.limitPrice ? (
-                            formatNum(item.limitPrice, { precision: item.symbolDecimal || 2, isTruncateDecimal: false })
+                            formatNum(item.limitPrice, { precision: item.symbolDecimal ?? 2, isTruncateDecimal: false })
                           ) : (
                             <FormattedMessage id="mt.shijia" />
                           ), // 委托单：请求价
@@ -122,7 +122,7 @@ function HistoryPositionList({ query }: { query: HistoryQuery }) {
                               ...v,
                               direction: getEnum().Enum.OrderInOut[v.inOut as string]?.text, // 交易方向
                               price: formatNum(v.inOut === 'IN' ? v.startPrice : v.tradePrice, {
-                                precision: item.symbolDecimal || 2,
+                                precision: item.symbolDecimal ?? 2,
                                 isTruncateDecimal: false
                               }), // 成交单：成交价
                               row_type: 'close', // 弹窗类型标识

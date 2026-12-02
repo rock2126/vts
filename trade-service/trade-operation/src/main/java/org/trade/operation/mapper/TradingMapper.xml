@@ -305,7 +305,8 @@
             LEFT JOIN `operation_channel_relayion` ocr1 ON t1.id=ocr1.client_id
             WHERE  t1.is_deleted = '0'
             <choose>
-                <when test="map.orderByField != null and map.orderByField != '' and map.orderBy != null"><![CDATA[ ORDER BY ${map.orderByField} ${map.orderBy} ]]></when>
+                <when test="map.orderByField != null and map.orderByField != '' and map.orderBy != null">ORDER BY ${map.orderByField}
+                    <choose><when test="map.orderBy.name() == 'ASC'">ASC</when><otherwise>DESC</otherwise></choose></when>
                 <otherwise><![CDATA[  ORDER BY deposit DESC  ]]></otherwise>
             </choose>
         ) td,( SELECT @rank := 0 ) r ) rtd

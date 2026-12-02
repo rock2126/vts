@@ -17,7 +17,6 @@
 package org.trade.payment.client;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.cregis.core.client.CregisClient;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;

@@ -18,7 +18,6 @@ package org.trade.market.service;
 
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import org.trade.market.entity.SymbolKlineEntity;
-import org.trade.market.vo.SaveKlineVO;
 import org.trade.market.vo.SymbolKlineVO;
 import org.trade.market.excel.SymbolKlineExcel;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -43,11 +42,6 @@ public interface ISymbolKlineService extends IService<SymbolKlineEntity> {
 	List<SymbolKlineExcel> exportSymbolKline(Wrapper<SymbolKlineEntity> queryWrapper);
 
 	/**
-	 * 查询单条K线数据
-	 */
-	SymbolKlineEntity queryRecordKline(String symbol, String klineType, Long timestamp);
-
-	/**
 	 * 查询最新1条K线数据
 	 */
 	SymbolKlineEntity queryLastKline(String symbol, String klineType);
@@ -56,10 +50,5 @@ public interface ISymbolKlineService extends IService<SymbolKlineEntity> {
 	 * 查询K线历史数据
 	 */
 	List<String> queryKlineHistory(String symbol, String klineType, Long queryTime, Integer size, Long startKlineTime, Long endKlineTime);
-
-	/**
-	 * 保存更新单条K线数据
-	 */
-	void saveOrUpdateRecordKline(String symbol, String klineType, SaveKlineVO klineUpdateMin1);
 
 }

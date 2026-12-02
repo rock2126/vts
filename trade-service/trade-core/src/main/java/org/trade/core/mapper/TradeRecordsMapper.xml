@@ -42,7 +42,7 @@
             and (FIND_IN_SET(c.client_group_id, (select m.client_group from crm_manager m where m.id = #{operationId})) or c.id = #{operationId})
         </if>
         <if test="tradeRecordsSearch.userAccount != null and tradeRecordsSearch.userAccount != ''">
-            and u.account like '%${tradeRecordsSearch.userAccount}%'
+            and u.account LIKE CONCAT('%', #{tradeRecordsSearch.userAccount}, '%')
         </if>
         <if test="tradeRecordsSearch.clientId != null and tradeRecordsSearch.clientId != ''">
             and a.client_id = #{tradeRecordsSearch.clientId}
@@ -60,7 +60,7 @@
             and r.id = #{tradeRecordsSearch.tradeRecordsId}
         </if>
         <if test="tradeRecordsSearch.symbol != null and tradeRecordsSearch.symbol != ''">
-            and r.symbol like '%${tradeRecordsSearch.symbol}%'
+            and r.symbol LIKE CONCAT('%', #{tradeRecordsSearch.symbol}, '%')
         </if>
         <if test="tradeRecordsSearch.inOut != null">
             and r.in_out = #{tradeRecordsSearch.inOut}
@@ -76,7 +76,7 @@
             and g.is_simulate = #{tradeRecordsSearch.isSimulate}
         </if>
         <if test="tradeRecordsSearch.emailOrPhone != null and tradeRecordsSearch.emailOrPhone != ''">
-            and (u.email like '%${tradeRecordsSearch.emailOrPhone}%' OR u.phone like '%${tradeRecordsSearch.emailOrPhone}%')
+            and (u.email LIKE CONCAT('%', #{tradeRecordsSearch.emailOrPhone}, '%') OR u.phone LIKE CONCAT('%', #{tradeRecordsSearch.emailOrPhone}, '%'))
         </if>
 
         <!-- 排序 -->

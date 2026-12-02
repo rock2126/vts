@@ -68,12 +68,6 @@ xxl:
       logpath: /tmp/xxl-job/jobhandler
       logretentiondays: -1
 
-# Cregis 加密支付配置（test占位，prod需填写真实密钥）
-cregis:
-  url: https://api.cregis.com
-  api-key: test-placeholder-key
-  pid: 0
-
 # 支付回调地址配置
 callback:
   recharge:

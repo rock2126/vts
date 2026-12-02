@@ -1,7 +1,6 @@
 package org.trade.payment.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.cregis.core.client.CregisClient;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -10,6 +9,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.util.Assert;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.trade.payment.common.PaymentValidation;
+import org.trade.payment.entity.ChannelConfigEntity;
 import org.trade.payment.entity.WithdrawalOrderEntity;
 import org.trade.payment.enums.WOrdrderSatusEnum;
 import org.trade.payment.mapper.WithdrawalOrderMapper;
@@ -20,13 +20,15 @@ import org.trade.payment.mapper.WithdrawalOrderMapper;
 public class PayoutSubmissionService {
     private final WithdrawalOrderMapper orders;
     private final IChannelConfigService channels;
-    private final CregisClient cregis;
+    private final CregisClientFactory cregisClients;
     private final PlatformTransactionManager transactionManager;
+
+    private record Submission(WithdrawalOrderEntity order, ChannelConfigEntity channel) {}
 
     public boolean submit(Long id, String remark, String approver, String callbackUrl) {
         TransactionTemplate tx = new TransactionTemplate(transactionManager);
         tx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
-        WithdrawalOrderEntity order = tx.execute(status -> {
+        Submission submission = tx.execute(status -> {
             var current = orders.selectOne(new QueryWrapper<WithdrawalOrderEntity>().eq("id", id).last("FOR UPDATE"));
             Assert.isTrue(current != null && current.getStatus() == WOrdrderSatusEnum.WAIT, "提现订单已审核，不能重复处理");
             Assert.isTrue(Integer.valueOf(1).equals(current.getFundsStatus()), "提现扣款尚未确认，请先核对");
@@ -37,14 +39,15 @@ public class PayoutSubmissionService {
             current.setStatus(WOrdrderSatusEnum.WITHDRAW);
             current.setApprover(approver); current.setRemark(remark);
             Assert.isTrue(orders.updateById(current) == 1, "提现状态保存失败");
-            return current;
+            return new Submission(current, channel);
         });
-        var channel = channels.getById(order.getChannelId());
+        var order = submission.order();
+        var channel = submission.channel();
         String callback = UriComponentsBuilder.fromUriString(callbackUrl).replaceQueryParam("apiKey")
             .replaceQueryParam("channelId", channel.getId()).build().toUriString();
         com.cregis.core.model.Result<com.cregis.core.model.Payout> result;
         try {
-            result = cregis.payout(channel.getChannelApiUrl(), channel.getChannelMenchantNo(), channel.getChannelApiKey(),
+            result = cregisClients.forChannel(channel).payout(
                 order.getAddress(), PaymentValidation.payoutCurrency(channel), order.getReceiptAmount().stripTrailingZeros().toPlainString(),
                 order.getOrderNo(), callback, channel.getChannelNo());
         } catch (RuntimeException e) {

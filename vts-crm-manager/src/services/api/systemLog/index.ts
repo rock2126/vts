@@ -15,10 +15,14 @@ export async function getLogPage(kind: LogKind, params: Record<string, any>, acc
   if (kind === 'personal' && !account) return { success: true, data: { records: [], total: 0 } }
   const filters: Record<string, any> = {
     ...paging,
-    ...(title && { title_like: title }),
     ...(createBy && { createBy_like: createBy }),
     ...(startTime && { createTime_ge: `${startTime} 00:00:00` }),
     ...(endTime && { createTime_le: `${endTime} 23:59:59` })
+  }
+  // Each journal stores its summary differently; SMS/error tables have no title column.
+  if (title) {
+    const summaryColumn = kind === 'system-error' ? 'exceptionName_like' : kind === 'sms' ? 'logData_like' : 'title_like'
+    filters[summaryColumn] = title
   }
   if (kind === 'admin') filters.requestUri_notlike = 'Client/'
   if (kind === 'client') filters.requestUri_like = 'Client/'

@@ -8,7 +8,13 @@ import ProFormDigit from '@/components/Admin/Form/ProFormDigit'
 import ProFormText from '@/components/Admin/Form/ProFormText'
 // import Dropdown from '@/components/Base/Dropdown'
 import Iconfont from '@/components/Base/Iconfont'
-import { DEFAULT_ASSET_REQUIREMENT, DEFAULT_ASSET_SCALE, DEFAULT_FOLLOWER_NUMBER, DEFAULT_PROFIT_SHARING_RATIO } from '@/constants'
+import {
+  DEFAULT_ASSET_REQUIREMENT,
+  DEFAULT_ASSET_SCALE,
+  DEFAULT_AVATAR,
+  DEFAULT_FOLLOWER_NUMBER,
+  DEFAULT_PROFIT_SHARING_RATIO
+} from '@/constants'
 import { tradeSocialSymbolAudit } from '@/services/api/tradeSocial/project'
 import { formatNum } from '@/utils'
 import { message } from '@/utils/message'
@@ -29,7 +35,7 @@ export default forwardRef(({ style, onFieldsChange, onValuesChange, initialValue
   const [formData, setFormData] = useState<any>({})
   const [form] = Form.useForm()
 
-  const img = useMemo(() => initialValues?.imageUrl || '/img/default-avatar.png', [initialValues?.imageUrl])
+  const img = useMemo(() => initialValues?.imageUrl || DEFAULT_AVATAR, [initialValues?.imageUrl])
 
   useEffect(() => {
     console.log('initialValues', initialValues)

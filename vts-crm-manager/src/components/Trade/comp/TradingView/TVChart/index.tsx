@@ -199,7 +199,7 @@ export default observer(() => {
     // })
 
     // 记录k线实例
-    kline.setTvWidget(tvWidget)
+    kline.setTvWidget(tvWidget, () => widgetOptions.datafeed.dispose())
     // @ts-ignore
     window.tvWidget = tvWidget
   }

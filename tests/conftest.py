@@ -29,7 +29,7 @@ def _fetch_captcha(base_url: str) -> tuple[str, str]:
     resp.raise_for_status()
     data = resp.json()
     key = data.get("key") or data.get("data", {}).get("key")
-    assert key, f"captcha endpoint 响应中未找到 key: {data}"
+    assert key, "captcha endpoint 响应中未找到 key"
     code = read_captcha_from_redis(key)
     return key, code
 
@@ -52,9 +52,9 @@ def _login(base_url: str, captcha_key: str, captcha_code: str) -> str:
         },
         timeout=HTTP_TIMEOUT,
     )
-    assert resp.status_code == 200, f"登录失败 {resp.status_code}: {resp.text[:300]}"
+    assert resp.status_code == 200, f"登录失败 HTTP {resp.status_code}"
     token = resp.json().get("access_token")
-    assert token, f"响应中无 access_token: {resp.text[:300]}"
+    assert token, "登录响应中无 access_token"
     return token
 
 
@@ -101,4 +101,5 @@ def client(auth_headers: dict) -> VTSSession:
         def test_something(client: VTSSession):
             resp = client.get("/blade-system/user/info")
     """
-    return VTSSession(base_url=GATEWAY_URL, auth_headers=auth_headers)
+    with VTSSession(base_url=GATEWAY_URL, auth_headers=auth_headers) as session:
+        yield session

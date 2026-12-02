@@ -47,10 +47,10 @@
             and m.id = #{managerSearch.managerId}
         </if>
         <if test="managerSearch.userAccount!=null and managerSearch.userAccount != ''">
-            and u.account like '%${managerSearch.userAccount}%'
+            and u.account LIKE CONCAT('%', #{managerSearch.userAccount}, '%')
         </if>
         <if test="managerSearch.name!=null and managerSearch.name != ''">
-            and u.name like '%${managerSearch.name}%'
+            and u.name LIKE CONCAT('%', #{managerSearch.name}, '%')
         </if>
         ORDER BY m.id
     </select>

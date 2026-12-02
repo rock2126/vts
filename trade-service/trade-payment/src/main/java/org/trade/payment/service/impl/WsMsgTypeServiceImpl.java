@@ -40,6 +40,6 @@ public class WsMsgTypeServiceImpl implements IWsMsgTypeService {
 		topicHeader.setUserId(AuthUtil.getUserId() != null ? String.valueOf(System.currentTimeMillis()) : null);
 		String receiveTopic = MqttUtil.getRealTopic("message_topic_msg", "");
 		mqttProducerService.sendToMqtt("000000", receiveTopic, new TopicPackageData(topicHeader, wsMsgVO));
-		log.info("websocket消息推送成功={}", JSON.toJSON(wsMsgVO));
+		log.debug("发布消息通知 flowId={}", topicHeader.getFlowId());
 	}
 }

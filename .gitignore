@@ -46,4 +46,4 @@ deploy/docker-compose/data/rabbitmq/data/
 deploy/docker-compose/data/minio/
 
 deploy/kline-tools/kline/
-tests/**/__pycache__/
+__pycache__/

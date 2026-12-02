@@ -121,10 +121,10 @@
             and c.id = #{clientSearch.clientId}
         </if>
         <if test="clientSearch.userAccount != null and clientSearch.userAccount != ''">
-            and u.account like '%${clientSearch.userAccount}%'
+            and u.account LIKE CONCAT('%', #{clientSearch.userAccount}, '%')
         </if>
         <if test="clientSearch.account != null and clientSearch.account != ''">
-            and u.account like '%${clientSearch.account}%'
+            and u.account LIKE CONCAT('%', #{clientSearch.account}, '%')
         </if>
         <if test="clientSearch.isBankcardBind != null">
             and c.is_bankcard_bind = #{clientSearch.isBankcardBind}
@@ -136,16 +136,16 @@
             and c.is_kyc_auth = #{clientSearch.isKycAuth}
         </if>
         <if test="clientSearch.name != null and clientSearch.name != ''">
-            and (k.first_name like '%${clientSearch.name}%' OR k.last_name like '%${clientSearch.name}%')
+            and (k.first_name LIKE CONCAT('%', #{clientSearch.name}, '%') OR k.last_name LIKE CONCAT('%', #{clientSearch.name}, '%'))
         </if>
         <if test="clientSearch.email != null and clientSearch.email != ''">
-            and u.email like '%${clientSearch.email}%'
+            and u.email LIKE CONCAT('%', #{clientSearch.email}, '%')
         </if>
         <if test="clientSearch.phone != null and clientSearch.phone != ''">
-            and u.phone like '%${clientSearch.phone}%'
+            and u.phone LIKE CONCAT('%', #{clientSearch.phone}, '%')
         </if>
         <if test="clientSearch.emailOrPhone != null and clientSearch.emailOrPhone != ''">
-            and (u.email like '%${clientSearch.emailOrPhone}%' OR u.phone like '%${clientSearch.emailOrPhone}%')
+            and (u.email LIKE CONCAT('%', #{clientSearch.emailOrPhone}, '%') OR u.phone LIKE CONCAT('%', #{clientSearch.emailOrPhone}, '%'))
         </if>
         <if test="clientSearch.startTime != null and clientSearch.endTime != null">
             and u.create_time between #{clientSearch.startTime} and #{clientSearch.endTime}

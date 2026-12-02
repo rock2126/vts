@@ -1,5 +1,6 @@
 package org.springblade.common.utils;
 
+import java.util.Locale;
 import com.google.common.base.CaseFormat;
 import lombok.extern.slf4j.Slf4j;
 import org.springblade.core.tool.utils.StringUtil;
@@ -14,7 +15,14 @@ import java.lang.reflect.Field;
 public class OrderByUtil {
 
 	/** 排序顺序 */
-	public enum OrderBy { ASC, DESC; }
+	public enum OrderBy {
+		ASC, DESC;
+
+		public static OrderBy parse(String direction) {
+			if (direction == null || direction.isBlank()) return null;
+			return valueOf(direction.trim().toUpperCase(Locale.ROOT));
+		}
+	}
 
 	/**
 	 * 验证&转换字段

@@ -1,7 +1,6 @@
 package org.trade.payment.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.cregis.core.client.CregisClient;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -19,7 +18,7 @@ import java.util.Date;
 @RequiredArgsConstructor
 public class AddressAllocationService {
     private final IRechargeAddressService addresses;
-    private final CregisClient cregis;
+    private final CregisClientFactory cregisClients;
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, rollbackFor = Exception.class)
     public RechargeAddressEntity allocate(ChannelConfigEntity channel, Long userId, Long accountId, String callbackUrl) {
@@ -37,8 +36,7 @@ public class AddressAllocationService {
             Assert.hasText(callbackUrl, "未配置充值回调地址");
             String callback = UriComponentsBuilder.fromUriString(callbackUrl).replaceQueryParam("apiKey")
                 .replaceQueryParam("channelId", channel.getId()).build().toUriString();
-            var result = cregis.addressCreate(channel.getChannelApiUrl(), channel.getChannelMenchantNo(),
-                channel.getChannelApiKey(), channel.getChannelNoValue(), callback, channel.getChannelNo());
+            var result = cregisClients.forChannel(channel).addressCreate(channel.getChannelNoValue(), callback, channel.getChannelNo());
             Assert.isTrue(result != null && result.isOk() && result.getData() != null, "渠道创建收款地址失败，请联系客服");
             Assert.hasText(result.getData().getAddress(), "渠道未返回有效收款地址");
             address = new RechargeAddressEntity();

@@ -95,9 +95,7 @@ docker --context orbstack compose -f deploy/docker-compose/cloudflare-tunnel.yml
 
 ### Maven 依赖来源
 
-达梦 JDBC 两个版本、Kingbase JDBC、`ojdbc17` 以及其余 7 个内部制品均由 Maven 解析。私有制品仓库固定为 `rock2126/vts`。
-
-内部托管许可确认后，在独立的私有 GitHub 仓库发布其余制品。先发布 `com.cregis:cregis-java-sdk:3.0.0` 的父 POM，再逐个发布获准的 JAR。发布者使用单独的写包凭据。以下命令从项目根目录运行，`VTS_PACKAGES_REPO` 为目标 `owner/repository`，`VTS_PACKAGES_USER` 和 `VTS_PACKAGES_TOKEN` 由凭据管理器注入。
+支付模块从 Maven Central 获取官方 `com.cregis:cregis-sdk-core:1.1.0`。达梦 JDBC、Kingbase JDBC、Oracle JDBC 等依赖仍按工程声明的坐标解析。需要内部托管的制品使用 `rock2126/vts` 的 GitHub Packages，发布前需确认内部托管许可。发布者使用单独的写包凭据。以下命令从项目根目录运行，`VTS_PACKAGES_REPO` 为目标 `owner/repository`，`VTS_PACKAGES_USER` 和 `VTS_PACKAGES_TOKEN` 由凭据管理器注入。
 
 ```bash
 repo_url="https://maven.pkg.github.com/${VTS_PACKAGES_REPO:?}"
@@ -105,9 +103,8 @@ publish() {
   mvn -s .mvn/settings.xml org.apache.maven.plugins:maven-deploy-plugin:3.1.4:deploy-file \
     -DrepositoryId=vts-private-deps -Durl="$repo_url" -Dfile="$1" -DpomFile="$2" -DgeneratePom=false
 }
-publish misc/cregis-java-sdk-3.0.0.pom misc/cregis-java-sdk-3.0.0.pom
 # 对已获准的 JAR 逐一执行，例如：
-publish misc/cregis-sdk-core-3.0.0.jar misc/cregis-sdk-core-3.0.0.pom
+publish packages/smsi-sdk-1.0.0.jar packages/smsi-sdk-1.0.0.pom
 ```
 
 CI 优先从 Maven Central 下载公开依赖，缺失的制品再从当前仓库的 GitHub Packages 读取，使用 `github.actor` 和 `github.token` 认证。框架和后端共用 runner 的 Maven 本地仓库，Actions 跨运行缓存 Spring、Apache、FasterXML 和 Netty 的依赖目录。开发机设置 `VTS_PACKAGES_USER` 和具备 `read:packages` 权限的 `VTS_PACKAGES_TOKEN` 后执行 `make all`。

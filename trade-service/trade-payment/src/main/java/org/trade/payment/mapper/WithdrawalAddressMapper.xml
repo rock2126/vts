@@ -32,4 +32,12 @@
         SELECT * FROM payment_withdrawal_address ${ew.customSqlSegment}
     </select>
 
+    <update id="updateOwnedRemark">
+        UPDATE payment_withdrawal_address SET remark = #{remark}
+        WHERE id = #{id} AND user_id = #{userId} AND is_deleted = 0
+    </update>
+    <update id="deleteOwned">
+        UPDATE payment_withdrawal_address SET is_deleted = 1
+        WHERE id = #{id} AND user_id = #{userId} AND is_deleted = 0
+    </update>
 </mapper>

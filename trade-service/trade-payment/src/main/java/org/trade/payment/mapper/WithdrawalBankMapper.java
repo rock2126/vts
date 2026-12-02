@@ -41,4 +41,8 @@ public interface WithdrawalBankMapper extends BaseMapper<WithdrawalBankEntity> {
 	List<WithdrawalBankPageVO> selectWithdrawalBankPage(IPage page, @Param("userId") Long userId);
 
 
+
+	int updateOwnedRemark(@Param("id") Long id, @Param("userId") Long userId, @Param("remark") String remark);
+
+	int deleteOwned(@Param("id") Long id, @Param("userId") Long userId);
 }

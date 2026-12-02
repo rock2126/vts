@@ -22,12 +22,25 @@ public final class PaymentValidation {
         Assert.notNull(channel, "支付渠道不存在");
         Assert.hasText(channel.getSymbol(), "未配置链上支付币种");
         Assert.hasText(channel.getChannelTokenId(), "未配置 Cregis Token ID，请从项目币种接口获取");
-        Assert.isTrue(StringUtils.hasText(channel.getChannelMenchantNo())
-            && StringUtils.hasText(channel.getChannelApiKey()) && StringUtils.hasText(channel.getChannelApiUrl()),
-            "链上支付渠道尚未配置完成，请联系客服");
+        cregisCredentials(channel);
         Assert.isTrue(StringUtils.hasText(channel.getChannelNoValue())
             && !channel.getChannelNoValue().contains("PLEASE_UPDATE")
             && !channel.getChannelNoValue().startsWith("0x"), "链上支付渠道的链标识未正确配置，请联系客服");
+    }
+
+    public static long cregisCredentials(ChannelConfigEntity channel) {
+        Assert.notNull(channel, "支付渠道不存在");
+        Assert.hasText(channel.getChannelApiUrl(), "未配置 Cregis 项目 Base URL");
+        Assert.hasText(channel.getChannelApiKey(), "未配置 Cregis API Key");
+        String configured = channel.getChannelMenchantNo();
+        long projectId;
+        try {
+            projectId = Long.parseLong(configured);
+        } catch (NumberFormatException invalidId) {
+            throw new IllegalArgumentException("Cregis 项目 ID 必须为正整数");
+        }
+        Assert.isTrue(projectId > 0 && Long.toString(projectId).equals(configured), "Cregis 项目 ID 必须为规范的正整数");
+        return projectId;
     }
 
     public static String payoutCurrency(ChannelConfigEntity channel) {

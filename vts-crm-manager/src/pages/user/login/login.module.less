@@ -11,7 +11,7 @@ body:has(.page) {
   justify-content: center;
   min-height: 100vh;
   min-height: 100dvh;
-  padding: 32px;
+  padding: 16px;
   color: var(--login-ink);
   background: radial-gradient(ellipse at 12% 12%, #dfe8f5 0, transparent 46%), #eef2f7;
 }
@@ -20,11 +20,11 @@ body:has(.page) {
   display: grid;
   grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
   width: 100%;
-  max-width: 1180px;
-  min-height: 680px;
+  max-width: none;
+  min-height: calc(100dvh - 32px);
   overflow: hidden;
   border: 1px solid #fff;
-  border-radius: 24px;
+  border-radius: 18px;
   background: #fff;
   box-shadow: 0 24px 80px #14283f12, 0 2px 8px #14283f04;
 }
@@ -59,6 +59,9 @@ body:has(.page) {
   align-items: center;
   justify-content: space-between;
   gap: 24px;
+  width: 100%;
+  max-width: 560px;
+  align-self: center;
 
   img {
     width: 171px;
@@ -78,6 +81,9 @@ body:has(.page) {
 
 .brandContent {
   position: relative;
+  width: 100%;
+  max-width: 560px;
+  align-self: center;
   padding-top: 50px;
 
   h2 {
@@ -277,6 +283,9 @@ body:has(.page) {
   position: relative;
   display: flex;
   gap: 28px;
+  width: 100%;
+  max-width: 560px;
+  align-self: center;
   padding-top: 24px;
   border-top: 1px solid #a2bbdc26;
   > span {
@@ -343,7 +352,7 @@ body:has(.page) {
 
 .form {
   width: 100%;
-  max-width: 360px;
+  max-width: 420px;
   margin: auto;
   padding: 32px 0 26px;
 
@@ -523,14 +532,12 @@ body:has(.page) {
   color: #9aa7b8;
 }
 
-@media (min-width: 1500px) {
-  .shell {
-    min-height: 720px;
-  }
-}
 @media (max-width: 1050px) {
   .page {
-    padding: 24px;
+    padding: 12px;
+  }
+  .shell {
+    min-height: calc(100dvh - 24px);
   }
   .brandPanel {
     padding-right: 30px;
@@ -602,10 +609,10 @@ body:has(.page) {
 }
 @media (max-height: 840px) and (min-width: 821px) {
   .page {
-    padding: 20px;
+    padding: 12px;
   }
   .shell {
-    min-height: 620px;
+    min-height: calc(100dvh - 24px);
   }
   .brandPanel {
     padding-top: 28px;

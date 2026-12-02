@@ -1,9 +1,11 @@
 import { FormattedMessage, getIntl } from '@umijs/max'
 
+import { DEFAULT_AVATAR } from '@/constants'
+
 export default function Header({ clientInfo, clientRes }: { clientInfo: any; clientRes: any }) {
   return (
     <div className="ml-8 flex items-center bg-white rounded-[7px] p-2.5 mb-2.5">
-      <img src="/img/default-avatar.png" width={50} height={50} />
+      <img src={DEFAULT_AVATAR} alt="" width={50} height={50} />
       <div className="ml-5 flex-1">
         <div className="flex items-center gap-x-2 mb-2">
           <div className="text-gray font-semibold text-xl">

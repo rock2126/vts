@@ -43,7 +43,15 @@ public class MonitorAspect {
 
 	@Around(value = "monitorDataPointCut() && @annotation(monitor)")
 	public Object logAroundService(ProceedingJoinPoint jointPoint, Monitor monitor) throws Throwable {
-		Object[] params = jointPoint.getArgs();
+		try {
+			report(jointPoint.getArgs(), monitor);
+		} catch (RuntimeException failure) {
+			log.warn("WebSocket 监控上报失败 type={}", failure.getClass().getSimpleName());
+		}
+		return jointPoint.proceed();
+	}
+
+	private void report(Object[] params, Monitor monitor) {
 		String tenantId, msgId, flowId;
 		TopicPackageData data;
 		if (monitor.source().equals("topic")) {
@@ -64,26 +72,20 @@ public class MonitorAspect {
 		String monitorReportCacheKey = tenantId.concat(":").concat(CACHE_KEY_TENANT_MONITOR_REPORT);
 		// 当前租户是否有开启监控
 		if (!Func.toBoolean(bladeRedis.get(monitorReportCacheKey), false).booleanValue()) {
-			return jointPoint.proceed();
+			return;
 		}
 
 		// 使用redis 缓存数据ID，保障消息唯一性（消息ID+流水号），有效期 1分钟，避免重复发送监控消息
-		String dataId = String.format("%s_%s_%s", tenantId, msgId, flowId);
-
-		// 未获取到发送锁，说明其它服务器已经发送
-		if (bladeRedis.incr(dataId) != 1) {
-			return jointPoint.proceed();
+		String dataId = "ws:monitor:reported:" + tenantId + ":" + msgId + ":" + flowId;
+		if (!Boolean.TRUE.equals(bladeRedis.getValueOps().setIfAbsent(dataId, 1, java.time.Duration.ofMinutes(1)))) {
+			return;
 		}
-
-		// 避免 Redis KEY 过多，设置过期时间
-		bladeRedis.expire(dataId, 60);
 
 		// 发送MQTT消息至数据监控频道，组合MQ主题名称，获取真实的主题名称（为了防止用户冲突，拼接租户）
 		String sendToTopic = MqttUtil.getRealTopic(TOPIC_MONITOR, tenantId);
 
 		// 发送MQTT消息
 		mqttSendService.sendToMqtt(tenantId, sendToTopic, data);
-		return jointPoint.proceed();
 	}
 
 }

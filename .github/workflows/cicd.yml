@@ -54,13 +54,16 @@ jobs:
           VTS_PACKAGES_USER: ${{ github.actor }}
           VTS_PACKAGES_TOKEN: ${{ github.token }}
         run: |
-          mvn -B -ntp -s .github/maven-settings.xml -f bladex-framework/pom.xml clean install -Dmaven.test.skip=true -Dmaven.javadoc.skip=true
-          mvn -B -ntp -s .github/maven-settings.xml clean package -Dmaven.test.skip=true -Dmaven.javadoc.skip=true -T 4C
+          mvn -B -ntp -s .github/maven-settings.xml -f bladex-framework/pom.xml clean install -Dmaven.test.skip=false -Dmaven.javadoc.skip=true
+          bash tests/with-test-services.sh mvn -B -ntp -s .github/maven-settings.xml clean package -Dmaven.test.skip=false -Dmaven.javadoc.skip=true -T 4C
 
       - name: Set up Node.js and pnpm
         uses: actions/setup-node@v6
         with:
-          node-version: '22'
+          node-version: '24'
+
+      - name: Run shared frontend regression tests
+        run: node --test tests/*.test.mjs vts-client/scripts/*.test.mjs
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v5
@@ -73,7 +76,7 @@ jobs:
 
       - name: Build CRM frontend
         working-directory: vts-crm-manager
-        run: HUSKY=0 pnpm install --frozen-lockfile && pnpm run build:vts:prod
+        run: HUSKY=0 pnpm install --frozen-lockfile && node --test tests/*.test.cjs && pnpm run build:vts:prod
 
       - name: Log in to GitHub Container Registry
         if: env.PUBLISH_IMAGES == 'true'

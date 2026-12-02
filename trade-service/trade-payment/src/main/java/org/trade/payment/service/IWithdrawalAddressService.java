@@ -18,9 +18,7 @@ package org.trade.payment.service;
 
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.extension.service.IService;
-import org.trade.payment.dto.DepositOrderClientQueryDTO;
 import org.trade.payment.dto.WithdrawalAddressModifyDTO;
-import org.trade.payment.dto.WithdrawalOrderAddDTO;
 import org.trade.payment.entity.WithdrawalAddressEntity;
 import org.trade.payment.vo.*;
 import org.trade.payment.excel.WithdrawalAddressExcel;
@@ -39,22 +37,13 @@ public interface IWithdrawalAddressService extends IService<WithdrawalAddressEnt
 	 */
 	IPage<WithdrawalAddressPageVO> selectWithdrawalAddressPage(IPage<WithdrawalAddressPageVO> page);
 
-
 	/**
 	 * 导出数据
 	 */
 	List<WithdrawalAddressExcel> exportWithdrawalAddress(Wrapper<WithdrawalAddressEntity> queryWrapper);
 
-
-	Boolean createWithdrawalOrder(WithdrawalOrderAddDTO withdrawalOrderAddDTO);
-
-	IPage<DepositOrderClientPageVO> selectDepositOrderPage(IPage<Object> page, DepositOrderClientQueryDTO depositOrderClientQueryDTO);
-
 	Boolean modifyWithdrawalAddress(WithdrawalAddressModifyDTO withdrawalAddressModifyDTO);
-
-	Boolean delWithdrawalAddress(WithdrawalAddressDelVO withdrawalAddressDelVO);
 
 	Boolean deleteLogic(Long id);
 
-	IPage<WithdrawalBankPageVO> selectWithdrawalBankPage(IPage<WithdrawalBankPageVO> page);
 }

@@ -21,7 +21,7 @@ export default function getWidgetOpts(
   >,
   containerRef: any,
   datafeedParams: any
-): ChartingLibraryWidgetOptions {
+): ChartingLibraryWidgetOptions & { datafeed: DataFeedBase } {
   const ENV = getEnv()
   const theme = props.theme
   const bgColor = theme === 'dark' ? ThemeConst.black : ThemeConst.white // 自定义背景颜色
@@ -100,7 +100,7 @@ export default function getWidgetOpts(
     // )
   }
 
-  const widgetOptions: ChartingLibraryWidgetOptions = {
+  const widgetOptions: ChartingLibraryWidgetOptions & { datafeed: DataFeedBase } = {
     // debug: process.env.NODE_ENV === 'development', // 调试模式
     fullscreen: true, // 全屏
     autosize: true, // 自动调整大小
@@ -113,7 +113,7 @@ export default function getWidgetOpts(
     timezone: 'exchange', // 使用交易所的时区 即resolveSymbol那里currentSymbolInfo设置的品种的时区，这样更合理，因为不同品种的时区不同
     library_path: '/tradingview/charting_library/', // 核心库位置
     // @ts-ignore
-    datafeed: new DataFeedBase(datafeedParams),
+    datafeed: new DataFeedBase({ ...datafeedParams, locale: props.locale }),
     // BEWARE: no trailing slash is expected in feed URL
     // datafeed: new (window as any).Datafeeds.UDFCompatibleDatafeed(
     // 	"https://demo_feed.tradingview.com",

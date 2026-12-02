@@ -73,7 +73,7 @@ public class DelayMessageConsumer {
 					receiveResourceQueryWrapper.eq("account", depositOrderEntity.getAddress());
 					ReceiveResource receiveResource = receiveResourceService.getOne(receiveResourceQueryWrapper);
 					receiveResource.setStatus(ReceiveEnum.IDLE);
-					log.info("{}资源更新结果updateOrdertatus={},{}", receiveResource.getAccount(), JSON.toJSON(receiveResource), true);
+					log.debug("收款资源状态已更新 id={}", receiveResource.getId());
 					receiveResourceService.saveOrUpdate(receiveResource);
 					depositOrderEntity.setReleaseStatus(2);
 					depositOrderService.saveOrUpdate(depositOrderEntity);

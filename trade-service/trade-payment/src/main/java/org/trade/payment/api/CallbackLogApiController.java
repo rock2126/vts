@@ -17,7 +17,6 @@
 package org.trade.payment.api;
 
 import com.alibaba.fastjson2.JSON;
-import com.cregis.core.util.SignUtil;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import com.xxl.job.core.biz.model.ReturnT;
 import io.swagger.v3.oas.annotations.tags.Tag;

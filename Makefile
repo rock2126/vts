@@ -82,14 +82,11 @@ check-env: ## 检查编译环境
 # ==================== 安装前置依赖 ====================
 install-deps: ## 安装项目所需的第三方依赖到本地Maven仓库
 	@echo "$(YELLOW)>>> 安装前置依赖...$(NC)"
-	@cd misc && $(MVN) install:install-file -Dfile=taobao-sdk-20201116.jar -DgroupId=com.taobao -DartifactId=taobao-sdk -Dversion=20201116 -Dpackaging=jar -DpomFile=taobao-sdk-20201116.pom
-	@cd misc && $(MVN) install:install-file -Dfile=smsi-sdk-1.0.0.jar -DgroupId=org.smsi -DartifactId=smsi-sdk -Dversion=1.0.0 -Dpackaging=jar -DpomFile=smsi-sdk-1.0.0.pom
-	@cd misc && $(MVN) install:install-file -Dfile=cregis-java-sdk-3.0.0.pom -DgroupId=com.cregis -DartifactId=cregis-java-sdk -Dversion=3.0.0 -Dpackaging=pom
-	@cd misc && $(MVN) install:install-file -Dfile=cregis-sdk-core-3.0.0.jar -DgroupId=com.cregis -DartifactId=cregis-sdk-core -Dversion=3.0.0 -Dpackaging=jar -DpomFile=cregis-sdk-core-3.0.0.pom
-	@cd misc && $(MVN) install:install-file -Dfile=cregis-sdk-spring-boot-starter-3.0.0.jar -DgroupId=com.cregis -DartifactId=cregis-sdk-spring-boot-starter -Dversion=3.0.0 -Dpackaging=jar -DpomFile=cregis-sdk-spring-boot-starter-3.0.0.pom
-	@cd misc && $(MVN) install:install-file -Dfile=ojdbc7-12.2.0.1.jar -DgroupId=com.oracle -DartifactId=ojdbc7 -Dversion=12.2.0.1 -Dpackaging=jar -DpomFile=ojdbc7-12.2.0.1.pom
-	@cd misc && $(MVN) install:install-file -Dfile=yasdb-jdbc-21.1.0.4.8.jar -DgroupId=com.yashandb.jdbc -DartifactId=yasdb-jdbc -Dversion=21.1.0.4.8 -Dpackaging=jar -DpomFile=yasdb-jdbc-21.1.0.4.8.pom
-	@cd misc && $(MVN) install:install-file -Dfile=qcloudsms-java-1.0.8.jar -DgroupId=com.github.qcloudsms -DartifactId=qcloudsms-java -Dversion=1.0.8 -Dpackaging=jar -DpomFile=qcloudsms-java-1.0.8.pom
+	@set -e; for pom in packages/*.pom; do \
+		artifact="$${pom%.pom}.jar"; [ -f "$$artifact" ] || continue; \
+		$(MVN) -N $(MVN_SETTINGS) install:install-file \
+			-Dfile="$$artifact" -DpomFile="$$pom"; \
+	done
 	@echo "$(GREEN)✅ 前置依赖安装完成$(NC)"
 	@echo ""
 
@@ -167,6 +164,10 @@ clean-all: clean ## 清理所有编译产物（包括 target 目录）
 test: ## 运行所有测试
 	@echo "$(YELLOW)>>> 运行测试...$(NC)"
 	@$(MVN) test $(MVN_SETTINGS)
+
+.PHONY: test-integration
+test-integration: ## 使用隔离 MySQL 和 Redis 运行后端回归
+	@bash tests/with-test-services.sh $(MVN) test $(MVN_SETTINGS)
 
 # ==================== Docker 相关 ====================
 DAOCLOUD_MIRROR := docker.m.daocloud.io

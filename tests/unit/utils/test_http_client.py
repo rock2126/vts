@@ -99,3 +99,16 @@ class TestVTSSessionRequests:
         sess.get("/x")
         _, kwargs = mock_req.call_args
         assert kwargs.get("timeout") == 42
+
+
+@pytest.mark.parametrize("method", ["post", "put", "delete"])
+@patch("tests.utils.http_client.time.sleep")
+@patch("tests.utils.http_client.requests.Session.request")
+def test_write_timeout_is_returned_without_replaying_request(mock_request, mock_sleep, method):
+    import requests
+
+    mock_request.side_effect = requests.ReadTimeout()
+    with VTSSession(base_url="http://svc") as session, pytest.raises(requests.ReadTimeout):
+        getattr(session, method)("/order")
+    mock_request.assert_called_once()
+    mock_sleep.assert_not_called()

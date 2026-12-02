@@ -1,5 +1,6 @@
 package org.trade.websocket.server.handler;
 
+import io.netty.handler.codec.http.websocketx.WebSocketServerProtocolHandler;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.SimpleChannelInboundHandler;
 import io.netty.handler.codec.http.websocketx.TextWebSocketFrame;
@@ -9,10 +10,10 @@ import org.springblade.core.tool.utils.SpringUtil;
 import org.trade.websocket.bo.ServerRespVO;
 import org.trade.websocket.bo.SocketData;
 import org.trade.websocket.bo.SocketHeader;
+import org.trade.websocket.constant.AppConst;
 import org.trade.websocket.server.service.SocketServiceFactoryForStrategy;
 import org.trade.websocket.server.session.Session;
 import org.trade.websocket.server.utils.SocketUtil;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
 /**
@@ -38,8 +39,11 @@ public class WebSocketTextMessageHandler extends SimpleChannelInboundHandler<Tex
 	 * @throws Exception
 	 */
 	@Override
-	public void channelActive(ChannelHandlerContext ctx) throws Exception {
-		SocketUtil.clientConnection(ctx.channel());
+	public void userEventTriggered(ChannelHandlerContext ctx, Object event) throws Exception {
+		if (event instanceof WebSocketServerProtocolHandler.HandshakeComplete) {
+			SocketUtil.clientConnection(ctx.channel());
+		}
+		super.userEventTriggered(ctx, event);
 	}
 
 	/**
@@ -50,8 +54,11 @@ public class WebSocketTextMessageHandler extends SimpleChannelInboundHandler<Tex
 	 */
 	@Override
 	public void channelInactive(ChannelHandlerContext ctx) throws Exception {
-		SocketUtil.clientDisConnection(Session.buildId(ctx.channel()));
-		ctx.channel().close();
+		try {
+			SocketUtil.clientDisConnection(Session.buildId(ctx.channel()));
+		} finally {
+			super.channelInactive(ctx);
+		}
 	}
 
 	/**
@@ -59,7 +66,7 @@ public class WebSocketTextMessageHandler extends SimpleChannelInboundHandler<Tex
 	 */
 	@Override
 	public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) throws Exception {
-		cause.printStackTrace();
+		log.warn("WebSocket 连接异常 session={}", Session.buildId(ctx.channel()), cause);
 		SocketUtil.clientDisConnection(Session.buildId(ctx.channel()));
 		ctx.close();
 	}
@@ -94,13 +101,20 @@ public class WebSocketTextMessageHandler extends SimpleChannelInboundHandler<Tex
 	 *
 	 * @param vo
 	 */
-	@Async
 	public void handleMessageService(SocketData vo) {
 		SocketHeader header = vo.getHeader();
 		Session session = SocketUtil.getTenantIdByChannel(vo.getChannel());
-		if (session!=null && header!=null && vo!=null)
-			log.debug("WS Server，Client[{}]，消息接收，用户ID[{}-{}]，消息流水号[{}]，消息头[{}]，消息体[{}]",
-				session.getId(), session.getTenantId(), session.getUserId(), header.getFlowId(), vo.getHeader(), vo.getBody());
+		if (session == null || header == null) {
+			SocketUtil.sendMessage(vo.getChannel(), new ServerRespVO("-1", "-1", ServerRespVO.msg_error));
+			return;
+		}
+		header.setUserId(session.getUserId());
+		boolean adminCommand = AppConst.MESSAGE_ID_MONITOR.equals(header.getMsgId()) || AppConst.MESSAGE_ID_BIG_SCREEN.equals(header.getMsgId());
+		boolean guestCommand = AppConst.MESSAGE_ID_HEARTBEAT.equals(header.getMsgId()) || AppConst.MESSAGE_ID_SUBSCRIBE.equals(header.getMsgId());
+		if ((!session.isAuthenticated() && !guestCommand) || (adminCommand && !session.canMonitorTenant())) {
+			SocketUtil.sendMessage(vo.getChannel(), new ServerRespVO(header.getMsgId(), header.getFlowId(), ServerRespVO.msg_error));
+			return;
+		}
 
 		try {
 			// 验证用户与消息租户是否一致

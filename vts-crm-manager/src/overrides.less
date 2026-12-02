@@ -198,8 +198,8 @@
   width: 20px !important;
 }
 
-// 按钮间距隐藏没用的元素
-.standard-table .ant-form-item-no-colon {
+// 紧凑表格默认隐藏筛选标签；日志页保留标签，明确各查询条件的含义。
+.standard-table:not(.crm-log-viewer) .ant-form-item-no-colon {
   display: none !important;
 }
 

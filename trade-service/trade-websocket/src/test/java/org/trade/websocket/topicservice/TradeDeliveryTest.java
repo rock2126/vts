@@ -11,6 +11,8 @@ import org.trade.websocket.server.session.Session;
 import org.trade.websocket.server.session.SessionManager;
 import org.trade.websocket.server.session.SubscribeManager;
 
+import org.trade.websocket.server.utils.SocketUtil;
+
 import java.util.List;
 import java.util.UUID;
 
@@ -56,6 +58,44 @@ class TradeDeliveryTest {
                 manager.removeBySessionId(session.getId());
             }
             first.finishAndReleaseAll(); second.finishAndReleaseAll();
+        }
+    }
+
+    @Test void routesOnlyWithinTenantAndSkipsConnectionsClosedDuringFanout() {
+        var first = new EmbeddedChannel(DefaultChannelId.newInstance());
+        var second = new EmbeddedChannel(DefaultChannelId.newInstance());
+        var manager = SessionManager.getInstance();
+        var a = Session.buildSession(first, "same-user");
+        var b = Session.buildSession(second, "same-user");
+        a.setTenantId("a");
+        b.setTenantId("b");
+        a.setAuthenticated(true);
+        b.setAuthenticated(true);
+        manager.put(a.getId(), a);
+        manager.put(b.getId(), b);
+        try {
+            assertTrue(SocketUtil.sendMessageToUser("a", "same-user", "private"));
+            TextWebSocketFrame privateFrame = first.readOutbound();
+            assertNotNull(privateFrame);
+            privateFrame.release();
+            assertNull(second.readOutbound());
+            var subscriptions = new SubscribeManager();
+            subscriptions.put("topic,topic", a);
+            subscriptions.put("topic", b);
+            var recipients = subscriptions.findAllSessionIdByTopic("topic");
+            subscriptions.removeAllTopicBySession(a.getId());
+            manager.removeBySessionId(a.getId());
+            assertEquals(List.of(a.getId(), b.getId()), recipients);
+            assertEquals(List.of(b.getId()), subscriptions.findAllSessionIdByTopic("topic"));
+            SocketUtil.sendMessageBySessionId(recipients, "public");
+            TextWebSocketFrame frame = second.readOutbound();
+            assertNotNull(frame);
+            frame.release();
+        } finally {
+            manager.removeBySessionId(a.getId());
+            manager.removeBySessionId(b.getId());
+            first.finishAndReleaseAll();
+            second.finishAndReleaseAll();
         }
     }
 }

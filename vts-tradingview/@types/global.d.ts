@@ -1,4 +1,5 @@
 type InjectParams = {
+  symbolInfo?: Partial<import('../src/stores/global').ISymbolInfo>
   /**品种名称 */
   symbolName: string
   /**行情源品种 */

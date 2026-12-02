@@ -18,6 +18,7 @@ import org.trade.core.service.IAccountService;
 import org.trade.core.service.IHolidayService;
 import org.trade.core.serviceUtils.ITradeService;
 import org.trade.core.serviceUtils.ITradeValidateService;
+import org.trade.core.utils.SlowTradeStep;
 import org.trade.core.utils.TradeValidateUtils;
 import org.trade.core.vo.save.OrderCreateVO;
 
@@ -134,7 +135,10 @@ public class TradeValidateServiceImpl implements ITradeValidateService {
 		);
 
 		// 交易量限制 TODO 交易量查询数据库，需要优化
-		BigDecimal totalVolume = accountService.totalTradeValue(account.getId(), orderCreate.getSymbol());
+		BigDecimal totalVolume;
+		try (var timer = new SlowTradeStep("account.totalTradeValue", symbol.getSymbol())) {
+			totalVolume = accountService.totalTradeValue(account.getId(), orderCreate.getSymbol());
+		}
 
 		totalVolume = totalVolume.add(orderCreate.getOrderVolume());
 		//交易量限制
@@ -168,7 +172,10 @@ public class TradeValidateServiceImpl implements ITradeValidateService {
 		if(orderType != OrderType.TAKE_PROFIT_ORDER && orderType != OrderType.STOP_LOSS_ORDER
 			&& orderCreateReason != OrderCreateReason.STOP_OUT) {
 			// 判断是否假期
-			Boolean isHoliday = holidayService.symbolIsHoliday(symbol);
+			Boolean isHoliday;
+			try (var timer = new SlowTradeStep("holiday.symbolIsHoliday", symbol)) {
+				isHoliday = holidayService.symbolIsHoliday(symbol);
+			}
 			Assert.isTrue(isHoliday, I18nUtil.language("core.holiday_not_create_order"));
 			// 判断交易时间
 			Assert.isTrue(TradeValidateUtils.tradingTimeValidate(JSON.parseObject(symbolConf.getTradeTimeConf())), I18nUtil.language("core.current_not_trade_time"));

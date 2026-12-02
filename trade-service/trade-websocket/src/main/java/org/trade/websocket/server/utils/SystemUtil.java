@@ -55,27 +55,19 @@ public class SystemUtil {
 	 * @param token
 	 * @return
 	 */
-	public static BladeUser userLoginAuth(String token) {
-		Claims claims = null;
-		String localToken = JwtUtil.getToken(String.format("%s %s", TokenConstant.BEARER, token));
-		// 获取 Token 值
-		if (StringUtil.isNotBlank(localToken)) {
-			claims = AuthUtil.parseJWT(localToken);
-		}
-		if (claims == null) {
-			return null;
-		}
-		// 转换exp（秒数） 时间，校验有效期，防止过期token
-		if (Func.toLong(claims.get("exp"), -1) < System.currentTimeMillis() / 1000) {
-			return null;
-		}
+	public record Login(BladeUser user, long expiresAtMillis) {}
 
-		BladeUser bladeUser = new BladeUser();
-		bladeUser.setTenantId(Func.toStr(claims.get(TokenConstant.TENANT_ID)));
-		bladeUser.setUserId(Func.toLong(claims.get(TokenConstant.USER_ID)));
-		bladeUser.setUserName(Func.toStr(claims.get(TokenConstant.REAL_NAME)));
-		bladeUser.setClientId(Func.toStr(claims.get(TokenConstant.CLIENT_ID)));
-		return bladeUser;
+	public static Login userLoginAuth(String token) {
+		String localToken = JwtUtil.getToken(TokenConstant.BEARER + " " + token);
+		if (StringUtil.isBlank(localToken)) return null;
+		Claims claims = AuthUtil.parseJWT(localToken);
+		if (claims == null || claims.getExpiration() == null) return null;
+		long expiresAt = claims.getExpiration().getTime();
+		if (expiresAt <= System.currentTimeMillis()) return null;
+		BladeUser user = AuthUtil.getUser(claims);
+		if (user.getUserId() == null || user.getUserId() <= 0 || StringUtil.isBlank(user.getTenantId())) return null;
+		user.setUserName(Func.toStr(claims.get(TokenConstant.REAL_NAME)));
+		return new Login(user, expiresAt);
 	}
 
 	/**

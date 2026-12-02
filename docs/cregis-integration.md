@@ -5,7 +5,7 @@ VTS 使用 Cregis WaaS 子地址模式：交易账户分配收款地址，到账
 ## 部署和配置
 
 1. 按[数据库部署说明](../deploy/database/README.md)初始化或核对支付数据库。基线已包含支付幂等凭据、地址账户绑定、回调收件箱与渠道 Token ID。确认结构后发布 trade-core、trade-payment 和管理端。
-2. 在管理端支付渠道的系统对接配置中填写项目 ID（`channelMenchantNo`）、API Key（`channelApiKey`）、项目 Base URL（`channelApiUrl`）和 Token ID（`channelTokenId`）。Base URL 从 Cregis App 的 WaaS 项目设置复制，不默认套用统一 API 域名。Nacos 的 `cregis.*` 不是业务渠道密钥来源，实际请求使用渠道表配置。
+2. 在管理端支付渠道的系统对接配置中填写项目 ID（`channelMenchantNo`）、API Key（`channelApiKey`）、项目 Base URL（`channelApiUrl`）和 Token ID（`channelTokenId`）。Base URL 从 Cregis App 的 WaaS 项目设置复制，不默认套用统一 API 域名。支付服务使用 Maven Central 的 `com.cregis:cregis-sdk-core:1.1.0`，按当前渠道创建客户端。项目 ID 使用 Cregis 分配的十进制正整数。
 3. 每条网络分别配置入金和出金渠道。渠道链标识 `channelNoValue` 使用项目支持币种中的 `chain_id`；`symbol` 由渠道关联汇率币种生成，例如 USDT。`channelNo` 是 VTS 内部渠道编码，可以是 `usdt_trc20`，不可当作 Cregis 币种标识。后台通道编号来自支付渠道字典，需确保对应字典项的 key 是项目实际 `chain_id`；不要选择合约地址或遗留占位值。
 4. 可先保存关闭状态的渠道，再用管理员鉴权访问 `GET /trade-payment/paymentApi/channelConfig/cregisCoins?id=<渠道ID>`。它只查询币种，不创建地址、不提币。入金核对 `address_coins`，出金核对 `payout_coins`，从对应项目和网络复制 `token_id`。提币请求会自动构造 `chain_id@token_id`；USDT 的 Token ID 是代币合约，不能填 USDT 字样或原生币 ID。
 5. 在 Nacos 配置公网 HTTPS 回调地址和 Cregis 实际回调源 IP。现有 `http://trade-payment:6008/...` 是容器内地址，外部供应商无法访问。项目的 API 请求 IP 白名单也要加入 VTS 服务实际出口 IP。

@@ -1,5 +1,7 @@
 package org.trade.websocket.websocketservice;
 
+import java.util.Arrays;
+import org.trade.core.feign.IAccountClient;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import lombok.extern.slf4j.Slf4j;
@@ -7,7 +9,7 @@ import org.springblade.common.dto.SymbolDepthDTO;
 import org.springblade.common.dto.SymbolPriceDTO;
 import org.springblade.core.redis.cache.BladeRedis;
 import org.springblade.core.tool.utils.Func;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springblade.common.constant.RedisKey;
 import org.trade.websocket.bo.ServerRespVO;
 import org.trade.websocket.bo.SocketData;
@@ -33,14 +35,15 @@ import org.trade.websocket.topicservice.SymbolService;
  * }
  */
 @Slf4j
+@RequiredArgsConstructor
 @Component(SocketServiceConst.WEBSOCKET_SERVICE_SUBSCRIBE)
 public class SubscribeService implements ISocketService {
 
-	@Autowired
-	private BladeRedis bladeRedis;
+	private final BladeRedis bladeRedis;
+	private final IAccountClient accountClient;
 
-	private SessionManager sessionManager = SessionManager.getInstance();
-	private SubscribeManager subscribeManager = SubscribeManager.getInstance();
+	private final SessionManager sessionManager = SessionManager.getInstance();
+	private final SubscribeManager subscribeManager = SubscribeManager.getInstance();
 
 	/**
 	 * 业务处理
@@ -58,24 +61,17 @@ public class SubscribeService implements ISocketService {
 		SubscribeBody subscribeBody = JSONObject.parseObject(JSON.toJSONString(data.getBody()), SubscribeBody.class);
 
 		// 校验topic合法性， 空值
-		if (Func.isEmpty(subscribeBody.getTopic())) {
+		if (subscribeBody == null || Func.isBlank(subscribeBody.getTopic())) {
 			// 回复客户端消息，租户错误
 			log.warn("WS Server，频道订阅[{}]，租户[{}]，用户[{}]，流水号[{}]，订阅内容为空，返回码[{}]", header.getMsgId(), header.getTenantId(), header.getUserId(), header.getFlowId(), ServerRespVO.msg_error);
 			SocketUtil.sendMessage(data.getChannel(), new ServerRespVO(header.getMsgId(), header.getFlowId(), ServerRespVO.msg_error));
 			return true;
 		}
 
-		boolean isValid = Func.toStrList(subscribeBody.getTopic()).stream().anyMatch(topic -> {
-			String[] topicArray = Func.split(topic, "/");
-			// 检查是否属于同一个租户（前面已经检查消息头租户和会话本身的一致性，此处直接从消息头获取）
-			if (topicArray.length < 2 || Func.isEmpty(header.getTenantId()) || !header.getTenantId().equals(topicArray[1])) {
-				// 主题租户是否与用户租户不匹配
-				return true;
-			}
-			return false;
-		});
-		// 存在非法订阅信息
-		if (isValid) {
+		Session session = sessionManager.findBySessionId(Session.buildId(data.getChannel()));
+		var topics = Func.toStrList(subscribeBody.getTopic());
+		if (session == null || topics.isEmpty() || !topics.stream().allMatch(topic -> allowsTopic(session, topic)
+			&& (subscribeBody.isCancel() || canSubscribeAccount(session, topic)))) {
 			log.error("WS Server，频道订阅[{}]，租户[{}]，用户[{}]，流水号[{}]，订阅内容非法，返回码[{}]", header.getMsgId(), header.getTenantId(), header.getUserId(), header.getFlowId(), ServerRespVO.subscribe_tenant_error);
 			SocketUtil.sendMessage(data.getChannel(), new ServerRespVO(header.getMsgId(), header.getFlowId(), ServerRespVO.subscribe_tenant_error));
 			return true;
@@ -83,8 +79,7 @@ public class SubscribeService implements ISocketService {
 
 		// TODO 验证行情源代码和品种是否存在
 
-		// 获取到session 会话信息
-		Session session = sessionManager.findBySessionId(Session.buildId(data.getChannel()));
+		if (!data.getChannel().isActive()) return false;
 		if (subscribeBody.isCancel()) { // 取消订阅
 			subscribeManager.removeTopic(subscribeBody.getTopic(), session);
 		} else { // 订阅
@@ -95,12 +90,51 @@ public class SubscribeService implements ISocketService {
 		SocketUtil.sendMessage(data.getChannel(), new ServerRespVO(header.getMsgId(), header.getFlowId(), ServerRespVO.success));
 
 		// 返回最后一次的信息
-		String[] subscribeSplit = subscribeBody.getTopic().split(",");
-		for (String subscribeTopic : subscribeSplit) {
+		if (subscribeBody.isCancel()) return true;
+		for (String subscribeTopic : topics) {
 			returnLastInfo(data, subscribeTopic, header);
 		}
 
 		return true;
+	}
+
+	static boolean allowsTopic(Session session, String topic) {
+		String[] parts = topic.split("/", -1);
+		if (parts.length < 3 || !parts[0].isEmpty() || !parts[1].equals(session.getTenantId())) return false;
+		return switch (parts[2]) {
+			case "symbol", "depth" -> parts.length == 5 && !parts[3].isBlank() && !parts[4].isBlank();
+			case "public" -> parts.length == 4 && "1".equals(parts[3]);
+			case "monitor", "big-screen" -> parts.length == 3 && session.canMonitorTenant();
+			case "role" -> hasMembership(session, parts, session.getRoleIds());
+			case "dept" -> hasMembership(session, parts, session.getDeptIds());
+			case "post" -> hasMembership(session, parts, session.getPostIds());
+			case "user", "msg" -> session.isAuthenticated() && parts.length == 4 && parts[3].equals(session.getUserId());
+			default -> session.isAuthenticated();
+		};
+	}
+
+	private static boolean hasMembership(Session session, String[] parts, String assigned) {
+		return session.isAuthenticated() && parts.length == 4 && !parts[3].isBlank() && assigned != null
+			&& Arrays.asList(assigned.split(",")).contains(parts[3]);
+	}
+
+	private boolean canSubscribeAccount(Session session, String topic) {
+		String[] parts = topic.split("/", -1);
+		if (!"trade".equals(parts[2])) return true;
+		if (parts.length != 4) return false;
+		String authorization = SocketUtil.accountAuthorization(session.getChannel());
+		if (authorization == null) return false;
+		try {
+			long accountId = Long.parseLong(parts[3]);
+			if (accountId <= 0) return false;
+			var allowed = accountClient.canViewAccount(accountId, authorization);
+			return allowed != null && allowed.isSuccess() && Boolean.TRUE.equals(allowed.getData());
+		} catch (NumberFormatException invalidId) {
+			return false;
+		} catch (RuntimeException unavailable) {
+			log.warn("交易账户订阅鉴权暂不可用 type={}", unavailable.getClass().getSimpleName());
+			return false;
+		}
 	}
 
 	/**

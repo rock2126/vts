@@ -35,7 +35,11 @@ class SymbolKlineHistoryTest {
             SymbolKlineSearchVO query = invocation.getArgument(0);
             assertTrue(query.isBrokerConfirmed());
             assertEquals(2, query.getSize());
-            return List.of((start + day) + ",1,3,1,2," + (start + day), complete + "," + (start + day));
+            if (query.getKlineTime() == null) {
+                return List.of((start + 2 * day) + ",1,3,1,2,0", (start + day) + ",1,3,1,2,0");
+            }
+            assertEquals(start + day, query.getKlineTime());
+            return List.of(complete + "," + (start + day));
         });
         assertEquals(List.of(complete), service.queryKlineHistory("EURUSD", "1day", null, 1, null, null));
     }

@@ -32,6 +32,7 @@ import org.trade.core.enums.*;
 import org.trade.core.mapper.OrdersMapper;
 import org.trade.core.service.*;
 import org.trade.core.serviceUtils.*;
+import org.trade.core.utils.SlowTradeStep;
 import org.trade.core.vo.TradeRecordCountVO;
 import org.trade.core.vo.page.BagOrderPageVO;
 import org.trade.core.vo.page.OrdersPageVO;
@@ -659,7 +660,10 @@ public class TradeServiceImpl implements ITradeService {
 				bagOrderQW.eq("mode", tradeRecordsCreateDTO.getMode().getCode());
 				bagOrderQW.eq("margin_type", tradeRecordsCreateDTO.getMarginType().getCode());
 				bagOrderQW.eq("status", BagOrderStatus.BAG.getCode());
-				List<BagOrderEntity> bagOrderList = bagOrderService.list(bagOrderQW);
+				List<BagOrderEntity> bagOrderList;
+				try (var timer = new SlowTradeStep("position.nettingLookup", tradeRecordsCreateDTO.getSymbol())) {
+					bagOrderList = bagOrderService.list(bagOrderQW);
+				}
 				if (bagOrderList != null && bagOrderList.size() > 0)
 					bagOrder = bagOrderList.get(0);
 			}
@@ -911,7 +915,9 @@ public class TradeServiceImpl implements ITradeService {
 
 		// TODO 统一存储 加事务
 		ITradeService tradeService = SpringUtil.getBean(ITradeService.class);
-		tradeService.saveTradeDataTr(order, bagOrder, tradeRecordsUpdateList, account, moneyRecordsList);
+		try (var timer = new SlowTradeStep("trade.saveTradeDataTr", order.getSymbol())) {
+			tradeService.saveTradeDataTr(order, bagOrder, tradeRecordsUpdateList, account, moneyRecordsList);
+		}
 
 		// 7、其他操作
 		tradeService.orderFinishUpdate(order, symbolMarginExchangeRate);

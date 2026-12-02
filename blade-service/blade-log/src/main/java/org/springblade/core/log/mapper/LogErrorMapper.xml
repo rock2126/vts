@@ -29,28 +29,28 @@
         select * from blade_log_error
         where 1 = 1
         <if test="logSearchVO.serviceId != null and logSearchVO.serviceId != ''">
-            and service_id like '%${logSearchVO.serviceId}%'
+            and service_id LIKE CONCAT('%', #{logSearchVO.serviceId}, '%')
         </if>
         <if test="logSearchVO.serverHost != null and logSearchVO.serverHost != ''">
-            and server_host like '%${logSearchVO.serverHost}%'
+            and server_host LIKE CONCAT('%', #{logSearchVO.serverHost}, '%')
         </if>
         <if test="logSearchVO.serverIp != null and logSearchVO.serverIp != ''">
-            and server_ip like '%${logSearchVO.serverIp}%'
+            and server_ip LIKE CONCAT('%', #{logSearchVO.serverIp}, '%')
         </if>
         <if test="logSearchVO.type != null and logSearchVO.type != ''">
-            and type like '%${logSearchVO.type}%'
+            and type LIKE CONCAT('%', #{logSearchVO.type}, '%')
         </if>
         <if test="logSearchVO.title != null and logSearchVO.title != ''">
-            and title like '%${logSearchVO.title}%'
+            and title LIKE CONCAT('%', #{logSearchVO.title}, '%')
         </if>
         <if test="logSearchVO.requestUri != null and logSearchVO.requestUri != ''">
-            and request_uri like '%${logSearchVO.requestUri}%'
+            and request_uri LIKE CONCAT('%', #{logSearchVO.requestUri}, '%')
         </if>
         <if test="logSearchVO.client != null and logSearchVO.client != ''">
-            and client like '%${logSearchVO.client}%'
+            and client LIKE CONCAT('%', #{logSearchVO.client}, '%')
         </if>
         <if test="logSearchVO.createBy != null and logSearchVO.createBy != ''">
-            and create_by like '%${logSearchVO.createBy}%'
+            and create_by LIKE CONCAT('%', #{logSearchVO.createBy}, '%')
         </if>
         <if test="logSearchVO.startTime != null and logSearchVO.endTime != null">
             and create_time between #{logSearchVO.startTime} and #{logSearchVO.endTime}

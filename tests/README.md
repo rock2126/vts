@@ -55,7 +55,7 @@ tests/
 └── utils/                     # 共享工具（所有层均可使用）
     ├── assertions.py          # BladeX R<T> 断言工具
     ├── captcha.py             # 从 Redis 读取验证码
-    └── http_client.py         # VTSSession（预鉴权 + 自动重试）
+    └── http_client.py         # VTSSession（预鉴权 + GET 网络错误重试）
 ```
 
 ---
@@ -203,7 +203,7 @@ pytest -m "not integration and not fuzz"
 | `captcha_pair` | function | `(captcha_key, captcha_code)` 每次新鲜验证码 |
 | `access_token` | session | OAuth2 `access_token` 字符串 |
 | `auth_headers` | session | 预填鉴权头（`Blade-Auth` + `Authorization`） |
-| `client` | session | `VTSSession` 实例，预注入鉴权头 + 自动重试 |
+| `client` | session | `VTSSession` 实例，预注入鉴权头 + GET 网络错误重试 |
 | `mock_response` | function | unit/ 用 mock 响应（200 + code=200） |
 | `mock_fail_response` | function | unit/ 用 mock 失败响应（code=400） |
 | `mock_page_response` | function | unit/ 用 mock 分页响应 |

@@ -1,5 +1,6 @@
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.springblade.core.test.BladeBootTest;
 import org.springblade.core.tool.jackson.JsonUtil;
 import org.springblade.plugin.email.EmailApplication;
@@ -17,6 +18,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * @author Ricky
  * @since 2021/6/3 10:41
  */
+@EnabledIfSystemProperty(named = "vts.delivery.integration", matches = "true")
 @SpringBootTest(classes = EmailApplication.class)
 @BladeBootTest(appName = "blade-email", profile = "dev", enableLoader = true)
 public class DemoTest {

@@ -16,7 +16,6 @@
         <java.version>17</java.version>
         <maven.plugin.version>3.14.1</maven.plugin.version>
         <maven.flatten.version>1.7.3</maven.flatten.version>
-        <latest.version>3.0.0</latest.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <!-- Docker仓库服务配置 -->

@@ -18,9 +18,10 @@ import org.trade.websocket.server.session.Session;
 import org.trade.websocket.server.session.SessionManager;
 import org.trade.websocket.server.session.SubscribeManager;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
+import io.netty.util.AttributeKey;
 import java.util.stream.Collectors;
 
 import static org.trade.websocket.constant.AppConst.MESSAGE_ID_FORBID_MORE_CLIENT_CONNECTION;
@@ -28,17 +29,25 @@ import static org.trade.websocket.constant.AppConst.MESSAGE_ID_FORBID_MORE_CLIEN
 @Slf4j
 public class SocketUtil {
 
+	// 保存在本地连接属性，不进入会话 DTO、日志或持久化。
+	private static final AttributeKey<String> ACCOUNT_AUTH = AttributeKey.valueOf(SocketUtil.class, "accountAuth");
+	private static final AttributeKey<Session> PENDING_SESSION = AttributeKey.valueOf(SocketUtil.class, "pendingHandshake");
+
+	public static String accountAuthorization(Channel channel) {
+		return channel.attr(ACCOUNT_AUTH).get();
+	}
+
 	/**
 	 * session 管理
 	 */
-	private static SessionManager sessionManager = SessionManager.getInstance();
+	private static final SessionManager sessionManager = SessionManager.getInstance();
 	private static final org.trade.websocket.server.session.SharedTopicSubscriptions personalTopics =
 		new org.trade.websocket.server.session.SharedTopicSubscriptions(MqttUtil::addListenTopic, MqttUtil::removeListenTopic);
 
 	/**
 	 * 订阅管理
 	 */
-	private static SubscribeManager subscribeManager = SubscribeManager.getInstance();
+	private static final SubscribeManager subscribeManager = SubscribeManager.getInstance();
 
 	/**
 	 * 转换cookie参数
@@ -47,18 +56,8 @@ public class SocketUtil {
 	 * @param paramMap
 	 */
 	public static void translateParamsByCookie(String cookies, Map<String, String> paramMap) {
-		if (Func.isNotEmpty(cookies)) {
-			String[] cookieArray = cookies.split(";");
-			if (null != cookieArray && cookieArray.length > 1) {
-				Arrays.stream(cookieArray).forEach(item -> {
-					int equalsIndex = item.indexOf("=");
-					// 空value不记录，等号下标+1与本段长度一致，则说明value为空
-					if (equalsIndex + 1 == item.length()) {
-						return;
-					}
-					paramMap.put(item.substring(0, equalsIndex), item.substring(equalsIndex + 1));
-				});
-			}
+		if (cookies != null) {
+			for (String cookie : cookies.split(";")) addParameter(cookie.trim(), paramMap);
 		}
 	}
 
@@ -69,19 +68,16 @@ public class SocketUtil {
 	 * @param paramMap
 	 */
 	public static void translateParamsByUri(String uri, Map<String, String> paramMap) {
-		if (Func.isNotEmpty(uri) && uri.contains("/") && uri.contains("?")) {
-			String[] uriArray = uri.split("\\?");
-			if (null != uriArray && uriArray.length > 1) {
-				String[] paramsArray = uriArray[1].split("&");
-				Arrays.stream(paramsArray).forEach(item -> {
-					int equalsIndex = item.indexOf("=");
-					// 空value不记录，等号下标+1与本段长度一致，则说明value为空
-					if (equalsIndex + 1 == item.length()) {
-						return;
-					}
-					paramMap.put(item.substring(0, equalsIndex), item.substring(equalsIndex + 1));
-				});
-			}
+		if (uri == null) return;
+		int query = uri.indexOf('?');
+		if (query < 0) return;
+		for (String field : uri.substring(query + 1).split("&")) addParameter(field, paramMap);
+	}
+
+	private static void addParameter(String field, Map<String, String> parameters) {
+		int separator = field.indexOf('=');
+		if (separator > 0 && separator < field.length() - 1) {
+			parameters.put(field.substring(0, separator), field.substring(separator + 1));
 		}
 	}
 
@@ -108,19 +104,22 @@ public class SocketUtil {
 	 * @param channel
 	 */
 	public static void clientConnection(Channel channel) {
-		// 已经经过鉴权，此处不可能为空
-		Session session = sessionManager.findBySessionId(Session.buildId(channel));
-		if (Func.isEmpty(session) || Func.isAnyBlank(session.getUserId(), session.getTenantId())) {
-			log.debug("WS Server，客户端[{}]，无效连接，未鉴权或鉴权失败！", Session.buildId(channel));
-			return;
-		}
-
+		Session session = channel.attr(PENDING_SESSION).getAndSet(null);
+		if (session == null || !channel.isActive()) return;
 		String tenantId = session.getTenantId();
 		String userId = session.getUserId();
+		boolean singleDevice = session.isAuthenticated() && SystemUtil.isForbidMoreClientConnection(tenantId);
+		List<Session> previous = sessionManager.registerConnection(session, singleDevice);
+		if (!session.isAuthenticated()) return;
+		for (Session old : previous) {
+			var header = new SocketHeader(Func.toStr(System.currentTimeMillis()), MESSAGE_ID_FORBID_MORE_CLIENT_CONNECTION, tenantId, userId);
+			sendTextMessage(old.getChannel(), JsonUtil.toJson(new SocketData(header, null)))
+				.addListener(io.netty.channel.ChannelFutureListener.CLOSE);
+		}
 
 		personalTopics.acquire(Func.toStr(session.getAttribute(SessionKey.InboundTopic_P2P)), session.getId());
 		// 查询会话数量
-		List<Session> sessionList = sessionManager.findByTenantUserId(userId);
+		List<Session> sessionList = sessionManager.findByTenantUserId(tenantId, userId);
 		int sessionNum = Func.isEmpty(sessionList) ? 0 : sessionList.size();
 		log.debug("WS Server， 客户端[{}]连接，用户[{}-{}]连接成功，当前连接数量[{}]", session.getId(), tenantId, userId, sessionNum);
 		// 更新用户会话连接信息
@@ -137,7 +136,7 @@ public class SocketUtil {
 	 * @param sessionId
 	 */
 	public static void clientDisConnection(String sessionId) {
-		Session session = sessionManager.findBySessionId(sessionId);
+		Session session = sessionManager.removeBySessionId(sessionId);
 		if (Func.isEmpty(session)) {
 			return;
 		}
@@ -146,16 +145,21 @@ public class SocketUtil {
 
 		// 按完整主题和会话计数，多个标签页或同账号连接不会重复订阅、提前取消。
 		String inboundTopicP2P = Func.toStr(session.getAttribute(SessionKey.InboundTopic_P2P));
-		personalTopics.release(inboundTopicP2P, session.getId());
+		try {
+			personalTopics.release(inboundTopicP2P, session.getId());
+		} catch (RuntimeException failure) {
+			log.warn("释放会话订阅失败 session={}", sessionId, failure);
+		}
 
 		// 关闭远程长连接
 		if (Func.isNotEmpty(session.getChannel())) {
 			session.getChannel().close();
 		}
-		sessionManager.removeBySessionId(sessionId);
+
+		if (!session.isAuthenticated()) return;
 
 		// 查询会话数量
-		List<Session> sessionList = sessionManager.findByTenantUserId(session.getUserId());
+		List<Session> sessionList = sessionManager.findByTenantUserId(session.getTenantId(), session.getUserId());
 		int sessionNum = Func.isEmpty(sessionList) ? 0 : sessionList.size();
 		log.debug("WS Server， 客户端[{}]，用户[{}-{}]离线，当前连接数量[{}]", session.getId(), session.getUserId(), session.getTenantId(), sessionNum);
 
@@ -177,13 +181,17 @@ public class SocketUtil {
 		String sessionId = Session.buildId(channel);
 
 		// 设置游客
-		BladeUser user = null;
-		if (token!=null && token.trim().equals("visitor")) {
+		boolean guest = token != null && "visitor".equals(token.trim());
+		BladeUser user;
+		SystemUtil.Login login = null;
+		if (guest) {
 			user = new BladeUser();
 			user.setTenantId("000000");
 			user.setUserId(123456789L);
-		} else
-			user = SystemUtil.userLoginAuth(token);
+		} else {
+			login = SystemUtil.userLoginAuth(token);
+			user = login == null ? null : login.user();
+		}
 
 		if (Func.isEmpty(user)) { // 鉴权失败
 			log.warn("WS Server， 客户端[{}]，终端鉴权，鉴权失败，未获取到有效用户！", sessionId);
@@ -192,35 +200,31 @@ public class SocketUtil {
 		String userId = Func.toStr(user.getUserId());
 		String tenantId = user.getTenantId();
 
-		// 判断当前用户是否存在连接，是否允许同用户多终端连接，不允许时则断开老连接
-		if (SystemUtil.isForbidMoreClientConnection(user.getTenantId())) {
-			List<Session> currentUserSession = sessionManager.findByTenantUserId(userId);
-			if (Func.isNotEmpty(currentUserSession)) {
-				// 发送多终端连接禁止消息，断开老连接
-				currentUserSession.forEach(session -> {
-					sendMessage(session.getChannel(), new SocketData(
-							new SocketHeader(Func.toStr(System.currentTimeMillis()), MESSAGE_ID_FORBID_MORE_CLIENT_CONNECTION, tenantId, userId)
-							, null));
-					clientDisConnection(session.getId());
-				});
-			}
-		}
-
-
-		Session session = sessionManager.findBySessionId(Session.buildId(channel));
-		if (Func.isEmpty(session)) {
-			session = Session.buildSession(channel);
-		}
-
+		Session session = Session.buildSession(channel);
 		// 设置 session 属性
 		session.setTenantId(user.getTenantId());
 		session.setUserId(userId);
-		session.setAuthenticated(true);
+		session.setAuthenticated(!guest);
+		session.setRoleIds(user.getRoleId());
+		session.setRoleNames(user.getRoleName());
+		session.setDeptIds(user.getDeptId());
+		session.setPostIds(user.getPostId());
+		if (login != null) {
+			channel.attr(ACCOUNT_AUTH).set("bearer " + token);
+			var expiry = channel.eventLoop().schedule(() -> { channel.close(); },
+				login.expiresAtMillis() - System.currentTimeMillis(), TimeUnit.MILLISECONDS);
+			channel.closeFuture().addListener(closed -> {
+				channel.attr(ACCOUNT_AUTH).set(null);
+				expiry.cancel(false);
+			});
+		}
 		session.setAttribute(SessionKey.UserName, user.getUserName());
 		// 个人p2p频道，以{租户_userid}组合主题
-		session.setAttribute(SessionKey.InboundTopic_P2P, MqttUtil.getRealTopic(TopicServiceConst.TOPIC_P2P, String.format("%s_%s", user.getTenantId(), userId)));
+		if (!guest) {
+			session.setAttribute(SessionKey.InboundTopic_P2P, MqttUtil.getRealTopic(TopicServiceConst.TOPIC_P2P, tenantId + "_" + userId));
+		}
 
-		sessionManager.put(session.getId(), session);
+		channel.attr(PENDING_SESSION).set(session);
 		log.info("WS Server， 客户端[{}]，终端鉴权，鉴权成功，当前用户[{}-{}]", sessionId, user.getTenantId(), userId);
 		return user;
 	}
@@ -232,9 +236,6 @@ public class SocketUtil {
 	 * @param data
 	 */
 	public static void sendMessage(Channel channel, Object data) {
-		if (log.isDebugEnabled()) {
-			log.debug("WS Server，客户端[{}]，消息发送，消息内容[{}]", Session.buildId(channel), Func.toJson(data));
-		}
 		sendTextMessage(channel, JsonUtil.toJson(data));
 	}
 
@@ -256,9 +257,9 @@ public class SocketUtil {
 	 * @param userId
 	 */
 	public static boolean sendMessageToUser(String tenantId, String userId, Object data) {
-		log.debug("WS Server，消息发送，接收人[{}-{}]，消息内容[{}]", tenantId, userId, Func.toJson(data));
+		log.debug("WS Server，消息发送，接收人[{}-{}]", tenantId, userId);
 		// 查询用户session
-		List<Session> sessionList = sessionManager.findByTenantUserId(userId);
+		List<Session> sessionList = sessionManager.findByTenantUserId(tenantId, userId);
 		if (Func.isEmpty(sessionList)) {
 			return false;
 		}
@@ -311,10 +312,13 @@ public class SocketUtil {
 	 * @return
 	 */
 	public static boolean sendMessageBySessionId(List<String> sessionIds, Object data) {
-		sessionIds.stream().forEach(sessionId -> {
+		if (sessionIds == null || sessionIds.isEmpty()) return true;
+		String json = JsonUtil.toJson(data);
+		sessionIds.forEach(sessionId -> {
 			Session session = sessionManager.findBySessionId(sessionId);
-			log.debug("发送消息至用户[{}]，租户[{}]，data={}", session.getUserId(), session.getTenantId(), data);
-			sendMessage(session.getChannel(), data);
+			if (session != null && session.getChannel().isActive()) {
+				sendTextMessage(session.getChannel(), json);
+			}
 		});
 		return true;
 	}

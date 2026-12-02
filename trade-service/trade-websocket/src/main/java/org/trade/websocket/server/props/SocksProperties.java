@@ -39,6 +39,9 @@ public class SocksProperties {
 	 */
 	private String workGroupNum;
 
+	private int handlerThreads = 8;
+	private int handlerQueueCapacity = 1024;
+
 	/**
 	 * 连接URI地址
 	 */

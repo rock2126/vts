@@ -3,7 +3,7 @@ VTS HTTP 会话客户端。
 
 封装 requests.Session 并提供：
   - 统一注入 Blade-Auth 鉴权头
-  - 网络层自动重试（ConnectionError / Timeout，最多 3 次）
+  - GET 网络错误最多尝试 3 次，写请求只发送一次
   - 简洁的 get/post 快捷方法
 
 用法示例（在测试中通过 `client` fixture 使用）：
@@ -19,7 +19,7 @@ import requests
 
 from tests.config import GATEWAY_URL, HTTP_TIMEOUT
 
-_MAX_RETRIES = 3
+_MAX_READ_ATTEMPTS = 3
 _RETRY_DELAY = 1.0  # seconds between retries
 _RETRIABLE_EXC = (requests.ConnectionError, requests.Timeout)
 
@@ -30,7 +30,7 @@ class VTSSession:
 
     - base_url: 请求基础 URL，默认 GATEWAY_URL
     - auth_headers: 注入到每次请求的鉴权头
-    - 失败自动重试（仅针对网络级错误，不重试 4xx/5xx）
+    - 仅对 GET 的网络级错误重试
     """
 
     def __init__(
@@ -44,6 +44,12 @@ class VTSSession:
         self._session = requests.Session()
         if auth_headers:
             self._session.headers.update(auth_headers)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        self._session.close()
 
     # ── 公共接口 ─────────────────────────────────────────────
 
@@ -69,13 +75,10 @@ class VTSSession:
         url = f"{self.base_url}/{path.lstrip('/')}"
         kwargs.setdefault("timeout", self.timeout)
 
-        last_exc: Optional[Exception] = None
-        for attempt in range(_MAX_RETRIES):
+        attempts = _MAX_READ_ATTEMPTS if method == "GET" else 1
+        for _ in range(attempts - 1):
             try:
                 return self._session.request(method, url, **kwargs)
-            except _RETRIABLE_EXC as exc:
-                last_exc = exc
-                if attempt < _MAX_RETRIES - 1:
-                    time.sleep(_RETRY_DELAY)
-
-        raise last_exc  # type: ignore[misc]
+            except _RETRIABLE_EXC:
+                time.sleep(_RETRY_DELAY)
+        return self._session.request(method, url, **kwargs)

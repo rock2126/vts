@@ -131,7 +131,7 @@ const Tradingview = () => {
 
     // @fix 主题切换没有生效
     if (params.bgGradientStartColor) {
-      localStorage.clear()
+      STORAGE_REMOVE_CHART_PROPS()
     }
 
     const widgetOptions = getWidgetOpts(params, chartContainerRef.current, datafeedParams)
@@ -273,8 +273,7 @@ const Tradingview = () => {
 
     return () => {
       tvWidget.remove()
-      // 取消事件订阅
-      mitt.off('symbol_change')
+      widgetOptions.datafeed.dispose()
     }
   }, [router.query])
 

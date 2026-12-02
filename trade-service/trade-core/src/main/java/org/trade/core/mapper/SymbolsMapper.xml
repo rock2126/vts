@@ -68,10 +68,10 @@
         left join trade_symbol_conf as sc on s.symbol_conf_id = sc.id
         where s.is_deleted = 0
         <if test="symbolsSearchVO.symbolGroupId != null">
-            and s.symbol_group_id like '%${symbolsSearchVO.symbolGroupId}%'
+            and s.symbol_group_id LIKE CONCAT('%', #{symbolsSearchVO.symbolGroupId}, '%')
         </if>
         <if test="symbolsSearchVO.symbol != null">
-            -- and s.symbol like '%${symbolsSearchVO.symbol}%'
+
             and LOWER(s.symbol) LIKE CONCAT('%', LOWER(#{symbolsSearchVO.symbol}), '%')
         </if>
         <if test="symbolsSearchVO.calculationType != null">
@@ -81,7 +81,7 @@
             and s.status = #{symbolsSearchVO.status}
         </if>
         <if test="symbolsSearchVO.remark != null">
-            and s.remark like '%${symbolsSearchVO.remark}%'
+            and s.remark LIKE CONCAT('%', #{symbolsSearchVO.remark}, '%')
         </if>
     </select>
 

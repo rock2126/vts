@@ -77,8 +77,8 @@
 
         <dependency>
             <groupId>com.cregis</groupId>
-            <artifactId>cregis-sdk-spring-boot-starter</artifactId>
-            <version>${latest.version}</version>
+            <artifactId>cregis-sdk-core</artifactId>
+            <version>1.1.0</version>
         </dependency>
         <!--Job-->
         <dependency>

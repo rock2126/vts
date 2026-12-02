@@ -164,7 +164,7 @@ export function covertProfit(positionItem: Order.BgaOrderPageListItem, opts?: IO
   const isForeign = symbolConf?.calculationType === 'FOREIGN_CURRENCY' // 外汇
 
   // @ts-ignore
-  const digits = symbolConf?.symbolDecimal || 2 // 小数位
+  const digits = symbolConf?.symbolDecimal ?? 2 // 小数位
 
   // 浮动盈亏  (买入价-卖出价) x 合约单位 x 交易手数
   let profit =
@@ -530,7 +530,7 @@ export function getCurrentQuote(currentSymbolName?: string | IOptions) {
 
   // 获取行情价格精度
   const quoteDigits = currentQuote?.priceData?.buy ? getPrecisionByNumber(currentQuote?.priceData?.buy) : 2
-  const digits = opts?.useQuoteDigits ? quoteDigits : opts?.digits || Number(currentSymbol?.symbolDecimal || 2) // 小数位，默认2
+  const digits = opts?.useQuoteDigits ? quoteDigits : opts?.digits ?? Number(currentSymbol?.symbolDecimal ?? 2) // 小数位，默认2
   let ask = toFixed(Number(currentQuote?.priceData?.sell || symbolNewPrice?.sell || 0), digits, false) // ask是买价，切记ask买价一般都比bid卖价高
   let bid = toFixed(Number(currentQuote?.priceData?.buy || symbolNewPrice?.buy || 0), digits, false) // bid是卖价
   const open = Number(symbolNewTicker?.open || 0) // 开盘价

@@ -8,6 +8,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
 
 import SelectSuffixIcon from '@/components/Base/SelectSuffixIcon'
+import { DEFAULT_AVATAR } from '@/constants'
 import useAuthenticator from '@/hooks/useAuthenticator'
 import { onLogout, push } from '@/utils/navigator'
 
@@ -118,6 +119,7 @@ export const AvatarDropdown: React.FC<GlobalHeaderRightProps> = ({ menu, childre
 
   const { currentUser, menuButtons } = initialState
   const userId = currentUser?.user_id
+  const avatarSrc = currentUser?.imgUrl && currentUser.imgUrl !== '/img/default-avatar.png' ? currentUser.imgUrl : DEFAULT_AVATAR
 
   // if (!currentUser || !currentUser.user_name) {
   //   return loading
@@ -196,7 +198,7 @@ export const AvatarDropdown: React.FC<GlobalHeaderRightProps> = ({ menu, childre
         }}
       >
         <button type="button" className="crm-account-trigger">
-          <img alt="" src={currentUser?.imgUrl || '/img/default-avatar.png'} className="crm-account-avatar" />
+          <img alt="" src={avatarSrc} className="crm-account-avatar" />
           <AvatarName />
           <SelectSuffixIcon style={{ width: 14, height: 14, flexShrink: 0 }} />
         </button>

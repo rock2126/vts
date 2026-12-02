@@ -1056,7 +1056,7 @@ export function getCurrentQuote(currentSymbolName?: string) {
   const prepaymentConf = currentSymbol?.symbolConf?.prepaymentConf // 当前品种预付款配置
   const consize = symbolConf?.contractSize || 1 // 合约单位
 
-  const digits = Number(currentSymbol?.symbolDecimal || 2) // 小数位，默认2
+  const digits = Number(currentSymbol?.symbolDecimal ?? 2) // 小数位，默认2
   let ask = Number(currentQuote?.priceData?.sell || 0) // ask是买价，切记ask买价一般都比bid卖价高
   let bid = Number(currentQuote?.priceData?.buy || 0) // bid是卖价
 

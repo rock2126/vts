@@ -1,5 +1,7 @@
 package org.trade.core.feign;
 
+import org.springblade.core.launch.constant.TokenConstant;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springblade.common.constant.AppNameConstant;
 import org.springblade.core.tool.api.R;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -33,6 +35,11 @@ public interface IAccountClient {
 	 * 接口前缀
 	 */
 	String API_PREFIX = "/coreFeign/account";
+
+	/** 使用连接所属用户的凭据，复用交易服务的账户访问权限。 */
+	@GetMapping(API_PREFIX + "/canViewAccount")
+	R<Boolean> canViewAccount(@RequestParam("accountId") Long accountId,
+		@RequestHeader(TokenConstant.AUTH_HEADER) String authorization);
 
 	/**
 	 * 支付账户金额

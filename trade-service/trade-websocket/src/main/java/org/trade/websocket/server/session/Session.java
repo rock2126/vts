@@ -2,6 +2,8 @@ package org.trade.websocket.server.session;
 
 import io.netty.channel.Channel;
 import lombok.Data;
+import org.springblade.core.tool.constant.RoleConstant;
+import java.util.Arrays;
 
 import java.util.Collection;
 import java.util.List;
@@ -27,6 +29,19 @@ public class Session {
 	 * 终端手机号
 	 */
 	private String userId;
+	private String roleIds;
+	private String roleNames;
+
+	public boolean hasRole(String role) {
+		return isAuthenticated && roleNames != null && Arrays.asList(roleNames.split(",")).contains(role);
+	}
+
+	public boolean canMonitorTenant() {
+		return hasRole(RoleConstant.ADMINISTRATOR) || hasRole(RoleConstant.ADMIN);
+	}
+
+	private String deptIds;
+	private String postIds;
 
 	/**
 	 * 是否需要鉴权
@@ -46,7 +61,7 @@ public class Session {
 	/**
 	 * 最后活动时间
 	 */
-	private long lastCommunicateTimeStamp = 0l;
+	private volatile long lastCommunicateTimeStamp;
 
 	/**
 	 * 业务属性

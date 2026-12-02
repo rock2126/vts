@@ -82,7 +82,7 @@
             and (FIND_IN_SET(c.client_group_id, (select m.client_group from crm_manager m where m.id = #{operationId})) or c.id = #{operationId})
         </if>
         <if test="accountSearch.name != null">
-            and a.name like '%${accountSearch.name}%'
+            and a.name LIKE CONCAT('%', #{accountSearch.name}, '%')
         </if>
         <if test="accountSearch.accountId != null">
             and a.id = #{accountSearch.accountId}
@@ -94,7 +94,7 @@
             and a.client_id = #{accountSearch.clientId}
         </if>
         <if test="accountSearch.clientAccount != null">
-            and u.account like '%${accountSearch.clientAccount}%'
+            and u.account LIKE CONCAT('%', #{accountSearch.clientAccount}, '%')
         </if>
         <if test="accountSearch.orderMode != null">
             and a.order_mode = #{accountSearch.orderMode}

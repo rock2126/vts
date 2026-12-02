@@ -49,11 +49,11 @@
         <if test="klineType != null and klineType != ''">
             and kline_type = #{klineType}
         </if>
-        <if test="klineTime != null and klineTime != ''">
+        <if test="klineTime != null">
             and kline_time &lt; #{klineTime}
         </if>
-        <if test="startKlineTime != null and startKlineTime != ''
-                and endKlineTime != null and endKlineTime != ''">
+        <if test="startKlineTime != null
+                and endKlineTime != null">
             and kline_time between #{startKlineTime} and #{endKlineTime}
         </if>
         order by kline_time desc limit #{size}

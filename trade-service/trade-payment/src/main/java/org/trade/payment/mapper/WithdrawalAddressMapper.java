@@ -44,4 +44,8 @@ public interface WithdrawalAddressMapper extends BaseMapper<WithdrawalAddressEnt
 	 */
 	List<WithdrawalAddressExcel> exportWithdrawalAddress(@Param("ew") Wrapper<WithdrawalAddressEntity> queryWrapper);
 
+
+	int updateOwnedRemark(@Param("id") Long id, @Param("userId") Long userId, @Param("remark") String remark);
+
+	int deleteOwned(@Param("id") Long id, @Param("userId") Long userId);
 }

@@ -63,7 +63,8 @@ public class MonitorService implements ISocketService {
 		MonitorDataBody body = JSONObject.parseObject(JSON.toJSONString(data.getBody()), MonitorDataBody.class);
 		Session session = sessionManager.findBySessionId(Session.buildId(data.getChannel()));
 		// 非管理租户一律只能订阅自身租户（直接修正自身）
-		String tenantId = session.getTenantId().equals(BladeConstant.ADMIN_TENANT_ID) ? Func.toStr(body.getTenantId(), session.getTenantId()) : session.getTenantId();
+		String tenantId = session.getTenantId().equals(BladeConstant.ADMIN_TENANT_ID)
+			&& session.hasRole(org.springblade.core.tool.constant.RoleConstant.ADMINISTRATOR) ? Func.toStr(body.getTenantId(), session.getTenantId()) : session.getTenantId();
 		// 监控哪个租户的数据
 		String monitorReportCacheKey = tenantId.concat(":").concat(CACHE_KEY_TENANT_MONITOR_REPORT);
 

@@ -23,9 +23,8 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.cregis.core.client.CregisClient;
+import org.trade.payment.service.CregisClientFactory;
 import com.cregis.core.model.AddressLegal;
-import com.cregis.core.model.Payout;
 import com.cregis.core.model.Result;
 import io.jsonwebtoken.lang.Assert;
 import lombok.extern.slf4j.Slf4j;
@@ -99,7 +98,7 @@ import java.util.stream.Collectors;
 public class WithdrawalOrderServiceImpl extends ServiceImpl<WithdrawalOrderMapper, WithdrawalOrderEntity> implements IWithdrawalOrderService {
 
 	@Autowired
-	private CregisClient cregisClient;
+	private CregisClientFactory cregisClients;
 
 	@Resource
 	private org.trade.payment.service.WithdrawalDraftService withdrawalDraftService;
@@ -180,7 +179,7 @@ public class WithdrawalOrderServiceImpl extends ServiceImpl<WithdrawalOrderMappe
 		passwordSubmitVO.setUserId(AuthUtil.getUserId());
 		passwordSubmitVO.setPassword(withdrawalOrderAddDTO.getPassword());
 		R<Boolean> r = userClient.validatePassword(passwordSubmitVO);
-		Assert.isTrue(r.getData(), I18nUtil.language("payment.password_error"));
+		Assert.isTrue(r != null && r.isSuccess() && Boolean.TRUE.equals(r.getData()), I18nUtil.language("payment.password_error"));
 		//获取渠道信息
 		ChannelConfigEntity channelConfigEntity = channelConfigService.getById(withdrawalOrderAddDTO.getChannelId());
 		PaymentValidation.channel(channelConfigEntity);
@@ -261,8 +260,9 @@ public class WithdrawalOrderServiceImpl extends ServiceImpl<WithdrawalOrderMappe
 			withdrawalOrderEntity.setChannelHandlingFee(PaymentFees.channelFee(channelConfigEntity, receiptAmount, 8));
 			withdrawalOrderEntity.setChannelExchangeRate(channelConfigEntity.getChannelExchangeRate());
 			//提币地址校验
-			Result<AddressLegal> result = cregisClient.addressLegal(channelConfigEntity.getChannelApiUrl(), channelConfigEntity.getChannelMenchantNo(), channelConfigEntity.getChannelApiKey(), channelConfigEntity.getChannelNoValue(), withdrawalOrderAddDTO.getAddress());
-			Assert.isTrue(result.getData().getResult(), I18nUtil.language("payment.address_error"));
+			Result<AddressLegal> result = cregisClients.forChannel(channelConfigEntity).addressLegal(channelConfigEntity.getChannelNoValue(), withdrawalOrderAddDTO.getAddress());
+			Assert.isTrue(result != null && result.isOk() && result.getData() != null
+				&& Boolean.TRUE.equals(result.getData().getResult()), I18nUtil.language("payment.address_error"));
 			//更新提币地址库
 			WithdrawalAddressEntity withdrawalAddressEntity = new WithdrawalAddressEntity();
 			BeanUtils.copyProperties(withdrawalOrderAddDTO, withdrawalAddressEntity);
@@ -329,9 +329,9 @@ public class WithdrawalOrderServiceImpl extends ServiceImpl<WithdrawalOrderMappe
 		//合并到账金额和手续费扣钱
 		payAccountChangeVO.setMoney(withdrawalOrderEntity.getBaseOrderAmount().negate());
 		payAccountChangeVO.setOrderNo(withdrawalOrderEntity.getOrderNo());
-		log.info("出金扣钱入参={}", JSON.toJSON(payAccountChangeVO));
+		log.debug("提交出金扣款 orderNo={}", payAccountChangeVO.getOrderNo());
 		R<AccountEntity> booleanR = accountClient.payAccountChange(payAccountChangeVO);
-		log.info("出金扣钱结果={}", JSON.toJSON(booleanR));
+
 		if (booleanR == null || !booleanR.isSuccess() || booleanR.getData() == null) {
 			throw new IllegalArgumentException("提现扣款未确认，请核对原申请");
 		}
@@ -355,7 +355,7 @@ public class WithdrawalOrderServiceImpl extends ServiceImpl<WithdrawalOrderMappe
 	@Transactional(rollbackFor = Exception.class)
 	@RedisLock(value = PaymentLockConstant.APPROVAL, param = "#withdrawalOrderApprovalVO.id")
 	public Boolean approval(WithdrawalOrderApprovalVO withdrawalOrderApprovalVO) {
-		log.info("提币审核入参={}", JSON.toJSON(withdrawalOrderApprovalVO));
+		log.info("审核出金订单 id={}", withdrawalOrderApprovalVO.getId());
         WithdrawalOrderEntity candidate = super.getById(withdrawalOrderApprovalVO.getId());
         Assert.notNull(candidate, "提现订单不存在");
         if (candidate.getPaymentType() == ChanelPaymentTypeEnum.CHAIN && withdrawalOrderApprovalVO.getApprovalType() == ApprovalEnum.PASS) {
@@ -407,9 +407,9 @@ public class WithdrawalOrderServiceImpl extends ServiceImpl<WithdrawalOrderMappe
 			payAccountChangeVO.setMoney(withdrawalOrderEntity.getBaseOrderAmount());
 			payAccountChangeVO.setRemark(withdrawalOrderEntity.getRemark());
 			payAccountChangeVO.setOrderNo(withdrawalOrderEntity.getOrderNo());
-			log.info("提币退回资金入参={}", JSON.toJSON(payAccountChangeVO));
+			log.debug("提交退款 orderNo={}", payAccountChangeVO.getOrderNo());
 			R<AccountEntity> booleanR = accountClient.payAccountChange(payAccountChangeVO);
-			log.info("提币退回资金结果={}", JSON.toJSON(booleanR));
+
 			Assert.isTrue(booleanR != null && booleanR.isSuccess() && booleanR.getData() != null, I18nUtil.language("payment.service.error"));
 			sendMessage(withdrawalOrderEntity,withdrawalOrderEntity.getBaseOrderAmount());
 		}
@@ -442,7 +442,7 @@ public class WithdrawalOrderServiceImpl extends ServiceImpl<WithdrawalOrderMappe
 
 	@Override
 	public IPage<WithdrawalOrderClientPageVO> withdrawalOrderClientPageList(IPage<WithdrawalOrderClientPageVO> page, WithdrawalClientSearchVO withdrawalSearchVO) {
-		log.info("出金记录入参={}",JSON.toJSON(withdrawalSearchVO));
+
 		WithdrawalOrderSearchDTO withdrawalOrderSearchDTO = new WithdrawalOrderSearchDTO();
 		BeanUtils.copyProperties(withdrawalSearchVO, withdrawalOrderSearchDTO);
 		List<WithdrawalOrderCommonVO> withdrawalOrderEntities = baseMapper.selectClientWithdrawalOrderPage(page, withdrawalOrderSearchDTO);
@@ -455,7 +455,7 @@ public class WithdrawalOrderServiceImpl extends ServiceImpl<WithdrawalOrderMappe
 				withdrawalOrderPageVOList.add(withdrawalOrderPageVO);
 			});
 		}
-		log.info("出金记录返回结果={}",JSON.toJSON(withdrawalOrderPageVOList));
+
 		return page.setRecords(withdrawalOrderPageVOList);
 	}
 
@@ -535,7 +535,7 @@ public class WithdrawalOrderServiceImpl extends ServiceImpl<WithdrawalOrderMappe
 			TemplateEmailVO templateEmail = new TemplateEmailVO(user.getEmail(), MessagePushEnum.WITHDRAWAL.getCode(), jsonParam.toJSONString(), null);
 			if (smsOpen) {
 				rabbitTemplate.convertAndSend(RabbitMqConstant.EMAIL_SEND_EMAIL_QUEUE, com.alibaba.fastjson.JSON.toJSONString(templateEmail));
-				log.info("出金发邮箱成功={}",user.getEmail());
+				log.debug("出金邮件已入队");
 			}
 		}
 

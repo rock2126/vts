@@ -16,19 +16,9 @@
  */
 package org.trade.payment.service.impl;
 
-import com.alibaba.fastjson2.JSON;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.cregis.core.client.CregisClient;
-import lombok.extern.slf4j.Slf4j;
 import org.springblade.core.secure.utils.AuthUtil;
-import org.springblade.core.tool.api.R;
-import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.trade.core.entity.AccountEntity;
-import org.trade.payment.dto.DepositOrderClientQueryDTO;
 import org.trade.payment.dto.WithdrawalAddressModifyDTO;
-import org.trade.payment.dto.WithdrawalOrderAddDTO;
 import org.trade.payment.entity.WithdrawalAddressEntity;
 import org.trade.payment.vo.*;
 import org.trade.payment.excel.WithdrawalAddressExcel;
@@ -38,7 +28,6 @@ import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 
-import java.util.Date;
 import java.util.List;
 
 /**
@@ -47,11 +36,8 @@ import java.util.List;
  * @since 2024-12-11
  */
 @Service
-@Slf4j
 public class WithdrawalAddressServiceImpl extends ServiceImpl<WithdrawalAddressMapper, WithdrawalAddressEntity> implements IWithdrawalAddressService {
 
-	@Autowired
-	private CregisClient cregisClient;
 
 	@Override
 	public IPage<WithdrawalAddressPageVO> selectWithdrawalAddressPage(IPage<WithdrawalAddressPageVO> page) {
@@ -67,49 +53,12 @@ public class WithdrawalAddressServiceImpl extends ServiceImpl<WithdrawalAddressM
 	}
 
 	@Override
-	public Boolean createWithdrawalOrder(WithdrawalOrderAddDTO withdrawalOrderAddDTO) {
-		//生成提币订单，调资金服务扣减资金
-		WithdrawalAddressEntity withdrawalAddressEntity = new WithdrawalAddressEntity();
-		BeanUtils.copyProperties(withdrawalOrderAddDTO, withdrawalAddressEntity);
-		withdrawalAddressEntity.setCreateTime(new Date());
-		baseMapper.insert(withdrawalAddressEntity);
-		return true;
-	}
-
-	@Override
-	public IPage<DepositOrderClientPageVO> selectDepositOrderPage(IPage<Object> page, DepositOrderClientQueryDTO depositOrderClientQueryDTO) {
-		return null;
-	}
-
-	@Override
-	public Boolean modifyWithdrawalAddress(WithdrawalAddressModifyDTO withdrawalAddressModifyDTO) {
-		log.info("出金地址修改={}", JSON.toJSON(withdrawalAddressModifyDTO));
-		WithdrawalAddressEntity addressEntity = super.getById(withdrawalAddressModifyDTO.getId());
-		if(!addressEntity.getUserId().equals(AuthUtil.getUserId())){
-			throw new IllegalArgumentException("帳號異常");
-		}
-		addressEntity.setRemark(withdrawalAddressModifyDTO.getRemark());
-		return super.updateById(addressEntity);
-	}
-
-	@Override
-	public Boolean delWithdrawalAddress(WithdrawalAddressDelVO withdrawalAddressDelVO) {
-		return true;
+	public Boolean modifyWithdrawalAddress(WithdrawalAddressModifyDTO request) {
+		return baseMapper.updateOwnedRemark(request.getId(), AuthUtil.getUserId(), request.getRemark()) == 1;
 	}
 
 	@Override
 	public Boolean deleteLogic(Long id) {
-		log.info("出金deleteLogic={}",id);
-		WithdrawalAddressEntity withdrawalAddressEntity = super.getOne(new LambdaQueryWrapper<WithdrawalAddressEntity>().eq(WithdrawalAddressEntity::getId, id));
-		withdrawalAddressEntity.setIsDeleted(true);
-		return super.updateById(withdrawalAddressEntity);
+		return baseMapper.deleteOwned(id, AuthUtil.getUserId()) == 1;
 	}
-
-
-
-	@Override
-	public IPage<WithdrawalBankPageVO> selectWithdrawalBankPage(IPage<WithdrawalBankPageVO> page) {
-		return null;
-	}
-
 }

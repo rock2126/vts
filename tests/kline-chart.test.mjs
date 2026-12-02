@@ -35,3 +35,18 @@ test('跨分钟迟到报价不修改新柱，同分钟乱序只扩展高低价',
   assert.equal(late.low, 99)
   assert.equal(late.open, 99)
 })
+
+test('历史分页保留原始游标，区分空页、服务失败与损坏的数据', async () => {
+  const { loadChartPage } = await import('../packages/kline-chart.mjs')
+  const query = { symbol: 'EURUSD', resolution: '1D', end: 500, first: true, size: 200 }
+  const load = response => loadChartPage(async params => {
+    assert.equal(params.klineTime, 500000)
+    assert.equal(params.klineType, '1day')
+    return response
+  }, query, Number, String)
+  const result = await load({ data: { buckets: [], bars: ['200,1,2,1,2,300', '100,1,2,1,1,150'] } })
+  assert.deepEqual(result.bars.map(b => [b.klineTime, b.time]), [[100, 150], [200, 300]])
+  assert.deepEqual((await load({ data: { bars: [], buckets: [] } })).bars, [])
+  await assert.rejects(load({ success: false }))
+  await assert.rejects(load({ data: { bars: ['100,1,,1,2,150'], buckets: [] } }))
+})

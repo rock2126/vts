@@ -43,11 +43,13 @@ class PayoutSubmissionServiceTest {
         });
         var channels = mock(IChannelConfigService.class); when(channels.getById(any())).thenReturn(PaymentSafetyTest.channel());
         cregis = mock(CregisClient.class);
-        service = new PayoutSubmissionService(mapper, channels, cregis, new DataSourceTransactionManager(ds));
+        var clients = mock(CregisClientFactory.class);
+        when(clients.forChannel(any())).thenReturn(cregis);
+        service = new PayoutSubmissionService(mapper, channels, clients, new DataSourceTransactionManager(ds));
     }
 
     @Test void timeoutKeepsCommittedSubmissionAndBlocksAnotherPayout() {
-        when(cregis.payout(anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyString()))
+        when(cregis.payout(anyString(), anyString(), anyString(), anyString(), anyString(), anyString()))
             .thenAnswer(call -> {
                 assertEquals(5, jdbc.queryForObject("SELECT status FROM test_order WHERE id = 1", Integer.class));
                 throw new IllegalStateException("synthetic timeout after provider may have accepted request");
@@ -55,15 +57,15 @@ class PayoutSubmissionServiceTest {
         assertThrows(IllegalStateException.class, () -> service.submit(1L, "test", "test", "https://synthetic.invalid/callback"));
         assertEquals(5, jdbc.queryForObject("SELECT status FROM test_order WHERE id = 1", Integer.class));
         assertThrows(IllegalArgumentException.class, () -> service.submit(1L, "test", "test", "https://synthetic.invalid/callback"));
-        verify(cregis, times(1)).payout(anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyString());
+        verify(cregis, times(1)).payout(anyString(), anyString(), anyString(), anyString(), anyString(), anyString());
     }
 
     @Test void preservesEightDecimalsAndCallbackFinalStatusDuringSubmission() {
-        when(cregis.payout(anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyString()))
+        when(cregis.payout(anyString(), anyString(), anyString(), anyString(), anyString(), anyString()))
             .thenAnswer(call -> {
-                assertEquals("0.12345678", call.getArgument(5));
-                assertEquals("195@test-token", call.getArgument(4));
-                assertFalse(((String) call.getArgument(7)).contains("apiKey"));
+                assertEquals("0.12345678", call.getArgument(2));
+                assertEquals("195@test-token", call.getArgument(1));
+                assertFalse(((String) call.getArgument(4)).contains("apiKey"));
                 jdbc.update("UPDATE test_order SET status = 3 WHERE id = 1"); // A fast terminal callback.
                 Payout payout = new Payout(); payout.setCid(42L);
                 Result<Payout> result = new Result<>(); result.setCode("00000"); result.setData(payout); return result;

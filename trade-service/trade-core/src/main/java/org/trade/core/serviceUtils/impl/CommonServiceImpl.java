@@ -28,38 +28,27 @@ public class CommonServiceImpl implements ICommonService {
 
 	@Override
 	public Boolean operateClientAuth(Long clientId) {
-		if (AuthUtil.getUserRole() != null) {
-			String[] userRole = AuthUtil.getUserRole().split(",");
-			List<String> userRoleList = Arrays.asList(userRole);
-			if (userRoleList.contains("client")) {
-				if (AuthUtil.getUserId().equals(clientId)) {
-					return true;
-				} else {
-					return false;
-				}
-			} else if (userRoleList.contains("ordinary")) {
-				R<Boolean> booleanR = managerClient.operateAuth(clientId);
-				if (booleanR.isSuccess() && booleanR.getData()) {
-					return true;
-				} else {
-					return false;
-				}
-			} else {
-				return true;
-			}
+		String roles = AuthUtil.getUserRole();
+		Long userId = AuthUtil.getUserId();
+		if (clientId == null || userId == null || userId <= 0 || roles == null || roles.isBlank()) return false;
+		List<String> assigned = Arrays.asList(roles.split(","));
+		if (assigned.contains("client")) return userId.equals(clientId);
+		if (assigned.contains("ordinary")) {
+			R<Boolean> permitted = managerClient.operateAuth(clientId);
+			return permitted != null && permitted.isSuccess() && Boolean.TRUE.equals(permitted.getData());
 		}
-		return false;
+		return true;
 	}
 
 	@Override
 	public Boolean operateAccountAuth(Long accountId) {
 		AccountEntity account = accountService.getAccount(accountId);
-		return operateClientAuth(account.getClientId());
+		return account != null && operateClientAuth(account.getClientId());
 	}
 
 	@Override
 	public Boolean operateAccountAuth(AccountEntity account) {
-		return operateClientAuth(account.getClientId());
+		return account != null && operateClientAuth(account.getClientId());
 	}
 
 }

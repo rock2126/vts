@@ -56,3 +56,18 @@ test('errors and email delivery records use their existing read-only data source
   assert.equal(calls.at(-1).params.title, 'Delivery')
   assert.equal(calls.at(-1).method, 'GET')
 })
+
+test('visible summary filters query columns present in each journal schema', async () => {
+  await getLogPage('system-error', { title: 'IllegalArgumentException', createBy: 'admin' })
+  assert.equal(calls.at(-1).params.exceptionName_like, 'IllegalArgumentException')
+  assert.equal(calls.at(-1).params.title_like, undefined)
+  assert.equal(calls.at(-1).params.createBy_like, 'admin')
+
+  await getLogPage('sms', { title: '发送短信' })
+  assert.equal(calls.at(-1).params.logData_like, '发送短信')
+  assert.equal(calls.at(-1).params.title_like, undefined)
+
+  await getLogPage('client', { title: '入金', createBy: '87491413' })
+  assert.equal(calls.at(-1).params.title_like, '入金')
+  assert.equal(calls.at(-1).params.createBy_like, '87491413')
+})

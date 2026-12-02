@@ -12,10 +12,10 @@
             and type =#{message.type}
         </if>
         <if test="message.title != null">
-            and title like '%${message.title}%'
+            and title LIKE CONCAT('%', #{message.title}, '%')
         </if>
         <if test="message.content != null">
-            and content like '%${message.content}%'
+            and content LIKE CONCAT('%', #{message.content}, '%')
         </if>
         order by is_read desc,create_time desc
     </select>

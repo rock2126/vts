@@ -214,7 +214,7 @@ public class TradeDataCountApiController {
 			Assert.notNull(sqlField, I18nUtil.language("validate.not_null", "sqlField"));
 
 			map.put("orderByField", orderByField);
-			map.put("orderBy", orderBy);
+			map.put("orderBy", OrderByUtil.OrderBy.parse(orderBy));
 		}
 
 		IPage<StatUserTradingVO> pages = tradingService.findUserTradingByPage(Condition.getPage(query), map);

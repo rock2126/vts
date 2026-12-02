@@ -414,6 +414,11 @@ ol {
   height: 28px;
   flex: 0 0 28px;
   border-radius: 50%;
+
+  &[src$='/default-avatar-pixel.svg'] {
+    border-radius: 6px;
+    image-rendering: pixelated;
+  }
 }
 .crm-account-name {
   display: flex;

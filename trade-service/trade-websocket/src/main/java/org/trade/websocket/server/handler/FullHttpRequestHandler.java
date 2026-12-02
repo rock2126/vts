@@ -16,7 +16,7 @@ import org.springblade.core.tool.utils.Func;
 @Slf4j
 public class FullHttpRequestHandler extends ChannelInboundHandlerAdapter {
 
-	private String path;
+	private final String path;
 
 	public FullHttpRequestHandler(String path) {
 		this.path = path;
@@ -28,9 +28,10 @@ public class FullHttpRequestHandler extends ChannelInboundHandlerAdapter {
 			FullHttpRequest fullHttpRequest = (FullHttpRequest) msg;
 			// 获取当前访问路径
 			String uri = fullHttpRequest.uri();
-			if (Func.isEmpty(uri) || !uri.split("\\?")[0].equals(path)) {
+			if (Func.isEmpty(uri) || !uri.split("\\?", 2)[0].equals(path)) {
 				// 访问的路径不是 websocket的端点地址，响应404
-				log.warn("WS Server，Client[{}]，非法连接，访问地址[{}]", ctx.channel().id().asLongText(), uri);
+				fullHttpRequest.release();
+				log.debug("拒绝 WebSocket 握手路径 session={}", ctx.channel().id().asLongText());
 				ctx.channel().writeAndFlush(new DefaultFullHttpResponse(HttpVersion.HTTP_1_1, HttpResponseStatus.NOT_FOUND))
 						.addListener(ChannelFutureListener.CLOSE);
 				return;

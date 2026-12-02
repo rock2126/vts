@@ -96,7 +96,7 @@ class PaymentSafetyTest {
 
     static ChannelConfigEntity channel() {
         var channel = new ChannelConfigEntity(); channel.setId(2L); channel.setStatus(ChannelStatusEnum.OPEN);
-        channel.setChannelMenchantNo("synthetic-project"); channel.setChannelApiKey("synthetic-test-key");
+        channel.setChannelMenchantNo("10001"); channel.setChannelApiKey("synthetic-test-key");
         channel.setChannelApiUrl("https://synthetic.invalid"); channel.setChannelNoValue("195");
         channel.setChannelNo("synthetic-currency"); channel.setSymbol("synthetic-currency"); channel.setChannelTokenId("test-token"); return channel;
     }
@@ -130,7 +130,7 @@ class PaymentSafetyTest {
         inject(service, "rechargeAddressService", addresses); inject(service, "jdbc", jdbc);
         inject(service, "time", 5);
         inject(service, "wsMsgTypeService", mock(org.trade.payment.common.IWsMsgTypeService.class));
-        var callback = new CallbackRechargeLogDTO(); callback.setPid("synthetic-project"); callback.setChain_id("195");
+        var callback = new CallbackRechargeLogDTO(); callback.setPid("10001"); callback.setChain_id("195");
         callback.setToken_id("test-token"); callback.setCurrency("USDT-TRC20"); callback.setStatus(1);
         callback.setAddress("synthetic-address"); callback.setTxid("synthetic-hash"); callback.setCid("synthetic-cid"); callback.setAmount("100");
         try (var translations = mockStatic(org.springblade.common.utils.I18nUtil.class)) {
@@ -170,7 +170,7 @@ class PaymentSafetyTest {
         inject(service, "channelConfigService", channels); inject(service, "rabbitTemplate", rabbit);
         inject(service, "rechargeAddressService", mock(IRechargeAddressService.class));
         inject(service, "jdbc", mock(JdbcTemplate.class));
-        var callback = new CallbackRechargeLogDTO(); callback.setToken_id("test-token"); callback.setPid("synthetic-project"); callback.setStatus(2);
+        var callback = new CallbackRechargeLogDTO(); callback.setToken_id("test-token"); callback.setPid("10001"); callback.setStatus(2);
         callback.setAmount("100"); // A failed notification with a positive amount must still never credit.
         service.depositOrderHandler(callback);
         assertEquals(DOrdrderSatusEnum.FAIL, order.getStatus());
@@ -192,7 +192,7 @@ class PaymentSafetyTest {
         inject(service, "accountClient", accounts); inject(service, "redisTemplate", redis);
         inject(service, "userClient", users); inject(service, "rabbitTemplate", mock(RabbitTemplate.class));
         var callback = new CallbackWithdrawalLogDTO(); callback.setThird_party_id("synthetic-withdrawal");
-        callback.setToken_id("test-token"); callback.setPid("synthetic-project"); callback.setChain_id("195"); callback.setCurrency("synthetic-currency"); callback.setStatus(7);
+        callback.setToken_id("test-token"); callback.setPid("10001"); callback.setChain_id("195"); callback.setCurrency("synthetic-currency"); callback.setStatus(7);
         try (var translations = mockStatic(org.springblade.common.utils.I18nUtil.class)) {
             service.withdrawalOrderHandler(callback); service.withdrawalOrderHandler(callback);
         }

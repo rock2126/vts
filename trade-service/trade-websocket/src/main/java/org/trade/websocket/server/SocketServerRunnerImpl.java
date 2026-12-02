@@ -1,6 +1,9 @@
 package org.trade.websocket.server;
 
 import io.netty.bootstrap.ServerBootstrap;
+import io.netty.util.concurrent.DefaultEventExecutorGroup;
+import io.netty.util.concurrent.DefaultThreadFactory;
+import io.netty.util.concurrent.RejectedExecutionHandlers;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.ChannelOption;
@@ -63,6 +66,8 @@ public class SocketServerRunnerImpl
 	public void startWebsocketServer() throws Exception {
 		EventLoopGroup bossGroup = new NioEventLoopGroup(Func.toInt(prop.getBossGroupNum(), 1));
 		EventLoopGroup workGroup = new NioEventLoopGroup(Func.toInt(prop.getWorkGroupNum(), 200));
+		var handlers = new DefaultEventExecutorGroup(prop.getHandlerThreads(), new DefaultThreadFactory("ws-handler"),
+			prop.getHandlerQueueCapacity(), RejectedExecutionHandlers.reject());
 		try {
 			ServerBootstrap sb = new ServerBootstrap();
 			sb.option(ChannelOption.SO_BACKLOG, 1024);
@@ -84,14 +89,14 @@ public class SocketServerRunnerImpl
 
 							//三个参数分别为读/写/读写的空闲，我们只针对读写空闲检测
 							ch.pipeline().addLast(new IdleStateHandler(2, 4, prop.getAllIdleTimeSeconds()));
-							ch.pipeline().addLast(new SessionIdleStateHandler(prop.getAllIdleTimeSeconds()));
+							ch.pipeline().addLast(new SessionIdleStateHandler());
 
 							// 链接URI合法性检测
 							ch.pipeline().addLast(new FullHttpRequestHandler(prop.getPath()));
 							ch.pipeline().addLast(new WebSocketServerProtocolHandler(prop.getPath(), "WebSocket", true, 65536 * 10));
 
 							// 自定义文本消息处理类
-							ch.pipeline().addLast(new WebSocketTextMessageHandler());
+							ch.pipeline().addLast(handlers, new WebSocketTextMessageHandler());
 						}
 					});
 			// 服务器异步创建绑定
@@ -102,6 +107,7 @@ public class SocketServerRunnerImpl
 			channel.closeFuture().sync();
 		} finally {
 			// 释放线程池资源
+			handlers.shutdownGracefully();
 			workGroup.shutdownGracefully().sync();
 			bossGroup.shutdownGracefully().sync();
 		}

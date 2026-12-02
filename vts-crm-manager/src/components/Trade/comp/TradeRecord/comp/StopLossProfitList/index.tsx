@@ -202,7 +202,7 @@ function StopLossProfitList({ style, parentPopup, showActiveSymbol }: IProps) {
   const dataSource = list.map((v) => {
     const symbol = v.symbol as string
     const quoteInfo = getCurrentQuote(symbol)
-    const digits = v.symbolDecimal || 2
+    const digits = v.symbolDecimal ?? 2
     const currentPrice = v.buySell === TRADE_BUY_SELL.BUY ? quoteInfo?.bid : quoteInfo?.ask // 价格取反方向的
     const isLimitOrder = v.type === ORDER_TYPE.LIMIT_BUY_ORDER || v.type === ORDER_TYPE.LIMIT_SELL_ORDER // 限价单
 

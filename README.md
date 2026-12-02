@@ -84,7 +84,7 @@ make quick
 
 ```bash
 # 启动 Nacos、MySQL、Redis、RabbitMQ
-docker-compose -f script/docker-compose/docker-compose_dev.yml up -d
+docker compose -f deploy/docker-compose/docker-compose_dev.yml up -d
 ```
 
 ### 3. 启动服务
@@ -116,11 +116,13 @@ make list-jars        # 列出所有生成的 JAR
 make help             # 查看完整命令列表
 ```
 
+运行后端回归使用 `make test`。需要运行数据库和缓存集成用例时，使用 `make test-integration`。该目标与 CI 共用测试脚本，通过 Docker 创建临时 MySQL 和两套 Redis，载入仓库表结构，结束时清理容器。邮件与 RabbitMQ 投递集成用例会实际调用配置的服务，仅在准备好对应测试环境后通过 `-Dvts.delivery.integration=true` 单独启用。
+
 ## 文档
 
 | 文档 | 说明 |
 |------|------|
-| [DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md) | 部署指南（Docker / JAR / systemd） |
+| [部署指南](docs/README.md) | 部署指南（Docker / JAR / systemd） |
 
 ## 服务端口一览
 

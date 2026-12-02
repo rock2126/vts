@@ -9,6 +9,9 @@ export const ICONFONT_URL =
 // 默认首页地址
 export const DEFAULT_HOME_PAGE = '/quote-sources/list'
 
+// CRM 默认头像使用像素图形，所有默认头像入口共用同一资源。
+export const DEFAULT_AVATAR = '/img/default-avatar-pixel.svg'
+
 // 首页
 export const KEY_HOME_PAGE = NAMESPACE + '_' + 'home_path_v6'
 

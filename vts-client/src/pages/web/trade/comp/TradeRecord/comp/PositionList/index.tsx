@@ -468,7 +468,7 @@ function Position({ style, parentPopup }: IProps) {
         totalHandlingFees: (children || []).reduce((acc: number, item: IPositionItem) => acc + Number(item.handlingFees || 0), 0), // 合并手续费
         totalInterestFees: (children || []).reduce((acc: number, item: IPositionItem) => acc + Number(item.interestFees || 0), 0), // 合并库存费
         childrenList: children.map((v: IPositionItem) => {
-          const digits = v.symbolDecimal || 2
+          const digits = v.symbolDecimal ?? 2
           if (v.marginType === 'CROSS_MARGIN') {
             v.orderMargin = v.orderBaseMargin
           }
@@ -488,7 +488,7 @@ function Position({ style, parentPopup }: IProps) {
     const conf = v.conf as Symbol.SymbolConf
     const symbol = v.symbol as string
     const contractSize = conf.contractSize || 0
-    const digits = v.symbolDecimal || 2
+    const digits = v.symbolDecimal ?? 2
     const isCrossMargin = v.marginType === 'CROSS_MARGIN'
 
     // 全仓使用基础保证金

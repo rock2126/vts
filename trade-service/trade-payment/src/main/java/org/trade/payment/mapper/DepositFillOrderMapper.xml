@@ -36,10 +36,10 @@
         from payment_deposit_fill_order
         <where>
             <if test="dto.fillOrderNo != null and dto.fillOrderNo!=''">
-                AND fill_order_no like '${dto.fillOrderNo}%'
+                AND fill_order_no LIKE CONCAT(#{dto.fillOrderNo}, '%')
             </if>
             <if test="dto.userOrderNo != null and dto.userOrderNo!=''">
-                AND  user_order_no like '${dto.userOrderNo}%'
+                AND  user_order_no LIKE CONCAT(#{dto.userOrderNo}, '%')
             </if>
             <if test="dto.account != null">
                 AND account = #{dto.account}

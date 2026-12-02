@@ -24,9 +24,8 @@ import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.cregis.core.client.CregisClient;
+import org.trade.payment.service.CregisClientFactory;
 import com.cregis.core.model.AddressInner;
-import com.cregis.core.model.ProjectAddress;
 import com.cregis.core.model.Result;
 import io.jsonwebtoken.lang.Assert;
 import lombok.extern.slf4j.Slf4j;
@@ -119,7 +118,7 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 
 
 	@Autowired
-	private CregisClient cregisClient;
+	private CregisClientFactory cregisClients;
 
 	@Autowired
 	private AddressAllocationService addressAllocationService;
@@ -226,7 +225,7 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 	@Transactional(rollbackFor = Exception.class)
 	@RedisLock(value = PaymentLockConstant.CREATE_D_ORDER, param = "#depositOrderAddDTO.channelId")
 	public DepositOrderResultVO createDepositOrder(DepositOrderAddDTO depositOrderAddDTO) {
-		log.info("支付订单入金参数={}", JSON.toJSON(depositOrderAddDTO));
+		log.debug("创建入金订单");
 		DepositOrderResultVO depositOrderResultVO = new DepositOrderResultVO();
 		//校验是否是自己的交易账户ID
 		R<AccountEntity> accountEntityR = accountClient.getAccount(depositOrderAddDTO.getTradeAccountId());
@@ -307,7 +306,7 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 			depositOrderResultVO.setSymbol(receiveResource.getSymbol());
 			currentTime = new Date();
 			depositOrderResultVO.setCreateTime(currentTime);
-			log.info("支付订单入金结果={}", JSON.toJSON(depositOrderResultVO));
+			log.info("入金订单已创建 id={}", depositOrderResultVO.getId());
 		} else if (channelConfigEntity.getPaymentType().equals(ChanelPaymentTypeEnum.CHAIN)) {
 			RechargeAddressEntity rechargeAddressEntity = null;
 
@@ -320,8 +319,9 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 					depositOrderResultVO.setQrCode(QRCodeGenerator.generateQRCodeImage(depositOrderEntityQry.getAddress()));
 
 					//校验地址是否为本链的钱包地址，防止被串改
-					Result<AddressInner> addressInnerResult = cregisClient.addressInner(channelConfigEntity.getChannelApiUrl(), channelConfigEntity.getChannelMenchantNo(), channelConfigEntity.getChannelApiKey(), channelConfigEntity.getChannelNoValue(), depositOrderEntityQry.getAddress());
-					Assert.isTrue(addressInnerResult.isOk(), I18nUtil.language("validate.not_null"));
+					Result<AddressInner> addressInnerResult = cregisClients.forChannel(channelConfigEntity).addressInner(channelConfigEntity.getChannelNoValue(), depositOrderEntityQry.getAddress());
+					Assert.isTrue(addressInnerResult != null && addressInnerResult.isOk() && addressInnerResult.getData() != null
+						&& Boolean.TRUE.equals(addressInnerResult.getData().getResult()), I18nUtil.language("validate.not_null"));
 					return depositOrderResultVO;
 				}
                 var quote = org.trade.payment.common.DepositQuote.calculate(depositOrderAddDTO.getBaseOrderAmount(),
@@ -529,7 +529,7 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 							receiveResourceQueryWrapper.eq("account", depositOrderEntity.getAddress());
 							ReceiveResource receiveResource = receiveResourceService.getOne(receiveResourceQueryWrapper);
 							receiveResource.setStatus(ReceiveEnum.IDLE);
-							log.info("{}资源更新结果updateOrdertatus={},{}", receiveResource.getAccount(), JSON.toJSON(receiveResource), true);
+							log.debug("收款资源状态已更新 id={}", receiveResource.getId());
 							receiveResourceService.saveOrUpdate(receiveResource);
 							depositOrderEntity.setReleaseStatus(2);
 							super.saveOrUpdate(depositOrderEntity);
@@ -600,14 +600,14 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 			return;
 		}
 		//发送活动通知
-		log.info("首充入金推送消息成功={}", com.alibaba.fastjson.JSON.toJSONString(depositOrderEntity));
+		log.debug("准备发送首充通知 orderNo={}", depositOrderEntity.getOrderNo());
 		rabbitTemplate.convertAndSend(RabbitMqConstant.FIRST_DEPOSIT_ACTIVITY_QUEUE, com.alibaba.fastjson.JSON.toJSONString(depositOrderEntity));
 
 	}
 
 	@Transactional(rollbackFor = Exception.class)
 	public DepositOrderEntity depositOrder(CallbackRechargeLogDTO callbackRechargeLogDTO) {
-		log.info("充值币开始处理数据入参={}", JSON.toJSON(callbackRechargeLogDTO));
+		log.debug("处理充值回调 status={}", callbackRechargeLogDTO.getStatus());
         Assert.notNull(callbackRechargeLogDTO.getStatus(), "缺少充值回调状态");
         // Provider currency is a display name (for example USDT-ERC20); chain + token identify the asset.
         var callbackChannels = channelConfigService.list(new QueryWrapper<ChannelConfigEntity>()
@@ -766,7 +766,7 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 
 	@Async
 	private void sendMessage(DepositOrderEntity depositOrderEntity) {
-		log.info("开始发送邮箱={},{}", JSON.toJSON(depositOrderEntity), smsOpen);
+		log.debug("处理入金邮件 orderNo={}", depositOrderEntity.getOrderNo());
 		String language = (String) redisTemplate.opsForValue().get(CacheKeys.USER_LANGUAGE_KEY + depositOrderEntity.getUserId());
 		language = (language == null || language.trim().equals("")) ? "zh-TW" : language;
 		JSONObject jsonParam = new JSONObject();
@@ -776,12 +776,12 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 		TemplateMessageVO templateMessage = new TemplateMessageVO(depositOrderEntity.getUserId(), MessagePushEnum.DEPOSIT.getCode(), jsonParam.toJSONString());
 		rabbitTemplate.convertAndSend(RabbitMqConstant.MESSAGE_SEND_TEMPLATE_QUEUE, com.alibaba.fastjson.JSON.toJSONString(templateMessage));
 		User user = userClient.userInfoById(depositOrderEntity.getUserId()).getData();
-		log.info("用户信息={}", JSON.toJSON(user));
+
 		if (!StringUtils.isEmpty(user.getEmail())) {
 			TemplateEmailVO templateEmail = new TemplateEmailVO(user.getEmail(), MessagePushEnum.DEPOSIT.getCode(), jsonParam.toJSONString(), null);
 			if (smsOpen) {
 				rabbitTemplate.convertAndSend(RabbitMqConstant.EMAIL_SEND_EMAIL_QUEUE, com.alibaba.fastjson.JSON.toJSONString(templateEmail));
-				log.info("入金邮件发送成功={}", user.getEmail());
+				log.info("入金邮件已入队 orderNo={}", depositOrderEntity.getOrderNo());
 			}
 		}
 
@@ -895,7 +895,7 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 	@RedisLock(value = RedisLockConstant.LOCK_CORE_ACCOUNT, param = "#depositOrderReviewDTO.id")
 	@Transactional(rollbackFor = Exception.class)
 	public Boolean approval(DepositOrderReviewDTO depositOrderReviewDTO) {
-		log.info("入金审核入参={}", JSON.toJSON(depositOrderReviewDTO));
+		log.info("审核入金订单 id={}", depositOrderReviewDTO.getId());
 		DepositOrderEntity depositOrderEntityQry = super.getById(depositOrderReviewDTO.getId());
 		if (depositOrderEntityQry.getStatus().equals(DOrdrderSatusEnum.SUCCESS)) {
 			return Boolean.TRUE;
@@ -944,7 +944,7 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 			receiveResourceService.releaseResources(depositOrderEntity);
 			depositOrderEntity.setReleaseStatus(ReleaseStatusEnum.IDLE.getStatus());
 			depositOrderEntity.setUpdateTime(new Date());
-			log.info("入金审核结果={}", JSON.toJSON(depositOrderEntity));
+			log.info("入金审核完成 orderNo={} status={}", depositOrderEntity.getOrderNo(), depositOrderEntity.getStatus());
 			super.saveOrUpdate(depositOrderEntity);
 			//限额逻辑处理
 			ChannelConfigEntity channelConfigEntity = channelConfigService.getById(depositOrderEntity.getChannelId());
@@ -973,9 +973,9 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 			payAccountChangeVO.setMoney(baseReceiptAmount);
 			payAccountChangeVO.setRemark(depositOrderEntity.getRemark());
 			payAccountChangeVO.setOrderNo(depositOrderEntity.getOrderNo());
-			log.info("入金审核上账入参={}", JSON.toJSON(payAccountChangeVO));
+			log.debug("提交入金入账 orderNo={}", payAccountChangeVO.getOrderNo());
 			R<AccountEntity> booleanR = accountClient.payAccountChange(payAccountChangeVO);
-			log.info("入金审核上账结果={}", JSON.toJSON(booleanR));
+
 			Assert.isTrue(booleanR != null && booleanR.isSuccess() && booleanR.getData() != null, I18nUtil.language("payment.service.error"));
 			depositOrderEntity.setBaseReceiptAmount(baseReceiptAmount);
 			sendMessage(depositOrderEntity);
@@ -985,7 +985,7 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 			receiveResourceService.releaseResources(depositOrderEntity);
 			depositOrderEntity.setReleaseStatus(2);
 			depositOrderEntity.setUpdateTime(new Date());
-			log.info("入金审核结果={}", JSON.toJSON(depositOrderEntity));
+			log.info("入金审核完成 orderNo={} status={}", depositOrderEntity.getOrderNo(), depositOrderEntity.getStatus());
 			super.saveOrUpdate(depositOrderEntity);
 			sendMessage(depositOrderEntity);
 			return Boolean.TRUE;
@@ -999,7 +999,7 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 		wsMsgVO.setMsgType(WsMsg.DEPOSIT);
 		wsMsgTypeService.sendMsgTypeMQTT(wsMsgVO);
 		//发送活动通知
-		log.info("首充入金推送消息成功={}", com.alibaba.fastjson.JSON.toJSONString(depositOrderEntity));
+		log.debug("准备发送首充通知 orderNo={}", depositOrderEntity.getOrderNo());
 		rabbitTemplate.convertAndSend(RabbitMqConstant.FIRST_DEPOSIT_ACTIVITY_QUEUE, com.alibaba.fastjson.JSON.toJSONString(depositOrderEntity));
 		return Boolean.TRUE;
 	}
@@ -1008,7 +1008,7 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 	@Override
 	@Transactional(rollbackFor = Exception.class)
 	public Boolean submitCertificate(DepositOrderCertificateAddDTO depositOrderAddDTO) {
-		log.info("客户端提交入金凭证入参={}", JSON.toJSON(depositOrderAddDTO));
+		log.info("提交入金凭证 id={}", depositOrderAddDTO.getId());
 		DepositOrderEntity depositOrderEntity = super.getById(depositOrderAddDTO.getId());
 		Assert.isTrue(depositOrderEntity != null && Objects.equals(depositOrderEntity.getUserId(), AuthUtil.getUserId()), "入金订单不存在");
 		depositOrderEntity.setCertificateStatus(CertificateSatusEnum.SUBMIT);
@@ -1026,7 +1026,7 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 	@Transactional(rollbackFor = Exception.class)
 	@RedisLock(value = PaymentLockConstant.CANNCEL_DEPOSITORDER, param = "#depositOrderCancelDTO.id")
 	public Boolean cancelDepositOrdder(DepositOrderCancelDTO depositOrderCancelDTO) {
-		log.info("取消订单入参={}", JSON.toJSON(depositOrderCancelDTO));
+		log.info("取消入金订单 id={}", depositOrderCancelDTO.getId());
 		DepositOrderEntity depositOrderEntity = super.getOne(new QueryWrapper<DepositOrderEntity>().eq("id", depositOrderCancelDTO.getId()).last("FOR UPDATE"));
 		Assert.isTrue(depositOrderEntity != null && Objects.equals(depositOrderEntity.getUserId(), AuthUtil.getUserId()), "入金订单不存在");
 		//成功或者失败的不能再取消
@@ -1077,7 +1077,7 @@ public class DepositOrderServiceImpl extends ServiceImpl<DepositOrderMapper, Dep
 					//没达到日限额则空闲
 					if (receiveResource.getDayLimitAmount().multiply(BigDecimal.valueOf(0.9)).compareTo(dayAmount) > 0) {
 						receiveResource.setStatus(ReceiveEnum.IDLE);
-						log.info("{}资源更新结果updateResourceStatus={},{}", receiveResource.getAccount(), JSON.toJSON(receiveResource), true);
+						log.debug("收款资源状态已更新 id={}", receiveResource.getId());
 						receiveResourceService.saveOrUpdate(receiveResource);
 					}
 				}

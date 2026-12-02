@@ -6,18 +6,13 @@ import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springblade.core.plugin.mqtt.service.IMqttConsumerService;
 import org.springblade.core.plugin.mqtt.vo.TopicHeader;
-import org.springblade.core.tool.utils.Func;
 import org.springframework.stereotype.Service;
 import org.trade.websocket.bo.SocketData;
 import org.trade.websocket.constant.TopicServiceConst;
-import org.trade.websocket.server.session.Session;
-import org.trade.websocket.server.session.SessionManager;
 import org.trade.websocket.server.session.SubscribeManager;
 import org.trade.websocket.server.utils.SocketUtil;
 import org.trade.websocket.server.utils.TopicUtil;
 
-import java.util.Iterator;
-import java.util.List;
 import java.util.UUID;
 
 /**
@@ -30,7 +25,6 @@ import java.util.UUID;
 public class MsgService implements IMqttConsumerService {
 
 	private static final SubscribeManager subscribeManager = SubscribeManager.getInstance();
-	private static final SessionManager sessionManager = SessionManager.getInstance();
 
 	/**
 	 * 业务处理
@@ -52,16 +46,7 @@ public class MsgService implements IMqttConsumerService {
 		SocketData socketData = new SocketData(TopicUtil.escapeSocketHeader(topicHeader.getMsgId(), topicHeader), topicBody);
 		// 发送 socket 指定用户消息
 		String websocketTopic = String.format("/%s/msg/%s", topicHeader.getTenantId(), userId);
-		List<String> sessionIdList = subscribeManager.findAllSessionIdByTopic(websocketTopic);
-		if (Func.isNotEmpty(sessionIdList)) {
-			Iterator<String> iterator = sessionIdList.iterator();
-			while (iterator.hasNext()) {
-				String sessionId = iterator.next();
-				Session session = sessionManager.findBySessionId(sessionId);
-				// 根据检索条件过滤内容
-				SocketUtil.sendMessage(session.getChannel(), socketData);
-			}
-		}
+		SocketUtil.sendMessageBySessionId(subscribeManager.findAllSessionIdByTopic(websocketTopic), socketData);
 		return true;
 	}
 }

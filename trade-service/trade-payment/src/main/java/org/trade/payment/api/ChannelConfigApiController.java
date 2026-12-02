@@ -16,6 +16,7 @@
  */
 package org.trade.payment.api;
 
+import org.trade.payment.service.CregisClientFactory;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
@@ -57,7 +58,7 @@ public class ChannelConfigApiController extends BladeController {
 
 	private final IChannelConfigService channelConfigService;
 
-	private final com.cregis.core.client.CregisClient cregisClient;
+	private final CregisClientFactory cregisClients;
 
 	private final ChannelLanguageMapper channelLanguageMapper;
 
@@ -128,11 +129,7 @@ public class ChannelConfigApiController extends BladeController {
     @Operation(summary = "查询 Cregis 项目支持币种", description = "返回链和 Token ID，用于配置充提渠道")
     public R<com.cregis.core.model.ProjectCoins> cregisCoins(@RequestParam Long id) {
         ChannelConfigEntity channel = channelConfigService.getById(id);
-        org.springframework.util.Assert.notNull(channel, "支付渠道不存在");
-        org.springframework.util.Assert.hasText(channel.getChannelApiUrl(), "未配置 Cregis 项目 Base URL");
-        org.springframework.util.Assert.hasText(channel.getChannelMenchantNo(), "未配置 Cregis 项目 ID");
-        org.springframework.util.Assert.hasText(channel.getChannelApiKey(), "未配置 Cregis API Key");
-        var result = cregisClient.listCoins(channel.getChannelApiUrl(), channel.getChannelMenchantNo(), channel.getChannelApiKey());
+        var result = cregisClients.forChannel(channel).listCoins();
         org.springframework.util.Assert.isTrue(result != null && result.isOk() && result.getData() != null,
             "查询 Cregis 项目币种失败，请检查项目配置");
         return R.data(result.getData());

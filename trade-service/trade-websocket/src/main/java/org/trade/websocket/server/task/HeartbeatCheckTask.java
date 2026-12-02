@@ -47,9 +47,12 @@ public class HeartbeatCheckTask {
 			// 遍历心跳时间，超时清理 session连接和订阅
 			sessionList.stream().forEach(session -> {
 				long lastTime = session.getLastCommunicateTimeStamp();
-				if (currentDate.getTime() - lastTime > 1000 * heartbeatTimeSeconds) {
-					sessionManager.removeBySessionId(session.getId());
-					subscribeManager.removeAllTopicBySession(session.getId());
+				if (currentDate.getTime() - lastTime > 1000L * heartbeatTimeSeconds) {
+					session.getChannel().eventLoop().execute(() -> {
+						if (System.currentTimeMillis() - session.getLastCommunicateTimeStamp() > 1000L * heartbeatTimeSeconds) {
+							session.getChannel().close();
+						}
+					});
 				}
 			});
 		}

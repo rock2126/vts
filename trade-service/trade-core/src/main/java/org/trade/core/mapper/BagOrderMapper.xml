@@ -49,7 +49,7 @@
             and (FIND_IN_SET(c.client_group_id, (select m.client_group from crm_manager m where m.id = #{operationId})) or c.id = #{operationId})
         </if>
         <if test="bagOrderSearch.userAccount != null and bagOrderSearch.userAccount != ''">
-            and u.account like '%${bagOrderSearch.userAccount}%'
+            and u.account LIKE CONCAT('%', #{bagOrderSearch.userAccount}, '%')
         </if>
         <if test="bagOrderSearch.clientId != null and bagOrderSearch.clientId != ''">
             and a.client_id = #{bagOrderSearch.clientId}
@@ -61,7 +61,7 @@
             and b.id = #{bagOrderSearch.bagOrderId}
         </if>
         <if test="bagOrderSearch.symbol != null and bagOrderSearch.symbol != ''">
-            and b.symbol like '%${bagOrderSearch.symbol}%'
+            and b.symbol LIKE CONCAT('%', #{bagOrderSearch.symbol}, '%')
         </if>
         <if test="bagOrderSearch.mode != null">
             and b.mode = #{bagOrderSearch.mode}
@@ -90,7 +90,7 @@
             and g.is_simulate = #{bagOrderSearch.isSimulate}
         </if>
         <if test="bagOrderSearch.emailOrPhone != null and bagOrderSearch.emailOrPhone != ''">
-            and (u.email like '%${bagOrderSearch.emailOrPhone}%' OR u.phone like '%${bagOrderSearch.emailOrPhone}%')
+            and (u.email LIKE CONCAT('%', #{bagOrderSearch.emailOrPhone}, '%') OR u.phone LIKE CONCAT('%', #{bagOrderSearch.emailOrPhone}, '%'))
         </if>
         <!-- 排序 -->
         <choose>
