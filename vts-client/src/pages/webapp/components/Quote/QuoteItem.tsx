@@ -1,4 +1,3 @@
-import { FormattedMessage } from '@umijs/max'
 import { formatQuotePercent } from '@/utils/quotePrices'
 import { useMarketClosed } from '@/hooks/useMarketClosed'
 import dayjs from 'dayjs'
@@ -106,11 +105,6 @@ function QuoteItem({ item, onItem, tabKey }: IProps, ref: any) {
             {inViewport ? formatQuotePercent(percent) : '--'}
           </Text>
         </View>
-        {closed && res?.lastClose && (
-          <Text color="weak" size="xs">
-            <FormattedMessage id="mt.shoupan" /> {formatNum(res.lastClose)}
-          </Text>
-        )}
       </View>
       <View className={cn('flex items-center flex-row gap-x-[6px]')}>
         <View className={cn('relative w-[84px] overflow-hidden rounded-md')}>

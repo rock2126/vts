@@ -1,4 +1,3 @@
-import { FormattedMessage } from '@umijs/max'
 import { formatQuotePercent } from '@/utils/quotePrices'
 import { useTheme } from '@/context/themeProvider'
 import { useCurrentQuote } from '@/hooks/useCurrentQuote'
@@ -92,15 +91,10 @@ function OptimizedPricePercent({ symbol, closed }: IProps) {
 
   return (
     <Fragment>
-      <Col className="flex flex-col items-start pl-2" span={6}>
+      <Col className="flex pl-2" span={6}>
         <div ref={bidRef} style={getBoxStyle(bidColor)}>
           {bid ? formatNum(bid) : '--'}
         </div>
-        {closed && res?.lastClose && (
-          <small className="whitespace-nowrap text-weak">
-            <FormattedMessage id="mt.shoupan" /> {formatNum(res.lastClose)}
-          </small>
-        )}
       </Col>
       <Col className="flex" span={6}>
         <div ref={askRef} style={getBoxStyle(askColor)}>
