@@ -173,3 +173,112 @@ ol {
   border-radius: 5px;
   box-shadow: inset 0 0 5px rgba(239, 239, 239, 1);
 }
+
+// Shared shell dimensions keep the fixed header, page tabs and page titles aligned.
+:root {
+  --crm-header-height: 56px;
+  --crm-workspace-bar-height: 40px;
+}
+
+.crm-layout {
+  .ant-layout {
+    min-height: 0;
+  }
+
+  .ant-pro-global-header-logo img,
+  .ant-pro-sider-logo img {
+    height: 32px !important;
+    width: auto !important;
+    max-width: 160px;
+    object-fit: contain;
+  }
+}
+
+.crm-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.crm-timezone {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+.crm-forbid-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 8px 16px;
+}
+
+.crm-workspace-bar {
+  position: sticky;
+  top: var(--crm-header-height);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--crm-workspace-bar-height);
+  padding: 0 12px;
+  background: var(--bg-primary);
+  border-bottom: 1px solid var(--border-primary-color);
+
+  .adm-tabs {
+    flex: 1;
+    min-width: 0;
+  }
+  .adm-tabs-header {
+    align-items: center;
+  }
+  .crm-page-tab {
+    background: transparent;
+  }
+  .crm-page-tab-active {
+    background: rgba(22, 119, 255, 0.08);
+  }
+}
+
+.crm-page-header-sticky {
+  position: sticky;
+  top: calc(var(--crm-header-height) + var(--crm-workspace-bar-height));
+  z-index: 99;
+}
+
+@media (max-width: 767px) {
+  .crm-timezone {
+    display: none;
+  }
+  .crm-header-actions {
+    gap: 4px;
+  }
+  .crm-workspace-bar {
+    padding: 0 8px;
+  }
+}
+
+.crm-page-heading-icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-brand-primary);
+}
+
+.crm-rank-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  font-variant-numeric: tabular-nums;
+  &[data-leading='true'] {
+    color: var(--color-brand-primary);
+    background: rgba(22, 119, 255, 0.08);
+    font-weight: 600;
+  }
+}
+
+.crm-submenu-icon {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 8px;
+}

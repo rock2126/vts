@@ -15,7 +15,7 @@ export default function List() {
   const instanceRef = useRef<Instance>()
 
   return (
-    <PageContainer icon="/img/emoji/5.png" pageBgColorMode="gray">
+    <PageContainer pageBgColorMode="gray">
       <StandardTable
         columns={getColumns()}
         tableExtraRender={() => (

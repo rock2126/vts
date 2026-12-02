@@ -21,7 +21,7 @@ export default function CustomerGroup() {
   }
 
   return (
-    <PageContainer icon="/img/emoji/21.png" pageBgColorMode="gray">
+    <PageContainer pageBgColorMode="gray">
       <StandardTable
         columns={getColumns()}
         showOptionColumn

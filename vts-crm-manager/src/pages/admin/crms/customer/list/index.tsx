@@ -11,7 +11,7 @@ import { getColumns } from './tableConfig'
 
 export default function List() {
   return (
-    <PageContainer icon="/img/emoji/23.png" pageBgColorMode="gray">
+    <PageContainer pageBgColorMode="gray">
       <div className="relative">
         <div className=" absolute right-0 top-0 z-10">
           <Export />

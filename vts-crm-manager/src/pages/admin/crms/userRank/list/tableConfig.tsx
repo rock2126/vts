@@ -45,10 +45,10 @@ export const getColumns = (): ProColumns<CrmTrading.TradingUserItem>[] => {
 
         // 计算实际序号
         const actualIndex = (current - 1) * pageSize + index + 1
-        return actualIndex <= 3 ? (
-          <img src="/img/huo.png" width={20} height={20} />
-        ) : (
-          <span className="text-gray font-semibold">{actualIndex}</span>
+        return (
+          <span className="crm-rank-number" data-leading={actualIndex <= 3}>
+            {actualIndex}
+          </span>
         )
       }
     },

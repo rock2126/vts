@@ -1,4 +1,4 @@
-import { FormattedMessage, useModel } from '@umijs/max'
+import { FormattedMessage } from '@umijs/max'
 import { observer } from 'mobx-react'
 import { MenuInfo } from 'rc-menu/lib/interface'
 import { useTransition } from 'react'
@@ -15,7 +15,6 @@ import styles from './index.less'
 
 function HeaderTabsView() {
   const { global } = useStores()
-  const { sidebarCollapsed } = useModel('global')
   const activeKey = global.currentOpenMenuPath
   const showClose = global.openMenuList.length > 1
   const [isPending, startTransition] = useTransition() // 切换内容，不阻塞渲染，提高整体响应性
@@ -26,8 +25,8 @@ function HeaderTabsView() {
   }
 
   return (
-    <div className={styles.header_view_tabs} style={{ width: `calc(100% - ${sidebarCollapsed ? 87 : 323}px)` }}>
-      <div className="flex items-center flex-1 w-[92%]">
+    <div className={styles.header_view_tabs}>
+      <div className="flex items-center flex-1 min-w-0">
         <TabsScroll
           activeKey={activeKey}
           tabList={(global.openMenuList || []).map((item, idx) => {
@@ -50,9 +49,8 @@ function HeaderTabsView() {
               title: (
                 <div
                   className={cn(
-                    'flex cursor-pointer items-center group justify-center font-medium border-x px-3 py-[5px] rounded-t-xl',
-                    idx > 0 ? '!border-l-0' : '',
-                    isActive ? 'bg-brand border-none' : 'border-t border-gray-150 bg-white',
+                    'flex cursor-pointer items-center group justify-center font-medium px-3 py-[5px] rounded-md',
+                    isActive ? 'crm-page-tab-active' : 'crm-page-tab',
                     {
                       'hover:px-[13px]': showClose
                     }
@@ -68,14 +66,14 @@ function HeaderTabsView() {
                   }}
                   style={{ transition: 'color .5s cubic-bezier(.645,.045,.355,1),padding .5s cubic-bezier(.645,.045,.355,1)' }}
                 >
-                  <span className={cn('select-none px-2 text-sm font-pf-bold', isActive ? 'text-white' : 'text-secondary')}>
+                  <span className={cn('select-none px-2 text-sm font-pf-bold', isActive ? 'text-brand' : 'text-secondary')}>
                     {<FormattedMessage id={`menu${isDetail ? `.${parentPath}` : menuPath}`} />}
                   </span>
                   <Iconfont
                     name="guanbi"
                     width={0}
                     height={20}
-                    color={isActive ? '#fff' : colorTextPrimary}
+                    color={colorTextPrimary}
                     onClick={(e) => {
                       e.stopPropagation()
                       global.removeOpenMenuList(item, idx)
@@ -110,7 +108,7 @@ function HeaderTabsView() {
             ]
           }}
         >
-          <div className="w-[100px] flex items-center justify-end pr-5 cursor-pointer">
+          <div className="shrink-0 flex items-center justify-end px-3 cursor-pointer">
             <Iconfont name="gengduo" width={24} height={24} />
             <span className="text-sm font-medium text-secondary">
               <FormattedMessage id="common.more" />

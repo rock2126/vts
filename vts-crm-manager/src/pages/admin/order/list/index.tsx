@@ -25,7 +25,6 @@ export default function OrderList() {
 
   return (
     <PageContainer
-      icon="/img/emoji/2.png"
       subTitle={
         <>
           {!!total && (

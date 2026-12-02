@@ -8,7 +8,7 @@ import { getColumns } from './tableConfig'
 
 export default function List() {
   return (
-    <PageContainer icon="/img/emoji/12.png" pageBgColorMode="gray">
+    <PageContainer pageBgColorMode="gray">
       <StandardTable
         columns={getColumns()}
         showOptionColumn

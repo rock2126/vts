@@ -9,7 +9,7 @@ type Params = API.PageParams
 
 export default function PaySupplier() {
   return (
-    <PageContainer icon="/img/emoji/14.png" pageBgColorMode="gray">
+    <PageContainer pageBgColorMode="gray">
       <StandardTable
         columns={getColumns()}
         // ghost

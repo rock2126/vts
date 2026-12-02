@@ -158,7 +158,6 @@ export default function Add() {
   return (
     <PageContainer
       tabList={tabList}
-      icon="/img/emoji/3.png"
       pageTitle={
         <div>
           <span className="text-primary text-sm">

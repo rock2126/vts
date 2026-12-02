@@ -96,7 +96,7 @@ export default function List() {
   const lastScrollTop = useRef(0) // 记录上一次滚动位置
 
   return (
-    <PageContainer icon="/img/emoji/8.png" pageBgColorMode="gray">
+    <PageContainer pageBgColorMode="gray">
       <StandardTable
         columns={getColumns(symbolOptions, onSearchPrice)}
         // ghost

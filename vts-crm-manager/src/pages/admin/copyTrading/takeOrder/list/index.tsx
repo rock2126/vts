@@ -18,7 +18,7 @@ export default function TakeOrder() {
   ]
 
   return (
-    <PageContainer icon="/img/emoji/22.png" pageBgColorMode="gray">
+    <PageContainer pageBgColorMode="gray">
       <div className="relative">
         <div className="absolute top-[48px]">
           <ProFormSegmented

@@ -1196,7 +1196,7 @@ export default {
   'mt.pingjunjingchujin': '活跃交易用户净入金',
   'mt.pingjunzongshoushu': '活跃交易用户总交易手数',
   'mt.yishixinapingcangyingkui': '已实现平仓盈亏',
-  'mt.jiaoyixingwei': '註：建仓或者平仓都视为交易行为。',
+  'mt.jiaoyixingwei': '说明：开仓或平仓均计为交易行为。',
   'mt.huoyueyonghutips': '活跃交易用户：在当月完成至少一筆交易或首次入金的用户，包括首次入金用户：正常交易用户和迴流交易用户。',
   'mt.shouayonghutips': '首次入金用户：在当月首次完成入金操作的用户，无论是否有交易行为。',
   'mt.huiliuyonghutips': '回流交易用户：历史上有交易记录，但在过去至少一个月内无交易行为，本月重新恢复交易的活跃用户。',

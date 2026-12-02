@@ -35,7 +35,7 @@ export default function List() {
   }, [urlSearchParams])
 
   return (
-    <PageContainer icon="/img/emoji/23.png" pageBgColorMode="gray">
+    <PageContainer pageBgColorMode="gray">
       <div className="relative">
         <StandardTable
           columnEmptyText="0"

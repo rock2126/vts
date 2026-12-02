@@ -43,7 +43,6 @@ function List() {
 
   return (
     <PageContainer
-      icon="/img/emoji/2.png"
       pageBgColorMode="gray"
       subTitle={
         <>

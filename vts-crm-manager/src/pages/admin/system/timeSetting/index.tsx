@@ -1,3 +1,4 @@
+import { ClockCircleOutlined } from '@ant-design/icons'
 import { ProCard, ProFormTimePicker } from '@ant-design/pro-components'
 import { FormattedMessage, useIntl } from '@umijs/max'
 import { useRequest } from 'ahooks'
@@ -36,7 +37,6 @@ function TimeSetting() {
 
   return (
     <PageContainer
-      icon="/img/emoji/10.png"
       pageBgColorMode="gray"
       renderRight={() => {
         return (
@@ -52,9 +52,9 @@ function TimeSetting() {
     >
       <ProCard bodyStyle={{ height: 500, paddingTop: 50 }}>
         <div className="flex items-center">
-          <div className="mr-[60px]">
-            <div className="flex items-center rounded-full justify-center w-[125px] h-[125px] border border-gray-150 p-8">
-              <img src="/img/emoji/10.png" width={40} height={40} />
+          <div className="mr-6">
+            <div className="flex items-center rounded-full justify-center w-[64px] h-[64px] bg-gray-50 p-4">
+              <ClockCircleOutlined style={{ fontSize: 28, color: 'var(--color-brand-primary)' }} />
             </div>
           </div>
           <div className="w-[60%]">

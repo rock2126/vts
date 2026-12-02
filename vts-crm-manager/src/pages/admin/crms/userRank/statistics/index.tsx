@@ -38,7 +38,7 @@ export default function List() {
   }, [dateRange])
 
   return (
-    <PageContainer icon="/img/emoji/23.png" pageBgColorMode="gray">
+    <PageContainer pageBgColorMode="gray">
       <ProForm
         onFinish={(values: any) => {
           console.log('values', values)

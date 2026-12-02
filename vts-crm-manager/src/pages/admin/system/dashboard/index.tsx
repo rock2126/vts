@@ -11,7 +11,7 @@ type Params = API.PageParams
 
 export default function Dashboard() {
   return (
-    <PageContainer icon="/img/emoji/18.png" pageBgColorMode="gray">
+    <PageContainer pageBgColorMode="gray">
       <ProCard direction="column" bodyStyle={{ padding: 20 }}>
         <StatisticCard />
         <ProCard gutter={[20, 20]} ghost wrap>

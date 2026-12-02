@@ -11,7 +11,7 @@ export default function Logo() {
       src={platformAssetUrl(sidebarCollapsed ? 'img/logo-small.png' : 'img/pc-logo.svg')}
       alt="logo"
       onClick={() => push('/')}
-      className={cn(sidebarCollapsed ? '!h-[30px] !w-[30px]' : '!h-[70px] w-[230px]')}
+      className={cn(sidebarCollapsed ? '!h-[28px] !w-[28px]' : '!h-[32px] !w-auto !max-w-[160px]')}
     />
   )
 }

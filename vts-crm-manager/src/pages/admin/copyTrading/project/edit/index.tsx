@@ -175,7 +175,6 @@ export default function AddAndEdit() {
         push(`/copy-trading/project`)
       }}
       tabPersistence
-      icon="/img/emoji/22.png"
       pageTitle={leadInfo?.projectName}
       subTitle={
         <div className="max-w-[800px]">

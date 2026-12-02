@@ -17,7 +17,7 @@ export default function List() {
   const modalRef = useRef<any>()
 
   return (
-    <PageContainer icon="/img/emoji/4.png" pageBgColorMode="gray">
+    <PageContainer pageBgColorMode="gray">
       <StandardTable
         columns={getColumns()}
         hideSearch

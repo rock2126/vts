@@ -10,7 +10,7 @@ type Params = API.PageParams
 
 export default function Deposit() {
   return (
-    <PageContainer icon="/img/emoji/19.png" pageBgColorMode="gray">
+    <PageContainer pageBgColorMode="gray">
       <StandardTable
         columns={getColumns()}
         // ghost

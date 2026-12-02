@@ -9,8 +9,10 @@ import { cssVars } from '@/theme/theme.config'
 import { platformAssetUrl } from '@/utils/platformAsset'
 
 import defaultSettings from '../config/defaultSettings'
+import HeaderActions from './components/Admin/Header/Actions'
 import Logo from './components/Admin/Header/Logo'
 import Nav from './components/Admin/Header/Nav'
+import MenuIcon, { withMenuIcons } from './components/Admin/MenuIcon'
 import Forbid from './components/Base/Forbid'
 import SwitchLanguage from './components/SwitchLanguage'
 import { DEFAULT_HOME_PAGE, DEFAULT_LOCALE, ICONFONT_URL } from './constants'
@@ -24,6 +26,7 @@ import { getMenuData } from './utils/menu'
 import { getBrowerLng, getPathname, getPathnameLng } from './utils/navigator'
 import { beforeCaptureSetUserInfo } from './utils/sentry'
 import { STORAGE_GET_HOME_PAGE, STORAGE_GET_TOKEN } from './utils/storage'
+import { groupWorkspaceMenus } from './utils/workspaceMenu'
 
 const loginPath = '/user/login'
 
@@ -91,8 +94,8 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
   }, [menuData])
 
   useEffect(() => {
-    // 1200px-1600px收起侧边栏
-    if (screenSize.width > 1200 && screenSize.width < 1600) {
+    // 窄屏收起侧栏，常规桌面保留当前业务的完整菜单
+    if (screenSize.width < 1200) {
       setCollapsed(true)
     } else {
       setCollapsed(false)
@@ -133,13 +136,13 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
     // layout 的内容区 style
     contentStyle: {
       background: pageBgColor,
-      minHeight: '100vh',
+      minHeight: 'calc(100vh - 56px)',
       paddingLeft: 0,
       paddingRight: 0,
       paddingTop: 0
     },
     unAccessible: <Forbid />,
-    actionsRender: () => [],
+    actionsRender: () => [<HeaderActions key="account" />],
     // actionsRender: () => [<SwitchLanguage isAdmin key="lang" />],
     // avatarProps: {
     //   src: initialState?.currentUser?.avatar || '/img/logo.png',
@@ -158,20 +161,20 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
     // }, // 点击跳转到首页，移动端不支持点击
     // headerRender: () => <p>123</p>, // 自定义顶部头
     // footerRender: () => <Footer />, // 自定义页脚的 render 方法
-    siderWidth: 300, // 侧边菜单宽度默认	208
+    siderWidth: 224,
+    headerHeight: 56,
+    className: 'crm-layout',
     collapsed,
     // 自定义展开收起按钮的渲染
     collapsedButtonRender: false,
     // collapsedButtonRender: (collapsed: boolean | undefined, defaultDom: React.ReactNode) => (isMobileOrIpad ? undefined : defaultDom),
     menuProps: {
       // 点击菜单项
-      onClick: (info) => {
+      onClick: () => {
         // 折叠侧边栏菜单
         if (isMobileOrIpad) {
           setCollapsed(true)
         }
-        // 设置当前当前的path
-        stores.global.setActiveMenuPath(info.key)
         // console.log('info', info)
       }
     },
@@ -198,6 +201,9 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
         history.push(loginPath)
         return
       }
+      // Track real routes so top-level workspace clicks and browser history never create synthetic page tabs.
+      stores.global.setActiveMenuPath(location.pathname)
+
       // 刷新token，更新用户信息
       // const nextRefreshTokenTime = STORAGE_GET_NEXT_REFRESH_TOKEN_TIME()
       // // 下次刷新token的时间减去当前时间小于10分钟则刷新token
@@ -285,7 +291,7 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
         // 这里仅仅处理国际化路径替换，权限处理在src/access.ts中判断
         const menuData = initialState?.menuData as User.MenuItem[] // 服务端菜单
 
-        return getMenuData(menuData, defaultMenuData, lng)
+        return withMenuIcons(groupWorkspaceMenus(getMenuData(menuData || [], defaultMenuData, lng), lng))
       }
     },
     openKeys,
@@ -296,11 +302,16 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
       if (menuItemProps.isUrl || !menuItemProps.path) {
         return defaultDom
       }
-      // 支持二级菜单显示icon
-      const src = menuItemProps.pro_layout_parentKeys && menuItemProps.pro_layout_parentKeys.length > 0 && menuItemProps.icon
       return (
-        <Link to={menuItemProps.path} className="flex items-center">
-          {src && <img src={src} width={22} height={22} />}
+        <Link
+          to={menuItemProps.workspaceGroup ? menuItemProps.workspacePath || menuItemProps.path : menuItemProps.path}
+          className="flex items-center"
+        >
+          {(menuItemProps.pro_layout_parentKeys?.length || 0) > 1 && (
+            <span className="crm-submenu-icon">
+              <MenuIcon path={menuItemProps.path} />
+            </span>
+          )}
           {defaultDom}
         </Link>
       )

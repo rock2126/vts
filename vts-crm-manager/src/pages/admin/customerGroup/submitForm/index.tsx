@@ -77,7 +77,6 @@ export default function AddAndEdit() {
     <PageContainer
       tabList={tabList}
       showBack
-      icon="/img/emoji/21.png"
       pageTitle={isAdd ? <FormattedMessage id="mt.xinzengyewuxian" /> : <FormattedMessage id="mt.bianjiyewuxian" />}
       renderRight={() => (
         <>

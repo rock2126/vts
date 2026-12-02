@@ -38,7 +38,6 @@ export default function Detail() {
 
   return (
     <PageContainer
-      icon="/img/emoji/22.png"
       pageBgColorMode="gray"
       pageTitle={<span>D598 必胜100 #5000005</span>}
       showBack

@@ -17,7 +17,7 @@ export default function List() {
   const handleDelete = async (id: any) => {}
 
   return (
-    <PageContainer icon="/img/emoji/12.png" pageBgColorMode="gray">
+    <PageContainer pageBgColorMode="gray">
       <StandardTable
         columns={getColumns()}
         showOptionColumn

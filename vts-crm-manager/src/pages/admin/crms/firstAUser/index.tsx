@@ -13,7 +13,7 @@ export default function List() {
   const { global } = useStores()
 
   return (
-    <PageContainer icon="/img/emoji/23.png" pageBgColorMode="gray">
+    <PageContainer pageBgColorMode="gray">
       <StandardTable
         columns={getColumns()}
         tableExtraRender={() => (

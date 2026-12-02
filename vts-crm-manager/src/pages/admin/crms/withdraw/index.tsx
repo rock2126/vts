@@ -102,7 +102,6 @@ export default function AddAndEdit() {
     <PageContainer
       tabList={tabList}
       tabPersistence
-      icon="/img/emoji/23.png"
       pageBgColorMode="gray"
       pageTitle={getIntl().formatMessage({ id: 'menu.crms.withdraw' })}
       contentStyle={{ paddingTop: 15, paddingInline: 36 }}

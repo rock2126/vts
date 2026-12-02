@@ -4,8 +4,8 @@ import { useRef } from 'react'
 
 import PageContainer from '@/components/Admin/PageContainer'
 import StandardTable, { Instance } from '@/components/Admin/StandardTable'
+import TableAction from '@/components/Admin/TableAction'
 import { approveWithdrawl, getWithdrawalOrderApprovalList } from '@/services/api/payment/withdraw'
-import { cn } from '@/utils/cn'
 import { message } from '@/utils/message'
 
 import ModalForm from './ModalForm'
@@ -30,7 +30,7 @@ export default function List() {
   }
 
   return (
-    <PageContainer icon="/img/emoji/12.png" pageBgColorMode="gray">
+    <PageContainer pageBgColorMode="gray">
       <StandardTable
         columns={getColumns()}
         showOptionColumn
@@ -42,26 +42,21 @@ export default function List() {
                 onConfirm={() => {
                   handlePass(record.id)
                 }}
-                disabled={false}
+                disabled={record.status !== 'WAIT'}
               >
-                <a
-                  className={cn('!text-primary font-medium text-sm', {
-                    'pointer-events-none !text-gray-900 opacity-40': record.status !== 'WAIT'
-                  })}
-                >
+                <TableAction disabled={record.status !== 'WAIT'}>
                   <FormattedMessage id="mt.tongguo" />
-                </a>
+                </TableAction>
               </Popconfirm>
-              <a
-                className={cn('!text-primary font-medium text-sm', {
-                  'pointer-events-none !text-gray-900 opacity-40': record.status !== 'WAIT'
-                })}
+              <TableAction
+                danger
+                disabled={record.status !== 'WAIT'}
                 onClick={() => {
                   modalRef.current.show(record)
                 }}
               >
                 <FormattedMessage id="mt.jujue" />
-              </a>
+              </TableAction>
             </div>
           )
         }}

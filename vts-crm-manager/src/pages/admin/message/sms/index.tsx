@@ -24,7 +24,6 @@ export default function List() {
   ]
   return (
     <PageContainer
-      icon="/img/emoji/17.png"
       pageBgColorMode="gray"
       tabList={tabList}
       onChangeTab={(activeKey) => {

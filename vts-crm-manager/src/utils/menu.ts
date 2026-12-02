@@ -37,7 +37,8 @@ export const getMenuData = (menuData: User.MenuItem[], defaultMenuData: MenuData
   const formatMenuPath = (data: any) => {
     return (
       data
-        .map((item: any) => {
+        .map((source: any) => {
+          const item = { ...source }
           if (item.path) {
             // 首次加载，路径没有被处理过
             if (item.path.indexOf(':lng') > -1) {

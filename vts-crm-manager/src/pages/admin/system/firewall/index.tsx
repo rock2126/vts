@@ -11,7 +11,6 @@ export default function Firewall() {
   return (
     <PageContainer
       // 替换图标
-      icon="/img/emoji/11.png"
       pageBgColorMode="gray"
     >
       <StandardTable

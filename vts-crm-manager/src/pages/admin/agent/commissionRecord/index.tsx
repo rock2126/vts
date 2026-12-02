@@ -15,7 +15,6 @@ export default function commissionRecord() {
 
   return (
     <PageContainer
-      icon="/img/emoji/21.png"
       pageBgColorMode="gray"
       contentStyle={{ paddingTop: 15, paddingInline: 36 }}
       pageTitle={

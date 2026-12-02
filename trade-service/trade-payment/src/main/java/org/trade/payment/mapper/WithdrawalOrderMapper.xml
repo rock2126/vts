@@ -101,7 +101,7 @@
            </where>
         </if>
         ) as combined_results
-        ORDER BY create_time desc;
+        ORDER BY create_time desc
 
     </select>
 
@@ -301,7 +301,7 @@
             t1.user_id, DATE(t1.create_time)
         </if>
         )result
-        ORDER BY orderTime DESC;
+        ORDER BY orderTime DESC
     </select>
 
     <select id="selectUserReportPage" resultType="org.trade.payment.vo.UserReportCountVO">
@@ -607,7 +607,7 @@
         symbol
         ) AS combined
         GROUP BY statisticsDate, symbol
-        ORDER BY statisticsDate DESC;
+        ORDER BY statisticsDate DESC
     </select>
 
     <select id="selectPlatformDwReportCount" resultType="org.trade.payment.vo.PlatformDwReportPageVO">

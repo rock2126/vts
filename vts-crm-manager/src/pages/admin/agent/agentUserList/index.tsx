@@ -173,7 +173,7 @@ export default function List() {
   }
 
   return (
-    <PageContainer icon="/img/emoji/21.png" pageBgColorMode="gray">
+    <PageContainer pageBgColorMode="gray">
       <StandardTable<AgentUser.AgentUserPageListItem, AgentUser.AgentUserPageListParams>
         columns={getColumns(onShowCommissionRecordModal)}
         search={{ span: 4 }}

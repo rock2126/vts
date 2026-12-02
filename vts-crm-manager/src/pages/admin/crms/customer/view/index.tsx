@@ -103,7 +103,6 @@ export default function AddAndEdit() {
       tabList={tabList}
       showBack
       onBack={() => push('/crms/customer')}
-      icon="/img/emoji/23.png"
       pageTitle={<FormattedMessage id="mt.kehuxiangqing" />}
       pageBgColorMode="gray"
       contentStyle={{ paddingTop: 15, paddingInline: 36 }}

@@ -27,7 +27,7 @@ export default function List() {
   }, [searchParams])
 
   return (
-    <PageContainer icon="/img/emoji/11.png">
+    <PageContainer>
       <div className="flex justify-between gap-5">
         <div style={{ width: 320 }} className="bg-white rounded-2xl py-4">
           <SymbolTree

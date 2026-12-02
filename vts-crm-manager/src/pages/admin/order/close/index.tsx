@@ -26,7 +26,6 @@ export default function List() {
 
   return (
     <PageContainer
-      icon="/img/emoji/2.png"
       subTitle={
         <>
           {!!total && (

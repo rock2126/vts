@@ -4,9 +4,9 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import themeColor from '@/theme/theme.antd'
 import themeDarkColor from '@/theme/theme.antd.dark'
 import { showInsetEffect } from '@/utils/antdWave'
-import { STORAGE_GET_THEME, STORAGE_SET_THEME } from '@/utils/storage'
+import { STORAGE_SET_THEME } from '@/utils/storage'
 
-const { defaultAlgorithm, darkAlgorithm } = theme
+const { defaultAlgorithm, darkAlgorithm, compactAlgorithm } = theme
 
 export type IThemeMode = 'light' | 'dark'
 type IDirection = 0 | 1
@@ -33,7 +33,6 @@ export const ThemeContext = createContext<IThemeContextProps>({} as IThemeContex
 
 export const ThemeProvider = ({ children }: IProps): JSX.Element => {
   const [theme, setTheme] = useState<IThemeMode>('light') // 主题色
-  const [tradeTheme, setTradeTheme] = useState<IThemeMode>('light') // 主题色
   const [direction, setDirection] = useState<any>(0) // 0绿涨红跌 1红涨绿跌 @TODO 暂时未使用
 
   const themeConfig = useMemo(() => {
@@ -79,9 +78,9 @@ export const ThemeProvider = ({ children }: IProps): JSX.Element => {
   }
 
   useEffect(() => {
-    const themeMode = STORAGE_GET_THEME() || 'light'
-    setTheme(themeMode)
-    setTradeTheme(themeMode)
+    // The CRM opens in the selected light workspace, including for old dark-theme sessions.
+    setThemeClassName('light')
+    STORAGE_SET_THEME('light')
   }, [])
 
   return (
@@ -102,11 +101,9 @@ export const ThemeProvider = ({ children }: IProps): JSX.Element => {
       {/* 使用ConfigProvider配置主题，方便动态切换主题，不在使用config/theme来配置 */}
       <ConfigProvider
         theme={{
-          token: {
-            ...themeConfig.themeToken
-          },
+          ...themeConfig.themeToken,
           cssVar: true,
-          algorithm: theme === 'dark' ? darkAlgorithm : defaultAlgorithm
+          algorithm: [theme === 'dark' ? darkAlgorithm : defaultAlgorithm, compactAlgorithm]
         }}
         warning={{ strict: false }}
         wave={{

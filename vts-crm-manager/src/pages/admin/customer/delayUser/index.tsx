@@ -15,7 +15,7 @@ function List() {
   const instanceRef = useRef<Instance>()
 
   return (
-    <PageContainer icon="/img/emoji/2.png" pageBgColorMode="gray">
+    <PageContainer pageBgColorMode="gray">
       <StandardTable
         columns={getColumns()}
         hiddenEditBtn

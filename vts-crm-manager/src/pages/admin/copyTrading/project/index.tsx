@@ -22,7 +22,7 @@ export default function List() {
     instanceRef.current?.action?.reload()
   }
   return (
-    <PageContainer icon="/img/emoji/22.png" pageBgColorMode="gray">
+    <PageContainer pageBgColorMode="gray">
       <ApproveModalForm
         open={modalInfo}
         info={modalInfo}

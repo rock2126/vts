@@ -65,7 +65,6 @@ export default function SystemSetting() {
   return (
     <PageContainer
       tabList={tabList}
-      icon="/img/emoji/21.png"
       renderRight={() => (
         <SaveButton
           onClick={async () => {

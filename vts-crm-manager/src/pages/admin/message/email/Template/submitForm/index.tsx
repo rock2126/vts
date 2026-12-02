@@ -70,7 +70,6 @@ export default function Add() {
     <PageContainer
       tabList={tabList}
       showBack
-      icon="/img/emoji/16.png"
       pageTitle={<>{isAdd ? <FormattedMessage id="mt.xinjianyoujianmuban" /> : <FormattedMessage id="mt.bianjiyoujianmuban" />}</>}
       renderRight={() => (
         <SaveButton

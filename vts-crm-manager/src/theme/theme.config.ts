@@ -91,7 +91,7 @@ export const blue = {
   50: '#F8FBFD',
   400: '#4775EE',
   500: '#3253F6',
-  700: '#183EFC'
+  700: '#1677FF'
 } as const
 
 // 黑色

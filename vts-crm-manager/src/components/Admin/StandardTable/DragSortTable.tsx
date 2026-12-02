@@ -19,6 +19,7 @@ import classNames from 'classnames'
 import moment from 'moment'
 import { forwardRef, ReactNode, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 
+import TableAction from '@/components/Admin/TableAction'
 import { IconFontButton } from '@/components/Base/Button'
 import DeleteConfirmModal from '@/components/Base/DeleteConfirmModal'
 import Empty from '@/components/Base/Empty'
@@ -355,9 +356,9 @@ const DragSortTable = <T extends Record<string, any>, U extends ParamsType = Par
         {showDeleteModal && (
           <DeleteConfirmModal
             trigger={
-              <a className="!text-primary font-medium text-sm ml-6" key="delete">
+              <TableAction danger key="delete">
                 <FormattedMessage id="common.delete" />
-              </a>
+              </TableAction>
             }
             text={() => setDeleteModalText?.(record)}
             onConfirm={() => {
@@ -373,9 +374,9 @@ const DragSortTable = <T extends Record<string, any>, U extends ParamsType = Par
             }}
             key="delete"
           >
-            <a className="!text-primary font-medium text-sm ml-6">
+            <TableAction danger>
               <FormattedMessage id="common.delete" />
-            </a>
+            </TableAction>
             {/* <LoadingOutlined /> */}
           </Popconfirm>
         )}
@@ -406,15 +407,15 @@ const DragSortTable = <T extends Record<string, any>, U extends ParamsType = Par
                     (renderEditBtn ? (
                       renderEditBtn(record, index, _action)
                     ) : (
-                      <a
+                      <TableAction
                         key="edit"
                         onClick={async () => {
                           onEditItem?.(record)
                         }}
-                        className="!text-primary text-sm font-medium"
+                        className="crm-edit-action"
                       >
                         <FormattedMessage id="common.bianji" />
-                      </a>
+                      </TableAction>
                     ))}
                   {renderDeleteBtn ? renderDeleteBtn(record, index, _action, defaultDeleteDom) : !hiddenDeleteBtn && defaultDeleteDom}
                 </>
@@ -445,8 +446,8 @@ const DragSortTable = <T extends Record<string, any>, U extends ParamsType = Par
           )
         }
       }
-      if (!v.valueType && (v.className || '')?.indexOf('!px-5') === -1) {
-        v.className = classNames('!px-5', v.className) // 统一修改单元格间距
+      if (!v.valueType && (v.className || '')?.indexOf('!px-3') === -1) {
+        v.className = classNames('!px-3', v.className) // 统一修改单元格间距
       }
 
       // 多语言 统一修改单元格宽度
@@ -517,8 +518,8 @@ const DragSortTable = <T extends Record<string, any>, U extends ParamsType = Par
     return {
       // 表格圆角
       '.ant-table-content': {
-        borderTopLeftRadius: '12px !important',
-        borderTopRightRadius: '12px !important'
+        borderTopLeftRadius: `${token.borderRadius}px !important`,
+        borderTopRightRadius: `${token.borderRadius}px !important`
       },
       '.ant-table .ant-table-content': {
         scrollbarWidth: 'thin',
@@ -528,17 +529,17 @@ const DragSortTable = <T extends Record<string, any>, U extends ParamsType = Par
         scrollbarColor: 'rgba(0, 0, 0, 0.05)  #fff'
       },
       '.ant-form': {
-        background: `${searchFormBgColor || 'rgb(248, 248, 248)'} !important`
+        background: `${searchFormBgColor || token.colorBgContainer} !important`
       },
       // 设置表头圆角样式
       '.ant-table-container table > thead > tr:first-child > *:first-child': {
-        borderTopLeftRadius: '12px !important'
+        borderTopLeftRadius: `${token.borderRadius}px !important`
       },
       '.ant-table-container table > thead > tr:last-child > *:last-child': {
-        borderTopRightRadius: '12px !important'
+        borderTopRightRadius: `${token.borderRadius}px !important`
       },
       '.ant-table-thead > tr > th': {
-        padding: '12px 20px !important',
+        padding: '8px 12px !important',
         fontFamily: 'pf-bold',
         fontWeight: 500
       },
@@ -584,7 +585,7 @@ const DragSortTable = <T extends Record<string, any>, U extends ParamsType = Par
       // @ts-ignore
       options={!hideOptions ? { ...options } : false}
       // 表格默认的 size
-      defaultSize="middle"
+      defaultSize="small"
       dateFormatter="string"
       pagination={
         pagination === false
@@ -712,9 +713,9 @@ const DragSortTable = <T extends Record<string, any>, U extends ParamsType = Par
         return data
       }}
       cardProps={{
-        bodyStyle: { padding: '16px', ...bodyStyle },
-        className: cardBordered ? '!rounded-2xl border border-gray-150' : '!rounded-2xl',
-        headStyle: { borderRadius: '12px 12px 0px 0px', ...headStyle },
+        bodyStyle: { padding: '12px', ...bodyStyle },
+        className: cardBordered ? '!rounded-lg border border-gray-150' : '!rounded-lg',
+        headStyle: { borderRadius: '6px 6px 0px 0px', ...headStyle },
         bordered: cardBordered
       }}
       rowClassName={(record, i) => {

@@ -1,4 +1,4 @@
-import { DeleteOutlined, EditOutlined, MoreOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons'
+import { DeleteOutlined, EditOutlined, FolderOutlined, MoreOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons'
 import { useEmotionCss } from '@ant-design/use-emotion-css'
 import { FormattedMessage, useIntl } from '@umijs/max'
 import { Button, Dropdown, Input, Skeleton, Tooltip, Tree } from 'antd'
@@ -408,7 +408,7 @@ const SymbolTree = ({ onChange, activeKeys }: IProps) => {
               data.value = (
                 <div className="flex custom-title-wrapper">
                   <div className="flex-1 flex items-center max-w-[220px]">
-                    <img src="/img/emoji/9.png" className="w-[22px] h-[22px]" />
+                    <FolderOutlined style={{ fontSize: 18 }} />
                     {/* @ts-ignore */}
                     <span className="text-primary text-sm pl-1 truncate" title={data.title}>
                       {/* @ts-ignore */}

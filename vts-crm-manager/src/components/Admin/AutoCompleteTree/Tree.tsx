@@ -1,3 +1,4 @@
+import { FolderOutlined } from '@ant-design/icons'
 import { getIntl } from '@umijs/max'
 import type { TreeDataNode as AntTreeDataNode, TreeProps } from 'antd'
 import { Input, Tree as AntTree } from 'antd'
@@ -96,7 +97,7 @@ const Tree: React.FC<MyTreeProps> = ({
             key: item.key,
             children: loop(item.children),
             // 文件夹
-            icon: '/img/emoji/9.png',
+            icon: 'folder',
             disabled: item.disabled
           }
         }
@@ -113,7 +114,7 @@ const Tree: React.FC<MyTreeProps> = ({
           key: item.key,
           // 品种icon
           // @ts-ignore
-          icon: item.parentId === '0' ? '/img/emoji/9.png' : getIconUrl(item?.iconUrl),
+          icon: item.parentId === '0' ? 'folder' : getIconUrl(item?.iconUrl),
           disabled: item.disabled
         }
       })
@@ -222,7 +223,11 @@ const Tree: React.FC<MyTreeProps> = ({
         titleRender={(node) => {
           return (
             <div className="flex items-center gap-1">
-              <img src={node.icon} alt="icon" className="w-5 h-5 rounded-full" />
+              {node.icon === 'folder' ? (
+                <FolderOutlined style={{ fontSize: 18 }} />
+              ) : (
+                <img src={node.icon} alt="icon" className="w-5 h-5 rounded-full" />
+              )}
               {/* @ts-ignore */}
               <span>{node.showName || node.title}</span>
             </div>

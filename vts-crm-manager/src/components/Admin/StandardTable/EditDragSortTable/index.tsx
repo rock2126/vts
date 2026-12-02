@@ -253,7 +253,7 @@ const EditableTable = <T extends Record<string, any>, U extends ParamsType>(
   }
 
   columns.forEach((v) => {
-    v.className = '!px-5' // 统一修改单元格间距
+    v.className = '!px-3' // 统一修改单元格间距
   })
 
   const tableClassName = useEmotionCss(({ token }) => {
@@ -295,7 +295,7 @@ const EditableTable = <T extends Record<string, any>, U extends ParamsType>(
       },
       '.ant-table': {
         border: `1px solid ${borderColorName} !important`,
-        borderRadius: '10px !important',
+        borderRadius: '6px !important',
         overflow: 'hidden'
       }
     }

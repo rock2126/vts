@@ -69,7 +69,7 @@ export default function List() {
   }, [intl.locale, agentCountData, isSmallScreen])
 
   return (
-    <PageContainer icon="/img/emoji/21.png" pageBgColorMode="gray">
+    <PageContainer pageBgColorMode="gray">
       <div className="relative">
         <StandardTable<AgentUser.AgentUserPageListItem, AgentUser.AgentUserPageListParams>
           columns={getColumns()}

@@ -147,7 +147,6 @@ function Detail({ type }: IProps) {
   return (
     <PageContainer
       showBack
-      icon="/img/emoji/2.png"
       pageTitle={
         <div className="flex items-center">
           <span className="text-xl text-gray">{info?.symbol}</span>

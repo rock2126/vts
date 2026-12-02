@@ -99,7 +99,6 @@ export default function AddAndEdit() {
     <PageContainer
       tabList={tabList}
       showBack
-      icon="/img/emoji/6.png"
       pageTitle={isAdd ? <FormattedMessage id="mt.addAccount" /> : <FormattedMessage id="mt.editAccount" />}
       renderRight={() => (
         <>

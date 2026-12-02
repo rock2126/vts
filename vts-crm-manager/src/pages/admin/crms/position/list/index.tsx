@@ -78,7 +78,7 @@ export default function List() {
   }
 
   return (
-    <PageContainer icon="/img/emoji/23.png" pageBgColorMode="gray">
+    <PageContainer pageBgColorMode="gray">
       <StandardTable
         columns={getColumns()}
         columnEmptyText="0"

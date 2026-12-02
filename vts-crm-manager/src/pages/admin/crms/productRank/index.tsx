@@ -15,7 +15,7 @@ export default function ProductRank() {
   ]
 
   return (
-    <PageContainer icon="/img/emoji/23.png">
+    <PageContainer>
       <div className="flex items-center justify-center mb-5">
         <ProFormSegmented
           request={async () => options}

@@ -52,7 +52,7 @@ export default function List() {
   }, [])
 
   return (
-    <PageContainer icon="/img/emoji/8.png" pageBgColorMode="gray">
+    <PageContainer pageBgColorMode="gray">
       <DragSortTable
         columns={getColumns(run)}
         // ghost

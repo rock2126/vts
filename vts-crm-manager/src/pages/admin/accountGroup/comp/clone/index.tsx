@@ -62,7 +62,6 @@ export default function Clone() {
     <PageContainer
       tabList={tabList}
       showBack
-      icon="/img/emoji/6.png"
       pageTitle={<FormattedMessage id="mt.kelongzhanghuzufuben" />}
       renderRight={() => (
         <>

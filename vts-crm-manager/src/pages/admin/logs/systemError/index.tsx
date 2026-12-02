@@ -1,1 +1,1 @@
-export { default } from '../LogPlaceholder'
+export { default } from '@/components/Admin/LogViewer'

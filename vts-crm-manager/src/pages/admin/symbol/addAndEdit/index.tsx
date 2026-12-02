@@ -123,7 +123,6 @@ export default function Add() {
     <PageContainer
       tabList={tabList}
       showBack
-      icon="/img/emoji/9.png"
       // pageTitle={
       //   <Breadcrumb items={breadcrumbItems} separator={<span className="text-[rgba(0,0,0,0.45)] text-base relative top-[2px]">/</span>} />
       // }

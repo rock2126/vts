@@ -35,9 +35,8 @@ export default function Order() {
 
   return (
     <PageContainer
-      icon="/img/emoji/23.png"
       pageBgColorMode="gray"
-      pageTitle={getIntl().formatMessage({ id: 'mt.qudaomingxi' })}
+      pageTitle={getIntl().formatMessage({ id: 'menu.crms.channels' })}
       contentStyle={{ paddingTop: 15, paddingInline: 36 }}
     >
       {' '}

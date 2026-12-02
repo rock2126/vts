@@ -1,10 +1,11 @@
+import { AuditOutlined } from '@ant-design/icons'
 import { FormattedMessage, useIntl } from '@umijs/max'
 import { useRef } from 'react'
 
 import PageContainer from '@/components/Admin/PageContainer'
 import StandardTable, { Instance } from '@/components/Admin/StandardTable'
+import TableAction from '@/components/Admin/TableAction'
 import { getDepositOrderReviewListPage } from '@/services/api/receivePayment/depositApprove'
-import { cn } from '@/utils/cn'
 
 import ModalForm from './ModalForm'
 import { getColumns } from './tableConfig'
@@ -20,23 +21,21 @@ export default function List() {
   }
 
   return (
-    <PageContainer icon="/img/emoji/12.png" pageBgColorMode="gray">
+    <PageContainer pageBgColorMode="gray">
       <StandardTable
         columns={getColumns()}
         showOptionColumn
         renderOptionColumn={(record) => {
           return (
             <div className="flex items-center justify-end gap-5">
-              <a
-                className={cn('!text-primary font-medium text-sm', {
-                  // 'pointer-events-none !text-gray-900 opacity-40': record.status !== 'WAIT'
-                })}
+              <TableAction
+                icon={<AuditOutlined aria-hidden />}
                 onClick={() => {
                   modalRef.current?.show(record)
                 }}
               >
                 <FormattedMessage id="mt.shenhe" />
-              </a>
+              </TableAction>
             </div>
           )
         }}

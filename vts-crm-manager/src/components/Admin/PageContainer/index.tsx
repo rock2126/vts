@@ -1,12 +1,12 @@
 import { LeftOutlined, PlusOutlined } from '@ant-design/icons'
 import { PageContainerProps } from '@ant-design/pro-components'
-import { FormattedMessage, history, useModel, useSearchParams, useSelectedRoutes } from '@umijs/max'
+import { FormattedMessage, history, useLocation, useModel, useSearchParams, useSelectedRoutes } from '@umijs/max'
 import { ButtonProps } from 'antd'
 import { TabBarExtraContent } from 'rc-tabs/lib/interface'
 import { useEffect, useState } from 'react'
 
+import MenuIcon from '@/components/Admin/MenuIcon'
 import Button from '@/components/Base/Button'
-import Iconfont, { IconProps } from '@/components/Base/Iconfont'
 import { useEnv } from '@/context/envProvider'
 import { cn } from '@/utils/cn'
 
@@ -31,9 +31,6 @@ interface IProps {
   subTitle?: React.ReactNode
   /**@name 隐藏tabbar下划线  */
   hiddenTabbarLine?: boolean
-  /**头部iconfont name */
-  icon?: string
-  iconProps?: Omit<IconProps, 'name'>
   /**渲染右侧区域 */
   renderRight?: () => React.ReactNode
   /**右侧区域按钮属性 */
@@ -73,13 +70,11 @@ export default function PageContainer({
   bordered = true,
   subTitle,
   hiddenTabbarLine = false,
-  icon,
   renderRight,
   rightBtnText,
   onRightBtnClick,
   rightBtnProps,
   renderLeft,
-  iconProps,
   pageBgColorMode,
   fixedHeader = true,
   renderFooter,
@@ -94,6 +89,7 @@ export default function PageContainer({
   const [tabLabel, setTabLabel] = useState(tabList[0]?.label || '')
 
   const routes = useSelectedRoutes()
+  const { pathname } = useLocation()
 
   const lastRoute = routes
     .at(-1)
@@ -141,7 +137,7 @@ export default function PageContainer({
 
   const getTitle = (title: React.ReactNode | string) => {
     return (
-      <div className="flex items-center pl-8">
+      <div className="flex items-center min-w-0">
         <div className="flex items-center flex-1">
           {showBack && (
             <LeftOutlined
@@ -159,16 +155,10 @@ export default function PageContainer({
           <>
             {!renderLeft && (
               <>
-                {icon && (
-                  <div className="border-gray-350 border rounded-xl w-[54px] h-[52px] bg-white flex justify-center items-center">
-                    {icon.startsWith('/img/') || icon.startsWith('http') ? (
-                      <img src={icon} width={34} height={34} />
-                    ) : (
-                      <Iconfont name={icon} width={34} height={34} {...iconProps} />
-                    )}
-                  </div>
-                )}
-                <div className="flex items-center font-pf-bold ml-4 text-xl text-gray">
+                <span className="crm-page-heading-icon">
+                  <MenuIcon path={pathname} size={20} />
+                </span>
+                <div className="flex items-center font-medium ml-2 text-lg text-gray">
                   {title}
                   {subTitle && <span className="text-sm text-secondary ml-4">{subTitle}</span>}
                 </div>
@@ -198,11 +188,11 @@ export default function PageContainer({
     // 1540px - 1470px 90%  边距22
     // 1470px - 1260px 80% 边距16
     const width = screenSize.width
-    let margin = '28px'
+    let margin = 'px-4'
     if (width >= 1540) {
-      margin = 'px-[28px]' // 100%
+      margin = 'px-5' // 100%
     } else if (width < 1540 && width >= 1470) {
-      margin = 'px-[22px]' // 90%
+      margin = 'px-4' // 90%
     } else if (width < 1470 && width >= 1200) {
       margin = 'px-[16px]' // 80%
     }
@@ -215,17 +205,18 @@ export default function PageContainer({
       <div
         style={{
           overflow: 'hidden',
-          background: 'var(--modal-header-bg)',
-          paddingTop: 20,
-          paddingRight: 40,
+          background: 'var(--bg-primary)',
+          paddingTop: 12,
+          paddingLeft: 20,
+          paddingRight: 20,
           paddingBottom: 0,
-          borderBottom: '1px solid #E6E6E6'
+          borderBottom: '1px solid var(--border-primary-color)'
         }}
         className={cn({
-          'sticky top-[100px] z-[99]': fixedHeader
+          'crm-page-header-sticky': fixedHeader
         })}
       >
-        <div className="mb-4">
+        <div className="mb-3">
           {pageTitle && getTitle(pageTitle)}
           {!pageTitle &&
             parentName &&
@@ -239,8 +230,8 @@ export default function PageContainer({
         <Tabs
           tabList={tabList}
           activeKey={tabKey}
-          tabBarGutter={63}
-          tabBarStyle={{ paddingLeft: showBack ? 83 : 40 }}
+          tabBarGutter={24}
+          tabBarStyle={{ paddingLeft: 0 }}
           onChangeTab={(activeKey, activeLabel) => {
             onSetTabKey(activeKey)
             setTabLabel(activeLabel)
@@ -252,7 +243,7 @@ export default function PageContainer({
         {renderFooter?.()}
       </div>
       {/* 内容区域 */}
-      <div style={contentStyle} className={cn('py-5', tabList.length > 0 && showBack ? 'px-[83px]' : getMargin())}>
+      <div style={contentStyle} className={cn('py-4', getMargin())}>
         {children}
       </div>
     </div>

@@ -5,7 +5,7 @@ import { Popup } from 'antd-mobile'
 import { PopupBaseProps } from 'antd-mobile/es/components/popup/popup-base-props'
 import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useState } from 'react'
 
-import Theme from '@/theme/theme.antd'
+import { colorBrandPrimary } from '@/theme/theme.config'
 
 type IProps = {
   children: React.ReactNode
@@ -106,7 +106,7 @@ export default forwardRef(
         <>
           <div className="flex justify-between items-center" style={headerStyle}>
             <h1 className="flex items-center justify-center p-3 text-base font-bold">{title || <FormattedMessage id="common.tips" />}</h1>
-            <CloseOutlined style={{ color: Theme.colorPrimary, fontSize: 18, paddingRight: 12 }} onClick={close} />
+            <CloseOutlined style={{ color: colorBrandPrimary, fontSize: 18, paddingRight: 12 }} onClick={close} />
           </div>
           <Divider style={{ marginBottom: 10, marginTop: 0 }} />
         </>

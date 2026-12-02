@@ -11,7 +11,6 @@ import { getColumns } from './tableConfig'
 export default function List() {
   return (
     <PageContainer
-      icon="/img/emoji/23.png"
       pageBgColorMode="gray"
       pageTitle={
         <div className="flex flex-col items-start gap-1">

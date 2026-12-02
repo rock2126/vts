@@ -12,7 +12,7 @@ type Params = API.PageParams
 
 export default function RealList() {
   return (
-    <PageContainer icon="/img/emoji/6.png" pageBgColorMode="gray">
+    <PageContainer pageBgColorMode="gray">
       <StandardTable
         columns={getColumns()}
         showOptionColumn
