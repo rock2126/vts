@@ -1,6 +1,9 @@
+import { FormattedMessage } from '@umijs/max'
+import { formatQuotePercent } from '@/utils/quotePrices'
+import { useMarketClosed } from '@/hooks/useMarketClosed'
 import dayjs from 'dayjs'
 import { observer } from 'mobx-react'
-import { forwardRef, useEffect, useMemo, useRef, useState } from 'react'
+import { forwardRef, useMemo, useRef } from 'react'
 
 import Iconfont from '@/components/Base/Iconfont'
 import { useStores } from '@/context/mobxProvider'
@@ -41,7 +44,11 @@ function QuoteItem({ item, onItem, tabKey }: IProps, ref: any) {
 
   const { bid, ask, percent: per, hasQuote, quotes, askDiff, bidDiff } = useMemo(() => (res || {}) as any, [res])
 
-  const isMarketOpen = inViewport ? trade.isMarketOpen(symbol) : false
+  const closed = useMarketClosed(symbol)
+  const shownBid = closed ? res?.closingQuote?.bid : bid
+  const shownAsk = closed ? res?.closingQuote?.ask : ask
+  const time = closed ? res?.closingQuote?.time : res?.quoteTimeStamp
+  const percent = closed ? res?.closePercent : per
 
   const { quoteWrapperClassName, askColor, bidColor } = useQuoteColor({ item })
 
@@ -64,14 +71,6 @@ function QuoteItem({ item, onItem, tabKey }: IProps, ref: any) {
 
   if (!symbol) return null
 
-  const [initialed, setInitialed] = useState(false)
-
-  useEffect(() => {
-    setTimeout(() => {
-      setInitialed(true)
-    }, 1000)
-  }, [])
-
   return (
     <div
       className={cn('mb-[10px] flex items-center flex-row justify-between py-2 px-2 rounded-xl bg-primary', quoteWrapperClassName)}
@@ -86,12 +85,12 @@ function QuoteItem({ item, onItem, tabKey }: IProps, ref: any) {
             {item.alias || item.symbol}
           </Text>
           {/* 休市中状态 */}
-          {initialed && !isMarketOpen && <Iconfont name="hangqing-xiushi" size={20} color="red" style={{ marginLeft: 5 }} />}
+          {closed && <Iconfont name="hangqing-xiushi" size={20} color="red" style={{ marginLeft: 5 }} />}
         </View>
         <View className={cn('flex flex-row items-center')}>
           <View className={cn('max-w-[54px]')}>
             <Text color="primary" size="xs">
-              {dayjs(res?.quoteTimeStamp).format('HH:mm:ss')}
+              {time ? dayjs(time).format('HH:mm:ss') : '--'}
             </Text>
           </View>
           <View className={cn('h-2 w-[1px] mx-[2px]', { backgroundColor: theme.colors.Divider.primary })} />
@@ -99,14 +98,19 @@ function QuoteItem({ item, onItem, tabKey }: IProps, ref: any) {
             <Iconfont name="hangqing-diancha" size={14} />
             {/* 点差 */}
             <Text color="primary" size="xs">
-              {res?.spread}
+              {res?.spread ?? '--'}
             </Text>
           </View>
           <View className={cn('h-2 w-[1px] mx-[2px]', { backgroundColor: theme.colors.Divider.heavy })} />
-          <Text color={(per as number) > 0 ? 'green' : 'red'} size="xs" className={cn('font-medium')}>
-            {inViewport && bid ? ((per as number) > 0 ? `+${per}%` : `${per}%`) : '--'}
+          <Text color={Number(percent) > 0 ? 'green' : Number(percent) < 0 ? 'red' : 'weak'} size="xs" className={cn('font-medium')}>
+            {inViewport ? formatQuotePercent(percent) : '--'}
           </Text>
         </View>
+        {closed && res?.lastClose && (
+          <Text color="weak" size="xs">
+            <FormattedMessage id="mt.shoupan" /> {formatNum(res.lastClose)}
+          </Text>
+        )}
       </View>
       <View className={cn('flex items-center flex-row gap-x-[6px]')}>
         <View className={cn('relative w-[84px] overflow-hidden rounded-md')}>
@@ -119,7 +123,7 @@ function QuoteItem({ item, onItem, tabKey }: IProps, ref: any) {
                   bidColor
                 )}
               >
-                {bid ? formatNum(bid) : '--'}
+                {shownBid ? formatNum(shownBid) : '--'}
               </View>
               <View
                 className={cn(
@@ -148,7 +152,7 @@ function QuoteItem({ item, onItem, tabKey }: IProps, ref: any) {
                   askColor
                 )}
               >
-                {ask ? formatNum(ask) : '--'}
+                {shownAsk ? formatNum(shownAsk) : '--'}
               </View>
               <View
                 className={cn(

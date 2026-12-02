@@ -1,3 +1,4 @@
+import { formatQuotePercent } from '@/utils/quotePrices'
 import { observer } from 'mobx-react'
 
 import { cn } from '@/utils/cn'
@@ -15,10 +16,8 @@ function PriceItem({ symbol }: IProps) {
 
   return (
     <>
-      <div className={cn('px-[3px] text-xs font-medium', per > 0 ? 'text-green' : 'text-red')}>
-        {bid ? (per > 0 ? `+${per}%` : `${per}%`) : '--'}
-      </div>
-      <div className="px-[3px] text-xs font-medium text-weak">{bid}</div>
+      <div className={cn('px-[3px] text-xs font-medium', per > 0 ? 'text-green' : 'text-red')}>{formatQuotePercent(per)}</div>
+      <div className="px-[3px] text-xs font-medium text-weak">{bid || '--'}</div>
     </>
   )
 }

@@ -6,6 +6,7 @@ import { IPositionItem } from '@/pages/web/trade/comp/TradeRecord/comp/PositionL
 
 import { IQuoteItem } from '@/mobx/ws.types'
 import { toFixed } from '.'
+import { closingQuote, quotePrices } from './quotePrices'
 import { multiply, subtract } from './float'
 
 /**
@@ -322,7 +323,7 @@ export const calcExpectedForceClosePrice = (obj: IExpectedForceClosePrice) => {
     orderMargin,
     buySell,
     marginType: trade.marginType,
-    startPrice: buySell === TRADE_BUY_SELL.BUY ? quote?.ask : quote?.bid,
+    startPrice: Number(buySell === TRADE_BUY_SELL.BUY ? quote?.ask : quote?.bid),
     compelCloseRatio: trade?.currentAccountInfo?.compelCloseRatio || 0,
     interestFees: 0, // 库存费0
     handlingFees, // 手续费
@@ -408,7 +409,7 @@ export const getMaxOpenVolume = ({ buySell }: { buySell: API.TradeBuySell }) => 
   const prepaymentConf = quote?.prepaymentConf
   const consize = quote.consize
   const mode = prepaymentConf?.mode
-  const currentPrice = buySell === 'SELL' ? quote?.bid : quote?.ask
+  const currentPrice = Number(buySell === 'SELL' ? quote?.bid : quote?.ask)
   let volume = 0
 
   const getExchangeValue = (value: number) => {
@@ -455,89 +456,9 @@ export const getMaxOpenVolume = ({ buySell }: { buySell: API.TradeBuySell }) => 
  * @returns
  */
 
-// 定义缓存的数据类型
-const quoteCache = new Map()
 export function getCurrentQuote(currentSymbolName?: string) {
   const { ws, trade } = stores
-  const { quotes } = ws
-  let symbol = currentSymbolName || trade.activeSymbolName // 后台自定义的品种名称，symbol是唯一的
-
-  // const cacheKey = `${symbol}`
-  // const cachedData = quoteCache.get(cacheKey)
-  // // 检查缓存是否需要更新
-  // if (cachedData && !hasQuoteChanged(cachedData)) {
-  //   return cachedData
-  // }
-
-  // 当前品种的详细信息
-  // const currentSymbol = (trade.symbolListAll.find((item) => item.symbol === symbol) || {}) as Account.TradeSymbolListItem
-  const currentSymbol = trade.symbolMapAll?.[symbol] || {}
-  const dataSourceSymbol = currentSymbol?.dataSourceSymbol
-  const dataSourceCode = currentSymbol?.dataSourceCode
-  const accountGroupId = currentSymbol?.accountGroupId
-  const dataSourceKey = `${accountGroupId}/${symbol}` // 获取行情的KEY，数据源+品种名称去获取
-
-  const currentQuote = quotes.get(dataSourceKey) // 行情信息
-  const symbolConf = currentSymbol?.symbolConf as Symbol.SymbolConf // 当前品种配置
-  const prepaymentConf = currentSymbol?.symbolConf?.prepaymentConf as Symbol.PrepaymentConf // 当前品种预付款配置
-  const transactionFeeConf = currentSymbol?.symbolConf?.transactionFeeConf as Symbol.TransactionFeeConf // 当前品种手续费配置
-  const holdingCostConf = currentSymbol?.symbolConf?.holdingCostConf as Symbol.HoldingCostConf // 当前品种手续费配置
-  const spreadConf = currentSymbol?.symbolConf?.spreadConf as Symbol.SpreadConf // 当前品种点差配置
-  const tradeTimeConf = currentSymbol?.symbolConf?.tradeTimeConf as Symbol.TradeTimeConf // 当前品种交易时间配置
-  const quotationConf = currentSymbol?.symbolConf?.quotationConf as Symbol.QuotationConf // 当前品种交易时间配置
-  const symbolNewTicker = stores.trade.tradeSymbolTickerMap[symbol] || currentSymbol.symbolNewTicker // 高开低收价格信息，只加载一次，不会实时跳动，需要使用ws的覆盖
-  const symbolNewPrice = currentSymbol.symbolNewPrice // 第一口报价信息，只加载一次，不会实时跳动，需要使用ws的覆盖
-  const quoteTimeStamp = currentQuote?.priceData?.id || symbolNewPrice?.id // 行情时间戳
-
-  const digits = Math.max(0, Number(currentSymbol?.symbolDecimal) || 2) // 小数位，默认2
-  // ask是买价，切记ask买价一般都比bid卖价高：卖盘买价（相对于卖价是高价） 加了点差的价格
-  let ask = toFixed(Number(currentQuote?.priceData?.sell || symbolNewPrice?.sell || 0), digits, false)
-  // bid是卖价：买盘卖价（相对于买价是低价） 没有加点差的价格
-  let bid = toFixed(Number(currentQuote?.priceData?.buy || symbolNewPrice?.buy || 0), digits, false)
-  const open = Number(symbolNewTicker?.open || 0) // 开盘价
-  const high = Math.max.apply(Math, [Number(symbolNewTicker?.high || 0), bid]) // 拿当前价格跟首次返回的比
-  const low = Math.min.apply(Math, [Number(symbolNewTicker?.low || 0), bid]) // 拿当前价格跟首次返回的比
-  const close = Number(bid || symbolNewTicker?.close || 0) // 使用卖价作为最新的收盘价格
-  const percent = bid && open ? (((bid - open) / open) * 100).toFixed(2) : 0
-
-  // 买卖点差
-  const spread = Math.abs(multiply(Math.abs(Number(subtract(bid, ask))), Math.pow(10, digits)) as number)
-
-  const result = {
-    symbol, // 用于展示的symbol自定义名称
-    dataSourceSymbol, // 数据源品种
-    dataSourceKey, // 获取行情源的key
-    digits,
-    currentQuote,
-    quoteTimeStamp,
-    currentSymbol, // 当前品种信息
-    symbolConf, // 全部品种配置
-    prepaymentConf, // 预付款配置
-    transactionFeeConf, // 手续费配置
-    holdingCostConf, // 库存费配置
-    spreadConf, // 点差配置
-    tradeTimeConf, // 交易时间配置
-    quotationConf, // 报价配置
-    symbolNewTicker, // 高开低收
-    symbolNewPrice, // 第一口报价信息
-    percent, //涨幅百分比
-    quotes,
-    consize: Number(symbolConf?.contractSize || 0),
-    ask,
-    bid,
-    high: toFixed(high, digits, false), //高
-    low: toFixed(low, digits, false), //低
-    open: toFixed(open, digits, false), //开
-    close: toFixed(close, digits, false), //收
-    spread, // 买卖点差
-    bidDiff: currentQuote?.bidDiff || 0,
-    askDiff: currentQuote?.askDiff || 0,
-    hasQuote: !!currentQuote?.priceData?.buy // 是否存在行情
-  }
-
-  // quoteCache.set(cacheKey, result)
-
-  return result
+  return getCurrentQuoteV2(ws.quotes, currentSymbolName || trade.activeSymbolName, trade.symbolMapAll)
 }
 
 export function getCurrentQuoteV2(
@@ -566,19 +487,13 @@ export function getCurrentQuoteV2(
   const symbolNewPrice = currentSymbol.symbolNewPrice // 第一口报价信息，只加载一次，不会实时跳动，需要使用ws的覆盖
   const quoteTimeStamp = currentQuote?.priceData?.id || symbolNewPrice?.id // 行情时间戳
 
-  const digits = Math.max(0, Number(currentSymbol?.symbolDecimal) || 2) // 小数位，默认2
-  // ask是买价，切记ask买价一般都比bid卖价高：卖盘买价（相对于卖价是高价） 加了点差的价格
-  let ask = toFixed(Number(currentQuote?.priceData?.sell || symbolNewPrice?.sell || 0), digits, false)
-  // bid是卖价：买盘卖价（相对于买价是低价） 没有加点差的价格
-  let bid = toFixed(Number(currentQuote?.priceData?.buy || symbolNewPrice?.buy || 0), digits, false)
-  const open = Number(symbolNewTicker?.open || 0) // 开盘价
-  const high = Math.max.apply(Math, [Number(symbolNewTicker?.high || 0), bid]) // 拿当前价格跟首次返回的比
-  const low = Math.min.apply(Math, [Number(symbolNewTicker?.low || 0), bid]) // 拿当前价格跟首次返回的比
-  const close = Number(bid || symbolNewTicker?.close || 0) // 使用卖价作为最新的收盘价格
-  const percent = bid && open ? (((bid - open) / open) * 100).toFixed(2) : 0
-
-  // 买卖点差
-  const spread = Math.abs(multiply(Math.abs(Number(subtract(bid, ask))), Math.pow(10, digits)) as number)
+  const decimals = Number(currentSymbol?.symbolDecimal ?? 2)
+  const digits = Number.isInteger(decimals) && decimals >= 0 && decimals <= 10 ? decimals : 2
+  const prices = quotePrices(currentQuote?.priceData, symbolNewPrice, symbolNewTicker, digits)
+  const spread =
+    prices.bid && prices.ask
+      ? Math.abs(multiply(Math.abs(Number(subtract(prices.bid, prices.ask))), Math.pow(10, digits)) as number)
+      : undefined
 
   const result = {
     symbol, // 用于展示的symbol自定义名称
@@ -597,19 +512,13 @@ export function getCurrentQuoteV2(
     quotationConf, // 报价配置
     symbolNewTicker, // 高开低收
     symbolNewPrice, // 第一口报价信息
-    percent, //涨幅百分比
+    ...prices,
+    closingQuote: closingQuote(currentQuote?.priceData, symbolNewPrice, currentSymbol.symbolClosingQuote, symbolNewTicker?.time, digits),
     quotes,
     consize: Number(symbolConf?.contractSize || 0),
-    ask,
-    bid,
-    high: toFixed(high, digits, false), //高
-    low: toFixed(low, digits, false), //低
-    open: toFixed(open, digits, false), //开
-    close: toFixed(close, digits, false), //收
     spread, // 买卖点差
     bidDiff: currentQuote?.bidDiff || 0,
-    askDiff: currentQuote?.askDiff || 0,
-    hasQuote: !!currentQuote?.priceData?.buy // 是否存在行情
+    askDiff: currentQuote?.askDiff || 0
   }
 
   return result

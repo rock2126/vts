@@ -1,3 +1,5 @@
+import { FormattedMessage } from '@umijs/max'
+import { formatQuotePercent } from '@/utils/quotePrices'
 import { useTheme } from '@/context/themeProvider'
 import { useCurrentQuote } from '@/hooks/useCurrentQuote'
 import { gray } from '@/theme/theme.config'
@@ -8,12 +10,17 @@ import { Fragment, useEffect, useRef } from 'react'
 
 type IProps = {
   symbol: string
+  closed: boolean
 }
 
-function OptimizedPricePercent({ symbol }: IProps) {
+function OptimizedPricePercent({ symbol, closed }: IProps) {
   const { theme } = useTheme()
   const { isDark, up: upColor, down: downColor } = theme
   const res = useCurrentQuote(symbol)
+
+  const bid = closed ? res?.closingQuote?.bid : res?.bid
+  const ask = closed ? res?.closingQuote?.ask : res?.ask
+  const percent = closed ? res?.closePercent : res?.percent
 
   // 使用ref来控制动画，而不是重创建DOM
   const bidRef = useRef<HTMLDivElement>(null)
@@ -85,14 +92,19 @@ function OptimizedPricePercent({ symbol }: IProps) {
 
   return (
     <Fragment>
-      <Col className="flex pl-2" span={6}>
+      <Col className="flex flex-col items-start pl-2" span={6}>
         <div ref={bidRef} style={getBoxStyle(bidColor)}>
-          {res?.bid ? formatNum(res.bid) : '--'}
+          {bid ? formatNum(bid) : '--'}
         </div>
+        {closed && res?.lastClose && (
+          <small className="whitespace-nowrap text-weak">
+            <FormattedMessage id="mt.shoupan" /> {formatNum(res.lastClose)}
+          </small>
+        )}
       </Col>
       <Col className="flex" span={6}>
         <div ref={askRef} style={getBoxStyle(askColor)}>
-          {res?.ask ? formatNum(res.ask) : '--'}
+          {ask ? formatNum(ask) : '--'}
         </div>
       </Col>
       <Col span={4} className="flex flex-col items-end pr-2">
@@ -101,10 +113,10 @@ function OptimizedPricePercent({ symbol }: IProps) {
             fontSize: '12px',
             fontWeight: 500,
             textAlign: 'right',
-            color: res?.percent && Number(res.percent) > 0 ? upColor : downColor
+            color: Number(percent) > 0 ? upColor : Number(percent) < 0 ? downColor : 'var(--color-text-primary)'
           }}
         >
-          {res?.bid && res?.percent !== null ? (res.percent && Number(res.percent) > 0 ? `+${res.percent}%` : `${res.percent}%`) : '--'}
+          {formatQuotePercent(percent)}
         </div>
       </Col>
     </Fragment>

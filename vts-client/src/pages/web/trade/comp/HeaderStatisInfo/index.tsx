@@ -1,3 +1,5 @@
+import { formatQuotePercent } from '@/utils/quotePrices'
+import { useMarketClosed } from '@/hooks/useMarketClosed'
 import { FormattedMessage, useModel } from '@umijs/max'
 import { observer } from 'mobx-react'
 import { useMemo, useRef, useState } from 'react'
@@ -25,7 +27,7 @@ function HeaderStatisInfo({ sidebarRef }: IProps) {
   const { openTradeSidebar } = useModel('global')
   const { screenSize } = useEnv()
   const symbolInfo = (trade.openSymbolNameList || []).find((item) => item?.symbol === symbol)
-  const isMarketOpen = trade.isMarketOpen(symbol)
+  const closed = useMarketClosed(symbol)
 
   const depth = useCurrentDepth(trade.activeSymbolName)
   const hasDepth = Number(depth?.asks?.length) > 0 && Number(depth?.bids?.length) > 0
@@ -124,17 +126,13 @@ function HeaderStatisInfo({ sidebarRef }: IProps) {
               {renderSidebar}
             </div>
             <div className="flex items-center xxl:pl-3 xl:pl-7 !pt-[2px] xl:relative xl:top-[-6px] xl:left-[10px] xxl:top-0 xxl:left-0">
-              {res?.hasQuote && (
+              {(res?.bid || closed) && (
                 <>
-                  <span className={cn('!font-dingpro-medium text-xl', res.percent && Number(res.percent) > 0 ? 'text-green' : 'text-red')}>
-                    {formatNum(res.bid)}
+                  <span className={cn('!font-dingpro-medium text-xl', res?.percent && Number(res.percent) > 0 ? 'text-green' : 'text-red')}>
+                    {res?.bid ? formatNum(res.bid) : ''}
                   </span>
-                  {isMarketOpen && (
-                    <span className={cn('pl-2 text-base !font-dingpro-medium', color)}>
-                      {res.percent && Number(res.percent) > 0 ? `+${res.percent}%` : `${res.percent}%`}
-                    </span>
-                  )}
-                  {!isMarketOpen && (
+                  {!closed && <span className={cn('pl-2 text-base !font-dingpro-medium', color)}>{formatQuotePercent(res?.percent)}</span>}
+                  {closed && (
                     <span className="text-sm leading-6 px-[6px] rounded-[6px] text-red-600 bg-red-600/10 dark:text-red-650 dark:bg-red-650/10 ml-2">
                       <FormattedMessage id="mt.xiushizhong" />
                     </span>

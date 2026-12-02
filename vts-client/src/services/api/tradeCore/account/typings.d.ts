@@ -75,6 +75,7 @@ declare namespace Account {
     symbolNewTicker?: SymbolNewTicker
     /**第一口报价信息 */
     symbolNewPrice?: SymbolNewPrice
+    symbolClosingQuote?: Pick<SymbolNewPrice, 'buy' | 'sell' | 'id'> & { sessionStart: number }
     /**账户组ID */
     accountGroupId?: string
     /**分类 */
@@ -96,6 +97,7 @@ declare namespace Account {
   }
   // 高开低收，初始值
   type SymbolNewTicker = {
+    time?: number
     dataSourceCode: string
     symbol: string
     /**开盘价 */

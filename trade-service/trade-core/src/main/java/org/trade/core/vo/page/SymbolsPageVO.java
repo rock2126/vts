@@ -51,4 +51,7 @@ public class SymbolsPageVO extends SymbolsEntity {
 
 	@Schema(description = "最新行情")
 	private JSONObject symbolNewPrice;
+
+	@Schema(description = "已收盘交易日的最后双边报价，仅展示")
+	private JSONObject symbolClosingQuote;
 }

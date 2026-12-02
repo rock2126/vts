@@ -1,3 +1,4 @@
+import { useMarketClosed } from '@/hooks/useMarketClosed'
 import { useEmotionCss } from '@ant-design/use-emotion-css'
 import { Col, Row, Tooltip } from 'antd'
 import { observer } from 'mobx-react'
@@ -29,6 +30,7 @@ function QuoteItem({ item, popupRef }: IProps, ref: any) {
   const { isDark } = theme
   const { trade, ws, kline } = useStores()
   const symbol = item.symbol
+  const closed = useMarketClosed(symbol)
   const isActive = trade.activeSymbolName === symbol
   const { switchSymbol } = useSwitchSymbol()
 
@@ -90,7 +92,7 @@ function QuoteItem({ item, popupRef }: IProps, ref: any) {
             </Tooltip>
           </Col>
           {/* 买卖价格、涨跌幅 */}
-          <PricePercent symbol={symbol} />
+          <PricePercent symbol={symbol} closed={closed} />
         </Row>
       </div>
     </>

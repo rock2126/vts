@@ -1,3 +1,4 @@
+import { formatQuotePercent } from '@/utils/quotePrices'
 import { useIntl } from '@umijs/max'
 import { observer } from 'mobx-react'
 
@@ -21,7 +22,7 @@ function Header() {
       <View className={cn('mt-1 items-center justify-between flex-row gap-2 flex overflow-hidden')}>
         <View>
           <Text color="primary" className={cn('text-[28px] font-dingpro-medium leading-9')}>
-            {res.bid ? formatNum(res.bid) : '--'}
+            {res?.bid ? formatNum(res.bid) : '--'}
           </Text>
           <View className={cn('items-center flex-row mt-1')}>
             <FuturesModal
@@ -34,8 +35,8 @@ function Header() {
                 </View>
               }
             />
-            <Text size="sm" color={res.percent > 0 ? 'green' : 'red'} className={cn('font-semibold')}>
-              {res.percent > 0 ? `+${res.percent}%` : `${res.percent}%`}
+            <Text size="sm" color={res?.percent > 0 ? 'green' : 'red'} className={cn('font-semibold')}>
+              {formatQuotePercent(res?.percent)}
             </Text>
           </View>
         </View>
@@ -46,13 +47,13 @@ function Header() {
                 <Text color="weak" className={cn('text-[10px] leading-4')}>
                   {intl.formatMessage({ id: 'pages.trade.Open Price' })}
                 </Text>
-                <Text className={cn('text-[10px] leading-[14px]')}>{formatNum(res.open)}</Text>
+                <Text className={cn('text-[10px] leading-[14px]')}>{res?.open ? formatNum(res.open) : '--'}</Text>
               </View>
               <View className={cn('items-start flex-col flex mt-2')}>
                 <Text color="weak" className={cn('text-[10px] leading-4')}>
                   {intl.formatMessage({ id: 'pages.trade.24 high price' })}
                 </Text>
-                <Text className={cn('text-[10px] leading-[14px]')}>{formatNum(res.high)}</Text>
+                <Text className={cn('text-[10px] leading-[14px]')}>{res?.high ? formatNum(res.high) : '--'}</Text>
               </View>
             </View>
             <View className={cn('items-start flex-shrink flex flex-col')}>
@@ -60,13 +61,13 @@ function Header() {
                 <Text color="weak" className={cn('text-[10px] leading-4')}>
                   {intl.formatMessage({ id: 'pages.trade.Close Price' })}
                 </Text>
-                <Text className={cn('text-[10px] leading-[14px]')}>{formatNum(res.close)}</Text>
+                <Text className={cn('text-[10px] leading-[14px]')}>{res?.close ? formatNum(res.close) : '--'}</Text>
               </View>
               <View className={cn('items-start flex-col mt-2 flex')}>
                 <Text color="weak" className={cn('text-[10px] leading-4')}>
                   {intl.formatMessage({ id: 'pages.trade.24 low price' })}
                 </Text>
-                <Text className={cn('text-[10px] leading-[14px]')}>{formatNum(res.low)}</Text>
+                <Text className={cn('text-[10px] leading-[14px]')}>{res?.low ? formatNum(res.low) : '--'}</Text>
               </View>
             </View>
           </View>

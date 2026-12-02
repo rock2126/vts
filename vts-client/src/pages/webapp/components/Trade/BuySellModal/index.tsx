@@ -1,3 +1,4 @@
+import { formatQuotePercent } from '@/utils/quotePrices'
 import { useIntl } from '@umijs/max'
 import { observer } from 'mobx-react'
 import { ForwardedRef, forwardRef, useImperativeHandle, useRef, useState } from 'react'
@@ -47,7 +48,7 @@ const Content = observer(({ close }: { close: () => void }) => {
                   {symbol}
                 </Text>
                 <Text size="base" color={per > 0 ? 'green' : 'red'} weight="medium">
-                  {bid ? (per > 0 ? `+${per}%` : `${per}%`) : '--'}
+                  {formatQuotePercent(per)}
                 </Text>
               </View>
               {/* 保证金类型选择、杠杆选择 */}

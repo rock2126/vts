@@ -1,8 +1,8 @@
 import { observer } from 'mobx-react'
 import { useMemo } from 'react'
 
-import { useStores } from '@/context/mobxProvider'
-import { useCurrentQuote } from '@/hooks/useCurrentQuote'
+import { useIntl } from '@umijs/max'
+import { useMarketClosed } from '@/hooks/useMarketClosed'
 import { getSymbolIcon } from '@/utils/business'
 import { cn } from '@/utils/cn'
 
@@ -29,10 +29,8 @@ type IProps = {
  * @returns
  */
 function SymbolIcon({ src, width = 26, height = 26, style, className, symbol, showMarketCloseIcon, closeIconStyle }: IProps) {
-  const { trade } = useStores()
-  const isMarketOpen = trade.isMarketOpen(symbol)
-  const quote = useCurrentQuote(symbol)
-  const hasQuote = quote?.hasQuote
+  const intl = useIntl()
+  const closed = useMarketClosed(symbol)
 
   const renderIcon = useMemo(() => {
     return (
@@ -41,14 +39,20 @@ function SymbolIcon({ src, width = 26, height = 26, style, className, symbol, sh
         style={{ width, height, ...style }}
       >
         <img width={width} height={height} alt="" src={getSymbolIcon(src)} className="rounded-full" />
-        {hasQuote && !isMarketOpen && showMarketCloseIcon && (
+        {closed && showMarketCloseIcon && (
           <div className="absolute bottom-[-6px] right-[-3px] z-[1]">
-            <img src="/img/xiushi-icon.svg" width={14} height={14} style={closeIconStyle} />
+            <img
+              src="/img/xiushi-icon.svg"
+              alt={intl.formatMessage({ id: 'mt.xiushizhong' })}
+              width={14}
+              height={14}
+              style={closeIconStyle}
+            />
           </div>
         )}
       </div>
     )
-  }, [hasQuote, isMarketOpen, showMarketCloseIcon, src])
+  }, [closed, showMarketCloseIcon, src, width, height, style, className, closeIconStyle, intl])
 
   return <>{renderIcon}</>
 }

@@ -252,6 +252,18 @@ public class AccountApiController extends BladeController {
 				symbolPage.setSymbolNewPrice(spreadPriceJson.getJSONObject("priceData"));
 			}
 		}
+		// 券商回补的收盘双边价仅用于行情展示。按账户组批量读取，与可交易报价分开。
+		if (!symbolsPage.isEmpty()) {
+			List<String> fields = symbolsPage.stream().map(s -> s.getSymbol() + "-" + s.getAccountGroupId()).toList();
+			List<String> closingQuotes = bladeRedis.getStringRedisTemplate().<String, String>opsForHash()
+				.multiGet("market:display:closing-quotes", fields);
+			for (int i = 0; i < fields.size(); i++) {
+				String quote = closingQuotes.get(i);
+				if (quote != null && JSONObject.isValidObject(quote)) {
+					symbolsPage.get(i).setSymbolClosingQuote(JSONObject.parseObject(quote));
+				}
+			}
+		}
 		return R.data(symbolsPage);
 	}
 

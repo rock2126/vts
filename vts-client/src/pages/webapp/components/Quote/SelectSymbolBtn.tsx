@@ -1,3 +1,4 @@
+import { formatQuotePercent } from '@/utils/quotePrices'
 import { useIntl } from '@umijs/max'
 import { observer } from 'mobx-react'
 
@@ -42,7 +43,7 @@ const TriggerDom = observer(({ showQuotePercent, onClick }: IProps) => {
           <Iconfont name="xialacaidan" size={22} color={theme.isDark ? '#fff' : theme.colors.textColor.weak} />
           {showQuotePercent && (
             <Text size="sm" color={per < 0 ? 'red' : 'green'} weight="medium" className={cn('pl-1')}>
-              {bid ? (per > 0 ? `+${per}%` : `${per}%`) : '--'}
+              {formatQuotePercent(per)}
             </Text>
           )}
         </>
