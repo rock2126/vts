@@ -101,18 +101,21 @@ services:
     environment:
       - TZ=Asia/Shanghai
       - RABBITMQ_DEFAULT_USER=trade
-      - RABBITMQ_DEFAULT_PASS=1qazse4
+      - RABBITMQ_DEFAULT_PASS=${VTS_RABBITMQ_PASSWORD:?set VTS_RABBITMQ_PASSWORD}
       - RABBITMQ_DEFAULT_VHOST=/
     privileged: true
     restart: always
     ports:
       - "5672:5672"
       - "15672:15672"
+      - "1883:1883"  # RabbitMQ MQTT
     volumes:
       - ./data/test/rabbitmq/data:/var/lib/rabbitmq
       - ./data/test/rabbitmq/logs:/var/log/rabbitmq
+      - ./rabbitmq/enabled_plugins:/etc/rabbitmq/enabled_plugins:ro
+      - ./rabbitmq/mqtt.conf:/etc/rabbitmq/conf.d/20-mqtt.conf:ro
     healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      test: ["CMD-SHELL", "rabbitmq-diagnostics -q ping && rabbitmq-diagnostics -q check_protocol_listener mqtt"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -120,28 +123,6 @@ services:
     networks:
       vts_test_net:
         ipv4_address: 172.36.0.13
-
-  vts-emqx:
-    image: emqx/emqx:5.4.1
-    container_name: vts-emqx-test
-    hostname: vts-emqx
-    environment:
-      - TZ=Asia/Shanghai
-      - EMQX_MQTT__ALLOW_ANONYMOUS=true
-    privileged: true
-    restart: always
-    ports:
-      - "1883:1883"
-      - "18083:18083"
-    healthcheck:
-      test: ["CMD-SHELL", "emqx ping || exit 1"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
-      start_period: 30s
-    networks:
-      vts_test_net:
-        ipv4_address: 172.36.0.15
 
   vts-minio:
     image: minio/minio:latest
@@ -200,6 +181,7 @@ services:
     environment:
       - TZ=Asia/Shanghai
       - SPRING_PROFILES_ACTIVE=test
+      - VTS_RABBITMQ_PASSWORD=${VTS_RABBITMQ_PASSWORD:?set VTS_RABBITMQ_PASSWORD}
       - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
       - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-test
       - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
@@ -230,6 +212,7 @@ services:
     environment:
       - TZ=Asia/Shanghai
       - SPRING_PROFILES_ACTIVE=test
+      - VTS_RABBITMQ_PASSWORD=${VTS_RABBITMQ_PASSWORD:?set VTS_RABBITMQ_PASSWORD}
       - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
       - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-test
       - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
@@ -260,6 +243,7 @@ services:
     environment:
       - TZ=Asia/Shanghai
       - SPRING_PROFILES_ACTIVE=test
+      - VTS_RABBITMQ_PASSWORD=${VTS_RABBITMQ_PASSWORD:?set VTS_RABBITMQ_PASSWORD}
       - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
       - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-test
       - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
@@ -294,6 +278,7 @@ services:
     environment:
       - TZ=Asia/Shanghai
       - SPRING_PROFILES_ACTIVE=test
+      - VTS_RABBITMQ_PASSWORD=${VTS_RABBITMQ_PASSWORD:?set VTS_RABBITMQ_PASSWORD}
       - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
       - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-test
       - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
@@ -328,6 +313,7 @@ services:
     environment:
       - TZ=Asia/Shanghai
       - SPRING_PROFILES_ACTIVE=test
+      - VTS_RABBITMQ_PASSWORD=${VTS_RABBITMQ_PASSWORD:?set VTS_RABBITMQ_PASSWORD}
       - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
       - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-test
       - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
@@ -362,6 +348,7 @@ services:
     environment:
       - TZ=Asia/Shanghai
       - SPRING_PROFILES_ACTIVE=test
+      - VTS_RABBITMQ_PASSWORD=${VTS_RABBITMQ_PASSWORD:?set VTS_RABBITMQ_PASSWORD}
       - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
       - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-test
       - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
@@ -396,6 +383,7 @@ services:
     environment:
       - TZ=Asia/Shanghai
       - SPRING_PROFILES_ACTIVE=test
+      - VTS_RABBITMQ_PASSWORD=${VTS_RABBITMQ_PASSWORD:?set VTS_RABBITMQ_PASSWORD}
       - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
       - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-test
       - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
@@ -432,6 +420,7 @@ services:
     environment:
       - TZ=Asia/Shanghai
       - SPRING_PROFILES_ACTIVE=test
+      - VTS_RABBITMQ_PASSWORD=${VTS_RABBITMQ_PASSWORD:?set VTS_RABBITMQ_PASSWORD}
       - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
       - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-test
       - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
@@ -468,6 +457,7 @@ services:
     environment:
       - TZ=Asia/Shanghai
       - SPRING_PROFILES_ACTIVE=test
+      - VTS_RABBITMQ_PASSWORD=${VTS_RABBITMQ_PASSWORD:?set VTS_RABBITMQ_PASSWORD}
       - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
       - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-test
       - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
@@ -502,6 +492,7 @@ services:
     environment:
       - TZ=Asia/Shanghai
       - SPRING_PROFILES_ACTIVE=test
+      - VTS_RABBITMQ_PASSWORD=${VTS_RABBITMQ_PASSWORD:?set VTS_RABBITMQ_PASSWORD}
       - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
       - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-test
       - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
@@ -538,6 +529,7 @@ services:
     environment:
       - TZ=Asia/Shanghai
       - SPRING_PROFILES_ACTIVE=test
+      - VTS_RABBITMQ_PASSWORD=${VTS_RABBITMQ_PASSWORD:?set VTS_RABBITMQ_PASSWORD}
       - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
       - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-test
       - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
@@ -572,6 +564,7 @@ services:
     environment:
       - TZ=Asia/Shanghai
       - SPRING_PROFILES_ACTIVE=test
+      - VTS_RABBITMQ_PASSWORD=${VTS_RABBITMQ_PASSWORD:?set VTS_RABBITMQ_PASSWORD}
       - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
       - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-test
       - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
@@ -608,6 +601,7 @@ services:
     environment:
       - TZ=Asia/Shanghai
       - SPRING_PROFILES_ACTIVE=test
+      - VTS_RABBITMQ_PASSWORD=${VTS_RABBITMQ_PASSWORD:?set VTS_RABBITMQ_PASSWORD}
       - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
       - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-test
       - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
@@ -642,6 +636,7 @@ services:
     environment:
       - TZ=Asia/Shanghai
       - SPRING_PROFILES_ACTIVE=test
+      - VTS_RABBITMQ_PASSWORD=${VTS_RABBITMQ_PASSWORD:?set VTS_RABBITMQ_PASSWORD}
       - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
       - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-test
       - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
@@ -680,6 +675,7 @@ services:
     environment:
       - TZ=Asia/Shanghai
       - SPRING_PROFILES_ACTIVE=test
+      - VTS_RABBITMQ_PASSWORD=${VTS_RABBITMQ_PASSWORD:?set VTS_RABBITMQ_PASSWORD}
       - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
       - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-test
       - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
@@ -716,6 +712,7 @@ services:
     environment:
       - TZ=Asia/Shanghai
       - SPRING_PROFILES_ACTIVE=test
+      - VTS_RABBITMQ_PASSWORD=${VTS_RABBITMQ_PASSWORD:?set VTS_RABBITMQ_PASSWORD}
       - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
       - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-test
       - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
@@ -754,6 +751,7 @@ services:
     environment:
       - TZ=Asia/Shanghai
       - SPRING_PROFILES_ACTIVE=test
+      - VTS_RABBITMQ_PASSWORD=${VTS_RABBITMQ_PASSWORD:?set VTS_RABBITMQ_PASSWORD}
       - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
       - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-test
       - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
@@ -792,6 +790,7 @@ services:
     environment:
       - TZ=Asia/Shanghai
       - SPRING_PROFILES_ACTIVE=test
+      - VTS_RABBITMQ_PASSWORD=${VTS_RABBITMQ_PASSWORD:?set VTS_RABBITMQ_PASSWORD}
       - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
       - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-test
       - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
@@ -826,6 +825,7 @@ services:
     environment:
       - TZ=Asia/Shanghai
       - SPRING_PROFILES_ACTIVE=test
+      - VTS_RABBITMQ_PASSWORD=${VTS_RABBITMQ_PASSWORD:?set VTS_RABBITMQ_PASSWORD}
       - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
       - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-test
       - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
@@ -932,6 +932,7 @@ services:
     environment:
       - TZ=Asia/Shanghai
       - SPRING_PROFILES_ACTIVE=test
+      - VTS_RABBITMQ_PASSWORD=${VTS_RABBITMQ_PASSWORD:?set VTS_RABBITMQ_PASSWORD}
       - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
       - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-test
       - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848

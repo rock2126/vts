@@ -22,7 +22,7 @@ spring:
         shared-configs:
           - data-id: blade.yaml
             refresh: true
-          - data-id: blade-dev.yaml
+          - data-id: blade-${spring.profiles.active:dev}.yaml
             refresh: true
       # 服务发现
       discovery:

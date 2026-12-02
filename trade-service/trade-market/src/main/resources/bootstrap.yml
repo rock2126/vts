@@ -19,7 +19,7 @@ spring:
         shared-configs:
           - data-id: blade.yaml
             refresh: true
-          - data-id: blade-dev.yaml
+          - data-id: blade-${spring.profiles.active:dev}.yaml
             refresh: true
       discovery:
         server-addr: 172.31.27.8:8848

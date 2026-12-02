@@ -384,7 +384,7 @@ journalctl -u blade-gateway -f
   ├─ vts-nacos  (8848, 9848) - 注册/配置中心
   ├─ vts-mysql  (3306)       - 数据库
   ├─ vts-redis  (6379)       - 缓存
-  ├─ vts-rabbitmq (5672, 15672) - 消息队列
+  ├─ vts-rabbitmq (5672, 1883, 15672) - AMQP / MQTT / 管理控制台
   └─ vts-xxl-job-admin (8081)   - 分布式定时任务
        ↓
 核心服务层:
@@ -412,6 +412,12 @@ journalctl -u blade-gateway -f
   ├─ web-trade-system      (8080) - 管理后台
   └─ web-trade-crm-manager (8090) - CRM 管理端
 ```
+
+Dev/Test 的 MQTT 统一由 RabbitMQ 的 `rabbitmq_mqtt` 插件提供，连接地址为 `tcp://vts-rabbitmq:1883`，使用 `spring.rabbitmq.username/password` 认证，vhost 为 `/`。Compose 挂载 `deploy/docker-compose/rabbitmq/` 下的插件列表与 MQTT 配置，健康检查同时检查 MQTT 监听端口。修改已有环境时，需同步更新 Nacos 对应的 `blade-dev.yaml` / `blade-test.yaml` 并重启 MQTT 客户端服务，使连接配置生效。
+
+启动测试环境前，通过部署环境注入 `VTS_RABBITMQ_PASSWORD`。对已有 RabbitMQ 数据卷，使用测试用户当前的密码；`RABBITMQ_DEFAULT_PASS` 只在首次初始化时设置用户密码。
+
+生产应用从 `vts-prod/DEFAULT_GROUP` 读取 `blade-prod.yaml`。CI 只部署应用 Compose，已有环境需把 MQTT 配置段合入线上 Nacos，保留现场的地址、主题前缀及 QoS。在共享 Nacos 中配置 RabbitMQ 认证，或在执行生产 Compose 时提供 `SPRING_RABBITMQ_USERNAME` 和 `SPRING_RABBITMQ_PASSWORD`。独立部署的 RabbitMQ 需启用 `rabbitmq_mqtt`。发布包按同机部署使用 `127.0.0.1:1883`，分机部署时填写应用可达的 RabbitMQ 地址。
 
 **启动顺序**:
 

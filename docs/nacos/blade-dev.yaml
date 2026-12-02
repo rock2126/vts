@@ -99,9 +99,9 @@ blade:
   plugin:
     mqtt:
       enabled: true
-      host: tcp://vts-emqx:1883
-      user: ''
-      passwd: ''
+      host: tcp://vts-rabbitmq:1883
+      user: ${spring.rabbitmq.username}
+      passwd: ${spring.rabbitmq.password}
       env-prefix: dev
 
 #XXL-Job 分布式任务调度配置

@@ -176,6 +176,8 @@ services:
     container_name: "blade-message"
     environment:
       - TZ=Asia/Shanghai
+      - SPRING_RABBITMQ_USERNAME
+      - SPRING_RABBITMQ_PASSWORD
     command:
       - --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
       - --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
@@ -220,6 +222,8 @@ services:
     container_name: "trade-core"
     environment:
       - TZ=Asia/Shanghai
+      - SPRING_RABBITMQ_USERNAME
+      - SPRING_RABBITMQ_PASSWORD
     command:
       - --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
       - --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
@@ -260,6 +264,8 @@ services:
     container_name: "trade-market"
     environment:
       - TZ=Asia/Shanghai
+      - SPRING_RABBITMQ_USERNAME
+      - SPRING_RABBITMQ_PASSWORD
     command:
       - --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
       - --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
@@ -280,6 +286,8 @@ services:
     container_name: "trade-websocket"
     environment:
       - TZ=Asia/Shanghai
+      - SPRING_RABBITMQ_USERNAME
+      - SPRING_RABBITMQ_PASSWORD
     command:
       - --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
       - --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
@@ -340,6 +348,8 @@ services:
     container_name: "trade-payment"
     environment:
       - TZ=Asia/Shanghai
+      - SPRING_RABBITMQ_USERNAME
+      - SPRING_RABBITMQ_PASSWORD
     command:
       - --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
       - --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
@@ -360,6 +370,8 @@ services:
     container_name: "trade-listener"
     environment:
       - TZ=Asia/Shanghai
+      - SPRING_RABBITMQ_USERNAME
+      - SPRING_RABBITMQ_PASSWORD
     command:
       - --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
       - --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}

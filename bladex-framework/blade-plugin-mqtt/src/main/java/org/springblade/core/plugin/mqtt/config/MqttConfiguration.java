@@ -106,7 +106,6 @@ public class MqttConfiguration {
 		// 组装客户端ID,{自定义前缀}@@{服务名}@@{客户端ID，规则：Client_客户端IP_端口}@@{5位随机串}
 		clientId = String.format("%s@@%s@@Client_%s_%s@@%s", props.getEnvPrefix(), serverName, ip, port, StringUtil.random(5));
 		log.debug("MQTT插件，初始化，客户端ID={}", clientId);
-		log.debug("MQTT插件，初始化，配置信息={}", props);
 	}
 
 	/**
@@ -148,7 +147,6 @@ public class MqttConfiguration {
 		options.setKeepAliveInterval(props.getKeepAliveInterval());
 		options.setAutomaticReconnect(props.getAutomaticReconnect());
 		options.setMaxInflight(props.getMaxInflight());
-		log.info("MQTT插件，初始化，MqttConnectOptions参数={}", clientId, Func.toJson(options.getDebug()));
 
 		DefaultMqttPahoClientFactory factory = new DefaultMqttPahoClientFactory();
 		factory.setConnectionOptions(options);

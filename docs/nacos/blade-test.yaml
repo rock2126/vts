@@ -1,5 +1,11 @@
 #spring配置
 spring:
+  rabbitmq:
+    host: vts-rabbitmq
+    port: 5672
+    username: trade
+    password: ${VTS_RABBITMQ_PASSWORD}
+    virtual-host: /
   data:
     redis:
       ##redis 单机环境配置
@@ -46,9 +52,9 @@ blade:
   plugin:
     mqtt:
       enabled: true
-      host: tcp://vts-emqx:1883
-      user: ''
-      passwd: ''
+      host: tcp://vts-rabbitmq:1883
+      user: ${spring.rabbitmq.username}
+      passwd: ${spring.rabbitmq.password}
       env-prefix: test
 
 #XXL-Job 分布式任务调度配置

@@ -25,6 +25,22 @@ spring:
 
 #项目模块集中配置
 blade:
+  # 生产发布包使用 host 网络，由本机 RabbitMQ 提供 MQTT。
+  plugin:
+    mqtt:
+      enabled: true
+      host: tcp://127.0.0.1:1883
+      # 由生产 Nacos 或服务环境提供 spring.rabbitmq 凭据。
+      user: ${spring.rabbitmq.username}
+      passwd: ${spring.rabbitmq.password}
+      env-prefix: tradeProd
+      outbound-default-topic: default_producer
+      inbound-topic: default_consumer
+      inbound-completion-timeout: 5000
+      outbound-completion-timeout: 3000
+      keep-alive-interval: 60
+      automatic-reconnect: false
+      qos: 0
   #分布式锁配置
   lock:
     ##是否启用分布式锁
