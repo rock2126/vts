@@ -11,7 +11,7 @@
     }
   ],
   // Java 语言服务器使用插件自带的运行环境
-  "java.jdt.ls.vmargs": "-noverify -Xmx1G -XX:+UseG1GC -XX:+UseStringDeduplication",
+  "java.jdt.ls.vmargs": "-noverify -Xmx2G -XX:+UseG1GC -XX:+UseStringDeduplication",
   
   // Maven 配置
   "maven.terminal.useJavaHome": true,
