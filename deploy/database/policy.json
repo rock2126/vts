@@ -334,6 +334,10 @@
     {
       "version": "20261201-kline-sunday-week",
       "file": "../../sql/20261201_kline_sunday_week.sql"
+    },
+    {
+      "version": "20261202-stock-symbol-icons",
+      "file": "../../sql/20261202_stock_symbol_icons.sql"
     }
   ]
 }

@@ -98,8 +98,14 @@ class DatabaseBootstrapTest(unittest.TestCase):
         self.assertEqual(56, len(symbols))
         self.assertTrue({'USDHKD', 'GER40', 'AAPL'} <= symbols)
         self.assertNotIn('GER30', symbols)
-        self.assertEqual([[20]], DB.query(self.container,
-            "SELECT JSON_ARRAY(COUNT(*)) FROM bladex.trade_symbols WHERE classify='50' AND is_deleted=0"))
+        icons = DB.query(self.container,
+            "SELECT JSON_ARRAY(img_url) FROM bladex.trade_symbols WHERE classify='50' AND is_deleted=0")
+        self.assertEqual(20, len(icons))
+        self.assertEqual(20, len({url for url, in icons}))
+        attach = ROOT / "deploy/release-1.1.0/docker-service/docker-minio/attach"
+        for url, in icons:
+            self.assertTrue(url.startswith("upload/symbol/"), url)
+            self.assertTrue((attach / url[len("upload/"):]).is_file(), url)
 
     def original_orphan_fixture(self):
         migration = (ROOT / "deploy/sql/20261201_admin_manager_menu_links.sql").read_text()

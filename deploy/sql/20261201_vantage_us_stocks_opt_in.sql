@@ -75,8 +75,9 @@ SELECT
 FROM stock_new n;
 
 INSERT INTO trade_symbols(id,symbol,alias,symbol_group_id,symbol_conf_id,sub_symbol,data_source_code,data_source_symbol,
-                         symbol_decimal,classify,status,remark,sort_num)
-SELECT UUID_SHORT(),symbol,symbol,@stock_group,conf_id,native_symbol,'mt51',native_symbol,2,'50','1',description,sort_num FROM stock_new;
+                         symbol_decimal,classify,status,remark,sort_num,img_url)
+SELECT UUID_SHORT(),symbol,symbol,@stock_group,conf_id,native_symbol,'mt51',native_symbol,2,'50','1',description,sort_num,
+       CONCAT('upload/symbol/',symbol,IF(symbol IN ('AAPL','AMZN','GOOG','MSFT','NVDA','TSLA'),'.NAS.png','.svg')) FROM stock_new;
 INSERT INTO market_symbol(id,data_source_code,symbol,name,base_currency,quote_currency,price_precision,status)
 SELECT UUID_SHORT(),'mt51',l.native_symbol,l.description,'USD','USD',2,'1' FROM stock_list l
 WHERE NOT EXISTS (SELECT 1 FROM market_symbol m WHERE m.data_source_code='mt51' AND BINARY m.symbol=BINARY l.native_symbol);

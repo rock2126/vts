@@ -38049,7 +38049,7 @@
     "bladex.trade_holiday": "ea44f0a27b5adc8019f17de160b17d5e053be00b8eb6408fe29158f1a98bb993",
     "bladex.trade_symbol_conf": "7c415e67d5d6611552de161d57d3446e917b6e4e107e9371ec90571e3b92df1e",
     "bladex.trade_symbol_group": "9f663076bb5cc603d49e538ce5ef5324fa4206ea6e8de7b4e53e611663ab67bd",
-    "bladex.trade_symbols": "280f785f23a0e5edf4abea808e90c87c8227c4d984cfbed6868b683eed1d32bb",
+    "bladex.trade_symbols": "f4abebe678a51a293107ef94d7e5be59cffe64b7c922ab02883cef5b8bbbcddb",
     "bladex.vts_website": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "xxl-job-v2.4.1.xxl_job_group": "7d201c7ef870ace72224ca218c07d2c1c617cb773b45a04f4d9709f94b767bf2",
     "xxl-job-v2.4.1.xxl_job_info": "af41807b67bba903554e8fff323a24cd4ed15621c7fe892b60db6eb772337a9f",
@@ -39264,6 +39264,10 @@
     {
       "version": "20261201-kline-sunday-week",
       "file": "../../sql/20261201_kline_sunday_week.sql"
+    },
+    {
+      "version": "20261202-stock-symbol-icons",
+      "file": "../../sql/20261202_stock_symbol_icons.sql"
     }
   ],
   "checksums": {
