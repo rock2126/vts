@@ -1,4 +1,11 @@
 export default {
+  'history.title': '履歴',
+  'history.orders': '注文',
+  'history.positions': 'ポジション',
+  'history.period': '期間',
+  'history.week': '過去7日間',
+  'history.month': '過去1か月',
+  'history.quarter': '過去3か月',
   // ========== 登录模块 开始 ============
   'mt.denglu': 'ログイン',
   'mt.dengluzhong': 'ログイン中',

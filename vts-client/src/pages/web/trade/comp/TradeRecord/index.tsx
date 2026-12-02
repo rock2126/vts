@@ -1,3 +1,4 @@
+import TradeHistory from '@/components/TradeHistory'
 import { useEmotionCss } from '@ant-design/use-emotion-css'
 import { FormattedMessage, useIntl } from '@umijs/max'
 import { observer } from 'mobx-react'
@@ -65,9 +66,7 @@ function TradeRecord({ trigger }: IProps) {
   const tabItems: { key: IRecordTabKey; label: any }[] = [
     { key: 'POSITION', label: `${intl.formatMessage({ id: 'mt.chicang' })}(${tradeListLen})` },
     { key: 'PENDING', label: `${intl.formatMessage({ id: 'mt.guadan' })}(${pendingListLen})` },
-    { key: 'HISTORY_PENDING', label: intl.formatMessage({ id: 'mt.lishiweituo' }) },
-    { key: 'HISTORY_CLOSE', label: intl.formatMessage({ id: 'mt.lishichengjiao' }) },
-    { key: 'HISTORY_POSITION', label: intl.formatMessage({ id: 'mt.lishicangwei' }) },
+    { key: 'HISTORY', label: intl.formatMessage({ id: 'history.title' }) },
     { key: 'FUND_RECORD', label: intl.formatMessage({ id: 'mt.zijinliushui' }) }
 
     // { key: 'STOPLOSS_PROFIT', label: `${intl.formatMessage({ id: 'mt.zhiyingzhisun' })}(${stopLossProfitListLen})` },
@@ -94,7 +93,7 @@ function TradeRecord({ trigger }: IProps) {
                 </span>
               </span>
             )}
-            {tabKey !== 'FUND_RECORD' && (
+            {tabKey !== 'FUND_RECORD' && tabKey !== 'HISTORY' && (
               <Checkbox onChange={onCheckBoxChange} className="max-xl:hidden">
                 <span className="text-primary text-sm">
                   <FormattedMessage id="mt.zhizhanshidangqian" />
@@ -131,9 +130,15 @@ function TradeRecord({ trigger }: IProps) {
       <div className="pb-[50px] h-[479px]">
         {tabKey === 'POSITION' && <PositionList parentPopup={popupRef.current} />}
         {tabKey === 'PENDING' && <PendingList parentPopup={popupRef.current} />}
-        {tabKey === 'HISTORY_PENDING' && <HistoryPendingList />}
-        {tabKey === 'HISTORY_CLOSE' && <HistoryCloseList />}
-        {tabKey === 'HISTORY_POSITION' && <HistoryPositionList />}
+        {tabKey === 'HISTORY' && (
+          <TradeHistory key={trade.currentAccountInfo?.id}>
+            {(kind, query) => {
+              if (kind === 'HistoryPending') return <HistoryPendingList query={query} />
+              if (kind === 'HistoryClose') return <HistoryCloseList query={query} />
+              return <HistoryPositionList query={query} />
+            }}
+          </TradeHistory>
+        )}
         {tabKey === 'FUND_RECORD' && <FundRecordList />}
       </div>
     )

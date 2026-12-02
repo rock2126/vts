@@ -62,12 +62,8 @@ export type IRecordTabKey =
   | 'POSITION'
   /**挂单 */
   | 'PENDING'
-  /**历史挂单(历史委托) */
-  | 'HISTORY_PENDING'
-  /**历史成交 */
-  | 'HISTORY_CLOSE'
-  /**历史仓位 */
-  | 'HISTORY_POSITION'
+  /**历史记录 */
+  | 'HISTORY'
   /**资金流水 */
   | 'FUND_RECORD'
 

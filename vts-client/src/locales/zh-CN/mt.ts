@@ -1,4 +1,11 @@
 export default {
+  'history.title': '历史',
+  'history.orders': '订单',
+  'history.positions': '仓位',
+  'history.period': '时间范围',
+  'history.week': '近七天',
+  'history.month': '近一个月',
+  'history.quarter': '近三个月',
   // ========== 登录模块 开始 ============
   'mt.denglu': '登录',
   'mt.dengluzhong': '登录中',

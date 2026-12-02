@@ -1,3 +1,4 @@
+import type { HistoryQuery } from '@/components/TradeHistory'
 import { useIntl } from '@umijs/max'
 import { observer } from 'mobx-react'
 
@@ -10,12 +11,11 @@ import { getTradeRecordsPage } from '@/services/api/tradeCore/order'
 import { getColumns } from './tableConfig'
 
 // 历史记录
-function HistoryClose() {
+function HistoryClose({ query }: { query: HistoryQuery }) {
   const { isPc } = useEnv()
   const { ws, trade } = useStores()
   const { recordListClassName } = useStyle()
   const intl = useIntl()
-  const symbol = trade.showActiveSymbol ? trade.activeSymbolName : undefined
   const currencyDecimal = trade.currentAccountInfo.currencyDecimal
 
   const onQuery = async (params: Order.TradeRecordsPageListParams) => {
@@ -46,7 +46,7 @@ function HistoryClose() {
         }}
         size="small"
         pageSize={6}
-        params={{ accountId: trade.currentAccountInfo?.id, symbol }}
+        params={query}
         action={{
           query: (params: Order.TradeRecordsPageListParams) => onQuery(params)
         }}

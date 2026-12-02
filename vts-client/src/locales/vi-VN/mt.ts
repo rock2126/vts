@@ -1,4 +1,11 @@
 export default {
+  'history.title': 'Lịch sử',
+  'history.orders': 'Lệnh',
+  'history.positions': 'Vị thế',
+  'history.period': 'Khoảng thời gian',
+  'history.week': '7 ngày qua',
+  'history.month': '1 tháng qua',
+  'history.quarter': '3 tháng qua',
   // ========== 登录模块 开始 ============
   'mt.denglu': 'Đăng nhập ',
   'mt.dengluzhong': 'Đang đăng nhập',

@@ -1,4 +1,11 @@
 export default {
+  'history.title': 'Riwayat',
+  'history.orders': 'Order',
+  'history.positions': 'Posisi',
+  'history.period': 'Rentang waktu',
+  'history.week': '7 hari terakhir',
+  'history.month': '1 bulan terakhir',
+  'history.quarter': '3 bulan terakhir',
   // ========== Login Module Start ============
   'mt.denglu': 'Masuk',
   'mt.dengluzhong': 'Sedang masuk',

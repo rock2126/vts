@@ -1,3 +1,4 @@
+import type { HistoryQuery } from '@/components/TradeHistory'
 import { useEmotionCss } from '@ant-design/use-emotion-css'
 import { FormattedMessage } from '@umijs/max'
 import { observer } from 'mobx-react'
@@ -14,10 +15,9 @@ import { removeEmptyChildren } from '@/utils/tree'
 import { getColumns } from './tableConfig'
 import { getExpandColumns } from './tableConfig.expand'
 
-function HistoryPositionList() {
+function HistoryPositionList({ query }: { query: HistoryQuery }) {
   const { trade, ws } = useStores()
   const { recordListClassName } = useStyle()
-  const symbol = trade.showActiveSymbol ? trade.activeSymbolName : undefined
   const currencyDecimal = trade.currentAccountInfo.currencyDecimal
 
   const className = useEmotionCss(({ token }) => {
@@ -69,7 +69,7 @@ function HistoryPositionList() {
         }}
         className={cn(recordListClassName, className)}
         size="middle"
-        params={{ accountId: trade.currentAccountInfo.id, symbol }}
+        params={query}
         action={{
           // @ts-ignore
           query: (params) => getBgaOrderPage({ ...params, status: 'FINISH', orderByField: 'finishTime', orderBy: 'DESC' })
@@ -98,7 +98,7 @@ function HistoryPositionList() {
                 }}
                 pagination={false}
                 size="small"
-                params={{ accountId: trade.currentAccountInfo.id, symbol }}
+                params={{ accountId: query.accountId, symbol: query.symbol }}
                 action={{
                   // @ts-ignore
                   query: (params) =>

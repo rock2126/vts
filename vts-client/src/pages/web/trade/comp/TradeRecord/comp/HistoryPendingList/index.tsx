@@ -1,3 +1,4 @@
+import type { HistoryQuery } from '@/components/TradeHistory'
 import { observer } from 'mobx-react'
 
 import StandardTable from '@/components/Admin/StandardTable'
@@ -9,18 +10,17 @@ import { getOrderPage } from '@/services/api/tradeCore/order'
 import { getColumns } from './tableConfig'
 
 // 历史挂单列表
-function HistoryPendingList() {
+function HistoryPendingList({ query }: { query: HistoryQuery }) {
   const { isPc } = useEnv()
   const { ws, trade } = useStores()
   const { recordListClassName } = useStyle()
-  const symbol = trade.showActiveSymbol ? trade.activeSymbolName : undefined
 
   const onQuery = async (params: Order.OrderPageListParams) => {
     const res = await getOrderPage({
       current: 1,
       size: 10,
       ...params,
-      status: 'CANCEL,FAIL,FINISH'
+      status: params.status || 'CANCEL,FAIL,FINISH'
       // type: 'LIMIT_BUY_ORDER,LIMIT_SELL_ORDER,STOP_LOSS_LIMIT_BUY_ORDER,STOP_LOSS_LIMIT_SELL_ORDER,STOP_LOSS_ORDER,TAKE_PROFIT_ORDER'
     })
     return res
@@ -49,7 +49,7 @@ function HistoryPendingList() {
         }}
         size="small"
         pageSize={6}
-        params={{ accountId: trade.currentAccountInfo?.id, symbol }}
+        params={query}
         action={{
           query: (params: Order.OrderPageListParams) => onQuery(params)
         }}

@@ -1,4 +1,11 @@
 export default {
+  'history.title': 'Sejarah',
+  'history.orders': 'Pesanan',
+  'history.positions': 'Posisi',
+  'history.period': 'Tempoh',
+  'history.week': '7 hari terakhir',
+  'history.month': 'Sebulan terakhir',
+  'history.quarter': '3 bulan terakhir',
   // ========== 登录模块 开始 ============
   'mt.denglu': 'Log Masuk',
   'mt.dengluzhong': 'Sedang Log Masuk',

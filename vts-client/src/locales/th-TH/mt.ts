@@ -1,4 +1,11 @@
 export default {
+  'history.title': 'ประวัติ',
+  'history.orders': 'คำสั่ง',
+  'history.positions': 'สถานะ',
+  'history.period': 'ช่วงเวลา',
+  'history.week': '7 วันที่ผ่านมา',
+  'history.month': '1 เดือนที่ผ่านมา',
+  'history.quarter': '3 เดือนที่ผ่านมา',
   // ========== 登录模块 开始 ============
   'mt.denglu': 'เข้าสู่ระบบ',
   'mt.dengluzhong': 'กำลังเข้าสู่ระบบ',

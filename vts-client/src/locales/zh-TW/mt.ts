@@ -1,4 +1,11 @@
 export default {
+  'history.title': '歷史',
+  'history.orders': '訂單',
+  'history.positions': '倉位',
+  'history.period': '時間範圍',
+  'history.week': '近七天',
+  'history.month': '近一個月',
+  'history.quarter': '近三個月',
   // ========== 登錄模塊 開始 ============
   'mt.denglu': '登錄',
   'mt.dengluzhong': '登錄中',
