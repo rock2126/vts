@@ -628,8 +628,8 @@ services:
     volumes:
       - ./logs/trade-market:/logs
       - market-price-archive:/price
-      - ../../trade-quote-source-plugins/quote-source-mt5/native/mt5-worker/compute-linux-arm64:/opt/mt5/compute:ro
-      - ../../trade-quote-source-plugins/quote-source-mt5/native/mt5-worker/terminal-image:/opt/mt5/terminal-image:ro
+      - ../../trade-quote-adapter/trade-quote-mt5/native/mt5-worker/compute-linux-arm64:/opt/mt5/compute:ro
+      - ../../trade-quote-adapter/trade-quote-mt5/native/mt5-worker/terminal-image:/opt/mt5/terminal-image:ro
     extra_hosts:
       - "taker-conformance-uat.onezero.com:host-gateway"
     expose:
@@ -914,10 +914,10 @@ services:
   ###=================================  以下为数据源服务模块  =====================================###
   ####################################################################################################
 
-#  quote-source-onezero:
-#    image: "vts/trade-snapshot/quote-source-onezero:4.7.0.RELEASE"
-#    container_name: "quote-source-onezero"
-#    hostname: "quote-source-onezero"
+#  trade-quote-onezero:
+#    image: "vts/trade-snapshot/trade-quote-onezero:4.7.0.RELEASE"
+#    container_name: "trade-quote-onezero"
+#    hostname: "trade-quote-onezero"
 #    environment:
 #      - TZ=Asia/Shanghai
 #      - SPRING_PROFILES_ACTIVE=dev
@@ -939,7 +939,7 @@ services:
 #      --spring.cloud.nacos.config.namespace=vts-dev
 #      --spring.profiles.active=test
 #    volumes:
-#      - ./logs/quote-source-onezero:/logs
+#      - ./logs/trade-quote-onezero:/logs
 #    expose:
 #      - "8203"
 #    ports:
@@ -948,10 +948,10 @@ services:
 #      vts_dev_net:
 #        ipv4_address: 172.36.0.203
 
-#  quote-source-binance:
-#    image: "vts/trade-snapshot/quote-source-binance:4.7.0.RELEASE"
-#    container_name: "quote-source-binance"
-#    hostname: "quote-source-binance"
+#  trade-quote-binance:
+#    image: "vts/trade-snapshot/trade-quote-binance:4.7.0.RELEASE"
+#    container_name: "trade-quote-binance"
+#    hostname: "trade-quote-binance"
 #    environment:
 #      - TZ=Asia/Shanghai
 #      - SPRING_PROFILES_ACTIVE=dev
@@ -973,7 +973,7 @@ services:
 #      --spring.cloud.nacos.config.namespace=vts-dev
 #      --spring.profiles.active=test
 #    volumes:
-#      - ./logs/quote-source-binance:/logs
+#      - ./logs/trade-quote-binance:/logs
 #    expose:
 #      - "8204"
 #    ports:
@@ -982,11 +982,11 @@ services:
 #      vts_dev_net:
 #        ipv4_address: 172.36.0.204
 
-# quote-source-mt5 是纯库，已内嵌于 trade-market，无独立启动类，注释掉避免restart loop
-#  quote-source-mt5:
-#    image: "vts/quote-source-mt5:4.7.0.RELEASE"
-#    container_name: "quote-source-mt5"
-#    hostname: "quote-source-mt5"
+# trade-quote-mt5 是纯库，已内嵌于 trade-market，无独立启动类，注释掉避免restart loop
+#  trade-quote-mt5:
+#    image: "vts/trade-quote-mt5:4.7.0.RELEASE"
+#    container_name: "trade-quote-mt5"
+#    hostname: "trade-quote-mt5"
 #    environment:
 #      - TZ=Asia/Shanghai
 #      - SPRING_PROFILES_ACTIVE=dev
@@ -1004,7 +1004,7 @@ services:
 #      --spring.cloud.nacos.config.namespace=vts-dev
 #      --spring.profiles.active=test
 #    volumes:
-#      - ./logs/quote-source-mt5:/logs
+#      - ./logs/trade-quote-mt5:/logs
 #    expose:
 #      - "8205"
 #    ports:
@@ -1013,10 +1013,10 @@ services:
 #      vts_dev_net:
 #        ipv4_address: 172.36.0.205
 
-#  quote-source-primexm:
-#    image: "vts/trade-snapshot/quote-source-primexm:4.7.0.RELEASE"
-#    container_name: "quote-source-primexm"
-#    hostname: "quote-source-primexm"
+#  trade-quote-primexm:
+#    image: "vts/trade-snapshot/trade-quote-primexm:4.7.0.RELEASE"
+#    container_name: "trade-quote-primexm"
+#    hostname: "trade-quote-primexm"
 #    environment:
 #      - TZ=Asia/Shanghai
 #      - SPRING_PROFILES_ACTIVE=dev
@@ -1038,7 +1038,7 @@ services:
 #      --spring.cloud.nacos.config.namespace=vts-dev
 #      --spring.profiles.active=test
 #    volumes:
-#      - ./logs/quote-source-primexm:/logs
+#      - ./logs/trade-quote-primexm:/logs
 #    expose:
 #      - "8206"
 #    ports:

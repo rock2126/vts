@@ -73,7 +73,7 @@ vts/
 │   ├── trade-operation/       # 运营报表/后台操作
 │   └── trade-websocket/       # WebSocket 实时推送
 ├── trade-service-api/         # trade-service Feign 接口
-├── trade-datasource-jar/      # 交易数据源封装
+├── trade-quote-adapter/ # 行情源适配器
 ├── vts-client/          # 客户端前端（React/TypeScript + UmiJS + Ant）
 ├── vts-crm-manager/     # 后台前端（React/TypeScript + UmiJS + Ant）
 └── deploy/

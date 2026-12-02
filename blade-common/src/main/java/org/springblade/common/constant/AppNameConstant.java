@@ -52,19 +52,19 @@ public interface AppNameConstant {
 	/**
 	 * OneZero行情源模块名
 	 */
-	String QUOTE_SOURCE_ONEZERO = "quote-source-onezero";
+	String QUOTE_SOURCE_ONEZERO = "trade-quote-onezero";
 	/**
 	 * 币安行情源模块名
 	 */
-	String QUOTE_SOURCE_BINANCE = "quote-source-binance";
+	String QUOTE_SOURCE_BINANCE = "trade-quote-binance";
 	/**
 	 *  MT5 行情源模块
 	 */
-	String QUOTE_SOURCE_MT5 = "quote-source-mt5";
+	String QUOTE_SOURCE_MT5 = "trade-quote-mt5";
 	/**
 	 *  Primexm 行情源模块
 	 */
-	String QUOTE_SOURCE_PRIMEXM = "quote-source-primexm";
+	String QUOTE_SOURCE_PRIMEXM = "trade-quote-primexm";
 
 	/**
 	 * 消息插件模块名

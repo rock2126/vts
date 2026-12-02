@@ -1,6 +1,8 @@
 # 数据库部署入口
 
-当前版本为 `20261202-baseline-only-v10`。新库只加载 `baseline/` 中的建库、结构和种子 SQL。两个数据库共有 204 张表和 1 个视图，66 张配置表初始化 6,176 条记录，138 张运行时表初始化为空。
+当前版本为 `20261202-lp-report-delivery-v11`。新库只加载 `baseline/` 中的建库、结构和种子 SQL。两个数据库共有 205 张表和 1 个视图，66 张配置表初始化 6,176 条记录，139 张运行时表初始化为空。
+
+v10 既有库升级到 v11 时，在 `bladex` 中执行 [LP 回报投递表 DDL](../../trade-service/trade-market/src/main/resources/db/lp-report-delivery.sql)，再按下文 `check`、`adopt` 流程验证并登记新基线。该表记录 LP 回报及其投递状态。
 
 带单评级表 `bladex.follow_lead_rating` 已纳入结构基线，供 `trade-social` 的评级接口和定时任务使用。它是相对 v9 和本次核对的 OrbStack 库新增的唯一表。首充联调配置默认关闭。
 

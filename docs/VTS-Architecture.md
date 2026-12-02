@@ -371,7 +371,7 @@ PrimeXM 在当前 VTS 实现中**仅用作行情源**，交易通道未实现：
 | NewOrderSingle (D) | ❌ 未实现 | 交易通道待开发 |
 | ExecutionReport (8) | ❌ 未实现 | 成交回报待开发 |
 
-实现类：`trade-quote-source-plugins/quote-source-primexm/…/PrimexmMarketServiceImpl.java`
+实现类：`trade-quote-adapter/trade-quote-primexm/…/PrimexmMarketServiceImpl.java`
 
 ### 10.3 VTS 当前 B-Book 架构说明
 
@@ -409,7 +409,7 @@ trade-core（下单时读取报价）
 
 LP（OneZero / PrimexM）
    ↑↓ FIX 4.4（交易通道）
-quote-source-onezero / quote-source-primexm（新增交易方法）
+trade-quote-onezero / trade-quote-primexm（新增交易方法）
    ↑↓
 IDsMarketService#placeOrder / onExecutionReport
    ↑↓

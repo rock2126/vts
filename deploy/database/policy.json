@@ -328,7 +328,8 @@
       "trade_hedge_fill",
       "trade_hedge_lot",
       "trade_hedge_allocation",
-      "trade_hedge_leg"
+      "trade_hedge_leg",
+      "trade_lp_report_delivery"
     ],
     "xxl-job-v2.4.1": [
       "xxl_job_log",

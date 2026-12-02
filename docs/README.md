@@ -127,7 +127,7 @@ CI 优先从 Maven Central 下载公开依赖，缺失的制品再从当前仓�
 2. blade-common          ← 通用工具
 3. blade-service-api     ← Blade 服务 API
 4. trade-service-api     ← 交易服务 API
-5. trade-quote-source-plugins  ← 行情源适配器
+5. trade-quote-adapter  ← 行情源适配器
 6. blade-service         ← Blade 服务集群
 7. trade-service         ← 交易服务集群
 ```

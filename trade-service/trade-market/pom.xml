@@ -57,22 +57,22 @@
         <!-- 行情源 -->
         <dependency>
             <groupId>org.trade</groupId>
-            <artifactId>quote-source-mt5</artifactId>
+            <artifactId>trade-quote-mt5</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>org.trade</groupId>
-            <artifactId>quote-source-primexm</artifactId>
+            <artifactId>trade-quote-primexm</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>org.trade</groupId>
-            <artifactId>quote-source-onezero</artifactId>
+            <artifactId>trade-quote-onezero</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>org.trade</groupId>
-            <artifactId>quote-source-binance</artifactId>
+            <artifactId>trade-quote-binance</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>

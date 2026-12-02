@@ -59,8 +59,8 @@ ExecutionReport (8) 回报 → ILpResultListener → LpResultListenerImpl
 | 对冲接口 | `trade-market/.../api/LpApiController.java` | 分发到对应 LP 服务 |
 | 回调接口 | `trade-core/.../feign/OrdersClientImpl.java` | `POST /coreFeign/orders/lpCallback` |
 | 回报监听器 | `trade-market/.../service/impl/LpResultListenerImpl.java` | 解析 ExecutionReport |
-| OZ 发单 | `quote-source-onezero/.../market/StreamInitiator.java` | `sendOrder()` + `onMessage(ExecutionReport)` |
-| PXM 发单 | `quote-source-primexm/.../market/StreamInitiator.java` | `sendOrder()` + `onMessage(ExecutionReport)` |
+| OZ 发单 | `trade-quote-onezero/.../market/StreamInitiator.java` | `sendOrder()` + `onMessage(ExecutionReport)` |
+| PXM 发单 | `trade-quote-primexm/.../market/StreamInitiator.java` | `sendOrder()` + `onMessage(ExecutionReport)` |
 
 ---
 
@@ -134,7 +134,7 @@ OneZero 使用两条独立的 FIX 4.4 会话：
 
 - LP 端点（UAT）：`taker-conformance-uat.onezero.com` → `147.160.254.6`
 - 传输层：`TLS 1.2`（`SocketUseSSL=Y, UseSNI=Y, EnabledProtocols=TLSv1.2`）
-- 会话配置类：`quote-source-onezero/.../conf/SessionSettings.java`
+- 会话配置类：`trade-quote-onezero/.../conf/SessionSettings.java`
 
 ### ⚠️ 重要：同一 CompID Pair 只允许一个并发连接
 
@@ -238,6 +238,10 @@ ssh -i ~/.ssh/id_ed25519_vts ec2-user@13.215.120.134 \
 | PrimexM | Previously Quoted + IOC | 沿用当前适配器的手数口径，按 LP 合约验收 |
 
 收到部分成交时保留原 ClOrdID，等待同一订单的后续成交、撤销或过期。余量不会在原单仍可能成交时自动重发。撤单回报携带新的 ClOrdID 时，使用 OrigClOrdID 关联原单。回报通过 `/coreFeign/orders/lpCallback` 更新原订单。FIX 会话重启后的回报重放、未确认单对账和 LP 各品种的数量单位须在 UAT 验收。
+
+同一内部订单分批对冲时，每笔 LP 委托都有独立的 `ClOrdID`。按内部订单号撤单只适用于该 LP 会话中恰有一笔在途委托的情况；有多笔时，调用方须指定要撤的 `ClOrdID`。
+
+`trade-market` 收到 LP 执行回报后，先提交到 `trade_lp_report_delivery`。后台按关联标识顺序投递到 `trade-core`，失败时退避重试，进程恢复后可重新领取过期租约。该机制从首次写表成功起提供持久化保障。若首次写表即失败，须依 FIX 会话重放或 LP 成交清单对账恢复。
 
 ### 5.6 B-Book 订单失败（FAIL）与对冲无关
 

@@ -17,7 +17,7 @@ import java.util.*;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 
-/** quote-source-mt5 native day reads adapted to bounded UTC half-open windows. */
+/** trade-quote-mt5 native day reads adapted to bounded UTC half-open windows. */
 @Component
 public class Mt5HistorySource {
     private final HistoryDayReader reader = new HistoryDayReader();

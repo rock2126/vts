@@ -33,7 +33,7 @@
         <module>blade-service-api</module>
         <module>trade-service</module>
         <module>trade-service-api</module>
-        <module>trade-quote-source-plugins</module>
+        <module>trade-quote-adapter</module>
     </modules>
 
     <dependencyManagement>

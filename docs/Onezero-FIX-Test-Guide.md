@@ -1,7 +1,7 @@
 # VTS OZ FIX 4.4 端到端测试指南
 
 **服务**: `trade-market`（port 6003）  
-**FIX 协议**: FIX 4.4 / quote-source-onezero  
+**FIX 协议**: FIX 4.4 / trade-quote-onezero  
 **测试日期**: 2026-04-15  
 **测试结论**: ✅ 全部核心用例通过
 

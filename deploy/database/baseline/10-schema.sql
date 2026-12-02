@@ -3389,6 +3389,34 @@ CREATE TABLE IF NOT EXISTS `trade_listener_cache_sync` (
   KEY `idx_listener_sync_ready` (`available_at`,`lease_until`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Listener持仓缓存同步待办，成功后删除，失败重试';
 
+CREATE TABLE IF NOT EXISTS `trade_lp_report_delivery` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `dedupe_key` char(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `stream_key` varchar(320) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `order_id` bigint DEFAULT NULL,
+  `lp_order_id` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `cl_ord_id` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `exec_price` decimal(30,10) DEFAULT NULL,
+  `lp_status` int NOT NULL,
+  `reject_reason` varchar(1024) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `raw_report` text COLLATE utf8mb4_unicode_ci,
+  `quote_source_code` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `cumulative_qty` decimal(30,10) DEFAULT NULL,
+  `base_units` tinyint NOT NULL DEFAULT '0',
+  `state` tinyint NOT NULL DEFAULT '0',
+  `attempts` int NOT NULL DEFAULT '0',
+  `next_attempt_at` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  `locked_by` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `locked_until` datetime(6) DEFAULT NULL,
+  `last_error` varchar(512) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `created_at` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  `updated_at` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_lp_report_dedupe` (`dedupe_key`),
+  KEY `idx_lp_report_ready` (`state`,`next_attempt_at`,`id`),
+  KEY `idx_lp_report_stream` (`stream_key`,`id`,`state`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `trade_money_records` (
   `id` bigint NOT NULL COMMENT '主健ID',
   `account_id` bigint NOT NULL COMMENT '账户ID',

@@ -126,9 +126,10 @@ trade-service-api: ## 编译 trade-service-api 模块
 	@echo "$(YELLOW)>>> 编译 trade-service-api...$(NC)"
 	@cd trade-service-api && $(MVN) clean install $(MVN_OPTS) -s ../.mvn/settings.xml
 
-datasource: ## 编译数据源适配器 trade-datasource-jar
-	@echo "$(YELLOW)>>> 编译数据源适配器 trade-datasource-jar...$(NC)"
-	@cd trade-datasource-jar && $(MVN) clean install $(MVN_OPTS) -s ../.mvn/settings.xml
+datasource: ## 编译数据源适配器 trade-quote-adapter
+	@echo "$(YELLOW)>>> 编译数据源适配器 trade-quote-adapter...$(NC)"
+	@$(MVN) clean install $(MVN_OPTS) $(MVN_SETTINGS) -am \
+		$(foreach module,$(wildcard trade-quote-adapter/*/pom.xml),-pl $(dir $(module)))
 
 blade-services: ## 编译所有 blade-service 服务
 	@echo "$(YELLOW)>>> 编译 blade-service 服务...$(NC)"
