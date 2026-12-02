@@ -693,6 +693,14 @@ export default {
   // ======= 资产管理 结束 =========
 
   // ======= 登录模块 开始 =========
+  'mt.login.heroTitle': 'Your clients. Your business.',
+  'mt.login.heroAccent': 'One connected workspace.',
+  'mt.login.heroDescription': 'Bring clients, trading and funds together. Keep daily work clear and your team connected.',
+  'mt.login.connectedWorkspace': 'Connected at every step',
+  'mt.login.verifyTitle': 'Verify your identity',
+  'mt.login.refreshCaptcha': 'Refresh captcha',
+  'mt.login.accessHint': 'For authorized personnel only',
+  'mt.login.language': 'Change language',
   'mt.loginTitle': 'Welcome back',
   'mt.loginSubTitle': 'Sign in to {name} CRM',
   'mt.shuruyonghuming': 'Enter Username',

@@ -1,3 +1,4 @@
+import { SafetyCertificateOutlined } from '@ant-design/icons'
 import { FormattedMessage, useModel } from '@umijs/max'
 import { Spin } from 'antd'
 import { useState } from 'react'
@@ -6,6 +7,8 @@ import CodeInput from '@/components/Base/CodeInput'
 import { stores } from '@/context/mobxProvider'
 import { checkGoogleCode } from '@/services/api/crm/manager'
 import { push } from '@/utils/navigator'
+
+import styles from './login.module.less'
 
 function GoogleAuth() {
   const { fetchUserInfo } = useModel('user')
@@ -39,22 +42,17 @@ function GoogleAuth() {
   }
 
   return (
-    <div>
-      <div className="bg-[#F8FBFD] rounded-xl px-3 sm:px-6 pt-[52px] pb-[42px] w-full mb-[53px]">
-        <div className="flex flex-col items-center justify-center">
-          <img src="/img/auth2.png" className="size-[78px]" />
-          <div className="pb-[4px] text-[22px] font-pf-bold">Google Authenticator</div>
-          <div className="text-sm">
-            <FormattedMessage id="mt.qingshuruyanzhengma" />
-          </div>
-          <div className="mt-[30px]">
-            <Spin spinning={loading}>
-              <CodeInput onChange={handleChange} status={error ? 'error' : ''} />
-            </Spin>
-          </div>
-        </div>
-      </div>
-      {/* <Button block type="primary" style={{height:46}}><FormattedMessage id="common.queren" /></Button> */}
+    <div className={styles.authPanel}>
+      <span className={styles.authIcon}>
+        <SafetyCertificateOutlined />
+      </span>
+      <h2>Google Authenticator</h2>
+      <p>
+        <FormattedMessage id="mt.qingshuruyanzhengma" />
+      </p>
+      <Spin spinning={loading}>
+        <CodeInput onChange={handleChange} status={error ? 'error' : ''} />
+      </Spin>
     </div>
   )
 }

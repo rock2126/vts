@@ -18,7 +18,7 @@ import { setLocalUserInfo } from '@/utils/storage'
 import SelectCountryFormItem from '@/components/Admin/Form/SelectCountryFormItem'
 import Loading from '@/components/Base/Lottie/Loading'
 import PwdTips from '@/components/PwdTips'
-import { getAppRegisterCode } from '@/constants/config'
+import { getAppRegisterCode, PLATFORM_LOGO } from '@/constants/config'
 import { useLang } from '@/context/languageProvider'
 import { useStores } from '@/context/mobxProvider'
 import { getEnv } from '@/env'
@@ -320,7 +320,7 @@ function Login() {
           <LoginForm
             title={
               <div className="mb-8 cursor-pointer" onClick={goHome}>
-                <img src="/platform/img/pc-logo.svg" alt="logo" className="h-[68px] w-[242px]" />
+                <img src={PLATFORM_LOGO} alt="logo" className="h-[68px] w-[242px]" />
               </div>
             }
             rootClassName={className}

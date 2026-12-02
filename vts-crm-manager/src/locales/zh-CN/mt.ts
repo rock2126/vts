@@ -692,6 +692,14 @@ export default {
   // ======= 资产管理 结束 =========
 
   // ======= 登录模块 开始 =========
+  'mt.login.heroTitle': '客户与交易，',
+  'mt.login.heroAccent': '从这里连接。',
+  'mt.login.heroDescription': '连接客户、交易与资金，让日常管理更清晰，让业务协作更高效。',
+  'mt.login.connectedWorkspace': '一个工作台，连接每一步',
+  'mt.login.verifyTitle': '验证身份',
+  'mt.login.refreshCaptcha': '点击刷新验证码',
+  'mt.login.accessHint': '仅供授权人员访问',
+  'mt.login.language': '切换语言',
   'mt.loginTitle': '欢迎回来',
   'mt.loginSubTitle': '登录 {name} 管理后台',
   'mt.shuruyonghuming': '输入用户名',

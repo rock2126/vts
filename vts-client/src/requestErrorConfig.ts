@@ -75,7 +75,7 @@ export const errorConfig: RequestConfig = {
             return onLogout()
           } else {
             // 业务错误统一提示
-            errorMessage && !opts?.noMessage && message.info(errorMessage)
+            errorMessage && !opts?.noMessage && message.info(errorMessage, undefined, `request-error:${errorMessage}`)
           }
         }
       } else if (error.response) {

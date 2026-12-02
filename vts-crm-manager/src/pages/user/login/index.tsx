@@ -1,14 +1,22 @@
 /* eslint-disable simple-import-sort/imports */
 import { platformAssetUrl } from '@/utils/platformAsset'
 import { LoginForm, ProFormText } from '@ant-design/pro-components'
-import { useEmotionCss } from '@ant-design/use-emotion-css'
+import {
+  ArrowLeftOutlined,
+  ArrowRightOutlined,
+  BankOutlined,
+  LockOutlined,
+  SafetyCertificateOutlined,
+  SwapOutlined,
+  TeamOutlined,
+  UserOutlined
+} from '@ant-design/icons'
 import { FormattedMessage, useIntl, useModel, useSearchParams } from '@umijs/max'
 import { md5 } from 'js-md5'
 import { useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
 
-import SwitchLanguage from '@/components/SwitchLanguage'
-import { stores, useStores } from '@/context/mobxProvider'
+import { stores } from '@/context/mobxProvider'
 import { getEnv } from '@/env'
 import useAuthenticator from '@/hooks/useAuthenticator'
 import { getCaptcha, login } from '@/services/api/user'
@@ -17,6 +25,7 @@ import { push } from '@/utils/navigator'
 import { setLocalUserInfo } from '@/utils/storage'
 import { observer } from 'mobx-react'
 import GoogleAuth from './GoogleAuth'
+import LanguageSelect from './LanguageSelect'
 import styles from './login.module.less'
 
 function Login() {
@@ -24,9 +33,8 @@ function Login() {
   const isLex = /^(vts|lex)$/i.test(ENV.name || '')
   const brand = isLex ? 'LEX' : ENV.name
   const intl = useIntl()
-  const { initialState, setInitialState } = useModel('@@initialState')
+  const { setInitialState } = useModel('@@initialState')
   const [captchaInfo, setCaptchaInfo] = useState({} as User.Captcha)
-  const { global } = useStores()
   const { isBindGoogleAuth, onQueryIsBindGoogleAuth, setIsBindGoogleAuth } = useAuthenticator()
   const [searchParams] = useSearchParams()
   const bindKey = searchParams.get('bindKey')
@@ -45,14 +53,6 @@ function Login() {
       setIsBindGoogleAuth(true)
     }
   }, [bindKey])
-
-  const className = useEmotionCss(({ token }) => {
-    return {
-      '.ant-form-item': {
-        marginBottom: 32
-      }
-    }
-  })
 
   const fetchUserInfo = async () => {
     const userInfo = await stores.global.fetchUserInfo()
@@ -122,115 +122,233 @@ function Login() {
   }
 
   return (
-    <main className={styles.page}>
-      <div className={`${styles.art} ${isLex ? styles.lexArt : ''}`}>
-        <img src={platformAssetUrl('img/login-bg.png')} alt={brand} />
-      </div>
-      <section className={styles.panel}>
-        <header className={styles.toolbar}>
-          <img className={styles.compactLogo} src={platformAssetUrl('img/logo-small.png')} alt={brand} />
-          {isBindGoogleAuth && (
-            <button
-              type="button"
-              className={styles.back}
-              onClick={() => {
-                // 返回上一步
-                setIsBindGoogleAuth(false)
-                push('/user/login')
+    <main className={styles.page} lang={intl.locale}>
+      <div className={styles.shell}>
+        <aside className={styles.brandPanel}>
+          <div className={styles.brandHeader}>
+            <img src={platformAssetUrl('img/pc-logo-dark.svg')} alt={brand} />
+            <span>CRM</span>
+          </div>
+          <div className={styles.brandContent}>
+            <div className={styles.eyebrow}>YOUR BUSINESS, CONNECTED</div>
+            <h2>
+              <FormattedMessage id="mt.login.heroTitle" />
+              <span>
+                <FormattedMessage id="mt.login.heroAccent" />
+              </span>
+            </h2>
+            <p>
+              <FormattedMessage id="mt.login.heroDescription" />
+            </p>
+            <div className={styles.workspaceArt} aria-hidden="true">
+              <div className={styles.artHeader}>
+                <span className={styles.artDots}>
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                <span>{brand} WORKSPACE</span>
+                <span className={styles.artDot} />
+              </div>
+              <div className={styles.artBody}>
+                <div className={styles.artRail}>
+                  <span className={styles.artRailActive}>
+                    <TeamOutlined />
+                  </span>
+                  <span>
+                    <SwapOutlined />
+                  </span>
+                  <span>
+                    <BankOutlined />
+                  </span>
+                  <span className={styles.artRailLine} />
+                  <span className={styles.artAvatar} />
+                </div>
+                <div className={styles.artCanvas}>
+                  <div className={styles.artSummary}>
+                    <span />
+                    <span />
+                  </div>
+                  <div className={styles.artCards}>
+                    <i />
+                    <i />
+                    <i />
+                  </div>
+                  <div className={styles.artChart}>
+                    <svg viewBox="0 0 300 96" fill="none" preserveAspectRatio="none">
+                      <defs>
+                        <linearGradient id="login-chart-fill" x1="0" y1="0" x2="0" y2="1">
+                          <stop stopColor="#77aaff" stopOpacity=".22" />
+                          <stop offset="1" stopColor="#77aaff" stopOpacity="0" />
+                        </linearGradient>
+                      </defs>
+                      <path
+                        d="M0 82 L34 64 L67 70 L100 42 L134 51 L167 25 L200 38 L233 16 L266 23 L300 4 V96 H0Z"
+                        fill="url(#login-chart-fill)"
+                      />
+                      <path
+                        d="M0 82 L34 64 L67 70 L100 42 L134 51 L167 25 L200 38 L233 16 L266 23 L300 4"
+                        stroke="#89b4ff"
+                        strokeWidth="2.5"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </div>
+                  <div className={styles.artRows}>
+                    <span />
+                    <span />
+                    <span />
+                  </div>
+                </div>
+              </div>
+              <div className={styles.artBadge}>
+                <TeamOutlined />
+                <FormattedMessage id="mt.login.connectedWorkspace" />
+              </div>
+            </div>
+          </div>
+          <div className={styles.brandFooter}>
+            <span>
+              <TeamOutlined />
+              <FormattedMessage id="menu.workspace.customers" />
+            </span>
+            <span>
+              <SwapOutlined />
+              <FormattedMessage id="menu.workspace.trading" />
+            </span>
+            <span>
+              <BankOutlined />
+              <FormattedMessage id="menu.workspace.funds" />
+            </span>
+          </div>
+        </aside>
+        <section className={styles.panel} aria-label={intl.formatMessage({ id: 'mt.loginSubTitle' }, { name: brand })}>
+          <header className={styles.toolbar}>
+            <img className={styles.compactLogo} src={platformAssetUrl('img/pc-logo.svg')} alt={brand} />
+            <LanguageSelect />
+          </header>
+          <div className={styles.form}>
+            {isBindGoogleAuth && (
+              <button
+                type="button"
+                className={styles.back}
+                onClick={() => {
+                  setIsBindGoogleAuth(false)
+                  push('/user/login')
+                }}
+              >
+                <ArrowLeftOutlined />
+                <FormattedMessage id="mt.fanhuidenglu" />
+              </button>
+            )}
+            <div className={styles.intro}>
+              <div className={styles.formEyebrow}>{brand} CRM</div>
+              <h1>{intl.formatMessage({ id: isBindGoogleAuth ? 'mt.login.verifyTitle' : 'mt.loginTitle' })}</h1>
+              <p>{intl.formatMessage({ id: 'mt.loginSubTitle' }, { name: brand })}</p>
+            </div>
+            <LoginForm
+              layout="vertical"
+              contentStyle={{ width: '100%', minWidth: 0 }}
+              submitter={
+                isBindGoogleAuth
+                  ? false
+                  : {
+                      searchConfig: { submitText: intl.formatMessage({ id: 'mt.denglu' }) },
+                      submitButtonProps: {
+                        block: true,
+                        size: 'large',
+                        className: styles.submitButton,
+                        icon: <ArrowRightOutlined />,
+                        iconPosition: 'end'
+                      }
+                    }
+              }
+              onFinish={async (values) => {
+                await handleSubmit(values as User.LoginParams)
               }}
             >
-              <img src="/img/arrow-left.png" width={40} height={40} />
-              <span className="text-[20px] font-pf-bold">
-                <FormattedMessage id="mt.fanhuidenglu" />
-              </span>
-            </button>
-          )}
-          <SwitchLanguage />
-        </header>
-        <div className={styles.form}>
-          <LoginForm
-            title={intl.formatMessage({ id: 'mt.loginTitle' })}
-            subTitle={intl.formatMessage({ id: 'mt.loginSubTitle' }, { name: brand })}
-            rootClassName={className}
-            contentStyle={{ width: '100%', minWidth: 0 }}
-            submitter={
-              isBindGoogleAuth
-                ? false
-                : {
-                    searchConfig: { submitText: intl.formatMessage({ id: 'mt.denglu' }) },
-                    submitButtonProps: isLex
-                      ? { style: { backgroundColor: '#B9F641', borderColor: '#B9F641', color: '#152014' } }
-                      : undefined
-                  }
-            }
-            onFinish={async (values) => {
-              await handleSubmit(values as User.LoginParams)
-            }}
-          >
-            {/* 未绑定谷歌授权的不需要验证谷歌验证码 */}
-            {!isBindGoogleAuth && (
-              <>
-                <ProFormText
-                  name="username"
-                  fieldProps={{
-                    size: 'large'
-                  }}
-                  label={intl.formatMessage({ id: 'common.yonghuming' })}
-                  placeholder={intl.formatMessage({ id: 'mt.shuruyonghuming' })}
-                  required={false}
-                  rules={[
-                    {
-                      required: true,
-                      message: intl.formatMessage({ id: 'mt.shuruyonghuming' })
-                    }
-                  ]}
-                />
-                <ProFormText.Password
-                  name="password"
-                  fieldProps={{
-                    size: 'large'
-                  }}
-                  required={false}
-                  label={intl.formatMessage({ id: 'common.mima' })}
-                  placeholder={intl.formatMessage({ id: 'mt.shurumima' })}
-                  rules={[
-                    {
-                      required: true,
-                      message: intl.formatMessage({ id: 'mt.shuruyonghuming' })
-                    }
-                  ]}
-                />
-                <div className="flex items-center gap-2">
+              {/* 未绑定谷歌授权的不需要验证谷歌验证码 */}
+              {!isBindGoogleAuth && (
+                <>
                   <ProFormText
-                    name="captchaCode"
+                    name="username"
                     fieldProps={{
-                      size: 'large'
+                      size: 'large',
+                      prefix: <UserOutlined />,
+                      autoComplete: 'username'
                     }}
-                    label={intl.formatMessage({ id: 'mt.tuxingyanzhengma' })}
-                    placeholder={intl.formatMessage({ id: 'mt.shuruyanzhengma' })}
+                    label={intl.formatMessage({ id: 'common.yonghuming' })}
+                    placeholder={intl.formatMessage({ id: 'mt.shuruyonghuming' })}
                     required={false}
                     rules={[
                       {
                         required: true,
-                        message: intl.formatMessage({ id: 'mt.shuruyanzhengma' })
+                        message: intl.formatMessage({ id: 'mt.shuruyonghuming' })
                       }
                     ]}
-                    formItemProps={{ style: { width: '100%' } }}
                   />
-                  <div className="border-gray-220 border rounded-lg h-10 cursor-pointer w-auto overflow-hidden" onClick={handleCaptcha}>
-                    <img src={captchaInfo.image} className="w-full h-full" />
+                  <ProFormText.Password
+                    name="password"
+                    fieldProps={{
+                      size: 'large',
+                      prefix: <LockOutlined />,
+                      autoComplete: 'current-password'
+                    }}
+                    required={false}
+                    label={intl.formatMessage({ id: 'common.mima' })}
+                    placeholder={intl.formatMessage({ id: 'mt.shurumima' })}
+                    rules={[
+                      {
+                        required: true,
+                        message: intl.formatMessage({ id: 'mt.shurumima' })
+                      }
+                    ]}
+                  />
+                  <div className={styles.captchaRow}>
+                    <ProFormText
+                      name="captchaCode"
+                      fieldProps={{
+                        size: 'large',
+                        prefix: <SafetyCertificateOutlined />,
+                        autoComplete: 'off',
+                        spellCheck: false
+                      }}
+                      label={intl.formatMessage({ id: 'mt.tuxingyanzhengma' })}
+                      placeholder={intl.formatMessage({ id: 'mt.shuruyanzhengma' })}
+                      required={false}
+                      rules={[
+                        {
+                          required: true,
+                          message: intl.formatMessage({ id: 'mt.shuruyanzhengma' })
+                        }
+                      ]}
+                      formItemProps={{ style: { width: '100%' } }}
+                    />
+                    <button
+                      type="button"
+                      className={styles.captchaImage}
+                      onClick={handleCaptcha}
+                      aria-label={intl.formatMessage({ id: 'mt.login.refreshCaptcha' })}
+                      title={intl.formatMessage({ id: 'mt.login.refreshCaptcha' })}
+                    >
+                      {captchaInfo.image && <img src={captchaInfo.image} alt={intl.formatMessage({ id: 'mt.tuxingyanzhengma' })} />}
+                    </button>
                   </div>
-                </div>
-              </>
-            )}
-            {/* 登录成功后验证谷歌验证码 进行双重验证 */}
-            {isBindGoogleAuth && <GoogleAuth />}
-          </LoginForm>
-        </div>
-        <footer className={styles.footer}>
-          {intl.formatMessage({ id: 'mt.baoquanxinxi' }, { name: isLex ? 'Lex' : brand, year: new Date().getFullYear() })}
-        </footer>
-      </section>
+                </>
+              )}
+              {/* 登录成功后验证谷歌验证码 进行双重验证 */}
+              {isBindGoogleAuth && <GoogleAuth />}
+            </LoginForm>
+            <p className={styles.accessHint}>
+              <LockOutlined />
+              <FormattedMessage id="mt.login.accessHint" />
+            </p>
+          </div>
+          <footer className={styles.footer}>
+            {intl.formatMessage({ id: 'mt.baoquanxinxi' }, { name: isLex ? 'Lex' : brand, year: new Date().getFullYear() })}
+          </footer>
+        </section>
+      </div>
     </main>
   )
 }

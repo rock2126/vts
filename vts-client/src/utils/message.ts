@@ -16,9 +16,10 @@ export const showMessage = (config: ArgsProps) => {
 }
 
 export const message = {
-  info: (content: string, duration?: number) => {
+  info: (content: string, duration?: number, key?: string) => {
     if (isPCByWidth()) {
       showMessage({
+        key,
         content,
         duration: duration || 2
       })

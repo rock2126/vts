@@ -31,7 +31,7 @@ import java.util.*;
 @Slf4j
 @Service("Mt5MarketServiceImpl")
 public class Mt5MarketServiceImpl implements IQuoteSourceMarketService {
-	@org.springframework.beans.factory.annotation.Value("${market.kline.mt5-history.quoteSource:}")
+	@org.springframework.beans.factory.annotation.Value("${market.kline.mt5-history.quote-source-code:}")
 	private String historyQuoteSource;
 	@org.springframework.beans.factory.annotation.Value("${market.kline.mt5-history.timestamp-zone:}")
 	private String historyTimestampZone;
@@ -225,7 +225,7 @@ public class Mt5MarketServiceImpl implements IQuoteSourceMarketService {
 							else mt5API.Unsubscribe(symbol);	// 取消订阅交易品种
 							subscribeStr.append(symbol).append(", ");
 						}
-						// TODO 错误的产品订阅失败，抛出异常 Symbol not found: ABCD
+						// TODO 错误的产品订阅失败，抛出异常 Symbol not found: AAAA
 					} catch (Exception e) {
 						log.error("{} 订阅交易品种异常 Exception: {}", subKey, e.getMessage());
 					}

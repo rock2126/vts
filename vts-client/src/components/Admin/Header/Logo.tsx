@@ -1,3 +1,4 @@
+import { PLATFORM_LOGO, PLATFORM_LOGO_DARK } from '@/constants/config'
 import { useTheme } from '@/context/themeProvider'
 import { useModel } from '@umijs/max'
 
@@ -35,7 +36,7 @@ export default function Logo({
         // }
       }}
     >
-      <img className="!h-[48px] w-[171px]" src={theme.isDark ? '/platform/img/pc-logo-dark.png' : '/platform/img/pc-logo.svg'} alt="logo" />
+      <img className="!h-[48px] w-[171px]" src={theme.isDark ? PLATFORM_LOGO_DARK : PLATFORM_LOGO} alt="logo" />
     </span>
   )
 }

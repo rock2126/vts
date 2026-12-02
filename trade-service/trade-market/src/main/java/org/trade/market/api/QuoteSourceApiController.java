@@ -81,7 +81,7 @@ public class QuoteSourceApiController extends BladeController {
 	 */
 	@GetMapping("/detail")
 	@ApiOperationSupport(order = 1)
-	@PreAuth("hasPermission('market:quote-source:detail')")
+	@PreAuth("hasPermission('market:quoteSource:detail')")
 	@Operation(summary = "行情源-详情", description = "传入null")
 	public R<QuoteSourceVO> detail(@Parameter(description = "主键id", required = true) @NotNull @RequestParam Long id) {
 		QuoteSourceEntity quoteSourceEntity = quoteSourceService.getById(id);
@@ -111,7 +111,7 @@ public class QuoteSourceApiController extends BladeController {
 	 */
 	@GetMapping("/list")
 	@ApiOperationSupport(order = 10)
-	@PreAuth("hasPermission('market:quote-source:list')")
+	@PreAuth("hasPermission('market:quoteSource:list')")
 	@Operation(summary = "行情源-列表", description = "传入null")
 	public R<List<QuoteSourceVO>> list(String code) {
 		QueryWrapper<QuoteSourceEntity> queryWrapper = new QueryWrapper<>();
@@ -135,7 +135,7 @@ public class QuoteSourceApiController extends BladeController {
 	@ApiLog(value = "行情源-新增或修改")
 	@PostMapping("/submit")
 	@ApiOperationSupport(order = 20)
-	@PreAuth("hasPermission('market:quote-source:submit')")
+	@PreAuth("hasPermission('market:quoteSource:submit')")
 	@Operation(summary = "行情源配置-新增或修改", description = "传入quoteSource")
 	public R submit(@Valid @RequestBody QuoteSourceSubmitVO quoteSourceSubmit) {
 		return R.status(quoteSourceService.updateQuoteSourceConfig(quoteSourceSubmit));
@@ -147,7 +147,7 @@ public class QuoteSourceApiController extends BladeController {
 	@ApiLog(value = "行情源-删除")
 	@PostMapping("/remove")
 	@ApiOperationSupport(order = 25)
-	@PreAuth("hasPermission('market:quote-source:remove')")
+	@PreAuth("hasPermission('market:quoteSource:remove')")
 	@Operation(summary = "行情源配置-删除", description = "传入quoteSource")
 	public R remove(@Parameter(description = "主键ID", required = true) @RequestParam Long id) {
 		return R.status(quoteSourceService.removeDs(id));
@@ -159,7 +159,7 @@ public class QuoteSourceApiController extends BladeController {
 	@ApiLog(value = "行情源-启用/禁用")
 	@PostMapping("/status")
 	@ApiOperationSupport(order = 30)
-	@PreAuth("hasPermission('market:quote-source:status')")
+	@PreAuth("hasPermission('market:quoteSource:status')")
 	@Operation(summary = "行情源-启用/禁用", description = "传入id,status")
 	public R status(@Parameter(description = "主键id", required = true) @NotNull @RequestParam Long id,
 					@Parameter(description = "状态", required = true) @NotNull @RequestParam UsableStatus status) {
@@ -172,7 +172,7 @@ public class QuoteSourceApiController extends BladeController {
 	@ApiLog(value = "行情源-排序")
 	@PostMapping("/sort")
 	@ApiOperationSupport(order = 40)
-	@PreAuth("hasPermission('market:quote-source:sort')")
+	@PreAuth("hasPermission('market:quoteSource:sort')")
 	@Operation(summary = "行情源-排序", description = "传入id,status")
 	public R sort(@Parameter(description = "主键id", required = true) @NotNull @RequestParam String ids) {
 		return R.status(quoteSourceService.updateSort(ids));
@@ -183,7 +183,7 @@ public class QuoteSourceApiController extends BladeController {
 	 */
 	@PostMapping("/getTimeout")
 	@ApiOperationSupport(order = 100)
-	@PreAuth("hasPermission('market:quote-source:getTimeout')")
+	@PreAuth("hasPermission('market:quoteSource:getTimeout')")
 	@Operation(summary = "行情源-查询超时时间", description = "传入null")
 	public R<Long> getTimeout() {
 		return R.data(quoteSourceService.getTimeout());
@@ -195,7 +195,7 @@ public class QuoteSourceApiController extends BladeController {
 	@ApiLog(value = "行情源-设置超时时间")
 	@PostMapping("/setTimeout")
 	@ApiOperationSupport(order = 110)
-	@PreAuth("hasPermission('market:quote-source:setTimeout')")
+	@PreAuth("hasPermission('market:quoteSource:setTimeout')")
 	@Operation(summary = "行情源-设置超时时间", description = "传入timeout")
 	public R setTimeout(@Parameter(description = "超时时间", required = true) @NotNull @RequestParam Long timeout) {
 		R<Boolean> setTimeoutR = sysClient.setParamValue("market.quote-source.timeout", String.valueOf(timeout));
@@ -207,7 +207,7 @@ public class QuoteSourceApiController extends BladeController {
 	 */
 	@GetMapping("/subAlias/list")
 	@ApiOperationSupport(order = 200)
-	@PreAuth("hasPermission('market:quote-source:subAlias:list')")
+	@PreAuth("hasPermission('market:quoteSource:subAlias:list')")
 	@Operation(summary = "行情源-订阅别名列表", description = "传入quoteSourceId")
 	public R<List<QuoteSourceSubAliasVO>> list(@Parameter(description = "行情源ID", required = true) @RequestParam Long quoteSourceId) {
 		List<QuoteSourceSubAliasEntity> quoteSourceList = quoteSourceSubAliasService.list(new QueryWrapper<QuoteSourceSubAliasEntity>().eq("quote_source_id", quoteSourceId));
@@ -220,7 +220,7 @@ public class QuoteSourceApiController extends BladeController {
 	@ApiLog(value = "行情源-订阅别名新增或修改")
 	@PostMapping("/subAlias/submit")
 	@ApiOperationSupport(order = 210)
-	@PreAuth("hasPermission('market:quote-source:subAlias:submit')")
+	@PreAuth("hasPermission('market:quoteSource:subAlias:submit')")
 	@Operation(summary = "行情源-订阅别名新增或修改", description = "传入quoteSourceSubAlias")
 	public R submit(@Valid @RequestBody QuoteSourceSubAliasEntity quoteSourceSubAlias) {
 		QueryWrapper<QuoteSourceSubAliasEntity> queryWrapper = new QueryWrapper<>();
@@ -239,7 +239,7 @@ public class QuoteSourceApiController extends BladeController {
 	@ApiLog(value = "行情源-订阅别名删除")
 	@PostMapping("/subAlias/remove")
 	@ApiOperationSupport(order = 220)
-	@PreAuth("hasPermission('market:quote-source:subAlias:remove')")
+	@PreAuth("hasPermission('market:quoteSource:subAlias:remove')")
 	@Operation(summary = "行情源-订阅别名删除", description = "传入ids")
 	public R remove(@Parameter(description = "主键集合", required = true) @RequestParam String ids) {
 		return R.status(quoteSourceSubAliasService.removeByIds(Func.toLongList(ids)));

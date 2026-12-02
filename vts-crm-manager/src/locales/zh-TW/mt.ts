@@ -694,6 +694,14 @@ export default {
   // ======= 資產管理 結束 =========
 
   // ======= 登錄模塊 開始 =========
+  'mt.login.heroTitle': '客戶與交易，',
+  'mt.login.heroAccent': '從這裡連結。',
+  'mt.login.heroDescription': '連結客戶、交易與資金，讓日常管理更清晰，讓業務協作更高效。',
+  'mt.login.connectedWorkspace': '一個工作台，連結每一步',
+  'mt.login.verifyTitle': '驗證身分',
+  'mt.login.refreshCaptcha': '點擊重新整理驗證碼',
+  'mt.login.accessHint': '僅供授權人員存取',
+  'mt.login.language': '切換語言',
   'mt.loginTitle': '歡迎回來',
   'mt.loginSubTitle': '登入 {name} 管理後台',
   'mt.shuruyonghuming': '輸入用戶名',
