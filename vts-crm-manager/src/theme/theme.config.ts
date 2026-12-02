@@ -111,7 +111,7 @@ export const colorTextSecondary = gray['600']
 export const colorTextWeak = gray['500']
 
 // 其他
-export const bgColorBase = gray['120']
+export const bgColorBase = '#edf2f8'
 
 export const colorWhite = '#fff'
 

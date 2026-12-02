@@ -1,13 +1,13 @@
-import { DeleteOutlined } from '@ant-design/icons'
+import { DeleteOutlined, EditOutlined, SettingOutlined, UnorderedListOutlined } from '@ant-design/icons'
 import { FormattedMessage, useIntl } from '@umijs/max'
 import { useRequest } from 'ahooks'
-import { Popconfirm } from 'antd'
+import { Popconfirm, Tooltip } from 'antd'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import PageContainer from '@/components/Admin/PageContainer'
 import DragSortTable from '@/components/Admin/StandardTable/DragSortTable'
+import TableAction from '@/components/Admin/TableAction'
 import Button from '@/components/Base/Button'
-import Iconfont from '@/components/Base/Iconfont'
 import { getDataSourceList, removeDataSource, sortDataSourceList } from '@/services/api/dataSource'
 import { message } from '@/utils/message'
 import { push } from '@/utils/navigator'
@@ -57,7 +57,8 @@ export default function List() {
         columns={getColumns(run)}
         // ghost
         showOptionColumn
-        opColumnWidth={320}
+        opColumnWidth={intl.locale.startsWith('en') ? 480 : 360}
+        scroll={{ x: 'max-content' }}
         hideSearch
         tableExtraRender={() => (
           <div className="flex items-center gap-x-3">
@@ -79,52 +80,49 @@ export default function List() {
         )}
         renderOptionColumn={(record) => {
           return (
-            <div className="flex gap-x-4 justify-end">
-              <a
-                className="!text-primary font-medium text-sm flex items-center gap-x-[2px]"
+            <div className="inline-flex flex-nowrap items-center gap-2 justify-end">
+              <TableAction
+                icon={<SettingOutlined />}
                 onClick={() => {
                   // 跳转到交易页面，带上交易品种等信息，填入交易输入框
                   push(`/datasources/list/edit/${record.id}`)
                 }}
               >
-                <Iconfont name="peizhi" />
                 <FormattedMessage id="mt.peizhi" />
-              </a>
-              <a
+              </TableAction>
+              <TableAction
+                icon={<EditOutlined />}
                 onClick={() => {
                   renameModalRef.current?.show()
                   setModalDataSourceInfo(record)
                 }}
-                className="!text-primary font-medium text-sm flex items-center gap-x-[2px]"
               >
-                <Iconfont name="zhongmingmingpeizhi" />
                 <FormattedMessage id="mt.chongmingming" />
-              </a>
-              <a
+              </TableAction>
+              <TableAction
+                icon={<UnorderedListOutlined />}
                 onClick={() => {
                   subscribeListModalRef.current?.show()
                   setModalDataSourceInfo(record)
                 }}
-                className="!text-primary font-medium text-sm flex items-center gap-x-[2px]"
               >
-                <Iconfont name="dingyueliebiao" />
                 <FormattedMessage id="mt.dingyueliebiao" />
-              </a>
-              <Popconfirm
-                title={intl.formatMessage({ id: 'common.confirmDelete' })}
-                onConfirm={() => {
-                  removeDataSource({ id: record.id }).then((res) => {
-                    if (res.success) {
-                      message.info(intl.formatMessage({ id: 'common.deleteSuccess' }))
-                      run()
-                    }
-                  })
-                }}
-              >
-                <a className="!text-primary">
-                  <DeleteOutlined style={{ fontSize: 16 }} />
-                </a>
-              </Popconfirm>
+              </TableAction>
+              <Tooltip title={intl.formatMessage({ id: 'common.delete' })}>
+                <Popconfirm
+                  title={intl.formatMessage({ id: 'common.confirmDelete' })}
+                  onConfirm={() => {
+                    removeDataSource({ id: record.id }).then((res) => {
+                      if (res.success) {
+                        message.info(intl.formatMessage({ id: 'common.deleteSuccess' }))
+                        run()
+                      }
+                    })
+                  }}
+                >
+                  <TableAction danger icon={<DeleteOutlined />} aria-label={intl.formatMessage({ id: 'common.delete' })} />
+                </Popconfirm>
+              </Tooltip>
             </div>
           )
         }}

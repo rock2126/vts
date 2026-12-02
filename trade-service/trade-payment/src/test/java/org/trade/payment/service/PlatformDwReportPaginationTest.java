@@ -52,8 +52,47 @@ class PlatformDwReportPaginationTest {
                     assertTrue(sql.getSql().toUpperCase().contains("LIMIT"), sql.getSql());
                     assertEquals(sql.getParameterMappings().size(), sql.getSql().chars().filter(c -> c == '?').count(), sql.getSql());
                     assertEquals((filtered ? 4 : 0) + (current == 1 ? 1 : 2), sql.getParameterMappings().size());
+                    String url = System.getenv("VTS_SQL_TEST_URL");
+                    if (url != null) {
+                        try (var connection = java.sql.DriverManager.getConnection(url, "root", System.getenv("VTS_SQL_TEST_PASSWORD"));
+                             var query = connection.prepareStatement(sql.getSql())) {
+                            query.setQueryTimeout(10);
+                            new org.apache.ibatis.scripting.defaults.DefaultParameterHandler(statement, params, sql).setParameters(query);
+                            int count = 0;
+                            try (var rows = query.executeQuery()) { while (rows.next()) count++; }
+                            assertTrue(count <= 10);
+                        }
+                    }
+
                 }
             }
         }
     }
+    @Test
+    void totalsReturnOneRowAndEqualTheSumOfAllDailyRows() throws Exception {
+        var configuration = new MybatisConfiguration();
+        String resource = "org/trade/payment/mapper/WithdrawalOrderMapper.xml";
+        try (var stream = getClass().getClassLoader().getResourceAsStream(resource)) {
+            new XMLMapperBuilder(stream, configuration, resource, configuration.getSqlFragments()).parse();
+        }
+        var dto = new PlatformDwReportDTO(); dto.setTimeType(TimeTypeEnum.DAY);
+        var params = Map.of("dto", dto);
+        var count = configuration.getMappedStatement("org.trade.payment.mapper.WithdrawalOrderMapper.selectPlatformDwReportCount").getBoundSql(params);
+        assertFalse(count.getSql().trim().endsWith("GROUP BY statisticsDate, symbol"));
+        String url = System.getenv("VTS_SQL_TEST_URL");
+        if (url == null) return;
+        var details = configuration.getMappedStatement("org.trade.payment.mapper.WithdrawalOrderMapper.selectPlatformDwReportPage").getBoundSql(params);
+        try (var connection = java.sql.DriverManager.getConnection(url, "root", System.getenv("VTS_SQL_TEST_PASSWORD"))) {
+            var expected = java.math.BigDecimal.ZERO;
+            try (var query = connection.prepareStatement(details.getSql()); var rows = query.executeQuery()) {
+                while (rows.next()) expected = expected.add(rows.getBigDecimal("customerDepositAmount"));
+            }
+            try (var query = connection.prepareStatement(count.getSql()); var rows = query.executeQuery()) {
+                assertTrue(rows.next());
+                assertEquals(0, expected.compareTo(rows.getBigDecimal("customerDepositAmount")));
+                assertFalse(rows.next(), "The totals endpoint must return one aggregate, not one row per day");
+            }
+        }
+    }
+
 }

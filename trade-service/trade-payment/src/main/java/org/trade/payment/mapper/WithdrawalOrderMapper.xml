@@ -571,7 +571,7 @@
                 and receipt_time &lt;= #{dto.endTime}
             </if>
         </where>
-        GROUP BY DATE(create_time), symbol
+        GROUP BY statisticsDate, symbol
         UNION ALL
         SELECT
         <if test="dto.timeType != null and dto.timeType.type=='day'">
@@ -602,9 +602,7 @@
                 <![CDATA[ AND create_time <= #{dto.endTime} ]]>
             </if>
         </where>
-        GROUP BY
-        DATE(create_time),
-        symbol
+        GROUP BY statisticsDate, symbol
         ) AS combined
         GROUP BY statisticsDate, symbol
         ORDER BY statisticsDate DESC
@@ -612,8 +610,6 @@
 
     <select id="selectPlatformDwReportCount" resultType="org.trade.payment.vo.PlatformDwReportPageVO">
         SELECT
-        statisticsDate,  -- 统计日期
-        symbol,          -- 币种
         COALESCE(SUM(customerDepositAmount), 0) AS customerDepositAmount, -- 客户入金金额
         COALESCE(SUM(customerWithdrawAmount), 0) AS customerWithdrawAmount, -- 客户出金金额
         COALESCE(SUM(depositSuccessesQuantity), 0) AS depositSuccessesQuantity, -- 入金成功数
@@ -649,13 +645,13 @@
         payment_deposit_order
         <where>
             <if test="dto.startTime != null">
-                <![CDATA[ AND create_time >= #{dto.startTime} ]]>
+                <![CDATA[ AND receipt_time >= #{dto.startTime} ]]>
             </if>
             <if test="dto.endTime != null">
-                <![CDATA[ AND create_time <= #{dto.endTime} ]]>
+                <![CDATA[ AND receipt_time <= #{dto.endTime} ]]>
             </if>
         </where>
-        GROUP BY DATE(create_time), symbol
+        GROUP BY statisticsDate, symbol
         UNION ALL
         SELECT
         <if test="dto.timeType != null and dto.timeType.type=='day'">
@@ -686,8 +682,7 @@
                 <![CDATA[ AND create_time <= #{dto.endTime} ]]>
             </if>
         </where>
-        GROUP BY DATE(create_time), symbol
-        ) AS combined
         GROUP BY statisticsDate, symbol
+        ) AS combined
     </select>
 </mapper>

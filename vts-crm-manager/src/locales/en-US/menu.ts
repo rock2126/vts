@@ -1,4 +1,8 @@
 export default {
+  'menu.customer-group.registration-help':
+    'New clients entering through this link register under this client group and use its account types, registration and KYC settings.',
+  'menu.customer-group.registration-unconfigured': 'Client website URL not configured',
+  'menu.workspace.language': 'Switch language',
   'logs.time': 'Time',
   'logs.summary': 'Summary / Title',
   'logs.operator': 'Operator',
@@ -36,8 +40,8 @@ export default {
   'menu.order.list': 'Order Management',
   'menu.order.close': 'Trade Management',
   'menu.order.position': 'Position Management',
-  'menu.datasources': 'Data Source',
-  'menu.datasources.list': 'Data Source List',
+  'menu.datasources': 'Market Data',
+  'menu.datasources.list': 'Quote Sources',
   'menu.datasources.history-price': 'Historical Quotes',
   'menu.datasources.history-kline': 'Historical K-Line',
   'menu.customer': 'Customer Management',
@@ -56,7 +60,7 @@ export default {
   'menu.sys.firewall': 'Firewall',
   'menu.sys.time': 'Time Settings',
   'menu.sys.holiday': 'Holiday Settings',
-  'menu.customer-group': 'Business Line',
+  'menu.customer-group': 'Client Group Settings',
   'menu.msg': 'Message Management',
   'menu.msg.sms': 'SMS Management',
   'menu.msg.email': 'Email Management',

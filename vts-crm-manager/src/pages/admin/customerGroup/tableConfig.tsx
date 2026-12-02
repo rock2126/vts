@@ -1,10 +1,12 @@
 import { ProColumns } from '@ant-design/pro-components'
 import { FormattedMessage, useIntl } from '@umijs/max'
+import { Typography } from 'antd'
 
 import { getEnum } from '@/constants/enum'
 import { getEnv } from '@/env'
 import { getAccountGroupPageList } from '@/services/api/tradeCore/accountGroup'
 import { getFundsMethodPageList } from '@/services/api/wallet'
+import { clientRegistrationUrl } from '@/utils/clientRegistrationUrl'
 
 export const getColumns = (): ProColumns<CustomerGroup.ListItem>[] => {
   const env = getEnv()
@@ -41,20 +43,34 @@ export const getColumns = (): ProColumns<CustomerGroup.ListItem>[] => {
     },
     {
       title: <FormattedMessage id="mt.zhongduanfangwendizhi" />,
+      tooltip: intl.formatMessage({ id: 'menu.customer-group.registration-help' }),
       dataIndex: 'url',
       hideInSearch: true, // 在 table的查询表单 中隐藏
       ellipsis: false,
-      copyable: true,
+      copyable: false,
       fieldProps: {
         placeholder: ''
       },
       formItemProps: {
         label: '' // 去掉form label
       },
-      width: 200,
-      renderText(text, record, index, action) {
-        const code = record.code
-        return code ? `${env.BASE_URL}?code=${code}` : '--'
+      width: 300,
+      render(_, record) {
+        const url = clientRegistrationUrl(env.CLIENT_WEB_URL, record.code)
+        if (!record.code) return '--'
+        if (!url)
+          return (
+            <Typography.Text type="secondary">
+              <FormattedMessage id="menu.customer-group.registration-unconfigured" />
+            </Typography.Text>
+          )
+        return (
+          <Typography.Text copyable={{ text: url }} style={{ overflowWrap: 'anywhere' }}>
+            <a href={url} target="_blank" rel="noopener noreferrer">
+              {url}
+            </a>
+          </Typography.Text>
+        )
       }
     },
     {

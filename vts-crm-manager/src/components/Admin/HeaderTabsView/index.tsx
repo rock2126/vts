@@ -1,119 +1,74 @@
-import { FormattedMessage } from '@umijs/max'
+import { UnorderedListOutlined } from '@ant-design/icons'
+import { useIntl } from '@umijs/max'
+import { Button, Dropdown, Tabs, Tooltip } from 'antd'
 import { observer } from 'mobx-react'
-import { MenuInfo } from 'rc-menu/lib/interface'
-import { useTransition } from 'react'
 
-import Dropdown from '@/components/Base/Dropdown'
-import Iconfont from '@/components/Base/Iconfont'
-import TabsScroll from '@/components/Base/TabsScroll'
 import { useStores } from '@/context/mobxProvider'
-import { colorTextPrimary } from '@/theme/theme.config'
-import { cn } from '@/utils/cn'
 import { replace } from '@/utils/navigator'
 
 import styles from './index.less'
 
 function HeaderTabsView() {
   const { global } = useStores()
+  const intl = useIntl()
+  const paths = global.openMenuList || []
   const activeKey = global.currentOpenMenuPath
-  const showClose = global.openMenuList.length > 1
-  const [isPending, startTransition] = useTransition() // 切换内容，不阻塞渲染，提高整体响应性
-
-  const onMenuClick = (event: MenuInfo) => {
-    const { key } = event
-    global.closeOpenMenuPath(key)
+  const labelFor = (path: string) => {
+    const parts = path.split('/').filter((part) => part && !['zh-CN', 'zh-TW', 'en-US'].includes(part))
+    while (parts.length) {
+      const id = `menu.${parts.join('.')}`
+      if (intl.messages[id]) return intl.formatMessage({ id })
+      parts.pop()
+    }
+    return path
   }
-
+  const activate = (path: string) => {
+    global.setActiveMenuPath(path)
+    replace(path)
+  }
+  const moreItems = [
+    ...paths.map((path) => ({ key: path, label: labelFor(path) })),
+    { type: 'divider' as const },
+    { key: 'other', label: intl.formatMessage({ id: 'common.guanbiqita' }) },
+    { key: 'all', label: intl.formatMessage({ id: 'common.guanbisuoyou' }) }
+  ]
   return (
     <div className={styles.header_view_tabs}>
-      <div className="flex items-center flex-1 min-w-0">
-        <TabsScroll
-          activeKey={activeKey}
-          tabList={(global.openMenuList || []).map((item, idx) => {
-            const isActive = activeKey === item
-            const menuPath = item
-              .split('/')
-              // .filter((v) => v && isNaN(Number(v))) // 排除/test/12 数字的路径，是详情页
-              .join('.')
-
-            const isDetail = /\d/gi.test(item) // 是否存在数字，则为详情页路由
-            // 父级菜单路径
-            const parentPath = item
-              .split('/')
-              .filter((v) => v && isNaN(Number(v)))
-              .join('.')
-
-            return {
-              key: item,
-              style: { marginRight: 0, paddingBottom: 0 },
-              title: (
-                <div
-                  className={cn(
-                    'flex cursor-pointer items-center group justify-center font-medium px-3 py-[5px] rounded-md',
-                    isActive ? 'crm-page-tab-active' : 'crm-page-tab',
-                    {
-                      'hover:px-[13px]': showClose
-                    }
-                  )}
-                  onClick={() => {
-                    startTransition(() => {
-                      // 设置当前当前的path
-                      global.setActiveMenuPath(item)
-
-                      // 跳转菜单
-                      replace(item)
-                    })
-                  }}
-                  style={{ transition: 'color .5s cubic-bezier(.645,.045,.355,1),padding .5s cubic-bezier(.645,.045,.355,1)' }}
-                >
-                  <span className={cn('select-none px-2 text-sm font-pf-bold', isActive ? 'text-brand' : 'text-secondary')}>
-                    {<FormattedMessage id={`menu${isDetail ? `.${parentPath}` : menuPath}`} />}
-                  </span>
-                  <Iconfont
-                    name="guanbi"
-                    width={0}
-                    height={20}
-                    color={colorTextPrimary}
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      global.removeOpenMenuList(item, idx)
-                    }}
-                    className={cn(
-                      { 'group-hover:!w-[14px]': showClose },
-                      {
-                        '!w-[14px]': showClose && isActive
-                      }
-                    )}
-                  />
-                </div>
-              )
-            }
-          })}
-        />
-      </div>
-      {showClose && (
+      <Tabs
+        type="editable-card"
+        hideAdd
+        activeKey={activeKey}
+        onChange={activate}
+        onEdit={(key, action) => {
+          if (action !== 'remove') return
+          const index = paths.indexOf(String(key))
+          if (index >= 0 && paths.length > 1) global.removeOpenMenuList(String(key), index)
+        }}
+        items={paths.map((path) => ({
+          key: path,
+          closable: paths.length > 1,
+          label: (
+            <Tooltip title={labelFor(path)}>
+              <span className="crm-page-tab-label">{labelFor(path)}</span>
+            </Tooltip>
+          )
+        }))}
+      />
+      {paths.length > 1 && (
         <Dropdown
+          trigger={['click']}
           menu={{
-            selectedKeys: [],
-            onClick: onMenuClick,
-            items: [
-              {
-                key: 'all',
-                label: <FormattedMessage id="common.guanbisuoyou" />
-              },
-              {
-                key: 'other',
-                label: <FormattedMessage id="common.guanbiqita" />
-              }
-            ]
+            selectedKeys: [activeKey],
+            items: moreItems,
+            onClick: ({ key }) => (key === 'all' || key === 'other' ? global.closeOpenMenuPath(key) : activate(key))
           }}
         >
-          <div className="shrink-0 flex items-center justify-end px-3 cursor-pointer">
-            <Iconfont name="gengduo" width={24} height={24} />
-            <span className="text-sm font-medium text-secondary">
-              <FormattedMessage id="common.more" />
-            </span>
-          </div>
+          <Button
+            className="crm-tabs-more"
+            type="text"
+            icon={<UnorderedListOutlined />}
+            aria-label={intl.formatMessage({ id: 'menu.workspace.pages' })}
+          />
         </Dropdown>
       )}
     </div>

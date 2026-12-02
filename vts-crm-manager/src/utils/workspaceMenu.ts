@@ -6,8 +6,8 @@ type WorkspaceMenuItem = Omit<MenuDataItem, 'children' | 'routes'> & {
 }
 
 const workspaces = [
-  { id: 'customers', roots: ['customer', 'agent'] },
-  { id: 'trading', roots: ['symbol', 'order', 'datasources', 'account-group', 'customer-group', 'copy-trading'] },
+  { id: 'customers', roots: ['customer', 'customer-group', 'agent'] },
+  { id: 'trading', roots: ['symbol', 'order', 'datasources', 'account-group', 'copy-trading'] },
   { id: 'funds', roots: ['payment', 'receive-payment', 'asset'] },
   { id: 'operations', roots: ['crms', 'activity', 'msg'] },
   { id: 'system', roots: ['sys', 'system-user', 'logs', 'version', 'dict'] }

@@ -6,6 +6,7 @@ import { Helmet } from 'react-helmet'
 
 import { Provider } from '@/context'
 import { cssVars } from '@/theme/theme.config'
+import { workspace } from '@/theme/workspace'
 import { platformAssetUrl } from '@/utils/platformAsset'
 
 import defaultSettings from '../config/defaultSettings'
@@ -136,7 +137,7 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
     // layout 的内容区 style
     contentStyle: {
       background: pageBgColor,
-      minHeight: 'calc(100vh - 56px)',
+      minHeight: `calc(100vh - ${workspace.headerHeight}px)`,
       paddingLeft: 0,
       paddingRight: 0,
       paddingTop: 0
@@ -161,8 +162,8 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
     // }, // 点击跳转到首页，移动端不支持点击
     // headerRender: () => <p>123</p>, // 自定义顶部头
     // footerRender: () => <Footer />, // 自定义页脚的 render 方法
-    siderWidth: 224,
-    headerHeight: 56,
+    siderWidth: workspace.siderWidth,
+    headerHeight: workspace.headerHeight,
     className: 'crm-layout',
     collapsed,
     // 自定义展开收起按钮的渲染

@@ -4,12 +4,14 @@
 
 ## manager
 
-1. 按需修改配置文件 `web-trade-client/platform/config.json`
+1. 按需修改配置文件 `web-trade-crm-manager/platform/config.json`
 
 ```json
 {
   // 网站名称 (必填)
   "name": "VTS",
+  // 客户端网站地址，用于生成客户组开户链接；生产环境填写客户实际访问的 HTTPS 地址
+  "CLIENT_WEB_URL": "https://client.example.com",
   // 官网地址(选填)
   "websiteUrl": "www.vts.io",
   // 客户端ID (必填)

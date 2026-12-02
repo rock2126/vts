@@ -1,7 +1,7 @@
 import { LogoutOutlined, TeamOutlined } from '@ant-design/icons'
 import { useEmotionCss } from '@ant-design/use-emotion-css'
 import { FormattedMessage, history, useModel } from '@umijs/max'
-import { Spin } from 'antd'
+import { Spin, Tooltip } from 'antd'
 import { stringify } from 'querystring'
 import type { MenuInfo } from 'rc-menu/lib/interface'
 import React, { useCallback, useEffect, useState } from 'react'
@@ -31,10 +31,12 @@ export const AvatarName = () => {
   const rawRole = (currentUser as any)?.role_name || (currentUser as any)?.roleName
   const displayRole = rawRole ? rawRole.split(',')[0] : undefined
   return (
-    <span className="anticon mx-1 font-pf-bold text-sm text-gray">
-      {displayName}
-      {displayRole && <span className="ml-1 text-xs text-gray-400">{displayRole}</span>}
-    </span>
+    <Tooltip title={[displayName, displayRole].filter(Boolean).join(' · ')}>
+      <span className="crm-account-name">
+        <span className="crm-account-username">{displayName}</span>
+        {displayRole && <span className="crm-account-role">{displayRole}</span>}
+      </span>
+    </Tooltip>
   )
 }
 
@@ -193,11 +195,11 @@ export const AvatarDropdown: React.FC<GlobalHeaderRightProps> = ({ menu, childre
           setOpen(open)
         }}
       >
-        <div className="mr-3 cursor-pointer">
-          <img src={currentUser?.imgUrl || '/img/default-avatar.png'} className="w-[24px] h-[24px] rounded-lg mr-1" />
+        <button type="button" className="crm-account-trigger">
+          <img alt="" src={currentUser?.imgUrl || '/img/default-avatar.png'} className="crm-account-avatar" />
           <AvatarName />
-          <SelectSuffixIcon style={{ width: 24, height: 24 }} />
-        </div>
+          <SelectSuffixIcon style={{ width: 14, height: 14, flexShrink: 0 }} />
+        </button>
       </HeaderDropdown>
       <GoogleAuthModal open={openAuthModal} onClose={() => setOpenAuthModal(false)} />
     </>

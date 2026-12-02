@@ -391,7 +391,7 @@ const DragSortTable = <T extends Record<string, any>, U extends ParamsType = Par
         title: opColumnTitle || <FormattedMessage id="common.op" />,
         key: 'option',
         fixed: 'right',
-        width: opColumnWidth || 120,
+        width: opColumnWidth || 160,
         align: 'right',
         hideInForm: true,
         hideInSearch: true,

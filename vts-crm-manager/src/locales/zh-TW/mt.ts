@@ -1,5 +1,5 @@
 export default {
-  // ======== 數據源管理 開始 =========
+  // ======== 行情源管理 開始 =========
   'mt.datasource': '資料源',
   'mt.zhangfu': '漲幅',
   'mt.diancha': '點差',
@@ -62,7 +62,7 @@ export default {
   'mt.xuanzedingyuepinzhong': '選擇訂閱品種',
   'mt.qingbianjicanshuzhi': '請編輯參數值',
   'mt.xiugailiepaixuchenggong': '修改列表排序成功',
-  // ======== 數據源管理 結束 =========
+  // ======== 行情源管理 結束 =========
 
   // ======== 交易品種管理 開始 =========
   'mt.symbol': '交易品種',
@@ -222,7 +222,7 @@ export default {
   'mt.pingcang': '平倉',
   'mt.yibaifenbixignshishiyongxianjia': '以百分比形式，使用現價',
   'mt.yibaifenbixingshishiyongkaicangjia': '以百分比形式，使用開倉價',
-  'mt.xuanzeshujuyuan': '選擇數據源',
+  'mt.xuanzeshujuyuan': '選擇行情源',
   'mt.tuijian': '推薦',
   'mt.sousuopinzhong': '搜索品種',
   'mt.bujisuanweishixiandyinglikuyun': '不計算未實現的盈利/虧損',
@@ -773,7 +773,7 @@ export default {
   'mt.lishizongyingkui': '歷史總盈虧',
   'mt.zongshouyilv': '總收益率',
   'mt.daidanyingkui': '帶單盈虧',
-  'mt.yewuxianming': '業務線名',
+  'mt.yewuxianming': '客戶組名稱',
   'mt.qiangping': '強平',
   'mt.gendanyonghuyingkui': '跟單用戶盈虧',
   'mt.guanlizichanguimo': '帶單規模',
@@ -1870,7 +1870,7 @@ export default {
   'mt.zonghezhushi': '開倉與平倉的綜合總量及交易額',
   'mt.sousuobizhong': '搜索幣種',
   'mt.pinzhongliebiao': '品種列表',
-  'mt.peizhipingzhongliebiaohou': '配置品種列表後，行情將會按品種列表名稱去訂閱對應的數據源。',
+  'mt.peizhipingzhongliebiaohou': '配置品種列表後，行情將會按品種列表名稱去訂閱對應的行情源。',
   'mt.tixiantuihui': '提現退回',
   'mt.qingxuanzeshujulaiyuan': '請選擇數據來源',
   'mt.baojiashijian': '報價時間',
@@ -1897,7 +1897,7 @@ export default {
   'mt.xiugaipeizhitips': '修改配置需要重新啟動行情源之後生效',
   'mt.zuihoujiaoyikaishijian': '最後交易開始時間',
   'mt.zuihoujiaoyijieshushijian': '最後交易結束時間',
-  'mt.shujuyuanpinzhongmingcheng': '數據源品種名稱',
+  'mt.shujuyuanpinzhongmingcheng': '行情源品種名稱',
   'mt.fasongzhanneixin': '發送站內信',
   'mt.fasongyoujian': '發送郵件',
   'mt.jieshouduixiang': '接收對象',
@@ -1909,7 +1909,7 @@ export default {
   'mt.dingshifasongshijian': '定時發送時間',
   'mt.fasongtongdao': '發送通道',
   'mt.quanbukehu': '全部客戶',
-  'mt.yewuxian': '業務線',
+  'mt.yewuxian': '客戶組',
   'mt.mubancode': '模板Code',
   'mt.mubanmiaoshu': '模板描述',
   'mt.xiaoxicode': '消息Code',
@@ -2036,8 +2036,8 @@ export default {
   'mt.fubenzubie': '副本组别',
   'mt.fubenmingcheng': '副本名称',
   'mt.jibenxinxi': '基本信息',
-  'mt.yewuxianbianhao': '业务线编号',
-  'mt.zhongduanfangwendizhi': '终端访问地址',
+  'mt.yewuxianbianhao': '客戶組編號',
+  'mt.zhongduanfangwendizhi': '客戶組開戶連結',
   'mt.jiaoyipeizhi': '交易配置',
   'mt.zijinpeizhi': '资金配置',
   'mt.weizhurenzheng': '无认证',
@@ -2053,8 +2053,8 @@ export default {
   'mt.tian': '天',
   'mt.chujinjineleiji': '出金金额(累计)',
   'mt.panduanzhouqi': '判断周期(自然日)',
-  'mt.xinzengyewuxian': '新增业务线',
-  'mt.bianjiyewuxian': '编辑业务线',
+  'mt.xinzengyewuxian': '新增客戶組',
+  'mt.bianjiyewuxian': '編輯客戶組',
   'mt.qingxuanzezhenshijiaoyi': '选择真实交易账户组',
   'mt.qingxuanzemonijiaoyi': '选择模拟交易账户组',
   'mt.huodongxiangqing': '活动详情',

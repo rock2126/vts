@@ -430,12 +430,21 @@ body .position-table-expand-row .ant-table-cell-row-hover {
 
 // Operation cells contain actions, not plain status text. Cover existing custom
 // renderers as well as the shared keyboard-accessible TableAction component.
+.ant-table .option-column {
+  white-space: nowrap;
+}
+.ant-table .option-column a,
+.crm-table-action {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
 .ant-table .option-column a:not([aria-disabled='true']):not(.pointer-events-none),
 .ant-table .option-column .crm-table-action:not(:disabled),
 .crm-table-action:not(:disabled) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   min-height: 28px;
   padding: 2px 8px;
   border: 1px solid rgba(22, 119, 255, 0.2);

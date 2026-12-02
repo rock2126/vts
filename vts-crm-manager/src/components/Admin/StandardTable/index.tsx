@@ -412,7 +412,7 @@ const StandardTableComp: ForwardRefRenderFunction<StandardTableRef, IStandardTab
         title: opColumnTitle || <FormattedMessage id="common.op" />,
         key: 'option',
         fixed: 'right',
-        width: opColumnWidth || 120,
+        width: opColumnWidth || 160,
         align: 'right',
         hideInForm: true,
         hideInSearch: true,

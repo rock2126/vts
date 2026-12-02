@@ -18,6 +18,7 @@ const devConf = {
   ws: process.env.WS_URL, // websocket地址
   imgDomain: process.env.IMG_DOMAIN, // 图片地址
   BASE_URL: process.env.BASE_URL, // 接口地址
+  CLIENT_WEB_URL: process.env.CLIENT_WEB_URL, // 客户端网站地址，用于生成客户组开户链接
   CLIENT_ID: process.env.CLIENT_ID, // 客户端ID
   CLIENT_SECRET: process.env.CLIENT_SECRET, // 客户端密钥
   REGISTER_APP_CODE: process.env.REGISTER_APP_CODE // 注册应用code

@@ -8,10 +8,12 @@ const themeConfig: ThemeConfig = {
     colorPrimary: colorBrandPrimary,
     fontFamily,
     fontSize: 14,
-    borderRadius: 6
+    borderRadius: 6,
+    colorBgLayout: '#edf2f8',
+    colorBorder: '#cdd8e6'
   },
   components: {
-    Table: { cellPaddingBlock: 8, cellPaddingInline: 12 },
+    Table: { cellPaddingBlock: 10, cellPaddingInline: 12, headerBg: '#e7eef8', headerColor: '#263b55', rowHoverBg: '#eef5ff' },
     Form: { itemMarginBottom: 16 }
   }
 }

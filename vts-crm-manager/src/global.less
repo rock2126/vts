@@ -176,8 +176,8 @@ ol {
 
 // Shared shell dimensions keep the fixed header, page tabs and page titles aligned.
 :root {
-  --crm-header-height: 56px;
-  --crm-workspace-bar-height: 40px;
+  --crm-header-height: 64px;
+  --crm-workspace-bar-height: 48px;
 }
 
 .crm-layout {
@@ -198,6 +198,8 @@ ol {
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
+  max-width: 320px;
   white-space: nowrap;
 }
 
@@ -220,8 +222,8 @@ ol {
   gap: 8px;
   height: var(--crm-workspace-bar-height);
   padding: 0 12px;
-  background: var(--bg-primary);
-  border-bottom: 1px solid var(--border-primary-color);
+  background: #eef3fa;
+  border-bottom: 1px solid #d5dfeb;
 
   .adm-tabs {
     flex: 1;
@@ -281,4 +283,197 @@ ol {
   display: inline-flex;
   align-items: center;
   margin-right: 8px;
+}
+
+.crm-layout {
+  .ant-pro-top-nav-header-main {
+    padding-inline: 24px;
+    gap: 24px;
+  }
+  .ant-pro-top-nav-header-main-left {
+    flex-shrink: 0;
+    margin-right: 0;
+  }
+  .ant-pro-top-nav-header-menu {
+    min-width: 0;
+    flex: 1 1 0 !important;
+
+    .ant-menu-horizontal > .ant-menu-item {
+      box-sizing: border-box;
+      min-width: 104px;
+      margin-inline: 6px;
+      padding-inline: 22px;
+      font-size: 15px;
+    }
+    .ant-pro-base-menu-horizontal-item-title {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .ant-pro-base-menu-horizontal-item-icon {
+      width: 18px;
+      min-width: 18px;
+      margin: 0;
+      .anticon {
+        font-size: 18px !important;
+      }
+    }
+    .ant-pro-base-menu-horizontal-item-text {
+      margin-inline-start: 0;
+    }
+  }
+  .ant-pro-global-header-right-content {
+    min-width: 0 !important;
+    flex: 0 0 auto;
+    max-width: 344px;
+  }
+  .ant-pro-global-header-header-actions {
+    flex-wrap: nowrap;
+  }
+  .ant-pro-global-header-header-actions-item {
+    padding-inline: 0;
+  }
+  .ant-pro-sider {
+    border-right: 1px solid #d5dfeb;
+  }
+  .ant-pro-sider .ant-menu-item {
+    min-height: 38px;
+  }
+  .ant-pro-layout-content {
+    min-width: 0;
+  }
+  .standard-table .ant-pro-query-filter {
+    padding: 16px !important;
+    border: 1px solid #d5dfeb;
+    border-radius: 8px;
+  }
+  .standard-table .ant-pro-card {
+    border-color: #d5dfeb;
+  }
+}
+
+.crm-brand {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  cursor: pointer;
+}
+.crm-brand img {
+  height: 30px !important;
+  width: auto !important;
+  max-width: 144px;
+  object-fit: contain;
+}
+.crm-logo-dark {
+  display: none;
+}
+.ant-pro-top-nav-header,
+.ant-pro-global-header {
+  background: #14283f;
+  .crm-logo-light {
+    display: none;
+  }
+  .crm-logo-dark {
+    display: inline-block;
+  }
+  .crm-header-actions {
+    color: #e5edf8;
+  }
+  .crm-header-actions .ant-btn-text {
+    color: inherit;
+  }
+  .crm-timezone {
+    color: #b7c8df;
+  }
+}
+
+.crm-account-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 220px;
+  min-width: 0;
+  height: 40px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  &:focus-visible {
+    outline: 2px solid #91caff;
+    outline-offset: 2px;
+  }
+}
+.crm-account-avatar {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border-radius: 50%;
+}
+.crm-account-name {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  line-height: 1.35;
+}
+.crm-account-username,
+.crm-account-role {
+  display: block;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.crm-account-username {
+  font-size: 14px;
+  font-weight: 500;
+}
+.crm-account-role {
+  color: #b7c8df;
+  font-size: 11px;
+}
+.crm-workspace-bar > button {
+  flex-shrink: 0;
+}
+
+@media (max-width: 1199px) {
+  .crm-layout .ant-pro-top-nav-header-main {
+    padding-inline: 16px;
+    gap: 16px;
+  }
+  .crm-layout .ant-pro-top-nav-header-menu .ant-menu-horizontal > .ant-menu-item {
+    min-width: 92px;
+    margin-inline: 4px;
+    padding-inline: 16px;
+  }
+  .crm-timezone,
+  .crm-account-role {
+    display: none;
+  }
+  .crm-account-trigger {
+    max-width: 160px;
+  }
+  .crm-account-username {
+    max-width: 100px;
+  }
+}
+@media (max-width: 767px) {
+  .crm-account-name {
+    display: none;
+  }
+  .crm-header-actions {
+    gap: 4px;
+  }
+  .crm-brand img {
+    max-width: 120px;
+  }
+  .crm-layout .standard-table .ant-pro-query-filter {
+    padding: 12px !important;
+  }
 }

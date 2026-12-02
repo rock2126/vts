@@ -47,6 +47,7 @@ export type LocationData = {
 
 export type IPlatformConfig = typeof PLATFORM_DEFAULT_CONFIG & {
   BASE_URL?: string
+  CLIENT_WEB_URL?: string
 }
 
 export class GlobalStore {

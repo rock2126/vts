@@ -6037,7 +6037,6 @@ INSERT INTO `bladex`.`trade_symbol_conf` (`id`,`depth_of_market`,`spread_conf`,`
 INSERT INTO `bladex`.`trade_symbol_group` (`id`,`parent_id`,`group_name`,`remark`) VALUES (1826084825155551234,0,'Commodities',NULL);
 INSERT INTO `bladex`.`trade_symbol_group` (`id`,`parent_id`,`group_name`,`remark`) VALUES (1826084859292991489,0,'Crypto',NULL);
 INSERT INTO `bladex`.`trade_symbol_group` (`id`,`parent_id`,`group_name`,`remark`) VALUES (1826083927595466753,0,'Forex',NULL);
-INSERT INTO `bladex`.`trade_symbol_group` (`id`,`parent_id`,`group_name`,`remark`) VALUES (1828637457317412866,0,'Index',NULL);
 INSERT INTO `bladex`.`trade_symbol_group` (`id`,`parent_id`,`group_name`,`remark`) VALUES (1826084712169390081,0,'Indices',NULL);
 INSERT INTO `bladex`.`trade_symbol_group` (`id`,`parent_id`,`group_name`,`remark`) VALUES (102192434078810112,0,'Stocks',NULL);
 -- bladex.trade_symbols: 56 rows
