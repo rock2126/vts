@@ -1,45 +1,38 @@
 package org.trade.market.mq;
 
-import com.alibaba.fastjson.JSON;
-import org.springblade.common.constant.MarketQuoteMq;
 import org.springblade.common.dto.SymbolDepthDTO;
 import org.springblade.common.dto.SymbolPriceDTO;
-import org.springframework.amqp.core.*;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
+import org.springblade.core.plugin.mqtt.service.IMqttProducerService;
+import org.springblade.core.plugin.mqtt.util.MqttUtil;
+import org.springblade.core.plugin.mqtt.vo.TopicHeader;
+import org.springblade.core.plugin.mqtt.vo.TopicPackageData;
+import org.springframework.stereotype.Component;
+import org.trade.websocket.constant.AppConst;
+import org.trade.websocket.constant.TopicServiceConst;
 
-import java.nio.charset.StandardCharsets;
-import java.util.Date;
-
-@Configuration(proxyBeanMethods = false)
+@Component
 public class MarketQuotePublisher {
-    private final RabbitTemplate rabbit;
-    private final String exchange;
+    private static final String MARKET_TENANT = "000000";
+    private final IMqttProducerService mqtt;
 
-    public MarketQuotePublisher(RabbitTemplate rabbit, @Value(MarketQuoteMq.EXCHANGE) String exchange) {
-        this.rabbit = rabbit;
-        this.exchange = exchange;
+    public MarketQuotePublisher(IMqttProducerService mqtt) {
+        this.mqtt = mqtt;
     }
 
-    @Bean
-    public FanoutExchange marketQuoteExchange() {
-        return new FanoutExchange(exchange, true, false);
+    public void price(SymbolPriceDTO price) {
+        send(TopicServiceConst.TOPIC_SYMBOL, AppConst.MESSAGE_ID_SYMBOL, price);
     }
 
-    public void price(SymbolPriceDTO price) { send(MarketQuoteMq.PRICE, price); }
-    public void depth(SymbolDepthDTO depth) { send(MarketQuoteMq.DEPTH, depth); }
+    public void depth(SymbolDepthDTO depth) {
+        send(TopicServiceConst.TOPIC_DEPTH, AppConst.MESSAGE_ID_DEPTH, depth);
+    }
 
-    private void send(String type, Object body) {
-        Message message = MessageBuilder.withBody(JSON.toJSONBytes(body))
-            .setContentType(MessageProperties.CONTENT_TYPE_JSON)
-            .setContentEncoding(StandardCharsets.UTF_8.name())
-            .setType(type)
-            .setTimestamp(new Date())
-            .setExpiration(Integer.toString(MarketQuoteMq.TTL_MS))
-            .setDeliveryMode(MessageDeliveryMode.NON_PERSISTENT)
-            .build();
-        rabbit.send(exchange, "", message);
+    private void send(String topic, String messageId, Object body) {
+        String destination = MqttUtil.getRealTopic(topic, "");
+        TopicHeader header = new TopicHeader(Long.toString(System.currentTimeMillis()), MARKET_TENANT, null, messageId);
+        // Quotes are transient. Each connected WebSocket instance receives its own copy.
+        if (!mqtt.sendToMqtt(MARKET_TENANT, destination, 0, new TopicPackageData(header, body))) {
+            throw new IllegalStateException("Market MQTT publisher unavailable for " + topic);
+        }
     }
 }
