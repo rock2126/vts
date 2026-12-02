@@ -10,10 +10,6 @@ import { push } from '@/utils/navigator'
 export default (): IStandardTableProps<TradeSocialLead.TradeSocialCurrentLeadOrderItem, TradeSocialLead.TradeSocialLeadOrderParams> => ({
   showOptionColumn: true,
   opColumnWidth: 140,
-  tableExtraRender: () => {
-    // 占位符
-    return <div className="h-[30px]"></div>
-  },
   columns: [
     {
       title: <FormattedMessage id="mt.symbol" />, // 与 antd 中基本相同，但是支持通过传入一个方法

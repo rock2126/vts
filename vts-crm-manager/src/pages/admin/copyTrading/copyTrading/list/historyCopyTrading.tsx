@@ -12,10 +12,6 @@ export default (): IStandardTableProps<
 > => ({
   showOptionColumn: true,
   opColumnWidth: 80,
-  tableExtraRender: () => {
-    // 占位符
-    return <div className="h-[30px]"></div>
-  },
   renderOptionColumn: (record) => {
     return (
       <a

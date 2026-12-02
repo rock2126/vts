@@ -1,7 +1,7 @@
 import { FormattedMessage } from '@umijs/max'
+import { Segmented } from 'antd'
 import { useState } from 'react'
 
-import ProFormSegmented from '@/components/Admin/Form/ProFormSegmented'
 import PageContainer from '@/components/Admin/PageContainer'
 import Hidden from '@/components/Base/Hidden'
 
@@ -10,36 +10,32 @@ import HistoryCopyTrading from '../../comp/HistoryCopyTrading'
 import currentCopyTrading from './currentCopyTrading'
 import historyCopyTrading from './historyCopyTrading'
 
-export default function TakeOrder() {
-  const [tabKey, setTabKey] = useState<any>('CURRENT')
-  const options = [
-    { label: <FormattedMessage id="mt.dangqiangendan" />, value: 'CURRENT', component: <CurrentCopyTrading {...currentCopyTrading()} /> },
-    { label: <FormattedMessage id="mt.lishigendan" />, value: 'HISTORY', component: <HistoryCopyTrading {...historyCopyTrading()} /> }
+export default function CopyTrading() {
+  const [tabKey, setTabKey] = useState('CURRENT')
+  const tabs = [
+    { label: <FormattedMessage id="mt.dangqiangendan" />, value: 'CURRENT' },
+    { label: <FormattedMessage id="mt.lishigendan" />, value: 'HISTORY' }
   ]
+  const renderStatusTabs = () => (
+    <div className="copy-trading-status-tabs py-3">
+      <Segmented
+        block
+        value={tabKey}
+        options={tabs}
+        onChange={(value) => setTabKey(String(value))}
+        style={{ width: 240, maxWidth: '100%' }}
+      />
+    </div>
+  )
 
   return (
     <PageContainer pageBgColorMode="gray">
-      <div className="relative">
-        <div className="absolute top-[48px]">
-          <ProFormSegmented
-            request={async () => options}
-            width={240}
-            fieldProps={{
-              block: true,
-              onChange: (value) => {
-                setTabKey(value)
-              }
-            }}
-          />
-        </div>
-        {options.map((item, idx) => {
-          return (
-            <Hidden show={item.value === tabKey} key={idx}>
-              {item.component}
-            </Hidden>
-          )
-        })}
-      </div>
+      <Hidden show={tabKey === 'CURRENT'}>
+        <CurrentCopyTrading {...currentCopyTrading()} tableExtraRender={renderStatusTabs} />
+      </Hidden>
+      <Hidden show={tabKey === 'HISTORY'}>
+        <HistoryCopyTrading {...historyCopyTrading()} tableExtraRender={renderStatusTabs} />
+      </Hidden>
     </PageContainer>
   )
 }

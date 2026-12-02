@@ -13,10 +13,6 @@ export default (): IStandardTableProps<
 > => ({
   showOptionColumn: true,
   opColumnWidth: 140,
-  tableExtraRender: () => {
-    // 占位符
-    return <div className="h-[30px]"></div>
-  },
   renderOptionColumn: (record) => {
     return (
       <div className="flex gap-x-5 justify-end">
