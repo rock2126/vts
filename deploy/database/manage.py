@@ -262,7 +262,15 @@ def initialize(target, source=None):
     fingerprint = digest(manifest["checksums"])
     if manifest["baseline"] in versions and versions[manifest["baseline"]] != fingerprint:
         raise RuntimeError("Applied baseline checksum changed; use an explicit migration")
-    if manifest["baseline"] not in versions:
+    # A seed-only release can reuse a completed predecessor receipt on existing installations.
+    predecessor = False
+    for line in (HERE / "compatible-baselines.tsv").read_text().splitlines():
+        current, version, checksum = line.split("\t")
+        if current == manifest["baseline"] and version in versions:
+            if versions[version] != checksum:
+                raise RuntimeError("Applied baseline checksum changed: " + version)
+            predecessor = True
+    if manifest["baseline"] not in versions and not (predecessor and manifest["baseline"] + ":preparing" not in versions):
         preparing = versions.get(manifest["baseline"]+":preparing")
         if preparing is not None and preparing != fingerprint:
             raise RuntimeError("Interrupted baseline checksum changed")

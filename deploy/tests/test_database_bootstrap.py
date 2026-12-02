@@ -77,6 +77,30 @@ class DatabaseBootstrapTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "baseline checksum changed"):
             DB.initialize(self.container)
 
+    def test_fresh_seed_has_vantage_contracts_in_all_active_groups(self):
+        DB.initialize(self.container)
+        values = DB.query(self.container, """
+            SELECT JSON_ARRAY(s.symbol, COUNT(*), SUM(CASE
+                WHEN s.symbol='USDHKD' THEN c.trade_license='20'
+                WHEN s.symbol='GER40' THEN c.contract_size=1 AND c.min_trade=.1
+                    AND c.max_trade=500 AND c.trade_step=.1 AND c.limit_stop_level=50
+                WHEN s.classify='50' THEN c.quotation_size * POW(10,-s.symbol_decimal)=.01
+                ELSE 1 END))
+            FROM bladex.trade_symbols s JOIN (
+                SELECT symbol,symbol_conf_id FROM bladex.trade_symbols WHERE is_deleted=0
+                UNION ALL SELECT symbols,symbol_conf_id FROM bladex.trade_account_group_symbols
+                    WHERE is_deleted=0 AND is_default=0 AND status=1
+            ) t ON t.symbol=s.symbol JOIN bladex.trade_symbol_conf c ON c.id=t.symbol_conf_id
+            WHERE s.is_deleted=0 GROUP BY s.symbol
+        """)
+        self.assertEqual(56, len(values))
+        symbols = {symbol for symbol, count, matched in values if count == matched == 5}
+        self.assertEqual(56, len(symbols))
+        self.assertTrue({'USDHKD', 'GER40', 'AAPL'} <= symbols)
+        self.assertNotIn('GER30', symbols)
+        self.assertEqual([[20]], DB.query(self.container,
+            "SELECT JSON_ARRAY(COUNT(*)) FROM bladex.trade_symbols WHERE classify='50' AND is_deleted=0"))
+
     def original_orphan_fixture(self):
         migration = (ROOT / "deploy/sql/20261201_admin_manager_menu_links.sql").read_text()
         values = re.search(r"INSERT INTO vts_original_orphan_links .*? VALUES\n(.*?);", migration, re.S).group(1)

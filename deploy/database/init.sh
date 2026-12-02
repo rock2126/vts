@@ -39,6 +39,16 @@ if [ "$ledger" = 1 ]; then
   applied=$(run_mysql -e "SELECT checksum FROM bladex.vts_deploy_migrations WHERE version='$version'")
   preparing=$(run_mysql -e "SELECT checksum FROM bladex.vts_deploy_migrations WHERE version='$version:preparing'")
 fi
+predecessor=""
+if [ "$ledger" = 1 ]; then
+  while IFS="$(printf '\t')" read -r current previous expected; do
+    [ "$current" = "$version" ] || continue
+    receipt=$(run_mysql -e "SELECT checksum FROM bladex.vts_deploy_migrations WHERE version='$previous'")
+    [ -n "$receipt" ] || continue
+    [ "$receipt" = "$expected" ] || { echo 'Applied predecessor baseline checksum changed.' >&2; exit 1; }
+    predecessor=$previous
+  done < "$HERE/compatible-baselines.tsv"
+fi
 if [ "$action" = adopt ]; then
   [ -z "$preparing" ] || { echo 'Unfinished seed import: resume with init rather than adopt.' >&2; exit 1; }
   check_schema
@@ -51,6 +61,8 @@ fi
 if [ -n "$applied" ]; then
   [ "$applied" = "$checksum" ] || { echo 'Applied baseline checksum changed; an explicit migration is required.' >&2; exit 1; }
   echo 'Baseline already applied; existing rows preserved.'
+elif [ -n "$predecessor" ] && [ -z "$preparing" ]; then
+  echo "Keeping registered seed baseline $predecessor."
 else
   existing=$(run_mysql -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema IN ('bladex','xxl-job-v2.4.1') AND table_name NOT LIKE 'vts_deploy_%'")
   if [ "$existing" -gt 0 ] && [ "$preparing" != "$checksum" ]; then

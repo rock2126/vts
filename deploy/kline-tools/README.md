@@ -33,7 +33,7 @@
 | `Export_Forex.mq5` | EURUSD、GBPUSD、USDJPY、AUDUSD、USDCHF、USDCAD、NZDUSD、EURJPY、GBPJPY、EURGBP、EURCHF、EURAUD、GBPAUD、GBPCHF、AUDJPY、AUDNZD、CADJPY、NZDJPY、USDCNH、USDHKD |
 | `Export_Metals_Commodities.mq5` | XAUUSD、XAGUSD、USOIL、UKOIL |
 | `Export_Crypto.mq5` | BTC、ETH、LTC、DOGE、SOL |
-| `Export_Indices.mq5` | HK50、NAS100、US30、US500、JPN225、GER30、CHA50 |
+| `Export_Indices.mq5` | HK50、NAS100、US30、US500、JPN225、GER40、CHA50 |
 
 4 个脚本以 `Common.mq5` 为参考拆分，导出逻辑完全一致，只是默认 `InpSymbols` 不同。若经纪商品种名与默认值不一致，先运行 `ListAllSymbols`，再按 `all_symbols.csv` 中的真实名称修改对应脚本。
 
@@ -67,7 +67,7 @@ input string   InpSymbols = "EURUSD,GBPUSD,USDJPY,AUDUSD,USDCHF,USDCAD,NZDUSD,"
                              // 加密货币
                              "BTC,ETH,LTC,DOGE,SOL,"
                              // 股指
-                             "HK50,NAS100,US30,US500,JPN225,GER30,CHA50"; // 品种列表（逗号分隔）
+                             "HK50,NAS100,US30,US500,JPN225,GER40,CHA50"; // 品种列表（逗号分隔）
 input string   InpPeriods = "1M,5M,15M,30M,1H,4H,1D,1W,1MN";        // 周期（支持: 1M,5M,15M,30M,1H,4H,1D,1W,1MN）
 input datetime Start_Time = D'2024.06.17 00:00';
 input datetime End_Time   = D'2026.06.23 10:00';

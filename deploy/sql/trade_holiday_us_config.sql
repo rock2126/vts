@@ -88,7 +88,7 @@ VALUES ('2027-05-31 22:30:00', '2027-06-01 22:30:00',
 -- ============================================================
 -- 规律：复活节前一个周五（日期每年不同）
 -- 受影响产品（依据 2026-04-01 官网公告）：
---   全日休市：XAUUSD, XAGUSD, USOIL, NAS100, US30, US500, GER30, 美国股票
+--   全日休市：XAUUSD, XAGUSD, USOIL, NAS100, US30, US500, GER40, 美国股票
 --   提前收市（非 holiday 表）：
 --     NAS100/US30/US500/CHA50 → 当日 21:15 收市
 --   正常交易：外汇, UKOIL, 加密货币
@@ -98,14 +98,14 @@ VALUES ('2027-05-31 22:30:00', '2027-06-01 22:30:00',
 -- INSERT INTO trade_holiday (start_time, end_time, describe_info, symbols, status, repeat_year, is_deleted)
 -- VALUES ('2026-04-03 06:10:00', '2026-04-06 06:10:00',
 --         '复活节 Good Friday 2026 - 全日休市品种',
---         'XAUUSD,XAGUSD,USOIL,NAS100,US30,US500,GER30,US.Stocks/*',
+--         'XAUUSD,XAGUSD,USOIL,NAS100,US30,US500,GER40,US.Stocks/*',
 --         '1', 0, 0);
 
 -- 2027-03-26（周五）
 INSERT INTO trade_holiday (start_time, end_time, describe_info, symbols, status, repeat_year, is_deleted)
 VALUES ('2027-03-26 06:10:00', '2027-03-29 06:10:00',
         '复活节 Good Friday 2027 - 全日休市品种',
-        'XAUUSD,XAGUSD,USOIL,NAS100,US30,US500,GER30,US.Stocks/*',
+        'XAUUSD,XAGUSD,USOIL,NAS100,US30,US500,GER40,US.Stocks/*',
         '1', 0, 0);
 
 
@@ -170,7 +170,7 @@ VALUES ('2027-09-06 22:30:00', '2027-09-07 22:30:00',
 -- ============================================================
 -- 固定日期：每年 12月25日
 -- 受影响产品（依据 2025-12-22 官网公告）：
---   全日休市：XAUUSD, XAGUSD, USOIL, UKOIL, NAS100, US30, US500, GER30, 美国股票
+--   全日休市：XAUUSD, XAGUSD, USOIL, UKOIL, NAS100, US30, US500, GER40, 美国股票
 --   提前收市（12月24日，非 holiday 表）：
 --     XAUUSD/XAGUSD/USOIL/UKOIL → 翌日 02:30 收市
 --     NAS100/US30/US500/JPN225/CHA50 → 翌日 02:15 收市
@@ -184,7 +184,7 @@ VALUES ('2027-09-06 22:30:00', '2027-09-07 22:30:00',
 INSERT INTO trade_holiday (start_time, end_time, describe_info, symbols, status, repeat_year, is_deleted)
 VALUES ('2025-12-25 06:10:00', '2025-12-26 06:10:00',
         '圣诞节 Christmas Day - XAUUSD/XAGUSD/USOIL/UKOIL/指数/美股 全日休市（每年重复）',
-        'XAUUSD,XAGUSD,USOIL,UKOIL,NAS100,US30,US500,GER30,US.Stocks/*',
+        'XAUUSD,XAGUSD,USOIL,UKOIL,NAS100,US30,US500,GER40,US.Stocks/*',
         '1', 1, 0);
 -- 注：repeat_year=1 时系统自动以当年年份替换，12月25日不跨年，逻辑正常
 
@@ -198,7 +198,7 @@ VALUES ('2025-12-25 06:10:00', '2025-12-26 06:10:00',
 --   提前收市（12月31日，非 holiday 表）：
 --     UKOIL → 翌日 03:30 收市
 --     HK50  → 当日 12:00 收市
---   全日休市：GER30（12月31日及1月1日两天均休）
+--   全日休市：GER40（12月31日及1月1日两天均休）
 --   正常：加密货币
 -- ============================================================
 
@@ -229,12 +229,12 @@ VALUES ('2026-01-01 07:10:00', '2026-01-02 07:10:00',
         'Forex/*',
         '1', 0, 0);
 
--- 元旦 2026 — GER30 12月31日+1月1日两天休市
+-- 元旦 2026 — GER40 12月31日+1月1日两天休市
 -- ⚠️ 跨年不能用 repeat_year=1（代码会将两个时间都替换为同年，导致排序错乱）
 INSERT INTO trade_holiday (start_time, end_time, describe_info, symbols, status, repeat_year, is_deleted)
 VALUES ('2025-12-31 08:30:00', '2026-01-02 08:30:00',
-        '元旦前后 GER30 休市（12/31 全天 + 1/1 全天）2026',
-        'GER30',
+        '元旦前后 GER40 休市（12/31 全天 + 1/1 全天）2026',
+        'GER40',
         '1', 0, 0);
 
 -- 元旦 2027 — 同上，每年需手动新增
@@ -243,7 +243,7 @@ VALUES ('2025-12-31 08:30:00', '2026-01-02 08:30:00',
 -- INSERT INTO trade_holiday (start_time, end_time, describe_info, symbols, status, repeat_year, is_deleted)
 -- VALUES ('2027-01-01 07:10:00', '2027-01-02 07:10:00', '元旦 2027 - 外汇', 'Forex/*', '1', 0, 0);
 -- INSERT INTO trade_holiday (start_time, end_time, describe_info, symbols, status, repeat_year, is_deleted)
--- VALUES ('2026-12-31 08:30:00', '2027-01-02 08:30:00', '元旦前后 GER30 休市 2027', 'GER30', '1', 0, 0);
+-- VALUES ('2026-12-31 08:30:00', '2027-01-02 08:30:00', '元旦前后 GER40 休市 2027', 'GER40', '1', 0, 0);
 
 
 -- ============================================================
@@ -280,7 +280,7 @@ VALUES ('2025-12-31 08:30:00', '2026-01-02 08:30:00',
 --     周中停市：夏令 05:00-06:10 → 冬令 06:00-07:10
 --
 --   Group C — 欧洲/英国（@eu_dst_mode，独立于美国）
---     GER30：夏令开市 06:30 → 冬令 07:30（CEST/CET）
+--     GER40：夏令开市 06:30 → 冬令 07:30（CEST/CET）
 --     UKOIL：夏令开市 07:15 → 冬令 08:15（BST/GMT）
 --
 --   不受 DST 影响（无需切换）：

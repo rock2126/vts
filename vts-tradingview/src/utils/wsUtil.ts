@@ -125,7 +125,7 @@ export const symbolInfoArr = [
   { name: 'JPN225', description: '日经指数', type: 'index', session: '24x7', exchange: '指数', timezone: 'Europe/London', precision: 1 },
   { name: 'US500', description: '标准普尔指数', type: 'index', session: '24x7', exchange: '指数', timezone: 'Europe/London', precision: 2 },
   { name: 'US30', description: '道琼斯指数', type: 'index', session: '24x7', exchange: '指数', timezone: 'Europe/London', precision: 2 },
-  { name: 'GER30', description: '德国指数', type: 'index', exchange: '指数', session: '24x7', timezone: 'Europe/London', precision: 2 },
+  { name: 'GER40', description: '德国指数', type: 'index', exchange: '指数', session: '24x7', timezone: 'Europe/London', precision: 2 },
   { name: 'CHINA300', type: 'index', defaultType: 1, session: '24x7', timezone: 'Europe/London', description: '中华300', precision: 1 },
   { name: 'CHA50', type: 'index', defaultType: 1, description: '中华A50', session: '24x7', timezone: 'Europe/London', precision: 1 },
   { name: 'KO', type: 'stock', defaultType: 1, description: '可口可乐', session: '24x7', timezone: 'Europe/London', precision: 2 },
