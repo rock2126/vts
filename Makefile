@@ -79,16 +79,8 @@ check-env: ## 检查编译环境
 	@$(MVN) -version
 	@echo ""
 
-# ==================== 安装前置依赖 ====================
-install-deps: ## 安装项目所需的第三方依赖到本地Maven仓库
-	@echo "$(YELLOW)>>> 安装前置依赖...$(NC)"
-	@set -e; for pom in packages/*.pom; do \
-		artifact="$${pom%.pom}.jar"; [ -f "$$artifact" ] || continue; \
-		$(MVN) -N $(MVN_SETTINGS) install:install-file \
-			-Dfile="$$artifact" -DpomFile="$$pom"; \
-	done
-	@echo "$(GREEN)✅ 前置依赖安装完成$(NC)"
-	@echo ""
+install-deps: ## 兼容旧构建脚本，Maven 在编译时自动解析依赖
+	@echo "Maven 会在编译时下载公开依赖。"
 
 # ==================== 框架编译 ====================
 framework: ## 编译 bladex-framework 框架

@@ -52,11 +52,6 @@
         </dependency>
         <!-- Oracle -->
         <dependency>
-            <groupId>com.oracle</groupId>
-            <artifactId>ojdbc7</artifactId>
-            <optional>true</optional>
-        </dependency>
-        <dependency>
             <groupId>com.oracle.database.jdbc</groupId>
             <artifactId>ojdbc17</artifactId>
             <optional>true</optional>
@@ -81,8 +76,8 @@
         </dependency>
         <!--YashanDB-->
         <dependency>
-            <groupId>com.yashandb.jdbc</groupId>
-            <artifactId>yasdb-jdbc</artifactId>
+            <groupId>com.yashandb</groupId>
+            <artifactId>yashandb-jdbc</artifactId>
             <optional>true</optional>
         </dependency>
         <!--KingbaseES-->

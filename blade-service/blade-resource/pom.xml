@@ -83,12 +83,6 @@
             <groupId>com.qcloud</groupId>
             <artifactId>cos_api</artifactId>
         </dependency>
-        <!--腾讯SMS-->
-        <dependency>
-            <groupId>com.github.qcloudsms</groupId>
-            <artifactId>qcloudsms-java</artifactId>
-            <version>1.0.8</version>
-        </dependency>
         <!--QiNiu-->
         <dependency>
             <groupId>com.qiniu</groupId>
@@ -119,11 +113,6 @@
             <version>3.12.0</version>
         </dependency>
 
-        <dependency>
-            <groupId>org.smsi</groupId>
-            <artifactId>smsi-sdk</artifactId>
-            <version>1.0.0</version>
-        </dependency>
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-test</artifactId>

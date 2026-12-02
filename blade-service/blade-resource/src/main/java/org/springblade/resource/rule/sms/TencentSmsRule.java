@@ -16,14 +16,14 @@
  */
 package org.springblade.resource.rule.sms;
 
-import com.github.qcloudsms.SmsMultiSender;
+import lombok.RequiredArgsConstructor;
+import org.springblade.resource.sms.SmsProviderClient;
 import com.yomahub.liteflow.annotation.LiteflowComponent;
 import com.yomahub.liteflow.core.NodeComponent;
 import org.springblade.core.redis.cache.BladeRedis;
 import org.springblade.core.sms.SmsTemplate;
 import org.springblade.core.sms.props.SmsProperties;
 import org.springblade.resource.sms.TencentSmsTemplate;
-import org.springblade.core.tool.utils.Func;
 import org.springblade.resource.entity.Sms;
 import org.springblade.resource.rule.context.SmsContext;
 
@@ -32,8 +32,11 @@ import org.springblade.resource.rule.context.SmsContext;
  *
  * @author Chill
  */
+@RequiredArgsConstructor
 @LiteflowComponent(id = "tencentSmsRule", name = "腾讯SMS构建")
 public class TencentSmsRule extends NodeComponent {
+
+	private final SmsProviderClient providerClient;
 
 	@Override
 	public void process() throws Exception {
@@ -47,8 +50,7 @@ public class TencentSmsRule extends NodeComponent {
 		smsProperties.setAccessKey(sms.getAccessKey());
 		smsProperties.setSecretKey(sms.getSecretKey());
 		smsProperties.setSignName(sms.getSignName());
-		SmsMultiSender smsSender = new SmsMultiSender(smsProperties.getAccessKey(), sms.getSecretKey());
-		SmsTemplate smsTemplate = new TencentSmsTemplate(smsProperties, smsSender, bladeRedis);
+		SmsTemplate smsTemplate = new TencentSmsTemplate(smsProperties, bladeRedis, providerClient);
 
 		// 设置上下文
 		contextBean.setSmsTemplate(smsTemplate);

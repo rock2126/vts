@@ -16,7 +16,8 @@
  */
 package org.springblade.resource.rule.sms;
 
-import com.github.qcloudsms.SubmailSmsMultiSender;
+import lombok.RequiredArgsConstructor;
+import org.springblade.resource.sms.SmsProviderClient;
 import com.yomahub.liteflow.annotation.LiteflowComponent;
 import com.yomahub.liteflow.core.NodeComponent;
 import org.springblade.core.redis.cache.BladeRedis;
@@ -27,8 +28,11 @@ import org.springblade.resource.entity.Sms;
 import org.springblade.resource.rule.context.SmsContext;
 
 
+@RequiredArgsConstructor
 @LiteflowComponent(id = "submailSmsRule", name = "云信互联SMS构建")
 public class SubmailSmsRule extends NodeComponent {
+
+	private final SmsProviderClient providerClient;
 
 	@Override
 	public void process() throws Exception {
@@ -40,9 +44,9 @@ public class SubmailSmsRule extends NodeComponent {
 		SmsProperties smsProperties = new SmsProperties();
 		smsProperties.setTemplateId(sms.getTemplateId());
 		smsProperties.setAccessKey(sms.getAccessKey());
+		smsProperties.setSecretKey(sms.getSecretKey());
 		smsProperties.setSignName(sms.getSignName());
-		SubmailSmsMultiSender submailSmsMultiSender=new SubmailSmsMultiSender(sms.getAccessKey(),sms.getSecretKey(),sms.getSignName());
-		SmsTemplate smsTemplate = new SubmailSmsTemplate(smsProperties,bladeRedis,submailSmsMultiSender);
+		SmsTemplate smsTemplate = new SubmailSmsTemplate(smsProperties, bladeRedis, providerClient);
 
 		// 设置上下文
 		contextBean.setSmsTemplate(smsTemplate);

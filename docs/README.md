@@ -95,19 +95,7 @@ docker --context orbstack compose -f deploy/docker-compose/cloudflare-tunnel.yml
 
 ### Maven 依赖来源
 
-支付模块从 Maven Central 获取官方 `com.cregis:cregis-sdk-core:1.1.0`。达梦 JDBC、Kingbase JDBC、Oracle JDBC 等依赖仍按工程声明的坐标解析。需要内部托管的制品使用 `rock2126/vts` 的 GitHub Packages，发布前需确认内部托管许可。发布者使用单独的写包凭据。以下命令从项目根目录运行，`VTS_PACKAGES_REPO` 为目标 `owner/repository`，`VTS_PACKAGES_USER` 和 `VTS_PACKAGES_TOKEN` 由凭据管理器注入。
-
-```bash
-repo_url="https://maven.pkg.github.com/${VTS_PACKAGES_REPO:?}"
-publish() {
-  mvn -s .mvn/settings.xml org.apache.maven.plugins:maven-deploy-plugin:3.1.4:deploy-file \
-    -DrepositoryId=vts-private-deps -Durl="$repo_url" -Dfile="$1" -DpomFile="$2" -DgeneratePom=false
-}
-# 对已获准的 JAR 逐一执行，例如：
-publish packages/smsi-sdk-1.0.0.jar packages/smsi-sdk-1.0.0.pom
-```
-
-CI 优先从 Maven Central 下载公开依赖，缺失的制品再从当前仓库的 GitHub Packages 读取，使用 `github.actor` 和 `github.token` 认证。框架和后端共用 runner 的 Maven 本地仓库，Actions 跨运行缓存 Spring、Apache、FasterXML 和 Netty 的依赖目录。开发机设置 `VTS_PACKAGES_USER` 和具备 `read:packages` 权限的 `VTS_PACKAGES_TOKEN` 后执行 `make all`。
+CI 从 Maven Central 下载第三方依赖，本地开发默认使用阿里云公共镜像。先安装 BladeX 框架，再构建业务模块。支付使用 Cregis 官方 SDK，Oracle 与崖山使用可选的公开 JDBC 驱动。腾讯短信沿用 SDK AppID/AppKey 和模板群发接口，赛邮短信使用已审核的模板 ID 和对应的命名变量。
 
 生产部署工作流还需要配置环境 Secret `DEPLOY_HOST`、`DEPLOY_USER`、`DEPLOY_DIR` 和 `DEPLOY_SSH_KEY`。手动运行 `VTS CI/CD` 并勾选 `deploy` 后，工作流会登录 GHCR、上传 Compose 文件并重启远程服务。
 

@@ -50,9 +50,6 @@ jobs:
           restore-keys: maven-public-${{ runner.os }}-jdk17-
 
       - name: Build BladeX framework and backend services
-        env:
-          VTS_PACKAGES_USER: ${{ github.actor }}
-          VTS_PACKAGES_TOKEN: ${{ github.token }}
         run: |
           mvn -B -ntp -s .github/maven-settings.xml -f bladex-framework/pom.xml clean install -Dmaven.test.skip=false -Dmaven.javadoc.skip=true
           bash tests/with-test-services.sh mvn -B -ntp -s .github/maven-settings.xml clean package -Dmaven.test.skip=false -Dmaven.javadoc.skip=true -T 4C

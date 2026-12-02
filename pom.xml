@@ -117,8 +117,8 @@
     <dependencies>
         <!-- Oracle -->
         <!--<dependency>
-            <groupId>com.oracle</groupId>
-            <artifactId>ojdbc7</artifactId>
+            <groupId>com.oracle.database.jdbc</groupId>
+            <artifactId>ojdbc17</artifactId>
         </dependency>-->
         <!-- PostgreSql -->
         <!--<dependency>
@@ -137,8 +137,8 @@
         </dependency>-->
         <!--YashanDB-->
         <!--<dependency>
-            <groupId>com.yashandb.jdbc</groupId>
-            <artifactId>yasdb-jdbc</artifactId>
+            <groupId>com.yashandb</groupId>
+            <artifactId>yashandb-jdbc</artifactId>
         </dependency>-->
         <!--lombok-->
         <dependency>
@@ -315,18 +315,5 @@
             </snapshots>
         </pluginRepository>
     </pluginRepositories>
-
-<!--    <distributionManagement>-->
-<!--        <repository>-->
-<!--            <id>bladex</id>-->
-<!--            <name>BladeX Release Repository</name>-->
-<!--            <url>https://center.javablade.com/api/packages/blade/maven</url>-->
-<!--        </repository>-->
-<!--        <snapshotRepository>-->
-<!--            <id>bladex</id>-->
-<!--            <name>BladeX Snapshot Repository</name>-->
-<!--            <url>https://center.javablade.com/api/packages/blade/maven</url>-->
-<!--        </snapshotRepository>-->
-<!--    </distributionManagement>-->
 
 </project>

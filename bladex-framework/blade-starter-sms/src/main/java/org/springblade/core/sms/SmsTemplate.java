@@ -100,6 +100,11 @@ public interface SmsTemplate {
 	 */
 	SmsResponse sendMessage(SmsData smsData, Collection<String> phones);
 
+	/** Send with an explicit calling code for providers that accept one. */
+	default SmsResponse sendMessage(String nationCode, SmsData smsData, Collection<String> phones) {
+		return sendMessage(smsData, phones);
+	}
+
 	/**
 	 * 发送验证码
 	 *
