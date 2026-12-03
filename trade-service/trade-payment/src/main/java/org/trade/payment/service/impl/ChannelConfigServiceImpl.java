@@ -19,6 +19,7 @@ package org.trade.payment.service.impl;
 import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
@@ -38,6 +39,7 @@ import org.trade.payment.entity.ChannelLanguageEntity;
 import org.trade.payment.entity.ExchangeRateEntity;
 import org.trade.payment.entity.WithdrawalOrderEntity;
 import org.trade.payment.enums.ChanelPaymentTypeEnum;
+import org.trade.payment.enums.FundsTypeTypeEnum;
 import org.trade.payment.excel.ChannelConfigExcel;
 import org.trade.payment.mapper.ChannelConfigMapper;
 import org.trade.payment.mapper.ChannelLanguageMapper;
@@ -83,10 +85,10 @@ public class ChannelConfigServiceImpl extends ServiceImpl<ChannelConfigMapper, C
 
 	@Override
 	public List<PaymentTypeVO> paymentTypeList(Integer fundsType) {
-		QueryWrapper<ChannelConfigEntity> queryWrapper = new QueryWrapper<>();
-		queryWrapper.eq("status", 1);
-		queryWrapper.eq("is_deleted", 0);
-		queryWrapper.eq("funquote_source_type", fundsType);
+		LambdaQueryWrapper<ChannelConfigEntity> queryWrapper = new LambdaQueryWrapper<>();
+		queryWrapper.eq(ChannelConfigEntity::getStatus, 1);
+		queryWrapper.eq(ChannelConfigEntity::getIsDeleted, 0);
+		queryWrapper.eq(ChannelConfigEntity::getFundsType, fundsType);
 		List<ChannelConfigEntity> channelConfigEntityList = baseMapper.selectList(queryWrapper);
 		List<PaymentTypeVO> paymentTypeVOList = new ArrayList<>(10);
 		if (!CollectionUtils.isEmpty(channelConfigEntityList)) {
@@ -105,10 +107,10 @@ public class ChannelConfigServiceImpl extends ServiceImpl<ChannelConfigMapper, C
 
 	@Override
 	public List<PaymentTypeVO> withdrawalTypeList() {
-		QueryWrapper<ChannelConfigEntity> queryWrapper = new QueryWrapper<>();
-		queryWrapper.eq("status", 1);
-		queryWrapper.eq("fund_type", 1);
-		queryWrapper.eq("is_deleted", 0);
+		LambdaQueryWrapper<ChannelConfigEntity> queryWrapper = new LambdaQueryWrapper<>();
+		queryWrapper.eq(ChannelConfigEntity::getStatus, 1);
+		queryWrapper.eq(ChannelConfigEntity::getFundsType, FundsTypeTypeEnum.WITHDRAWAL.getStatus());
+		queryWrapper.eq(ChannelConfigEntity::getIsDeleted, 0);
 		List<ChannelConfigEntity> channelConfigEntityList = baseMapper.selectList(queryWrapper);
 		List<PaymentTypeVO> paymentTypeVOList = new ArrayList<>(10);
 		if (!CollectionUtils.isEmpty(channelConfigEntityList)) {

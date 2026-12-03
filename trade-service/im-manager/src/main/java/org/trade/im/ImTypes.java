@@ -33,7 +33,19 @@ final class ImTypes {
         }
     }
 
-    record Message(long seq, String author, String kind, String body, long createdAt) {}
+    record Attachment(String name, String mediaType, int size) {}
+
+    record Message(
+            long seq,
+            String author,
+            String kind,
+            String body,
+            long createdAt,
+            Attachment attachment) {
+        Message(long seq, String author, String kind, String body, long createdAt) {
+            this(seq, author, kind, body, createdAt, null);
+        }
+    }
 
     record ThreadView(
             Session session, java.util.List<Message> messages, long readSeq, long otherReadSeq) {}

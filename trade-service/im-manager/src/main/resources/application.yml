@@ -2,6 +2,10 @@ server:
   port: 6012
   shutdown: graceful
 spring:
+  servlet:
+    multipart:
+      max-file-size: 5242880B
+      max-request-size: 6MB
   datasource:
     dynamic:
       druid:
@@ -17,6 +21,8 @@ im:
   ai-max-wait: ${IM_AI_MAX_WAIT:60s}
   ai-workers: ${IM_AI_WORKERS:4}
   ai-enabled: ${IM_AI_ENABLED:true}
+  openai-base-url: ${IM_OPENAI_BASE_URL:}
+  model-key-file: ${IM_MODEL_KEY_FILE:}
   model-url: ${IM_MODEL_URL:}
   model: ${IM_MODEL:}
   guest-tenant: ${IM_GUEST_TENANT:000000}

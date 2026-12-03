@@ -12,6 +12,10 @@
 | 坐席接待 | 坐席接单后可查看完整对话、转人工前的消息摘录及路由记录。接管后由负责坐席回复。支持转交、重新排队、切回 AI 和结束。坐席连续 15 分钟未刷新工作台或当前会话，后台会将会话重新排队。用户在排队期间可以继续留言。 |
 | 用户私聊 | 登录用户在「会话记录 → 私聊」生成十分钟有效的一次性邀请码，另一方输入后建立会话。同租户、同品牌内支持客户与客户或代理私聊。相同双方重复建立会话会返回原会话。任一方可以屏蔽或解除自己的屏蔽。坐席权限仅覆盖客服会话。 |
 
+会话输入框支持文字、Emoji、图片、文件和语音。录音需要浏览器麦克风权限和 HTTPS 或 localhost，可以试听、取消或随文字发送。收件人可播放语音，或按「转文字」请求转写。单次可以发送一个附件并添加说明，单个附件上限为 5 MiB（5,242,880 字节）。PNG、JPEG、GIF、WebP 可以在会话中查看，其他格式按文件下载。AI 会话收到附件后进入人工队列，坐席可查看原文和附件。
+
+转写使用聊天的 OpenAI 兼容配置（同一地址、服务端密钥和模型），将音频作为 `input_audio` 发给 `chat/completions`。浏览器录制的 WebM、MP4 或 Ogg 由 IM 容器内的 FFmpeg 转为 MP3。音频输入先用已知短句校验，校验失败时界面保留播放并提示模型无法识别。识别成功后按会话和消息序号缓存，接收方重新查看时会再次校验权限。
+
 ## 服务与数据
 
 `trade-service/im-manager` 使用 Java 17、BladeX、Spring Boot、Spring JDBC 和 MySQL 8，端口为 `6012`。Blade 网关处理登录认证，服务按认证上下文再次校验租户、身份、品牌和队列。访客接口使用独立凭证。CRM 主管可以管理品牌 AI 开关、知识条目和非默认品牌的队列成员。已有站内信、消息模板和业务通知继续由 `blade-message` 负责。
@@ -26,6 +30,7 @@
 | `POST /im-manager/{guest,user}/sessions`、`GET /im-manager/{guest,user}/sessions` | 新建或继续客服、分页查看会话列表。 |
 | `GET /im-manager/{guest,user,desk}/sessions/{id}?after=序号` | 获取会话、最多 100 条后续消息和双方已读位置。 |
 | `POST …/sessions/{id}/messages`、`PUT …/sessions/{id}/read` | 幂等发送、推进已读游标。 |
+| `POST …/sessions/{id}/attachments`、`GET …/sessions/{id}/attachments/{seq}` | 用 multipart 上传 file、clientId 和可选 body；获取附件时重新校验会话读取权限。 |
 | `POST …/sessions/{id}/actions` | 携带当前版本请求转人工、接单、转交、重新排队、恢复 AI 或结束。 |
 | `/im-manager/user/invites`、`/im-manager/user/contacts`、`/im-manager/user/sessions/{id}/block` | 生成邀请码、接受邀请、设置屏蔽。 |
 | `/im-manager/desk/sessions`、`/im-manager/desk/faq`、`/im-manager/desk/brand`、`/im-manager/desk/queue` | 接待列表、知识维护、品牌开关与队列授权。 |
@@ -37,7 +42,7 @@
 1. 数据库部署入口在基线检查后依次加载 `im-schema.sql`、`im-menu.sql` 和 `im-faq.sql`。可重复执行。默认品牌为每个已有租户初始化三类操作说明、八种语言的 FAQ；重启不会覆盖运营编辑。生产 Compose 使用数据库部署账号运行脚本。开发和测试单独启动服务时，默认也会执行同一组随 JAR 打包的脚本。[数据库增量](../deploy/database/migrations/im-manager)
 2. 启动 `im-manager` 并注册到目标环境的 Nacos。动态路由添加 `/im-manager/** → lb://im-manager`，保留 `PreserveHostHeader`。网关全局过滤器剥离服务名前缀。需要同时发布带访客白名单的 `blade-gateway` 及标注客户／代理身份的 `blade-auth`。[路由示例](nacos/routes/blade-gateway-test.json)
 3. 发布客户端、代理端和 CRM。给接待角色授予 `msg:im-desk` 菜单。默认品牌向持有菜单权限的坐席开放，其他品牌需由主管把坐席加入对应队列。CRM 中可按品牌添加或发布业务问答。
-4. 默认本地知识匹配即可接待。需要模型辅助检索时，在服务环境配置 `IM_MODEL_URL` 为内网 Ollama 的完整 `/api/chat` 地址，`IM_MODEL` 为已安装模型。模型收到经常见邮箱、长数字和链接替换后的当前问题与候选问题，只能选用已发布答案。[Ollama Chat 接口](https://docs.ollama.com/api/chat)
+4. 使用 OpenAI 兼容模型时设置 `IM_OPENAI_BASE_URL` 与 `IM_MODEL`，给 IM 容器只读挂载密钥文件，并用 `IM_MODEL_KEY_FILE` 指向容器内路径。文本问答和语音转写共用这组配置。默认本地知识匹配即可接待。需要模型辅助检索时，在服务环境配置 `IM_MODEL_URL` 为内网 Ollama 的完整 `/api/chat` 地址，`IM_MODEL` 为已安装模型。模型收到经常见邮箱、长数字和链接替换后的当前问题与候选问题，只能选用已发布答案。[Ollama Chat 接口](https://docs.ollama.com/api/chat)
 
 | 配置 | 默认值与作用 |
 | --- | --- |

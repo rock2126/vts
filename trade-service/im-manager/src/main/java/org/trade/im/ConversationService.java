@@ -54,6 +54,19 @@ public class ConversationService {
                             r.getLong("seq"),
                             r.getString("reason"),
                             r.getLong("updated_at"));
+    private static final String MESSAGE_SELECT =
+            """
+            SELECT m.*, a.filename,a.media_type,a.file_size FROM im_message m
+            LEFT JOIN im_attachment a ON a.session_id=m.session_id AND a.seq=m.seq
+            """;
+
+    private static Attachment attachment(java.sql.ResultSet row) throws java.sql.SQLException {
+        String name = row.getString("filename");
+        return name == null
+                ? null
+                : new Attachment(name, row.getString("media_type"), row.getInt("file_size"));
+    }
+
     static final RowMapper<Message> MESSAGE =
             (r, i) ->
                     new Message(
@@ -61,7 +74,8 @@ public class ConversationService {
                             r.getString("author"),
                             r.getString("kind"),
                             r.getString("body"),
-                            r.getLong("created_at"));
+                            r.getLong("created_at"),
+                            attachment(r));
 
     ConversationService(
             JdbcTemplate db,
@@ -233,7 +247,7 @@ AND (updated_at<? OR (updated_at=? AND id<?)) ORDER BY updated_at DESC,id DESC L
                 args.toArray());
     }
 
-    private void checkRead(Actor actor, Session s) {
+    void checkRead(Actor actor, Session s) {
         if (actor.staff()) {
             require(inQueue(actor, s), 403, "QUEUE_FORBIDDEN");
             require(
@@ -257,12 +271,13 @@ AND (updated_at<? OR (updated_at=? AND id<?)) ORDER BY updated_at DESC,id DESC L
         require(!actor.staff(), 403, "SESSION_FORBIDDEN");
         return db.query(
                 """
-SELECT s.*, m.seq AS message_seq,m.kind AS message_kind,m.author,m.body,m.created_at,
+SELECT s.*, m.seq AS message_seq,m.kind AS message_kind,m.author,m.body,m.created_at,a.filename,a.media_type,a.file_size,
     COALESCE(r.read_seq,0) AS own_read,
     COALESCE((SELECT MAX(other.read_seq) FROM im_reader other
         WHERE other.session_id=s.id AND other.actor<>?),0) AS other_read
 FROM im_session s LEFT JOIN im_reader r ON r.session_id=s.id AND r.actor=?
     LEFT JOIN im_message m ON m.session_id=s.id AND m.seq>?
+    LEFT JOIN im_attachment a ON a.session_id=m.session_id AND a.seq=m.seq
 WHERE s.id=? AND s.tenant=? AND s.brand=? AND (s.customer=? OR s.peer=?)
 ORDER BY m.seq LIMIT 100
 """,
@@ -279,7 +294,8 @@ ORDER BY m.seq LIMIT 100
                                             rs.getString("author"),
                                             rs.getString("message_kind"),
                                             rs.getString("body"),
-                                            rs.getLong("created_at")));
+                                            rs.getLong("created_at"),
+                                            attachment(rs)));
                     } while (rs.next());
                     return new ThreadView(session, messages, own, other);
                 },
@@ -299,7 +315,8 @@ ORDER BY m.seq LIMIT 100
         checkRead(actor, s);
         List<Message> messages =
                 db.query(
-                        "SELECT * FROM im_message WHERE session_id=? AND seq>? ORDER BY seq LIMIT"
+                        MESSAGE_SELECT
+                                + " WHERE m.session_id=? AND m.seq>? ORDER BY m.seq LIMIT"
                                 + " 100",
                         MESSAGE,
                         s.id(),
@@ -353,7 +370,12 @@ ORDER BY m.seq LIMIT 100
     }
 
     public Message send(Actor actor, String sessionId, String clientId, String body) {
-        body = text(body, 4000);
+        return send(actor, sessionId, clientId, body, null);
+    }
+
+    public Message send(
+            Actor actor, String sessionId, String clientId, String body, ImUpload upload) {
+        body = upload != null && (body == null || body.isBlank()) ? "" : text(body, 4000);
         require(
                 clientId != null && clientId.matches("[a-zA-Z0-9_-]{1,64}"),
                 400,
@@ -362,13 +384,28 @@ ORDER BY m.seq LIMIT 100
         checkRead(actor, s);
         List<Message> prior =
                 db.query(
-                        "SELECT * FROM im_message WHERE session_id=? AND author=? AND client_id=?",
+                        MESSAGE_SELECT + " WHERE m.session_id=? AND m.author=? AND m.client_id=?",
                         MESSAGE,
                         s.id(),
                         actor.id(),
                         clientId);
         if (!prior.isEmpty()) {
-            require(prior.get(0).body().equals(body), 409, "ID_ALREADY_USED");
+            Message saved = prior.get(0);
+            require(
+                    saved.body().equals(body)
+                            && Objects.equals(
+                                    saved.attachment(), upload == null ? null : upload.info()),
+                    409,
+                    "ID_ALREADY_USED");
+            if (upload != null) {
+                String digest =
+                        db.queryForObject(
+                                "SELECT sha256 FROM im_attachment WHERE session_id=? AND seq=?",
+                                String.class,
+                                s.id(),
+                                saved.seq());
+                require(upload.digest().equals(digest), 409, "ID_ALREADY_USED");
+            }
             return prior.get(0);
         }
         require(!s.state().equals("CLOSED"), 409, "SESSION_CLOSED");
@@ -381,6 +418,28 @@ ORDER BY m.seq LIMIT 100
             require(!blocked(actor.tenant(), s.customer(), s.peer()), 403, "CONTACT_BLOCKED");
         identity.limit("send:" + actor.tenant() + ":" + actor.id(), 60);
         Message m = append(s, actor.id(), actor.staff() ? "AGENT" : "USER", clientId, body);
+        if (upload != null) {
+            Attachment file = upload.info();
+            db.update(
+                    "INSERT INTO"
+                        + " im_attachment(session_id,seq,filename,media_type,file_size,sha256,content)"
+                        + " VALUES(?,?,?,?,?,?,?)",
+                    s.id(),
+                    m.seq(),
+                    file.name(),
+                    file.mediaType(),
+                    file.size(),
+                    upload.digest(),
+                    upload.bytes());
+            if (s.state().equals("AI"))
+                change(
+                        load(actor.tenant(), s.id(), false),
+                        "WAITING",
+                        null,
+                        "ATTACHMENT_REVIEW",
+                        actor.id());
+            return new Message(m.seq(), m.author(), m.kind(), m.body(), m.createdAt(), file);
+        }
         if (s.state().equals("AI") && !actor.staff()) {
             if (HUMAN_REQUESTS.contains(body.toLowerCase(java.util.Locale.ROOT)))
                 change(
@@ -413,6 +472,23 @@ ORDER BY m.seq LIMIT 100
             }
         }
         return m;
+    }
+
+    record Download(String filename, String mediaType, byte[] data) {}
+
+    @Transactional(readOnly = true)
+    public Download download(Actor actor, String sessionId, long seq) {
+        checkRead(actor, load(actor.tenant(), sessionId, false));
+        return db
+                .query(
+                        "SELECT filename,media_type,content FROM im_attachment WHERE session_id=?"
+                            + " AND seq=?",
+                        (r, i) -> new Download(r.getString(1), r.getString(2), r.getBytes(3)),
+                        sessionId,
+                        seq)
+                .stream()
+                .findFirst()
+                .orElseThrow(() -> new Problem(404, "FILE_NOT_FOUND"));
     }
 
     Message append(Session s, String author, String kind, String clientId, String body) {

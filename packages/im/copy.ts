@@ -270,6 +270,7 @@ export function eventLabel(reason: string, t: typeof en) {
   const states: Record<string, string> = {
     USER_REQUEST: 'WAITING',
     NO_KNOWLEDGE: 'WAITING',
+    ATTACHMENT_REVIEW: 'WAITING',
     AI_UNAVAILABLE: 'WAITING',
     AI_DISABLED: 'WAITING',
     AI_BUSY: 'WAITING',
@@ -282,4 +283,27 @@ export function eventLabel(reason: string, t: typeof en) {
     LINKED: 'CLOSED'
   }
   return statusLabel(states[reason] || reason, t)
+}
+
+const attachmentStrings: Record<string, string[]> = {
+  'zh-CN': ['图片', '文件', '表情', '每个附件最大 5 MB', '移除', '查看图片', '下载', '不能发送空文件'],
+  'zh-TW': ['圖片', '檔案', '表情', '每個附件最大 5 MB', '移除', '查看圖片', '下載', '不能傳送空檔案'],
+  'ja-JP': ['画像', 'ファイル', '絵文字', '添付は各 5 MB まで', '削除', '画像を表示', 'ダウンロード', '空のファイルは送信できません'],
+  'vi-VN': ['Ảnh', 'Tệp', 'Emoji', 'Tối đa 5 MB mỗi tệp', 'Xóa', 'Xem ảnh', 'Tải xuống', 'Tệp trống'],
+  'th-TH': ['รูปภาพ', 'ไฟล์', 'อีโมจิ', 'สูงสุด 5 MB ต่อไฟล์', 'ลบ', 'ดูรูปภาพ', 'ดาวน์โหลด', 'ไฟล์ว่าง'],
+  'ms-MY': ['Gambar', 'Fail', 'Emoji', 'Sehingga 5 MB setiap lampiran', 'Buang', 'Lihat gambar', 'Muat turun', 'Fail kosong'],
+  'id-ID': ['Gambar', 'Berkas', 'Emoji', 'Maksimal 5 MB per berkas', 'Hapus', 'Lihat gambar', 'Unduh', 'Berkas kosong']
+}
+export function attachmentLabels(locale: string) {
+  const [image, file, emoji, limit, remove, preview, download, empty] = attachmentStrings[locale] || [
+    'Image',
+    'File',
+    'Emoji',
+    'Up to 5 MB per attachment',
+    'Remove',
+    'View image',
+    'Download',
+    'Empty files cannot be sent'
+  ]
+  return { image, file, emoji, limit, remove, preview, download, empty }
 }

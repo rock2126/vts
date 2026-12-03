@@ -100,3 +100,26 @@ CREATE TABLE IF NOT EXISTS im_queue_agent (
   actor VARCHAR(96) NOT NULL,
   PRIMARY KEY(tenant,brand,actor)
 );
+
+CREATE TABLE IF NOT EXISTS im_attachment (
+  session_id CHAR(36) NOT NULL,
+  seq BIGINT NOT NULL,
+  filename VARCHAR(255) NOT NULL,
+  media_type VARCHAR(64) NOT NULL,
+  file_size INT NOT NULL,
+  sha256 CHAR(64) NOT NULL,
+  content MEDIUMBLOB NOT NULL,
+  PRIMARY KEY (session_id,seq),
+  FOREIGN KEY (session_id,seq) REFERENCES im_message(session_id,seq) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS im_transcript (
+  session_id CHAR(36) NOT NULL,
+  seq BIGINT NOT NULL,
+  transcript MEDIUMTEXT,
+  failure VARCHAR(32),
+  lease CHAR(36),
+  available_at BIGINT NOT NULL,
+  PRIMARY KEY (session_id,seq),
+  FOREIGN KEY (session_id,seq) REFERENCES im_attachment(session_id,seq) ON DELETE CASCADE
+);

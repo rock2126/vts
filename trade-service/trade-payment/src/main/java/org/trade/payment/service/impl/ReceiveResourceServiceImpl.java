@@ -19,6 +19,7 @@ package org.trade.payment.service.impl;
 import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -57,6 +58,7 @@ import org.trade.payment.constant.PaymentLockConstant;
 import org.trade.payment.dto.*;
 import org.trade.payment.entity.*;
 import org.trade.payment.enums.DOrdrderSatusEnum;
+import org.trade.payment.enums.FundsTypeTypeEnum;
 import org.trade.payment.enums.NumberType;
 import org.trade.payment.enums.ReceiveEnum;
 import org.trade.payment.enums.ResourceTypeEnum;
@@ -217,11 +219,12 @@ public class ReceiveResourceServiceImpl extends ServiceImpl<ReceiveResourceMappe
 
 	@Override
 	public List<PaymentVO> paymentTypeList() {
-		QueryWrapper<ChannelConfigEntity> queryWrapper = new QueryWrapper<>();
+		LambdaQueryWrapper<ChannelConfigEntity> queryWrapper = new LambdaQueryWrapper<>();
 		List<PaymentVO> paymentVOS = new ArrayList<>();
-		queryWrapper.eq("funquote_source_type", 1);
-		queryWrapper.eq("status", 1);
-		queryWrapper.eq("payment_type", 1);
+		queryWrapper.eq(ChannelConfigEntity::getFundsType, FundsTypeTypeEnum.DEPOSIT.getStatus());
+		queryWrapper.eq(ChannelConfigEntity::getStatus, 1);
+		queryWrapper.eq(ChannelConfigEntity::getIsDeleted, 0);
+		queryWrapper.eq(ChannelConfigEntity::getPaymentType, 1);
 		List<ChannelConfigEntity> channelConfigEntityList = channelConfigService.list(queryWrapper);
 		if (!CollectionUtils.isEmpty(channelConfigEntityList)) {
 			channelConfigEntityList.forEach(channelConfigEntity -> {

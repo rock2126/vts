@@ -121,6 +121,48 @@ public class ImController {
                                 service.send(actor(scope, req), id, body.clientId(), body.body())));
     }
 
+    @PostMapping(
+            value = "/{scope:guest|user|desk}/sessions/{id}/attachments",
+            consumes = "multipart/form-data")
+    public R<Message> upload(
+            @PathVariable String scope,
+            @PathVariable String id,
+            @RequestParam String clientId,
+            @RequestParam(defaultValue = "") String body,
+            @RequestParam org.springframework.web.multipart.MultipartFile file,
+            HttpServletRequest req)
+            throws java.io.IOException {
+        Actor who = actor(scope, req);
+        ImUpload upload = ImUpload.from(file);
+        return R.data(sendRetry.execute(attempt -> service.send(who, id, clientId, body, upload)));
+    }
+
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    public ResponseEntity<R<Void>> tooLarge() {
+        return ResponseEntity.status(413).body(R.fail(413, "FILE_TOO_LARGE"));
+    }
+
+    @GetMapping("/{scope:guest|user|desk}/sessions/{id}/attachments/{seq}")
+    public ResponseEntity<byte[]> download(
+            @PathVariable String scope,
+            @PathVariable String id,
+            @PathVariable long seq,
+            HttpServletRequest req) {
+        var file = service.download(actor(scope, req), id, seq);
+        return ResponseEntity.ok()
+                .cacheControl(org.springframework.http.CacheControl.noStore())
+                .header("X-Content-Type-Options", "nosniff")
+                .header("Content-Security-Policy", "default-src 'none'; sandbox")
+                .header(
+                        "Content-Disposition",
+                        org.springframework.http.ContentDisposition.attachment()
+                                .filename(file.filename(), java.nio.charset.StandardCharsets.UTF_8)
+                                .build()
+                                .toString())
+                .contentType(org.springframework.http.MediaType.parseMediaType(file.mediaType()))
+                .body(file.data());
+    }
+
     @PutMapping("/{scope:guest|user|desk}/sessions/{id}/read")
     public R<Boolean> read(
             @PathVariable String scope,

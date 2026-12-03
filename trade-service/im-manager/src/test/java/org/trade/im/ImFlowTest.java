@@ -70,6 +70,156 @@ class ImFlowTest {
     }
 
     @Test
+    void onlyReceiverCanRequestSpeechAndCachedTextSurvivesRetry() throws Exception {
+        var calls = new java.util.concurrent.atomic.AtomicInteger();
+        var model =
+                new KnowledgeService(db, new ObjectMapper(), "", "") {
+                    @Override
+                    boolean supportsAudioRequests() {
+                        return true;
+                    }
+
+                    @Override
+                    String audioText(byte[] bytes, String format) {
+                        assertEquals("wav", format);
+                        return calls.incrementAndGet() == 1
+                                ? "The yellow taxi is waiting at gate seven."
+                                : "语音测试";
+                    }
+                };
+        var stt = new TranscriptionService(chats, tx, db, model);
+        try {
+            var upload =
+                    ImUpload.from(
+                            new org.springframework.mock.web.MockMultipartFile(
+                                    "file",
+                                    "voice.wav",
+                                    "audio/wav",
+                                    java.util.HexFormat.of().parseHex("524946460000000057415645")));
+            String sid = commit(() -> chats.open(user, "zh-CN")).id();
+            long seq = commit(() -> chats.send(user, sid, "voice", "", upload)).seq();
+            assertEquals(
+                    "audio/wav",
+                    chats.thread(user, sid, 0).messages().get(0).attachment().mediaType());
+            assertThrows(Problem.class, () -> stt.request(user, sid, seq, true));
+            assertThrows(
+                    Problem.class,
+                    () ->
+                            stt.request(
+                                    new Actor(user.tenant(), "u:other", false, false),
+                                    sid,
+                                    seq,
+                                    true));
+            assertEquals("PENDING", stt.request(agent, sid, seq, true).state());
+            var result = stt.request(agent, sid, seq, false);
+            for (int i = 0; i < 100 && !result.state().equals("READY"); i++) {
+                Thread.sleep(20);
+                result = stt.request(agent, sid, seq, false);
+            }
+            assertEquals("语音测试", result.text());
+            assertEquals(result, stt.request(agent, sid, seq, true));
+            assertEquals(2, calls.get());
+        } finally {
+            stt.stop();
+        }
+    }
+
+    @Test
+    void incorrectCalibrationTranscriptDoesNotSendCustomerAudio() throws Exception {
+        byte[] customer = java.util.HexFormat.of().parseHex("52494646000000005741564501");
+        var calls = new java.util.concurrent.atomic.AtomicInteger();
+        var model =
+                new KnowledgeService(db, new ObjectMapper(), "", "") {
+                    @Override
+                    boolean supportsAudioRequests() {
+                        return true;
+                    }
+
+                    @Override
+                    String audioText(byte[] bytes, String format) {
+                        assertFalse(java.util.Arrays.equals(bytes, customer));
+                        calls.incrementAndGet();
+                        return "an unrelated sentence";
+                    }
+                };
+        var speech = new TranscriptionService(chats, tx, db, model);
+        try {
+            var upload =
+                    ImUpload.from(
+                            new org.springframework.mock.web.MockMultipartFile(
+                                    "file", "voice.wav", "audio/wav", customer));
+            String sid = commit(() -> chats.open(user, "en-US")).id();
+            long seq = commit(() -> chats.send(user, sid, "voice", "", upload)).seq();
+            var result = speech.request(agent, sid, seq, true);
+            for (int i = 0; i < 100 && result.state().equals("PENDING"); i++) {
+                Thread.sleep(20);
+                result = speech.request(agent, sid, seq, false);
+            }
+            assertEquals("UNSUPPORTED", result.state());
+            assertNull(result.text());
+            assertEquals(result, speech.request(agent, sid, seq, true));
+            assertEquals(1, calls.get());
+        } finally {
+            speech.stop();
+        }
+    }
+
+    @Test
+    void attachmentSizeTypeAndPrivateMessageIntegrity() throws Exception {
+        byte[] content = new byte[ImUpload.LIMIT];
+        byte[] signature = java.util.HexFormat.of().parseHex("89504e470d0a1a0a");
+        System.arraycopy(signature, 0, content, 0, signature.length);
+        var upload =
+                ImUpload.from(
+                        new org.springframework.mock.web.MockMultipartFile(
+                                "file", "截图.png", "application/octet-stream", content));
+        assertEquals("image/png", upload.info().mediaType());
+        var tooBig =
+                new org.springframework.mock.web.MockMultipartFile(
+                        "file", "large", null, new byte[ImUpload.LIMIT + 1]);
+        assertEquals(413, assertThrows(Problem.class, () -> ImUpload.from(tooBig)).code);
+        assertEquals(
+                "application/octet-stream",
+                ImUpload.from(
+                                new org.springframework.mock.web.MockMultipartFile(
+                                        "file", "note.svg", "image/png", "<svg/>".getBytes()))
+                        .info()
+                        .mediaType());
+        String sid = commit(() -> chats.open(user, "zh-CN")).id();
+        String caption = "截图👩‍💻👍🏽";
+        Message sent = commit(() -> chats.send(user, sid, "upload", caption, upload));
+        assertEquals(sent, commit(() -> chats.send(user, sid, "upload", caption, upload)));
+        var view = chats.thread(user, sid, 0);
+        assertEquals(caption, view.messages().get(0).body());
+        assertEquals(upload.info(), view.messages().get(0).attachment());
+        assertEquals("WAITING", view.session().state());
+        assertEquals(upload.info(), chats.thread(agent, sid, 0).messages().get(0).attachment());
+        assertArrayEquals(content, chats.download(agent, sid, sent.seq()).data());
+        assertThrows(
+                Problem.class,
+                () ->
+                        chats.download(
+                                new Actor(user.tenant(), "u:other", false, false),
+                                sid,
+                                sent.seq()));
+        assertThrows(Problem.class, () -> commit(() -> chats.send(user, sid, "upload", caption)));
+        content[100] = 42;
+        var changed =
+                ImUpload.from(
+                        new org.springframework.mock.web.MockMultipartFile(
+                                "file", "截图.png", null, content));
+        assertThrows(
+                Problem.class,
+                () -> commit(() -> chats.send(user, sid, "upload", caption, changed)));
+        assertThrows(
+                Problem.class, () -> commit(() -> chats.send(agent, sid, "agentfile", "", upload)));
+        commit(() -> chats.action(agent, sid, "claim", view.session().version(), null));
+        Message reply = commit(() -> chats.send(agent, sid, "agentfile", "", upload));
+        assertEquals(upload.info(), reply.attachment());
+        assertEquals(sent.seq() + 3, reply.seq());
+    }
+
+    @Test
     void customerAiHumanAndReadReceipts() {
         faq.save(
                 supervisor,

@@ -5,7 +5,7 @@
     <!-- 通用查询映射结果 -->
     <resultMap id="channelConfigResultMap" type="org.trade.payment.entity.ChannelConfigEntity">
         <result column="id" property="id"/>
-        <result column="funquote_source_type" property="fundsType"/>
+        <result column="funds_type" property="fundsType"/>
         <result column="channel_no_value" property="channelNoValue"/>
         <result column="channel_reveal_name" property="channelRevealName"/>
         <result column="exchange_rate_id" property="exchangeRateId"/>
@@ -49,7 +49,7 @@
                 and symbol = #{dto.symbol}
             </if>
             <if test="dto.fundsType != null">
-                and funquote_source_type = #{dto.fundsType}
+                and funds_type = #{dto.fundsType}
             </if>
             AND is_deleted = 0
         </where>
@@ -62,7 +62,7 @@
         select c.*,e.exchange_ratio as exchangeRate,e.base_currency from payment_channel_config c left join payment_exchange_rate e on c.exchange_rate_id=e.id
         <where>
             <if test="dto.fundsType != null">
-                and c.funquote_source_type= #{dto.fundsType}
+                and c.funds_type= #{dto.fundsType}
             </if>
             AND c.is_deleted = 0 AND c.status=1
         </where>

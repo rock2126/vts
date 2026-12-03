@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from '@/im/runtime'
-import { accessDenied, api, requestId, type Scope, type Session, type Thread, type Message } from './client'
-import { labels, statusLabel, eventLabel } from './copy'
+import { accessDenied, api, attachmentLimit, requestId, type Scope, type Session, type Thread, type Message } from './client'
+import { attachmentLabels, labels, statusLabel, eventLabel } from './copy'
+import { VoicePreview, VoiceRecorder } from './VoiceRecorder'
+import { AttachmentView } from './Attachment'
 import './im.css'
 
 export function ThreadPane({
@@ -23,6 +25,13 @@ export function ThreadPane({
   supervisor?: boolean
 }) {
   const t = labels(locale)
+  const tools = attachmentLabels(locale)
+  const [recording, setRecording] = useState(false)
+  const [file, setFile] = useState<File>()
+  const [emojiOpen, setEmojiOpen] = useState(false)
+  const textarea = useRef<HTMLTextAreaElement>(null)
+  const imagePicker = useRef<HTMLInputElement>(null)
+  const filePicker = useRef<HTMLInputElement>(null)
   const [session, setSession] = useState(initial)
   const [messages, setMessages] = useState<Message[]>([])
   const [denied, setDenied] = useState(false)
@@ -32,7 +41,7 @@ export function ThreadPane({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [refresh, setRefresh] = useState(0)
-  const pending = useRef<{ body: string; id: string }>()
+  const pending = useRef<{ body: string; id: string; file?: File }>()
   const cursor = useRef(0)
   const end = useRef<HTMLDivElement>(null)
   const notify = useRef(onChange)
@@ -76,6 +85,8 @@ export function ThreadPane({
           setDenied(true)
           setMessages([])
           setDraft('')
+          setFile(undefined)
+          setEmojiOpen(false)
           pending.current = undefined
           cursor.current = 0
         }
@@ -113,11 +124,43 @@ export function ThreadPane({
       setRefresh((n) => n + 1)
     }
   }
-  function send(body = draft) {
-    if (!body.trim()) return
+  function selectFile(selected?: File) {
+    if (!selected) return
+    if (!selected.size || selected.size > attachmentLimit) {
+      setError(selected.size ? tools.limit : tools.empty)
+      return
+    }
+    setError('')
+    setFile(selected)
+    setEmojiOpen(false)
+  }
+  function insertEmoji(emoji: string) {
+    const input = textarea.current
+    if (!input) return
+    const start = input.selectionStart
+    const value = draft.slice(0, start) + emoji + draft.slice(input.selectionEnd)
+    if (value.length > 4000) return
+    setDraft(value)
+    setEmojiOpen(false)
+    requestAnimationFrame(() => {
+      input.focus()
+      input.setSelectionRange(start + emoji.length, start + emoji.length)
+    })
+  }
+  function send(body = draft, attachment = file) {
+    if (recording || (!body.trim() && !attachment)) return
     void run(async () => {
-      if (pending.current?.body !== body) pending.current = { id: requestId(), body }
-      await api(scope, prefix + '/messages', 'POST', { clientId: pending.current!.id, body })
+      if (!pending.current || pending.current.body !== body || pending.current.file !== attachment)
+        pending.current = { id: requestId(), body, file: attachment }
+      if (attachment) {
+        const data = new FormData()
+        data.append('clientId', pending.current.id)
+        data.append('body', body)
+        data.append('file', attachment)
+        await api(scope, prefix + '/attachments', 'POST', data)
+      } else await api(scope, prefix + '/messages', 'POST', { clientId: pending.current.id, body })
+      setFile(undefined)
+      setEmojiOpen(false)
       pending.current = undefined
       setDraft('')
     })
@@ -137,7 +180,11 @@ export function ThreadPane({
     )
   const chinese = locale.startsWith('zh')
   const lastHandoff = messages
-    .filter((m) => m.kind === 'SYSTEM' && ['USER_REQUEST', 'NO_KNOWLEDGE', 'AI_UNAVAILABLE', 'AI_BUSY', 'AI_DISABLED'].includes(m.body))
+    .filter(
+      (m) =>
+        m.kind === 'SYSTEM' &&
+        ['ATTACHMENT_REVIEW', 'USER_REQUEST', 'NO_KNOWLEDGE', 'AI_UNAVAILABLE', 'AI_BUSY', 'AI_DISABLED'].includes(m.body)
+    )
     .slice(-1)[0]
   const recap = lastHandoff
     ? messages.filter((m) => Number(m.seq) < Number(lastHandoff.seq) && (m.kind === 'USER' || m.kind === 'AI')).slice(-3)
@@ -186,7 +233,7 @@ export function ThreadPane({
           <summary>{chinese ? '转人工前的对话' : 'Before handoff'}</summary>
           {recap.map((m) => (
             <p key={m.seq}>
-              <strong>{m.kind === 'AI' ? t.AI : chinese ? '用户' : 'User'}</strong> · {m.body.slice(0, 180)}
+              <strong>{m.kind === 'AI' ? t.AI : chinese ? '用户' : 'User'}</strong> · {(m.body || m.attachment?.name || '').slice(0, 180)}
             </p>
           ))}
         </details>
@@ -212,7 +259,18 @@ export function ThreadPane({
                   : m.author.slice(2)}{' '}
                 · {new Date(Number(m.createdAt)).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}
               </small>
-              <div>{m.body}</div>
+              <div>
+                {m.body}
+                {m.attachment && (
+                  <AttachmentView
+                    received={m.author !== identity}
+                    scope={scope}
+                    locale={locale}
+                    path={prefix + '/attachments/' + m.seq}
+                    file={m.attachment}
+                  />
+                )}
+              </div>
               {m.author === identity && <small>{seen >= Number(m.seq) ? t.read : t.saved}</small>}
             </article>
           )
@@ -232,7 +290,7 @@ export function ThreadPane({
           </button>
         </div>
       )}
-      {!messages.length && session.state === 'AI' && (
+      {!messages.length && !file && session.state === 'AI' && (
         <div className="im-tools">
           {questions.map((q) => (
             <button disabled={busy} key={q} onClick={() => send(q)}>
@@ -249,7 +307,66 @@ export function ThreadPane({
             send()
           }}
         >
+          <div className="im-attach-tools">
+            <input
+              hidden
+              type="file"
+              accept="image/*"
+              ref={imagePicker}
+              onChange={(e) => {
+                selectFile(e.target.files?.[0])
+                e.target.value = ''
+              }}
+            />
+            <input
+              hidden
+              type="file"
+              ref={filePicker}
+              onChange={(e) => {
+                selectFile(e.target.files?.[0])
+                e.target.value = ''
+              }}
+            />
+            <button type="button" disabled={busy || recording} onClick={() => imagePicker.current?.click()}>
+              {tools.image}
+            </button>
+            <button type="button" disabled={busy || recording} onClick={() => filePicker.current?.click()}>
+              {tools.file}
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              aria-expanded={emojiOpen}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => setEmojiOpen(!emojiOpen)}
+            >
+              {tools.emoji}
+            </button>
+            <VoiceRecorder locale={locale} busy={busy} onActive={setRecording} onError={setError} onFile={selectFile} />
+            <small>{tools.limit}</small>
+          </div>
+          {emojiOpen && (
+            <div className="im-emoji" role="group" aria-label={tools.emoji}>
+              {['😀', '😊', '😂', '🥰', '🤔', '😅', '😢', '🙋', '👍', '👎', '👌', '🙏', '👏', '🎉', '❤️', '✅'].map((emoji) => (
+                <button key={emoji} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => insertEmoji(emoji)}>
+                  {emoji}
+                </button>
+              ))}
+            </div>
+          )}
+          {file && (
+            <div className="im-selected">
+              {file.type.startsWith('audio/') && <VoicePreview file={file} />}
+              <span>
+                {file.name} · {Math.ceil(file.size / 1024)} KB
+              </span>
+              <button type="button" disabled={busy} onClick={() => setFile(undefined)}>
+                {tools.remove}
+              </button>
+            </div>
+          )}
           <textarea
+            ref={textarea}
             value={draft}
             disabled={busy}
             maxLength={4000}
@@ -257,7 +374,7 @@ export function ThreadPane({
             placeholder={t.input}
             onChange={(e) => setDraft(e.target.value)}
           />
-          <button disabled={busy || !draft.trim()}>{t.send}</button>
+          <button disabled={busy || recording || (!draft.trim() && !file)}>{t.send}</button>
         </form>
       )}
       {session.kind === 'DIRECT' && (

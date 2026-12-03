@@ -2,6 +2,8 @@ FROM eclipse-temurin:17-jre-alpine
 LABEL maintainer="vts-team"
 LABEL service="im-manager"
 
+RUN if command -v apk >/dev/null; then apk add --no-cache ffmpeg; \
+    else apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*; fi
 WORKDIR /app
 
 COPY target/im-manager.jar /app/app.jar

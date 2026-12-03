@@ -51,6 +51,7 @@ public class ChannelConfigEntity implements Serializable {
 	private Long id;
 
 	@Schema(description = "资金类型")
+	@TableField("funds_type")
 	private FundsTypeTypeEnum fundsType;
 
 	@Schema(description = "渠道通道编号")

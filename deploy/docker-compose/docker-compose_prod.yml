@@ -395,6 +395,8 @@ services:
     hostname: "im-manager"
     container_name: "im-manager"
     environment: &im-manager-env
+      IM_OPENAI_BASE_URL: "${IM_OPENAI_BASE_URL:-}"
+      IM_MODEL_KEY_FILE: "${IM_MODEL_KEY_FILE:-}"
       IM_MODEL_URL: "${IM_MODEL_URL:-}"
       IM_MODEL: "${IM_MODEL:-}"
       IM_DB_POOL_SIZE: "${IM_DB_POOL_SIZE:-32}"
