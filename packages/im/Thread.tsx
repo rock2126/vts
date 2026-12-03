@@ -261,7 +261,8 @@ export function ThreadPane({
               </small>
               <div>
                 {m.body}
-                {m.attachment && (
+                {/* Blade can serialize a missing attachment as an empty object. */}
+                {typeof m.attachment?.mediaType === 'string' && m.attachment.mediaType.length > 0 && (
                   <AttachmentView
                     received={m.author !== identity}
                     scope={scope}
