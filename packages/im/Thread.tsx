@@ -205,7 +205,7 @@ export function ThreadPane({
             {t.end}
           </button>
         )}
-        {isDesk && (session.state === 'WAITING' || (supervisor && session.state === 'AI')) && (
+        {isDesk && session.state === 'WAITING' && (
           <button disabled={busy} onClick={() => action('claim')}>
             {chinese ? '接单' : 'Claim'}
           </button>

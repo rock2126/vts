@@ -110,6 +110,7 @@ class ImFlowTest {
                                     sid,
                                     seq,
                                     true));
+            commit(() -> chats.action(user, sid, "handoff", 0, null));
             assertEquals("PENDING", stt.request(agent, sid, seq, true).state());
             var result = stt.request(agent, sid, seq, false);
             for (int i = 0; i < 100 && !result.state().equals("READY"); i++) {
@@ -150,6 +151,7 @@ class ImFlowTest {
                                     "file", "voice.wav", "audio/wav", customer));
             String sid = commit(() -> chats.open(user, "en-US")).id();
             long seq = commit(() -> chats.send(user, sid, "voice", "", upload)).seq();
+            commit(() -> chats.action(user, sid, "handoff", 0, null));
             var result = speech.request(agent, sid, seq, true);
             for (int i = 0; i < 100 && result.state().equals("PENDING"); i++) {
                 Thread.sleep(20);
@@ -192,7 +194,9 @@ class ImFlowTest {
         var view = chats.thread(user, sid, 0);
         assertEquals(caption, view.messages().get(0).body());
         assertEquals(upload.info(), view.messages().get(0).attachment());
-        assertEquals("WAITING", view.session().state());
+        assertEquals("AI", view.session().state());
+        var queued =
+                commit(() -> chats.action(user, sid, "handoff", view.session().version(), null));
         assertEquals(upload.info(), chats.thread(agent, sid, 0).messages().get(0).attachment());
         assertArrayEquals(content, chats.download(agent, sid, sent.seq()).data());
         assertThrows(
@@ -213,7 +217,7 @@ class ImFlowTest {
                 () -> commit(() -> chats.send(user, sid, "upload", caption, changed)));
         assertThrows(
                 Problem.class, () -> commit(() -> chats.send(agent, sid, "agentfile", "", upload)));
-        commit(() -> chats.action(agent, sid, "claim", view.session().version(), null));
+        commit(() -> chats.action(agent, sid, "claim", queued.version(), null));
         Message reply = commit(() -> chats.send(agent, sid, "agentfile", "", upload));
         assertEquals(upload.info(), reply.attachment());
         assertEquals(sent.seq() + 3, reply.seq());
@@ -347,6 +351,105 @@ class ImFlowTest {
     }
 
     @Test
+    void modelAnswersWithoutAnyPublishedKnowledgeAndHumanOnlyOnRequest() throws Exception {
+        var http = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        var mapper = new ObjectMapper();
+        var request = new java.util.concurrent.atomic.AtomicReference<String>();
+        http.createContext(
+                "/chat",
+                exchange -> {
+                    request.set(
+                            new String(
+                                    exchange.getRequestBody().readAllBytes(),
+                                    java.nio.charset.StandardCharsets.UTF_8));
+                    byte[] bytes =
+                            mapper.writeValueAsBytes(
+                                    java.util.Map.of(
+                                            "message",
+                                            java.util.Map.of(
+                                                    "content",
+                                                    mapper.writeValueAsString(
+                                                            java.util.Map.of(
+                                                                    "answer", "你好，有什么可以帮你？")))));
+                    exchange.sendResponseHeaders(200, bytes.length);
+                    try (var out = exchange.getResponseBody()) {
+                        out.write(bytes);
+                    }
+                });
+        http.start();
+        try {
+            var model =
+                    new KnowledgeService(
+                            db,
+                            mapper,
+                            "http://127.0.0.1:" + http.getAddress().getPort() + "/chat",
+                            "test");
+            var w = worker(model);
+            var s = commit(() -> chats.open(user, "zh-CN"));
+            commit(() -> chats.send(user, s.id(), "hello", "你好"));
+            w.answer();
+            var view = chats.thread(user, s.id(), 0);
+            assertEquals("AI", view.session().state());
+            assertEquals("你好，有什么可以帮你？", view.messages().get(1).body());
+            assertFalse(ConversationService.requestsHuman("不用转人工"));
+            assertThrows(
+                    Problem.class,
+                    () -> commit(() -> chats.action(supervisor, s.id(), "claim", 0, null)));
+            commit(() -> chats.send(user, s.id(), "second", "谢谢"));
+            w.answer();
+            assertTrue(request.get().contains("你好"));
+            commit(() -> chats.send(user, s.id(), "human", "我要人工客服"));
+            assertEquals("USER_REQUEST", chats.thread(user, s.id(), 0).session().reason());
+        } finally {
+            http.stop(0);
+        }
+    }
+
+    @Test
+    void learnsReviewedHumanAnswerFromClosedHistoryAndReusesIt() {
+        String sid = commit(() -> chats.open(user, "zh-CN")).id();
+        commit(() -> chats.send(user, sid, "human", "请帮我转人工客服！"));
+        commit(() -> chats.action(agent, sid, "claim", 1, null));
+        commit(() -> chats.send(user, sid, "ask", "如何设置语言？"));
+        commit(() -> chats.send(agent, sid, "answer", "打开设置，选择语言。"));
+        commit(() -> chats.action(agent, sid, "close", 2, null));
+        var history = new HistoryKnowledge(db, tx);
+        history.extract();
+        history.extract();
+        assertEquals(1, faq.list(supervisor).size());
+        var draft = faq.list(supervisor).get(0);
+        assertFalse(draft.published());
+        assertTrue(faq.exact(user.tenant(), user.brand(), "zh-CN", draft.question()).isEmpty());
+        assertEquals("如何设置语言？", draft.question());
+        faq.save(
+                supervisor,
+                new Faq(
+                        draft.id(),
+                        draft.language(),
+                        draft.question(),
+                        draft.answer(),
+                        draft.revision(),
+                        true,
+                        draft.brand()));
+        String next = commit(() -> chats.open(user, "zh-CN")).id();
+        commit(() -> chats.send(user, next, "again", draft.question()));
+        assertEquals("打开设置，选择语言。", chats.thread(user, next, 0).messages().get(1).body());
+    }
+
+    @Test
+    void legacyAutomaticQueueResumesButExplicitRequestsPersist() {
+        var s = commit(() -> chats.open(user, "zh-CN"));
+        commit(
+                () -> {
+                    chats.change(s, "WAITING", null, "NO_KNOWLEDGE", "system");
+                    return null;
+                });
+        assertEquals("AI", commit(() -> chats.open(user, "zh-CN")).state());
+        commit(() -> chats.send(user, s.id(), "human", "转人工"));
+        assertEquals("WAITING", commit(() -> chats.open(user, "zh-CN")).state());
+    }
+
+    @Test
     void contactsAndIsolation() {
         Actor peer = new Actor(user.tenant(), "a:13", false, false);
         String invite = commit(() -> chats.invite(user));
@@ -382,7 +485,8 @@ class ImFlowTest {
                     chats.configure(supervisor, "north", false);
                     return true;
                 });
-        assertEquals("WAITING", chats.thread(visitor, s.id(), 0).session().state());
+        assertEquals("AI", chats.thread(visitor, s.id(), 0).session().state());
+        commit(() -> chats.action(visitor, s.id(), "handoff", 0, null));
         assertTrue(chats.desk(agent, "waiting", 0, null).isEmpty());
         assertThrows(
                 Problem.class, () -> commit(() -> chats.action(agent, s.id(), "claim", 1, null)));
@@ -413,16 +517,16 @@ class ImFlowTest {
     }
 
     @Test
-    void queuedModelTimeoutPreservesTranscriptAndHandsOffOnce() {
+    void queuedModelTimeoutPreservesAiStateAndNotifiesOnce() {
         Session s = commit(() -> chats.open(user, "en-US"));
         commit(() -> chats.send(user, s.id(), "q", "Help me"));
         db.update("UPDATE im_work SET available_at=0 WHERE kind='AI'");
-        worker.handoffOverdue();
-        worker.handoffOverdue();
+        worker.expireOverdue();
+        worker.expireOverdue();
         worker.answer();
         var view = chats.thread(user, s.id(), 0);
-        assertEquals("AI_BUSY", view.session().reason());
-        assertEquals("WAITING", view.session().state());
+        assertEquals("SYSTEM", view.messages().get(1).kind());
+        assertEquals("AI", view.session().state());
         assertEquals(2, view.messages().size());
     }
 
@@ -510,7 +614,7 @@ class ImFlowTest {
                         .getResponse();
         assertTrue(json.readTree(posted.getContentAsString()).path("success").asBoolean());
         worker.answer();
-        assertEquals("WAITING", chats.thread(identity.guest(token), sid, 0).session().state());
+        assertEquals("AI", chats.thread(identity.guest(token), sid, 0).session().state());
         commit(
                 () -> {
                     chats.claimGuest(user, token);

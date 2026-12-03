@@ -144,7 +144,7 @@ VALUES(?,?,?,'DIRECT',?,?,?,'DIRECT',?,?) ON DUPLICATE KEY UPDATE active_key=im_
                             actor.tenant(),
                             actor.brand(),
                             key);
-            if (!existing.isEmpty()) return existing.get(0);
+            if (!existing.isEmpty()) return resumeAutomaticQueue(actor, existing.get(0));
             if (db.queryForList(
                             "SELECT 1 FROM im_brand WHERE tenant=? AND brand=?",
                             Integer.class,
@@ -162,14 +162,13 @@ VALUES(?,?,?,'DIRECT',?,?,?,'DIRECT',?,?) ON DUPLICATE KEY UPDATE active_key=im_
             db.update(
                     """
 INSERT INTO im_session(id,tenant,brand,kind,customer,active_key,state,language,updated_at)
-SELECT ?,b.tenant,b.brand,'SUPPORT',?,?,CASE WHEN b.ai_enabled AND ? THEN 'AI' ELSE 'WAITING' END,?,?
+SELECT ?,b.tenant,b.brand,'SUPPORT',?,?,'AI',?,?
 FROM im_brand b WHERE b.tenant=? AND b.brand=?
 ON DUPLICATE KEY UPDATE active_key=im_session.active_key
 """,
                     id(),
                     actor.id(),
                     key,
-                    aiEnabled,
                     locale,
                     now(),
                     actor.tenant(),
@@ -245,6 +244,52 @@ AND (updated_at<? OR (updated_at=? AND id<?)) ORDER BY updated_at DESC,id DESC L
                         + " DESC,id DESC LIMIT 50",
                 SESSION,
                 args.toArray());
+    }
+
+    // Only queues created automatically by older releases may be resumed on customer activity.
+    private Session resumeAutomaticQueue(Actor actor, Session current) {
+        if (actor.staff() || !automaticQueue(current)) return current;
+        Session locked = load(actor.tenant(), current.id(), true);
+        if (automaticQueue(locked)) {
+            change(locked, "AI", null, "AI_RESUMED", "system");
+            return load(actor.tenant(), current.id(), false);
+        }
+        return locked;
+    }
+
+    private boolean automaticQueue(Session s) {
+        return s.state().equals("WAITING")
+                && (s.reason() == null
+                        || java.util.Set.of(
+                                        "NO_KNOWLEDGE",
+                                        "AI_UNAVAILABLE",
+                                        "AI_DISABLED",
+                                        "AI_BUSY",
+                                        "ATTACHMENT_REVIEW")
+                                .contains(s.reason()));
+    }
+
+    static boolean requestsHuman(String message) {
+        String clean =
+                message.strip().toLowerCase(java.util.Locale.ROOT).replaceAll("[。.!！?？]+$", "");
+        return HUMAN_REQUESTS.contains(clean)
+                || clean.matches("(我要|我想要|我需要)(一位|一个|一個)?(人工|真人)(客服|坐席|服务|服務)?")
+                || clean.matches(
+                        "(请|請|麻烦|麻煩|我要|我想|我需要|帮我|幫我)*(转接|轉接|转|轉|联系|聯繫|找|接入)(一下|一位|个|個)?(人工|真人)(客服|坐席|服务|服務)?(谢谢|謝謝|吗|嗎)?")
+                || clean.matches(
+                        "(please )?(connect me to|transfer me to|i (want|need) to (speak|talk) to)"
+                            + " (a |an )?(human|person|live agent|human agent)");
+    }
+
+    void unavailable(Session s) {
+        append(
+                s,
+                "system",
+                "SYSTEM",
+                id(),
+                s.language().startsWith("zh")
+                        ? "AI 暂时无法回答，请稍后再发一次，或点击「转人工」。"
+                        : "AI is temporarily unavailable. Please try again or request a person.");
     }
 
     void checkRead(Actor actor, Session s) {
@@ -417,6 +462,7 @@ ORDER BY m.seq LIMIT 100
         if (s.kind().equals("DIRECT"))
             require(!blocked(actor.tenant(), s.customer(), s.peer()), 403, "CONTACT_BLOCKED");
         identity.limit("send:" + actor.tenant() + ":" + actor.id(), 60);
+        s = resumeAutomaticQueue(actor, s);
         Message m = append(s, actor.id(), actor.staff() ? "AGENT" : "USER", clientId, body);
         if (upload != null) {
             Attachment file = upload.info();
@@ -431,24 +477,27 @@ ORDER BY m.seq LIMIT 100
                     file.size(),
                     upload.digest(),
                     upload.bytes());
-            if (s.state().equals("AI"))
-                change(
-                        load(actor.tenant(), s.id(), false),
-                        "WAITING",
-                        null,
-                        "ATTACHMENT_REVIEW",
-                        actor.id());
-            return new Message(m.seq(), m.author(), m.kind(), m.body(), m.createdAt(), file);
+            m = new Message(m.seq(), m.author(), m.kind(), m.body(), m.createdAt(), file);
         }
         if (s.state().equals("AI") && !actor.staff()) {
-            if (HUMAN_REQUESTS.contains(body.toLowerCase(java.util.Locale.ROOT)))
+            if (requestsHuman(body))
                 change(
                         load(actor.tenant(), s.id(), false),
                         "WAITING",
                         null,
                         "USER_REQUEST",
                         actor.id());
-            else if (aiEnabled(actor.tenant(), s.brand())) {
+            else if (upload != null && body.isBlank()) {
+                append(
+                        load(actor.tenant(), s.id(), false),
+                        "ai",
+                        "AI",
+                        "attachment_" + m.seq(),
+                        s.language().startsWith("zh")
+                                ? "已收到附件，请用文字说明需要我帮您解决什么问题。"
+                                : "Attachment received. What would you like help with? Please"
+                                      + " describe it in a message.");
+            } else if (aiEnabled(actor.tenant(), s.brand())) {
                 var exact = knowledge.exact(actor.tenant(), s.brand(), s.language(), body);
                 if (exact.isPresent()) {
                     Faq faq = exact.get();
@@ -463,12 +512,7 @@ ORDER BY m.seq LIMIT 100
                     enqueue(s, "AI", m.seq());
                 }
             } else {
-                change(
-                        load(actor.tenant(), s.id(), false),
-                        "WAITING",
-                        null,
-                        "AI_DISABLED",
-                        "system");
+                unavailable(load(actor.tenant(), s.id(), false));
             }
         }
         return m;
@@ -482,7 +526,7 @@ ORDER BY m.seq LIMIT 100
         return db
                 .query(
                         "SELECT filename,media_type,content FROM im_attachment WHERE session_id=?"
-                            + " AND seq=?",
+                                + " AND seq=?",
                         (r, i) -> new Download(r.getString(1), r.getString(2), r.getBytes(3)),
                         sessionId,
                         seq)
@@ -513,7 +557,7 @@ ORDER BY m.seq LIMIT 100
         return new Message(seq, author, kind, body, time);
     }
 
-    private void enqueue(Session s, String kind, long seq) {
+    void enqueue(Session s, String kind, long seq) {
         db.update(
                 "INSERT INTO im_work(id,session_id,kind,seq,version,available_at)"
                         + " VALUES(?,?,?,?,?,?)",
@@ -544,9 +588,7 @@ ORDER BY m.seq LIMIT 100
             }
             case "claim" -> {
                 require(
-                        actor.staff()
-                                && (s.state().equals("WAITING")
-                                        || actor.supervisor() && s.state().equals("AI")),
+                        actor.staff() && s.state().equals("WAITING") && !automaticQueue(s),
                         409,
                         "CLAIM_UNAVAILABLE");
                 change(s, "HUMAN", actor.id(), "CLAIMED", actor.id());
@@ -616,15 +658,6 @@ ORDER BY m.seq LIMIT 100
                 brand,
                 enabled,
                 enabled);
-        if (!enabled) {
-            for (Session s :
-                    db.query(
-                            "SELECT * FROM im_session WHERE tenant=? AND brand=? AND state='AI' FOR"
-                                    + " UPDATE",
-                            SESSION,
-                            staff.tenant(),
-                            brand)) change(s, "WAITING", null, "AI_DISABLED", "system");
-        }
     }
 
     public void grantQueue(Actor staff, String brand, String userId, boolean grant) {

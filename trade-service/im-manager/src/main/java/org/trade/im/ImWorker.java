@@ -172,51 +172,47 @@ ORDER BY available_at,id LIMIT ? FOR UPDATE SKIP LOCKED
                         (r, i) -> new Question(r.getString(1), r.getLong(2)),
                         s.id(),
                         w.seq());
-        Optional<Faq> selected = Optional.empty();
-        String reason = "NO_KNOWLEDGE";
-        if (now() - question.createdAt() >= queueWaitMillis) {
-            reason = "AI_BUSY";
-        } else {
+        KnowledgeService.Reply answer = null;
+        if (now() - question.createdAt() < queueWaitMillis
+                && sessions.aiEnabled(tenant, s.brand())) {
             try {
-                selected = knowledge.answer(tenant, s.brand(), s.language(), question.body());
-            } catch (Exception e) {
-                if (e instanceof InterruptedException) {
-                    Thread.currentThread().interrupt();
-                    return;
-                }
-                reason = "AI_UNAVAILABLE";
+                answer = knowledge.answer(tenant, s, w.seq(), question.body());
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+                return;
+            } catch (Exception failure) {
+                meters.counter("im.ai.answer.failed").increment();
+                log.warn("IM model reply unavailable ({})", failure.getClass().getSimpleName());
             }
         }
-        Faq faq = selected.orElse(null);
-        String handoff = reason;
-        if (faq == null) meters.counter("im.ai.handoff.candidate", "reason", handoff).increment();
+        KnowledgeService.Reply reply = answer;
         tx.executeWithoutResult(
                 status -> {
                     Session locked = sessions.load(tenant, s.id(), true);
                     if (done(w) != 1 || !current(locked, w)) return;
-                    if (!sessions.aiEnabled(tenant, s.brand()))
-                        sessions.change(locked, "WAITING", null, "AI_DISABLED", "system");
-                    else if (faq == null)
-                        sessions.change(locked, "WAITING", null, handoff, "system");
-                    else {
-                        Integer valid =
-                                db.queryForObject(
-                                        "SELECT count(*) FROM im_faq WHERE tenant=? AND id=? AND"
-                                                + " revision=? AND published=TRUE",
-                                        Integer.class,
-                                        tenant,
-                                        faq.id(),
-                                        faq.revision());
-                        if (valid == null || valid == 0)
-                            sessions.change(locked, "WAITING", null, "NO_KNOWLEDGE", "system");
-                        else
-                            sessions.append(
-                                    locked,
-                                    "ai",
-                                    "AI",
-                                    faq.id() + "_" + faq.revision() + "_" + w.seq(),
-                                    faq.answer());
+                    if (reply == null || !sessions.aiEnabled(tenant, s.brand())) {
+                        sessions.unavailable(locked);
+                        return;
                     }
+                    Faq faq = reply.faq();
+                    if (faq != null
+                            && db.queryForObject(
+                                            "SELECT count(*) FROM im_faq WHERE tenant=? AND id=?"
+                                                + " AND revision=? AND published=TRUE",
+                                            Integer.class,
+                                            tenant,
+                                            faq.id(),
+                                            faq.revision())
+                                    == 0) {
+                        // Re-evaluate against the updated catalog with a fresh lease.
+                        sessions.enqueue(locked, "AI", w.seq());
+                        return;
+                    }
+                    String source =
+                            faq == null
+                                    ? "model_" + w.seq()
+                                    : faq.id() + "_" + faq.revision() + "_" + w.seq();
+                    sessions.append(locked, "ai", "AI", source, reply.text());
                 });
     }
 
@@ -305,7 +301,7 @@ ORDER BY available_at,id LIMIT ? FOR UPDATE SKIP LOCKED
 
     // Runs independently of blocked model calls. The CAS on available_at protects live leases.
     @Scheduled(fixedDelay = 2000)
-    public void handoffOverdue() {
+    public void expireOverdue() {
         long cutoff = now() - queueWaitMillis;
         var overdue =
                 db.query(
@@ -331,7 +327,7 @@ ORDER BY available_at,id LIMIT ? FOR UPDATE SKIP LOCKED
                                                 cutoff)
                                         == 1
                                 && current(s, w)) {
-                            sessions.change(s, "WAITING", null, "AI_BUSY", "system");
+                            sessions.unavailable(s);
                             meters.counter("im.ai.queue.timeout").increment();
                         }
                     });

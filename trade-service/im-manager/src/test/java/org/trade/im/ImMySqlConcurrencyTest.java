@@ -114,11 +114,11 @@ class ImMySqlConcurrencyTest {
             KnowledgeService slow =
                     new KnowledgeService(db, new ObjectMapper(), "", "") {
                         @Override
-                        Optional<Faq> answer(String t, String b, String language, String input)
+                        Reply answer(String t, Session session, long seq, String input)
                                 throws Exception {
                             started.countDown();
                             if (!release.await(15, TimeUnit.SECONDS)) throw new TimeoutException();
-                            return super.answer(t, b, language, input);
+                            return super.answer(t, session, seq, input);
                         }
                     };
             nodeA = node(slow);
@@ -148,7 +148,7 @@ class ImMySqlConcurrencyTest {
     }
 
     @Test
-    void disablingBrandDuringConcurrentOpenLeavesOnlyWaitingConversations() throws Exception {
+    void disablingBrandDuringConcurrentOpenDoesNotRequestHumanReception() throws Exception {
         Actor admin = new Actor(tenant, "u:9", true, true);
         commit(
                 () -> {
@@ -181,7 +181,7 @@ class ImMySqlConcurrencyTest {
                     40,
                     db.queryForObject(
                             "SELECT COUNT(*) FROM im_session WHERE tenant=? AND brand='north' AND"
-                                    + " state='WAITING'",
+                                    + " state='AI'",
                             Integer.class,
                             tenant));
         } finally {

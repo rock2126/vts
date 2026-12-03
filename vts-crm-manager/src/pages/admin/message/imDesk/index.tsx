@@ -248,7 +248,7 @@ export default function ImDesk() {
           {faqs.map((f) => (
             <details key={f.id}>
               <summary>
-                {f.brand} · {f.language} · {f.question} {!f.published && (zh ? '（已停用）' : '(inactive)')}
+                {f.brand} · {f.language} · {f.question} {!f.published && (zh ? '（未发布）' : '(unpublished)')}
               </summary>
               <p>{f.answer}</p>
               {agent?.supervisor && (

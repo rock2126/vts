@@ -123,3 +123,9 @@ CREATE TABLE IF NOT EXISTS im_transcript (
   PRIMARY KEY (session_id,seq),
   FOREIGN KEY (session_id,seq) REFERENCES im_attachment(session_id,seq) ON DELETE CASCADE
 );
+
+-- Tracks bounded, retryable extraction from closed support transcripts.
+CREATE TABLE IF NOT EXISTS im_knowledge_history (
+  session_id CHAR(36) PRIMARY KEY,
+  after_seq BIGINT NOT NULL
+);
