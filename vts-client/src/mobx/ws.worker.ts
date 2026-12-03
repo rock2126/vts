@@ -326,6 +326,9 @@ function handleMessageCallback(d: any) {
           syncCalcData()
         }
         break
+      case MessageType.p2p:
+        if (data.extData?.event === 'im.updated') sendMessage({ type: 'IM_UPDATED', data: {} })
+        break
       case MessageType.notice:
         // console.log('消息通知', data)
         sendMessage({

@@ -1,0 +1,27 @@
+server:
+  port: 6012
+  shutdown: graceful
+spring:
+  datasource:
+    dynamic:
+      druid:
+        max-active: ${IM_DB_POOL_SIZE:32}
+        max-wait: 5000
+  sql:
+    init:
+      mode: ${IM_SCHEMA_INIT:always}
+      schema-locations: classpath:db/im-schema.sql
+      data-locations: classpath:db/im-menu.sql,classpath:db/im-faq.sql
+im:
+  sites: ${IM_SITES:}
+  ai-max-wait: ${IM_AI_MAX_WAIT:60s}
+  ai-workers: ${IM_AI_WORKERS:4}
+  ai-enabled: ${IM_AI_ENABLED:true}
+  model-url: ${IM_MODEL_URL:}
+  model: ${IM_MODEL:}
+  guest-tenant: ${IM_GUEST_TENANT:000000}
+spring.task.scheduling.pool.size: 4
+spring.lifecycle.timeout-per-shutdown-phase: 20s
+blade.log.request.enabled: false
+blade.mybatis-plus.sql-log: false
+logging.level.org.springblade.core.mp.plugins.SqlLogInterceptor: WARN

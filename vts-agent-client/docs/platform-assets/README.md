@@ -39,9 +39,7 @@
   // 隐藏账户重命名功能 (选填)
   "HIDE_ACCOUNT_RENAME": false,
   // 开启H5调试模式 (选填)
-  "DEBUG": false,
-  // salesmartly客服配置l地址 (选填) https://www.salesmartly.com/
-  "salesmartlyJSUrl": "https://plugin-code.salesmartly.com/js/project_247867_254558_1739880055.js"
+  "DEBUG": false
 }
 ```
 

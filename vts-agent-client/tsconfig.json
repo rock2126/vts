@@ -17,6 +17,7 @@
     "allowSyntheticDefaultImports": true,
 
     "paths": {
+      "tslib": ["./node_modules/tslib"],
       "react": ["./node_modules/@types/react"],
       "@/*": ["./src/*"],
       "@@/*": ["./src/.umi/*"],

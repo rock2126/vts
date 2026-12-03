@@ -389,6 +389,47 @@ services:
     restart: always
     network_mode: "host"
 
+  im-manager: &im-manager-service
+    <<: *database-ready
+    image: "${IMAGE_REGISTRY:-vts}/im-manager:${IMAGE_VERSION:-4.7.0.RELEASE}"
+    hostname: "im-manager"
+    container_name: "im-manager"
+    environment: &im-manager-env
+      IM_MODEL_URL: "${IM_MODEL_URL:-}"
+      IM_MODEL: "${IM_MODEL:-}"
+      IM_DB_POOL_SIZE: "${IM_DB_POOL_SIZE:-32}"
+      IM_AI_MAX_WAIT: "${IM_AI_MAX_WAIT:-60s}"
+      IM_AI_WORKERS: "${IM_AI_WORKERS:-4}"
+      IM_AI_ENABLED: "${IM_AI_ENABLED:-true}"
+      IM_SCHEMA_INIT: "${IM_SCHEMA_INIT:-never}"
+      IM_SITES: "${IM_SITES:-}"
+      IM_GUEST_TENANT: "${IM_GUEST_TENANT:-000000}"
+      TZ: Asia/Shanghai
+    command:
+      - --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
+      - --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
+      - --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
+      - --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./logs/im-manager:/logs
+    stop_grace_period: 45s
+    restart: always
+    network_mode: "host"
+
+  im-manager-replica:
+    <<: *im-manager-service
+    profiles: ["im-ha"]
+    hostname: "im-manager-replica"
+    container_name: "im-manager-replica"
+    environment:
+      <<: *im-manager-env
+      SERVER_PORT: "${IM_REPLICA_PORT:-6013}"
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./logs/im-manager-replica:/logs
+
   trade-activity:
     <<: *database-ready
     image: "${IMAGE_REGISTRY:-vts}/trade-activity:${IMAGE_VERSION:-4.7.0.RELEASE}"

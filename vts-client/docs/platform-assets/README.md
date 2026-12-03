@@ -37,13 +37,11 @@
   // 隐藏账户重命名功能 (选填)
   "HIDE_ACCOUNT_RENAME": false,
   // 开启H5调试模式 (选填)
-  "DEBUG": false,
-  // salesmartly客服配置l地址 (选填) https://www.salesmartly.com/
-  "salesmartlyJSUrl": "https://plugin-code.salesmartly.com/js/project_247867_254558_1739880055.js"
+  "DEBUG": false
 }
 ```
 
-2. 修改h5 pwa桌面应用配置`platform/manifest.json`
+2. 修改 h5 pwa 桌面应用配置`platform/manifest.json`
 
 ```json
 // 应用名称
@@ -59,4 +57,4 @@
   - `icon-384x384.png`
   - `icon-512x512.png`
 - `platform/img` 按图片格式和大小替换图片即可
-- `platform/favicon.ico` 网站ico图标
+- `platform/favicon.ico` 网站 ico 图标

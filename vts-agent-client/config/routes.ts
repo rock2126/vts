@@ -59,6 +59,7 @@
 */
 
 export default [
+  { path: '/:lng/support', layout: false, component: './support' },
   // web端路由
   {
     path: '/'
@@ -140,11 +141,6 @@ export default [
         path: '/:lng/user/reset',
         component: './user/resetPw',
         hideInMenu: true
-      },
-      {
-        path: '/:lng/user/smart-kefu',
-        component: './webapp/pages/SalesmartKefu',
-        hideInMenu: true
       }
     ]
   },
@@ -168,7 +164,6 @@ export default [
       }
     ]
   },
-  // salesmartly客服
 
   // ======================== 移动端页面路由 end ======================
   {

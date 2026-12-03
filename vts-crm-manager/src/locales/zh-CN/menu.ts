@@ -1,4 +1,5 @@
 export default {
+  'menu.msg.im-desk': '客服工作台',
   'logs.filter.operation': '操作内容',
   'logs.filter.operationPlaceholder': '输入操作内容，如入金、编辑客户',
   'logs.filter.customer': '客户 UID',

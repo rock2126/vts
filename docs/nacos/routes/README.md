@@ -2,7 +2,7 @@
 
 ## 路由配置说明
 
-所有路由的 `filters` 均为空数组 `[]`。
+普通服务的 `filters` 为空。`im-manager` 配置 `PreserveHostHeader`，用于按站点域名识别访客租户和品牌。
 
 路径剥离（Strip Prefix）由网关全局过滤器 `RequestFilter`（order=-1000）统一处理，
 会自动去掉请求路径的第一段（即服务名，如 `/trade-operation`），**不需要在路由级别重复配置 StripPrefix**。

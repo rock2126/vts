@@ -39,6 +39,7 @@ export type MenuCodes =
   | 'msg'
   | 'msg:sms'
   | 'msg:email'
+  | 'msg:im-desk'
   | 'msg:station-msg'
 
 type IProps = {

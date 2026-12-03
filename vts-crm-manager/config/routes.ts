@@ -455,6 +455,13 @@ export default [
         code: 'msg:email:edit-channel' // 需要与后台配置的菜单编号code一致
       },
       {
+        path: '/:lng/msg/im-desk',
+        component: './admin/message/imDesk',
+        name: 'im-desk',
+        access: 'canAdmin',
+        code: 'msg:im-desk'
+      },
+      {
         path: '/:lng/msg/station-msg',
         component: './admin/message/stationMessage',
         name: 'station-msg',

@@ -1,0 +1,226 @@
+package org.trade.im;
+
+import static org.trade.im.ImTypes.*;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.stereotype.Service;
+
+import java.net.URI;
+import java.net.http.*;
+import java.time.Duration;
+import java.util.*;
+
+@Service
+class KnowledgeService {
+    private final JdbcTemplate db;
+    private final ObjectMapper json;
+    private final HttpClient http =
+            HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
+    private final String url;
+    private final String model;
+    static final RowMapper<Faq> FAQ =
+            (r, i) ->
+                    new Faq(
+                            r.getString("id"),
+                            r.getString("language"),
+                            r.getString("question"),
+                            r.getString("answer"),
+                            r.getInt("revision"),
+                            r.getBoolean("published"),
+                            r.getString("brand"));
+
+    KnowledgeService(
+            JdbcTemplate db,
+            ObjectMapper json,
+            @Value("${im.model-url:}") String url,
+            @Value("${im.model:}") String model) {
+        this.db = db;
+        this.json = json;
+        this.url = url;
+        this.model = model;
+    }
+
+    List<String> questions(String tenant, String brand, String language) {
+        return db.queryForList(
+                "SELECT question FROM im_faq WHERE tenant=? AND brand=? AND language=? AND"
+                        + " published=TRUE ORDER BY question LIMIT 4",
+                String.class,
+                tenant,
+                brand,
+                language);
+    }
+
+    List<Faq> list(Actor actor) {
+        require(actor.staff(), 403, "DESK_FORBIDDEN");
+        if (actor.supervisor())
+            return db.query(
+                    "SELECT * FROM im_faq WHERE tenant=? ORDER BY language,question",
+                    FAQ,
+                    actor.tenant());
+        return db.query(
+                """
+SELECT f.* FROM im_faq f WHERE f.tenant=? AND f.published=TRUE AND
+(f.brand='default' OR EXISTS (SELECT 1 FROM im_queue_agent q WHERE q.tenant=f.tenant AND q.brand=f.brand AND q.actor=?))
+ORDER BY language,question
+""",
+                FAQ,
+                actor.tenant(),
+                actor.id());
+    }
+
+    void save(Actor actor, Faq faq) {
+        require(actor.supervisor(), 403, "SUPERVISOR_REQUIRED");
+        String q = text(faq.question(), 255),
+                a = text(faq.answer(), 4000),
+                lang = language(faq.language());
+        String brand = faq.brand() == null ? "default" : faq.brand();
+        require(brand.matches("[a-zA-Z0-9_-]{1,32}"), 400, "INVALID_BRAND");
+        if (faq.id() == null || faq.id().isEmpty()) {
+            db.update(
+                    "INSERT INTO im_faq(id,tenant,brand,language,question,answer,published)"
+                            + " VALUES(?,?,?,?,?,?,?)",
+                    id(),
+                    actor.tenant(),
+                    brand,
+                    lang,
+                    q,
+                    a,
+                    faq.published());
+        } else {
+            require(
+                    db.update(
+                                    """
+UPDATE im_faq SET brand=?,language=?,question=?,answer=?,published=?,revision=revision+1
+WHERE tenant=? AND id=? AND revision=?
+""",
+                                    brand,
+                                    lang,
+                                    q,
+                                    a,
+                                    faq.published(),
+                                    actor.tenant(),
+                                    faq.id(),
+                                    faq.revision())
+                            == 1,
+                    409,
+                    "STATE_CHANGED");
+        }
+    }
+
+    Optional<Faq> exact(String tenant, String brand, String language, String input) {
+        return db
+                .query(
+                        "SELECT * FROM im_faq WHERE tenant=? AND brand=? AND language=? AND"
+                                + " published=TRUE AND question=? ORDER BY id LIMIT 1",
+                        FAQ,
+                        tenant,
+                        brand,
+                        language,
+                        input)
+                .stream()
+                .findFirst();
+    }
+
+    Optional<Faq> answer(String tenant, String brand, String language, String input)
+            throws Exception {
+        Optional<Faq> exact = exact(tenant, brand, language, input);
+        if (exact.isPresent()) return exact;
+        List<Faq> choices =
+                db.query(
+                        """
+SELECT * FROM im_faq WHERE tenant=? AND brand=? AND language=? AND published=TRUE ORDER BY question,id LIMIT 100
+""",
+                        FAQ,
+                        tenant,
+                        brand,
+                        language);
+        for (Faq faq : choices)
+            if (normalize(faq.question()).equals(normalize(input))) return Optional.of(faq);
+        if (choices.isEmpty()) return Optional.empty();
+        if (url.isBlank() || model.isBlank()) return nearest(choices, input);
+        var catalog =
+                choices.stream().map(f -> Map.of("id", f.id(), "question", f.question())).toList();
+        // The model selects a published answer. Its free text never becomes a customer message.
+        String prompt =
+                "Select the FAQ answering the visitor's general question. For personal account"
+                        + " issues, complaints, human requests or uncertainty return an empty id."
+                        + " Return JSON with one string field id.";
+        String scrubbed =
+                input.replaceAll("[^\\s@]+@[^\\s@]+", "[email]")
+                        .replaceAll("\\d{4,}", "[number]")
+                        .replaceAll("(?i)https?://\\S+", "[link]");
+        var payload =
+                Map.of(
+                        "model",
+                        model,
+                        "stream",
+                        false,
+                        "format",
+                        "json",
+                        "messages",
+                        List.of(
+                                Map.of("role", "system", "content", prompt),
+                                Map.of(
+                                        "role",
+                                        "user",
+                                        "content",
+                                        json.writeValueAsString(
+                                                Map.of(
+                                                        "question",
+                                                        scrubbed,
+                                                        "catalog",
+                                                        catalog)))));
+        HttpRequest req =
+                HttpRequest.newBuilder(URI.create(url))
+                        .timeout(Duration.ofSeconds(12))
+                        .header("Content-Type", "application/json")
+                        .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(payload)))
+                        .build();
+        var response = http.send(req, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() != 200) throw new IllegalStateException("model unavailable");
+        JsonNode reply =
+                json.readTree(
+                        json.readTree(response.body()).path("message").path("content").asText());
+        String selected = reply == null ? "" : reply.path("id").asText("");
+        return choices.stream().filter(f -> f.id().equals(selected)).findFirst();
+    }
+
+    // Conservative fallback for deployments without a model server. Similar questions
+    // with competing answers go to the queue so the visitor can clarify with a person.
+    static Optional<Faq> nearest(List<Faq> choices, String input) {
+        Set<String> query = grams(input);
+        if (query.size() < 4) return Optional.empty();
+        Faq best = null;
+        double first = 0, second = 0;
+        for (Faq faq : choices) {
+            Set<String> candidate = grams(faq.question());
+            long matches = query.stream().filter(candidate::contains).count();
+            double score = 2.0 * matches / (query.size() + candidate.size());
+            if (score > first) {
+                second = first;
+                first = score;
+                best = faq;
+            } else second = Math.max(second, score);
+        }
+        return first >= 0.72 && first - second >= 0.12
+                ? Optional.ofNullable(best)
+                : Optional.empty();
+    }
+
+    private static Set<String> grams(String value) {
+        String clean = normalize(value);
+        Set<String> grams = new HashSet<>();
+        for (int start = 0; start + 2 <= clean.length(); start++)
+            grams.add(clean.substring(start, start + 2));
+        return grams;
+    }
+
+    private static String normalize(String text) {
+        return text.strip().toLowerCase(Locale.ROOT).replaceAll("[\\s?？。.!！]+", "");
+    }
+}

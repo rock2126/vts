@@ -87,3 +87,8 @@ check_schema
 if [ "${VTS_APPLY_SMS_PROVIDER_MIGRATION:-0}" = 1 ]; then
   run_mysql < "$HERE/migrations/20261203-sms-providers.sql"
 fi
+
+# Apply IM schema before services start, using the deployment account.
+for script in im-schema im-menu im-faq; do
+  run_mysql bladex < "$HERE/migrations/im-manager/$script.sql"
+done

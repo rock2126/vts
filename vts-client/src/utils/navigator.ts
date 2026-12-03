@@ -27,6 +27,8 @@ export const onLogout = async (noRequestLogout?: boolean) => {
 
   const userInfo = await STORAGE_GET_USER_INFO()
   const userType = userInfo?.userInfo?.userType
+  window.dispatchEvent(new Event('im.logout'))
+  sessionStorage.removeItem('vts.im.guest.v1')
   STORAGE_REMOVE_TOKEN()
   STORAGE_REMOVE_USER_INFO()
   STORAGE_SET_CONF_INFO('', 'currentAccountInfo') // 重置当前选择的账户
@@ -64,11 +66,8 @@ export const goLogin = () => {
 }
 
 export const goKefu = () => {
-  if (isPCByWidth()) {
-    window.ssq?.push?.('chatOpen')
-  } else {
-    push('/app/smart-kefu')
-  }
+  if (isPCByWidth()) window.dispatchEvent(new Event('im.open'))
+  else push('/support')
 }
 
 /**

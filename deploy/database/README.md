@@ -26,6 +26,8 @@ v10 既有库升级到 v11 时，在 `bladex` 中执行 [LP 回报投递表 DDL]
 
 开发、测试和生产 Compose 已接入同一入口。`docs/sql/mysql/20-vts-seed.sh` 与原 `mysql-init/20-vts-seed.sh` 仅作兼容转发。生产使用外部 MySQL 8.0，由一次性 `database-init` 客户端任务先完成 SQL；19 个应用依赖该任务成功完成后才启动，不新增生产 MySQL 服务。
 
+IM 的表、客服工作台菜单和默认知识条目由部署入口在基线检查通过后幂等加载。SQL 位于 [IM 增量目录](migrations/im-manager)，同一组脚本也随服务 JAR 打包。
+
 ## 生产 Compose
 
 数据库地址必须与生产 Nacos 数据源指向同一实例。通过部署环境注入 `VTS_DB_HOST`、`VTS_DB_USER`、`VTS_DB_PASSWORD`；可选参数和私密种子参数见 `../docker-compose/.env.database.prod.example`。密码不写进 Compose。TCP 默认要求 TLS，可通过 `VTS_DB_SSL_MODE` 配置目标服务器支持的模式。

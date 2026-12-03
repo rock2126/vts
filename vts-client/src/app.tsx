@@ -1,4 +1,5 @@
 import { Provider } from '@/context'
+import { SupportOverlay } from '@/im/ChatWindow'
 import { pcCssVars } from '@/theme/theme.config'
 import { Settings as LayoutSettings } from '@ant-design/pro-components'
 import { history, Link, Navigate, RunTimeLayoutConfig, useLocation, useModel } from '@umijs/max'
@@ -24,7 +25,6 @@ import { mobileCssVars } from './pages/webapp/theme/colors'
 import { handleJumpMobile } from './pages/webapp/utils/navigator'
 import { errorConfig } from './requestErrorConfig'
 import { isPC } from './utils'
-import { seriesLoadScripts } from './utils/loadScript'
 import { getBrowerLng, getPathname, getPathnameLng, replacePathnameLng } from './utils/navigator'
 import { STORAGE_GET_TOKEN } from './utils/storage'
 
@@ -332,13 +332,6 @@ export function onRouteChange({ location, clientRoutes, routes, action, basename
 export const rootContainer = (container: JSX.Element) => {
   const ENV = getEnv()
 
-  // 必须等待执行完成脚本后，调用回调函数
-  ENV?.salesmartlyJSUrl &&
-    seriesLoadScripts([ENV?.salesmartlyJSUrl], () => {
-      // 设置聊天插件图标隐藏，可配合打开窗口api实现自定义图标
-      window.__ssc.setting = { hideIcon: true }
-    })
-
   return React.createElement(
     () => (
       <>
@@ -357,7 +350,12 @@ export const rootContainer = (container: JSX.Element) => {
           <meta name="application-name" content={ENV?.name} />
           <meta name="apple-mobile-web-app-title" content={ENV?.name} />
         </Helmet>
-        <Provider>{container}</Provider>
+        <Provider>
+          <>
+            {container}
+            <SupportOverlay />
+          </>
+        </Provider>
         {/* 快速调试组件
           按住 option + 单击，就会直接打开它的对应的组件的源码。
           如果按住 option + 右键单击，可以看到它的所有父级组件，然后选择一个组件打

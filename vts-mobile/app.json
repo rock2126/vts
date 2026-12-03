@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "VTS",
+    "slug": "vts-mobile",
+    "version": "1.0.0",
+    "scheme": "vtsmobile",
+    "platforms": ["ios", "android"],
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "ios": { "bundleIdentifier": "com.vts.client.mobile", "supportsTablet": true },
+    "android": { "package": "com.vts.client.mobile" },
+    "plugins": ["expo-secure-store"]
+  }
+}

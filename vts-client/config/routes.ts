@@ -59,6 +59,7 @@
 */
 
 export default [
+  { path: '/:lng/support', layout: false, component: './support' },
   // web端路由
   {
     path: '/',
@@ -503,13 +504,6 @@ export default [
       {
         path: '/:lng/app/wallet-address',
         component: './webapp/pages/UserCenter/WalletAddress'
-      },
-      // salesmartly客服
-      {
-        path: '/:lng/app/smart-kefu',
-        access: 'canAdmin', // 权限配置
-        component: './webapp/pages/SalesmartKefu',
-        hideInMenu: true
       },
       {
         path: '/:lng/app/test',

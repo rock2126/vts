@@ -1,4 +1,5 @@
 export default {
+  'menu.msg.im-desk': 'Support desk',
   'logs.filter.operation': 'Operation',
   'logs.filter.operationPlaceholder': 'Search operations, e.g. deposit',
   'logs.filter.customer': 'Customer UID',

@@ -56,6 +56,7 @@ public class AuthProvider {
 		DEFAULT_SKIP_URL.add("/error/**");
 		DEFAULT_SKIP_URL.add("/assets/**");
 		// VTS 公开接口（无需鉴权）
+		DEFAULT_SKIP_URL.add("/im-manager/guest/**");
 		DEFAULT_SKIP_URL.add("/trade-crm/crmClient/public/**");
 		DEFAULT_SKIP_URL.add("/trade-crm/crmClient/register/**");
 		DEFAULT_SKIP_URL.add("/trade-crm/crmClient/validateCode/**");

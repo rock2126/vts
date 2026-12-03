@@ -140,6 +140,20 @@
     "uri": "lb://blade-email"
   },
   {
+    "id": "im-manager-route",
+    "order": 0,
+    "predicates": [
+      {
+        "name": "Path",
+        "args": {
+          "pattern": "/im-manager/**"
+        }
+      }
+    ],
+    "filters": [{"name": "PreserveHostHeader", "args": {}}],
+    "uri": "lb://im-manager"
+  },
+  {
     "id": "trade-crm-route",
     "order": 0,
     "predicates": [

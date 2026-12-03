@@ -71,6 +71,12 @@ jobs:
         working-directory: vts-client
         run: HUSKY=0 pnpm install --frozen-lockfile && pnpm run build:vts:prod
 
+      - name: Build agent frontend
+        working-directory: vts-agent-client
+        env:
+          VTS_SKIP_SENTRY_UPLOAD: '1'
+        run: HUSKY=0 pnpm install --frozen-lockfile && pnpm run build:vts:prod
+
       - name: Build CRM frontend
         working-directory: vts-crm-manager
         run: HUSKY=0 pnpm install --frozen-lockfile && node --test tests/*.test.cjs && pnpm run build:vts:prod
@@ -87,7 +93,7 @@ jobs:
         run: |
           set -eu
           # Frontend images copy the compiled dist directories only.
-          rm -rf -- vts-client/node_modules vts-crm-manager/node_modules
+          rm -rf -- vts-client/node_modules vts-crm-manager/node_modules vts-agent-client/node_modules
           pnpm store prune
           df -h .
 
@@ -110,11 +116,12 @@ jobs:
             build_image "$service" "blade-service/$service"
           done
 
-          for service in trade-core trade-crm trade-market trade-websocket trade-social trade-operation trade-payment trade-listener trade-activity trade-agent; do
+          for service in trade-core trade-crm trade-market trade-websocket trade-social trade-operation trade-payment trade-listener trade-activity trade-agent im-manager; do
             build_image "$service" "trade-service/$service"
           done
 
           build_image web-trade-system vts-client
+          build_image web-trade-agent vts-agent-client
           build_image web-trade-crm-manager vts-crm-manager
 
   deploy:
@@ -162,7 +169,7 @@ jobs:
             "docker login ghcr.io --username '$GHCR_USERNAME' --password-stdin"
           ssh "$DEPLOY_USER@$DEPLOY_HOST" "cd '$DEPLOY_DIR' && sh -se" <<'REMOTE'
           set -- --env-file .env
-          for config in .env.database.prod.local .env.email; do
+          for config in .env.database.prod.local .env.email .env.im; do
             if [ -f "$config" ]; then
               set -- "$@" --env-file "$config"
             fi

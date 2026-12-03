@@ -3,7 +3,7 @@
 
 .PHONY: all clean install compile test package help framework services datasource blade-services trade-services docker-build docker-push docker-pull-images \
 	gateway auth system license license-admin admin develop email log message resource swagger \
-	trade-core trade-market trade-payment trade-activity trade-agent trade-crm trade-social trade-listener trade-operation trade-websocket \
+	im-manager trade-core trade-market trade-payment trade-activity trade-agent trade-crm trade-social trade-listener trade-operation trade-websocket \
 	docker-gateway docker-auth docker-system docker-log docker-admin docker-email docker-message docker-resource docker-swagger \
 	deploy-gateway deploy-auth deploy-system deploy-log deploy-admin deploy-email deploy-message deploy-resource deploy-swagger deploy-blade-services \
 	docker-trade-core docker-trade-crm docker-trade-market docker-trade-websocket docker-trade-social docker-trade-operation docker-trade-payment docker-trade-listener \
@@ -64,7 +64,7 @@ help: ## 显示帮助信息
 	@echo "  deploy-trade-services  ← 全量部署所有 trade-service"
 	@echo ""
 	@echo "$(YELLOW)trade-service 单服务：$(NC)"
-	@echo "  trade-core / trade-market / trade-payment / trade-activity / trade-agent / trade-crm / trade-social / trade-listener / trade-operation / trade-websocket"
+	@echo "  im-manager / trade-core / trade-market / trade-payment / trade-activity / trade-agent / trade-crm / trade-social / trade-listener / trade-operation / trade-websocket"
 	@echo ""
 
 # ==================== 完整编译 ====================
@@ -388,15 +388,15 @@ deploy-crm-manager: docker-crm-manager ## 部署 vts-crm-manager（构建镜像+
 # ==================== Trade 服务全量部署 ====================
 deploy-trade-services: trade-services ## 编译所有 trade-service → 构建镜像 → 重建所有容器
 	@echo "$(YELLOW)>>> 构建 trade-service 所有镜像...$(NC)"
-	@for svc in trade-core trade-crm trade-market trade-websocket trade-social trade-operation trade-payment trade-listener; do \
+	@for svc in trade-core trade-crm trade-market trade-websocket trade-social trade-operation trade-payment trade-listener im-manager; do \
 		echo "  Building vts/$$svc:$(VERSION)..."; \
 		cd $(CURDIR)/trade-service/$$svc && docker build -t vts/$$svc:$(VERSION) . ; \
 	done
 	@echo "$(YELLOW)>>> 删除旧容器...$(NC)"
-	@docker rm -f trade-core trade-crm trade-market trade-websocket trade-social trade-operation trade-payment trade-listener 2>/dev/null || true
+	@docker rm -f trade-core trade-crm trade-market trade-websocket trade-social trade-operation trade-payment trade-listener im-manager 2>/dev/null || true
 	@echo "$(YELLOW)>>> 重建 trade-service 所有容器...$(NC)"
 	@$(DOCKER_COMPOSE) up -d --no-deps --force-recreate \
-		trade-core trade-crm trade-market trade-websocket trade-social trade-operation trade-payment trade-listener
+		trade-core trade-crm trade-market trade-websocket trade-social trade-operation trade-payment trade-listener im-manager
 	@echo "$(GREEN)✅ 所有 trade-service 部署完成$(NC)"
 
 # ==================== 快速编译（开发模式） ====================
@@ -488,6 +488,11 @@ trade-payment: ## 编译 trade-payment
 	@echo "$(YELLOW)>>> 编译 trade-payment...$(NC)"
 	@cd trade-service/trade-payment && $(MVN) clean package $(MVN_OPTS) -s ../../.mvn/settings.xml
 	@echo "$(GREEN)✅ trade-payment 编译完成$(NC)"
+
+im-manager: ## 编译 im-manager
+	@echo "$(YELLOW)>>> 编译 im-manager...$(NC)"
+	@cd trade-service/im-manager && $(MVN) clean package $(MVN_OPTS) -s ../../.mvn/settings.xml
+	@echo "$(GREEN)✅ im-manager 编译完成$(NC)"
 
 trade-activity: ## 编译 trade-activity
 	@echo "$(YELLOW)>>> 编译 trade-activity...$(NC)"

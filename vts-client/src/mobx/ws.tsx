@@ -188,6 +188,9 @@ class WSStore {
         // 更新交易信息
         this.receiveTradeMessage(data)
         break
+      case 'IM_UPDATED':
+        window.dispatchEvent(new Event('im.updated'))
+        break
       case 'MESSAGE_RES':
         // 派发一个消息事件
         mitt.emit('ws-message-popup', data as MessagePopupInfo)

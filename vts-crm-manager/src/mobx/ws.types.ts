@@ -23,6 +23,7 @@ export type WorkerType =
   /**返回交易数据 */
   | 'TRADE_RES'
   /**返回消息通知数据 */
+  | 'IM_UPDATED'
   | 'MESSAGE_RES'
   /**定时同步worker线程计算的结果到主线程 */
   | 'SYNC_CALCA_RES'
@@ -52,6 +53,7 @@ export enum MessageType {
   trade = 'trade',
   /**消息 */
   notice = 'notice',
+  p2p = 'p2p',
   /** 需要响应的消息 */
   msg = 'msg'
 }

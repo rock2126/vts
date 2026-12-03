@@ -846,6 +846,46 @@ services:
       vts_dev_net:
         ipv4_address: 172.36.0.87
 
+  im-manager:
+    image: "${IMAGE_REGISTRY:-vts}/im-manager:${IMAGE_VERSION:-4.7.0.RELEASE}"
+    container_name: "im-manager"
+    hostname: "im-manager"
+    environment:
+      <<: *local-java
+      IM_MODEL_URL: "${IM_MODEL_URL:-}"
+      IM_MODEL: "${IM_MODEL:-}"
+      IM_DB_POOL_SIZE: "${IM_DB_POOL_SIZE:-32}"
+      IM_AI_MAX_WAIT: "${IM_AI_MAX_WAIT:-60s}"
+      IM_AI_WORKERS: "${IM_AI_WORKERS:-4}"
+      IM_AI_ENABLED: "${IM_AI_ENABLED:-true}"
+      IM_SCHEMA_INIT: "${IM_SCHEMA_INIT:-always}"
+      IM_SITES: "${IM_SITES:-}"
+      IM_GUEST_TENANT: "${IM_GUEST_TENANT:-000000}"
+      TZ: "Asia/Shanghai"
+      SPRING_PROFILES_ACTIVE: "dev"
+      SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_CONFIG_NAMESPACE: "vts-dev"
+      SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR: "vts-nacos:8848"
+      SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE: "vts-dev"
+    depends_on:
+      vts-nacos:
+        condition: service_healthy
+      vts-mysql:
+        condition: service_healthy
+      vts-redis:
+        condition: service_healthy
+      vts-rabbitmq:
+        condition: service_healthy
+    restart: always
+    volumes:
+      - ./logs/im-manager:/logs
+    expose:
+      - "6012"
+    ports:
+      - 6012:6012
+    networks:
+      - vts_dev_net
+
   trade-activity:
     image: "${IMAGE_REGISTRY:-vts}/trade-activity:${IMAGE_VERSION:-4.7.0.RELEASE}"
     container_name: "trade-activity"

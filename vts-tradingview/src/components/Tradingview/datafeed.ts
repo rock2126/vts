@@ -4,7 +4,7 @@ import mitt from '@/utils/mitt'
 import request from '@/utils/request'
 import { STORAGE_GET_TRADINGVIEW_RESOLUTION } from '@/utils/storage'
 
-import { type ChartCallbacks,ChartDatafeed } from '../../../../packages/chart-datafeed.mjs'
+import { type ChartCallbacks, ChartDatafeed } from '../../../../packages/chart-datafeed.mjs'
 import { symbolInfoArr } from './constant'
 
 async function loadSymbol(name: string) {

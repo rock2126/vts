@@ -17,6 +17,7 @@
     <description>交易业务模块</description>
 
     <modules>
+        <module>im-manager</module>
         <module>trade-core</module>
         <module>trade-listener</module>
         <module>trade-websocket</module>

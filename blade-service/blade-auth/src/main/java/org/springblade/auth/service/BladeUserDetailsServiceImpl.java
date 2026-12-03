@@ -35,6 +35,7 @@ import org.springblade.core.jwt.props.JwtProperties;
 import org.springblade.core.log.logger.BladeLogger;
 import org.springblade.core.redis.cache.BladeRedis;
 import org.springblade.core.tool.api.R;
+import org.springblade.core.tool.support.Kv;
 import org.springblade.core.tool.utils.*;
 import org.springblade.system.cache.ParamCache;
 import org.springblade.system.entity.Tenant;
@@ -177,7 +178,7 @@ public class BladeUserDetailsServiceImpl implements UserDetailsService {
 			delFailCount(tenantId, username, userType);
 			return new BladeUserDetails(userInfo.getId(),
 				tenantId, StringPool.EMPTY, userInfo.getUserName(), userInfo.getUserName(), null, null, null, Func.join(userInfo.getRoles()), Func.toStr(null, TokenUtil.DEFAULT_AVATAR),
-				username, AuthConstant.ENCRYPT + userInfo.getPassword(), userInfo.getDetail(), true, true, true, true,
+				username, AuthConstant.ENCRYPT + userInfo.getPassword(), Kv.create().setAll(userInfo.getDetail()).set("imPrincipal", "agent"), true, true, true, true,
 				AuthorityUtils.commaSeparatedStringToAuthorityList(Func.join(result.getData().getRoles())));
 		}
 		// 判断返回信息
@@ -240,7 +241,7 @@ public class BladeUserDetailsServiceImpl implements UserDetailsService {
 			}
 			return new BladeUserDetails(user.getId(),
 				user.getTenantId(), StringPool.EMPTY, user.getName(), user.getRealName(), user.getDeptId(), user.getPostId(), user.getRoleId(), Func.join(userInfo.getRoles()), Func.toStr(user.getAvatar(), TokenUtil.DEFAULT_AVATAR),
-				username, AuthConstant.ENCRYPT + user.getPassword(), userInfo.getDetail(), true, true, true, true,
+				username, AuthConstant.ENCRYPT + user.getPassword(), Kv.create().setAll(userInfo.getDetail()).set("imPrincipal", "user"), true, true, true, true,
 				AuthorityUtils.commaSeparatedStringToAuthorityList(Func.join(result.getData().getRoles())));
 		} else {
 			throw new UsernameNotFoundException(result.getMsg());
