@@ -22,7 +22,6 @@ import Footer from './comp/Footer'
 import BalanceEmptyModal from './comp/Modal/BalanceEmptyModal'
 import Sidebar from './comp/Sidebar'
 import TradeRecord from './comp/TradeRecord'
-import DepthPrice from './comp/Widget/DepthPrice'
 import Liquidation from './comp/Widget/Liquidation'
 
 export default observer(() => {
@@ -153,8 +152,6 @@ export default observer(() => {
           <Sidebar />
           {/* 中间区域 */}
           <Center />
-          {/* 深度报价 */}
-          <DepthPrice />
           {/* 买卖交易区 */}
           <BuyAndSell />
         </div>
