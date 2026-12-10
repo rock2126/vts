@@ -106,7 +106,10 @@ export type MenuIconName = (typeof menuPresentation)[keyof typeof menuPresentati
 const paths = Object.keys(menuPresentation).sort((a, b) => b.length - a.length)
 
 export const getMenuIconName = (pathname: string): MenuIconName => {
-  const path = pathname.split(/[?#]/)[0].replace(/^\/(?:zh-CN|zh-TW|en-US|:lng)(?=\/|$)/, '')
+  const path = pathname
+    .split(/[?#]/)[0]
+    .replace(/^\/(?:zh-CN|zh-TW|en-US|:lng)(?=\/|$)/, '')
+    .replace(/^\/workspace\/group(?=\/)/, '')
   const match = paths.find((route) => path === route || path.startsWith(`${route}/`))
   return match ? menuPresentation[match as keyof typeof menuPresentation] : 'DashboardOutlined'
 }

@@ -60,10 +60,15 @@ export const groupWorkspaceMenus = (menus: WorkspaceMenuItem[], lng: string): Me
       }
       if (!item.children) return [item]
       const nextChildren = extractStandalone(item.children)
-      if (nextChildren.length !== item.children.length && !nextChildren.some(firstMenuPath)) {
+      if (nextChildren.length === item.children.length) {
+        return [{ ...item, children: nextChildren }]
+      }
+      if (!nextChildren.some(firstMenuPath)) {
         return []
       }
-      return [{ ...item, children: nextChildren }]
+      // Avoid prefix-matching extracted standalone routes (e.g. /:lng/msg matching /:lng/msg/im-desk).
+      const groupPath = item.path ? item.path.replace(/^(\/[^/]+)\//, '$1/workspace/group/') : item.path
+      return [{ ...item, key: groupPath || item.key, path: groupPath, children: nextChildren }]
     })
 
   const groups = new Map<string, MenuDataItem[]>()

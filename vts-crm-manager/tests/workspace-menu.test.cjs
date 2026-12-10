@@ -67,6 +67,17 @@ test('every existing visible route belongs to a workspace without adding or drop
   const msgMenu = grouped.find((g) => g.name === 'system').children.find((r) => r.code === 'msg')
   assert.ok(msgMenu)
   assert.ok(!msgMenu.children.some((r) => r.code === 'msg:im-desk'))
+  assert.equal(getMenuIconName(msgMenu.path), 'MessageOutlined')
+
+  const { menuData } = transformRoute(grouped, true, ({ id }) => id, true)
+  const imDeskMatched = getMatchMenu('/zh-CN/msg/im-desk', menuData, true)
+  assert.deepEqual(
+    imDeskMatched.map((m) => m.key),
+    ['/zh-CN/msg/im-desk']
+  )
+  const emailMatched = getMatchMenu('/zh-CN/msg/email', menuData, true)
+  assert.ok(emailMatched.some((m) => m.key === '/zh-CN/workspace/system'))
+  assert.ok(emailMatched.some((m) => m.path === '/zh-CN/msg/email'))
 })
 
 test('keeps original locale IDs and does not mutate cached permission menus', () => {
