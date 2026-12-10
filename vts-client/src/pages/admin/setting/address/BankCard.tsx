@@ -96,18 +96,18 @@ function BankCard({ params, onDeleteItem }: IProps, ref: any) {
         ghost
         split={false}
         renderItem={(item: Wallet.WithdrawalBank) => (
-          <div className="flex items-center flex-wrap gap-4 justify-between px-6 py-4 transition-colors hover:bg-[#f8fafc]">
+          <div className="flex items-center flex-wrap gap-4 justify-between px-6 py-4 transition-colors hover:bg-[#f8fafc] dark:hover:bg-[#222830]">
             <div className="flex items-center gap-3.5 min-w-[200px]">
-              <div className="w-10 h-10 rounded-xl bg-[#f3f5f8] border border-[#e6ebf1] text-[#14171a] flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-[#f3f5f8] dark:bg-[#232a32] border border-[#e6ebf1] dark:border-[#2f3844] text-[#14171a] dark:text-[#f3f4f6] flex items-center justify-center shrink-0">
                 <BankIcon />
               </div>
               <div className="min-w-0">
-                <div className="text-[14px] font-semibold text-[#111827] leading-5 truncate">{item.userName}</div>
-                <div className="text-xs text-[#64748b] mt-0.5 truncate">{item.bankName}</div>
+                <div className="text-[14px] font-semibold text-[#111827] dark:text-[#f3f4f6] leading-5 truncate">{item.userName}</div>
+                <div className="text-xs text-[#64748b] dark:text-[#94a3b8] mt-0.5 truncate">{item.bankName}</div>
               </div>
             </div>
             <div className="flex-1 flex items-center justify-start md:justify-center min-w-[200px]">
-              <span className="inline-flex items-center px-3 py-1.5 rounded-lg bg-[#f8fafc] border border-[#e2e8f0] text-xs font-semibold text-[#334155] font-mono">
+              <span className="inline-flex items-center px-3 py-1.5 rounded-lg bg-[#f8fafc] dark:bg-[#161a1e] border border-[#e2e8f0] dark:border-[#2b333d] text-xs font-semibold text-[#334155] dark:text-[#e5e7eb] font-mono">
                 {formatBankCard(item.bankCard || '')}
               </span>
             </div>

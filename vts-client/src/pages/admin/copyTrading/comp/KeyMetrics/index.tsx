@@ -56,7 +56,7 @@ export default function KeyMetrics({ leadId }: IProps) {
 
   return (
     <>
-      <div className="border border-[#e2e8f0] rounded-2xl pt-3 p-5.5 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-col gap-4">
+      <div className="border border-[#e2e8f0] dark:border-[#2b333d] rounded-2xl pt-3 p-5.5 bg-white dark:bg-[#1b2026] shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-col gap-4">
         {/* Header */}
         <div className="flex items-center gap-1.5">
           <span className="text-xl text-primary font-medium">

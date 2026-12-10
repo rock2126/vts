@@ -95,34 +95,34 @@ function CryptoAddress({ params, onSelectItem, onDeleteItem }: IProps, ref: any)
         ghost
         split={false}
         renderItem={(item: Wallet.WithdrawalAddress) => (
-          <div className="flex items-center flex-wrap gap-4 justify-between px-6 py-4 transition-colors hover:bg-[#f8fafc]">
+          <div className="flex items-center flex-wrap gap-4 justify-between px-6 py-4 transition-colors hover:bg-[#f8fafc] dark:hover:bg-[#222830]">
             <div className="flex items-center gap-3.5 min-w-[200px]">
-              <div className="w-10 h-10 rounded-xl bg-[#f3f5f8] border border-[#e6ebf1] text-[#14171a] flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-[#f3f5f8] dark:bg-[#232a32] border border-[#e6ebf1] dark:border-[#2f3844] text-[#14171a] dark:text-[#f3f4f6] flex items-center justify-center shrink-0">
                 <WalletBadgeIcon />
               </div>
               <div className="min-w-0">
-                <div className="text-[14px] font-semibold text-[#111827] leading-5 truncate">{item.channelName}</div>
-                {item.remark && <div className="text-xs text-[#64748b] mt-0.5 truncate">{item.remark}</div>}
+                <div className="text-[14px] font-semibold text-[#111827] dark:text-[#f3f4f6] leading-5 truncate">{item.channelName}</div>
+                {item.remark && <div className="text-xs text-[#64748b] dark:text-[#94a3b8] mt-0.5 truncate">{item.remark}</div>}
               </div>
             </div>
             <div className="flex-1 flex items-center justify-start md:justify-center min-w-[220px]">
-              <div className="inline-flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-lg bg-[#f8fafc] border border-[#e2e8f0] text-xs">
+              <div className="inline-flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-lg bg-[#f8fafc] dark:bg-[#161a1e] border border-[#e2e8f0] dark:border-[#2b333d] text-xs">
                 {item.symbol && (
-                  <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-[#14171a] text-[#baf640] text-[11px] font-semibold">
+                  <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-[#14171a] dark:bg-[#baf640] text-[#baf640] dark:text-[#111618] text-[11px] font-semibold">
                     {item.symbol}
                   </span>
                 )}
-                <span className="text-[#64748b]">
+                <span className="text-[#64748b] dark:text-[#94a3b8]">
                   <FormattedMessage id="mt.dizhi" />
                 </span>
-                <span className="font-mono font-medium text-[#111827] break-all">{item.address}</span>
+                <span className="font-mono font-medium text-[#111827] dark:text-[#e5e7eb] break-all">{item.address}</span>
               </div>
             </div>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => onSelectItem(item)}
-                className="inline-flex items-center px-3 py-1.5 rounded-lg border border-[#e2e8f0] bg-[#f8fafc] hover:bg-[#14171a] hover:text-[#baf640] hover:border-[#14171a] text-xs font-semibold text-[#111827] transition-all cursor-pointer"
+                className="inline-flex items-center px-3 py-1.5 rounded-lg border border-[#e2e8f0] dark:border-[#2f3844] bg-[#f8fafc] dark:bg-[#232a32] hover:bg-[#14171a] dark:hover:bg-[#baf640] hover:text-[#baf640] dark:hover:text-[#111618] hover:border-[#14171a] dark:hover:border-[#baf640] text-xs font-semibold text-[#111827] dark:text-[#f3f4f6] transition-all cursor-pointer"
               >
                 <FormattedMessage id="mt.xiugai" />
               </button>

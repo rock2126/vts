@@ -53,21 +53,21 @@ const KycStatus = ({ onClick }: { onClick: (status: number) => void }) => {
   ]
 
   return (
-    <div className="rounded-2xl border border-[#e2e8f0] bg-white px-6 py-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-wrap items-center justify-between gap-4">
+    <div className="rounded-2xl border border-[#e2e8f0] dark:border-[#2b333d] bg-white dark:bg-[#1b2026] px-6 py-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-wrap items-center justify-between gap-4">
       <div className="flex items-center gap-5">
         <img src={`/img/kyc-status-${status}.png`} width={60} height={60} className="w-[60px] h-[60px] shrink-0" />
         <div className="flex flex-col items-start justify-start gap-1">
-          <span className="text-xs font-medium text-[#64748b]">
+          <span className="text-xs font-medium text-[#64748b] dark:text-[#94a3b8]">
             <FormattedMessage id="mt.yanzhengzhuangtai" />
           </span>
           <span className={cn('text-[17px] font-semibold leading-6', statusLabels[status].color)}>{statusLabels[status].label}</span>
-          <span className="text-xs text-[#64748b]">{statusLabels[status].desc}</span>
+          <span className="text-xs text-[#64748b] dark:text-[#94a3b8]">{statusLabels[status].desc}</span>
         </div>
       </div>
       <button
         type="button"
         onClick={() => onClick(status)}
-        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] hover:bg-[#14171a] hover:text-[#baf640] hover:border-[#14171a] text-sm font-semibold text-[#111827] transition-all cursor-pointer"
+        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#e2e8f0] dark:border-[#2f3844] bg-[#f8fafc] dark:bg-[#232a32] hover:bg-[#14171a] dark:hover:bg-[#baf640] hover:text-[#baf640] dark:hover:text-[#111618] hover:border-[#14171a] dark:hover:border-[#baf640] text-sm font-semibold text-[#111827] dark:text-[#f3f4f6] transition-all cursor-pointer"
       >
         <span>{statusLabels[status].operation}</span>
         <svg

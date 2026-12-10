@@ -1,6 +1,7 @@
 import { FormattedMessage, useIntl, useSearchParams } from '@umijs/max'
 import { useEmotionCss } from '@ant-design/use-emotion-css'
 import { useState } from 'react'
+import { useTheme } from '@/context/themeProvider'
 import { paymentCategoryLabel, paymentChannelLabel, paymentGroups, paymentMethodId, paymentNetworkName } from '@/utils/paymentFlow'
 import { push } from '@/utils/navigator'
 import { appendHideParamIfNeeded } from '@/utils/request'
@@ -93,9 +94,11 @@ function LockIcon() {
 
 export default function PaymentCategories({ methods, direction, unlocked, accountId, mobile }: Props) {
   const intl = useIntl()
+  const { theme } = useTheme()
+  const isDark = theme.isDark
   const [search] = useSearchParams()
   const [expanded, setExpanded] = useState(search.get('category') || '')
-  const style = useEmotionCss(({ token }) => ({
+  const style = useEmotionCss(() => ({
     maxWidth: 960,
     '.payment-entry-grid': {
       display: 'grid',
@@ -111,57 +114,57 @@ export default function PaymentCategories({ methods, direction, unlocked, accoun
       textAlign: 'left',
       borderRadius: 16,
       overflow: 'hidden',
-      background: token.colorBgContainer,
-      border: '1px solid #e2e8f0',
-      boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04)',
-      color: '#111827',
+      background: isDark ? '#1b2026' : '#ffffff',
+      border: `1px solid ${isDark ? '#2b333d' : '#e2e8f0'}`,
+      boxShadow: isDark ? '0 1px 2px rgba(0, 0, 0, 0.28)' : '0 1px 2px rgba(15, 23, 42, 0.04)',
+      color: isDark ? '#f3f4f6' : '#111827',
       cursor: 'pointer',
       transition: 'border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, background-color 0.2s ease',
       '&:not(:disabled):hover': {
-        borderColor: '#14171a',
-        boxShadow: '0 12px 24px -12px rgba(15, 23, 42, 0.16)',
+        borderColor: isDark ? '#baf640' : '#14171a',
+        boxShadow: isDark ? '0 12px 24px -12px rgba(0, 0, 0, 0.55)' : '0 12px 24px -12px rgba(15, 23, 42, 0.16)',
         transform: 'translateY(-2px)',
         '.payment-entry-icon': {
-          background: '#14171a',
-          color: '#baf640',
-          borderColor: '#14171a'
+          background: isDark ? '#baf640' : '#14171a',
+          color: isDark ? '#111618' : '#baf640',
+          borderColor: isDark ? '#baf640' : '#14171a'
         },
         '.payment-entry-action': {
-          background: '#14171a',
-          color: '#baf640',
+          background: isDark ? '#baf640' : '#14171a',
+          color: isDark ? '#111618' : '#baf640',
           transform: 'translateX(2px)'
         }
       },
       '&:not(:disabled):focus-visible': {
-        outline: '2px solid #14171a',
+        outline: `2px solid ${isDark ? '#baf640' : '#14171a'}`,
         outlineOffset: 2
       },
       '&:disabled': {
         cursor: 'not-allowed',
-        background: '#f8fafc',
-        borderColor: '#e2e8f0',
+        background: isDark ? '#171b20' : '#f8fafc',
+        borderColor: isDark ? '#262c33' : '#e2e8f0',
         boxShadow: 'none',
         '.payment-entry-icon': {
-          background: '#eef2f6',
-          borderColor: '#e2e8f0',
-          color: '#94a3b8'
+          background: isDark ? '#222830' : '#eef2f6',
+          borderColor: isDark ? '#2b333d' : '#e2e8f0',
+          color: '#64748b'
         },
         '.payment-entry-title': {
           color: '#64748b'
         },
         '.payment-entry-footer': {
-          background: '#f3f6f9',
-          borderTopColor: '#e2e8f0'
+          background: isDark ? '#14181d' : '#f3f6f9',
+          borderTopColor: isDark ? '#262c33' : '#e2e8f0'
         },
         '.payment-chip': {
-          background: '#ffffff',
-          borderColor: '#e2e8f0',
-          color: '#94a3b8'
+          background: isDark ? '#1b2026' : '#ffffff',
+          borderColor: isDark ? '#2b333d' : '#e2e8f0',
+          color: '#64748b'
         },
         '.payment-chip-symbol': {
-          background: '#e2e8f0',
-          borderColor: '#e2e8f0',
-          color: '#64748b'
+          background: isDark ? '#262c33' : '#e2e8f0',
+          borderColor: isDark ? '#262c33' : '#e2e8f0',
+          color: '#94a3b8'
         }
       },
       '.payment-entry-heading': {
@@ -178,9 +181,9 @@ export default function PaymentCategories({ methods, direction, unlocked, accoun
         alignItems: 'center',
         justifyContent: 'center',
         borderRadius: 12,
-        background: '#f3f5f8',
-        border: '1px solid #e6ebf1',
-        color: '#14171a',
+        background: isDark ? '#232a32' : '#f3f5f8',
+        border: `1px solid ${isDark ? '#2f3844' : '#e6ebf1'}`,
+        color: isDark ? '#f3f4f6' : '#14171a',
         transition: 'background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease'
       },
       '.payment-entry-meta': {
@@ -192,7 +195,7 @@ export default function PaymentCategories({ methods, direction, unlocked, accoun
         fontSize: 17,
         fontWeight: 600,
         lineHeight: '24px',
-        color: '#111827',
+        color: isDark ? '#f3f4f6' : '#111827',
         letterSpacing: '-0.01em'
       },
       '.payment-entry-action': {
@@ -203,12 +206,12 @@ export default function PaymentCategories({ methods, direction, unlocked, accoun
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: '#f3f5f8',
-        color: '#374151',
+        background: isDark ? '#232a32' : '#f3f5f8',
+        color: isDark ? '#cbd5e1' : '#374151',
         transition: 'background-color 0.2s ease, color 0.2s ease, transform 0.2s ease'
       },
       '.payment-entry-action-locked': {
-        background: '#eef2f6',
+        background: isDark ? '#222830' : '#eef2f6',
         color: '#64748b'
       },
       '.payment-entry-footer': {
@@ -216,8 +219,8 @@ export default function PaymentCategories({ methods, direction, unlocked, accoun
         flexWrap: 'wrap',
         alignItems: 'center',
         gap: 8,
-        borderTop: '1px solid #eef2f6',
-        background: '#fafbfc',
+        borderTop: `1px solid ${isDark ? '#262c33' : '#eef2f6'}`,
+        background: isDark ? '#161a1e' : '#fafbfc',
         padding: mobile ? '12px 18px' : '14px 24px',
         minHeight: 54
       },
@@ -226,9 +229,9 @@ export default function PaymentCategories({ methods, direction, unlocked, accoun
         alignItems: 'center',
         padding: '3px 10px',
         borderRadius: 7,
-        background: '#ffffff',
-        border: '1px solid #e2e8f0',
-        color: '#475569',
+        background: isDark ? '#222830' : '#ffffff',
+        border: `1px solid ${isDark ? '#2f3844' : '#e2e8f0'}`,
+        color: isDark ? '#cbd5e1' : '#475569',
         fontSize: 12,
         fontWeight: 500,
         lineHeight: '18px'
@@ -238,9 +241,9 @@ export default function PaymentCategories({ methods, direction, unlocked, accoun
         alignItems: 'center',
         padding: '3px 9px',
         borderRadius: 7,
-        background: '#14171a',
-        border: '1px solid #14171a',
-        color: '#baf640',
+        background: isDark ? '#baf640' : '#14171a',
+        border: `1px solid ${isDark ? '#baf640' : '#14171a'}`,
+        color: isDark ? '#111618' : '#baf640',
         fontSize: 12,
         fontWeight: 600,
         lineHeight: '18px',
@@ -248,19 +251,19 @@ export default function PaymentCategories({ methods, direction, unlocked, accoun
       },
       '.payment-empty-text': {
         fontSize: 13,
-        color: '#94a3b8',
+        color: '#64748b',
         lineHeight: '20px'
       }
     },
     '.payment-options': {
       marginTop: 28,
-      borderTop: '1px solid #e5e7eb',
+      borderTop: `1px solid ${isDark ? '#262c33' : '#e5e7eb'}`,
       paddingTop: 22
     },
     '.payment-options-title': {
       fontSize: 15,
       fontWeight: 600,
-      color: '#111827',
+      color: isDark ? '#f3f4f6' : '#111827',
       marginBottom: 16
     },
     '@media (max-width: 767px)': {

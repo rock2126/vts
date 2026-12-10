@@ -106,45 +106,45 @@ function Transfer({ params }: IProps) {
           const to = item.remark?.toAccountId
           return (
             <div
-              className="grid grid-cols-1 md:grid-cols-[minmax(160px,0.9fr)_168px_minmax(320px,2fr)_minmax(150px,1fr)] items-center gap-y-3 md:gap-4 px-5 md:px-6 py-4 transition-colors hover:bg-[#f8fafc]"
+              className="grid grid-cols-1 md:grid-cols-[minmax(160px,0.9fr)_168px_minmax(320px,2fr)_minmax(150px,1fr)] items-center gap-y-3 md:gap-4 px-5 md:px-6 py-4 transition-colors hover:bg-[#f8fafc] dark:hover:bg-[#222830]"
               key={item.id}
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-[#f3f4f6] border border-[#e5e7eb] text-[#111827] flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-[#f3f4f6] dark:bg-[#232a32] border border-[#e5e7eb] dark:border-[#2f3844] text-[#111827] dark:text-[#e5e7eb] flex items-center justify-center shrink-0">
                   <TransferBadgeIcon />
                 </div>
-                <div className="text-[14px] font-semibold text-[#111827] leading-5">
+                <div className="text-[14px] font-semibold text-[#111827] dark:text-[#f3f4f6] leading-5">
                   <FormattedMessage id="mt.huazhuan" />
                 </div>
               </div>
 
-              <div className="text-[13px] text-[#475569] tabular-nums">{item.createTime}</div>
+              <div className="text-[13px] text-[#475569] dark:text-[#94a3b8] tabular-nums">{item.createTime}</div>
 
               <div className="flex flex-wrap items-center gap-2 min-w-0">
                 <div className="flex items-center gap-1.5 min-w-0">
                   {getTag(from) && (
-                    <span className="inline-flex h-5 items-center px-1.5 rounded bg-[#14171a] text-[11px] font-medium text-white shrink-0">
+                    <span className="inline-flex h-5 items-center px-1.5 rounded bg-[#14171a] dark:bg-[#2c343e] text-[11px] font-medium text-white shrink-0">
                       {getTag(from)}
                     </span>
                   )}
-                  <span className="text-[13px] font-medium text-[#111827] font-mono truncate">{from}</span>
+                  <span className="text-[13px] font-medium text-[#111827] dark:text-[#e5e7eb] font-mono truncate">{from}</span>
                 </div>
                 <span className="text-[#94a3b8] shrink-0 flex items-center">
                   <ArrowRightIcon />
                 </span>
                 <div className="flex items-center gap-1.5 min-w-0">
                   {getTag(to) && (
-                    <span className="inline-flex h-5 items-center px-1.5 rounded bg-[#14171a] text-[11px] font-medium text-white shrink-0">
+                    <span className="inline-flex h-5 items-center px-1.5 rounded bg-[#14171a] dark:bg-[#2c343e] text-[11px] font-medium text-white shrink-0">
                       {getTag(to)}
                     </span>
                   )}
-                  <span className="text-[13px] font-medium text-[#111827] font-mono truncate">{to}</span>
+                  <span className="text-[13px] font-medium text-[#111827] dark:text-[#e5e7eb] font-mono truncate">{to}</span>
                 </div>
               </div>
 
               <div className="text-left md:text-right tabular-nums">
-                <span className="text-[15px] font-bold text-[#111827]">{formatNum(item.money)}</span>
-                <span className="text-xs font-medium text-[#64748b] ml-1">USD</span>
+                <span className="text-[15px] font-bold text-[#111827] dark:text-[#f8fafc]">{formatNum(item.money)}</span>
+                <span className="text-xs font-medium text-[#64748b] dark:text-[#94a3b8] ml-1">USD</span>
               </div>
             </div>
           )

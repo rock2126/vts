@@ -130,27 +130,27 @@ function Deposit({ params, onSelectItem }: IProps) {
           const amount = depositRecordAmount(item)
           return (
             <div
-              className="group grid grid-cols-1 md:grid-cols-[minmax(220px,1.5fr)_164px_minmax(260px,1.7fr)_116px_minmax(150px,1fr)] items-center gap-y-3 md:gap-4 px-5 md:px-6 py-4 cursor-pointer transition-colors hover:bg-[#f8fafc]"
+              className="group grid grid-cols-1 md:grid-cols-[minmax(220px,1.5fr)_164px_minmax(260px,1.7fr)_116px_minmax(150px,1fr)] items-center gap-y-3 md:gap-4 px-5 md:px-6 py-4 cursor-pointer transition-colors hover:bg-[#f8fafc] dark:hover:bg-[#222830]"
               onClick={() => onSelectItem?.(item)}
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-[#f0fdf4] border border-[#dcfce7] text-[#15803d] flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-[#f0fdf4] dark:bg-[rgba(34,197,94,0.14)] border border-[#dcfce7] dark:border-[rgba(34,197,94,0.28)] text-[#15803d] dark:text-[#4ade80] flex items-center justify-center shrink-0">
                   <DepositBadgeIcon />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-[14px] font-semibold text-[#111827] leading-5">
+                  <div className="text-[14px] font-semibold text-[#111827] dark:text-[#f3f4f6] leading-5">
                     <FormattedMessage id="mt.rujin" />
                   </div>
-                  <div className="text-xs text-[#64748b] truncate mt-0.5 font-mono" title={item.orderNo}>
+                  <div className="text-xs text-[#64748b] dark:text-[#94a3b8] truncate mt-0.5 font-mono" title={item.orderNo}>
                     {item.orderNo}
                   </div>
                 </div>
               </div>
 
-              <div className="text-[13px] text-[#475569] tabular-nums">{item.createTime}</div>
+              <div className="text-[13px] text-[#475569] dark:text-[#94a3b8] tabular-nums">{item.createTime}</div>
 
               <div className="flex flex-wrap items-center gap-2 min-w-0">
-                <div className="text-[13px] font-medium text-[#111827] flex items-center gap-2 min-w-0">
+                <div className="text-[13px] font-medium text-[#111827] dark:text-[#e5e7eb] flex items-center gap-2 min-w-0">
                   {item.type === 'bank' ? (
                     <span className="truncate">{item.bank}</span>
                   ) : (
@@ -167,11 +167,11 @@ function Deposit({ params, onSelectItem }: IProps) {
                 </span>
                 <div className="flex items-center gap-1.5 min-w-0">
                   {synopsis?.abbr && (
-                    <span className="inline-flex h-5 items-center px-1.5 rounded bg-[#14171a] text-[11px] font-medium text-white shrink-0">
+                    <span className="inline-flex h-5 items-center px-1.5 rounded bg-[#14171a] dark:bg-[#2c343e] text-[11px] font-medium text-white shrink-0">
                       {synopsis.abbr}
                     </span>
                   )}
-                  <span className="text-[13px] font-medium text-[#374151] truncate">{synopsis?.name}</span>
+                  <span className="text-[13px] font-medium text-[#374151] dark:text-[#cbd5e1] truncate">{synopsis?.name}</span>
                 </div>
               </div>
 
@@ -193,12 +193,14 @@ function Deposit({ params, onSelectItem }: IProps) {
 
               <div className="flex items-center justify-between md:justify-end gap-2">
                 <div className="text-right tabular-nums">
-                  <span className="text-[15px] font-bold text-[#111827]">
+                  <span className="text-[15px] font-bold text-[#111827] dark:text-[#f8fafc]">
                     {amount === null ? '—' : formatNum(amount, { precision: 2 })}
                   </span>
-                  {item.baseCurrency && <span className="text-xs font-medium text-[#64748b] ml-1">{item.baseCurrency}</span>}
+                  {item.baseCurrency && (
+                    <span className="text-xs font-medium text-[#64748b] dark:text-[#94a3b8] ml-1">{item.baseCurrency}</span>
+                  )}
                 </div>
-                <span className="text-[#cbd5e1] group-hover:text-[#111827] group-hover:translate-x-0.5 transition-all flex items-center shrink-0">
+                <span className="text-[#cbd5e1] dark:text-[#475569] group-hover:text-[#111827] dark:group-hover:text-[#f8fafc] group-hover:translate-x-0.5 transition-all flex items-center shrink-0">
                   <RowChevronIcon />
                 </span>
               </div>

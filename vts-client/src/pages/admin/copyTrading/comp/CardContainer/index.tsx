@@ -26,7 +26,7 @@ export const CardContainer = ({ title, subtitle, defaultValue, onChange, options
   return (
     <div
       className={cn(
-        'border border-[#e2e8f0] rounded-2xl shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-col xl:gap-5 gap-2 pt-5 pb-6.5 px-5 bg-white',
+        'border border-[#e2e8f0] dark:border-[#2b333d] rounded-2xl shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-col xl:gap-5 gap-2 pt-5 pb-6.5 px-5 bg-white dark:bg-[#1b2026]',
         style
       )}
     >

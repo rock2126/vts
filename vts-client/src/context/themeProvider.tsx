@@ -94,15 +94,9 @@ export const ThemeProvider = ({ children }: IProps): JSX.Element => {
 
   // 切换主题模式
   const setThemeClassName = (theme: IThemeMode) => {
-    // 只有在交易页面才需要切换主题模式
-    if (location.pathname.indexOf('/trade') !== -1) {
-      // 避免设置null值
-      document.documentElement.className = ['dark', 'light'].includes(theme) ? theme : 'light'
-      document.body.style.background = 'var(--bg-primary)'
-    } else {
-      document.documentElement.className = 'light'
-      document.body.style.background = '#fff'
-    }
+    // 全局所有页面同步切换主题模式
+    document.documentElement.className = ['dark', 'light'].includes(theme) ? theme : 'light'
+    document.body.style.background = 'var(--bg-primary)'
     setMobileThemeMode()
   }
 

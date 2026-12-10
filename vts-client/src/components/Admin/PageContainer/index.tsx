@@ -79,7 +79,7 @@ export default function PageContainer({
     .join('/')
 
   useEffect(() => {
-    setPageBgColor(pageBgColorMode === 'white' ? 'var(--color-white)' : 'var(--bg-base-gray)')
+    setPageBgColor(pageBgColorMode === 'white' ? 'var(--bg-primary)' : 'var(--bg-base-gray)')
   }, [pageBgColorMode])
 
   useEffect(() => {
@@ -107,9 +107,9 @@ export default function PageContainer({
         <div
           style={{
             overflow: 'hidden',
-            background: '#fff',
+            background: 'var(--bg-primary)',
             height: 70,
-            borderBottom: '1px solid rgba(218, 218, 218, .3)',
+            borderBottom: '1px solid var(--divider-line-color)',
             ...headerStyle
             // paddingInline: '9.5%'
           }}
@@ -142,7 +142,7 @@ export default function PageContainer({
       {backTitle && backPath && (
         <div
           className={cn('pt-4 md:pt-7 pb-2 md:pb-0 flex items-center px-5 md:px-6 justify-center sticky top-[66px] z-10')}
-          style={{ background: pageBgColorMode === 'white' ? '#fff' : 'var(--bg-base-gray)', ...backStyle }}
+          style={{ background: pageBgColorMode === 'white' ? 'var(--bg-primary)' : 'var(--bg-base-gray)', ...backStyle }}
         >
           <div className="flex items-center relative -left-2 xl:w-1300 w-1120 mx-0 md:mx-4">
             <div

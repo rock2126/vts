@@ -140,15 +140,15 @@ export default function Record() {
       '.ant-select-selector, .ant-picker-range': {
         height: '40px !important',
         borderRadius: '10px !important',
-        borderColor: '#e2e8f0 !important',
-        backgroundColor: '#ffffff !important',
+        borderColor: 'var(--input-border, #e2e8f0) !important',
+        backgroundColor: 'var(--input-bg, #ffffff) !important',
         transition: 'border-color 0.2s ease'
       },
       '.ant-select-selector:hover, .ant-picker-range:hover': {
-        borderColor: '#94a3b8 !important'
+        borderColor: 'var(--input-border-hover, #94a3b8) !important'
       },
       '.ant-select-focused .ant-select-selector, .ant-picker-focused': {
-        borderColor: '#14171a !important',
+        borderColor: 'var(--color-text-primary, #14171a) !important',
         boxShadow: 'none !important'
       }
     }

@@ -94,7 +94,7 @@ function Withdrawal() {
       </div>
       <div className="flex flex-col gap-7">
         {!isKycAuth && !notKycAuth && (
-          <div className="max-w-[960px] rounded-2xl border border-[#e2e8f0] bg-[#f8fafc] px-6 py-4 flex flex-wrap items-center justify-between gap-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+          <div className="max-w-[960px] rounded-2xl border border-[#e2e8f0] dark:border-[#2b333d] bg-[#f8fafc] dark:bg-[#1b2026] px-6 py-4 flex flex-wrap items-center justify-between gap-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
             <div className="flex flex-row items-center gap-4">
               <div className="w-11 h-11 rounded-xl bg-[#14171a] text-[#baf640] flex items-center justify-center shrink-0">
                 <svg
@@ -111,7 +111,7 @@ function Withdrawal() {
                   <path d="m9.5 12 1.8 1.8 3.7-3.8" />
                 </svg>
               </div>
-              <div className="text-[15px] font-semibold text-[#111827]">
+              <div className="text-[15px] font-semibold text-[#111827] dark:text-[#f3f4f6]">
                 {intl.formatMessage({ id: 'mt.wanshanzhanghuziliao' }, { value: getIntl().formatMessage({ id: 'mt.shoucichujin' }) })}
               </div>
             </div>
@@ -131,7 +131,9 @@ function Withdrawal() {
 
         <div>
           <div className="flex flex-wrap items-center gap-2.5 mb-4">
-            <span className="text-[15px] font-semibold text-[#111827]">{intl.formatMessage({ id: 'mt.chujinfangshi' })}</span>
+            <span className="text-[15px] font-semibold text-[#111827] dark:text-[#f3f4f6]">
+              {intl.formatMessage({ id: 'mt.chujinfangshi' })}
+            </span>
             {!isKycAuth && !notKycAuth && (
               <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#fef3c7] text-[#92400e] text-xs font-medium">
                 {intl.formatMessage({ id: 'mt.renzhenghoukaiqi' })}

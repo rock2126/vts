@@ -87,18 +87,27 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
   const { lng, count } = useLang()
   const [showMenuExtra, setShowMenuExtra] = useState(false)
   const { pageBgColor } = useModel('global')
-  const { pathname } = useLocation()
-  const { setMode } = useTheme()
-
-  // @TODO 临时设置切换主题，后面删除
-  useEffect(() => {
-    if (pathname !== '/trade') {
-      setMode('light')
-    }
-  }, [pathname])
+  const { theme } = useTheme()
+  const baseToken = (initialState?.settings as any)?.token
 
   return {
     ...initialState?.settings,
+    navTheme: theme.isDark ? 'realDark' : 'light',
+    token: {
+      ...baseToken,
+      sider: {
+        ...baseToken?.sider,
+        colorMenuBackground: theme.isDark ? '#161a1e' : '#fff',
+        colorTextMenu: theme.isDark ? '#94a3b8' : undefined,
+        colorTextMenuSelected: theme.isDark ? '#f8fafc' : undefined,
+        colorTextMenuItemHover: theme.isDark ? '#f8fafc' : undefined,
+        colorBgMenuItemSelected: theme.isDark ? '#222830' : undefined
+      },
+      header: {
+        ...baseToken?.header,
+        colorBgHeader: theme.isDark ? '#161a1e' : '#fff'
+      }
+    },
     // title: '测试',// layout 的左上角 的 title
     // logo: '', // layout 的左上角 logo 的 url，可以动态修改
     // loading: false, // layout 的加载态
@@ -110,7 +119,7 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
     title: '',
     // layout 的内容区 style
     contentStyle: {
-      background: pageBgColor,
+      background: theme.isDark ? 'var(--bg-primary)' : pageBgColor,
       minHeight: '100vh',
       paddingLeft: 0,
       paddingRight: 0,
@@ -118,7 +127,7 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
     },
     // pure: isMobileOrIpad ? true : false, // 是否删除掉所有的自带界面
     // actionsRender: () => [],
-    actionsRender: () => [<HeaderRightContent key="content" isAdmin />],
+    actionsRender: () => [<HeaderRightContent key="content" isAdmin theme={theme.isDark ? 'white' : 'black'} />],
     // avatarProps: {
     //   src: initialState?.currentUser?.avatar || '/img/logo.png',
     //   title: <AvatarName />,

@@ -34,7 +34,7 @@ export const TradingItem = ({
 
   return (
     <div
-      className="border rounded-2xl border-[#e2e8f0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-[#cbd5e1] hover:shadow-[0_10px_24px_-14px_rgba(15,23,42,0.14)] transition-all flex flex-col flex-1 w-full cursor-pointer overflow-hidden"
+      className="border rounded-2xl border-[#e2e8f0] dark:border-[#2b333d] bg-white dark:bg-[#1b2026] shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-[#cbd5e1] dark:hover:border-[#3c4654] hover:shadow-[0_10px_24px_-14px_rgba(15,23,42,0.14)] transition-all flex flex-col flex-1 w-full cursor-pointer overflow-hidden"
       onClick={onClick}
     >
       {/* header */}

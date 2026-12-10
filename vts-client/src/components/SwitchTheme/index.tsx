@@ -1,7 +1,7 @@
 import { observer } from 'mobx-react'
-import { useEffect, useState } from 'react'
 
 import { useTheme } from '@/context/themeProvider'
+import { cn } from '@/utils/cn'
 import { STORAGE_SET_TRADE_THEME } from '@/utils/storage'
 
 function SunIcon() {
@@ -47,24 +47,13 @@ function MoonIcon() {
 }
 
 // 主题切换
-function SwitchTheme() {
+function SwitchTheme({ isTrade = false }: { isTrade?: boolean }) {
   const { setMode, theme } = useTheme()
   const { isDark } = theme
-  const [loading, setLoading] = useState(true) // 延迟加载，避免主题色切换闪烁
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setLoading(false)
-    }, 500)
-    return () => clearTimeout(timer)
-  }, [])
-
-  if (loading) return null
 
   const handleSwitchTheme = () => {
     const themeMode = isDark ? 'light' : 'dark'
     setMode(themeMode)
-    // 设置交易页面主题，因为交易页面主题不是全局的，所以需要单独设置
     STORAGE_SET_TRADE_THEME(themeMode)
   }
 
@@ -73,7 +62,12 @@ function SwitchTheme() {
       type="button"
       onClick={handleSwitchTheme}
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-      className="w-9 h-9 rounded-lg border-0 flex items-center justify-center cursor-pointer transition-colors bg-gray-120 hover:bg-[#e8ebef] text-[#111827] dark:bg-gray-700 dark:hover:bg-[#32373d] dark:text-white"
+      className={cn(
+        'w-9 h-9 rounded-lg border-0 flex items-center justify-center cursor-pointer transition-colors text-[#111827] dark:text-white',
+        isTrade
+          ? 'bg-gray-120 hover:bg-[#e8ebef] dark:bg-gray-700 dark:hover:bg-[#32373d]'
+          : 'bg-transparent hover:bg-[#f3f4f6] dark:hover:bg-[#222830]'
+      )}
     >
       {isDark ? <MoonIcon /> : <SunIcon />}
     </button>

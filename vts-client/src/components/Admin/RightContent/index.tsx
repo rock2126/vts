@@ -100,7 +100,7 @@ export const HeaderRightContent = observer(({ isAdmin, isTrade, theme = 'black' 
         {/* 个人中心账户信息下拉dropdown */}
         {!isTradePage && realAccountList.length > 0 && <UserCenterAccountDropdown theme={theme} />}
         {/* 主题切换 */}
-        {isTradePage && <SwitchTheme />}
+        <SwitchTheme isTrade={isTrade} />
         {/* 语言切换 */}
         {!env.HIDE_SWITCH_LANGUAGE && <SwitchLanguage isAdmin={isAdmin} theme={theme} isTrade={isTrade} />}
         {/* 消息管理 */}
