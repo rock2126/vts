@@ -1,6 +1,7 @@
 package org.trade.market.calendar.vo;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -65,12 +66,15 @@ public class EconomicCalendarEventVO implements Serializable {
 	private String previous;
 
 	@Schema(description = "实际数值")
+	@JsonSerialize(nullsUsing = JsonNullSerializer.class)
 	private Double actualNum;
 
 	@Schema(description = "预测数值")
+	@JsonSerialize(nullsUsing = JsonNullSerializer.class)
 	private Double forecastNum;
 
 	@Schema(description = "前值数值")
+	@JsonSerialize(nullsUsing = JsonNullSerializer.class)
 	private Double previousNum;
 
 	@Schema(description = "数值单位（如 %, K, M, B）")

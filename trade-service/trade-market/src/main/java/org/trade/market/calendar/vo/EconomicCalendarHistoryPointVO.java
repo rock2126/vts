@@ -1,6 +1,7 @@
 package org.trade.market.calendar.vo;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -32,12 +33,15 @@ public class EconomicCalendarHistoryPointVO implements Serializable {
 	private Long timestamp;
 
 	@Schema(description = "实际数值")
+	@JsonSerialize(nullsUsing = JsonNullSerializer.class)
 	private Double actual;
 
 	@Schema(description = "预测数值")
+	@JsonSerialize(nullsUsing = JsonNullSerializer.class)
 	private Double forecast;
 
 	@Schema(description = "前值数值")
+	@JsonSerialize(nullsUsing = JsonNullSerializer.class)
 	private Double previous;
 
 	@Schema(description = "实际展示值")
