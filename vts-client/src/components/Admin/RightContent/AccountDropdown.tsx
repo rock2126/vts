@@ -80,7 +80,7 @@ function AccountDropdown({ theme }: IProps) {
                   <FormattedMessage id="mt.zhanghu" />
                 </div>
               ),
-              icon: <Iconfont name="geren-zhanghu" width={24} height={24} color={'var(--color-text-primary)'} />,
+              icon: <MenuIcon name="myAccount" size={20} />,
               key: 'account'
             },
             {
@@ -116,7 +116,7 @@ function AccountDropdown({ theme }: IProps) {
                   <FormattedMessage id="mt.shezhi" />
                 </div>
               ),
-              icon: <Iconfont name="geren-shezhi" width={24} height={24} color={'var(--color-text-primary)'} />,
+              icon: <MenuIcon name="setting" size={20} />,
               key: 'setting'
             }
           ]

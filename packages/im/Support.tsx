@@ -7,13 +7,13 @@ type View = 'chat' | 'confirm-end' | 'rate-score' | 'rate-solved' | 'rate-thanks
 type SolvedAnswer = 'yes' | 'no' | 'soon'
 
 function RatingFace({ level, active }: { level: 1 | 2 | 3 | 4 | 5; active: boolean }) {
-  const fill = active ? '#ffcf00' : '#d5dce2'
+  const fill = active ? '#baf640' : '#d5dce2'
   const stroke = active ? '#1b222a' : '#2c3640'
   return (
     <svg viewBox="0 0 44 44" width="42" height="42" aria-hidden="true">
       <defs>
         <radialGradient id={`im-face-${level}-${active ? 'a' : 'i'}`} cx="38%" cy="32%" r="68%">
-          <stop offset="0%" stopColor={active ? '#ffe766' : '#f1f4f7'} />
+          <stop offset="0%" stopColor={active ? '#dcff8a' : '#f1f4f7'} />
           <stop offset="100%" stopColor={fill} />
         </radialGradient>
       </defs>

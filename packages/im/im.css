@@ -25,7 +25,7 @@
   height: 52px;
   border-radius: 50%;
   border: none;
-  background: #ffcf00;
+  background: #baf640;
   color: #11161b;
   display: inline-flex;
   align-items: center;
@@ -37,7 +37,7 @@
 }
 
 .im-fab:hover {
-  background: #ffd933;
+  background: #cbfa66;
   transform: translateY(-1px);
 }
 
@@ -60,7 +60,7 @@
   --im-ink: #eef3f7;
   --im-muted: #8a99a8;
   --im-line: rgba(255, 255, 255, 0.08);
-  --im-accent: #ffcf00;
+  --im-accent: #baf640;
   --im-accent-ink: #11161b;
   width: 100%;
   height: 100%;
@@ -308,7 +308,7 @@
 
 .im-quick-questions button:hover:not(:disabled) {
   background: var(--im-surface-hover);
-  border-color: rgba(255, 207, 0, 0.45);
+  border-color: rgba(186, 246, 64, 0.55);
 }
 
 /* Composer in dark widget */
@@ -375,7 +375,7 @@
 }
 
 .im-shell .im-compose textarea:focus {
-  border-color: rgba(255, 207, 0, 0.55);
+  border-color: rgba(186, 246, 64, 0.6);
 }
 
 .im-shell .im-compose textarea::placeholder {
@@ -466,12 +466,12 @@
 
 .im-btn-primary {
   border: none;
-  background: #ffcf00;
+  background: #baf640;
   color: #11161b;
 }
 
 .im-btn-primary:hover:not(:disabled) {
-  background: #ffd933;
+  background: #cbfa66;
 }
 
 .im-btn-secondary {
@@ -527,7 +527,7 @@
 
 .im-face-btn.active {
   transform: scale(1.14);
-  filter: drop-shadow(0 0 10px rgba(255, 207, 0, 0.4));
+  filter: drop-shadow(0 0 10px rgba(186, 246, 64, 0.45));
 }
 
 .im-rate-next {
@@ -583,7 +583,7 @@
 
 .im-radio-row.active .im-radio-dot,
 .im-radio-row:hover .im-radio-dot {
-  border-color: #ffcf00;
+  border-color: #baf640;
 }
 
 .im-radio-row.active .im-radio-dot::after {
@@ -591,7 +591,7 @@
   position: absolute;
   inset: 4px;
   border-radius: 50%;
-  background: #ffcf00;
+  background: #baf640;
 }
 
 /* History View inside dark widget */

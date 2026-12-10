@@ -1,8 +1,25 @@
 import React from 'react'
 
-export type CustomMenuIconName = 'deposit' | 'withdrawal' | 'depositAndwithdrawalRecord' | 'trade' | 'copyTrading'
+export type CustomMenuIconName = 'myAccount' | 'deposit' | 'withdrawal' | 'depositAndwithdrawalRecord' | 'trade' | 'copyTrading' | 'setting'
 
 const iconMap: Record<CustomMenuIconName, (size: number) => React.ReactNode> = {
+  // 账户：现代线框钱包图标
+  myAccount: (size) => (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M19 7V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3" />
+      <path d="M21 9h-5a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h5a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1Z" />
+      <circle cx="17" cy="12" r="0.9" fill="currentColor" stroke="none" />
+    </svg>
+  ),
   // 入金：圆形币/资金流入图标
   deposit: (size) => (
     <svg
@@ -92,6 +109,22 @@ const iconMap: Record<CustomMenuIconName, (size: number) => React.ReactNode> = {
       <path d="M3 19.5c0-3.2 2.7-5.5 6-5.5s6 2.3 6 5.5" />
       <circle cx="16.5" cy="9.5" r="2.5" />
       <path d="M16.5 14.5c2.5 0 4.5 1.8 4.5 4.5" />
+    </svg>
+  ),
+  // 设置：现代线框齿轮图标
+  setting: (size) => (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <circle cx="12" cy="12" r="3" />
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
     </svg>
   )
 }

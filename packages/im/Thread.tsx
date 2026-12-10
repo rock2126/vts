@@ -9,11 +9,11 @@ function BotAvatar() {
   return (
     <span className="im-avatar" aria-hidden="true">
       <svg viewBox="0 0 40 40" width="36" height="36">
-        <circle cx="20" cy="20" r="19" fill="#ffcf00" />
+        <circle cx="20" cy="20" r="19" fill="#baf640" />
         <circle cx="20" cy="21" r="14.5" fill="#f3f5f7" />
         <rect x="10" y="13.5" width="20" height="12.5" rx="6.2" fill="#14191e" />
-        <path d="M13.8 19.8c1-1.6 3-1.6 4 0" fill="none" stroke="#ffcf00" strokeWidth="1.9" strokeLinecap="round" />
-        <path d="M22.2 19.8c1-1.6 3-1.6 4 0" fill="none" stroke="#ffcf00" strokeWidth="1.9" strokeLinecap="round" />
+        <path d="M13.8 19.8c1-1.6 3-1.6 4 0" fill="none" stroke="#baf640" strokeWidth="1.9" strokeLinecap="round" />
+        <path d="M22.2 19.8c1-1.6 3-1.6 4 0" fill="none" stroke="#baf640" strokeWidth="1.9" strokeLinecap="round" />
         <path d="M16.5 28.5c2 1.2 5 1.2 7 0" fill="none" stroke="#9aa7b2" strokeWidth="1.5" strokeLinecap="round" />
       </svg>
     </span>
