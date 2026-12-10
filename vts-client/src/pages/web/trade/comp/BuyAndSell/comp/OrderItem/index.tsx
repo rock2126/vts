@@ -1,6 +1,5 @@
 // eslint-disable-next-line simple-import-sort/imports
-import { Button, Form, Segmented } from 'antd'
-import type { ITradeTabsOrderType } from '@/mobx/trade'
+import { Button, Form } from 'antd'
 import { observer } from 'mobx-react'
 import { forwardRef, useEffect, useMemo } from 'react'
 
@@ -103,25 +102,6 @@ export default observer(
       )
     }, [])
 
-    const renderLimitSubType = useMemo(() => {
-      if (orderType !== 'LIMIT_ORDER' && orderType !== 'STOP_LIMIT_ORDER') return null
-      return (
-        <Segmented
-          className="mt-[14px] w-full"
-          size="small"
-          block
-          value={orderType}
-          options={[
-            { value: 'LIMIT_ORDER', label: intl.formatMessage({ id: 'mt.xianjiadan' }) },
-            { value: 'STOP_LIMIT_ORDER', label: intl.formatMessage({ id: 'mt.tingsundan' }) }
-          ]}
-          onChange={(value) => {
-            trade.setOrderType(value as ITradeTabsOrderType)
-          }}
-        />
-      )
-    }, [orderType, intl.locale])
-
     const renderSelectMarginTypeOrLevelAge = useMemo(() => {
       return <SelectMarginTypeOrLevelAge />
     }, [])
@@ -146,8 +126,6 @@ export default observer(
             {renderSelectMarginTypeOrLevelAge}
             {/* 买入、卖出按钮组 */}
             {renderBuySell}
-            {/* 限价/停损子切换 */}
-            {renderLimitSubType}
             {orderType === 'MARKET_ORDER' ? (
               <InputNumber
                 placeholder={intl.formatMessage({ id: 'mt.yidangqianzuixinjia' })}

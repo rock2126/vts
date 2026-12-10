@@ -78,12 +78,7 @@ export default function SwitchLanguage({ isAdmin = true, isTrade = false, theme 
               }}
               className="flex items-center"
             >
-              {isAdmin && (
-                <>
-                  &nbsp;{LanguageMap[lng]?.label || 'EN'}&nbsp;
-                  <Iconfont name="down" width={24} height={24} color={theme} />
-                </>
-              )}
+              {isAdmin && <Iconfont name="down" width={24} height={24} color={theme} />}
             </span>
           </span>
         </Dropdown>
