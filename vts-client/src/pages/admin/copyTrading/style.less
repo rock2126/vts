@@ -1,22 +1,58 @@
-.ant-btn-primary.lijicanjia:not(disabled):not(.ant-btn-dangerous) {
-  border-width: 0;
+.copy-trading-banner {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid rgba(186, 246, 64, 0.28);
+  background: linear-gradient(102deg, #101417 0%, #141c17 58%, #1a2914 100%);
+  box-shadow: 0 10px 26px -14px rgba(15, 23, 42, 0.35);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 
-  > span {
-    position: relative;
-  }
+  &:hover {
+    border-color: rgba(186, 246, 64, 0.55);
+    box-shadow: 0 14px 30px -14px rgba(15, 23, 42, 0.45);
 
-  &::before {
-    position: absolute;
-    background: linear-gradient(270deg, #8035fe 0%, #183efc 100%);
-    border-radius: inherit;
-    opacity: 1;
-    transition: opacity 0.3s;
-    content: '';
-    inset: 0;
-  }
+    .copy-trading-banner-cta {
+      background: #cbfa66;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px -6px rgba(186, 246, 64, 0.5);
+    }
 
-  &:hover::before {
-    opacity: 0.1;
-    transition: opacity 0.3s;
+    .copy-trading-banner-cta-arrow {
+      transform: translateX(3px);
+    }
   }
+}
+
+.copy-trading-banner-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(360px 140px at 8% 50%, rgba(186, 246, 64, 0.22), transparent 70%),
+    radial-gradient(340px 160px at 92% 50%, rgba(186, 246, 64, 0.16), transparent 72%);
+}
+
+.copy-trading-banner-cta {
+  appearance: none;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 22px;
+  border-radius: 11px;
+  background: #baf640;
+  color: #111618;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: 0 6px 16px -6px rgba(186, 246, 64, 0.45);
+  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.copy-trading-banner-cta-arrow {
+  transition: transform 0.2s ease;
 }
