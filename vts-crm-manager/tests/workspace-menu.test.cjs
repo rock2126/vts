@@ -40,12 +40,15 @@ test('every existing visible route belongs to a workspace without adding or drop
       .flatMap((g) => g.children)
       .map((r) => r.code)
       .sort(),
-    visible.map((r) => r.code).sort()
+    [...visible.map((r) => r.code), 'msg:im-desk'].sort()
   )
   assert.deepEqual(
     grouped.find((g) => g.name === 'funds').children.map((r) => r.code),
     ['payment', 'receive-payment']
   )
+  assert.ok(grouped.find((g) => g.name === 'customers').children.some((r) => r.code === 'msg:im-desk'))
+  const msgMenu = grouped.find((g) => g.name === 'operations').children.find((r) => r.code === 'msg')
+  assert.ok(!msgMenu.children.some((r) => r.code === 'msg:im-desk'))
 })
 
 test('keeps original locale IDs and does not mutate cached permission menus', () => {
@@ -128,4 +131,22 @@ test('Operations opens the dashboard rather than a messaging configuration page'
   const group = groupWorkspaceMenus([item('msg', [item('email')]), item('operations', [item('dashboard')])], 'zh-CN')[0]
   assert.equal(group.children[0].code, 'operations')
   assert.equal(group.workspacePath, '/zh-CN/dashboard')
+})
+
+test('im-desk is promoted as a standalone entry under Customers and drops an empty msg parent', () => {
+  const imDesk = { code: 'msg:im-desk', name: 'im-desk', path: '/zh-CN/msg/im-desk' }
+  const grouped = groupWorkspaceMenus([item('customer', [item('list')]), item('msg', [imDesk])], 'zh-CN')
+  assert.deepEqual(
+    grouped.map((g) => g.name),
+    ['customers']
+  )
+  assert.deepEqual(
+    grouped[0].children.map((c) => c.code),
+    ['customer', 'msg:im-desk']
+  )
+  assert.equal(grouped[0].children[1].locale, 'menu.msg.im-desk')
+  const { menuData } = transformRoute(grouped, true, ({ id }) => id, true)
+  const matched = getMatchMenu('/zh-CN/msg/im-desk', menuData, true)
+  assert.ok(matched.some((menu) => menu.key === '/zh-CN/workspace/customers'))
+  assert.ok(matched.some((menu) => menu.path === '/zh-CN/msg/im-desk'))
 })
