@@ -33,7 +33,7 @@ function SwitchTheme() {
     <>
       {isDark && (
         <div
-          className="py-[4px] px-[5px] w-[62px] rounded-[18px] cursor-pointer flex justify-between items-center mr-5 bg-gray-700"
+          className="py-[4px] px-[5px] w-[62px] rounded-[18px] cursor-pointer flex justify-between items-center bg-gray-700"
           onClick={handleSwitchTheme}
         >
           <div className="w-5 h-5 rounded-full p-1 flex items-center justify-center bg-[#7F53FE]">
@@ -47,7 +47,7 @@ function SwitchTheme() {
 
       {!isDark && (
         <div
-          className="py-[4px] px-[5px] w-[62px] rounded-[18px] cursor-pointer flex justify-between items-center mr-5 bg-gray-50 border border-gray-150"
+          className="py-[4px] px-[5px] w-[62px] rounded-[18px] cursor-pointer flex justify-between items-center bg-gray-50 border border-gray-150"
           onClick={handleSwitchTheme}
         >
           <div className="w-6 h-6 rounded-full p-1 flex items-center justify-center">
