@@ -6,6 +6,7 @@ import ProFormSelect from '@/components/Admin/Form/ProFormSelect'
 import SelectSuffixIcon from '@/components/Base/SelectSuffixIcon'
 import { stores } from '@/context/mobxProvider'
 import { getEnv } from '@/env'
+import { paymentChannelLabel } from '@/utils/paymentFlow'
 import classNames from 'classnames'
 import { observer } from 'mobx-react'
 
@@ -98,9 +99,7 @@ function TransferMethodSelectItem({ form, tips }: IProps) {
           label: (
             <div className="flex justify-start items-center w-full gap-2">
               <img src={`${getEnv().imgDomain}${item.channelIcon}`} alt="" className="w-5 h-5 rounded-full overflow-hidden" />
-              <div className="flex-1 text-sm font-bold text-primary truncate">
-                {item.channelRevealName}&nbsp;({item.channelNo})
-              </div>
+              <div className="flex-1 text-sm font-bold text-primary truncate">{paymentChannelLabel(item, intl.locale)}</div>
             </div>
           )
         }))}

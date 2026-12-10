@@ -125,7 +125,7 @@ function Account() {
             </button>
           ))}
         </div>
-        {!ENV.HIDE_CREATE_ACCOUNT && (
+        {!ENV.HIDE_CREATE_ACCOUNT && accountTabActiveKey === 'REAL' && (
           <Button
             className="!rounded-xl !border-[#e2e8f0]"
             icon={<PlusCircleOutlined style={{ fontSize: 16 }} />}

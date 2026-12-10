@@ -8,7 +8,6 @@ import { useEffect, useLayoutEffect, useState } from 'react'
 
 import PageContainer from '@/components/Admin/PageContainer'
 import Button from '@/components/Base/Button'
-import Tabs from '@/components/Base/CustomTabs'
 import Empty from '@/components/Base/Empty'
 import { useStores } from '@/context/mobxProvider'
 import { push } from '@/utils/navigator'
@@ -22,7 +21,6 @@ function AccountList() {
   const { initialState } = useModel('@@initialState')
   const [loading, setLoading] = useState(false)
   const [current, setCurrent] = useState({} as AccountGroup.AccountGroupItem)
-  const [accountTabActiveKey, setAccountTabActiveKey] = useState<'REAL' | 'DEMO'>('REAL')
   const intl = useIntl()
 
   const [currentAccountList, setCurrentAccountList] = useState<AccountGroup.AccountGroupItem[]>([])
@@ -41,10 +39,10 @@ function AccountList() {
   }, [])
 
   useEffect(() => {
-    // 切换真实模拟账户列表
-    const list = accountList.filter((item) => (accountTabActiveKey === 'DEMO' ? item.isSimulate : !item.isSimulate))
+    // 仅展示可手动创建的真实账户类型（模拟账户由注册自动创建）
+    const list = accountList.filter((item) => !item.isSimulate)
     setCurrentAccountList(list)
-  }, [accountTabActiveKey, accountList.length])
+  }, [accountList.length])
 
   useEffect(() => {
     if (currentAccountList.length <= 0) return
@@ -173,20 +171,6 @@ function AccountList() {
           <div className="text-[24px] font-bold">
             <FormattedMessage id="mt.chuangjianzhanghu" />
           </div>
-          <div className="">
-            <Tabs
-              items={[
-                { label: <FormattedMessage id="mt.zhenshizhanghao" />, key: 'REAL' },
-                { label: <FormattedMessage id="mt.monizhanghu" />, key: 'DEMO' }
-              ]}
-              onChange={(key: any) => {
-                setAccountTabActiveKey(key)
-              }}
-              activeKey={accountTabActiveKey}
-              itemStyle={{ paddingBlock: 6 }}
-              activeBg="#E9F3FF"
-            />
-          </div>
         </div>
       }
     >
@@ -201,7 +185,7 @@ function AccountList() {
           style={{ width: 340, height: 46, marginTop: 38 }}
           disabled={!current?.id}
           onClick={() => {
-            push(`/account/type/add/${current.id}?key=${accountTabActiveKey.toLowerCase()}`)
+            push(`/account/type/add/${current.id}?key=real`)
           }}
         >
           <FormattedMessage id="common.jixu" />

@@ -6,6 +6,27 @@ export const paymentNetworkName = (method: Wallet.fundsMethodPageListItem) => {
   return method.channelRevealName || method.channelNo || ''
 }
 
+export const paymentCategoryLabel = (type: string, locale = '') => {
+  const isZhTw = locale === 'zh-TW'
+  const isZh = locale.startsWith('zh')
+  if (type === 'Fiat') return isZhTw ? '法幣' : isZh ? '法币' : 'Fiat'
+  if (type === 'Crypto') return isZhTw ? '數字貨幣' : isZh ? '数字货币' : 'Crypto'
+  return type
+}
+
+export const paymentChannelLabel = (method?: { channelRevealName?: string; channelNo?: string; channelNoValue?: string }, locale = '') => {
+  const rawName = (method?.channelRevealName || '').trim()
+  const rawNo = (method?.channelNo || '').trim().toLowerCase()
+  const rawVal = (method?.channelNoValue || '').trim().toLowerCase()
+  const isBankWire = rawNo === 'bank_wire' || rawVal === 'bank_wire' || /^bank[\s_-]*wire(\s*transfer)?$/i.test(rawName)
+  if (isBankWire) {
+    if (locale === 'zh-TW') return '銀行轉帳'
+    if (locale.startsWith('zh')) return '银行转账'
+    return 'Bank Transfer'
+  }
+  return rawName || method?.channelNo || ''
+}
+
 export const paymentGroups = (methods: Wallet.fundsMethodPageListItem[], crypto: boolean) => {
   const groups = new Map<string, Wallet.fundsMethodPageListItem[]>()
   methods

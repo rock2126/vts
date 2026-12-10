@@ -41,6 +41,12 @@ function AddAccountComp() {
     }
   }, [])
 
+  useEffect(() => {
+    if (currentAccount?.isSimulate) {
+      push('/account/type')
+    }
+  }, [currentAccount?.isSimulate])
+
   return (
     <PageContainer
       pageBgColorMode="gray"

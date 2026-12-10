@@ -1,5 +1,5 @@
-import { depositRecordAmount } from '@/utils/paymentFlow'
-import { FormattedMessage, useModel } from '@umijs/max'
+import { depositRecordAmount, paymentChannelLabel } from '@/utils/paymentFlow'
+import { FormattedMessage, useIntl, useModel } from '@umijs/max'
 import { observer } from 'mobx-react'
 
 import ProList from '@/components/Admin/ProList'
@@ -72,6 +72,7 @@ function RowChevronIcon() {
 
 // 入金记录
 function Deposit({ params, onSelectItem }: IProps) {
+  const intl = useIntl()
   const { initialState } = useModel('@@initialState')
   const accountList = initialState?.currentUser?.accountList || []
 
@@ -157,7 +158,7 @@ function Deposit({ params, onSelectItem }: IProps) {
                       {item?.channelIcon && (
                         <img src={`${getEnv().imgDomain}${item.channelIcon}`} className="w-5 h-5 rounded-full shrink-0 object-cover" />
                       )}
-                      <span className="truncate">{item.channelRevealName || '[channelRevealName]'}</span>
+                      <span className="truncate">{paymentChannelLabel(item, intl.locale) || '[channelRevealName]'}</span>
                     </>
                   )}
                 </div>

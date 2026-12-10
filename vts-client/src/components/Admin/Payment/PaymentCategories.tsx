@@ -1,7 +1,7 @@
-import { FormattedMessage, useSearchParams } from '@umijs/max'
+import { FormattedMessage, useIntl, useSearchParams } from '@umijs/max'
 import { useEmotionCss } from '@ant-design/use-emotion-css'
 import { useState } from 'react'
-import { paymentGroups, paymentMethodId, paymentNetworkName } from '@/utils/paymentFlow'
+import { paymentCategoryLabel, paymentChannelLabel, paymentGroups, paymentMethodId, paymentNetworkName } from '@/utils/paymentFlow'
 import { push } from '@/utils/navigator'
 import { appendHideParamIfNeeded } from '@/utils/request'
 
@@ -92,6 +92,7 @@ function LockIcon() {
 }
 
 export default function PaymentCategories({ methods, direction, unlocked, accountId, mobile }: Props) {
+  const intl = useIntl()
   const [search] = useSearchParams()
   const [expanded, setExpanded] = useState(search.get('category') || '')
   const style = useEmotionCss(({ token }) => ({
@@ -294,7 +295,7 @@ export default function PaymentCategories({ methods, direction, unlocked, accoun
               <span className="payment-entry-heading">
                 <span className="payment-entry-icon">{isCrypto ? <CryptoIcon /> : <FiatIcon />}</span>
                 <span className="payment-entry-meta">
-                  <span className="payment-entry-title">{type}</span>
+                  <span className="payment-entry-title">{paymentCategoryLabel(type, intl.locale)}</span>
                 </span>
                 {!unlocked ? (
                   <span className="payment-entry-action payment-entry-action-locked">
@@ -314,7 +315,7 @@ export default function PaymentCategories({ methods, direction, unlocked, accoun
                 ) : !isCrypto ? (
                   options.map((group) => (
                     <span className="payment-chip" key={paymentMethodId(group[0])}>
-                      {group[0].channelRevealName}
+                      {paymentChannelLabel(group[0], intl.locale)}
                     </span>
                   ))
                 ) : (
@@ -336,7 +337,7 @@ export default function PaymentCategories({ methods, direction, unlocked, accoun
       </div>
       {groups.length > 1 && (
         <div className="payment-options">
-          <div className="payment-options-title">{expanded}</div>
+          <div className="payment-options-title">{paymentCategoryLabel(expanded, intl.locale)}</div>
           <div className="payment-entry-grid">
             {groups.map((group) => (
               <button
@@ -348,7 +349,9 @@ export default function PaymentCategories({ methods, direction, unlocked, accoun
               >
                 <span className="payment-entry-heading">
                   <span className="payment-entry-meta">
-                    <span className="payment-entry-title">{expanded === 'Crypto' ? group[0].symbol : group[0].channelRevealName}</span>
+                    <span className="payment-entry-title">
+                      {expanded === 'Crypto' ? group[0].symbol : paymentChannelLabel(group[0], intl.locale)}
+                    </span>
                   </span>
                   <span className="payment-entry-action">
                     <ChevronIcon />

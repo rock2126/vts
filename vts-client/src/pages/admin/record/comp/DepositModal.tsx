@@ -1,4 +1,5 @@
-import { FormattedMessage, useModel } from '@umijs/max'
+import { FormattedMessage, useIntl, useModel } from '@umijs/max'
+import { paymentChannelLabel } from '@/utils/paymentFlow'
 import { forwardRef, useImperativeHandle, useRef } from 'react'
 
 import Modal from '@/components/Admin/Modal'
@@ -16,6 +17,7 @@ type IProps = {
 }
 
 function DepositModal({ item }: IProps, ref: any) {
+  const intl = useIntl()
   const modalRef = useRef<any>()
 
   const { initialState } = useModel('@@initialState')
@@ -80,7 +82,7 @@ function DepositModal({ item }: IProps, ref: any) {
             {item?.channelIcon && (
               <img src={`${getEnv().imgDomain}${item?.channelIcon}`} alt="" width={18} height={18} className="bg-gray-150 rounded-full" />
             )}
-            <span>{item?.channelRevealName ?? '[channelRevealName]'}</span>
+            <span>{paymentChannelLabel(item, intl.locale) || '[channelRevealName]'}</span>
           </div>
         </div>
         <Iconfont name="zhixiang" width={20} color="black" height={20} />

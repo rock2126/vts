@@ -4,7 +4,7 @@ import { FormattedMessage, useIntl } from '@umijs/max'
 import ProFormSelect from '@/components/Admin/Form/ProFormSelect'
 import { stores } from '@/context/mobxProvider'
 import { observer } from 'mobx-react'
-import { paymentMethodId, paymentNetworkName } from '@/utils/paymentFlow'
+import { paymentCategoryLabel, paymentChannelLabel, paymentMethodId, paymentNetworkName } from '@/utils/paymentFlow'
 
 function WithdrawalMethodSelect({ form }: { form: FormInstance; methodInfo?: Wallet.fundsMethodPageListItem }) {
   const intl = useIntl()
@@ -36,7 +36,10 @@ function WithdrawalMethodSelect({ form }: { form: FormInstance; methodInfo?: Wal
     <div>
       <div className="mb-6">
         <Segmented
-          options={['Fiat', 'Crypto']}
+          options={[
+            { label: paymentCategoryLabel('Fiat', intl.locale), value: 'Fiat' },
+            { label: paymentCategoryLabel('Crypto', intl.locale), value: 'Crypto' }
+          ]}
           value={category}
           size="large"
           style={{ width: 280 }}
@@ -58,7 +61,7 @@ function WithdrawalMethodSelect({ form }: { form: FormInstance; methodInfo?: Wal
         fieldProps={{ onChange: (id) => reset(String(id)) }}
         options={available.map((method) => ({
           value: paymentMethodId(method),
-          label: category === 'Crypto' ? `${method.symbol} · ${paymentNetworkName(method)}` : method.channelRevealName
+          label: category === 'Crypto' ? `${method.symbol} · ${paymentNetworkName(method)}` : paymentChannelLabel(method, intl.locale)
         }))}
       />
       {!available.length && (

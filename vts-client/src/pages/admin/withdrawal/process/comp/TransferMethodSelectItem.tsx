@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import ProFormSelect from '@/components/Admin/Form/ProFormSelect'
 import { stores } from '@/context/mobxProvider'
 import { getEnv } from '@/env'
+import { paymentChannelLabel } from '@/utils/paymentFlow'
 import { observer } from 'mobx-react'
 
 type IProps = {
@@ -136,9 +137,7 @@ function TransferMethodSelectItem({ form, disabled, methodInfo }: IProps) {
               label: (
                 <div className="flex justify-between w-full gap-2">
                   <img src={`${getEnv().imgDomain}${item.channelIcon}`} alt="" className="w-5 h-5 rounded-full" />
-                  <div className="flex-1 text-sm text-primary truncate">
-                    {item.channelRevealName}&nbsp;({item.channelNo})
-                  </div>
+                  <div className="flex-1 text-sm text-primary truncate">{paymentChannelLabel(item, intl.locale)}</div>
                 </div>
               )
             }))}
