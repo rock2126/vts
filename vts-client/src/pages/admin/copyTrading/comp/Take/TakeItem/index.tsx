@@ -25,7 +25,7 @@ export const TakeItem = ({ item, state, onClick, onTake }: IProps) => {
         }
         push(`/copy-trading/take-detail/${leadId}`)
       }}
-      className=" border rounded-lg border-gray-150 flex flex-col flex-1 w-full hover:shadow cursor-pointer"
+      className="border rounded-2xl border-[#e2e8f0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-col flex-1 w-full hover:border-[#cbd5e1] hover:shadow-[0_10px_24px_-14px_rgba(15,23,42,0.14)] transition-all cursor-pointer overflow-hidden"
     >
       {/* header */}
       <div className="flex gap-3 py-2.5 px-3.5 items-center">

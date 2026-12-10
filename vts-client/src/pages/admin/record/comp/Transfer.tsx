@@ -2,8 +2,6 @@ import { FormattedMessage, useModel } from '@umijs/max'
 import { observer } from 'mobx-react'
 
 import ProList from '@/components/Admin/ProList'
-import Iconfont from '@/components/Base/Iconfont'
-import { useStores } from '@/context/mobxProvider'
 import { getMoneyRecordsPageList } from '@/services/api/tradeCore/account'
 import { formatNum } from '@/utils'
 
@@ -14,9 +12,45 @@ type IProps = {
   params: IParams
 }
 
+function TransferBadgeIcon() {
+  return (
+    <svg
+      width="17"
+      height="17"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M7 16 3 12l4-4" />
+      <path d="M21 12H3" />
+      <path d="m17 8 4 4-4 4" />
+    </svg>
+  )
+}
+
+function ArrowRightIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M5 12h14" />
+      <path d="m13 6 6 6-6 6" />
+    </svg>
+  )
+}
+
 // 划转记录
 function Transfer({ params }: IProps) {
-  const { trade } = useStores()
   const { initialState } = useModel('@@initialState')
   const accountList = initialState?.currentUser?.accountList || []
 
@@ -39,61 +73,78 @@ function Transfer({ params }: IProps) {
   }
 
   return (
-    <div>
+    <div className="record-ledger-card">
+      <div className="record-ledger-header hidden md:grid md:grid-cols-[minmax(160px,0.9fr)_168px_minmax(320px,2fr)_minmax(150px,1fr)] items-center gap-4 px-6 py-3">
+        <div>
+          <FormattedMessage id="mt.leixing" />
+        </div>
+        <div>
+          <FormattedMessage id="mt.shijian" />
+        </div>
+        <div>
+          <FormattedMessage id="mt.zhanghu" />
+        </div>
+        <div className="text-right">
+          <FormattedMessage id="mt.jine" />
+        </div>
+      </div>
+
       <ProList
-        rowKey="id" // 设置列表唯一key
+        rowKey="id"
         action={{
           query: (params) => onQuery(params)
         }}
         pagination={{
-          pageSize: 10,
-          // @ts-ignore TODO： ts check 待驗證
-          align: 'end'
+          pageSize: 10
         }}
         params={params}
-        className="px-4 home-custom-commision-list "
+        className="home-custom-commision-list"
         ghost
         split={false}
-        renderItem={(item: Account.MoneyRecordsPageListItem, index) => {
+        renderItem={(item: Account.MoneyRecordsPageListItem) => {
           const from = item.remark?.fromAccountId
           const to = item.remark?.toAccountId
           return (
-            <div className="mb-5 hover:shadow-sm" key={item.id}>
-              <div className="flex items-center pb-2">
-                <Iconfont name="shijian1" color={'var(--color-red)'} width={20} height={20} />
-                <div className="text-primary pl-1">{item.createTime}</div>
+            <div
+              className="grid grid-cols-1 md:grid-cols-[minmax(160px,0.9fr)_168px_minmax(320px,2fr)_minmax(150px,1fr)] items-center gap-y-3 md:gap-4 px-5 md:px-6 py-4 transition-colors hover:bg-[#f8fafc]"
+              key={item.id}
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-[#f3f4f6] border border-[#e5e7eb] text-[#111827] flex items-center justify-center shrink-0">
+                  <TransferBadgeIcon />
+                </div>
+                <div className="text-[14px] font-semibold text-[#111827] leading-5">
+                  <FormattedMessage id="mt.huazhuan" />
+                </div>
               </div>
-              <div className="border border-gray-150 rounded-lg px-3 py-5 grid grid-cols-3 cursor-pointer">
-                <div className="flex items-center">
-                  <div className="bg-gray-125 rounded-full p-2 w-10 h-10 mr-3 flex items-center justify-center">
-                    <Iconfont name="huazhuan" width={18} height={18} />
-                  </div>
-                  <div>
-                    <div className="text-base text-primary font-pf-bold">
-                      <FormattedMessage id="mt.huazhuan" />
-                    </div>
-                    {/* <div className="text-sm text-secondary">
-                  <FormattedMessage id="mt.danhao" />
-                  ：2042197400471
-                </div> */}
-                  </div>
+
+              <div className="text-[13px] text-[#475569] tabular-nums">{item.createTime}</div>
+
+              <div className="flex flex-wrap items-center gap-2 min-w-0">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  {getTag(from) && (
+                    <span className="inline-flex h-5 items-center px-1.5 rounded bg-[#14171a] text-[11px] font-medium text-white shrink-0">
+                      {getTag(from)}
+                    </span>
+                  )}
+                  <span className="text-[13px] font-medium text-[#111827] font-mono truncate">{from}</span>
                 </div>
-                <div className="flex items-center">
-                  <div className="flex items-center">
-                    <div className="bg-black rounded py-[2px] px-2 mr-[6px] text-white text-xs">{getTag(from)}</div>
-                    <div className="text-primary text-sm font-pf-bold">{from}</div>
-                  </div>
-                  <div className="mx-5 relative top-[2px]">
-                    <Iconfont name="zhixiang" width={34} height={28} color="var(--color-text-primary)" />
-                  </div>
-                  <div className="flex items-center">
-                    <div className="bg-black rounded py-[2px] px-2 mr-[6px] text-white text-xs">{getTag(to)}</div>
-                    <div className="text-primary text-sm font-pf-bold">{to}</div>
-                  </div>
+                <span className="text-[#94a3b8] shrink-0 flex items-center">
+                  <ArrowRightIcon />
+                </span>
+                <div className="flex items-center gap-1.5 min-w-0">
+                  {getTag(to) && (
+                    <span className="inline-flex h-5 items-center px-1.5 rounded bg-[#14171a] text-[11px] font-medium text-white shrink-0">
+                      {getTag(to)}
+                    </span>
+                  )}
+                  <span className="text-[13px] font-medium text-[#111827] font-mono truncate">{to}</span>
                 </div>
-                <div className="text-primary text-xl font-dingpro-medium flex items-center justify-end mr-5">
-                  {formatNum(item.money)} USD
-                </div>
+              </div>
+
+              <div className="text-left md:text-right tabular-nums">
+                <span className="text-[15px] font-bold text-[#111827]">{formatNum(item.money)}</span>
+                <span className="text-xs font-medium text-[#64748b] ml-1">USD</span>
               </div>
             </div>
           )

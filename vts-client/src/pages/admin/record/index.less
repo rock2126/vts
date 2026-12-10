@@ -1,6 +1,84 @@
-.home-custom-commision-list .ant-list-empty-text {
-  display: flex;
+.record-ledger-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: #ffffff;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+.record-ledger-header {
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.home-custom-commision-list {
+  .ant-pro-card,
+  .ant-pro-card-body {
+    padding: 0 !important;
+    background: transparent !important;
+  }
+
+  .ant-list-empty-text {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 380px;
+  }
+
+  .ant-list-items > .ant-list-item {
+    padding: 0 !important;
+    margin: 0 !important;
+    border-block-end: 1px solid #f1f5f9 !important;
+    display: block !important;
+
+    &:last-child {
+      border-block-end: none !important;
+    }
+  }
+
+  .ant-list-pagination {
+    margin-block-start: 0 !important;
+    padding: 14px 20px;
+    border-top: 1px solid #f1f5f9;
+    background: #fafbfc;
+  }
+}
+
+.record-tab-bar {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  height: 500px;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+}
+
+.record-tab-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  min-width: 88px;
+  height: 32px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #64748b;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+
+  &:hover {
+    color: #111827;
+  }
+
+  &.is-active {
+    background: #ffffff;
+    color: #111827;
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  }
 }

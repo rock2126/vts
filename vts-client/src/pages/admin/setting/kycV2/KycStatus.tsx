@@ -1,5 +1,3 @@
-import Button from '@/components/Base/Button'
-import Iconfont from '@/components/Base/Iconfont'
 import { getKycStatus } from '@/hooks/useKycAuth'
 import { cn } from '@/utils/cn'
 import { FormattedMessage, useIntl, useModel } from '@umijs/max'
@@ -55,29 +53,36 @@ const KycStatus = ({ onClick }: { onClick: (status: number) => void }) => {
   ]
 
   return (
-    <div className="border border-gray-150 rounded-[7px] py-[22px] px-[26px] flex items-center justify-between">
+    <div className="rounded-2xl border border-[#e2e8f0] bg-white px-6 py-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-wrap items-center justify-between gap-4">
       <div className="flex items-center gap-5">
-        {/* <img src={`/img/kyc-status-2.png`} width={70} height={70} className="w-[70px] h-[70px]" /> */}
-        <img src={`/img/kyc-status-${status}.png`} width={70} height={70} className="w-[70px] h-[70px]" />
-        <div className="flex flex-col items-start justify-start gap-1.5">
-          <span className=" text-sm ">
+        <img src={`/img/kyc-status-${status}.png`} width={60} height={60} className="w-[60px] h-[60px] shrink-0" />
+        <div className="flex flex-col items-start justify-start gap-1">
+          <span className="text-xs font-medium text-[#64748b]">
             <FormattedMessage id="mt.yanzhengzhuangtai" />
           </span>
-          <span className={cn('text-lg font-semibold', statusLabels[status].color)}>{statusLabels[status].label}</span>
-          <span className="text-xs text-gray-600 ">{statusLabels[status].desc}</span>
+          <span className={cn('text-[17px] font-semibold leading-6', statusLabels[status].color)}>{statusLabels[status].label}</span>
+          <span className="text-xs text-[#64748b]">{statusLabels[status].desc}</span>
         </div>
       </div>
-      <Button type="text">
-        <div
-          className="flex cursor-pointer items-center gap-2"
-          onClick={() => {
-            onClick(status)
-          }}
+      <button
+        type="button"
+        onClick={() => onClick(status)}
+        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] hover:bg-[#14171a] hover:text-[#baf640] hover:border-[#14171a] text-sm font-semibold text-[#111827] transition-all cursor-pointer"
+      >
+        <span>{statusLabels[status].operation}</span>
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
         >
-          <span className=" text-base font-semibold">{statusLabels[status].operation}</span>
-          <Iconfont name="go" size={20} />
-        </div>
-      </Button>
+          <path d="m9 6 6 6-6 6" />
+        </svg>
+      </button>
     </div>
   )
 }

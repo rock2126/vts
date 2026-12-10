@@ -3,7 +3,6 @@ import { FormattedMessage, getIntl, useIntl, useModel, useSearchParams } from '@
 
 import PageContainer from '@/components/Admin/PageContainer'
 import Button from '@/components/Base/Button'
-import Iconfont from '@/components/Base/Iconfont'
 import { stores } from '@/context/mobxProvider'
 
 import useKycAuth from '@/hooks/useKycAuth'
@@ -90,21 +89,36 @@ function Withdrawal() {
 
   return (
     <PageContainer pageBgColorMode="white" fluidWidth>
-      <div className="text-primary font-bold text-[24px] mb-7">
+      <div className="text-primary font-bold text-[24px] mb-6">
         <FormattedMessage id="mt.chujin" />
       </div>
-      <div className="flex flex-col gap-8 ">
+      <div className="flex flex-col gap-7">
         {!isKycAuth && !notKycAuth && (
-          <div className=" border border-gray-150 rounded-lg px-5 py-4 flex justify-between">
-            <div className="flex flex-row items-center gap-[18px]">
-              <Iconfont name="renzheng" width={40} height={40} />
-              <div className=" text-base font-semibold text-gray-900">
+          <div className="max-w-[960px] rounded-2xl border border-[#e2e8f0] bg-[#f8fafc] px-6 py-4 flex flex-wrap items-center justify-between gap-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            <div className="flex flex-row items-center gap-4">
+              <div className="w-11 h-11 rounded-xl bg-[#14171a] text-[#baf640] flex items-center justify-center shrink-0">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.9"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M12 3 5 6v6c0 4.5 3 7.8 7 9 4-1.2 7-4.5 7-9V6l-7-3Z" />
+                  <path d="m9.5 12 1.8 1.8 3.7-3.8" />
+                </svg>
+              </div>
+              <div className="text-[15px] font-semibold text-[#111827]">
                 {intl.formatMessage({ id: 'mt.wanshanzhanghuziliao' }, { value: getIntl().formatMessage({ id: 'mt.shoucichujin' }) })}
               </div>
             </div>
 
             <Button
               type="primary"
+              className="!rounded-lg !px-5 !font-medium !shadow-none"
               onClick={() => {
                 // push('/setting')
                 handleKycStatusClick(status)
@@ -116,10 +130,12 @@ function Withdrawal() {
         )}
 
         <div>
-          <div className="text-base text-gray-900 mb-6 ">
-            {intl.formatMessage({ id: 'mt.chujinfangshi' })}
-            {kycStatus !== 'SUCCESS' && (
-              <span className=" text-secondary text-sm ">&nbsp;({intl.formatMessage({ id: 'mt.renzhenghoukaiqi' })})</span>
+          <div className="flex flex-wrap items-center gap-2.5 mb-4">
+            <span className="text-[15px] font-semibold text-[#111827]">{intl.formatMessage({ id: 'mt.chujinfangshi' })}</span>
+            {!isKycAuth && !notKycAuth && (
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#fef3c7] text-[#92400e] text-xs font-medium">
+                {intl.formatMessage({ id: 'mt.renzhenghoukaiqi' })}
+              </span>
             )}
           </div>
 

@@ -1,6 +1,4 @@
-import { BankOutlined, WalletOutlined, RightOutlined, LockOutlined } from '@ant-design/icons'
 import { FormattedMessage, useSearchParams } from '@umijs/max'
-import { Button } from 'antd'
 import { useEmotionCss } from '@ant-design/use-emotion-css'
 import { useState } from 'react'
 import { paymentGroups, paymentMethodId, paymentNetworkName } from '@/utils/paymentFlow'
@@ -15,52 +13,258 @@ type Props = {
   mobile?: boolean
 }
 
+function FiatIcon() {
+  return (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M3 10h18" />
+      <path d="M5 10v8" />
+      <path d="M10 10v8" />
+      <path d="M14 10v8" />
+      <path d="M19 10v8" />
+      <path d="M3 20h18" />
+      <path d="M12 3 3 8v2h18V8l-9-5Z" />
+    </svg>
+  )
+}
+
+function CryptoIcon() {
+  return (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="3" y="6" width="18" height="13" rx="2.5" />
+      <path d="M3 10h18" />
+      <path d="M16 14.5h2.5" />
+      <path d="M7 6V4.5A1.5 1.5 0 0 1 8.5 3h7A1.5 1.5 0 0 1 17 4.5V6" />
+    </svg>
+  )
+}
+
+function ChevronIcon() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="m9 6 6 6-6 6" />
+    </svg>
+  )
+}
+
+function LockIcon() {
+  return (
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="5" y="11" width="14" height="10" rx="2" />
+      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+    </svg>
+  )
+}
+
 export default function PaymentCategories({ methods, direction, unlocked, accountId, mobile }: Props) {
   const [search] = useSearchParams()
   const [expanded, setExpanded] = useState(search.get('category') || '')
   const style = useEmotionCss(({ token }) => ({
-    maxWidth: 1050,
-    '.payment-entry-grid': { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 24 },
+    maxWidth: 960,
+    '.payment-entry-grid': {
+      display: 'grid',
+      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+      gap: 20
+    },
     '.payment-entry': {
-      display: 'block',
+      appearance: 'none',
+      display: 'flex',
+      flexDirection: 'column',
       width: '100%',
-      height: 'auto',
       padding: 0,
       textAlign: 'left',
-      whiteSpace: 'normal',
-      borderRadius: 12,
-      boxShadow: 'none',
+      borderRadius: 16,
       overflow: 'hidden',
       background: token.colorBgContainer,
-      border: `1px solid ${token.colorBorderSecondary}`,
-      color: token.colorText,
-      '> span': { display: 'block', width: '100%' },
-      '&:not(:disabled):hover': { borderColor: token.colorTextSecondary, color: token.colorText, background: token.colorBgContainer },
-      '&:disabled': { opacity: 0.5, background: token.colorBgContainer },
-      '.payment-entry-heading': { display: 'flex', alignItems: 'center', gap: 14, padding: '24px 24px 20px' },
+      border: '1px solid #e2e8f0',
+      boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04)',
+      color: '#111827',
+      cursor: 'pointer',
+      transition: 'border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, background-color 0.2s ease',
+      '&:not(:disabled):hover': {
+        borderColor: '#14171a',
+        boxShadow: '0 12px 24px -12px rgba(15, 23, 42, 0.16)',
+        transform: 'translateY(-2px)',
+        '.payment-entry-icon': {
+          background: '#14171a',
+          color: '#baf640',
+          borderColor: '#14171a'
+        },
+        '.payment-entry-action': {
+          background: '#14171a',
+          color: '#baf640',
+          transform: 'translateX(2px)'
+        }
+      },
+      '&:not(:disabled):focus-visible': {
+        outline: '2px solid #14171a',
+        outlineOffset: 2
+      },
+      '&:disabled': {
+        cursor: 'not-allowed',
+        background: '#f8fafc',
+        borderColor: '#e2e8f0',
+        boxShadow: 'none',
+        '.payment-entry-icon': {
+          background: '#eef2f6',
+          borderColor: '#e2e8f0',
+          color: '#94a3b8'
+        },
+        '.payment-entry-title': {
+          color: '#64748b'
+        },
+        '.payment-entry-footer': {
+          background: '#f3f6f9',
+          borderTopColor: '#e2e8f0'
+        },
+        '.payment-chip': {
+          background: '#ffffff',
+          borderColor: '#e2e8f0',
+          color: '#94a3b8'
+        },
+        '.payment-chip-symbol': {
+          background: '#e2e8f0',
+          borderColor: '#e2e8f0',
+          color: '#64748b'
+        }
+      },
+      '.payment-entry-heading': {
+        display: 'flex',
+        alignItems: 'center',
+        gap: 14,
+        padding: mobile ? '18px 18px 16px' : '22px 24px 20px'
+      },
       '.payment-entry-icon': {
-        width: 42,
-        height: 42,
+        width: 44,
+        height: 44,
+        flexShrink: 0,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        borderRadius: 10,
-        background: token.colorFillQuaternary,
-        fontSize: 24
+        borderRadius: 12,
+        background: '#f3f5f8',
+        border: '1px solid #e6ebf1',
+        color: '#14171a',
+        transition: 'background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease'
       },
-      '.payment-entry-title': { flex: 1, fontSize: 18, fontWeight: 600 },
-      '.payment-entry-description': {
+      '.payment-entry-meta': {
+        flex: 1,
+        minWidth: 0
+      },
+      '.payment-entry-title': {
         display: 'block',
-        borderTop: `1px solid ${token.colorBorderSecondary}`,
-        padding: '16px 24px',
-        color: token.colorTextSecondary,
+        fontSize: 17,
+        fontWeight: 600,
+        lineHeight: '24px',
+        color: '#111827',
+        letterSpacing: '-0.01em'
+      },
+      '.payment-entry-action': {
+        width: 34,
+        height: 34,
+        flexShrink: 0,
+        borderRadius: '50%',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        background: '#f3f5f8',
+        color: '#374151',
+        transition: 'background-color 0.2s ease, color 0.2s ease, transform 0.2s ease'
+      },
+      '.payment-entry-action-locked': {
+        background: '#eef2f6',
+        color: '#64748b'
+      },
+      '.payment-entry-footer': {
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        gap: 8,
+        borderTop: '1px solid #eef2f6',
+        background: '#fafbfc',
+        padding: mobile ? '12px 18px' : '14px 24px',
+        minHeight: 54
+      },
+      '.payment-chip': {
+        display: 'inline-flex',
+        alignItems: 'center',
+        padding: '3px 10px',
+        borderRadius: 7,
+        background: '#ffffff',
+        border: '1px solid #e2e8f0',
+        color: '#475569',
+        fontSize: 12,
+        fontWeight: 500,
+        lineHeight: '18px'
+      },
+      '.payment-chip-symbol': {
+        display: 'inline-flex',
+        alignItems: 'center',
+        padding: '3px 9px',
+        borderRadius: 7,
+        background: '#14171a',
+        border: '1px solid #14171a',
+        color: '#baf640',
+        fontSize: 12,
+        fontWeight: 600,
+        lineHeight: '18px',
+        letterSpacing: '0.02em'
+      },
+      '.payment-empty-text': {
         fontSize: 13,
-        lineHeight: '22px',
-        minHeight: 55
+        color: '#94a3b8',
+        lineHeight: '20px'
       }
     },
-    '.payment-options': { marginTop: 28, borderTop: `1px solid ${token.colorBorderSecondary}`, paddingTop: 24 },
-    '@media (max-width: 767px)': { '.payment-entry-grid': { gridTemplateColumns: '1fr', gap: 14 } }
+    '.payment-options': {
+      marginTop: 28,
+      borderTop: '1px solid #e5e7eb',
+      paddingTop: 22
+    },
+    '.payment-options-title': {
+      fontSize: 15,
+      fontWeight: 600,
+      color: '#111827',
+      marginBottom: 16
+    },
+    '@media (max-width: 767px)': {
+      '.payment-entry-grid': { gridTemplateColumns: '1fr', gap: 14 }
+    }
   }))
   const navigate = (method: Wallet.fundsMethodPageListItem) =>
     push(
@@ -77,42 +281,80 @@ export default function PaymentCategories({ methods, direction, unlocked, accoun
         {['Fiat', 'Crypto'].map((type) => {
           const options = paymentGroups(methods, type === 'Crypto')
           const ready = options.length > 0
+          const isCrypto = type === 'Crypto'
+          const isActive = unlocked && ready
           return (
-            <Button
+            <button
+              type="button"
               key={type}
               className="payment-entry"
-              disabled={!unlocked || !ready}
+              disabled={!isActive}
               onClick={() => (options.length === 1 ? navigate(options[0][0]) : setExpanded(type))}
             >
               <span className="payment-entry-heading">
-                <span className="payment-entry-icon">{type === 'Fiat' ? <BankOutlined /> : <WalletOutlined />}</span>
-                <span className="payment-entry-title">{type}</span>
-                {!unlocked ? <LockOutlined /> : ready ? <RightOutlined /> : null}
+                <span className="payment-entry-icon">{isCrypto ? <CryptoIcon /> : <FiatIcon />}</span>
+                <span className="payment-entry-meta">
+                  <span className="payment-entry-title">{type}</span>
+                </span>
+                {!unlocked ? (
+                  <span className="payment-entry-action payment-entry-action-locked">
+                    <LockIcon />
+                  </span>
+                ) : ready ? (
+                  <span className="payment-entry-action">
+                    <ChevronIcon />
+                  </span>
+                ) : null}
               </span>
-              <span className="payment-entry-description">
+              <span className="payment-entry-footer">
                 {!ready ? (
-                  <FormattedMessage id="mt.paymentNoChannels" defaultMessage="No payment methods are currently available" />
-                ) : type === 'Fiat' ? (
-                  options.map((group) => group[0].channelRevealName).join(' / ')
+                  <span className="payment-empty-text">
+                    <FormattedMessage id="mt.paymentNoChannels" defaultMessage="No payment methods are currently available" />
+                  </span>
+                ) : !isCrypto ? (
+                  options.map((group) => (
+                    <span className="payment-chip" key={paymentMethodId(group[0])}>
+                      {group[0].channelRevealName}
+                    </span>
+                  ))
                 ) : (
-                  options.map((group) => `${group[0].symbol} · ${group.map(paymentNetworkName).join(' / ')}`).join(' · ')
+                  options.map((group) => (
+                    <span className="inline-flex flex-wrap items-center gap-2" key={paymentMethodId(group[0])}>
+                      {group[0].symbol && <span className="payment-chip-symbol">{group[0].symbol}</span>}
+                      {group.map((item) => (
+                        <span className="payment-chip" key={paymentMethodId(item)}>
+                          {paymentNetworkName(item)}
+                        </span>
+                      ))}
+                    </span>
+                  ))
                 )}
               </span>
-            </Button>
+            </button>
           )
         })}
       </div>
       {groups.length > 1 && (
         <div className="payment-options">
-          <div className="text-base font-medium mb-4">{expanded}</div>
+          <div className="payment-options-title">{expanded}</div>
           <div className="payment-entry-grid">
             {groups.map((group) => (
-              <Button className="payment-entry" key={paymentMethodId(group[0])} onClick={() => navigate(group[0])} disabled={!unlocked}>
+              <button
+                type="button"
+                className="payment-entry"
+                key={paymentMethodId(group[0])}
+                onClick={() => navigate(group[0])}
+                disabled={!unlocked}
+              >
                 <span className="payment-entry-heading">
-                  <span className="payment-entry-title">{expanded === 'Crypto' ? group[0].symbol : group[0].channelRevealName}</span>
-                  <RightOutlined />
+                  <span className="payment-entry-meta">
+                    <span className="payment-entry-title">{expanded === 'Crypto' ? group[0].symbol : group[0].channelRevealName}</span>
+                  </span>
+                  <span className="payment-entry-action">
+                    <ChevronIcon />
+                  </span>
                 </span>
-              </Button>
+              </button>
             ))}
           </div>
         </div>

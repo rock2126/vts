@@ -3,7 +3,6 @@ import { FormattedMessage, useModel } from '@umijs/max'
 import { observer } from 'mobx-react'
 
 import ProList from '@/components/Admin/ProList'
-import Iconfont from '@/components/Base/Iconfont'
 import { getDepositOrderList } from '@/services/api/wallet'
 import { formatNum } from '@/utils'
 
@@ -17,38 +16,66 @@ type IProps = {
   onSelectItem?: (item: Wallet.depositOrderListItem) => void
 }
 
+function DepositBadgeIcon() {
+  return (
+    <svg
+      width="17"
+      height="17"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M12 4v11" />
+      <path d="m8 11 4 4 4-4" />
+      <path d="M5 19h14" />
+    </svg>
+  )
+}
+
+function ArrowRightIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M5 12h14" />
+      <path d="m13 6 6 6-6 6" />
+    </svg>
+  )
+}
+
+function RowChevronIcon() {
+  return (
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="m9 6 6 6-6 6" />
+    </svg>
+  )
+}
+
 // 入金记录
 function Deposit({ params, onSelectItem }: IProps) {
   const { initialState } = useModel('@@initialState')
   const accountList = initialState?.currentUser?.accountList || []
 
-  // const mockList: Wallet.DepositRecord[] = [
-  //   {
-  //     icon: '',
-  //     orderId: '2042197400471',
-  //     createTime: '2024-12-04 14:59:59',
-  //     amount: 1000,
-  //     type: 'crypto',
-  //     currency: 'USDT',
-  //     chain: 'ERC 20',
-  //     status: 'pending',
-  //     toAccountId: '1859151139088416770'
-  //   },
-  //   {
-  //     icon: '',
-  //     orderId: '2042197400472',
-  //     createTime: '2024-12-04 14:59:59',
-  //     amount: 1000,
-  //     type: 'bank',
-  //     currency: 'USD',
-  //     bank: 'Bank of America',
-  //     status: 'finished',
-  //     toAccountId: '1826513486237188098'
-  //   }
-  // ]
-
   const onQuery = async (params: IParams) => {
-    // if (!params.tradeAccountId) return
     const data = await getDepositOrderList({
       current: 1,
       size: 9999,
@@ -59,101 +86,126 @@ function Deposit({ params, onSelectItem }: IProps) {
 
     const res = data.data
 
-    let total = res?.total
-    let list = res?.records || []
+    const total = res?.total
+    const list = res?.records || []
     return { data: list, total, success: data.success }
   }
 
-  const optTypeIcon = (item: Wallet.withdrawalOrderListItem) => {
-    const optType = item?.channelNoValue?.split('-')?.[0]
-
-    if (optType === 'bank') {
-      return 'yhk'
-    } else if (optType === 'wechat') {
-      return 'wx'
-    } else if (optType === 'alipay') {
-      return 'zfb'
-    }
-
-    return 'usdt'
-  }
-
   return (
-    <ProList
-      rowKey="orderNo" // 设置列表唯一key
-      action={{
-        query: (params) => onQuery(params)
-      }}
-      pagination={{
-        pageSize: 10
-        // align: 'end'
-      }}
-      params={params}
-      className="px-4 home-custom-commision-list"
-      ghost
-      split={false}
-      renderItem={(item: Wallet.depositOrderListItem, index) => {
-        const synopsis = getAccountSynopsisByLng(accountList.find((v) => v.id === item.tradeAccountId)?.synopsis)
-        return (
-          <div className="flex flex-col gap-2 mb-5" onClick={() => onSelectItem?.(item)}>
-            <div className=" font-medium text-gray-900">{item.createTime} </div>
-            <div className="flex items-center flex-wrap gap-y-4 justify-between border border-gray-150 py-5 px-4 rounded-lg">
-              <div className="flex flew-row items-center gap-4 text-start min-w-[180px]">
-                <div className=" bg-gray-50 w-10 h-10 rounded-full border-gray-100 flex items-center justify-center">
-                  <Iconfont name="rujin" color="gray" width={18} height={18} />
+    <div className="record-ledger-card">
+      <div className="record-ledger-header hidden md:grid md:grid-cols-[minmax(220px,1.5fr)_164px_minmax(260px,1.7fr)_116px_minmax(150px,1fr)] items-center gap-4 px-6 py-3">
+        <div>
+          <FormattedMessage id="mt.leixing" /> / <FormattedMessage id="mt.danhao" />
+        </div>
+        <div>
+          <FormattedMessage id="mt.shijian" />
+        </div>
+        <div>
+          <FormattedMessage id="mt.zhifufangshi" /> / <FormattedMessage id="mt.zhanghu" />
+        </div>
+        <div>
+          <FormattedMessage id="common.status" />
+        </div>
+        <div className="text-right pr-6">
+          <FormattedMessage id="mt.jine" />
+        </div>
+      </div>
+
+      <ProList
+        rowKey="orderNo"
+        action={{
+          query: (params) => onQuery(params)
+        }}
+        pagination={{
+          pageSize: 10
+        }}
+        params={params}
+        className="home-custom-commision-list"
+        ghost
+        split={false}
+        renderItem={(item: Wallet.depositOrderListItem) => {
+          const synopsis = getAccountSynopsisByLng(accountList.find((v) => v.id === item.tradeAccountId)?.synopsis)
+          const statusInfo = statusMapDeposit[item.status ?? 'FAIL']
+          const amount = depositRecordAmount(item)
+          return (
+            <div
+              className="group grid grid-cols-1 md:grid-cols-[minmax(220px,1.5fr)_164px_minmax(260px,1.7fr)_116px_minmax(150px,1fr)] items-center gap-y-3 md:gap-4 px-5 md:px-6 py-4 cursor-pointer transition-colors hover:bg-[#f8fafc]"
+              onClick={() => onSelectItem?.(item)}
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-[#f0fdf4] border border-[#dcfce7] text-[#15803d] flex items-center justify-center shrink-0">
+                  <DepositBadgeIcon />
                 </div>
-                <div>
-                  <div className="text-primary font-bold">
+                <div className="min-w-0">
+                  <div className="text-[14px] font-semibold text-[#111827] leading-5">
                     <FormattedMessage id="mt.rujin" />
                   </div>
-                  <div className="text-weak text-xs">
-                    <FormattedMessage id="mt.danhao" />:{item.orderNo}
+                  <div className="text-xs text-[#64748b] truncate mt-0.5 font-mono" title={item.orderNo}>
+                    {item.orderNo}
                   </div>
                 </div>
               </div>
-              <div className=" flex flex-row gap-2 md:gap-3 items-center justify-start min-w-[300px]">
-                <div className=" text-sm font-medium flex flex-row items-center gap-1">
+
+              <div className="text-[13px] text-[#475569] tabular-nums">{item.createTime}</div>
+
+              <div className="flex flex-wrap items-center gap-2 min-w-0">
+                <div className="text-[13px] font-medium text-[#111827] flex items-center gap-2 min-w-0">
                   {item.type === 'bank' ? (
-                    <span>{item.bank}</span>
+                    <span className="truncate">{item.bank}</span>
                   ) : (
                     <>
-                      {item?.channelIcon && <img src={`${getEnv().imgDomain}${item.channelIcon}`} className="w-6 h-6 rounded-full" />}
-                      <span> {item.channelRevealName || '[channelRevealName]'}</span>
+                      {item?.channelIcon && (
+                        <img src={`${getEnv().imgDomain}${item.channelIcon}`} className="w-5 h-5 rounded-full shrink-0 object-cover" />
+                      )}
+                      <span className="truncate">{item.channelRevealName || '[channelRevealName]'}</span>
                     </>
                   )}
                 </div>
-                <div>
-                  <Iconfont name="zhixiang" width={14} color="black" height={14} />
-                </div>
-                <div className="flex text-sm font-bold flex-row items-center gap-1  overflow-hidden  ">
-                  <div className="ml-[6px] flex h-5 min-w-[42px] items-center px-1 justify-center rounded bg-black text-xs font-normal text-white ">
-                    {synopsis?.abbr}
-                  </div>
-                  <span className=" text-nowrap text-ellipsis overflow-hidden">{synopsis?.name}</span>
-                </div>
-              </div>
-              {/* <div className="text-start min-w-[100px]">{item.status || '[status]'}</div> */}
-
-              <div
-                className="text-sm flex items-center w-[80px] justify-center"
-                style={{ color: statusMapDeposit[item.status ?? 'FAIL']?.color }}
-              >
-                <span
-                  className={cn('w-[6px] h-[6px] rounded-full mr-1 mt-[1px]', item.status === 'WAIT' && 'animate-pulse')}
-                  style={{ backgroundColor: statusMapDeposit[item.status ?? 'FAIL']?.color || '#9C9C9C' }}
-                >
-                  {/* 占位 */}
+                <span className="text-[#94a3b8] shrink-0 flex items-center">
+                  <ArrowRightIcon />
                 </span>
-                {statusMapDeposit[item.status ?? 'FAIL']?.text || '[status]'}
+                <div className="flex items-center gap-1.5 min-w-0">
+                  {synopsis?.abbr && (
+                    <span className="inline-flex h-5 items-center px-1.5 rounded bg-[#14171a] text-[11px] font-medium text-white shrink-0">
+                      {synopsis.abbr}
+                    </span>
+                  )}
+                  <span className="text-[13px] font-medium text-[#374151] truncate">{synopsis?.name}</span>
+                </div>
               </div>
-              <div className="text-end min-w-[180px] text-base  md:text-xl font-bold">
-                {depositRecordAmount(item) === null ? '—' : formatNum(depositRecordAmount(item), { precision: 2 })} {item.baseCurrency}
+
+              <div>
+                <span
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium leading-4"
+                  style={{
+                    color: statusInfo?.color || '#475569',
+                    backgroundColor: statusInfo?.bg || '#f1f5f9'
+                  }}
+                >
+                  <span
+                    className={cn('w-1.5 h-1.5 rounded-full shrink-0', item.status === 'WAIT' && 'animate-pulse')}
+                    style={{ backgroundColor: statusInfo?.color || '#94a3b8' }}
+                  />
+                  {statusInfo?.text || '[status]'}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between md:justify-end gap-2">
+                <div className="text-right tabular-nums">
+                  <span className="text-[15px] font-bold text-[#111827]">
+                    {amount === null ? '—' : formatNum(amount, { precision: 2 })}
+                  </span>
+                  {item.baseCurrency && <span className="text-xs font-medium text-[#64748b] ml-1">{item.baseCurrency}</span>}
+                </div>
+                <span className="text-[#cbd5e1] group-hover:text-[#111827] group-hover:translate-x-0.5 transition-all flex items-center shrink-0">
+                  <RowChevronIcon />
+                </span>
               </div>
             </div>
-          </div>
-        )
-      }}
-    />
+          )
+        }}
+      />
+    </div>
   )
 }
 

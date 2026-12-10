@@ -1,7 +1,6 @@
 import { getEnv } from '@/env'
 import { push } from '@/utils/navigator'
 import { FormattedMessage, useIntl, useModel } from '@umijs/max'
-import { Button } from 'antd'
 import { useRef } from 'react'
 import KycApproveInfoModal from './comp/KycApproveInfoModal'
 import ModifyPasswordModal from './comp/ModifyPasswordModal'
@@ -73,40 +72,38 @@ export default function Security() {
     {
       title: <FormattedMessage id="common.shoujihao" />,
       value: phone ? (
-        '+' + phoneAreaCode + ' ' + phone
+        <span className="font-mono">{'+' + phoneAreaCode + ' ' + phone}</span>
       ) : (
-        <Button type="text">
-          <span className="cursor-pointer font-semibold text-base">
-            <FormattedMessage id="common.bangding" />
-          </span>
-        </Button>
+        <button
+          type="button"
+          className="inline-flex items-center px-3.5 py-1.5 rounded-lg border border-[#e2e8f0] bg-[#f8fafc] hover:bg-[#14171a] hover:text-[#baf640] hover:border-[#14171a] text-xs font-semibold text-[#111827] transition-all cursor-pointer"
+        >
+          <FormattedMessage id="common.bangding" />
+        </button>
       ),
       onClick: () => {
         if (phone) {
           return
         }
 
-        // const checked = stores.global.registerWay === 'EMAIL' ? phone : email
-        // !checked &&
         bindModal.current?.show()
       }
     },
     {
       title: <FormattedMessage id="common.dianziyouxiang" />,
       value: email || (
-        <Button type="text">
-          <span className="cursor-pointer font-semibold text-base">
-            <FormattedMessage id="common.bangding" />
-          </span>
-        </Button>
+        <button
+          type="button"
+          className="inline-flex items-center px-3.5 py-1.5 rounded-lg border border-[#e2e8f0] bg-[#f8fafc] hover:bg-[#14171a] hover:text-[#baf640] hover:border-[#14171a] text-xs font-semibold text-[#111827] transition-all cursor-pointer"
+        >
+          <FormattedMessage id="common.bangding" />
+        </button>
       ),
       onClick: () => {
         if (email) {
           return
         }
 
-        // const checked = stores.global.registerWay === 'EMAIL' ? phone : email
-        // !checked &&
         bindModal.current?.show()
       }
     }
@@ -143,63 +140,86 @@ export default function Security() {
   }
 
   return (
-    <>
-      <div className="pb-[26px]">
-        <div className="rounded-[7px] border border-gray-150 py-[23px] px-[37px]">
-          <div className="flex flex-col gap-2">
-            <span className="font-medium text-xl">{userInfo?.account}</span>
-            <span className="text-secondary text-sm">
-              <FormattedMessage id="mt.zhuceshijian" />
-              :&nbsp;{userInfo?.createTime}
-            </span>
-          </div>
+    <div className="max-w-[960px] flex flex-col gap-7 pb-8">
+      <div className="rounded-2xl border border-[#e2e8f0] bg-[#f8fafc] px-6 py-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex items-center gap-4">
+        <div className="w-12 h-12 rounded-xl bg-[#14171a] text-[#baf640] flex items-center justify-center shrink-0">
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
+          </svg>
+        </div>
+        <div className="flex flex-col gap-1 min-w-0">
+          <span className="font-bold text-xl text-[#111827] tabular-nums leading-6">{userInfo?.account}</span>
+          <span className="text-[#64748b] text-xs tabular-nums">
+            <FormattedMessage id="mt.zhuceshijian" />
+            :&nbsp;{userInfo?.createTime}
+          </span>
         </div>
       </div>
-      <div className="pb-[26px]">
-        <div className="text-primary font-dingpro-medium text-xl font-semibold pb-[16px]">
+
+      <div>
+        <div className="text-[15px] font-semibold text-[#111827] mb-3.5">
           <FormattedMessage id="mt.kyczhuangtai" />
         </div>
         <KycStatus onClick={handleKycStatusClick} />
       </div>
-      <div className="pb-[26px]">
-        <div className="text-primary font-dingpro-medium text-xl font-semibold">
-          <FormattedMessage id="mt.xinxi" />
+
+      <div>
+        <div className="mb-3.5">
+          <div className="text-[15px] font-semibold text-[#111827]">
+            <FormattedMessage id="mt.xinxi" />
+          </div>
+          <div className="text-[#64748b] text-xs mt-1">
+            <FormattedMessage id="mt.shezhixinxifubiaoti" />
+          </div>
         </div>
-        <div className="text-secondary text-sm pb-[16px] pt-2">
-          <FormattedMessage id="mt.shezhixinxifubiaoti" />
-        </div>
-        <div className="flex flex-col gap-3">
+        <div className="rounded-2xl border border-[#e2e8f0] bg-white divide-y divide-[#f1f5f9] overflow-hidden shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
           {informations.map((item, index) => (
-            <div key={index} className="border border-gray-150 rounded-[7px] py-[22px] px-[26px] flex items-center justify-between">
-              <span className="text-base font-normal">{item.title}</span>
-              <span className="text-base font-normal" onClick={item?.onClick}>
-                {item.value}
+            <div key={index} className="px-6 py-4 flex items-center justify-between gap-4 transition-colors hover:bg-[#f8fafc]">
+              <span className="text-sm font-medium text-[#64748b]">{item.title}</span>
+              <span className="text-sm font-semibold text-[#111827]" onClick={item?.onClick}>
+                {item.value || '—'}
               </span>
             </div>
           ))}
         </div>
       </div>
-      <div className="pb-[26px]">
-        <div className="text-primary font-dingpro-medium text-xl font-semibold">
-          <FormattedMessage id="mt.anquan" />
-        </div>
-        <div className="text-secondary text-sm pb-[16px] pt-2">
-          <FormattedMessage id="mt.anquanfubiaoti" />
-        </div>
-        <div className="border border-gray-150 rounded-[7px] py-[22px] px-[26px] flex items-center justify-between">
-          <span className="text-base font-normal">
-            <FormattedMessage id="mt.zhanghaomima" />
-          </span>
 
-          <ModifyPasswordModal
-            trigger={
-              <Button type="text">
-                <span className="text-primary text-base font-semibold cursor-pointer">
+      <div>
+        <div className="mb-3.5">
+          <div className="text-[15px] font-semibold text-[#111827]">
+            <FormattedMessage id="mt.anquan" />
+          </div>
+          <div className="text-[#64748b] text-xs mt-1">
+            <FormattedMessage id="mt.anquanfubiaoti" />
+          </div>
+        </div>
+        <div className="rounded-2xl border border-[#e2e8f0] bg-white overflow-hidden shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+          <div className="px-6 py-4 flex items-center justify-between gap-4 transition-colors hover:bg-[#f8fafc]">
+            <span className="text-sm font-medium text-[#64748b]">
+              <FormattedMessage id="mt.zhanghaomima" />
+            </span>
+
+            <ModifyPasswordModal
+              trigger={
+                <button
+                  type="button"
+                  className="inline-flex items-center px-3.5 py-1.5 rounded-lg border border-[#e2e8f0] bg-[#f8fafc] hover:bg-[#14171a] hover:text-[#baf640] hover:border-[#14171a] text-xs font-semibold text-[#111827] transition-all cursor-pointer"
+                >
                   <FormattedMessage id="mt.xiugaimima" />
-                </span>
-              </Button>
-            }
-          />
+                </button>
+              }
+            />
+          </div>
         </div>
       </div>
       {/* 实名认证成功弹窗 */}
@@ -224,6 +244,6 @@ export default function Security() {
           advanceModal.current?.show()
         }}
       />
-    </>
+    </div>
   )
 }

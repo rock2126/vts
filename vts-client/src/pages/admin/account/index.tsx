@@ -1,7 +1,7 @@
 import { PlusCircleOutlined } from '@ant-design/icons'
 import { FormattedMessage, useIntl, useModel, useSearchParams } from '@umijs/max'
 import { useCountDown } from 'ahooks'
-import { Segmented, Tooltip } from 'antd'
+import { Tooltip } from 'antd'
 import classNames from 'classnames'
 import { observer } from 'mobx-react'
 import { MenuInfo } from 'rc-menu/lib/interface'
@@ -105,31 +105,28 @@ function Account() {
   return (
     <PageContainer pageBgColorMode="white" renderHeader={() => <Header />}>
       <div className="flex items-center justify-between mt-2">
-        {/* <Tabs
-          items={[
-            { label: <FormattedMessage id="mt.zhenshizhanghao" />, key: 'REAL' },
-            { label: <FormattedMessage id="mt.monizhanghu" />, key: 'DEMO' }
-          ]}
-          onChange={(key: any) => {
-            setAccountTabActiveKey(key)
-          }}
-          activeKey={accountTabActiveKey}
-          itemStyle={{ paddingBlock: 6 }}
-        /> */}
-        <Segmented
-          className="account"
-          // rootClassName="border-gray-700 border-[0.5px] rounded-[26px]"
-          onChange={(value: any) => {
-            setAccountTabActiveKey(value)
-          }}
-          value={accountTabActiveKey}
-          options={[
-            { label: <FormattedMessage id="mt.zhenshizhanghao" />, value: 'REAL' },
-            { label: <FormattedMessage id="mt.monizhanghu" />, value: 'DEMO' }
-          ]}
-        />
+        <div className="vts-tab-bar" role="tablist">
+          {(
+            [
+              { label: <FormattedMessage id="mt.zhenshizhanghao" />, value: 'REAL' },
+              { label: <FormattedMessage id="mt.monizhanghu" />, value: 'DEMO' }
+            ] as { label: JSX.Element; value: 'REAL' | 'DEMO' }[]
+          ).map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              role="tab"
+              aria-selected={accountTabActiveKey === option.value}
+              className={classNames('vts-tab-btn', { 'is-active': accountTabActiveKey === option.value })}
+              onClick={() => setAccountTabActiveKey(option.value)}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
         {!ENV.HIDE_CREATE_ACCOUNT && (
           <Button
+            className="!rounded-xl !border-[#e2e8f0]"
             icon={<PlusCircleOutlined style={{ fontSize: 16 }} />}
             onClick={() => {
               push(`/account/type`)
@@ -144,7 +141,10 @@ function Account() {
           const isSimulate = item.isSimulate
           const synopsis = getAccountSynopsisByLng(item.synopsis)
           return (
-            <div className="flex items-center justify-between py-4 px-[20px] rounded-lg border-[0.5px] border-gray-200 mb-5" key={idx}>
+            <div
+              className="flex items-center flex-wrap gap-4 justify-between py-5 px-6 rounded-2xl border border-[#e2e8f0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-[#cbd5e1] hover:shadow-[0_10px_24px_-14px_rgba(15,23,42,0.14)] transition-all mb-4"
+              key={idx}
+            >
               <div className="flex flex-col">
                 <div className="flex flex-col">
                   <div className="flex items-center">

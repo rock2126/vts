@@ -33,7 +33,10 @@ export const TradingItem = ({
   }, [account])
 
   return (
-    <div className="hover:shadow-md border rounded-lg border-gray-150 flex flex-col flex-1 w-full cursor-pointer" onClick={onClick}>
+    <div
+      className="border rounded-2xl border-[#e2e8f0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-[#cbd5e1] hover:shadow-[0_10px_24px_-14px_rgba(15,23,42,0.14)] transition-all flex flex-col flex-1 w-full cursor-pointer overflow-hidden"
+      onClick={onClick}
+    >
       {/* header */}
       <div className="flex justify-between py-2.5 px-3.5">
         <div className="flex gap-3  items-center">

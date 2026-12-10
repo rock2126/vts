@@ -1,7 +1,7 @@
 import './index.less'
 
 import { FormattedMessage, getIntl, useIntl, useModel, useSearchParams } from '@umijs/max'
-import { Segmented } from 'antd'
+import classNames from 'classnames'
 import { useEffect, useRef, useState } from 'react'
 
 import { modifyWithdrawalAddress, modifyWithdrawalBank, removeWithdrawalAddress, removeWithdrawalBank } from '@/services/api/wallet'
@@ -123,49 +123,27 @@ export default function Addresss() {
   }
 
   return (
-    <>
-      <div className="flex items-center justify-between mb-4 flex-wrap gap-y-4">
-        <Segmented
-          className="account"
-          onChange={(key: any) => {
-            setTabKey(key)
-          }}
-          value={tabKey}
-          options={[
-            { label: <FormattedMessage id="mt.shuziqianbao" />, value: 'cryptoAddress' },
-            { label: <FormattedMessage id="mt.yinhangka" />, value: 'bankCard' }
-          ]}
-          style={{ width: 300 }}
-          block
-        />
-        {/* {tabKey === 'bankCard' && (
-          <Button
-            type="primary"
-            onClick={() => {
-              modal2Ref.current.show()
-            }}
-          >
-            <FormattedMessage id="mt.tianjiayinhangka" />
-          </Button>
-        )} */}
-        {/* <div className={classNames('flex items-center gap-x-3', filterClassName)}>
-          <ProFormSelect
-            options={accountList.filter((item) => !item.isSimulate).map((item) => ({ ...item, value: item.id, label: item.name }))}
-            placeholder={intl.formatMessage({ id: 'mt.xuanzezhanghu' })}
-            fieldProps={{
-              value: params.tradeAccountId,
-              allowClear: false,
-              size: 'middle',
-              onChange: (value: any) => {
-                setParams({
-                  ...params,
-                  tradeAccountId: value
-                })
-              }
-            }}
-            width={150}
-          />
-        </div> */}
+    <div className="max-w-[960px]">
+      <div className="flex items-center justify-between mb-5 flex-wrap gap-y-3">
+        <div className="vts-tab-bar" role="tablist">
+          {(
+            [
+              { label: <FormattedMessage id="mt.shuziqianbao" />, value: 'cryptoAddress' },
+              { label: <FormattedMessage id="mt.yinhangka" />, value: 'bankCard' }
+            ] as { label: JSX.Element; value: ITabKey }[]
+          ).map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              role="tab"
+              aria-selected={tabKey === option.value}
+              className={classNames('vts-tab-btn', { 'is-active': tabKey === option.value })}
+              onClick={() => setTabKey(option.value)}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
       </div>
       {tabKey === 'cryptoAddress' && (
         <CryptoAddress ref={cryptoAddressRef} params={params} onSelectItem={onSelectItem} onDeleteItem={onDeleteItem} />
@@ -176,6 +154,6 @@ export default function Addresss() {
       {/* 消息弹窗 */}
       <EditModal ref={modalRef} item={selectedItem} onUpdateItem={onUpdateItem} />
       <EditBankModal ref={modal2Ref} item={selectedBankCard} onUpdateItem={onUpdateBankCard} />
-    </>
+    </div>
   )
 }

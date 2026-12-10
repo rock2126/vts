@@ -2,8 +2,6 @@ import { FormattedMessage, useModel } from '@umijs/max'
 import { observer } from 'mobx-react'
 
 import ProList from '@/components/Admin/ProList'
-import Button from '@/components/Base/Button'
-import Iconfont from '@/components/Base/Iconfont'
 import { getWithdrawalAddressList } from '@/services/api/wallet'
 import { Popconfirm } from 'antd'
 import { forwardRef, useImperativeHandle, useRef } from 'react'
@@ -15,11 +13,52 @@ type IProps = {
   onDeleteItem: (item: Wallet.WithdrawalAddress) => void
 }
 
+function WalletBadgeIcon() {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="3" y="6" width="18" height="13" rx="2.5" />
+      <path d="M3 10h18" />
+      <path d="M16 14.5h2.5" />
+    </svg>
+  )
+}
+
+function TrashIcon() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M3 6h18" />
+      <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
+      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+      <path d="M10 11v6" />
+      <path d="M14 11v6" />
+    </svg>
+  )
+}
+
 function CryptoAddress({ params, onSelectItem, onDeleteItem }: IProps, ref: any) {
   const { initialState } = useModel('@@initialState')
   const accountList = initialState?.currentUser?.accountList || []
+  void accountList
 
-  const onQuery = async (params: IParams) => {
+  const onQuery = async () => {
     const data = await getWithdrawalAddressList({
       current: 1,
       size: 1000
@@ -27,8 +66,8 @@ function CryptoAddress({ params, onSelectItem, onDeleteItem }: IProps, ref: any)
 
     const res = data.data
 
-    let total = res?.total
-    let list = res?.records || []
+    const total = res?.total
+    const list = res?.records || []
     return { data: list, total, success: true }
   }
 
@@ -41,72 +80,70 @@ function CryptoAddress({ params, onSelectItem, onDeleteItem }: IProps, ref: any)
   }))
 
   return (
-    <ProList
-      rowKey="orderId" // 设置列表唯一key
-      actionRef={listRef}
-      action={{
-        query: (params) => onQuery(params)
-      }}
-      pagination={{
-        pageSize: 10
-        // align: 'end'
-      }}
-      params={params}
-      className="home-custom-commision-list"
-      ghost
-      split={false}
-      renderItem={(item: Wallet.WithdrawalAddress, index) => (
-        <div className="flex flex-col gap-2 mb-5">
-          {/* <div className=" font-medium text-gray-900">{item.createTime} </div> */}
-          <div className="flex items-center flex-wrap gap-y-4 justify-between border border-gray-150 py-5 px-4 rounded-lg">
-            <div className="flex flew-row items-center gap-4 text-start min-w-[180px]">
-              <div className=" bg-gray-50 w-10 h-10 rounded-full border-gray-100 flex items-center justify-center">
-                <Iconfont name="qianbaodizhi" color="gray" width={18} height={18} />
+    <div className="vts-ledger-card">
+      <ProList
+        rowKey="id"
+        actionRef={listRef}
+        action={{
+          query: () => onQuery()
+        }}
+        pagination={{
+          pageSize: 10
+        }}
+        params={params}
+        className="setting-address-list"
+        ghost
+        split={false}
+        renderItem={(item: Wallet.WithdrawalAddress) => (
+          <div className="flex items-center flex-wrap gap-4 justify-between px-6 py-4 transition-colors hover:bg-[#f8fafc]">
+            <div className="flex items-center gap-3.5 min-w-[200px]">
+              <div className="w-10 h-10 rounded-xl bg-[#f3f5f8] border border-[#e6ebf1] text-[#14171a] flex items-center justify-center shrink-0">
+                <WalletBadgeIcon />
               </div>
-              <div>
-                <div className="text-primary font-bold">{item.channelName}</div>
-                {/* <div className="text-secondary text-xs">{item.id}</div> */}
-                {item.remark && <div className="text-secondary text-xs">{item.remark}</div>}
+              <div className="min-w-0">
+                <div className="text-[14px] font-semibold text-[#111827] leading-5 truncate">{item.channelName}</div>
+                {item.remark && <div className="text-xs text-[#64748b] mt-0.5 truncate">{item.remark}</div>}
               </div>
             </div>
-            <div className=" flex flex-row gap-2 md:gap-3 items-center justify-center flex-grow">
-              <div>
-                <div className=" text-xs font-semibold flex-1 flex flex-row gap-2 items-center ">
-                  <span>{item.icon || '[icon]'}</span>
-                  <span>{item.symbol || '[symbol]'}</span>
-                  <span>·</span>
-                  <span>
-                    <FormattedMessage id="mt.dizhi" />
+            <div className="flex-1 flex items-center justify-start md:justify-center min-w-[220px]">
+              <div className="inline-flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-lg bg-[#f8fafc] border border-[#e2e8f0] text-xs">
+                {item.symbol && (
+                  <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-[#14171a] text-[#baf640] text-[11px] font-semibold">
+                    {item.symbol}
                   </span>
-                  <span>{item.address}</span>
-                </div>
+                )}
+                <span className="text-[#64748b]">
+                  <FormattedMessage id="mt.dizhi" />
+                </span>
+                <span className="font-mono font-medium text-[#111827] break-all">{item.address}</span>
               </div>
             </div>
-            <div className="flex flex-row items-center gap-4">
-              <Button
-                onClick={() => {
-                  onSelectItem(item)
-                }}
-                // icon={<img src="/img/rujin_icon.png" width={20} height={20} />}
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => onSelectItem(item)}
+                className="inline-flex items-center px-3 py-1.5 rounded-lg border border-[#e2e8f0] bg-[#f8fafc] hover:bg-[#14171a] hover:text-[#baf640] hover:border-[#14171a] text-xs font-semibold text-[#111827] transition-all cursor-pointer"
               >
                 <FormattedMessage id="mt.xiugai" />
-              </Button>
+              </button>
 
               <Popconfirm
                 title={<FormattedMessage id="mt.tishi" />}
                 description={<FormattedMessage id="mt.querenshanchugaidizhima" />}
                 onConfirm={() => onDeleteItem(item)}
               >
-                {/* <span className="text-red-500">
-                  <FormattedMessage id="common.delete" />
-                </span> */}
-                <Iconfont name="lajitong" color="red" width={20} height={20} />
+                <button
+                  type="button"
+                  className="w-8 h-8 rounded-lg border border-transparent hover:border-[#fecaca] hover:bg-[#fef2f2] text-[#94a3b8] hover:text-[#dc2626] flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <TrashIcon />
+                </button>
               </Popconfirm>
             </div>
           </div>
-        </div>
-      )}
-    />
+        )}
+      />
+    </div>
   )
 }
 
