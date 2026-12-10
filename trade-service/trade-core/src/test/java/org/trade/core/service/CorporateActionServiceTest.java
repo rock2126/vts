@@ -65,9 +65,11 @@ class CorporateActionServiceTest {
 	}
 
 	@Test
-	void convertsUtcCutoffToDatabaseLocalZone() {
-		LocalDateTime utc = CorporateActionService.parseUtcDateTime("2026-12-10 16:00:00");
-		LocalDateTime shanghai = CorporateActionService.utcToDbLocal(utc, ZoneId.of("Asia/Shanghai"));
-		assertEquals(LocalDateTime.of(2026, 12, 11, 0, 0, 0), shanghai);
+	void convertsUtc8CutoffToDatabaseZone() {
+		LocalDateTime utc8 = CorporateActionService.parseDateTime("2026-12-10 16:00:00");
+		LocalDateTime shanghai = CorporateActionService.utc8ToDbLocal(utc8, ZoneId.of("Asia/Shanghai"));
+		assertEquals(LocalDateTime.of(2026, 12, 10, 16, 0, 0), shanghai);
+		LocalDateTime utc = CorporateActionService.utc8ToDbLocal(utc8, ZoneId.of("UTC"));
+		assertEquals(LocalDateTime.of(2026, 12, 10, 8, 0, 0), utc);
 	}
 }

@@ -25,7 +25,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 /**
- * Corporate action (cash dividend) lifecycle: event management, UTC+0 position snapshot,
+ * Corporate action (cash dividend) lifecycle: event management, UTC+8 position snapshot,
  * review workflow, and idempotent account balance adjustments.
  */
 @Slf4j
@@ -33,8 +33,9 @@ import java.util.*;
 @RequiredArgsConstructor
 public class CorporateActionService {
 
-	private static final DateTimeFormatter UTC_DT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-	private static final DateTimeFormatter UTC_DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+	private static final DateTimeFormatter DT_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+	private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+	private static final ZoneOffset BUSINESS_OFFSET = ZoneOffset.ofHours(8);
 	private static final Set<String> VALID_SYMBOL_TYPES = Set.of("STOCK", "STOCK_INDEX", "STOCK_ETF");
 	private static final Set<String> VALID_TEMPLATES = Set.of("PER_SHARE", "PER_LOT");
 	private static final BigDecimal HUNDRED = new BigDecimal("100");
@@ -152,8 +153,8 @@ public class CorporateActionService {
 		String symbol = req.symbol().trim();
 		String dividendCurrency = req.dividendCurrency().trim().toUpperCase(Locale.ROOT);
 		String accountCurrency = req.accountCurrency().trim().toUpperCase(Locale.ROOT);
-		LocalDate exDate = LocalDate.parse(req.exDividendDate().trim(), UTC_DATE);
-		LocalDateTime cutoffUtc = parseUtcDateTime(req.positionCutoffTime().trim());
+		LocalDate exDate = LocalDate.parse(req.exDividendDate().trim(), DATE_FORMAT);
+		LocalDateTime cutoffTime = parseDateTime(req.positionCutoffTime().trim());
 		int precision = req.currencyPrecision() == null ? 2 : req.currencyPrecision();
 		BigDecimal rate = dividendCurrency.equals(accountCurrency) && req.exchangeRate() == null
 			? BigDecimal.ONE : req.exchangeRate();
@@ -168,9 +169,9 @@ public class CorporateActionService {
 					+ "currency_precision, exchange_rate, dividend_amount, long_tax_rate, status, create_user, create_time"
 					+ ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'DRAFT', ?, ?)",
 				eventId, eventType, req.eventName().trim(), serverName, req.symbolType().trim(), symbol,
-				req.calcTemplate().trim(), exDate, Timestamp.valueOf(cutoffUtc),
+				req.calcTemplate().trim(), exDate, Timestamp.valueOf(cutoffTime),
 				dividendCurrency, accountCurrency, precision, rate,
-				req.dividendAmount(), req.longTaxRate(), operator, Timestamp.valueOf(utcNow())
+				req.dividendAmount(), req.longTaxRate(), operator, Timestamp.valueOf(businessNow())
 			);
 		} else {
 			Map<String, Object> existing = loadEventForUpdate(eventId);
@@ -184,7 +185,7 @@ public class CorporateActionService {
 					+ "status = 'DRAFT', review_remark = NULL, reviewed_by = NULL, reviewed_at = NULL "
 					+ "WHERE id = ? AND is_deleted = 0",
 				req.eventName().trim(), serverName, req.symbolType().trim(), symbol, req.calcTemplate().trim(),
-				exDate, Timestamp.valueOf(cutoffUtc), dividendCurrency, accountCurrency,
+				exDate, Timestamp.valueOf(cutoffTime), dividendCurrency, accountCurrency,
 				precision, rate, req.dividendAmount(), req.longTaxRate(), eventId
 			);
 		}
@@ -221,8 +222,8 @@ public class CorporateActionService {
 		BigDecimal exchangeRate = toBigDecimal(event.get("exchange_rate"));
 		BigDecimal dividendAmount = toBigDecimal(event.get("dividend_amount"));
 		BigDecimal longTaxRate = toBigDecimal(event.get("long_tax_rate"));
-		LocalDateTime cutoffUtc = ((Timestamp) event.get("position_cutoff_time")).toLocalDateTime();
-		Timestamp cutoffDbLocal = Timestamp.valueOf(utcToDbLocal(cutoffUtc, ZoneId.systemDefault()));
+		LocalDateTime cutoffTime = ((Timestamp) event.get("position_cutoff_time")).toLocalDateTime();
+		Timestamp cutoffDbLocal = Timestamp.valueOf(utc8ToDbLocal(cutoffTime, ZoneId.systemDefault()));
 
 		// Clear prior non-executed snapshot entries so re-snapshotting stays clean and idempotent
 		jdbc.update("DELETE FROM trade_corporate_action_adjustment WHERE event_id = ? AND status <> 'EXECUTED'", eventId);
@@ -242,7 +243,7 @@ public class CorporateActionService {
 			symbol, accountCurrency, cutoffDbLocal, cutoffDbLocal
 		);
 
-		LocalDateTime nowUtc = utcNow();
+		LocalDateTime nowTime = businessNow();
 		int inserted = 0;
 		for (Map<String, Object> pos : positions) {
 			Long positionId = ((Number) pos.get("position_id")).longValue();
@@ -288,7 +289,7 @@ public class CorporateActionService {
 				calc.grossAmount(),
 				calc.taxAmount(),
 				calc.adjustmentAmount(),
-				Timestamp.valueOf(nowUtc)
+				Timestamp.valueOf(nowTime)
 			);
 			inserted++;
 		}
@@ -299,7 +300,7 @@ public class CorporateActionService {
 		int count = totalCount == null ? 0 : totalCount.intValue();
 		jdbc.update(
 			"UPDATE trade_corporate_action_event SET snapshot_count = ?, snapshot_time = ? WHERE id = ?",
-			count, Timestamp.valueOf(nowUtc), eventId
+			count, Timestamp.valueOf(nowTime), eventId
 		);
 		return Map.of("eventId", String.valueOf(eventId), "snapshotCount", count, "inserted", inserted);
 	}
@@ -324,7 +325,7 @@ public class CorporateActionService {
 		Assert.isTrue("PENDING_REVIEW".equals(String.valueOf(event.get("status"))), "仅待审核状态的事件允许审核通过");
 		jdbc.update(
 			"UPDATE trade_corporate_action_event SET status = 'APPROVED', review_remark = ?, reviewed_by = ?, reviewed_at = ? WHERE id = ?",
-			StringUtils.hasText(remark) ? remark.trim() : null, operator, Timestamp.valueOf(utcNow()), eventId
+			StringUtils.hasText(remark) ? remark.trim() : null, operator, Timestamp.valueOf(businessNow()), eventId
 		);
 	}
 
@@ -334,7 +335,7 @@ public class CorporateActionService {
 		Assert.isTrue("PENDING_REVIEW".equals(String.valueOf(event.get("status"))), "仅待审核状态的事件允许驳回");
 		jdbc.update(
 			"UPDATE trade_corporate_action_event SET status = 'REJECTED', review_remark = ?, reviewed_by = ?, reviewed_at = ? WHERE id = ?",
-			StringUtils.hasText(remark) ? remark.trim() : "审核驳回", operator, Timestamp.valueOf(utcNow()), eventId
+			StringUtils.hasText(remark) ? remark.trim() : "审核驳回", operator, Timestamp.valueOf(businessNow()), eventId
 		);
 	}
 
@@ -380,11 +381,11 @@ public class CorporateActionService {
 		}
 		if (StringUtils.hasText(startTime)) {
 			where.append("AND a.create_time >= ? ");
-			args.add(Timestamp.valueOf(parseUtcDateTime(startTime.trim())));
+			args.add(Timestamp.valueOf(parseDateTime(startTime.trim())));
 		}
 		if (StringUtils.hasText(endTime)) {
 			where.append("AND a.create_time <= ? ");
-			args.add(Timestamp.valueOf(parseUtcDateTime(endTime.trim())));
+			args.add(Timestamp.valueOf(parseDateTime(endTime.trim())));
 		}
 
 		Long total = jdbc.queryForObject(
@@ -511,7 +512,7 @@ public class CorporateActionService {
 		jdbc.update(
 			"UPDATE trade_corporate_action_adjustment SET status = 'EXECUTED', money_record_order_no = ?, "
 				+ "error_message = NULL, executed_by = ?, executed_at = ? WHERE id = ?",
-			orderNo, operator, Timestamp.valueOf(utcNow()), adjId
+			orderNo, operator, Timestamp.valueOf(businessNow()), adjId
 		);
 		return "EXECUTED";
 	}
@@ -521,7 +522,7 @@ public class CorporateActionService {
 		int updated = jdbc.update(
 			"UPDATE trade_corporate_action_adjustment SET status = 'SKIPPED', executed_by = ?, executed_at = ? "
 				+ "WHERE id = ? AND status IN ('PENDING', 'FAILED')",
-			operator, Timestamp.valueOf(utcNow()), adjId
+			operator, Timestamp.valueOf(businessNow()), adjId
 		);
 		Assert.isTrue(updated == 1, "仅待执行或失败状态的明细允许跳过");
 	}
@@ -550,11 +551,11 @@ public class CorporateActionService {
 		return new CalcResult(gross, tax, effectiveTaxRate, adjustment);
 	}
 
-	static LocalDateTime utcToDbLocal(LocalDateTime utcTime, ZoneId dbZone) {
-		return utcTime.atZone(ZoneOffset.UTC).withZoneSameInstant(dbZone).toLocalDateTime();
+	static LocalDateTime utc8ToDbLocal(LocalDateTime utc8Time, ZoneId dbZone) {
+		return utc8Time.atZone(BUSINESS_OFFSET).withZoneSameInstant(dbZone).toLocalDateTime();
 	}
 
-	static LocalDateTime parseUtcDateTime(String raw) {
+	static LocalDateTime parseDateTime(String raw) {
 		String s = raw.trim().replace('T', ' ');
 		if (s.endsWith("Z")) {
 			s = s.substring(0, s.length() - 1);
@@ -566,7 +567,7 @@ public class CorporateActionService {
 		} else if (s.length() > 19) {
 			s = s.substring(0, 19);
 		}
-		return LocalDateTime.parse(s, UTC_DT);
+		return LocalDateTime.parse(s, DT_FORMAT);
 	}
 
 	private void validateEventRequest(EventRequest req) {
@@ -619,8 +620,8 @@ public class CorporateActionService {
 		return new BigDecimal(String.valueOf(val));
 	}
 
-	private static LocalDateTime utcNow() {
-		return LocalDateTime.ofInstant(Instant.now(), ZoneOffset.UTC);
+	private static LocalDateTime businessNow() {
+		return LocalDateTime.ofInstant(Instant.now(), BUSINESS_OFFSET);
 	}
 
 	private static String truncate(String s, int max) {

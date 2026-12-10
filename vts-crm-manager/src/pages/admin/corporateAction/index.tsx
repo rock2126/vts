@@ -546,7 +546,7 @@ export default function CorporateActionPage() {
         }
       },
       {
-        title: t('创建时间 (UTC+0)', 'Created At (UTC+0)'),
+        title: t('创建时间 (UTC+8)', 'Created At (UTC+8)'),
         dataIndex: 'createTime',
         width: 165
       },
@@ -615,7 +615,7 @@ export default function CorporateActionPage() {
         width: 150
       },
       {
-        title: t('持仓截止时间（UTC+0）', 'Position Cutoff (UTC+0)'),
+        title: t('持仓截止时间（UTC+8）', 'Position Cutoff (UTC+8)'),
         dataIndex: 'positionCutoffTime',
         width: 185
       },
@@ -787,12 +787,12 @@ export default function CorporateActionPage() {
         </Space>
       </div>
 
-      {/* UTC+0 Banner */}
+      {/* UTC+8 Banner */}
       <Alert
         type="info"
         showIcon
         className="mb-4 rounded-lg"
-        message={t('本页时间均为 UTC+0。', 'All timestamps on this page are in UTC+0.')}
+        message={t('本页时间均为 UTC+8。', 'All timestamps on this page are in UTC+8.')}
       />
 
       {/* Tabs */}
@@ -1086,7 +1086,7 @@ export default function CorporateActionPage() {
             </Col>
             <Col span={12}>
               <Form.Item
-                label={t('持仓截止时间（UTC+0）', 'Position Cutoff Time (UTC+0)')}
+                label={t('持仓截止时间（UTC+8）', 'Position Cutoff Time (UTC+8)')}
                 name="positionCutoffTime"
                 rules={[{ required: true, message: t('请选择持仓截止时间', 'Please select cutoff time') }]}
               >
@@ -1246,7 +1246,7 @@ export default function CorporateActionPage() {
             </Descriptions.Item>
             <Descriptions.Item label={t('资金流水号', 'Ledger Order No')}>{detailAdj.moneyRecordOrderNo || '-'}</Descriptions.Item>
             <Descriptions.Item label={t('执行人', 'Executed By')}>{detailAdj.executedBy || '-'}</Descriptions.Item>
-            <Descriptions.Item label={t('执行时间 (UTC+0)', 'Executed At (UTC+0)')}>{detailAdj.executedAt || '-'}</Descriptions.Item>
+            <Descriptions.Item label={t('执行时间 (UTC+8)', 'Executed At (UTC+8)')}>{detailAdj.executedAt || '-'}</Descriptions.Item>
             {detailAdj.errorMessage && (
               <Descriptions.Item label={t('失败原因', 'Error')} span={2}>
                 <span className="text-red-500">{detailAdj.errorMessage}</span>
