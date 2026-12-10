@@ -12,6 +12,7 @@ import { CONFIG_URL } from '@/constants/config'
 import { beforeCaptureSetUserInfo } from '@/utils/sentry'
 import defaultSettings from '../config/defaultSettings'
 import Logo from './components/Admin/Header/Logo'
+import MenuIcon, { hasCustomMenuIcon } from './components/Admin/MenuIcon'
 import { HeaderRightContent } from './components/Admin/RightContent'
 import Forbid from './components/Base/Forbid'
 import SwitchLanguage from './components/SwitchLanguage'
@@ -223,6 +224,10 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
             } else {
               // 更新后替换当前路径
               item.path = replacePathnameLng(item.path, lng)
+            }
+
+            if (hasCustomMenuIcon(item.name)) {
+              item.icon = <MenuIcon name={item.name} size={20} />
             }
 
             // 递归

@@ -1,9 +1,24 @@
 import React, { useEffect, useRef, useState } from '@/im/runtime'
 import { accessDenied, api, attachmentLimit, requestId, type Scope, type Session, type Thread, type Message } from './client'
-import { attachmentLabels, labels, statusLabel, eventLabel } from './copy'
+import { attachmentLabels, labels, statusLabel, eventLabel, widgetLabels } from './copy'
 import { VoicePreview, VoiceRecorder } from './VoiceRecorder'
 import { AttachmentView } from './Attachment'
 import './im.css'
+
+function BotAvatar() {
+  return (
+    <span className="im-avatar" aria-hidden="true">
+      <svg viewBox="0 0 40 40" width="36" height="36">
+        <circle cx="20" cy="20" r="19" fill="#ffcf00" />
+        <circle cx="20" cy="21" r="14.5" fill="#f3f5f7" />
+        <rect x="10" y="13.5" width="20" height="12.5" rx="6.2" fill="#14191e" />
+        <path d="M13.8 19.8c1-1.6 3-1.6 4 0" fill="none" stroke="#ffcf00" strokeWidth="1.9" strokeLinecap="round" />
+        <path d="M22.2 19.8c1-1.6 3-1.6 4 0" fill="none" stroke="#ffcf00" strokeWidth="1.9" strokeLinecap="round" />
+        <path d="M16.5 28.5c2 1.2 5 1.2 7 0" fill="none" stroke="#9aa7b2" strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+    </span>
+  )
+}
 
 export function ThreadPane({
   initial,
@@ -11,6 +26,7 @@ export function ThreadPane({
   locale,
   identity,
   onChange,
+  onStartNew,
   questions = [],
   deskId,
   supervisor = false
@@ -20,11 +36,13 @@ export function ThreadPane({
   locale: string
   identity: string
   onChange: (s: Session) => void
+  onStartNew?: () => void
   questions?: string[]
   deskId?: string
   supervisor?: boolean
 }) {
   const t = labels(locale)
+  const w = widgetLabels(locale)
   const tools = attachmentLabels(locale)
   const [recording, setRecording] = useState(false)
   const [file, setFile] = useState<File>()
@@ -190,27 +208,35 @@ export function ThreadPane({
     ? messages.filter((m) => Number(m.seq) < Number(lastHandoff.seq) && (m.kind === 'USER' || m.kind === 'AI')).slice(-3)
     : []
 
+  const startTimeMs = messages.length ? Number(messages[0].createdAt) : Number(session.updatedAt) || Date.now()
+  const formatTime = (ms: number) => new Date(ms).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', hour12: false })
+  const showWelcome = !isDesk && session.kind === 'SUPPORT'
+
   return (
     <section className="im-thread">
-      <header className="im-bar">
-        <strong>{statusLabel(session.state, t)}</strong>
-        {session.agent && session.state === 'HUMAN' && <small>{session.agent.slice(2)}</small>}
-        {!isDesk && session.state === 'AI' && (
-          <button disabled={busy} onClick={() => action('handoff')}>
-            {t.human}
-          </button>
-        )}
-        {!isDesk && session.kind === 'SUPPORT' && session.state !== 'CLOSED' && (
-          <button disabled={busy} onClick={() => action('close')}>
-            {t.end}
-          </button>
-        )}
-        {isDesk && session.state === 'WAITING' && (
-          <button disabled={busy} onClick={() => action('claim')}>
-            {chinese ? '接单' : 'Claim'}
-          </button>
-        )}
-      </header>
+      {isDesk ? (
+        <header className="im-bar">
+          <strong>{statusLabel(session.state, t)}</strong>
+          {session.agent && session.state === 'HUMAN' && <small>{session.agent.slice(2)}</small>}
+          {session.state === 'WAITING' && (
+            <button disabled={busy} onClick={() => action('claim')}>
+              {chinese ? '接单' : 'Claim'}
+            </button>
+          )}
+        </header>
+      ) : (
+        session.state !== 'CLOSED' && (
+          <header className="im-bar im-bar-compact">
+            <span className="im-status-dot" data-state={session.state} />
+            <strong>{statusLabel(session.state, t)}</strong>
+            {session.state === 'AI' && (
+              <button type="button" className="im-pill-btn" disabled={busy} onClick={() => action('handoff')}>
+                {t.human}
+              </button>
+            )}
+          </header>
+        )
+      )}
       {isDesk && session.state === 'HUMAN' && (ownDesk || supervisor) && (
         <div className="im-tools">
           <button disabled={busy} onClick={() => action('queue')}>
@@ -239,32 +265,60 @@ export function ThreadPane({
         </details>
       )}
       <div className="im-log" role="log" aria-live="polite">
-        {!messages.length && <p>{t.empty}</p>}
-        {messages.map((m) =>
-          m.kind === 'SYSTEM' ? (
-            <p className="im-event" key={m.seq}>
-              {eventLabel(m.body, t)}
-            </p>
-          ) : (
-            <article className={m.author === identity ? 'im-mine' : ''} key={m.seq}>
+        {!isDesk && (
+          <div className="im-chat-divider">
+            <span>
+              {w.startedAt}
+              {formatTime(startTimeMs)}
+            </span>
+          </div>
+        )}
+        {showWelcome && (
+          <div className="im-msg-row">
+            <BotAvatar />
+            <article>
+              <div>{w.welcome}</div>
               <small>
-                {m.author === identity
-                  ? t.me
-                  : m.kind === 'AI'
-                  ? t.AI
-                  : m.kind === 'AGENT'
-                  ? t.HUMAN
-                  : m.author.startsWith('g:')
-                  ? t.guest
-                  : m.author.slice(2)}{' '}
-                · {new Date(Number(m.createdAt)).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}
+                {w.botName} · {formatTime(startTimeMs)}
               </small>
+            </article>
+          </div>
+        )}
+        {isDesk && !messages.length && <p>{t.empty}</p>}
+        {messages.map((m) => {
+          if (m.kind === 'SYSTEM') {
+            return (
+              <p className="im-event" key={m.seq}>
+                {eventLabel(m.body, t)}
+              </p>
+            )
+          }
+          const mine = m.author === identity
+          const sender = mine
+            ? t.me
+            : m.kind === 'AI'
+            ? isDesk
+              ? t.AI
+              : w.botName
+            : m.kind === 'AGENT'
+            ? t.HUMAN
+            : m.author.startsWith('g:')
+            ? t.guest
+            : m.author.slice(2)
+          const msgTime = formatTime(Number(m.createdAt))
+          const bodyNode = (
+            <article className={mine ? 'im-mine' : ''} key={m.seq}>
+              {isDesk && (
+                <small>
+                  {sender} · {msgTime}
+                </small>
+              )}
               <div>
                 {m.body}
                 {/* Blade can serialize a missing attachment as an empty object. */}
                 {typeof m.attachment?.mediaType === 'string' && m.attachment.mediaType.length > 0 && (
                   <AttachmentView
-                    received={m.author !== identity}
+                    received={!mine}
                     scope={scope}
                     locale={locale}
                     path={prefix + '/attachments/' + m.seq}
@@ -272,9 +326,34 @@ export function ThreadPane({
                   />
                 )}
               </div>
-              {m.author === identity && <small>{seen >= Number(m.seq) ? t.read : t.saved}</small>}
+              {!isDesk ? (
+                <small className="im-meta">
+                  {sender} · {msgTime}
+                  {mine ? ` · ${seen >= Number(m.seq) ? t.read : t.saved}` : ''}
+                </small>
+              ) : (
+                mine && <small>{seen >= Number(m.seq) ? t.read : t.saved}</small>
+              )}
             </article>
           )
+          if (!isDesk && !mine) {
+            return (
+              <div className="im-msg-row" key={m.seq}>
+                <BotAvatar />
+                {bodyNode}
+              </div>
+            )
+          }
+          return bodyNode
+        })}
+        {!messages.length && !file && session.state === 'AI' && questions.length > 0 && (
+          <div className="im-quick-questions">
+            {questions.map((q) => (
+              <button type="button" disabled={busy} key={q} onClick={() => send(q)}>
+                {q}
+              </button>
+            ))}
+          </div>
         )}
         <div ref={end} />
       </div>
@@ -289,15 +368,6 @@ export function ThreadPane({
           >
             {t.retry}
           </button>
-        </div>
-      )}
-      {!messages.length && !file && session.state === 'AI' && (
-        <div className="im-tools">
-          {questions.map((q) => (
-            <button disabled={busy} key={q} onClick={() => send(q)}>
-              {q}
-            </button>
-          ))}
         </div>
       )}
       {writable && (
@@ -366,17 +436,38 @@ export function ThreadPane({
               </button>
             </div>
           )}
-          <textarea
-            ref={textarea}
-            value={draft}
-            disabled={busy}
-            maxLength={4000}
-            aria-label={t.input}
-            placeholder={t.input}
-            onChange={(e) => setDraft(e.target.value)}
-          />
-          <button disabled={busy || recording || (!draft.trim() && !file)}>{t.send}</button>
+          <div className="im-input-row">
+            <textarea
+              ref={textarea}
+              rows={2}
+              value={draft}
+              disabled={busy}
+              maxLength={4000}
+              aria-label={t.input}
+              placeholder={t.input}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  e.preventDefault()
+                  send()
+                }
+              }}
+              onChange={(e) => setDraft(e.target.value)}
+            />
+            <button type="submit" className="im-send-btn" disabled={busy || recording || (!draft.trim() && !file)}>
+              {t.send}
+            </button>
+          </div>
         </form>
+      )}
+      {!isDesk && session.kind === 'SUPPORT' && session.state === 'CLOSED' && (
+        <div className="im-ended-bar">
+          <p>{w.endedNotice}</p>
+          {onStartNew && (
+            <button type="button" className="im-btn-secondary" disabled={busy} onClick={onStartNew}>
+              {w.startNewChat}
+            </button>
+          )}
+        </div>
       )}
       {session.kind === 'DIRECT' && (
         <div className="im-tools">

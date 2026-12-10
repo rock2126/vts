@@ -10,7 +10,6 @@ import SignalIcon from '@/components/Base/Svg/SignalIcon'
 import { useStores } from '@/context/mobxProvider'
 import { useTheme } from '@/context/themeProvider'
 import { useSwitchSymbol } from '@/pages/webapp/hooks/useSwitchSymbol'
-import { goKefu } from '@/utils/navigator'
 import PriceItem from './PriceItem'
 
 // 底部浮动条
@@ -150,20 +149,6 @@ function Footer() {
             )
           })}
         </Marquee>
-      </div>
-      {/* <div className="flex items-center pl-3">
-        <div className="flex items-center">
-          <img src="/img/download-icon.png" width={22} height={22} alt="" />
-          <span className="text-xs font-normal text-weak">
-            <FormattedMessage id="mt.xiazai" />
-          </span>
-        </div>
-      </div> */}
-      <div className="flex cursor-pointer items-center pl-3 " onClick={goKefu}>
-        <img src="/img/kefu-icon.png" width={22} height={22} alt="" />
-        <span className="text-xs font-normal text-weak">
-          <FormattedMessage id="mt.zaixiankefu" />
-        </span>
       </div>
     </div>
   )

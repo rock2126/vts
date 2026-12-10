@@ -10,6 +10,7 @@ import { onLogout, push } from '@/utils/navigator'
 
 import useKycAuth from '@/hooks/useKycAuth'
 import { HeaderTheme } from '../Header/types'
+import MenuIcon from '../MenuIcon'
 
 type IProps = {
   /**主题 */
@@ -88,7 +89,7 @@ function AccountDropdown({ theme }: IProps) {
                   <FormattedMessage id="mt.rujin" />
                 </div>
               ),
-              icon: <Iconfont name="geren-rujin" width={24} height={24} color={'var(--color-text-primary)'} />,
+              icon: <MenuIcon name="deposit" size={20} />,
               key: 'deposit'
             },
             {
@@ -97,7 +98,7 @@ function AccountDropdown({ theme }: IProps) {
                   <FormattedMessage id="mt.chujin" />
                 </div>
               ),
-              icon: <Iconfont name="geren-chujin" width={24} height={24} color={'var(--color-text-primary)'} />,
+              icon: <MenuIcon name="withdrawal" size={20} />,
               key: 'withdrawal'
             },
             {
@@ -106,7 +107,7 @@ function AccountDropdown({ theme }: IProps) {
                   <FormattedMessage id="mt.churujinjilu" />
                 </div>
               ),
-              icon: <Iconfont name="geren-churujinjilu" width={24} height={24} color={'var(--color-text-primary)'} />,
+              icon: <MenuIcon name="depositAndwithdrawalRecord" size={20} />,
               key: 'record'
             },
             {

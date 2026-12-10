@@ -9,7 +9,7 @@ import Iconfont from '@/components/Base/Iconfont'
 import SwitchLanguage from '@/components/SwitchLanguage'
 import SwitchTheme from '@/components/SwitchTheme'
 import { useEnv } from '@/context/envProvider'
-import { goKefu, push } from '@/utils/navigator'
+import { goKefu } from '@/utils/navigator'
 
 import { getEnv } from '@/env'
 import { HeaderTheme } from '../Header/types'
@@ -105,31 +105,6 @@ export const HeaderRightContent = observer(({ isAdmin, isTrade, theme = 'black' 
         {!env.HIDE_SWITCH_LANGUAGE && <SwitchLanguage isAdmin={isAdmin} theme={theme} isTrade={isTrade} />}
         {/* 消息管理 */}
         <Message theme={theme} />
-        {/* <Iconfont
-          name="caidan"
-          width={36}
-          height={36}
-          color={theme}
-          className=" cursor-pointer rounded-lg"
-          hoverStyle={{
-            background: theme === 'black' ? '#fbfbfb' : '#222222'
-          }}
-        /> */}
-        <Tooltip title={<FormattedMessage id="mt.gerenzhongxin" />} placement="bottom">
-          <Iconfont
-            name="quan"
-            width={36}
-            height={36}
-            color={theme}
-            className=" cursor-pointer rounded-lg"
-            hoverStyle={{
-              background: theme === 'black' ? '#fbfbfb' : '#222222'
-            }}
-            onClick={() => {
-              push('/account')
-            }}
-          />
-        </Tooltip>
         <Tooltip title={<FormattedMessage id="mt.zaixiankefu" />} placement="bottom">
           <Iconfont
             name="kefu"

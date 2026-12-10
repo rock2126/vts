@@ -307,3 +307,111 @@ export function attachmentLabels(locale: string) {
   ]
   return { image, file, emoji, limit, remove, preview, download, empty }
 }
+
+const widgetEn = {
+  assistantTitle: 'Support Assistant',
+  startedAt: 'Chat started at',
+  welcome: 'Welcome 👋 Glad to see you here! How can we help you today?',
+  botName: 'Bot',
+  endedNotice: 'Chat ended. We save your chat history, but the assistant does not have access to it.',
+  startNewChat: 'Start a new chat',
+  endChatTitle: 'End chat',
+  endChatPrompt: 'Need to end the chat?',
+  endChatDesc: 'We save your chat history, but the assistant does not have access to it.',
+  continueChat: 'Continue chat',
+  rateTitle: 'Help us improve',
+  ratePrompt: 'Please rate your chat',
+  nextPage: 'Next',
+  solvedPrompt: 'Was your issue resolved?',
+  solvedYes: 'Yes',
+  solvedNo: 'No',
+  solvedSoon: 'Not yet, but I am confident it will be resolved soon',
+  submit: 'Submit',
+  thanksTitle: 'Thank you!',
+  thanksDesc: 'We truly appreciate your feedback.',
+  returnChat: 'Return to chat',
+  minimize: 'Minimize',
+  rateChat: 'Rate this chat'
+}
+
+const widgetRows: Record<string, Partial<typeof widgetEn>> = {
+  'zh-CN': {
+    assistantTitle: '在线助手',
+    startedAt: '聊天开始于',
+    welcome: '欢迎光临 👋 很高兴在这里遇到您！请问有什么可以帮您？',
+    botName: 'Bot',
+    endedNotice: '聊天结束。我们会保存您的聊天记录，但助手没有访问权限。',
+    startNewChat: '开始新的聊天',
+    endChatTitle: '结束聊天',
+    endChatPrompt: '需要结束聊天?',
+    endChatDesc: '我们会保存您的聊天记录，但助手没有访问权限。',
+    continueChat: '继续聊天',
+    rateTitle: '帮助我们改进',
+    ratePrompt: '请评价您的聊天',
+    nextPage: '下一页',
+    solvedPrompt: '您的问题解决了吗?',
+    solvedYes: '是',
+    solvedNo: '否',
+    solvedSoon: '还没有，但我有信心很快就解决',
+    submit: '提交',
+    thanksTitle: '非常感谢！',
+    thanksDesc: '我们非常感谢您的评价。',
+    returnChat: '返回聊天',
+    minimize: '收起窗口',
+    rateChat: '评价聊天'
+  },
+  'zh-TW': {
+    assistantTitle: '線上助手',
+    startedAt: '聊天開始於',
+    welcome: '歡迎光臨 👋 很高興在這裡遇到您！請問有什麼可以幫您？',
+    botName: 'Bot',
+    endedNotice: '聊天結束。我們會儲存您的聊天記錄，但助手沒有存取權限。',
+    startNewChat: '開始新的聊天',
+    endChatTitle: '結束聊天',
+    endChatPrompt: '需要結束聊天?',
+    endChatDesc: '我們會儲存您的聊天記錄，但助手沒有存取權限。',
+    continueChat: '繼續聊天',
+    rateTitle: '幫助我們改進',
+    ratePrompt: '請評價您的聊天',
+    nextPage: '下一頁',
+    solvedPrompt: '您的問題解決了嗎?',
+    solvedYes: '是',
+    solvedNo: '否',
+    solvedSoon: '還沒有，但我有信心很快就解決',
+    submit: '提交',
+    thanksTitle: '非常感謝！',
+    thanksDesc: '我們非常感謝您的評價。',
+    returnChat: '返回聊天',
+    minimize: '收起視窗',
+    rateChat: '評價聊天'
+  },
+  'ja-JP': {
+    assistantTitle: 'サポートアシスタント',
+    startedAt: 'チャット開始時刻',
+    welcome: 'ようこそ 👋 ご利用ありがとうございます。ご用件をお聞かせください。',
+    botName: 'Bot',
+    endedNotice: 'チャットは終了しました。履歴は保存されますが、アシスタントは閲覧できません。',
+    startNewChat: '新しいチャットを開始',
+    endChatTitle: 'チャットを終了',
+    endChatPrompt: 'チャットを終了しますか？',
+    endChatDesc: '履歴は保存されますが、アシスタントは閲覧できません。',
+    continueChat: 'チャットを続ける',
+    rateTitle: 'サービス改善にご協力ください',
+    ratePrompt: 'チャットの評価をお聞かせください',
+    nextPage: '次へ',
+    solvedPrompt: '問題は解決しましたか？',
+    solvedYes: 'はい',
+    solvedNo: 'いいえ',
+    solvedSoon: 'まだですが、まもなく解決すると思います',
+    submit: '送信',
+    thanksTitle: 'ありがとうございます！',
+    thanksDesc: 'ご評価いただき誠にありがとうございます。',
+    returnChat: 'チャットに戻る',
+    minimize: '最小化',
+    rateChat: 'チャットを評価'
+  }
+}
+
+export function widgetLabels(locale: string): typeof widgetEn {
+  return { ...widgetEn, ...(widgetRows[locale] || {}) }
+}
