@@ -444,9 +444,14 @@ class ImFlowTest {
                     chats.change(s, "WAITING", null, "NO_KNOWLEDGE", "system");
                     return null;
                 });
+        assertTrue(chats.desk(agent, "waiting", 0, null).isEmpty());
+        assertThrows(
+                Problem.class, () -> commit(() -> chats.action(agent, s.id(), "claim", 1, null)));
         assertEquals("AI", commit(() -> chats.open(user, "zh-CN")).state());
         commit(() -> chats.send(user, s.id(), "human", "转人工"));
         assertEquals("WAITING", commit(() -> chats.open(user, "zh-CN")).state());
+        assertEquals(1, chats.desk(agent, "waiting", 0, null).size());
+        commit(() -> chats.action(agent, s.id(), "claim", 3, null));
     }
 
     @Test

@@ -212,13 +212,16 @@ export function ThreadPane({
   const formatTime = (ms: number) => new Date(ms).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', hour12: false })
   const showWelcome = !isDesk && session.kind === 'SUPPORT'
 
+  const automaticQueueReasons = new Set(['NO_KNOWLEDGE', 'AI_UNAVAILABLE', 'AI_DISABLED', 'AI_BUSY', 'ATTACHMENT_REVIEW'])
+  const canClaim = session.state === 'WAITING' && Boolean(session.reason && !automaticQueueReasons.has(session.reason))
+
   return (
     <section className="im-thread">
       {isDesk ? (
         <header className="im-bar">
           <strong>{statusLabel(session.state, t)}</strong>
           {session.agent && session.state === 'HUMAN' && <small>{session.agent.slice(2)}</small>}
-          {session.state === 'WAITING' && (
+          {canClaim && (
             <button disabled={busy} onClick={() => action('claim')}>
               {chinese ? '接单' : 'Claim'}
             </button>

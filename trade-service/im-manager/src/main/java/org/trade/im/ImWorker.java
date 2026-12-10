@@ -182,7 +182,10 @@ ORDER BY available_at,id LIMIT ? FOR UPDATE SKIP LOCKED
                 return;
             } catch (Exception failure) {
                 meters.counter("im.ai.answer.failed").increment();
-                log.warn("IM model reply unavailable ({})", failure.getClass().getSimpleName());
+                log.warn(
+                        "IM model reply unavailable ({}: {})",
+                        failure.getClass().getSimpleName(),
+                        failure.getMessage());
             }
         }
         KnowledgeService.Reply reply = answer;

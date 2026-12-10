@@ -25,6 +25,7 @@ im:
   model-key-file: ${IM_MODEL_KEY_FILE:}
   model-url: ${IM_MODEL_URL:}
   model: ${IM_MODEL:}
+  model-timeout: ${IM_MODEL_TIMEOUT:45s}
   guest-tenant: ${IM_GUEST_TENANT:000000}
 spring.task.scheduling.pool.size: 4
 spring.lifecycle.timeout-per-shutdown-phase: 20s

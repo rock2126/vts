@@ -211,7 +211,9 @@ AND (updated_at<? OR (updated_at=? AND id<?)) ORDER BY updated_at DESC,id DESC L
                 now() - 30000);
         String filter =
                 switch (text(tab, 16)) {
-                    case "waiting" -> "state='WAITING'";
+                    case "waiting" ->
+                            "state='WAITING' AND reason IS NOT NULL AND reason NOT IN"
+                                + " ('NO_KNOWLEDGE','AI_UNAVAILABLE','AI_DISABLED','AI_BUSY','ATTACHMENT_REVIEW')";
                     case "mine" -> "state='HUMAN' AND agent=?";
                     case "active" -> {
                         require(staff.supervisor(), 403, "DESK_FORBIDDEN");
