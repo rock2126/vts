@@ -7,6 +7,7 @@ import { observer } from 'mobx-react'
 import { MenuInfo } from 'rc-menu/lib/interface'
 import { useEffect, useRef, useState } from 'react'
 
+import MenuIcon from '@/components/Admin/MenuIcon'
 import Modal from '@/components/Admin/Modal'
 import PageContainer from '@/components/Admin/PageContainer'
 import Button from '@/components/Base/Button'
@@ -229,7 +230,11 @@ function Account() {
                   {isSimulate ? (
                     <RechargeSimulateModal
                       trigger={
-                        <Button style={{ height: 46, width: 108 }} icon={<img src="/img/rujin_icon.png" width={20} height={20} />}>
+                        <Button
+                          className="!rounded-xl !border-[#e2e8f0]"
+                          style={{ height: 44, width: 108 }}
+                          icon={<MenuIcon name="deposit" size={18} />}
+                        >
                           <span className="font-pf-bold">
                             <FormattedMessage id="mt.rujin" />
                           </span>
@@ -241,11 +246,12 @@ function Account() {
                     <>
                       {/* @TODO 真实账户暂时不支持入金 */}
                       <Button
+                        className="!rounded-xl !border-[#e2e8f0]"
                         onClick={() => {
                           push(`/deposit?tradeAccountId=${item.id}`)
                         }}
-                        style={{ height: 46, width: 108 }}
-                        icon={<img src="/img/rujin_icon.png" width={20} height={20} />}
+                        style={{ height: 44, width: 108 }}
+                        icon={<MenuIcon name="deposit" size={18} />}
                       >
                         <FormattedMessage id="mt.rujin" />
                       </Button>
@@ -255,18 +261,20 @@ function Account() {
                 {/* @TODO 真实账户暂时不支持出金 */}
                 {!isSimulate && (
                   <Button
+                    className="!rounded-xl !border-[#e2e8f0]"
                     onClick={() => {
                       push(`/withdrawal?tradeAccountId=${item.id}`)
                     }}
-                    style={{ height: 46, width: 108 }}
-                    icon={<img src="/img/chujin_icon.png" width={20} height={20} />}
+                    style={{ height: 44, width: 108 }}
+                    icon={<MenuIcon name="withdrawal" size={18} />}
                   >
                     <FormattedMessage id="mt.chujin" />
                   </Button>
                 )}
                 <Button
                   type="primary"
-                  style={{ height: 46, width: 108 }}
+                  className="!rounded-xl"
+                  style={{ height: 44, width: 108 }}
                   onClick={() => {
                     setMode(STORAGE_GET_TRADE_THEME() || 'light')
                     trade.setCurrentAccountInfo(item)

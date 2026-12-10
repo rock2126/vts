@@ -1,26 +1,65 @@
 import { observer } from 'mobx-react'
 import { useEffect, useState } from 'react'
 
-import { useStores } from '@/context/mobxProvider'
 import { useTheme } from '@/context/themeProvider'
 import { STORAGE_SET_TRADE_THEME } from '@/utils/storage'
 
-import Iconfont from '../Base/Iconfont'
+function SunIcon() {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2.5v2" />
+      <path d="M12 19.5v2" />
+      <path d="m4.93 4.93 1.41 1.41" />
+      <path d="m17.66 17.66 1.41 1.41" />
+      <path d="M2.5 12h2" />
+      <path d="M19.5 12h2" />
+      <path d="m6.34 17.66-1.41 1.41" />
+      <path d="m19.07 4.93-1.41 1.41" />
+    </svg>
+  )
+}
+
+function MoonIcon() {
+  return (
+    <svg
+      width="19"
+      height="19"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z" />
+    </svg>
+  )
+}
 
 // 主题切换
 function SwitchTheme() {
-  const { kline } = useStores()
   const { setMode, theme } = useTheme()
   const { isDark } = theme
   const [loading, setLoading] = useState(true) // 延迟加载，避免主题色切换闪烁
 
   useEffect(() => {
-    setTimeout(() => {
+    const timer = setTimeout(() => {
       setLoading(false)
     }, 500)
+    return () => clearTimeout(timer)
   }, [])
 
-  if (loading) return
+  if (loading) return null
 
   const handleSwitchTheme = () => {
     const themeMode = isDark ? 'light' : 'dark'
@@ -30,35 +69,14 @@ function SwitchTheme() {
   }
 
   return (
-    <>
-      {isDark && (
-        <div
-          className="py-[4px] px-[5px] w-[62px] rounded-[18px] cursor-pointer flex justify-between items-center bg-gray-700"
-          onClick={handleSwitchTheme}
-        >
-          <div className="w-5 h-5 rounded-full p-1 flex items-center justify-center bg-[#7F53FE]">
-            <Iconfont name={'yueliang'} width={14} height={14} color={'#fff'} />
-          </div>
-          <div className="size-[22px] rounded-full p-1 flex items-center justify-center bg-gray-secondary dark:bg-gray-800">
-            <Iconfont name={'rijianmoshi-'} width={14} height={14} color={'#6B6B6B'} />
-          </div>
-        </div>
-      )}
-
-      {!isDark && (
-        <div
-          className="py-[4px] px-[5px] w-[62px] rounded-[18px] cursor-pointer flex justify-between items-center bg-gray-50 border border-gray-150"
-          onClick={handleSwitchTheme}
-        >
-          <div className="w-6 h-6 rounded-full p-1 flex items-center justify-center">
-            <Iconfont name={'yueliang'} width={14} height={14} color={'#E3E3E3'} />
-          </div>
-          <div className="size-[22px] rounded-full p-1 flex items-center justify-center bg-[#FEA353]">
-            <Iconfont name={'rijianmoshi-'} width={16} height={16} color={'#fff'} />
-          </div>
-        </div>
-      )}
-    </>
+    <button
+      type="button"
+      onClick={handleSwitchTheme}
+      aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+      className="w-9 h-9 rounded-lg border-0 flex items-center justify-center cursor-pointer transition-colors bg-gray-120 hover:bg-[#e8ebef] text-[#111827] dark:bg-gray-700 dark:hover:bg-[#32373d] dark:text-white"
+    >
+      {isDark ? <MoonIcon /> : <SunIcon />}
+    </button>
   )
 }
 
