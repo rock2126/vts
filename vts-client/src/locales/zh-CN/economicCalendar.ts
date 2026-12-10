@@ -1,5 +1,5 @@
 export default {
-  'economicCalendar.title': '经济日历',
+  'economicCalendar.title': '财经日历',
   'economicCalendar.timezonePlaceholder': '搜索时区',
   'economicCalendar.date.lastMonth': '上个月',
   'economicCalendar.date.lastWeek': '上一周',
