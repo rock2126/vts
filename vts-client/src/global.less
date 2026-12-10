@@ -303,3 +303,146 @@ input[type='number']::-webkit-inner-spin-button {
 input[type='number'] {
   -moz-appearance: textfield;
 }
+
+// Global dark mode overrides for admin layout, header, sider, tabs, ledgers, and loader
+html.dark {
+  background: #161a1e;
+  color: #f8fafc;
+
+  body {
+    background: #161a1e;
+    color: #f8fafc;
+
+    .ant-layout,
+    .ant-layout-content,
+    .ant-pro-layout,
+    .ant-pro-layout .ant-pro-layout-content,
+    .ant-pro-layout .ant-pro-layout-bg-list {
+      background: #161a1e !important;
+    }
+
+    .ant-layout-header,
+    .ant-pro-layout-header,
+    .ant-pro-layout .ant-pro-layout-header,
+    .ant-pro-global-header,
+    .ant-pro-top-nav-header {
+      background: #161a1e !important;
+      border-bottom: 1px solid #262c33 !important;
+    }
+
+    .ant-pro-sider,
+    .ant-layout-sider,
+    .ant-layout-sider-children,
+    .ant-layout-sider .ant-menu,
+    .ant-pro-sider .ant-menu {
+      background: #161a1e !important;
+      border-color: #262c33 !important;
+    }
+
+    .ant-layout-sider .ant-menu-item,
+    .ant-pro-base-menu-inline-item-text,
+    .ant-pro-base-menu-inline-item-icon {
+      color: #94a3b8 !important;
+    }
+
+    .ant-layout-sider .ant-menu-item:hover {
+      background: rgba(255, 255, 255, 0.05) !important;
+
+      .ant-pro-base-menu-inline-item-text,
+      .ant-pro-base-menu-inline-item-icon {
+        color: #f8fafc !important;
+      }
+    }
+
+    .ant-layout-sider .ant-menu-item-selected {
+      background: #222830 !important;
+      color: #f8fafc !important;
+
+      &::before {
+        border-color: #303842 !important;
+      }
+
+      .ant-pro-base-menu-inline-item-text,
+      .ant-pro-base-menu-inline-item-icon {
+        color: #f8fafc !important;
+      }
+    }
+
+    .ant-pagination:not(.ant-pagination-disabled) .ant-pagination-item:not(.ant-pagination-item-active),
+    .ant-pagination .ant-pagination-next,
+    .ant-pagination .ant-pagination-prev {
+      border-color: #2b333d !important;
+      background: #1b2026 !important;
+      color: #cbd5e1 !important;
+    }
+
+    .table-even {
+      background: #1b2026 !important;
+
+      .ant-table-cell-fix-left,
+      .ant-table-cell-fix-right {
+        background: #1b2026 !important;
+      }
+    }
+
+    .table-odd {
+      background: #161a1e !important;
+    }
+
+    .vts-tab-bar,
+    .record-tab-bar {
+      background: #1d2228 !important;
+      border-color: #2c343e !important;
+    }
+
+    .vts-tab-btn,
+    .record-tab-btn {
+      color: #94a3b8 !important;
+
+      &:hover {
+        color: #f8fafc !important;
+      }
+
+      &.is-active {
+        background: #2a313b !important;
+        color: #f8fafc !important;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35) !important;
+      }
+    }
+
+    .vts-ledger-card,
+    .record-ledger-card {
+      background: #1b2026 !important;
+      border-color: #2b333d !important;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25) !important;
+    }
+
+    .vts-ledger-header,
+    .record-ledger-header {
+      background: #161a1e !important;
+      border-bottom-color: #2b333d !important;
+      color: #94a3b8 !important;
+    }
+
+    .home-custom-commision-list,
+    .setting-address-list {
+      .ant-list-items > .ant-list-item {
+        border-block-end-color: #262c33 !important;
+      }
+
+      .ant-list-pagination {
+        border-top-color: #262c33 !important;
+        background: #161a1e !important;
+      }
+    }
+
+    .vts-bubble-orbit {
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .vts-bubble-ring {
+      border-top-color: #baf640;
+      border-right-color: #cbfa66;
+    }
+  }
+}

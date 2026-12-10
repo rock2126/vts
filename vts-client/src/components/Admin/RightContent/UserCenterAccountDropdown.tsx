@@ -57,7 +57,7 @@ function UserCenterAccountDropdown({ theme }: IProps) {
     </Button>
   )
 
-  const iconDownColor = useMemo(() => (theme === 'white' ? (accountBoxOpen ? 'black' : 'white') : 'black'), [accountBoxOpen, theme])
+  const iconDownColor = isDark ? '#f8fafc' : '#111827'
 
   const groupClassName = useEmotionCss(({ token }) => {
     return showUserCenterAccountDropdown
@@ -86,17 +86,7 @@ function UserCenterAccountDropdown({ theme }: IProps) {
       : {}
   })
 
-  const themeClass = useEmotionCss(({ token }) => {
-    return {
-      color: theme === 'white' ? 'white' : 'black',
-      '&:hover': {
-        color: 'black'
-      },
-      '&.active': {
-        color: 'black'
-      }
-    }
-  })
+  const themeClass = isDark ? 'text-[#f8fafc]' : 'text-[#111827]'
 
   return (
     <Dropdown
@@ -192,7 +182,7 @@ function UserCenterAccountDropdown({ theme }: IProps) {
         })}
       >
         <div className="flex items-center group relative">
-          <Iconfont name="zhanghu" width={24} height={24} style={{ marginTop: 2 }} />
+          <Iconfont name="zhanghu" width={24} height={24} color={isDark ? '#f8fafc' : '#111827'} style={{ marginTop: 2 }} />
           <span className="text-sm md:text-lg font-pf-bold ml-1 text-left">
             {totalAccountMoney ? formatNum(totalAccountMoney, { precision: currencyDecimal }) : '0.00'} USD
           </span>

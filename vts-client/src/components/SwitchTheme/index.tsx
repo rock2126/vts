@@ -63,7 +63,7 @@ function SwitchTheme({ isTrade = false }: { isTrade?: boolean }) {
       onClick={handleSwitchTheme}
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       className={cn(
-        'w-9 h-9 rounded-lg border-0 flex items-center justify-center cursor-pointer transition-colors text-[#111827] dark:text-white',
+        'w-9 h-9 rounded-lg border-0 flex items-center justify-center cursor-pointer transition-colors text-[#111827] dark:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#baf640]/70',
         isTrade
           ? 'bg-gray-120 hover:bg-[#e8ebef] dark:bg-gray-700 dark:hover:bg-[#32373d]'
           : 'bg-transparent hover:bg-[#f3f4f6] dark:hover:bg-[#222830]'

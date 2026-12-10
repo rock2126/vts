@@ -621,105 +621,7 @@ input:focus {
   font-weight: 500;
 }
 
-// Global dark mode overrides for admin layout, tabs, and ledgers
-html.dark {
-  .ant-layout,
-  .ant-layout-content,
-  .ant-pro-layout .ant-pro-layout-content {
-    background: #161a1e !important;
-  }
-
-  .ant-layout-header {
-    background: #161a1e !important;
-    border-bottom: 1px solid #262c33 !important;
-  }
-
-  .ant-pro-sider,
-  .ant-layout-sider,
-  .ant-layout-sider .ant-menu {
-    background: #161a1e !important;
-    border-color: #262c33 !important;
-  }
-
-  .ant-layout-sider {
-    .ant-menu-item {
-      color: #94a3b8;
-    }
-
-    .ant-menu-item:hover {
-      color: #f8fafc !important;
-      background: rgba(255, 255, 255, 0.04) !important;
-    }
-
-    .ant-menu-item-selected {
-      color: #f8fafc !important;
-      background: #222830 !important;
-
-      &::before {
-        border-color: #303842 !important;
-      }
-    }
-  }
-
-  .table-even {
-    background: #1b2026 !important;
-    .ant-table-cell-fix-left,
-    .ant-table-cell-fix-right {
-      background: #1b2026 !important;
-    }
-  }
-
-  .table-odd {
-    background: #161a1e !important;
-  }
-
-  .vts-tab-bar,
-  .record-tab-bar {
-    background: #1d2228;
-    border-color: #2c343e;
-  }
-
-  .vts-tab-btn,
-  .record-tab-btn {
-    color: #94a3b8;
-
-    &:hover {
-      color: #f8fafc;
-    }
-
-    &.is-active {
-      background: #2a313b;
-      color: #f8fafc;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-    }
-  }
-
-  .vts-ledger-card,
-  .record-ledger-card {
-    background: #1b2026;
-    border-color: #2b333d;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-  }
-
-  .vts-ledger-header,
-  .record-ledger-header {
-    background: #161a1e;
-    border-bottom-color: #2b333d;
-    color: #94a3b8;
-  }
-
-  .home-custom-commision-list,
-  .setting-address-list {
-    .ant-list-items > .ant-list-item {
-      border-block-end-color: #262c33 !important;
-    }
-
-    .ant-list-pagination {
-      border-top-color: #262c33;
-      background: #161a1e;
-    }
-  }
-}
+// Global dark mode overrides live in src/global.less (overrides.less prepends `body` to every selector)
 
 // Rotating ring + rising floating bubbles API loader
 .vts-bubble-loader {
@@ -756,10 +658,6 @@ html.dark {
   border: 2px solid rgba(15, 23, 42, 0.1);
 }
 
-html.dark .vts-bubble-orbit {
-  border-color: rgba(255, 255, 255, 0.12);
-}
-
 .vts-bubble-ring {
   position: absolute;
   inset: -2px;
@@ -780,11 +678,6 @@ html.dark .vts-bubble-orbit {
     background: #baf640;
     box-shadow: 0 0 8px rgba(132, 204, 22, 0.8);
   }
-}
-
-html.dark .vts-bubble-ring {
-  border-top-color: #baf640;
-  border-right-color: #cbfa66;
 }
 
 .vts-bubble-dot {
