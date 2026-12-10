@@ -43,11 +43,12 @@ export default {
   'logs.requestUri': '请求路径',
   'logs.remoteIp': '来源 IP',
 
+  'menu.workspace.business': '业务',
   'menu.workspace.customers': '客户',
   'menu.workspace.trading': '交易',
   'menu.workspace.funds': '资金',
   'menu.workspace.operations': '运营',
-  'menu.workspace.settings': '设置',
+  'menu.workspace.system': '系统',
   'menu.workspace.pages': '已打开页面',
   'menu.workspace.expand': '展开侧栏',
   'menu.workspace.collapse': '收起侧栏',

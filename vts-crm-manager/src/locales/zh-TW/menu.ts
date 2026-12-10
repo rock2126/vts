@@ -43,11 +43,12 @@ export default {
   'logs.requestUri': '請求路徑',
   'logs.remoteIp': '來源 IP',
 
+  'menu.workspace.business': '業務',
   'menu.workspace.customers': '客戶',
   'menu.workspace.trading': '交易',
   'menu.workspace.funds': '資金',
   'menu.workspace.operations': '營運',
-  'menu.workspace.settings': '設定',
+  'menu.workspace.system': '系統',
   'menu.workspace.pages': '已開啟頁面',
   'menu.workspace.expand': '展開側欄',
   'menu.workspace.collapse': '收起側欄',

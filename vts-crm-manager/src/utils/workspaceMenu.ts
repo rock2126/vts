@@ -5,17 +5,20 @@ type WorkspaceMenuItem = Omit<MenuDataItem, 'children' | 'routes'> & {
   routes?: WorkspaceMenuItem[]
 }
 
-const workspaces = [
-  { id: 'customers', roots: ['customer', 'client-groups', 'agent', 'msg:im-desk'] },
-  { id: 'trading', roots: ['symbol', 'order', 'quote-sources', 'account-group', 'copy-trading'] },
+type WorkspaceDefinition = { id: string; roots: string[] } | { id: string; standaloneCode: string }
+
+const workspaces: WorkspaceDefinition[] = [
+  {
+    id: 'business',
+    roots: ['customer', 'client-groups', 'agent', 'symbol', 'order', 'quote-sources', 'account-group', 'copy-trading']
+  },
   { id: 'funds', roots: ['payment', 'receive-payment', 'asset'] },
-  { id: 'operations', roots: ['operations', 'activity', 'msg'] },
-  { id: 'settings', roots: ['sys', 'system-user', 'logs', 'version', 'dict'] }
+  { id: 'operations', roots: ['operations', 'activity'] },
+  { id: 'im-desk', standaloneCode: 'msg:im-desk' },
+  { id: 'system', roots: ['sys', 'system-user', 'msg', 'logs', 'version', 'dict'] }
 ]
 
-const promotedToWorkspace: Record<string, string> = {
-  'msg:im-desk': 'customers'
-}
+const standaloneCodes = new Set(workspaces.flatMap((workspace) => ('standaloneCode' in workspace ? [workspace.standaloneCode] : [])))
 
 /** A workspace is a navigation group, never a new application route. */
 export const firstMenuPath = (item: WorkspaceMenuItem): string | undefined => {
@@ -47,16 +50,16 @@ export const groupWorkspaceMenus = (menus: WorkspaceMenuItem[], lng: string): Me
       }
     })
 
-  const promoted: MenuDataItem[] = []
-  const extractPromoted = (items: MenuDataItem[]): MenuDataItem[] =>
+  const standaloneItems = new Map<string, MenuDataItem>()
+  const extractStandalone = (items: MenuDataItem[]): MenuDataItem[] =>
     items.flatMap((item) => {
       const code = String(item.code || '')
-      if (promotedToWorkspace[code]) {
-        promoted.push(item)
+      if (standaloneCodes.has(code)) {
+        standaloneItems.set(code, item)
         return []
       }
       if (!item.children) return [item]
-      const nextChildren = extractPromoted(item.children)
+      const nextChildren = extractStandalone(item.children)
       if (nextChildren.length !== item.children.length && !nextChildren.some(firstMenuPath)) {
         return []
       }
@@ -64,17 +67,27 @@ export const groupWorkspaceMenus = (menus: WorkspaceMenuItem[], lng: string): Me
     })
 
   const groups = new Map<string, MenuDataItem[]>()
-  for (const item of extractPromoted(localize(menus))) {
+  for (const item of extractStandalone(localize(menus))) {
     const roots = [String(item.code || '').split(':')[0], item.path?.split('/').filter(Boolean)[1]]
-    const group = workspaces.find((workspace) => workspace.roots.some((root) => roots.includes(root)))?.id || 'settings'
-    groups.set(group, [...(groups.get(group) || []), item])
-  }
-  for (const item of promoted) {
-    const group = promotedToWorkspace[String(item.code || '')] || 'settings'
+    const group =
+      workspaces.find((workspace) => 'roots' in workspace && workspace.roots.some((root) => roots.includes(root)))?.id || 'system'
     groups.set(group, [...(groups.get(group) || []), item])
   }
 
-  return workspaces.flatMap(({ id, roots }) => {
+  return workspaces.flatMap((workspace) => {
+    if ('standaloneCode' in workspace) {
+      const standalone = standaloneItems.get(workspace.standaloneCode)
+      if (!standalone || !firstMenuPath(standalone)) return []
+      return [
+        {
+          ...standalone,
+          key: standalone.key || standalone.path,
+          workspaceGroup: false
+        }
+      ]
+    }
+
+    const { id, roots } = workspace
     const children = [...(groups.get(id) || [])].sort((a, b) => {
       const rank = (item: MenuDataItem) => {
         const byCode = item.code ? roots.indexOf(String(item.code)) : -1

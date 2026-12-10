@@ -44,11 +44,12 @@ export default {
   'logs.requestUri': 'Request Path',
   'logs.remoteIp': 'Source IP',
 
+  'menu.workspace.business': 'Business',
   'menu.workspace.customers': 'Customers',
   'menu.workspace.trading': 'Trading',
   'menu.workspace.funds': 'Funds',
   'menu.workspace.operations': 'Operations',
-  'menu.workspace.settings': 'Settings',
+  'menu.workspace.system': 'System',
   'menu.workspace.pages': 'Open pages',
   'menu.workspace.expand': 'Expand sidebar',
   'menu.workspace.collapse': 'Collapse sidebar',

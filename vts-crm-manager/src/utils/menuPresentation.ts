@@ -1,10 +1,9 @@
 /** Shared business icons for navigation, page headings and detail pages. */
 export const menuPresentation = {
-  '/workspace/customers': 'TeamOutlined',
-  '/workspace/trading': 'SwapOutlined',
+  '/workspace/business': 'AppstoreOutlined',
   '/workspace/funds': 'WalletOutlined',
   '/workspace/operations': 'BarChartOutlined',
-  '/workspace/settings': 'SettingOutlined',
+  '/workspace/system': 'DesktopOutlined',
   '/symbol': 'GoldOutlined',
   '/order': 'OrderedListOutlined',
   '/order/list': 'UnorderedListOutlined',
