@@ -48,7 +48,7 @@ export default function CryptoDepositPaymentStep({
       : formatNum(value, { precision: Math.max(2, Math.min(6, String(Number(value)).split('.')[1]?.length || 0)) })
   return (
     <>
-      <div className="flex flex-wrap gap-4 items-start justify-between rounded-xl border border-gray-150 bg-white p-6 mb-6">
+      <div className="flex flex-wrap gap-4 items-start justify-between rounded-xl border border-[#e2e8f0] dark:border-[#2b333d] bg-white dark:bg-[#1b2026] p-6 mb-6">
         <div>
           <div className="text-secondary mb-2">{t('paymentOrderAmount', 'Order amount')}</div>
           <div className="text-3xl font-semibold">{displayAmount(order?.baseOrderAmount ?? amount)} USD</div>
@@ -74,10 +74,10 @@ export default function CryptoDepositPaymentStep({
             disabled={loading || !acceptsDepositAmount(network, amount)}
             title={`${network.singleAmountMin}–${network.singleAmountMax} USD`}
             onClick={() => loadNetwork(network)}
-            className={`!h-[40px] !px-5 !rounded-lg disabled:opacity-40 ${
+            className={`!h-[40px] !px-5 !rounded-lg disabled:opacity-40 transition-colors ${
               selected === paymentMethodId(network)
-                ? '!bg-gray-900 !text-white !border-gray-900'
-                : '!bg-white !border-gray-150 text-primary'
+                ? '!bg-[#ecfccb] !text-[#14171a] !border-[#84cc16] dark:!bg-[#baf640] dark:!text-[#111618] dark:!border-[#baf640]'
+                : '!bg-white !border-[#e2e8f0] !text-[#334155] dark:!bg-[#222830] dark:!border-[#2f3844] dark:!text-[#e2e8f0]'
             }`}
           >
             {paymentNetworkName(network)}
@@ -102,12 +102,14 @@ export default function CryptoDepositPaymentStep({
       )}
       {order && active && (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-7 border border-gray-150 rounded-xl p-5 md:p-6">
+          <div className="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-7 border border-[#e2e8f0] dark:border-[#2b333d] bg-white dark:bg-[#1b2026] rounded-xl p-5 md:p-6">
             <div ref={canvasRef} className="flex flex-col items-center justify-center">
               {remaining > 0 && status === 'WAIT' ? (
-                <QRCodeCanvas value={order.address || ''} size={200} level="H" />
+                <div className="p-2.5 rounded-xl bg-white">
+                  <QRCodeCanvas value={order.address || ''} size={200} level="H" />
+                </div>
               ) : (
-                <div className="w-[200px] h-[200px] flex items-center justify-center bg-gray-50 text-secondary">
+                <div className="w-[200px] h-[200px] flex items-center justify-center rounded-xl bg-[#f8fafc] dark:bg-[#222830] text-secondary">
                   {status === 'SUCCESS' ? t('paymentReceived', 'Deposit received') : t('paymentExpired', 'Order expired')}
                 </div>
               )}
@@ -117,7 +119,7 @@ export default function CryptoDepositPaymentStep({
               <div className="text-3xl font-semibold mb-5">
                 {displayAmount(order.orderAmount)} <span className="text-lg">{asset}</span>
               </div>
-              <div className="border border-gray-150 rounded-xl p-4 break-all">
+              <div className="border border-[#e2e8f0] dark:border-[#2b333d] bg-[#f8fafc] dark:bg-[#161a1e] rounded-xl p-4 break-all">
                 <div className="text-secondary text-sm mb-2">
                   <FormattedMessage id="mt.chongbidizhi" />
                 </div>

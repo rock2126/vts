@@ -121,22 +121,22 @@ export default function PaymentCategories({ methods, direction, unlocked, accoun
       cursor: 'pointer',
       transition: 'border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, background-color 0.2s ease',
       '&:not(:disabled):hover': {
-        borderColor: isDark ? '#baf640' : '#14171a',
-        boxShadow: isDark ? '0 12px 24px -12px rgba(0, 0, 0, 0.55)' : '0 12px 24px -12px rgba(15, 23, 42, 0.16)',
+        borderColor: isDark ? '#baf640' : '#84cc16',
+        boxShadow: isDark ? '0 12px 24px -12px rgba(0, 0, 0, 0.55)' : '0 12px 24px -12px rgba(15, 23, 42, 0.12)',
         transform: 'translateY(-2px)',
         '.payment-entry-icon': {
-          background: isDark ? '#baf640' : '#14171a',
-          color: isDark ? '#111618' : '#baf640',
-          borderColor: isDark ? '#baf640' : '#14171a'
+          background: isDark ? '#baf640' : '#ecfccb',
+          color: isDark ? '#111618' : '#365314',
+          borderColor: isDark ? '#baf640' : '#bef264'
         },
         '.payment-entry-action': {
-          background: isDark ? '#baf640' : '#14171a',
-          color: isDark ? '#111618' : '#baf640',
+          background: '#baf640',
+          color: '#111618',
           transform: 'translateX(2px)'
         }
       },
       '&:not(:disabled):focus-visible': {
-        outline: `2px solid ${isDark ? '#baf640' : '#14171a'}`,
+        outline: `2px solid ${isDark ? '#baf640' : '#84cc16'}`,
         outlineOffset: 2
       },
       '&:disabled': {
@@ -241,9 +241,9 @@ export default function PaymentCategories({ methods, direction, unlocked, accoun
         alignItems: 'center',
         padding: '3px 9px',
         borderRadius: 7,
-        background: isDark ? '#baf640' : '#14171a',
-        border: `1px solid ${isDark ? '#baf640' : '#14171a'}`,
-        color: isDark ? '#111618' : '#baf640',
+        background: isDark ? 'rgba(186, 246, 64, 0.14)' : '#ecfccb',
+        border: `1px solid ${isDark ? 'rgba(186, 246, 64, 0.32)' : '#d9f99d'}`,
+        color: isDark ? '#baf640' : '#365314',
         fontSize: 12,
         fontWeight: 600,
         lineHeight: '18px',

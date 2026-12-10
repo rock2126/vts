@@ -67,7 +67,7 @@ function Deposit() {
         {!isBaseAuth && !notKycAuth && (
           <div className="max-w-[960px] rounded-2xl border border-[#e2e8f0] dark:border-[#2b333d] bg-[#f8fafc] dark:bg-[#1b2026] px-6 py-4 flex flex-wrap items-center justify-between gap-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
             <div className="flex flex-row items-center gap-4">
-              <div className="w-11 h-11 rounded-xl bg-[#14171a] text-[#baf640] flex items-center justify-center shrink-0">
+              <div className="w-11 h-11 rounded-xl bg-[#ecfccb] text-[#3f6212] border border-[#d9f99d] dark:bg-[#222830] dark:text-[#baf640] dark:border-[#303842] flex items-center justify-center shrink-0">
                 <svg
                   width="20"
                   height="20"

@@ -79,8 +79,10 @@ export default function CryptoDepositAmountStep({
             <Button
               key={value}
               htmlType="button"
-              className={`!h-[40px] !rounded-lg !font-medium ${
-                Number(amount) === value ? '!border-gray-900 !bg-white' : '!bg-gray-50 !border-gray-150'
+              className={`!h-[40px] !rounded-lg !font-medium transition-colors ${
+                Number(amount) === value
+                  ? '!border-[#84cc16] !bg-[#ecfccb] !text-[#14171a] dark:!border-[#baf640] dark:!bg-[rgba(186,246,64,0.16)] dark:!text-[#baf640]'
+                  : '!bg-[#f8fafc] !border-[#e2e8f0] !text-[#334155] hover:!border-[#94a3b8] dark:!bg-[#222830] dark:!border-[#2f3844] dark:!text-[#e2e8f0] dark:hover:!border-[#475569]'
               }`}
               disabled={!networks.some((m) => acceptsDepositAmount(m, value))}
               onClick={() => {
@@ -92,12 +94,12 @@ export default function CryptoDepositAmountStep({
             </Button>
           ))}
         </div>
-        <div className="rounded-lg border border-gray-150 p-4 flex items-center justify-between">
+        <div className="rounded-lg border border-[#e2e8f0] dark:border-[#2b333d] bg-[#f8fafc] dark:bg-[#161a1e] p-4 flex items-center justify-between">
           <div>
-            <div className="font-semibold text-lg">{asset}</div>
+            <div className="font-semibold text-lg text-[#111827] dark:text-[#f8fafc]">{asset}</div>
             <div className="text-secondary mt-1">{networks.map(paymentNetworkName).join(' / ')}</div>
           </div>
-          <span className="text-primary">✓</span>
+          <span className="text-[#3f6212] dark:text-[#baf640] font-semibold">✓</span>
         </div>
         <p className="text-secondary text-sm mt-5 mb-8">
           {t(
@@ -118,7 +120,7 @@ export default function CryptoDepositAmountStep({
             'Select a network on the next step. Its limits, fees and payment amount will be shown before you transfer.'
           )}
         </div>
-        <div className="mt-5 border-t border-gray-150 pt-4 text-sm text-secondary">
+        <div className="mt-5 border-t border-[#e2e8f0] dark:border-[#262c33] pt-4 text-sm text-secondary">
           {minimum}–{maximum} USD
         </div>
       </Card>

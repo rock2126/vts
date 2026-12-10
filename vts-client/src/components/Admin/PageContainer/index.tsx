@@ -145,15 +145,28 @@ export default function PageContainer({
           style={{ background: pageBgColorMode === 'white' ? 'var(--bg-primary)' : 'var(--bg-base-gray)', ...backStyle }}
         >
           <div className="flex items-center relative -left-2 xl:w-1300 w-1120 mx-0 md:mx-4">
-            <div
-              className="hover:bg-gray-150 rounded-full cursor-pointer"
+            <button
+              type="button"
+              aria-label="Back"
+              className="w-9 h-9 rounded-full border-0 bg-transparent hover:bg-[#f1f5f9] dark:hover:bg-[#262c33] text-[#111827] dark:text-[#f8fafc] flex items-center justify-center cursor-pointer transition-colors shrink-0"
               onClick={() => {
                 push(backUrl || `/${backPath}`)
               }}
             >
-              <img src="/img/uc/arrow-left.png" width={40} height={40} />
-            </div>
-            <div className="text-[24px] font-bold ml-1 md:ml-3 w-full">{backTitle}</div>
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="m15 18-6-6 6-6" />
+              </svg>
+            </button>
+            <div className="text-[22px] font-bold ml-1 md:ml-2.5 w-full text-[#111827] dark:text-[#f8fafc]">{backTitle}</div>
           </div>
         </div>
       )}

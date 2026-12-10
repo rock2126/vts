@@ -8,7 +8,7 @@ import { observer } from 'mobx-react'
 import { stores, useStores } from '@/context/mobxProvider'
 import useDepositAccount from '@/hooks/useDepositAccount'
 import { generateDepositOrder, getDepositOrderDetail } from '@/services/api/wallet'
-import { acceptsDepositAmount, paymentMethodId } from '@/utils/paymentFlow'
+import { acceptsDepositAmount, paymentCategoryLabel, paymentMethodId } from '@/utils/paymentFlow'
 import { isOwnedDepositAccountId } from '@/utils/depositAccount'
 import { push } from '@/utils/navigator'
 
@@ -186,7 +186,9 @@ function CryptoDepositForm({ methodId, mobile, hideActions, onDisabledChange, on
   return (
     <div className="max-w-[1060px] w-full">
       <div className="flex items-center justify-between mb-7">
-        <Tag className="!px-3 !py-1 !rounded-md !m-0">Crypto · {asset}</Tag>
+        <Tag className="!px-3 !py-1 !rounded-md !m-0">
+          {paymentCategoryLabel('Crypto', intl.locale)} · {asset}
+        </Tag>
       </div>
       <Steps
         className="!mb-8 max-w-[600px]"

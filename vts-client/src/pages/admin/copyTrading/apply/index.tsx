@@ -176,9 +176,13 @@ export default function Apply() {
   return (
     <div
       className="min-h-screen bg-[#f8fafc] dark:bg-[#161a1e] relative overflow-x-hidden"
-      style={{
-        backgroundImage: 'radial-gradient(680px 260px at 50% 0%, rgba(186, 246, 64, 0.14), transparent 72%)'
-      }}
+      style={
+        theme.isDark
+          ? {
+              backgroundImage: 'radial-gradient(680px 260px at 50% 0%, rgba(186, 246, 64, 0.1), transparent 72%)'
+            }
+          : undefined
+      }
     >
       <Header
         classes="bg-white/90 dark:bg-[#161a1e]/90 backdrop-blur border-b border-[#e2e8f0] dark:border-[#262c33]"
@@ -213,7 +217,7 @@ export default function Apply() {
           <div className="rounded-2xl border border-[#e2e8f0] dark:border-[#2b333d] bg-white dark:bg-[#1b2026] shadow-[0_12px_32px_-16px_rgba(15,23,42,0.12)] overflow-hidden">
             {/* Card Header */}
             <div className="px-6 sm:px-8 py-6 border-b border-[#f1f5f9] dark:border-[#262c33] bg-[#fafbfc] dark:bg-[#161a1e] flex items-center gap-4">
-              <div className="w-[52px] h-[52px] rounded-2xl bg-[#14171a] text-[#baf640] flex items-center justify-center shrink-0 shadow-[0_0_24px_rgba(186,246,64,0.22)]">
+              <div className="w-[52px] h-[52px] rounded-2xl bg-[#ecfccb] text-[#3f6212] border border-[#d9f99d] dark:bg-[#222830] dark:text-[#baf640] dark:border-[#303842] flex items-center justify-center shrink-0">
                 <svg
                   width="24"
                   height="24"

@@ -109,9 +109,12 @@ function TransferMethodSelectItem({ form, disabled, methodInfo }: IProps) {
                     onClick={() => {
                       setOpen(false)
                     }}
-                    className={classNames('cursor-pointer rounded-lg border  border-gray-150 pb-[6px] pt-[11px] hover:bg-[#f5f5f5]', {
-                      'bg-[#f5f5f5]': item.channelId === methodId
-                    })}
+                    className={classNames(
+                      'cursor-pointer rounded-lg border border-[#e2e8f0] dark:border-[#2b333d] pb-[6px] pt-[11px] hover:bg-[#f8fafc] dark:hover:bg-[#222830]',
+                      {
+                        'bg-[#f8fafc] dark:bg-[#222830]': item.channelId === methodId
+                      }
+                    )}
                   >
                     <div className="flex w-full py-2 ml-[10px]">{item.label}</div>
                   </div>

@@ -77,9 +77,12 @@ function TransferFormSelectItem({ form, totalProfit }: IProps) {
                 onClick={() => {
                   setOpen(false)
                 }}
-                className={classNames('cursor-pointer rounded-lg border border-gray-150 pb-[6px] pt-[11px] hover:bg-[#f5f5f5]', {
-                  'bg-[#f5f5f5]': item.id === fromAccountInfo
-                })}
+                className={classNames(
+                  'cursor-pointer rounded-lg border border-[#e2e8f0] dark:border-[#2b333d] pb-[6px] pt-[11px] hover:bg-[#f8fafc] dark:hover:bg-[#222830]',
+                  {
+                    'bg-[#f8fafc] dark:bg-[#222830]': item.id === fromAccountInfo
+                  }
+                )}
               >
                 <div className="flex w-full py-2 ml-[10px]">{item.label}</div>
               </div>
@@ -108,7 +111,7 @@ function TransferFormSelectItem({ form, totalProfit }: IProps) {
               <div className="flex justify-between w-full">
                 {synopsis?.abbr && (
                   <div className="flex px-1">
-                    <div className="flex items-center justify-center rounded bg-gray text-white text-xs py-[2px] px-2 mr-[6px]">
+                    <div className="flex items-center justify-center rounded bg-[#14171a] text-white dark:bg-[#2f3844] dark:text-[#f8fafc] text-xs font-medium py-[2px] px-2 mr-[6px]">
                       {synopsis?.abbr}
                     </div>
                   </div>
