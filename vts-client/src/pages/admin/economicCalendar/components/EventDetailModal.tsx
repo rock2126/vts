@@ -116,8 +116,18 @@ export default function EventDetailModal({ open, event, offsetMinutes, onClose }
       return String(day)
     })
 
-    const actualSeries = history.map((pt) => (typeof pt.actual === 'number' ? pt.actual : null))
-    const forecastSeries = history.map((pt) => (typeof pt.forecast === 'number' ? pt.forecast : null))
+    const resolveNumeric = (num: number | null | undefined, display: string | null | undefined) => {
+      if (typeof num !== 'number' || Number.isNaN(num)) {
+        return null
+      }
+      if (display === '' && num === -1) {
+        return null
+      }
+      return num
+    }
+
+    const actualSeries = history.map((pt) => resolveNumeric(pt.actual, pt.displayActual))
+    const forecastSeries = history.map((pt) => resolveNumeric(pt.forecast, pt.displayForecast))
 
     const formatYAxis = (val: number) => {
       if (val === 0) {
@@ -164,9 +174,12 @@ export default function EventDetailModal({ open, event, offsetMinutes, onClose }
           const dateTitle = isZh
             ? `${year}年${month}月${day}日 ${timeStr}`
             : `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')} ${timeStr}`
-          const actualVal = pt.displayActual || (pt.actual !== null && pt.actual !== undefined ? `${pt.actual}${unit}` : '-')
-          const forecastVal = pt.displayForecast || (pt.forecast !== null && pt.forecast !== undefined ? `${pt.forecast}${unit}` : '-')
-          const prevVal = pt.displayPrevious || (pt.previous !== null && pt.previous !== undefined ? `${pt.previous}${unit}` : '-')
+          const resolvedActual = resolveNumeric(pt.actual, pt.displayActual)
+          const resolvedForecast = resolveNumeric(pt.forecast, pt.displayForecast)
+          const resolvedPrev = resolveNumeric(pt.previous, pt.displayPrevious)
+          const actualVal = pt.displayActual || (resolvedActual !== null ? `${resolvedActual}${unit}` : '-')
+          const forecastVal = pt.displayForecast || (resolvedForecast !== null ? `${resolvedForecast}${unit}` : '-')
+          const prevVal = pt.displayPrevious || (resolvedPrev !== null ? `${resolvedPrev}${unit}` : '-')
           return `
             <div style="min-width:150px;line-height:1.7;">
               <div style="font-weight:600;margin-bottom:4px;">${dateTitle}</div>
