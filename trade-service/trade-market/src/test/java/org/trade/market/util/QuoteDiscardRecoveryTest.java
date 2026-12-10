@@ -40,6 +40,12 @@ class QuoteDiscardRecoveryTest {
         assertTrue(quote("source-a", 8500, "102", "102.2"));
     }
 
+    @Test void weekendGapWithinRelativeLimitRecoversAfterStableSequence() {
+        // 超过 10 倍 threshold (10)，但仍在 25% 合理跳空上限内（如周末跳空/断连重连）
+        for (int i=0; i<4; i++) assertFalse(quote("source-a", 1000+i*500, "115.0", "115.2"));
+        assertTrue(quote("source-a", 3000, "115.05", "115.25"));
+    }
+
     @Test void extremeJumpsNeverPassMerelyBecauseTheyPersist() {
         for (int i=0; i<30; i++) assertFalse(quote("source-a", 1000+i*500, "200", "200.2"));
         assertFalse(quote("source-a", 16000, "-1", "0"));
