@@ -5,6 +5,7 @@ import { observer } from 'mobx-react'
 
 import Iconfont from '@/components/Base/Iconfont'
 import { copyContent, maskUserIdentifier } from '@/utils'
+import { cn } from '@/utils/cn'
 import { onLogout, push } from '@/utils/navigator'
 
 import useKycAuth from '@/hooks/useKycAuth'
@@ -19,7 +20,7 @@ type IProps = {
 function AccountDropdown({ theme }: IProps) {
   const { initialState } = useModel('@@initialState')
   const currentUser = initialState?.currentUser
-  const { notKycAuth } = useKycAuth()
+  const { notKycAuth, label, color } = useKycAuth()
 
   return (
     <ConfigProvider
@@ -50,20 +51,7 @@ function AccountDropdown({ theme }: IProps) {
                         <CopyOutlined style={{ fontSize: 14 }} />
                       </span>
                     </span>
-                    {!notKycAuth && (
-                      <>
-                        {currentUser?.isKycAuth && (
-                          <span className="text-green text-xs pt-[6px]">
-                            <FormattedMessage id="mt.yirenzheng" />
-                          </span>
-                        )}
-                        {!currentUser?.isKycAuth && (
-                          <span className="text-red text-xs pt-[6px]">
-                            <FormattedMessage id="mt.weirenzheng" />
-                          </span>
-                        )}
-                      </>
-                    )}
+                    {!notKycAuth && <span className={cn(color, 'text-xs pt-[6px]')}>{label}</span>}
                   </div>
                 </div>
                 <div

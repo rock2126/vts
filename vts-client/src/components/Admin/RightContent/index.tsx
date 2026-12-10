@@ -12,6 +12,7 @@ import { useEnv } from '@/context/envProvider'
 import { goKefu, push } from '@/utils/navigator'
 
 import { getEnv } from '@/env'
+import { cn } from '@/utils/cn'
 import { HeaderTheme } from '../Header/types'
 import AccountDropdown from './AccountDropdown'
 import Message from './Message'
@@ -94,11 +95,17 @@ export const HeaderRightContent = observer(({ isAdmin, isTrade, theme = 'black' 
 
   return (
     <div className="flex items-center">
-      <div className="flex items-center md:gap-x-[26px] md:mr-[28px] sm:gap-x-3 sm:mr-4 gap-x-2 mr-1">
+      <div
+        className={cn('flex items-center md:gap-x-[26px] sm:gap-x-3 gap-x-2', {
+          'md:mr-[28px] sm:mr-4 mr-1': isTradePage
+        })}
+      >
         {/* 交易页面账户信息下拉dropdown */}
         {isTradePage && <TradeAccountDropdown theme={theme} />}
         {/* 个人中心账户信息下拉dropdown */}
         {!isTradePage && realAccountList.length > 0 && <UserCenterAccountDropdown theme={theme} />}
+        {/* 语言切换 */}
+        {!env.HIDE_SWITCH_LANGUAGE && <SwitchLanguage isAdmin={isAdmin} theme={theme} isTrade={isTrade} />}
         {/* 消息管理 */}
         <Message theme={theme} />
         {/* <Iconfont
@@ -143,7 +150,6 @@ export const HeaderRightContent = observer(({ isAdmin, isTrade, theme = 'black' 
         <AccountDropdown theme={theme} />
       </div>
       {isTradePage && <SwitchTheme />}
-      {!env.HIDE_SWITCH_LANGUAGE && <SwitchLanguage isAdmin={isAdmin} theme={theme} isTrade={isTrade} />}
     </div>
   )
 })

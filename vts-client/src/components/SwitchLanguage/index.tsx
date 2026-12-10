@@ -59,7 +59,7 @@ export default function SwitchLanguage({ isAdmin = true, isTrade = false, theme 
       fontSize: 14,
       verticalAlign: 'middle',
       borderRadius: 8,
-      padding: '2px 4px 2px 0',
+      padding: 0,
       '&:hover': {
         backgroundColor: theme === 'black' ? '#fbfbfb' : '#222222'
       }
@@ -68,18 +68,10 @@ export default function SwitchLanguage({ isAdmin = true, isTrade = false, theme 
 
   return (
     <>
-      <div className="flex justify-center rounded-lg h-9 px-1">
+      <div className="flex justify-center rounded-lg h-9">
         <Dropdown menu={langMenu} placement="bottomRight">
           <span className={cn(className, isTrade ? 'dark:bg-gray-700 bg-gray-120' : '')}>
             <Iconfont name="lng" width={36} height={36} color={theme} className="cursor-pointer rounded-lg" />
-            <span
-              style={{
-                color: theme
-              }}
-              className="flex items-center"
-            >
-              {isAdmin && <Iconfont name="down" width={24} height={24} color={theme} />}
-            </span>
           </span>
         </Dropdown>
       </div>
