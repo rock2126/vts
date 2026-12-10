@@ -52,7 +52,7 @@ test('every existing visible route belongs to a workspace without adding or drop
   )
   assert.deepEqual(
     grouped.find((g) => g.name === 'business').children.map((r) => r.code),
-    ['customer', 'client-groups', 'agent', 'sym', 'order', 'quote-sources', 'account-group', 'copy-trading']
+    ['customer', 'client-groups', 'agent', 'sym', 'order', 'corporate-action', 'quote-sources', 'account-group', 'copy-trading']
   )
   assert.deepEqual(
     grouped.find((g) => g.name === 'funds').children.map((r) => r.code),

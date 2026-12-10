@@ -58,6 +58,7 @@ export default {
   'menu.order.list': '委託訂單',
   'menu.order.close': '成交記錄',
   'menu.order.position': '持倉訂單',
+  'menu.corporate-action': '公司行動',
   'menu.quote-sources': '行情接入',
   'menu.quote-sources.list': '行情源管理',
   'menu.quote-sources.history-price': '歷史報價',

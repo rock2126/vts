@@ -9,6 +9,7 @@ export const menuPresentation = {
   '/order/list': 'UnorderedListOutlined',
   '/order/close': 'FileDoneOutlined',
   '/order/position': 'FundOutlined',
+  '/corporate-action': 'AccountBookOutlined',
   '/quote-sources': 'DatabaseOutlined',
   '/quote-sources/list': 'ApiOutlined',
   '/quote-sources/history-price': 'LineChartOutlined',

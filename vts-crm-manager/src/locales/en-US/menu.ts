@@ -59,6 +59,7 @@ export default {
   'menu.order.list': 'Order Management',
   'menu.order.close': 'Trade Management',
   'menu.order.position': 'Position Management',
+  'menu.corporate-action': 'Corporate Actions',
   'menu.quote-sources': 'Market Data',
   'menu.quote-sources.list': 'Quote Sources',
   'menu.quote-sources.history-price': 'Historical Quotes',

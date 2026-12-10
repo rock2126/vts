@@ -58,6 +58,7 @@ export default {
   'menu.order.list': '委托订单',
   'menu.order.close': '成交记录',
   'menu.order.position': '持仓订单',
+  'menu.corporate-action': '公司行动',
   'menu.quote-sources': '行情接入',
   'menu.quote-sources.list': '行情源管理',
   'menu.quote-sources.history-price': '历史报价',

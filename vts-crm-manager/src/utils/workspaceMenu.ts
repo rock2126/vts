@@ -10,7 +10,7 @@ type WorkspaceDefinition = { id: string; roots: string[] } | { id: string; stand
 const workspaces: WorkspaceDefinition[] = [
   {
     id: 'business',
-    roots: ['customer', 'client-groups', 'agent', 'symbol', 'order', 'quote-sources', 'account-group', 'copy-trading']
+    roots: ['customer', 'client-groups', 'agent', 'symbol', 'order', 'corporate-action', 'quote-sources', 'account-group', 'copy-trading']
   },
   { id: 'funds', roots: ['payment', 'receive-payment', 'asset'] },
   { id: 'operations', roots: ['operations', 'activity'] },

@@ -160,6 +160,14 @@ export default [
     ]
   },
   {
+    path: '/:lng/corporate-action',
+    name: 'corporate-action',
+    icon: 'icon-caidan-dingdan',
+    access: 'canAdmin',
+    component: './admin/corporateAction',
+    code: 'corporate-action'
+  },
+  {
     path: '/:lng/quote-sources',
     name: 'quote-sources',
     icon: 'icon-caidan-shujuyuan',

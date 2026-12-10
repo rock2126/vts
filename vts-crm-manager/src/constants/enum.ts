@@ -189,7 +189,8 @@ export const getEnum = () => {
       FOLLOW_PROFIT: { text: intl.formatMessage({ id: 'common.gendanfenrun' }) },
       HANDLING_FEES: { text: intl.formatMessage({ id: 'mt.shouxufei' }) },
       INTEREST_FEES: { text: intl.formatMessage({ id: 'mt.kucunfei' }) },
-      BACK: { text: intl.formatMessage({ id: 'mt.tixiantuihui' }) }
+      BACK: { text: intl.formatMessage({ id: 'mt.tixiantuihui' }) },
+      DIVIDEND: { text: intl.formatMessage({ id: 'menu.corporate-action' }) }
     },
     // 系统设置-看板时间选择
     // @TODO 跟后台确认
