@@ -1,6 +1,14 @@
 import React from 'react'
 
-export type CustomMenuIconName = 'myAccount' | 'deposit' | 'withdrawal' | 'depositAndwithdrawalRecord' | 'trade' | 'copyTrading' | 'setting'
+export type CustomMenuIconName =
+  | 'myAccount'
+  | 'deposit'
+  | 'withdrawal'
+  | 'depositAndwithdrawalRecord'
+  | 'trade'
+  | 'copyTrading'
+  | 'economicCalendar'
+  | 'setting'
 
 const iconMap: Record<CustomMenuIconName, (size: number) => React.ReactNode> = {
   // 账户：现代线框钱包图标
@@ -109,6 +117,28 @@ const iconMap: Record<CustomMenuIconName, (size: number) => React.ReactNode> = {
       <path d="M3 19.5c0-3.2 2.7-5.5 6-5.5s6 2.3 6 5.5" />
       <circle cx="16.5" cy="9.5" r="2.5" />
       <path d="M16.5 14.5c2.5 0 4.5 1.8 4.5 4.5" />
+    </svg>
+  ),
+  // 财经日历：现代线框日历图标
+  economicCalendar: (size) => (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="3" y="4.5" width="18" height="16.5" rx="2" />
+      <path d="M16 2.5v4" />
+      <path d="M8 2.5v4" />
+      <path d="M3 9.5h18" />
+      <path d="M8 13.5h2" />
+      <path d="M14 13.5h2" />
+      <path d="M8 17h2" />
+      <path d="M14 17h2" />
     </svg>
   ),
   // 设置：现代线框齿轮图标

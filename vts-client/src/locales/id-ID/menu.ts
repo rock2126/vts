@@ -5,6 +5,7 @@ export default {
   'menu.withdrawal': 'Tarik Dana',
   'menu.depositAndwithdrawalRecord': 'Riwayat Transaksi',
   'menu.copyTrading': 'Copy Trading',
+  'menu.economicCalendar': 'Kalender Ekonomi',
   'menu.setting': 'Pengaturan',
   'menu.depositWaiting': 'Menunggu Setor Dana',
   'menu.depositWait': 'Tunggu Setor Dana',

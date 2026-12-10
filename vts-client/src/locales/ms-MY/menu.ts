@@ -18,6 +18,7 @@ export default {
   'menu.bindEmail': 'Ikat E-mel',
   'menu.message': 'Mesej',
   'menu.copyTrading': 'Salin Dagangan',
+  'menu.economicCalendar': 'Kalendar Ekonomi',
   'menu.following': 'Mengikuti',
   'menu.signal': 'Isyarat',
   'menu.fundRecord': 'Rekod Dana'

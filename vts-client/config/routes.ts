@@ -233,6 +233,14 @@ export default [
     headerRender: true,
     layout: false // 关闭页面布局，使用自定义布局
   },
+  // 财经日历
+  {
+    path: '/:lng/economic-calendar',
+    name: 'economicCalendar',
+    icon: 'icon-caijingrili',
+    access: 'canAdmin', // 权限配置
+    component: './admin/economicCalendar'
+  },
   {
     path: '/:lng/setting',
     name: 'setting',

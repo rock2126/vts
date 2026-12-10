@@ -5,6 +5,7 @@ export default {
   'menu.withdrawal': '出金',
   'menu.depositAndwithdrawalRecord': '出入金记录',
   'menu.copyTrading': '跟单',
+  'menu.economicCalendar': '财经日历',
   'menu.setting': '设置',
   'menu.depositWaiting': '入金待审核',
   'menu.depositWait': '入金等待',

@@ -4,6 +4,7 @@ export default {
   'menu.withdrawal': 'Rút tiền',
   'menu.depositAndwithdrawalRecord': 'Lịch sử Nạp và Rút tiền',
   'menu.copyTrading': 'Sao chép giao dịch',
+  'menu.economicCalendar': 'Lịch kinh tế',
   'menu.setting': 'Cài đặt',
   'menu.depositWaiting': 'Nạp tiền đang chờ',
   'menu.depositWait': 'Nạp tiền đang chờ',

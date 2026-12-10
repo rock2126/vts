@@ -5,6 +5,7 @@ export default {
   'menu.withdrawal': 'Withdraw',
   'menu.depositAndwithdrawalRecord': 'Transaction History',
   'menu.copyTrading': 'Copy Trading',
+  'menu.economicCalendar': 'Economic Calendar',
   'menu.setting': 'Settings',
   'menu.depositWaiting': 'Deposit Waiting',
   'menu.depositWait': 'Deposit Wait',

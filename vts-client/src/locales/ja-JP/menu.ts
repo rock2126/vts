@@ -5,6 +5,7 @@ export default {
   'menu.withdrawal': '出金',
   'menu.depositAndwithdrawalRecord': '取引履歴',
   'menu.copyTrading': 'コピートレード',
+  'menu.economicCalendar': '経済指標カレンダー',
   'menu.setting': '設定',
   'menu.depositWaiting': '入金待ち',
   'menu.depositWait': '入金待ち',

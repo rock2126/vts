@@ -1,4 +1,5 @@
 import common from './vi-VN/common'
+import economicCalendar from './en-US/economicCalendar'
 import menu from './vi-VN/menu'
 import mt from './vi-VN/mt'
 import pwa from './vi-VN/pwa'
@@ -10,5 +11,6 @@ export default {
   ...menu,
   ...pwa,
   ...common,
-  ...mt
+  ...mt,
+  ...economicCalendar
 }

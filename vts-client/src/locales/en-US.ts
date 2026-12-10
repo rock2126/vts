@@ -1,5 +1,6 @@
 import common from './en-US/common'
 import deposit from './en-US/deposit'
+import economicCalendar from './en-US/economicCalendar'
 import menu from './en-US/menu'
 import mt from './en-US/mt'
 import pwa from './en-US/pwa'
@@ -12,5 +13,6 @@ export default {
   ...pwa,
   ...common,
   ...mt,
-  ...deposit
+  ...deposit,
+  ...economicCalendar
 }

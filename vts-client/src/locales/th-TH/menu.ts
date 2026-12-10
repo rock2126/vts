@@ -18,6 +18,7 @@ export default {
   'menu.bindEmail': 'ผูกอีเมล',
   'menu.message': 'ข้อความ',
   'menu.copyTrading': 'คัดลอกการเทรด',
+  'menu.economicCalendar': 'ปฏิทินเศรษฐกิจ',
   'menu.following': 'กำลังติดตาม',
   'menu.signal': 'สัญญาณ',
   'menu.fundRecord': 'บันทึกเงินทุน'

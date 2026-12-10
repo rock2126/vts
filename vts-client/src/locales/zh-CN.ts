@@ -1,5 +1,6 @@
 import common from './zh-CN/common'
 import deposit from './zh-CN/deposit'
+import economicCalendar from './zh-CN/economicCalendar'
 import menu from './zh-CN/menu'
 import mt from './zh-CN/mt'
 import pwa from './zh-CN/pwa'
@@ -12,5 +13,6 @@ export default {
   ...pwa,
   ...common,
   ...mt,
-  ...deposit
+  ...deposit,
+  ...economicCalendar
 }

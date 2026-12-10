@@ -66,3 +66,21 @@ market:
       timestamp-zone: ${MARKET_MT5_HISTORY_TIMESTAMP_ZONE:}
       calendar-zone: ${MARKET_MT5_HISTORY_CALENDAR_ZONE:}
       routes: [] # 空列表时使用 mt51 已解析且存在于服务器目录的全部订阅映射
+  economic-calendar:
+    provider: ${MARKET_ECONOMIC_CALENDAR_PROVIDER:fxstreet}
+    fallback-to-mock: ${MARKET_ECONOMIC_CALENDAR_FALLBACK_TO_MOCK:true}
+    cache-ttl-seconds: ${MARKET_ECONOMIC_CALENDAR_CACHE_TTL:60}
+    history-cache-ttl-seconds: ${MARKET_ECONOMIC_CALENDAR_HISTORY_CACHE_TTL:300}
+    fxstreet:
+      base-url: ${FXSTREET_BASE_URL:https://calendar-api.fxstreet.com}
+      token-url: ${FXSTREET_TOKEN_URL:https://authorization.fxstreet.com/v2/token}
+      client-id: ${FXSTREET_CLIENT_ID:}
+      client-secret: ${FXSTREET_CLIENT_SECRET:}
+      scope: ${FXSTREET_SCOPE:calendar}
+      access-token: ${FXSTREET_ACCESS_TOKEN:}
+      api-key: ${FXSTREET_API_KEY:}
+      api-key-header: ${FXSTREET_API_KEY_HEADER:X-API-Key}
+      origin: ${FXSTREET_ORIGIN:https://calendar.fxstreet.com}
+      referer: ${FXSTREET_REFERER:https://calendar.fxstreet.com/}
+      timeout-millis: ${FXSTREET_TIMEOUT_MILLIS:10000}
+      default-culture: ${FXSTREET_DEFAULT_CULTURE:zh}
