@@ -13,6 +13,11 @@ export const defaultTags = [{ value: 'dipin', label: <FormattedMessage id="mt.di
 
 export const defaultTimeRange = [
   {
+    value: '7',
+    count: 7,
+    label: <FormattedMessage id="mt.yizhou" />
+  },
+  {
     value: '14',
     count: 14,
     label: <FormattedMessage id="mt.liangzhou" />

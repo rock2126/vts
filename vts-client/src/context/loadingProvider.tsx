@@ -1,4 +1,4 @@
-import { SpinLoading } from 'antd-mobile'
+import BubbleSpinner from '@/components/Base/BubbleSpinner'
 import React, { createContext, useCallback, useContext, useState } from 'react'
 
 type Options = { color?: string; backgroundColor?: string }
@@ -44,7 +44,7 @@ export const LoadingProvider: React.FC<{ children: React.ReactNode }> = ({ child
             zIndex: 9999
           }}
         >
-          <SpinLoading color={color} style={{ '--size': '24px' }} />
+          <BubbleSpinner size={42} />
         </div>
       )}
     </LoadingContext.Provider>

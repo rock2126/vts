@@ -720,3 +720,149 @@ html.dark {
     }
   }
 }
+
+// Rotating ring + rising floating bubbles API loader
+.vts-bubble-loader {
+  --vts-loader-size: 38px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--vts-loader-size);
+  height: var(--vts-loader-size);
+  vertical-align: middle;
+}
+
+.ant-spin-sm .vts-bubble-loader {
+  --vts-loader-size: 24px;
+}
+
+.ant-spin-lg .vts-bubble-loader {
+  --vts-loader-size: 46px;
+}
+
+.ant-spin .vts-bubble-loader.ant-spin-dot {
+  width: var(--vts-loader-size) !important;
+  height: var(--vts-loader-size) !important;
+  display: inline-flex !important;
+  transform: none !important;
+  animation: none !important;
+}
+
+.vts-bubble-orbit {
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  border: 2px solid rgba(15, 23, 42, 0.1);
+}
+
+html.dark .vts-bubble-orbit {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.vts-bubble-ring {
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 2.5px solid transparent;
+  border-top-color: #84cc16;
+  border-right-color: #baf640;
+  animation: vts-bubble-spin 0.95s linear infinite;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #baf640;
+    box-shadow: 0 0 8px rgba(132, 204, 22, 0.8);
+  }
+}
+
+html.dark .vts-bubble-ring {
+  border-top-color: #baf640;
+  border-right-color: #cbfa66;
+}
+
+.vts-bubble-dot {
+  position: absolute;
+  bottom: 20%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 32%, #ecfccb 0%, #baf640 55%, #84cc16 100%);
+  box-shadow: 0 0 6px rgba(132, 204, 22, 0.45);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.vts-bubble-dot-1 {
+  left: 28%;
+  width: 6px;
+  height: 6px;
+  animation: vts-bubble-float-left 1.5s ease-out infinite;
+}
+
+.vts-bubble-dot-2 {
+  left: 52%;
+  width: 7px;
+  height: 7px;
+  animation: vts-bubble-float-right 1.65s ease-out 0.35s infinite;
+}
+
+.vts-bubble-dot-3 {
+  left: 40%;
+  width: 5px;
+  height: 5px;
+  animation: vts-bubble-float-left 1.4s ease-out 0.72s infinite;
+}
+
+.vts-bubble-dot-4 {
+  left: 62%;
+  width: 4.5px;
+  height: 4.5px;
+  animation: vts-bubble-float-right 1.55s ease-out 1.08s infinite;
+}
+
+@keyframes vts-bubble-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes vts-bubble-float-left {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0) scale(0.45);
+  }
+  25% {
+    opacity: 0.95;
+  }
+  70% {
+    opacity: 0.75;
+    transform: translate3d(-4px, -16px, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-2px, -28px, 0) scale(0.75);
+  }
+}
+
+@keyframes vts-bubble-float-right {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0) scale(0.45);
+  }
+  25% {
+    opacity: 0.95;
+  }
+  70% {
+    opacity: 0.75;
+    transform: translate3d(4px, -17px, 0) scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(2px, -30px, 0) scale(0.75);
+  }
+}

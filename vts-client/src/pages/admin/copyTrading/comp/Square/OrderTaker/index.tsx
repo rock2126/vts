@@ -58,7 +58,16 @@ export const OrderTaker = ({ item, state, onClick, onFollow, accountList }: IPro
   }, [item])
 
   // xx(xx:时间区间)盈亏
-  const jinqi = intl.formatMessage({ id: `mt.${state.jinqi}` })
+  const rangeKeyMap: Record<string, string> = {
+    '7': 'yizhou',
+    '14': 'liangzhou',
+    '30': 'yiyue',
+    yizhou: 'yizhou',
+    liangzhou: 'liangzhou',
+    yiyue: 'yiyue'
+  }
+  const rangeKey = rangeKeyMap[String(state.jinqi)] || 'yizhou'
+  const jinqi = intl.formatMessage({ id: `mt.${rangeKey}` })
 
   const handleOnOpen: MouseEventHandler<HTMLElement> = (e) => {
     e.preventDefault()

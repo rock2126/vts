@@ -1,118 +1,133 @@
-import { LoadingOutlined } from '@ant-design/icons'
 import { FormattedMessage, getIntl } from '@umijs/max'
-import { useHover } from 'ahooks'
 import { GetProp, message, Upload, UploadFile, UploadProps } from 'antd'
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 
-import Iconfont from '@/components/Base/Iconfont'
-import { upload } from '@/components/Base/IconUpload/upload'
+import BubbleSpinner from '@/components/Base/BubbleSpinner'
+import StoredImage from '@/components/Base/StoredImage'
+import { imageUploadRequest } from '@/utils/imageUpload'
 
 type FileType = Parameters<GetProp<UploadProps, 'beforeUpload'>>[0]
 
 const beforeUpload = (file: FileType) => {
-  const isJpgOrPng = file.type === 'image/jpeg' || file.type === 'image/png'
-  if (!isJpgOrPng) {
-    message.error('You can only upload JPG/PNG file!')
+  const isAllowedImage = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'].includes(file.type)
+  if (!isAllowedImage) {
+    message.error('仅支持上传 JPG/PNG/WEBP 格式图片')
+    return Upload.LIST_IGNORE
   }
   const isLt10M = file.size / 1024 / 1024 < 10
   if (!isLt10M) {
-    message.error('Image must smaller than 10MB!')
+    message.error('图片大小不能超过 10MB')
+    return Upload.LIST_IGNORE
   }
-  return isJpgOrPng && isLt10M
+  return true
 }
-export default ({ onChange, maxCount = 3 }: { onChange: (p: any) => void; maxCount?: number }) => {
-  const [loading, setLoading] = useState(false)
+
+export default ({ onChange, maxCount = 3 }: { onChange: (p: UploadFile[]) => void; maxCount?: number }) => {
   const [fileList, setFileList] = useState<UploadFile[]>([])
-  // const handleChange: UploadProps['onChange'] = (info) => {
-  //   if (info.file.status === 'uploading') {
-  //     setLoading(true)
-  //     return
-  //   }
-  //   if (info.file.status === 'done') {
-  //     uploadAction(info.file.originFileObj as File)
-  //   }
-  // }
 
-  const handleChange: UploadProps['onChange'] = async (info) => {
-    let newFileList = [...info.fileList]
-    newFileList = newFileList.slice(-maxCount)
+  const syncDoneFiles = (list: UploadFile[]) => {
+    const doneFiles = list.filter((item) => item.status === 'done' && item.url)
+    onChange?.(doneFiles)
+  }
 
-    const uploadActions = newFileList.map(async (file) => {
-      if (file.status === 'uploading') {
-        // file.url = file.response.url
-        const res = await uploadAction(info.file.originFileObj as File)
-        if (res.status === 'done') {
-          file.url = res.url
-          file.thumbUrl = res.thumbUrl
-          file.status = 'done'
+  const handleChange: UploadProps['onChange'] = (info) => {
+    const nextList: UploadFile[] = info.fileList.slice(-maxCount).map((file) => {
+      const uploadedData = file.response?.data
+      if (file.status === 'done' && uploadedData?.link) {
+        return {
+          ...file,
+          name: uploadedData.originalName || file.name,
+          url: uploadedData.link,
+          thumbUrl: uploadedData.link
         }
       }
       return file
     })
 
-    newFileList = await Promise.all(uploadActions)
-    // 保留上傳成功的文件
-    newFileList = newFileList.filter((file) => file.status === 'done')
-
-    setFileList(newFileList)
-    onChange?.(newFileList)
-  }
-
-  const hoverRef = useRef(null)
-  const isHovering = useHover(hoverRef)
-
-  const uploadButton = (
-    <div className=" absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10">
-      {loading && <LoadingOutlined />}
-      {isHovering && <Iconfont name="shangchuan" style={{ zIndex: 100 }} width={42} height={42} color="#7b7b7b" />}
-    </div>
-  )
-
-  // 处理上传到服务器
-  const uploadAction = async (file: File): Promise<UploadFile> => {
-    try {
-      //   // 调用上传接口
-      const res: any = await upload({ file })
-
-      if (res && res.data) {
-        return {
-          uid: String(Math.random()),
-          name: res.data.originalName,
-          status: 'done',
-          url: res.data.link,
-          thumbUrl: res.data.link
-        }
-      }
-      message.info(getIntl().formatMessage({ id: 'common.shangchuanshibai' }))
-
-      return {
-        uid: String(Math.random()),
-        name: '',
-        status: 'error',
-        url: ''
-      }
-    } catch (error: any) {
-      message.info(error?.message)
-
-      return {
-        uid: String(Math.random()),
-        name: '',
-        status: 'error',
-        url: ''
-      }
-    } finally {
-      setLoading(false)
+    if (info.file.status === 'error') {
+      message.error(info.file.error?.message || getIntl().formatMessage({ id: 'common.shangchuanshibai' }))
     }
+
+    const cleanedList = nextList.filter((file) => file.status !== 'error')
+    setFileList(cleanedList)
+    syncDoneFiles(cleanedList)
   }
+
+  const handleRemove = (uid: string) => {
+    const nextList = fileList.filter((item) => item.uid !== uid)
+    setFileList(nextList)
+    syncDoneFiles(nextList)
+  }
+
+  const isUploading = fileList.some((item) => item.status === 'uploading')
 
   return (
-    <Upload listType="picture" fileList={fileList} maxCount={maxCount} beforeUpload={beforeUpload} onChange={handleChange}>
-      <div className="flex items-center justify-center w-[532px] max-w-full cursor-pointer ">
-        <div className="flex flex-col items-center gap-2 justify-center  bg-cover w-full h-[114px] rounded-xl bg-white border border-gray-250 border-dashed hover:bg-gray-600 hover:bg-opacity-10">
-          <Iconfont name="geren-chujin" width={32} height={32} color="#030000" />
-          <FormattedMessage id="mt.shangchuantupianhuotuozhuaifangru" />
+    <div className="flex flex-col gap-3 w-full">
+      {fileList.length < maxCount && (
+        <Upload
+          name="file"
+          multiple
+          accept="image/png,image/jpeg,image/jpg,image/webp"
+          className="w-full [&_.ant-upload]:!w-full"
+          showUploadList={false}
+          fileList={fileList}
+          maxCount={maxCount}
+          customRequest={imageUploadRequest}
+          beforeUpload={beforeUpload}
+          onChange={handleChange}
+        >
+          <div className="flex items-center justify-center w-full cursor-pointer">
+            <div className="flex flex-col items-center gap-2 justify-center w-full h-[116px] rounded-xl bg-[#f8fafc] dark:bg-[#161a1e] border border-dashed border-[#cbd5e1] dark:border-[#2f3844] text-[#64748b] dark:text-[#94a3b8] hover:border-[#14171a] dark:hover:border-[#baf640] hover:text-[#111827] dark:hover:text-[#f8fafc] transition-colors">
+              {isUploading ? (
+                <BubbleSpinner size={26} />
+              ) : (
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M12 16V4" />
+                  <path d="m7 9 5-5 5 5" />
+                  <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+                </svg>
+              )}
+              <span className="text-xs font-medium">
+                <FormattedMessage id="mt.shangchuantupianhuotuozhuaifangru" /> ({fileList.length}/{maxCount})
+              </span>
+            </div>
+          </div>
+        </Upload>
+      )}
+
+      {fileList.length > 0 && (
+        <div className="grid grid-cols-3 gap-3">
+          {fileList.map((file) => (
+            <div
+              key={file.uid}
+              className="relative h-[86px] rounded-xl border border-[#e2e8f0] dark:border-[#2b333d] bg-[#f8fafc] dark:bg-[#161a1e] overflow-hidden flex items-center justify-center"
+            >
+              {file.status === 'uploading' ? (
+                <BubbleSpinner size={22} />
+              ) : (
+                <StoredImage src={file.url} alt={file.name} width="100%" height={86} preview className="object-cover w-full h-full" />
+              )}
+              <button
+                type="button"
+                aria-label="remove"
+                onClick={() => handleRemove(file.uid)}
+                className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full border-0 bg-black/65 hover:bg-black/85 text-white flex items-center justify-center cursor-pointer text-xs leading-none"
+              >
+                ×
+              </button>
+            </div>
+          ))}
         </div>
-      </div>
-    </Upload>
+      )}
+    </div>
   )
 }

@@ -1,26 +1,29 @@
-import { LoadingOutlined } from '@ant-design/icons'
 import { getIntl } from '@umijs/max'
 import { useHover } from 'ahooks'
 import { GetProp, message, Upload, UploadProps } from 'antd'
 import classNames from 'classnames'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
-import Iconfont from '@/components/Base/Iconfont'
-import { upload } from '@/components/Base/IconUpload/upload'
+import BubbleSpinner from '@/components/Base/BubbleSpinner'
+import StoredImage from '@/components/Base/StoredImage'
+import { imageUploadRequest } from '@/utils/imageUpload'
 
 type FileType = Parameters<GetProp<UploadProps, 'beforeUpload'>>[0]
 
 const beforeUpload = (file: FileType) => {
-  const isJpgOrPng = file.type === 'image/jpeg' || file.type === 'image/png'
-  if (!isJpgOrPng) {
-    message.error('You can only upload JPG/PNG file!')
+  const isAllowedImage = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'].includes(file.type)
+  if (!isAllowedImage) {
+    message.error('仅支持上传 JPG/PNG/WEBP 格式图片')
+    return Upload.LIST_IGNORE
   }
   const isLt2M = file.size / 1024 / 1024 < 2
   if (!isLt2M) {
-    message.error('Image must smaller than 2MB!')
+    message.error('图片大小不能超过 2MB')
+    return Upload.LIST_IGNORE
   }
-  return isJpgOrPng && isLt2M
+  return true
 }
+
 export const AvatarUpload = ({
   defaultImageUrl,
   onChange,
@@ -34,63 +37,91 @@ export const AvatarUpload = ({
 }) => {
   const [loading, setLoading] = useState(false)
   const [imageUrl, setImageUrl] = useState<string>(defaultImageUrl || '')
+
+  useEffect(() => {
+    setImageUrl(defaultImageUrl || '')
+  }, [defaultImageUrl])
+
   const handleChange: UploadProps['onChange'] = (info) => {
     if (info.file.status === 'uploading') {
       setLoading(true)
       return
     }
     if (info.file.status === 'done') {
-      uploadAction(info.file.originFileObj as File)
+      setLoading(false)
+      const data = info.file.response?.data
+      if (data?.link) {
+        setImageUrl(data.link)
+        onChange?.(data)
+      } else {
+        message.error(getIntl().formatMessage({ id: 'common.shangchuanshibai' }))
+      }
+      return
+    }
+    if (info.file.status === 'error') {
+      setLoading(false)
+      message.error(info.file.error?.message || getIntl().formatMessage({ id: 'common.shangchuanshibai' }))
     }
   }
 
   const hoverRef = useRef(null)
   const isHovering = useHover(hoverRef)
 
-  const uploadButton = (
-    <div className=" absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10">
-      {loading && <LoadingOutlined />}
-      {isHovering && <Iconfont name="shangchuan" style={{ zIndex: 100 }} width={42} height={42} color="#7b7b7b" />}
-    </div>
-  )
-
-  // 处理上传到服务器
-  const uploadAction = async (file: File): Promise<void> => {
-    try {
-      //   // 调用上传接口
-      const res: any = await upload({ file })
-
-      if (res && res.data) {
-        setImageUrl(res.data.link)
-        onChange?.(res.data)
-      } else {
-        message.info(getIntl().formatMessage({ id: 'common.shangchuanshibai' }))
-      }
-    } catch (error: any) {
-      message.info(error?.message)
-
-      // setFileUrl('')
-      // setFileName('')
-    } finally {
-      setLoading(false)
-    }
-  }
-
   return (
-    <Upload showUploadList={false} beforeUpload={beforeUpload} onChange={handleChange}>
+    <Upload
+      name="file"
+      accept="image/png,image/jpeg,image/jpg,image/webp"
+      showUploadList={false}
+      customRequest={imageUploadRequest}
+      beforeUpload={beforeUpload}
+      onChange={handleChange}
+    >
       <div className="flex relative items-center justify-center cursor-pointer" ref={hoverRef}>
         <div
           className={classNames(
-            'flex items-center justify-center bg-[url(/img/logo-only.png)] bg-cover rounded-xl bg-gray-120 border border-gray-340 overflow-hidden',
-            isHovering && ' bg-gray-600 bg-opacity-10'
+            'relative flex items-center justify-center rounded-2xl bg-[#f8fafc] dark:bg-[#161a1e] border border-[#e2e8f0] dark:border-[#2f3844] overflow-hidden transition-colors',
+            !imageUrl && 'bg-[url(/img/logo-only.png)] bg-cover bg-center',
+            isHovering && 'border-[#14171a] dark:border-[#baf640]'
           )}
           style={{
             width,
             height
           }}
         >
-          {imageUrl && <img src={imageUrl} alt="avatar" style={{ width: '100%' }} />}
-          {uploadButton}
+          {imageUrl && (
+            <StoredImage src={imageUrl} alt="avatar" preview={false} width={width} height={height} className="object-cover w-full h-full" />
+          )}
+
+          {(loading || isHovering || !imageUrl) && (
+            <div
+              className={classNames(
+                'absolute inset-0 flex flex-col items-center justify-center gap-1 transition-opacity',
+                loading || isHovering ? 'bg-black/45 opacity-100' : 'bg-black/20 opacity-90'
+              )}
+            >
+              {loading ? (
+                <BubbleSpinner size={26} />
+              ) : (
+                <>
+                  <svg
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#ffffff"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M12 16V4" />
+                    <path d="m7 9 5-5 5 5" />
+                    <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+                  </svg>
+                  <span className="text-[11px] font-medium text-white">{imageUrl ? '更换头像' : '上传头像'}</span>
+                </>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </Upload>

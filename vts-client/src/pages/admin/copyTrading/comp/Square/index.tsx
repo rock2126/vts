@@ -31,12 +31,15 @@ function Square({ active }: { active: boolean }) {
   // 只做默认显示，不参与运算
   const accountType = intl.formatMessage({ id: 'mt.zhanghuleixing' })
   const tag = intl.formatMessage({ id: 'mt.biaoqian' })
-  const rateOfReturnNear = intl.formatMessage({ id: 'mt.jinqishouyilv' }, { range: intl.formatMessage({ id: 'mt.liangzhou' }) })
+  const rateOfReturnNear = intl.formatMessage({ id: 'mt.jinqishouyilv' }, { range: intl.formatMessage({ id: 'mt.yizhou' }) })
 
   const { trade } = useStores()
   const { initialState } = useModel('@@initialState')
   const currentUser = initialState?.currentUser
-  const enableList = useMemo(() => currentUser?.accountList?.filter((item) => item.status === 'ENABLE') || [], [currentUser])
+  const enableList = useMemo(
+    () => currentUser?.accountList?.filter((item) => !item.isSimulate && item.status === 'ENABLE') || [],
+    [currentUser]
+  )
   // const enableList = [] // test
 
   // // 過濾只留下相同賬戶組
@@ -61,29 +64,31 @@ function Square({ active }: { active: boolean }) {
     jinqi: defaultTimeRange[0].count
   })
 
-  // 账户类型/交易账户组
+  // 账户类型/交易账户组（仅真实账户，跟单不支持模拟账户）
   const accountTypes = useMemo(() => {
     const temp = [] as string[]
 
-    return currentUser?.accountList?.reduce(
-      (acc, item) => {
-        if (item.groupName && !temp.includes(item.groupName)) {
-          temp.push(item.groupName)
+    return (currentUser?.accountList || [])
+      .filter((item) => !item.isSimulate)
+      .reduce(
+        (acc, item) => {
+          if (item.groupName && !temp.includes(item.groupName)) {
+            temp.push(item.groupName)
 
-          acc.push({
-            label: item.groupName,
-            value: item.groupName
-          })
-        }
-        return acc
-      },
-      [
-        {
-          label: intl.formatMessage({ id: 'common.quanbu' }),
-          value: ''
-        }
-      ] as any[]
-    )
+            acc.push({
+              label: item.groupName,
+              value: item.groupName
+            })
+          }
+          return acc
+        },
+        [
+          {
+            label: intl.formatMessage({ id: 'common.quanbu' }),
+            value: ''
+          }
+        ] as any[]
+      )
   }, [currentUser])
 
   // 标签
@@ -141,10 +146,11 @@ function Square({ active }: { active: boolean }) {
   })
 
   const getList = () => {
-    if (active && trade.currentAccountInfo && trade.currentAccountInfo.id) {
+    const queryAccountId = enableList[0]?.id || trade.currentAccountInfo?.id
+    if (active && queryAccountId) {
       run({
-        tradeAccountId: trade.currentAccountInfo.id,
-        startDate: today.subtract(state.jinqi, 'day').format('YYYY-MM-DD'),
+        tradeAccountId: queryAccountId,
+        startDate: today.subtract(Number(state.jinqi) || 7, 'day').format('YYYY-MM-DD'),
         endDate: today.format('YYYY-MM-DD'),
         groupName: state.zhanghuleixing,
         size,
