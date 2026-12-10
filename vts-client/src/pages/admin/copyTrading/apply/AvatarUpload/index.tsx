@@ -79,8 +79,8 @@ export const AvatarUpload = ({
       <div className="flex relative items-center justify-center cursor-pointer" ref={hoverRef}>
         <div
           className={classNames(
-            'relative flex items-center justify-center rounded-2xl bg-[#f8fafc] dark:bg-[#161a1e] border border-[#e2e8f0] dark:border-[#2f3844] overflow-hidden transition-colors',
-            !imageUrl && 'bg-[url(/img/logo-only.png)] bg-cover bg-center',
+            'relative flex items-center justify-center rounded-2xl bg-[#f8fafc] dark:bg-[#161a1e] border overflow-hidden transition-colors',
+            imageUrl ? 'border-[#e2e8f0] dark:border-[#2f3844]' : 'border-dashed border-[#cbd5e1] dark:border-[#333c49]',
             isHovering && 'border-[#14171a] dark:border-[#baf640]'
           )}
           style={{
@@ -95,8 +95,10 @@ export const AvatarUpload = ({
           {(loading || isHovering || !imageUrl) && (
             <div
               className={classNames(
-                'absolute inset-0 flex flex-col items-center justify-center gap-1 transition-opacity',
-                loading || isHovering ? 'bg-black/45 opacity-100' : 'bg-black/20 opacity-90'
+                'absolute inset-0 flex flex-col items-center justify-center gap-1.5 transition-opacity',
+                imageUrl
+                  ? 'bg-black/50 text-white opacity-100'
+                  : 'bg-transparent text-[#64748b] dark:text-[#94a3b8] hover:text-[#111827] dark:hover:text-[#f8fafc]'
               )}
             >
               {loading ? (
@@ -108,7 +110,7 @@ export const AvatarUpload = ({
                     height="22"
                     viewBox="0 0 24 24"
                     fill="none"
-                    stroke="#ffffff"
+                    stroke="currentColor"
                     strokeWidth="2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -117,7 +119,7 @@ export const AvatarUpload = ({
                     <path d="m7 9 5-5 5 5" />
                     <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
                   </svg>
-                  <span className="text-[11px] font-medium text-white">{imageUrl ? '更换头像' : '上传头像'}</span>
+                  <span className="text-xs font-medium">{imageUrl ? '更换头像' : '上传头像'}</span>
                 </>
               )}
             </div>

@@ -18,7 +18,6 @@ import { useStores } from '@/context/mobxProvider'
 import { useTheme } from '@/context/themeProvider'
 import { formatNum } from '@/utils'
 import { push } from '@/utils/navigator'
-import { STORAGE_GET_TRADE_THEME } from '@/utils/storage'
 
 import { getEnv } from '@/env'
 import useKycAuth from '@/hooks/useKycAuth'
@@ -175,15 +174,42 @@ function Account() {
                             )
                           }}
                         >
-                          <img
-                            src={`/img/${!item.isEyeOpen ? 'eye_open' : 'eye_close'}.png`}
-                            width={20}
-                            height={20}
-                            className="align-middle cursor-pointer"
-                          />
+                          <span className="w-7 h-7 rounded-lg flex items-center justify-center text-[#64748b] dark:text-[#94a3b8] hover:text-[#111827] dark:hover:text-[#f8fafc] hover:bg-[#f1f5f9] dark:hover:bg-[#262c33] cursor-pointer transition-colors">
+                            {!item.isEyeOpen ? (
+                              <svg
+                                width="17"
+                                height="17"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.8"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              >
+                                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                                <circle cx="12" cy="12" r="3" />
+                              </svg>
+                            ) : (
+                              <svg
+                                width="17"
+                                height="17"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.8"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              >
+                                <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+                                <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+                                <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+                                <line x1="2" x2="22" y1="2" y2="22" />
+                              </svg>
+                            )}
+                          </span>
                         </div>
                         <div
-                          className="py-[2px] px-[3px] hover:bg-gray-80 rounded-[10px]"
+                          className="w-7 h-7 rounded-lg flex items-center justify-center text-[#64748b] dark:text-[#94a3b8] hover:text-[#111827] dark:hover:text-[#f8fafc] hover:bg-[#f1f5f9] dark:hover:bg-[#262c33] cursor-pointer transition-colors"
                           onClick={() => {
                             setCurrentAccountList(currentAccountList.map((v) => ({ ...v, isRefresh: v.id === item.id })))
                             fetchUserInfo(false).then((res) => {
@@ -194,14 +220,24 @@ function Account() {
                             })
                           }}
                         >
-                          <img
-                            src="/img/shuaxin.png"
-                            width={20}
-                            height={20}
-                            className={classNames('align-middle cursor-pointer', {
+                          <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className={classNames({
                               rotate: item.isRefresh
                             })}
-                          />
+                          >
+                            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                            <path d="M3 3v5h5" />
+                            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                            <path d="M16 16h5v5" />
+                          </svg>
                         </div>
                       </div>
                     </div>
@@ -246,7 +282,7 @@ function Account() {
                     <>
                       {/* @TODO 真实账户暂时不支持入金 */}
                       <Button
-                        className="!rounded-xl !border-[#e2e8f0]"
+                        className="!rounded-xl !border-[#e2e8f0] dark:!border-[#2b333d]"
                         onClick={() => {
                           push(`/deposit?tradeAccountId=${item.id}`)
                         }}
@@ -261,7 +297,7 @@ function Account() {
                 {/* @TODO 真实账户暂时不支持出金 */}
                 {!isSimulate && (
                   <Button
-                    className="!rounded-xl !border-[#e2e8f0]"
+                    className="!rounded-xl !border-[#e2e8f0] dark:!border-[#2b333d]"
                     onClick={() => {
                       push(`/withdrawal?tradeAccountId=${item.id}`)
                     }}
@@ -276,7 +312,6 @@ function Account() {
                   className="!rounded-xl"
                   style={{ height: 44, width: 108 }}
                   onClick={() => {
-                    setMode(STORAGE_GET_TRADE_THEME() || 'light')
                     trade.setCurrentAccountInfo(item)
                     trade.jumpTrade()
                   }}

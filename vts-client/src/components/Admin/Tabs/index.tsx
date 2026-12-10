@@ -5,6 +5,7 @@ import React, { useEffect, useState } from 'react'
 
 import Iconfont from '@/components/Base/Iconfont'
 import TabsScroll from '@/components/Base/TabsScroll'
+import { useTheme } from '@/context/themeProvider'
 import { colorTextPrimary, colorTextSecondary } from '@/theme/theme.config'
 import { cn } from '@/utils/cn'
 
@@ -54,30 +55,29 @@ export default function Tabs({
 }: IProps) {
   const [tabItems, setTabItems] = useState<ITabItem[]>([])
   const [tabKey, setTabKey] = useState(tabList[0]?.key || '')
+  const { theme } = useTheme()
+  const activeColor = theme.isDark ? '#f8fafc' : colorTextPrimary
+  const inactiveColor = theme.isDark ? '#94a3b8' : colorTextSecondary
 
-  const hoverClassName = useEmotionCss(({ token }) => {
+  const hoverClassName = useEmotionCss(() => {
     return {
       '&:hover svg': {
-        fill: `${colorTextPrimary} !important`
+        fill: `${activeColor} !important`
       },
       '&:hover span': {
-        color: `${colorTextPrimary} !important`
+        color: `${activeColor} !important`
       }
     }
   })
 
   useEffect(() => {
-    let tabLabel: any = ''
     if (tabList.length) {
-      const item = tabList.find((item) => item.key === tabKey) || ({} as ITabItem)
-      tabLabel = item.label
-
       setTabItems(
         tabList.map((v: ITabItem) => {
           let tab = v.label
           if (v.icon && typeof v.icon === 'string') {
             const isActive = tabKey === v.key
-            const color = isActive ? colorTextPrimary : colorTextSecondary
+            const color = isActive ? activeColor : inactiveColor
 
             tab = (
               <span
@@ -88,7 +88,7 @@ export default function Tabs({
                   }
                 }}
               >
-                <Iconfont name={v.icon} width={v.iconWidth || 26} color={color} height={v.iconHeight || 26} hoverColor={colorTextPrimary} />
+                <Iconfont name={v.icon} width={v.iconWidth || 26} color={color} height={v.iconHeight || 26} hoverColor={activeColor} />
                 <span className="font-pf-bold pl-1 text-lg" style={{ color }}>
                   {v.label}
                 </span>
@@ -103,7 +103,7 @@ export default function Tabs({
         })
       )
     }
-  }, [tabList])
+  }, [tabList, tabKey, theme.isDark])
 
   // 外部传入的key激活
   useEffect(() => {

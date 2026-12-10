@@ -8,6 +8,8 @@ import { MouseEventHandler, useMemo } from 'react'
 
 import Button from '@/components/Base/Button'
 import Iconfont from '@/components/Base/Iconfont'
+import StoredImage from '@/components/Base/StoredImage'
+import { useTheme } from '@/context/themeProvider'
 import { IOrderTakerProps, IOrderTakerState } from '@/models/takers'
 import { colorTextPrimary, gray } from '@/theme/theme.config'
 import { formatNum, getColorClass } from '@/utils'
@@ -22,6 +24,7 @@ type IProps = IOrderTakerProps & {
 }
 export const OrderTaker = ({ item, state, onClick, onFollow, accountList }: IProps) => {
   const intl = useIntl()
+  const { theme } = useTheme()
 
   const {
     leadId,
@@ -85,17 +88,29 @@ export const OrderTaker = ({ item, state, onClick, onFollow, accountList }: IPro
       <div className=" flex flex-col  gap-5">
         {/* account */}
         <div className=" flex items-center gap-4 justify-between">
-          <div className=" flex flex-row gap-4">
-            <img src={imageUrl} width={54} height={54} className=" rounded-xl border border-solid border-gray-340" />
-            <div className=" flex flex-col gap-1.5">
-              <div className=" flex gap-2 items-center flex-wrap">
+          <div className="flex flex-row gap-4">
+            <div className="w-[54px] h-[54px] rounded-xl overflow-hidden border border-[#e2e8f0] dark:border-[#2b333d] shrink-0 bg-[#f8fafc] dark:bg-[#161a1e]">
+              {imageUrl ? (
+                <StoredImage src={imageUrl} width={54} height={54} preview={false} className="w-full h-full object-cover" />
+              ) : (
+                <img src="/img/logo-only.png" width={54} height={54} className="w-full h-full object-cover" />
+              )}
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <div className="flex gap-2 items-center flex-wrap">
                 <span className="account-name">{leadName}</span>
                 <AccountTag size="auto" color={accountGroupName} code={groupCode}>
                   {/* {accountGroupName} */}
                 </AccountTag>
               </div>
               <div className="flex items-center gap-1">
-                <Iconfont name="renshu" width={16} color="black" height={16} hoverColor={colorTextPrimary} />
+                <Iconfont
+                  name="renshu"
+                  width={16}
+                  color={theme.isDark ? '#cbd5e1' : '#111827'}
+                  height={16}
+                  hoverColor={theme.isDark ? '#ffffff' : colorTextPrimary}
+                />
                 <span>
                   <span className=" text-sm font-pf-medium">{followerNumber}</span>
                   <span className=" text-sm text-gray-500">/{maxSupportCount}</span>

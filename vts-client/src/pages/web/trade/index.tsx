@@ -13,7 +13,7 @@ import useSyncDataToWorker from '@/hooks/useSyncDataToWorker'
 import { cn } from '@/utils/cn'
 import { formatNum } from '@/utils'
 import { push } from '@/utils/navigator'
-import { STORAGE_GET_TRADE_THEME, STORAGE_SET_TRADE_PAGE_SHOW_TIME } from '@/utils/storage'
+import { STORAGE_SET_TRADE_PAGE_SHOW_TIME } from '@/utils/storage'
 
 import { checkPageShowTime } from '@/utils/business'
 import BuyAndSell from './comp/BuyAndSell'
@@ -49,15 +49,6 @@ export default observer(() => {
   //     push(ADMIN_HOME_PAGE)
   //   }
   // }, [currentUser])
-
-  useEffect(() => {
-    // 设置交易页面主题变量为全局主题
-    setMode(STORAGE_GET_TRADE_THEME())
-    return () => {
-      // 重置全局主题
-      setMode('light')
-    }
-  }, [pathname])
 
   const onSubscribeExchangeRateQuote = () => {
     // 订阅当前激活的汇率品种行情

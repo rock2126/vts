@@ -117,8 +117,7 @@ export const ThemeProvider = ({ children }: IProps): JSX.Element => {
 
   // 监听系统主题模式
   useEffect(() => {
-    // 优先获取交易页面主题，如果没有获取到，则获取全局主题
-    const themeMode = STORAGE_GET_TRADE_THEME() || STORAGE_GET_THEME()
+    const themeMode = STORAGE_GET_THEME() || STORAGE_GET_TRADE_THEME()
 
     const darkModeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
     const matchMode = darkModeMediaQuery.matches ? 'dark' : 'light'
@@ -141,7 +140,9 @@ export const ThemeProvider = ({ children }: IProps): JSX.Element => {
 
   const handleSetTheme = (mode: IThemeMode) => {
     STORAGE_SET_THEME(mode)
+    STORAGE_SET_TRADE_THEME(mode)
     setMode(mode)
+    setTradeTheme(mode)
     setThemeClassName(mode)
   }
 
@@ -151,7 +152,7 @@ export const ThemeProvider = ({ children }: IProps): JSX.Element => {
     tradeTheme,
     setDirection,
     toggleTheme: () => {
-      setMode(mode === 'dark' ? 'light' : 'dark')
+      handleSetTheme(mode === 'dark' ? 'light' : 'dark')
     },
     setMode: (mode: IThemeMode) => {
       if (mode) {
