@@ -1,5 +1,5 @@
 export default {
-  'economicCalendar.title': '财经日历',
+  'economicCalendar.title': '经济日历',
   'economicCalendar.timezonePlaceholder': '搜索时区',
   'economicCalendar.date.lastMonth': '上个月',
   'economicCalendar.date.lastWeek': '上一周',
@@ -76,7 +76,7 @@ export default {
   'insights.menu.title': '洞见',
   'insights.menu.tradingSignals': '交易信号',
   'insights.menu.news': '新闻',
-  'insights.menu.economicCalendar': '财经日历',
+  'insights.menu.economicCalendar': '经济日历',
   'menu.tradingSignals': '交易信号',
   'menu.marketNews': '新闻',
 
