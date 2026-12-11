@@ -426,18 +426,26 @@ public class MockEconomicCalendarProvider implements EconomicCalendarProvider {
 
 		List<EconomicCalendarHistoryPointVO> history = new ArrayList<>();
 		if (tpl.hasValues()) {
-			int totalPoints = 18;
+			// Generate ~4.5 years of multi-year history (2022..anchorDate) so the interactive
+			// timeline slider & adaptive year/month zoom behave like live multi-year FXStreet series.
+			int totalPoints = 28;
+			int seed = Math.abs(tpl.eventId().hashCode());
+			boolean rateLike = tpl.eventId().contains("rate") || tpl.eventId().contains("auction") || tpl.eventId().contains("pmi") || tpl.eventId().contains("ifo");
 			for (int i = totalPoints - 1; i >= 0; i--) {
-				LocalDate pointDate = anchorDate.minusDays(i * 7L);
+				LocalDate pointDate = anchorDate.minusMonths(i * 2L);
 				Instant ptInstant = pointDate.atTime(tpl.hourUtc(), tpl.minuteUtc()).toInstant(ZoneOffset.UTC);
-				double wave = Math.sin((totalPoints - i) * 0.72 + tpl.eventId().hashCode() % 7) * Math.max(0.35, Math.abs(tpl.baseActual()) * 0.28);
-				double fcWave = Math.cos((totalPoints - i) * 0.65 + tpl.eventId().hashCode() % 5) * Math.max(0.3, Math.abs(tpl.baseForecast()) * 0.25);
+				double amp = rateLike
+					? Math.max(0.45, Math.abs(tpl.baseActual()) * 0.22)
+					: Math.max(2.6, Math.abs(tpl.baseActual()) * 0.72);
+				double wave = Math.sin((totalPoints - i) * 0.68 + (seed % 7)) * amp
+					+ Math.cos((totalPoints - i) * 0.31 + (seed % 5)) * (amp * 0.45);
+				double fcWave = Math.cos((totalPoints - i) * 0.61 + (seed % 9)) * (amp * 0.68);
 
 				Double actualVal = i == 0 ? tpl.baseActual() : roundValue(tpl.baseActual() + wave, tpl.unit());
 				Double forecastVal = (i == 0 && "us-atlanta-fed-gdpnow".equals(tpl.eventId()))
 					? null
 					: roundValue(tpl.baseForecast() + fcWave, tpl.unit());
-				Double previousVal = roundValue(tpl.basePrevious() + wave * 0.6, tpl.unit());
+				Double previousVal = roundValue(tpl.basePrevious() + wave * 0.55, tpl.unit());
 
 				history.add(EconomicCalendarHistoryPointVO.builder()
 					.id(tpl.eventId() + "_" + pointDate)

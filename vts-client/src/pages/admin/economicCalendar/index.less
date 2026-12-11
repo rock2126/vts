@@ -748,3 +748,149 @@ html.dark .ec-date-cell.is-selected {
   color: var(--ec-text-secondary, #6b7280);
   font-size: 13px;
 }
+
+.ec-detail-echarts-wrap {
+  width: 100%;
+  cursor: default;
+}
+
+/* ==================== Bottom Interactive Timeline Range Slider ==================== */
+.ec-time-slider {
+  margin-top: 14px;
+  padding-right: 52px;
+  padding-left: 8px;
+  user-select: none;
+  touch-action: none;
+
+  &.is-dragging {
+    cursor: grabbing;
+  }
+}
+
+.ec-time-slider-wave {
+  position: relative;
+  width: 100%;
+  height: 52px;
+  cursor: pointer;
+}
+
+.ec-time-slider-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ec-time-slider-window-drag {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  cursor: grab;
+
+  .ec-time-slider.is-dragging & {
+    cursor: grabbing;
+  }
+}
+
+.ec-time-slider-rail-wrap {
+  position: relative;
+  height: 22px;
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.ec-time-slider-rail {
+  width: 100%;
+  height: 2px;
+  border-radius: 999px;
+  background: #d0d7de;
+}
+
+html.dark .ec-time-slider-rail {
+  background: #334155;
+}
+
+.ec-time-slider-rail-active {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 2.5px;
+  border-radius: 999px;
+  background: #657c8d;
+  cursor: grab;
+
+  .ec-time-slider.is-dragging & {
+    cursor: grabbing;
+  }
+}
+
+html.dark .ec-time-slider-rail-active {
+  background: #94a3b8;
+}
+
+.ec-time-slider-handle {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 13px;
+  height: 13px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #657c8d;
+  cursor: ew-resize;
+  z-index: 2;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+
+  &:hover,
+  &.is-active {
+    transform: translate(-50%, -50%) scale(1.18);
+    box-shadow: 0 0 0 4px rgba(101, 124, 141, 0.22);
+  }
+}
+
+html.dark .ec-time-slider-handle {
+  background: #94a3b8;
+
+  &:hover,
+  &.is-active {
+    box-shadow: 0 0 0 4px rgba(148, 163, 184, 0.25);
+  }
+}
+
+.ec-time-slider-axis {
+  position: relative;
+  height: 24px;
+  margin-top: 4px;
+  border-top: 1px solid var(--ec-border, #e5e7eb);
+}
+
+.ec-time-slider-tick {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.ec-time-slider-tick-mark {
+  width: 1px;
+  height: 5px;
+  background: var(--ec-border, #d8dee6);
+}
+
+.ec-time-slider-tick-label {
+  margin-top: 3px;
+  font-size: 11px;
+  line-height: 1.2;
+  color: #7b8794;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+html.dark .ec-time-slider-tick-label {
+  color: #94a3b8;
+}
