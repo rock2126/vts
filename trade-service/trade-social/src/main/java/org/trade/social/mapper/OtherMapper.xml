@@ -16,4 +16,8 @@
     <select id="getByOrderId" resultType="org.trade.core.entity.OrdersEntity">
         select * from trade_orders where id = #{id}
     </select>
+
+    <select id="getBagOrderById" resultType="org.trade.core.entity.BagOrderEntity">
+        select * from trade_bag_order where id = #{id}
+    </select>
 </mapper>

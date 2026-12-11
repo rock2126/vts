@@ -5,9 +5,22 @@ import { BaseOptionType } from 'antd/es/cascader'
 import { forwardRef, useEffect, useImperativeHandle, useState } from 'react'
 
 import ProFormDigit from '@/components/Admin/Form/ProFormDigit'
-import { SOURCE_CURRENCY } from '@/constants'
+import {
+  DEFAULT_ASSET_REQUIREMENT,
+  DEFAULT_ASSET_SCALE,
+  DEFAULT_FOLLOWER_NUMBER,
+  DEFAULT_PROFIT_SHARING_RATIO,
+  SOURCE_CURRENCY
+} from '@/constants'
 import { tradeSocialListLeads } from '@/services/api/tradeSocial/lead'
 import { message } from '@/utils/message'
+
+const sanitizeLimit = (val: any, fallback: number, allowZero = false) => {
+  const num = Number(val)
+  if (val === null || val === undefined || val === '' || Number.isNaN(num)) return fallback
+  if (allowZero ? num < 0 : num <= 0) return fallback
+  return num
+}
 
 type IProps = {
   leadInfo: TradeSocialLead.TradeSocialLeadInfoItem
@@ -53,11 +66,14 @@ export default forwardRef(({ leadInfo, style, onFieldsChange, onValuesChange, in
   }, [initialValues])
 
   useEffect(() => {
-    form.setFieldValue('maxSupportCountLimit', leadInfo?.maxSupportCountLimit || 0)
-    form.setFieldValue('assetRequirementLimit', leadInfo?.assetRequirementLimit || 0)
-    form.setFieldValue('profitSharingRatioLimit', leadInfo?.profitSharingRatioLimit || 0)
-    form.setFieldValue('assetScaleLimit', leadInfo?.assetScaleLimit || 0)
-  }, [leadInfo])
+    if (!leadInfo) return
+    form.setFieldsValue({
+      maxSupportCountLimit: sanitizeLimit(leadInfo?.maxSupportCountLimit, DEFAULT_FOLLOWER_NUMBER),
+      assetRequirementLimit: sanitizeLimit(leadInfo?.assetRequirementLimit, DEFAULT_ASSET_REQUIREMENT, true),
+      profitSharingRatioLimit: sanitizeLimit(leadInfo?.profitSharingRatioLimit, DEFAULT_PROFIT_SHARING_RATIO, true),
+      assetScaleLimit: sanitizeLimit(leadInfo?.assetScaleLimit, DEFAULT_ASSET_SCALE)
+    })
+  }, [leadInfo, form])
 
   return (
     <ProCard direction="column">
@@ -96,8 +112,9 @@ export default forwardRef(({ leadInfo, style, onFieldsChange, onValuesChange, in
                   name="maxSupportCountLimit"
                   label={intl.formatMessage({ id: 'mt.daidanrenshu' })}
                   fieldProps={{
-                    defaultValue: leadInfo?.maxSupportCountLimit,
                     controls: false,
+                    min: 1,
+                    precision: 0,
                     suffix: <FormattedMessage id="mt.ren" />,
                     style: {
                       width: 364
@@ -107,16 +124,13 @@ export default forwardRef(({ leadInfo, style, onFieldsChange, onValuesChange, in
                     {
                       required: true,
                       // @ts-ignore
-                      validator(rule, value, callback) {
-                        if (!value) {
+                      validator(rule, value) {
+                        if (value === null || value === undefined || value === '') {
                           return Promise.reject(intl.formatMessage({ id: 'mt.qingshurushuzi' }))
                         }
-
-                        // 只能输入正整数
-                        if (!/^[1-9]\d*$/.test(value)) {
+                        if (!/^[1-9]\d*$/.test(String(value))) {
                           return Promise.reject(intl.formatMessage({ id: 'mt.qingshuruzhengzhengshu' }))
                         }
-
                         return Promise.resolve()
                       }
                     }
@@ -128,23 +142,21 @@ export default forwardRef(({ leadInfo, style, onFieldsChange, onValuesChange, in
                   label={intl.formatMessage({ id: 'mt.zichanyaoqiu' })}
                   fieldProps={{
                     controls: false,
-                    defaultValue: leadInfo?.assetRequirementLimit,
+                    min: 0,
+                    precision: 0,
                     suffix: SOURCE_CURRENCY
                   }}
                   rules={[
                     {
                       required: true,
                       // @ts-ignore
-                      validator(rule, value, callback) {
-                        if (!value) {
+                      validator(rule, value) {
+                        if (value === null || value === undefined || value === '') {
                           return Promise.reject(intl.formatMessage({ id: 'mt.qingshurushuzi' }))
                         }
-
-                        // 只能输入正整数
-                        if (!/^[1-9]\d*$/.test(value)) {
+                        if (!/^\d+$/.test(String(value))) {
                           return Promise.reject(intl.formatMessage({ id: 'mt.qingshuruzhengzhengshu' }))
                         }
-
                         return Promise.resolve()
                       }
                     }
@@ -157,26 +169,21 @@ export default forwardRef(({ leadInfo, style, onFieldsChange, onValuesChange, in
                   label={intl.formatMessage({ id: 'mt.fenrunbili' })}
                   fieldProps={{
                     controls: false,
-                    defaultValue: leadInfo?.profitSharingRatioLimit,
+                    min: 0,
+                    max: 100,
                     precision: 0,
-                    suffix: '%',
-                    max: 100
+                    suffix: '%'
                   }}
                   rules={[
                     {
                       required: true,
                       // @ts-ignore
-                      validator(rule, value, callback) {
-                        if (!value) {
+                      validator(rule, value) {
+                        if (value === null || value === undefined || value === '') {
                           return Promise.reject(intl.formatMessage({ id: 'mt.qingshurushuzi' }))
                         }
-
-                        // 只能输入正整数
-                        if (!/^[1-9]\d*$/.test(value)) {
-                          return Promise.reject(intl.formatMessage({ id: 'mt.qingshuruzhengzhengshu' }))
-                        }
-
-                        if (Number(value) < 0 || Number(value) > 100) {
+                        const num = Number(value)
+                        if (!/^\d+(\.\d{1,2})?$/.test(String(value)) || num < 0 || num > 100) {
                           return Promise.reject(
                             intl.formatMessage(
                               { id: 'mt.chaochuxianzhifanwei' },
@@ -187,7 +194,6 @@ export default forwardRef(({ leadInfo, style, onFieldsChange, onValuesChange, in
                             )
                           )
                         }
-
                         return Promise.resolve()
                       }
                     }
@@ -200,7 +206,8 @@ export default forwardRef(({ leadInfo, style, onFieldsChange, onValuesChange, in
                   label={intl.formatMessage({ id: 'mt.daidanguimo' })}
                   fieldProps={{
                     controls: false,
-                    defaultValue: leadInfo?.assetScaleLimit,
+                    min: 1,
+                    precision: 0,
                     suffix: 'USD'
                   }}
                   required
@@ -208,16 +215,13 @@ export default forwardRef(({ leadInfo, style, onFieldsChange, onValuesChange, in
                     {
                       required: true,
                       // @ts-ignore
-                      validator(rule, value, callback) {
-                        if (!value) {
+                      validator(rule, value) {
+                        if (value === null || value === undefined || value === '') {
                           return Promise.reject(intl.formatMessage({ id: 'mt.qingshurushuzi' }))
                         }
-
-                        // 只能输入正整数
-                        if (!/^[1-9]\d*$/.test(value)) {
+                        if (!/^[1-9]\d*$/.test(String(value))) {
                           return Promise.reject(intl.formatMessage({ id: 'mt.qingshuruzhengzhengshu' }))
                         }
-
                         return Promise.resolve()
                       }
                     }

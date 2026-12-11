@@ -30,10 +30,13 @@ import org.trade.core.entity.BagOrderEntity;
 import org.trade.core.enums.OrderCreateReason;
 import org.trade.core.enums.OrderMode;
 import org.trade.core.enums.OrderType;
+import org.trade.core.enums.TradeDirection;
 import org.trade.core.feign.ITradeClient;
 import org.trade.core.vo.save.OrderCreateVO;
 import org.trade.social.constants.FlagEnum;
+import org.trade.social.constants.FollowerStatusEnum;
 import org.trade.social.constants.LeadAuditStatusEnum;
+import org.trade.social.entity.FollowerEntity;
 import org.trade.social.entity.LeadEntity;
 import org.trade.social.excel.LeadExcel;
 import org.trade.social.mapper.LeadMapper;
@@ -84,12 +87,24 @@ public class LeadServiceImpl extends ServiceImpl<LeadMapper, LeadEntity> impleme
 		return baseMapper.exportLead(queryWrapper);
 	}
 
+	private static final int DEFAULT_MAX_SUPPORT_COUNT_LIMIT = 100;
+	private static final BigDecimal DEFAULT_ASSET_REQUIREMENT_LIMIT = new BigDecimal("10000");
+	private static final BigDecimal DEFAULT_ASSET_SCALE_LIMIT = new BigDecimal("1000000");
+	private static final BigDecimal DEFAULT_PROFIT_SHARING_RATIO_LIMIT = new BigDecimal("30");
+	private static final BigDecimal DEFAULT_INITIAL_PROFIT_SHARING_RATIO = new BigDecimal("10");
+	private static final BigDecimal DEFAULT_INITIAL_ASSET_REQUIREMENT = new BigDecimal("100");
+
 	@Override
 	@Transactional(rollbackFor = Exception.class)
 	public Boolean create(LeadSaveVO vo) {
 		TradeAccountVO tradeAccount = baseMapper.getTradeAccount(vo.getTradeAccountId(), vo.getClientId(), vo.getAccountGroupId());
 		AssertUtils.assertTrue(tradeAccount != null, "账户不存在");
-		//	AssertUtils.assertTrue(OrderMode.LOCKED_POSITION.getCode().equals(tradeAccount.getOrderMode()), "只能锁仓模式才能带单");
+		AssertUtils.assertTrue(!Boolean.TRUE.equals(tradeAccount.getIsSimulate()), "模拟账户不支持申请带单");
+
+		long activeFollowCount = followerService.count(new QueryWrapper<FollowerEntity>()
+			.eq("trade_account_id", vo.getTradeAccountId())
+			.eq("status", FollowerStatusEnum.IN_PROGRESS.getValue()));
+		AssertUtils.assertTrue(activeFollowCount == 0, "当前账户正在跟单中，请先结束跟单后再申请带单");
 
 		QueryWrapper<LeadEntity> queryWrapper = new QueryWrapper<>();
 		queryWrapper.eq("client_id", vo.getClientId())
@@ -97,10 +112,9 @@ public class LeadServiceImpl extends ServiceImpl<LeadMapper, LeadEntity> impleme
 			.eq("trade_account_id", vo.getTradeAccountId());
 		LeadEntity lead = getOne(queryWrapper);
 		if (lead != null) {
-			AssertUtils.assertTrue(FlagEnum.isFalse(lead.getEnabledFlag()), "当前账户已经不能申请带单");
-
-			boolean applying = (LeadAuditStatusEnum.PENDING.getValue().equals(lead.getAuditStatus()));
-			AssertUtils.assertTrue(!applying, "已申请带单");
+			AssertUtils.assertTrue(FlagEnum.isFalse(lead.getEnabledFlag()), "当前账户已被禁用，无法申请带单");
+			AssertUtils.assertTrue(!LeadAuditStatusEnum.PENDING.getValue().equals(lead.getAuditStatus()), "已提交带单申请，请等待审核");
+			AssertUtils.assertTrue(!LeadAuditStatusEnum.APPROVED.getValue().equals(lead.getAuditStatus()), "当前账户已通过带单审核");
 		}
 		LeadEntity leadEntity = new LeadEntity();
 		leadEntity.setAccountGroupId(vo.getAccountGroupId());
@@ -115,6 +129,11 @@ public class LeadServiceImpl extends ServiceImpl<LeadMapper, LeadEntity> impleme
 		leadEntity.setOpenFlag(FlagEnum.FALSE.getValue());
 		leadEntity.setUpdateTime(LocalDateTime.now());
 		leadEntity.setEnabledFlag(FlagEnum.FALSE.getValue());
+		// Initialize platform default limits so BladeX never serializes NULL as -1
+		leadEntity.setMaxSupportCountLimit(DEFAULT_MAX_SUPPORT_COUNT_LIMIT);
+		leadEntity.setAssetRequirementLimit(DEFAULT_ASSET_REQUIREMENT_LIMIT);
+		leadEntity.setAssetScaleLimit(DEFAULT_ASSET_SCALE_LIMIT);
+		leadEntity.setProfitSharingRatioLimit(DEFAULT_PROFIT_SHARING_RATIO_LIMIT);
 		if (lead != null) {
 			leadEntity.setId(lead.getId());
 			baseMapper.updateById(leadEntity);
@@ -133,18 +152,33 @@ public class LeadServiceImpl extends ServiceImpl<LeadMapper, LeadEntity> impleme
 		AssertUtils.assertTrue(leadEntity != null, "数据不存在");
 		AssertUtils.assertTrue(LeadAuditStatusEnum.APPROVED.getValue().equals(leadEntity.getAuditStatus()), "带单状态不对");
 		AssertUtils.assertTrue(FlagEnum.isFalse(leadEntity.getEnabledFlag()), "账户已被禁用");
-		AssertUtils.assertTrue(vo.getAssetRequirement() != null && vo.getAssetRequirement().compareTo(leadEntity.getAssetRequirementLimit()) <= 1, "资产要求超过限制");
-		AssertUtils.assertTrue(vo.getProfitSharingRatio() != null && vo.getProfitSharingRatio().compareTo(leadEntity.getProfitSharingRatioLimit()) <= 1, "利润分成比例超过限制");
-		AssertUtils.assertTrue(vo.getMaxSupportCount() != null && vo.getMaxSupportCount() <= leadEntity.getMaxSupportCountLimit(), "最大支持人数超过限制");
-		AssertUtils.assertTrue(vo.getAssetScale() != null && vo.getAssetScale().compareTo(leadEntity.getAssetScaleLimit()) <= 1, "资产规模超过限制");
 
-		UpdateWrapper updateWrapper = new UpdateWrapper();
+		BigDecimal assetReqLimit = leadEntity.getAssetRequirementLimit() != null ? leadEntity.getAssetRequirementLimit() : DEFAULT_ASSET_REQUIREMENT_LIMIT;
+		BigDecimal profitRatioLimit = leadEntity.getProfitSharingRatioLimit() != null ? leadEntity.getProfitSharingRatioLimit() : DEFAULT_PROFIT_SHARING_RATIO_LIMIT;
+		int maxSupportLimit = leadEntity.getMaxSupportCountLimit() != null && leadEntity.getMaxSupportCountLimit() > 0
+			? leadEntity.getMaxSupportCountLimit() : DEFAULT_MAX_SUPPORT_COUNT_LIMIT;
+		BigDecimal assetScaleLimit = leadEntity.getAssetScaleLimit() != null && leadEntity.getAssetScaleLimit().compareTo(BigDecimal.ZERO) > 0
+			? leadEntity.getAssetScaleLimit() : DEFAULT_ASSET_SCALE_LIMIT;
+
+		AssertUtils.assertTrue(vo.getAssetRequirement() != null && vo.getAssetRequirement().compareTo(BigDecimal.ZERO) >= 0
+			&& vo.getAssetRequirement().compareTo(assetReqLimit) <= 0, "资产要求超过限制");
+		AssertUtils.assertTrue(vo.getProfitSharingRatio() != null && vo.getProfitSharingRatio().compareTo(BigDecimal.ZERO) >= 0
+			&& vo.getProfitSharingRatio().compareTo(BigDecimal.valueOf(100)) <= 0
+			&& vo.getProfitSharingRatio().compareTo(profitRatioLimit) <= 0, "利润分成比例超过限制");
+		AssertUtils.assertTrue(vo.getMaxSupportCount() != null && vo.getMaxSupportCount() > 0
+			&& vo.getMaxSupportCount() <= maxSupportLimit, "最大支持人数超过限制");
+		AssertUtils.assertTrue(vo.getAssetScale() != null && vo.getAssetScale().compareTo(BigDecimal.ZERO) > 0
+			&& vo.getAssetScale().compareTo(assetScaleLimit) <= 0, "资产规模超过限制");
+
+		UpdateWrapper<LeadEntity> updateWrapper = new UpdateWrapper<>();
 		updateWrapper.set(StringUtils.isNotBlank(vo.getProjectName()), "project_name", vo.getProjectName());
 		updateWrapper.set(StringUtils.isNotBlank(vo.getImageUrl()), "image_url", vo.getImageUrl());
-		updateWrapper.set(vo.getAssetRequirement() != null, "asset_requirement", vo.getAssetRequirement());
-		updateWrapper.set(vo.getMaxSupportCount() != null, "max_support_count", vo.getMaxSupportCount());
-		updateWrapper.set(vo.getProfitSharingRatio() != null, "profit_sharing_ratio", vo.getProfitSharingRatio());
-		updateWrapper.set(vo.getAssetScale() != null, "asset_scale", vo.getAssetScale());
+		updateWrapper.set(StringUtils.isNotBlank(vo.getDesc()), "project_desc", vo.getDesc());
+		updateWrapper.set(vo.getTags() != null, "tags", vo.getTags());
+		updateWrapper.set("asset_requirement", vo.getAssetRequirement());
+		updateWrapper.set("max_support_count", vo.getMaxSupportCount());
+		updateWrapper.set("profit_sharing_ratio", vo.getProfitSharingRatio());
+		updateWrapper.set("asset_scale", vo.getAssetScale());
 		updateWrapper.set("open_flag", FlagEnum.TRUE.getValue());
 		updateWrapper.set("update_time", LocalDateTime.now());
 		updateWrapper.eq("id", vo.getLeadId());
@@ -159,19 +193,56 @@ public class LeadServiceImpl extends ServiceImpl<LeadMapper, LeadEntity> impleme
 		LeadEntity leadEntity = getById(vo.getLeadId());
 		AssertUtils.assertTrue(leadEntity != null, "数据不存在");
 
-		UpdateWrapper updateWrapper = new UpdateWrapper();
-		BigDecimal assetRequirement = vo.getAssetRequirementLimit() != null && leadEntity.getAssetRequirement() != null &&
-			leadEntity.getAssetRequirement().compareTo(vo.getAssetRequirementLimit()) > 0 ? vo.getAssetRequirementLimit() : leadEntity.getAssetRequirement();
+		if (vo.getMaxSupportCountLimit() != null) {
+			AssertUtils.assertTrue(vo.getMaxSupportCountLimit() > 0, "带单人数限制必须大于0");
+		}
+		if (vo.getAssetRequirementLimit() != null) {
+			AssertUtils.assertTrue(vo.getAssetRequirementLimit().compareTo(BigDecimal.ZERO) >= 0, "资产要求限制不能小于0");
+		}
+		if (vo.getAssetScaleLimit() != null) {
+			AssertUtils.assertTrue(vo.getAssetScaleLimit().compareTo(BigDecimal.ZERO) > 0, "带单规模限制必须大于0");
+		}
+		if (vo.getProfitSharingRatioLimit() != null) {
+			AssertUtils.assertTrue(vo.getProfitSharingRatioLimit().compareTo(BigDecimal.ZERO) >= 0
+				&& vo.getProfitSharingRatioLimit().compareTo(BigDecimal.valueOf(100)) <= 0, "分润比例限制必须在0~100之间");
+		}
 
-		Integer maxSupportCount = vo.getMaxSupportCountLimit() != null && leadEntity.getMaxSupportCount() != null && leadEntity.getMaxSupportCount() > vo.getMaxSupportCountLimit() ?
-			vo.getMaxSupportCountLimit() : leadEntity.getMaxSupportCount();
+		UpdateWrapper<LeadEntity> updateWrapper = new UpdateWrapper<>();
+		BigDecimal assetRequirement = leadEntity.getAssetRequirement();
+		if (vo.getAssetRequirementLimit() != null) {
+			if (assetRequirement == null || assetRequirement.compareTo(BigDecimal.ZERO) < 0) {
+				assetRequirement = DEFAULT_INITIAL_ASSET_REQUIREMENT.min(vo.getAssetRequirementLimit());
+			} else if (assetRequirement.compareTo(vo.getAssetRequirementLimit()) > 0) {
+				assetRequirement = vo.getAssetRequirementLimit();
+			}
+		}
 
-		BigDecimal profitSharingRatio = vo.getProfitSharingRatioLimit() != null && leadEntity.getProfitSharingRatio() != null
-			&& leadEntity.getProfitSharingRatio().compareTo(vo.getProfitSharingRatioLimit()) > 0 ?
-			vo.getProfitSharingRatioLimit() : leadEntity.getProfitSharingRatio();
+		Integer maxSupportCount = leadEntity.getMaxSupportCount();
+		if (vo.getMaxSupportCountLimit() != null) {
+			if (maxSupportCount == null || maxSupportCount <= 0) {
+				maxSupportCount = vo.getMaxSupportCountLimit();
+			} else if (maxSupportCount > vo.getMaxSupportCountLimit()) {
+				maxSupportCount = vo.getMaxSupportCountLimit();
+			}
+		}
 
-		BigDecimal assetScale = vo.getAssetScaleLimit() != null && leadEntity.getAssetScale() != null && leadEntity.getAssetScale().compareTo(vo.getAssetScaleLimit()) > 0 ?
-			vo.getAssetScaleLimit() : leadEntity.getAssetScale();
+		BigDecimal profitSharingRatio = leadEntity.getProfitSharingRatio();
+		if (vo.getProfitSharingRatioLimit() != null) {
+			if (profitSharingRatio == null || profitSharingRatio.compareTo(BigDecimal.ZERO) < 0) {
+				profitSharingRatio = DEFAULT_INITIAL_PROFIT_SHARING_RATIO.min(vo.getProfitSharingRatioLimit());
+			} else if (profitSharingRatio.compareTo(vo.getProfitSharingRatioLimit()) > 0) {
+				profitSharingRatio = vo.getProfitSharingRatioLimit();
+			}
+		}
+
+		BigDecimal assetScale = leadEntity.getAssetScale();
+		if (vo.getAssetScaleLimit() != null) {
+			if (assetScale == null || assetScale.compareTo(BigDecimal.ZERO) <= 0) {
+				assetScale = vo.getAssetScaleLimit();
+			} else if (assetScale.compareTo(vo.getAssetScaleLimit()) > 0) {
+				assetScale = vo.getAssetScaleLimit();
+			}
+		}
 
 		updateWrapper.set(assetRequirement != null, "asset_requirement", assetRequirement);
 		updateWrapper.set(maxSupportCount != null, "max_support_count", maxSupportCount);
@@ -226,14 +297,33 @@ public class LeadServiceImpl extends ServiceImpl<LeadMapper, LeadEntity> impleme
 	public boolean audit(AuditParam param) {
 		LeadEntity leadEntity = getById(param.getLeadId());
 		AssertUtils.assertTrue(leadEntity != null, "数据不存在");
-		UpdateWrapper updateWrapper = new UpdateWrapper();
+		AssertUtils.assertTrue(LeadAuditStatusEnum.APPROVED.getValue().equals(param.getAuditStatus())
+			|| LeadAuditStatusEnum.REJECTED.getValue().equals(param.getAuditStatus()), "审核状态不合法");
+		boolean approved = LeadAuditStatusEnum.APPROVED.getValue().equals(param.getAuditStatus());
+
+		UpdateWrapper<LeadEntity> updateWrapper = new UpdateWrapper<>();
 		updateWrapper.set("audit_status", param.getAuditStatus());
 		updateWrapper.set("update_time", LocalDateTime.now());
-		updateWrapper.set("audit_reason", param.getAuditReason());
-		updateWrapper.set(LeadAuditStatusEnum.APPROVED.getValue().equals(param.getAuditStatus()), "open_flag", FlagEnum.TRUE.getValue());
+		updateWrapper.set("audit_reason", approved ? "" : param.getAuditReason());
+		updateWrapper.set("open_flag", approved ? FlagEnum.TRUE.getValue() : FlagEnum.FALSE.getValue());
 		updateWrapper.eq("id", param.getLeadId());
 		update(updateWrapper);
-		settingLimit(param);
+
+		if (approved) {
+			if (param.getMaxSupportCountLimit() == null || param.getMaxSupportCountLimit() <= 0) {
+				param.setMaxSupportCountLimit(DEFAULT_MAX_SUPPORT_COUNT_LIMIT);
+			}
+			if (param.getAssetRequirementLimit() == null || param.getAssetRequirementLimit().compareTo(BigDecimal.ZERO) < 0) {
+				param.setAssetRequirementLimit(DEFAULT_ASSET_REQUIREMENT_LIMIT);
+			}
+			if (param.getAssetScaleLimit() == null || param.getAssetScaleLimit().compareTo(BigDecimal.ZERO) <= 0) {
+				param.setAssetScaleLimit(DEFAULT_ASSET_SCALE_LIMIT);
+			}
+			if (param.getProfitSharingRatioLimit() == null || param.getProfitSharingRatioLimit().compareTo(BigDecimal.ZERO) < 0) {
+				param.setProfitSharingRatioLimit(DEFAULT_PROFIT_SHARING_RATIO_LIMIT);
+			}
+			settingLimit(param);
+		}
 
 		return true;
 	}
@@ -248,17 +338,18 @@ public class LeadServiceImpl extends ServiceImpl<LeadMapper, LeadEntity> impleme
 		Integer count = baseMapper.getBagOrderCount(leadEntity.getTradeAccountId());
 		AssertUtils.assertTrue(count < 1, "存在持仓订单，请先平仓");
 
-		UpdateWrapper updateWrapper = new UpdateWrapper();
+		UpdateWrapper<LeadEntity> updateWrapper = new UpdateWrapper<>();
 		updateWrapper.set("open_flag", FlagEnum.FALSE.getValue());
 		updateWrapper.set("audit_status", LeadAuditStatusEnum.APPROVED.getValue());
 		updateWrapper.set("update_time", LocalDateTime.now());
 		updateWrapper.eq("id", id);
-		baseMapper.update(updateWrapper);
+		baseMapper.update(null, updateWrapper);
 
 		return true;
 	}
 
 	@Override
+	@Transactional(rollbackFor = Exception.class)
 	public Boolean enabled(Long leadId) {
 		LeadEntity leadEntity = getById(leadId);
 		AssertUtils.assertTrue(leadEntity != null, "数据不存在");
@@ -266,13 +357,20 @@ public class LeadServiceImpl extends ServiceImpl<LeadMapper, LeadEntity> impleme
 		Integer count = baseMapper.getBagOrderCount(leadEntity.getTradeAccountId());
 		AssertUtils.assertTrue(count < 1, "存在持仓订单，请先平仓");
 
-		UpdateWrapper updateWrapper = new UpdateWrapper();
+		// Release all active followers cleanly when disabling a lead project
+		List<FollowerEntity> activeFollowers = followerService.list(new QueryWrapper<FollowerEntity>()
+			.eq("lead_id", leadId)
+			.eq("status", FollowerStatusEnum.IN_PROGRESS.getValue()));
+		for (FollowerEntity follower : activeFollowers) {
+			followerService.close(follower.getId());
+		}
+
+		UpdateWrapper<LeadEntity> updateWrapper = new UpdateWrapper<>();
 		updateWrapper.set("open_flag", FlagEnum.FALSE.getValue());
 		updateWrapper.set("enabled_flag", FlagEnum.TRUE.getValue());
-		updateWrapper.set("audit_status", LeadAuditStatusEnum.PENDING.getValue());
 		updateWrapper.set("update_time", LocalDateTime.now());
 		updateWrapper.eq("id", leadId);
-		baseMapper.update(updateWrapper);
+		baseMapper.update(null, updateWrapper);
 
 		return true;
 	}
@@ -283,11 +381,14 @@ public class LeadServiceImpl extends ServiceImpl<LeadMapper, LeadEntity> impleme
 		AssertUtils.assertTrue(leadEntity != null, "数据不存在");
 		AssertUtils.assertTrue(FlagEnum.isTrue(leadEntity.getEnabledFlag()), "带单已启用");
 
-		UpdateWrapper updateWrapper = new UpdateWrapper();
+		UpdateWrapper<LeadEntity> updateWrapper = new UpdateWrapper<>();
 		updateWrapper.set("enabled_flag", FlagEnum.FALSE.getValue());
+		if (LeadAuditStatusEnum.APPROVED.getValue().equals(leadEntity.getAuditStatus())) {
+			updateWrapper.set("open_flag", FlagEnum.TRUE.getValue());
+		}
 		updateWrapper.set("update_time", LocalDateTime.now());
 		updateWrapper.eq("id", leadId);
-		baseMapper.update(updateWrapper);
+		baseMapper.update(null, updateWrapper);
 		return true;
 	}
 
@@ -320,12 +421,10 @@ public class LeadServiceImpl extends ServiceImpl<LeadMapper, LeadEntity> impleme
 		OrderCreateVO vo = new OrderCreateVO();
 		vo.setTradeAccountId(leadEntity.getTradeAccountId());
 		vo.setSymbol(bagOrderEntity.getSymbol());
-		vo.setBuySell(bagOrderEntity.getBuySell());
+		vo.setBuySell(bagOrderEntity.getBuySell() == TradeDirection.BUY ? TradeDirection.SELL : TradeDirection.BUY);
 		vo.setType(OrderType.MARKET_ORDER);
 		vo.setOrderVolume(bagOrderEntity.getOrderVolume());
 		vo.setMarginType(bagOrderEntity.getMarginType());
-		vo.setTakeProfit(bagOrderEntity.getTakeProfit());
-		vo.setStopLoss(bagOrderEntity.getStopLoss());
 		vo.setCreateReason(OrderCreateReason.FOLLOW_AUTO_POSITION);
 		vo.setExecuteOrderId(bagOrderEntity.getId());
 		tradeClient.createOrder(vo);

@@ -66,7 +66,7 @@ public class TradeClientImpl implements ITradeClient {
 	 */
 	@Override
 	@PostMapping(API_PREFIX + "/marginCreateOrder")
-	public R<OrdersEntity> marginCreateOrder(@Valid OrderMarginCreateVO orderMarginCreateVO) {
+	public R<OrdersEntity> marginCreateOrder(@Valid @RequestBody OrderMarginCreateVO orderMarginCreateVO) {
 		OrderCreateVO orderCreate = new OrderCreateVO();
 		BeanUtils.copyProperties(orderMarginCreateVO, orderCreate);
 		BigDecimal orderVolume = getMarginToVolume(orderCreate.getSymbol(), orderCreate.getTradeAccountId(), orderCreate.getBuySell(),

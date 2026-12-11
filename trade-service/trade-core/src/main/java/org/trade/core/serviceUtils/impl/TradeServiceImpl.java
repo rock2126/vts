@@ -1000,12 +1000,16 @@ public class TradeServiceImpl implements ITradeService {
 				order.setOrderMargin(marginService.computeOrderBaseMargin(order.getOrderVolume(),
 					order.getLeverageMultiple(), order.getConf(), order.getTradePrice(), symbolMarginExchangeRate));
 			}
+			String orderConf = order.getConf();
 			order.setConf("");
 			ordersMapper.updateById(order);
 
-			// 发送消息队列(跟单-创建订单信息)，除止盈止损单
-			if (order.getType() != OrderType.STOP_LOSS_ORDER && order.getType() != OrderType.TAKE_PROFIT_ORDER)
+			// 发送消息队列(跟单-创建订单信息)：保留品种配置用于跟单手数校验，并包含止盈止损平仓单以完成平仓同步和分润结算
+			if (order.getInOut() == TradeType.OUT
+				|| (order.getType() != OrderType.STOP_LOSS_ORDER && order.getType() != OrderType.TAKE_PROFIT_ORDER)) {
+				order.setConf(orderConf);
 				rabbitTemplate.convertAndSend(RabbitMqConstant.FOLLOW_CREATE_ORDER_QUEUE, JSON.toJSONString(order));
+			}
 		}
 	}
 

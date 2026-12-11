@@ -61,15 +61,14 @@ export default ({ onConfirm, form, children, trader, readonly }: IProp) => {
     }
   ]
 
-  const [zhiying, setZhiying] = useState<number | undefined>()
-  const [zhisun, setZhisun] = useState<number | undefined>()
-
   const [read, setRead] = useState<number | undefined>(undefined)
 
   // 折叠
   const [isCollapse, setIsCollapse] = useState(false)
 
   const money = Form.useWatch('money', form)
+  const zhiying = Form.useWatch('profitRatio', form)
+  const zhisun = Form.useWatch('stopLossRatio', form)
 
   const onClickRadio = () => {
     read === 1 ? setRead(undefined) : setRead(1)
@@ -182,7 +181,7 @@ export default ({ onConfirm, form, children, trader, readonly }: IProp) => {
           <FormattedMessage id="mt.gaojishezhi" />
           <CaretDownOutlined
             className="transition-all duration-300"
-            style={{ color: 'black', transform: isCollapse ? 'rotate(180deg)' : 'rotate(0deg)' }}
+            style={{ color: 'var(--color-text-primary)', transform: isCollapse ? 'rotate(180deg)' : 'rotate(0deg)' }}
           />
         </span>
 
@@ -192,11 +191,11 @@ export default ({ onConfirm, form, children, trader, readonly }: IProp) => {
             width: 60
           }}
           onClick={() => {
-            window.open(`account/transfer?from=${currentAccountInfo?.id}`)
+            window.open(`/account/transfer?from=${currentAccountInfo?.id}`)
           }}
         >
           <span className=" text-sm font-normal text-primary flex items-center ">
-            <Iconfont name="huazhuan" width={18} height={18} color={black['900']} />
+            <Iconfont name="huazhuan" width={18} height={18} color="var(--color-text-primary)" />
             <FormattedMessage id="mt.huazhuan" />
           </span>
         </Button>
@@ -256,8 +255,6 @@ export default ({ onConfirm, form, children, trader, readonly }: IProp) => {
               placeholder: `${intl.formatMessage({ id: 'common.qingshuru' })}`,
               onFocus: () => setFocusInputKey('mt.yingli'),
               onBlur: () => setFocusInputKey(undefined),
-              value: zhiying,
-              onChange: (e) => checkNumber(e, setZhiying),
               suffix: <span className=" text-sm font-semibold text-primary">%</span>
             }}
           />
@@ -308,10 +305,8 @@ export default ({ onConfirm, form, children, trader, readonly }: IProp) => {
                 lineHeight: '2.8125rem'
               },
               placeholder: `${intl.formatMessage({ id: 'common.qingshuru' })}`,
-              value: zhisun,
               onFocus: () => setFocusInputKey('mt.sunshi'),
               onBlur: () => setFocusInputKey(undefined),
-              onChange: (e) => checkNumber(e, setZhisun),
               suffix: <span className=" text-sm font-semibold text-primary">%</span>
             }}
           />

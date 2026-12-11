@@ -102,6 +102,14 @@ public class LeadOrdersEntity implements Serializable {
 	private Long bagOrderId;
 
 
+	public static Long parseBagOrderId(String bagOrderIds) {
+		if (bagOrderIds == null || bagOrderIds.trim().isEmpty()) {
+			return null;
+		}
+		String first = bagOrderIds.split(",")[0].trim();
+		return first.isEmpty() ? null : Long.parseLong(first);
+	}
+
 	public static LeadOrdersEntity initBagOrder(Long leadId, OrdersEntity ordersEntity) {
 		LeadOrdersEntity leadOrdersEntity = new LeadOrdersEntity();
 		leadOrdersEntity.setLeadId(leadId);
@@ -111,7 +119,7 @@ public class LeadOrdersEntity implements Serializable {
 		leadOrdersEntity.setOrderMargin(ordersEntity.getOrderMargin());
 		leadOrdersEntity.setInOut(ordersEntity.getInOut().getCode());
 		leadOrdersEntity.setCreateTime(LocalDateTime.now());
-		leadOrdersEntity.setBagOrderId(Long.decode(ordersEntity.getBagOrderIds()));
+		leadOrdersEntity.setBagOrderId(parseBagOrderId(ordersEntity.getBagOrderIds()));
 		leadOrdersEntity.setBuySell(ordersEntity.getBuySell().getCode());
 		return leadOrdersEntity;
 	}
@@ -126,6 +134,7 @@ public class LeadOrdersEntity implements Serializable {
 		leadOrdersEntity.setInOut(ordersEntity.getInOut().getCode());
 		leadOrdersEntity.setProfit(ordersEntity.getProfit());
 		leadOrdersEntity.setCreateTime(LocalDateTime.now());
+		leadOrdersEntity.setBagOrderId(parseBagOrderId(ordersEntity.getBagOrderIds()));
 		leadOrdersEntity.setBuySell(ordersEntity.getBuySell().getCode());
 		return leadOrdersEntity;
 	}

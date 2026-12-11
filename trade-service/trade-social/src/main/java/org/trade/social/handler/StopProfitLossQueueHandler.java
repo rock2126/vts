@@ -52,7 +52,12 @@ public class StopProfitLossQueueHandler {
             FollowerEntity followerEntity = followerService.getOne(new QueryWrapper<FollowerEntity>()
                     .eq("trade_account_id", accountId).eq("status", "10"));
             if (followerEntity != null) {
-                UpdateWrapper updateWrapper = new UpdateWrapper();
+                try {
+                    followerService.autoClosePosition(followerEntity.getId());
+                } catch (Exception ex) {
+                    log.error("跟单止盈止损自动平仓失败 followerId={} err={}", followerEntity.getId(), ex.getMessage(), ex);
+                }
+                UpdateWrapper<FollowerEntity> updateWrapper = new UpdateWrapper<>();
                 updateWrapper.set("status", FollowerStatusEnum.COMPLETED.getValue());
                 updateWrapper.set("update_time", LocalDateTime.now());
                 updateWrapper.set("end_time", LocalDateTime.now());

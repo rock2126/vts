@@ -185,7 +185,7 @@ public class AccountClientImpl implements IAccountClient {
 	@Override
 	@PostMapping(API_PREFIX + "/followProfit")
 	public R followProfit(@RequestBody SocialProfitVO followProfitVO) {
-		return null;
+		return R.status(accountService.followProfit(followProfitVO));
 	}
 
 	@Override

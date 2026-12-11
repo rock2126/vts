@@ -24,6 +24,7 @@ import org.trade.social.vo.detail.*;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -66,6 +67,9 @@ public class AdminApiController {
     @GetMapping("/list_leads")
     public R<List<LeadVO>> listLead(@Parameter(description = "带单人Id", required = true) @NotNull @RequestParam Long leadId) {
         LeadEntity lead = leadService.getById(leadId);
+        if (lead == null) {
+            return R.data(java.util.Collections.emptyList());
+        }
 
         List<LeadEntity> leadEntities = leadService.list(new QueryWrapper<LeadEntity>().eq("client_id", lead.getClientId())
                 .eq("open_flag", FlagEnum.TRUE.getValue()).eq("audit_status", LeadAuditStatusEnum.APPROVED.getValue()).eq("enabled_flag", FlagEnum.FALSE.getValue()));
@@ -80,9 +84,11 @@ public class AdminApiController {
             leadVO.setLeadId(leadEntity.getId());
             leadVO.setProjectName(leadEntity.getProjectName());
             leadVO.setTradeAccountId(leadEntity.getTradeAccountId());
-            leadVO.setGroupName(leadVO.getGroupName());
+            leadVO.setGroupName(leadEntity.getAccountGroupName());
 			AccountGroupEntity accountGroupEntity = accountGroupEntityMap.get(leadEntity.getAccountGroupId());
-			leadVO.setGroupCode(accountGroupEntity.getGroupCode());
+			if (accountGroupEntity != null) {
+				leadVO.setGroupCode(accountGroupEntity.getGroupCode());
+			}
             leadVOS.add(leadVO);
         }
         return R.data(leadVOS);
@@ -92,10 +98,40 @@ public class AdminApiController {
     @GetMapping("/lead_info")
     public R<LeadInfoVO> getLead(@Parameter(description = "带单人Id", required = true) @NotNull @RequestParam Long leadId) {
         LeadEntity leadEntity = leadService.getById(leadId);
+        if (leadEntity == null) {
+            return R.fail("带单项目不存在");
+        }
         LeadInfoVO vo = new LeadInfoVO();
         BeanUtils.copyProperties(leadEntity, vo);
+        // Ensure unset limits/values never serialize as BladeX -1 sentinel
+        if (vo.getMaxSupportCountLimit() == null || vo.getMaxSupportCountLimit() <= 0) {
+            vo.setMaxSupportCountLimit(100);
+        }
+        if (vo.getAssetRequirementLimit() == null || vo.getAssetRequirementLimit().compareTo(BigDecimal.ZERO) < 0) {
+            vo.setAssetRequirementLimit(new BigDecimal("10000"));
+        }
+        if (vo.getAssetScaleLimit() == null || vo.getAssetScaleLimit().compareTo(BigDecimal.ZERO) <= 0) {
+            vo.setAssetScaleLimit(new BigDecimal("1000000"));
+        }
+        if (vo.getProfitSharingRatioLimit() == null || vo.getProfitSharingRatioLimit().compareTo(BigDecimal.ZERO) < 0) {
+            vo.setProfitSharingRatioLimit(new BigDecimal("30"));
+        }
+        if (vo.getMaxSupportCount() == null || vo.getMaxSupportCount() < 0) {
+            vo.setMaxSupportCount(0);
+        }
+        if (vo.getAssetRequirement() == null || vo.getAssetRequirement().compareTo(BigDecimal.ZERO) < 0) {
+            vo.setAssetRequirement(BigDecimal.ZERO);
+        }
+        if (vo.getAssetScale() == null || vo.getAssetScale().compareTo(BigDecimal.ZERO) < 0) {
+            vo.setAssetScale(BigDecimal.ZERO);
+        }
+        if (vo.getProfitSharingRatio() == null || vo.getProfitSharingRatio().compareTo(BigDecimal.ZERO) < 0) {
+            vo.setProfitSharingRatio(BigDecimal.ZERO);
+        }
         AccountGroupEntity accountGroupEntity = otherMapper.getAccountGroupById(leadEntity.getAccountGroupId());
-        vo.setGroupCode(accountGroupEntity.getGroupCode());
+        if (accountGroupEntity != null) {
+            vo.setGroupCode(accountGroupEntity.getGroupCode());
+        }
         return R.data(vo);
     }
 
@@ -179,10 +215,16 @@ public class AdminApiController {
         return R.status(followerService.close(followerId));
     }
 
-    @Operation(summary = "带单项目-自动平仓")
+    @Operation(summary = "跟单人-自动平仓")
     @GetMapping("/follow_auto_close_position")
-    public R<Boolean> followAutoClosePosition(@Parameter(description = "带单人Id", required = true) @NotNull @RequestParam Long leadId) {
-        return R.data(followerService.autoClosePosition(leadId));
+    public R<Boolean> followAutoClosePosition(
+            @Parameter(description = "跟单人Id") @RequestParam(required = false) Long followerId,
+            @Parameter(description = "兼容旧参数名") @RequestParam(required = false) Long leadId) {
+        Long targetId = followerId != null ? followerId : leadId;
+        if (targetId == null) {
+            return R.fail("缺少跟单人Id");
+        }
+        return R.data(followerService.autoClosePosition(targetId));
     }
 
 

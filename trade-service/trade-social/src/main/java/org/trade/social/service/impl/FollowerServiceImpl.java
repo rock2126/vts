@@ -30,6 +30,7 @@ import org.trade.core.entity.BagOrderEntity;
 import org.trade.core.enums.OrderCreateReason;
 import org.trade.core.enums.OrderMode;
 import org.trade.core.enums.OrderType;
+import org.trade.core.enums.TradeDirection;
 import org.trade.core.feign.IAccountClient;
 import org.trade.core.feign.ITradeClient;
 import org.trade.core.vo.AccountUnsealSocialVO;
@@ -54,6 +55,7 @@ import org.trade.social.vo.detail.TradeAccountVO;
 import org.trade.social.vo.save.FollowerSaveVO;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -92,42 +94,88 @@ public class FollowerServiceImpl extends ServiceImpl<FollowerMapper, FollowerEnt
 	public Long create(FollowerSaveVO vo) {
 		TradeAccountVO tradeAccount = leadService.getTradeAccount(vo.getAccountId(), vo.getClientId(), vo.getAccountGroupId());
 		AssertUtils.assertTrue(tradeAccount != null, "账户不存在");
-		// AssertUtils.assertTrue(OrderMode.LOCKED_POSITION.getCode().equals(tradeAccount.getOrderMode()), "只能锁仓模式才能带单");
-
+		AssertUtils.assertTrue(!Boolean.TRUE.equals(tradeAccount.getIsSimulate()), "模拟账户不支持跟单");
 
 		LeadEntity leadEntity = getLeadByLeadId(vo.getLeadId());
+		AssertUtils.assertTrue(leadEntity != null, "带单人不存在或已关闭带单");
+		AssertUtils.assertTrue(!vo.getAccountId().equals(leadEntity.getTradeAccountId()), "不能跟单自己的带单账户");
+		AssertUtils.assertTrue(vo.getAccountGroupId() != null && vo.getAccountGroupId().equals(leadEntity.getAccountGroupId()), "请选择与带单员相同账户组的交易账户");
 
-		AssertUtils.assertTrue(leadEntity != null, "带单人不存在");
+		int maxSupportCount = leadEntity.getMaxSupportCount() != null && leadEntity.getMaxSupportCount() > 0
+			? leadEntity.getMaxSupportCount()
+			: (leadEntity.getMaxSupportCountLimit() != null && leadEntity.getMaxSupportCountLimit() > 0 ? leadEntity.getMaxSupportCountLimit() : Integer.MAX_VALUE);
+		AssertUtils.assertTrue(maxSupportCount > getInProgressFollowerNumber(vo.getLeadId()), "带单人跟单人数已满");
 
-		AssertUtils.assertTrue(leadEntity.getMaxSupportCount() != null && leadEntity.getMaxSupportCount() > getInProgressFollowerNumber(vo.getLeadId()), "带单人限制已满");
-
-		AssertUtils.assertTrue(getAssetScaleTotal(vo.getLeadId()).add(tradeAccount.getMoney()).compareTo(leadEntity.getAssetScale()) > 0, "带单人资产规模已满");
+		BigDecimal maxAssetScale = leadEntity.getAssetScale() != null && leadEntity.getAssetScale().compareTo(BigDecimal.ZERO) > 0
+			? leadEntity.getAssetScale()
+			: leadEntity.getAssetScaleLimit();
+		BigDecimal accountMoney = tradeAccount.getMoney() != null ? tradeAccount.getMoney() : BigDecimal.ZERO;
+		if (maxAssetScale != null && maxAssetScale.compareTo(BigDecimal.ZERO) > 0) {
+			AssertUtils.assertTrue(getAssetScaleTotal(vo.getLeadId()).add(accountMoney).compareTo(maxAssetScale) <= 0, "带单人资产规模已满");
+		}
 
 		FollowerEntity followerEntity = get(vo.getAccountId(), vo.getAccountGroupId(), vo.getClientId());
 		boolean isFollower = followerEntity != null && FollowerStatusEnum.IN_PROGRESS.getValue().equals(followerEntity.getStatus());
-		AssertUtils.assertTrue(!isFollower, "已申请跟单");
+		AssertUtils.assertTrue(!isFollower, "当前账户已在跟单中");
+
 		BigDecimal money = baseMapper.getAccountMoney(vo.getAccountId(), vo.getClientId(), vo.getAccountGroupId());
 		AssertUtils.assertTrue(money != null, "账户不存在");
-		AssertUtils.assertTrue(money.compareTo(leadEntity.getAssetRequirement()) >= 0, "账户余额必须大于资产要求");
+		BigDecimal assetRequirement = leadEntity.getAssetRequirement() != null && leadEntity.getAssetRequirement().compareTo(BigDecimal.ZERO) > 0
+			? leadEntity.getAssetRequirement() : BigDecimal.ZERO;
+		AssertUtils.assertTrue(money.compareTo(assetRequirement) >= 0, "账户余额不能低于带单资产要求");
+
 		if (FollowerTypeEnum.FIXED_AMOUNT.eq(vo.getType())) {
-			boolean isFixedAmount = vo.getGuaranteedAmount() != null && vo.getGuaranteedAmount().compareTo(money) < 1;
-			AssertUtils.assertTrue(isFixedAmount, "保证金不能大于账户余额");
+			AssertUtils.assertTrue(vo.getGuaranteedAmount() != null && vo.getGuaranteedAmount().compareTo(BigDecimal.ZERO) > 0, "每笔跟单保证金必须大于0");
+			AssertUtils.assertTrue(vo.getGuaranteedAmount().compareTo(money) <= 0, "每笔跟单保证金不能大于账户余额");
+		} else if (FollowerTypeEnum.FIXED_RATIO.eq(vo.getType())) {
+			AssertUtils.assertTrue(vo.getGuaranteedAmountRatio() != null
+				&& vo.getGuaranteedAmountRatio().compareTo(BigDecimal.ZERO) > 0
+				&& vo.getGuaranteedAmountRatio().compareTo(BigDecimal.valueOf(500)) <= 0, "跟单比例必须在1%~500%之间");
+		} else {
+			AssertUtils.assertTrue(false, "不支持的跟单模式");
 		}
+
+		if (vo.getProfitRatio() != null) {
+			AssertUtils.assertTrue(vo.getProfitRatio().compareTo(BigDecimal.ZERO) >= 0 && vo.getProfitRatio().compareTo(BigDecimal.valueOf(500)) <= 0, "止盈比例必须在0%~500%之间");
+		}
+		if (vo.getStopLossRatio() != null) {
+			AssertUtils.assertTrue(vo.getStopLossRatio().compareTo(BigDecimal.ZERO) >= 0 && vo.getStopLossRatio().compareTo(BigDecimal.valueOf(95)) <= 0, "止损比例必须在0%~95%之间");
+		}
+
 		if (followerEntity != null) {
-			FollowerEntity follower = FollowerEntity.editConfig(vo);
-			follower.setId(followerEntity.getId());
-			baseMapper.updateById(follower);
+			UpdateWrapper<FollowerEntity> updateWrapper = new UpdateWrapper<>();
+			updateWrapper.eq("id", followerEntity.getId())
+				.set("lead_id", vo.getLeadId())
+				.set("account_amount", money)
+				.set("guaranteed_amount", vo.getGuaranteedAmount())
+				.set("guaranteed_amount_ratio", vo.getGuaranteedAmountRatio())
+				.set("profit_ratio", vo.getProfitRatio())
+				.set("stop_loss_ratio", vo.getStopLossRatio())
+				.set("type", vo.getType())
+				.set("status", FollowerStatusEnum.IN_PROGRESS.getValue())
+				.set("start_time", LocalDateTime.now())
+				.set("end_time", null)
+				.set("update_time", LocalDateTime.now());
+			update(updateWrapper);
+			followerEntity = getById(followerEntity.getId());
 		} else {
 			followerEntity = FollowerEntity.init(vo, tradeAccount);
 			baseMapper.insert(followerEntity);
 		}
 
+		// Convert TP/SL percentage into USD thresholds so SocialJobHandler compares USD vs USD accurately
+		BigDecimal takeProfitUsd = (vo.getProfitRatio() != null && vo.getProfitRatio().compareTo(BigDecimal.ZERO) > 0)
+			? money.multiply(vo.getProfitRatio()).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP)
+			: BigDecimal.ZERO;
+		BigDecimal stopLossUsd = (vo.getStopLossRatio() != null && vo.getStopLossRatio().compareTo(BigDecimal.ZERO) > 0)
+			? money.multiply(vo.getStopLossRatio()).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP)
+			: BigDecimal.ZERO;
 
 		AccountUnsealSocialVO accountUnsealFollowVO = new AccountUnsealSocialVO();
 		accountUnsealFollowVO.setAccountId(followerEntity.getTradeAccountId());
-		accountUnsealFollowVO.setTakeProfit(vo.getProfitRatio().divide(new BigDecimal(100)));
-		accountUnsealFollowVO.setStopLoss(vo.getStopLossRatio().divide(new BigDecimal(100)));
-		accountUnsealFollowVO.setProfit(new BigDecimal(0));
+		accountUnsealFollowVO.setTakeProfit(takeProfitUsd);
+		accountUnsealFollowVO.setStopLoss(stopLossUsd);
+		accountUnsealFollowVO.setProfit(BigDecimal.ZERO);
 		accountClient.unsealFollow(accountUnsealFollowVO);
 		return followerEntity.getId();
 	}
@@ -137,6 +185,7 @@ public class FollowerServiceImpl extends ServiceImpl<FollowerMapper, FollowerEnt
 		leadEntityQueryWrapper.eq("id", leadId);
 		leadEntityQueryWrapper.eq("audit_status", LeadAuditStatusEnum.APPROVED.getValue());
 		leadEntityQueryWrapper.eq("open_flag", FlagEnum.TRUE.getValue());
+		leadEntityQueryWrapper.eq("enabled_flag", FlagEnum.FALSE.getValue());
 		return leadService.getOne(leadEntityQueryWrapper);
 	}
 
@@ -239,12 +288,10 @@ public class FollowerServiceImpl extends ServiceImpl<FollowerMapper, FollowerEnt
 		OrderCreateVO vo = new OrderCreateVO();
 		vo.setTradeAccountId(followerEntity.getTradeAccountId());
 		vo.setSymbol(bagOrderEntity.getSymbol());
-		vo.setBuySell(bagOrderEntity.getBuySell());
+		vo.setBuySell(bagOrderEntity.getBuySell() == TradeDirection.BUY ? TradeDirection.SELL : TradeDirection.BUY);
 		vo.setType(OrderType.MARKET_ORDER);
 		vo.setOrderVolume(bagOrderEntity.getOrderVolume());
 		vo.setMarginType(bagOrderEntity.getMarginType());
-		vo.setTakeProfit(bagOrderEntity.getTakeProfit());
-		vo.setStopLoss(bagOrderEntity.getStopLoss());
 		vo.setCreateReason(OrderCreateReason.FOLLOW_AUTO_POSITION);
 		vo.setExecuteOrderId(bagOrderEntity.getId());
 		tradeClient.createOrder(vo);

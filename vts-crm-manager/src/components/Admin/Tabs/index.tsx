@@ -5,7 +5,6 @@ import React, { useEffect, useState } from 'react'
 
 import Iconfont from '@/components/Base/Iconfont'
 import TabsScroll from '@/components/Base/TabsScroll'
-import { colorTextPrimary, colorTextSecondary } from '@/theme/theme.config'
 import { cn } from '@/utils/cn'
 
 import TabsComp from '../../Base/Tabs'
@@ -55,13 +54,13 @@ export default function Tabs({
   let tabItems = tabList as ITabItem[]
   const [tabKey, setTabKey] = useState(tabItems[0]?.key || '')
 
-  const hoverClassName = useEmotionCss(({ token }) => {
+  const hoverClassName = useEmotionCss(() => {
     return {
       '&:hover svg': {
-        fill: `${colorTextPrimary} !important`
+        fill: 'var(--color-text-primary) !important'
       },
       '&:hover span': {
-        color: `${colorTextPrimary} !important`
+        color: 'var(--color-text-primary) !important'
       }
     }
   })
@@ -73,7 +72,7 @@ export default function Tabs({
     tabItems = tabItems.map((v: ITabItem) => {
       if (v.icon && typeof v.icon === 'string') {
         const isActive = tabKey === v.key
-        const color = isActive ? colorTextPrimary : colorTextSecondary
+        const color = isActive ? 'var(--color-text-primary)' : 'var(--color-text-secondary)'
 
         v.tab = (
           <span
@@ -84,7 +83,13 @@ export default function Tabs({
               }
             }}
           >
-            <Iconfont name={v.icon} width={v.iconWidth || 26} color={color} height={v.iconHeight || 26} hoverColor={colorTextPrimary} />
+            <Iconfont
+              name={v.icon}
+              width={v.iconWidth || 26}
+              color={color}
+              height={v.iconHeight || 26}
+              hoverColor="var(--color-text-primary)"
+            />
             <span className="font-pf-bold pl-1 text-base" style={{ color }}>
               {v.label}
             </span>
@@ -119,13 +124,15 @@ export default function Tabs({
                 key={idx}
                 className={cn(
                   'min-w-[186px] relative hover:text-primary cursor-pointer border-gray-150 border-l border-t border-r flex items-center justify-center text-base rounded-t-2xl h-[50px] font-semibold',
-                  item.key === tabKey ? 'bg-white !border-b-0 text-primary !z-[50]' : 'bg-[#F8FBFD] text-secondary'
+                  item.key === tabKey
+                    ? 'bg-[var(--crm-surface)] !border-b-0 text-primary !z-[50]'
+                    : 'bg-[var(--crm-surface-muted)] text-secondary'
                 )}
                 style={{ zIndex: tabItems.length - idx, left: -16 * idx, ...tabBarStyle }}
                 onClick={() => handleChange(item.key)}
               >
                 {item.tab}
-                {item.key === tabKey && <div className="absolute -bottom-[1px] left-0 border-b border-white w-full" />}
+                {item.key === tabKey && <div className="absolute -bottom-[1px] left-0 border-b border-[var(--crm-surface)] w-full" />}
               </div>
             ))}
           </div>

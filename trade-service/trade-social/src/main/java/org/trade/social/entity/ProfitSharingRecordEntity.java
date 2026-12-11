@@ -83,13 +83,14 @@ public class ProfitSharingRecordEntity implements Serializable {
 			return null;
 		}
 		ProfitSharingRecordEntity profitSharingRecordEntity = new ProfitSharingRecordEntity();
-		profitSharingRecordEntity.setId(followerOrdersEntity.getId());
+		profitSharingRecordEntity.setFollowerOrderId(followerOrdersEntity.getId());
 		profitSharingRecordEntity.setLeadOrderId(followerOrdersEntity.getLeadOrderId());
 		profitSharingRecordEntity.setFollowerId(followerOrdersEntity.getFollowerId());
 		profitSharingRecordEntity.setLeadId(followerOrdersEntity.getLeadId());
 		profitSharingRecordEntity.setProfitSharingAmount(followerOrdersEntity.getProfitSharingAmount());
-		profitSharingRecordEntity.setCreateTime(followerOrdersEntity.getCreateTime());
-		profitSharingRecordEntity.setStatus(sharingRecordStatusEnum.getValue());
+		profitSharingRecordEntity.setCreateTime(followerOrdersEntity.getCreateTime() != null ? followerOrdersEntity.getCreateTime() : LocalDateTime.now());
+		ProfitSharingRecordStatusEnum status = sharingRecordStatusEnum != null ? sharingRecordStatusEnum : ProfitSharingRecordStatusEnum.SUCCESS;
+		profitSharingRecordEntity.setStatus(status.getValue());
 		return profitSharingRecordEntity;
 	}
 

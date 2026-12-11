@@ -63,8 +63,8 @@ public class LeadOrdersServiceImpl extends ServiceImpl<LeadOrdersMapper, LeadOrd
 	@Override
 	public List<LeadOrdersEntity> listProfit(Long leadId, LocalDateTime startDatetime, LocalDateTime endDatetime) {
 		QueryWrapper<LeadOrdersEntity> queryWrapper = new QueryWrapper<>();
-		queryWrapper.le(startDatetime != null, "create_time", startDatetime);
-		queryWrapper.ge(endDatetime != null, "create_time", endDatetime);
+		queryWrapper.ge(startDatetime != null, "create_time", startDatetime);
+		queryWrapper.le(endDatetime != null, "create_time", endDatetime);
 		queryWrapper.eq("lead_id", leadId);
 		queryWrapper.eq("in_out", TradeType.OUT.getCode());
 		queryWrapper.isNotNull("profit");

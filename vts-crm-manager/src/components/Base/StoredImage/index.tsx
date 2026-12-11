@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 
 import { storedImageSource } from '@/utils/imageUpload'
 
-export default function StoredImage({ src, preview = false, ...props }: ImageProps) {
+export default function StoredImage({ src, preview = false, fallback, ...props }: ImageProps) {
   const [url, setUrl] = useState<string>()
   useEffect(() => {
     const controller = new AbortController()
@@ -19,11 +19,18 @@ export default function StoredImage({ src, preview = false, ...props }: ImagePro
           objectUrl = value.startsWith('blob:') && value !== src ? value : ''
           setUrl(value)
         })
-        .catch(() => {})
+        .catch(() => {
+          if (!controller.signal.aborted && fallback) {
+            setUrl(fallback)
+          }
+        })
+    else if (fallback) {
+      setUrl(fallback)
+    }
     return () => {
       controller.abort()
       if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
-  }, [src])
-  return <Image {...props} src={url} preview={preview} />
+  }, [src, fallback])
+  return <Image {...props} src={url} fallback={fallback} preview={preview} />
 }

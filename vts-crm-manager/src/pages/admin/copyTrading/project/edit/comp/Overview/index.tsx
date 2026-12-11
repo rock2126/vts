@@ -1,7 +1,11 @@
 import { ExclamationCircleOutlined } from '@ant-design/icons'
-import { ProCard, ProFormSwitch } from '@ant-design/pro-components'
-import { FormattedMessage, useParams } from '@umijs/max'
+import { ProCard } from '@ant-design/pro-components'
+import { FormattedMessage, getIntl, useParams } from '@umijs/max'
+import { Switch } from 'antd'
 import { useState } from 'react'
+
+import { tradeSocialEnabled } from '@/services/api/tradeSocial/project'
+import { message } from '@/utils/message'
 
 import Cumulative from './comp/Cumulative'
 import FilterSelect from './comp/FilterSelect'
@@ -11,10 +15,12 @@ import PieChart from './comp/PieChart'
 import { useOverview } from './comp/useOverview'
 
 type IProps = {
+  leadInfo?: TradeSocialLead.TradeSocialLeadInfoItem
+  onRefreshLead?: () => void
   children: React.ReactNode
 }
 
-export default function Overview({ children }: IProps) {
+export default function Overview({ leadInfo, onRefreshLead, children }: IProps) {
   const { id } = useParams()
   const [switchLoading, setSwitchLoading] = useState(false)
 
@@ -34,31 +40,34 @@ export default function Overview({ children }: IProps) {
     <ProCard direction="column">
       <div className="flex items-center justify-between">
         {children}
-        <div className="text-sm text-weak flex items-center" key="right">
-          <span className="mr-1 text-sm text-primary font-normal">
+        <div className="text-sm text-weak flex items-center gap-2" key="right">
+          <span className="text-sm text-primary font-normal">
             <FormattedMessage id="mt.jinyong" />
           </span>
-          <ProFormSwitch
-            fieldProps={{
-              loading: switchLoading,
-              // value: status === 'ENABLE',
-              onChange: (checked) => {
-                setSwitchLoading(true)
-                // switchQuoteSourceStatus({
-                //   id: currentQuoteSourceItem?.id as number,
-                //   status: checked ? 'ENABLE' : 'DISABLED'
-                // })
-                //   .then((res) => {
-                //     if (res.success) {
-                //       getQuoteSource()
-                //     }
-                //   })
-                //   .finally(() => {
-                //     setTimeout(() => {
-                //       setSwitchLoading(false)
-                //     }, 500)
-                //   })
-              }
+          <Switch
+            loading={switchLoading}
+            checked={leadInfo?.enabledFlag === 1}
+            onChange={(checked) => {
+              if (!id) return
+              setSwitchLoading(true)
+              tradeSocialEnabled({
+                leadId: String(id),
+                enabledFlag: checked ? 1 : 0
+              })
+                .then((res) => {
+                  if (res?.success) {
+                    message.info(getIntl().formatMessage({ id: 'common.opSuccess' }))
+                    onRefreshLead?.()
+                  } else {
+                    message.info(res?.msg || getIntl().formatMessage({ id: 'common.opFailed' }))
+                  }
+                })
+                .catch(() => {
+                  message.info(getIntl().formatMessage({ id: 'common.opFailed' }))
+                })
+                .finally(() => {
+                  setSwitchLoading(false)
+                })
             }}
           />
         </div>

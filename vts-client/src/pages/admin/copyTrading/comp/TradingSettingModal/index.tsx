@@ -158,43 +158,40 @@ export default ({ leadId, trigger, open, onOpenChange, onConfirm, followerId, re
       ...values,
       guaranteedAmountRatio: values.guaranteedAmountRatio
     }
-    postTradeSocialFollowerSave(params)
-      .then((res) => {
-        if (res.success) {
-          onConfirm?.({
-            // TODO: 添加回調參數
-            leadId: leadId,
-            followerId: res.data?.followerId
-          })
-        } else {
-          message.info(res.message || intl.formatMessage({ id: 'common.opFailed' }))
-        }
-      })
-      .finally(() => {
-        loadingRef.current?.close()
+    try {
+      const res = await postTradeSocialFollowerSave(params)
+      if (res.success) {
         onOpenChange?.(false)
-      })
+        onConfirm?.({
+          leadId: leadId,
+          followerId: res.data?.followerId
+        })
+      } else {
+        message.info(res.msg || res.message || intl.formatMessage({ id: 'common.opFailed' }))
+      }
+    } catch (err: any) {
+      message.info(err?.message || intl.formatMessage({ id: 'common.opFailed' }))
+    } finally {
+      loadingRef.current?.close()
+    }
   }
 
   useEffect(() => {
     if (readonly && trader) {
-      if (trader.guaranteedAmount) {
+      if (trader.guaranteedAmount !== null && trader.guaranteedAmount !== undefined && Number(trader.guaranteedAmount) > 0) {
         form.setFieldValue('guaranteedAmount', trader.guaranteedAmount)
       }
 
-      if (trader.guaranteedAmountRatio) {
-        // !!! 这里接口返回的是百分比，展示的时候要乘以 100
-        form.setFieldValue('guaranteedAmountRatio', Number(trader.guaranteedAmountRatio) * 100)
+      if (trader.guaranteedAmountRatio !== null && trader.guaranteedAmountRatio !== undefined && Number(trader.guaranteedAmountRatio) > 0) {
+        form.setFieldValue('guaranteedAmountRatio', Number(trader.guaranteedAmountRatio))
       }
 
-      if (trader.stopLossRatio) {
-        // !!! 这里接口返回的是百分比，展示的时候要乘以 100
-        form.setFieldValue('stopLossRatio', Number(trader.stopLossRatio) * 100)
+      if (trader.stopLossRatio !== null && trader.stopLossRatio !== undefined && Number(trader.stopLossRatio) > 0) {
+        form.setFieldValue('stopLossRatio', Number(trader.stopLossRatio))
       }
 
-      if (trader.profitRatio) {
-        // !!! 这里接口返回的是百分比，展示的时候要乘以 100
-        form.setFieldValue('profitRatio', Number(trader.profitRatio) * 100)
+      if (trader.profitRatio !== null && trader.profitRatio !== undefined && Number(trader.profitRatio) > 0) {
+        form.setFieldValue('profitRatio', Number(trader.profitRatio))
       }
     }
   }, [form, trader, readonly])
@@ -238,13 +235,17 @@ export default ({ leadId, trigger, open, onOpenChange, onConfirm, followerId, re
                 <img src="/img/social-icon.png" width={188} height={150} className="-mt-14" />
                 <div className="flex flex-row justify-between gap-20">
                   <div className="flex flex-col gap-2 w-24 items-center">
-                    <span className=" text-lg leading-5 !font-dingpro-medium text-primary">{formatNum(lead?.profitSharingRatio)}%</span>
+                    <span className=" text-lg leading-5 !font-dingpro-medium text-primary">
+                      {formatNum(Number(lead?.profitSharingRatio ?? 0) >= 0 ? lead?.profitSharingRatio : 0)}%
+                    </span>
                     <span className=" text-xs text-gray-600">
                       <FormattedMessage id="mt.lirunfenchengbili" />
                     </span>
                   </div>
                   <div className="flex flex-col gap-2 w-24 items-center">
-                    <span className=" text-lg leading-5 !font-dingpro-medium text-primary">{formatNum(lead?.assetRequirement)}</span>
+                    <span className=" text-lg leading-5 !font-dingpro-medium text-primary">
+                      {formatNum(Number(lead?.assetRequirement ?? 0) >= 0 ? lead?.assetRequirement : 0)}
+                    </span>
                     <span className=" text-xs text-gray-600">
                       <FormattedMessage id="mt.zichanyaoqiu" />
                       {CURRENCY}
@@ -260,8 +261,8 @@ export default ({ leadId, trigger, open, onOpenChange, onConfirm, followerId, re
       </ModalForm>
       <ModalLoading
         ref={loadingRef}
-        title={intl.formatMessage({ id: 'mt.jieshugendan' })}
-        tips={intl.formatMessage({ id: 'mt.jieshugendanzhong' })}
+        title={intl.formatMessage({ id: 'mt.gendanpeizhi' })}
+        tips={intl.formatMessage({ id: 'common.qingqiuzhong' })}
       />
     </div>
   )

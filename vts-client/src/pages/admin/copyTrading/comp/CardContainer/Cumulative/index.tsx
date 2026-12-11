@@ -27,13 +27,10 @@ const Cumulative = (props: IProps) => {
 
   const [segment, setSegment] = useState<'earningRates' | 'profitAmounts'>('earningRates')
 
-  const xAxis = useMemo(() => {
-    return props?.[segment]?.map((item) => item.date)
-  }, [props.earningRates, segment])
-
-  const data = useMemo(() => {
-    return props?.[segment]?.map((item) => item.value)
-  }, [props.earningRates, segment])
+  const seriesItems = props?.[segment] || []
+  const xAxis = useMemo(() => seriesItems.map((item) => item.date), [seriesItems])
+  const data = useMemo(() => seriesItems.map((item) => item.value ?? 0), [seriesItems])
+  const seriesLabel = intl.formatMessage({ id: segment === 'earningRates' ? 'mt.shouyilv' : 'mt.yingkuie' })
 
   const option = useMemo(
     () => ({
@@ -66,7 +63,7 @@ const Cumulative = (props: IProps) => {
         {
           type: 'value',
           axisLabel: {
-            formatter: '{value}%'
+            formatter: segment === 'earningRates' ? '{value}%' : '{value}'
           },
           splitLine: {
             show: true,
@@ -78,9 +75,9 @@ const Cumulative = (props: IProps) => {
       ],
       series: [
         {
-          name: '邮件营销',
+          name: seriesLabel,
           type: 'line',
-          stack: '总量',
+          smooth: true,
           lineStyle: {
             color: '#183EFC',
             width: 1

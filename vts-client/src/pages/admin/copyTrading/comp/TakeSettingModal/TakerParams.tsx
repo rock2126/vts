@@ -113,21 +113,19 @@ export default ({ form, info }: IProps) => {
                   return Promise.reject(intl.formatMessage({ id: 'common.qingshuru' }))
                 }
                 const _value = Number(value)
-                // 数字必须是正数
-                if (Number.isFinite(_value) && _value > 0) {
-                  // 前臺不限制
-                  // if (info?.assetRequirementLimit && _value < info.assetRequirementLimit) {
-                  //   return Promise.reject(
-                  //     intl.formatMessage(
-                  //       { id: 'mt.xiaoyuxianzhifanwei' },
-                  //       {
-                  //         type: intl.formatMessage({ id: 'mt.zichanyaoqiu' }),
-                  //         value: info.assetRequirementLimit
-                  //       }
-                  //     )
-                  //   )
-                  // }
-
+                // 数字必须是非负数且不超过后台上限
+                if (Number.isFinite(_value) && _value >= 0) {
+                  if (info?.assetRequirementLimit && info.assetRequirementLimit > 0 && _value > info.assetRequirementLimit) {
+                    return Promise.reject(
+                      intl.formatMessage(
+                        { id: 'mt.dayuxianzhifanwei' },
+                        {
+                          type: intl.formatMessage({ id: 'mt.zichanyaoqiu' }),
+                          value: info.assetRequirementLimit
+                        }
+                      )
+                    )
+                  }
                   return Promise.resolve()
                 }
 

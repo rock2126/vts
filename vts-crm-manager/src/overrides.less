@@ -498,24 +498,30 @@ body .position-table-expand-row .ant-table-cell-row-hover {
 
 // Clean 2x2 four-dot clockwise pulsing loader (no spinning ring)
 .vts-bubble-loader {
-  --vts-loader-size: 26px;
+  --vts-loader-size: 18px;
   position: relative;
   display: inline-grid;
   grid-template-columns: repeat(2, 1fr);
   grid-template-rows: repeat(2, 1fr);
   place-items: center;
-  gap: calc(var(--vts-loader-size) * 0.18);
+  gap: calc(var(--vts-loader-size) * 0.2);
   width: var(--vts-loader-size);
   height: var(--vts-loader-size);
   vertical-align: middle;
 }
 
 .ant-spin-sm .vts-bubble-loader {
-  --vts-loader-size: 18px;
+  --vts-loader-size: 14px;
 }
 
 .ant-spin-lg .vts-bubble-loader {
-  --vts-loader-size: 32px;
+  --vts-loader-size: 22px;
+}
+
+// Hide empty-state illustration underneath table loading overlay so only one clean loader appears
+.ant-spin-blur .ant-table-placeholder .ant-empty,
+.ant-table-wrapper .ant-spin-nested-loading > div > .ant-spin ~ .ant-spin-container .ant-table-placeholder .ant-empty {
+  visibility: hidden !important;
 }
 
 .ant-spin .vts-bubble-loader.ant-spin-dot {
@@ -610,9 +616,9 @@ body .position-table-expand-row .ant-table-cell-row-hover {
   justify-content: center;
 
   .anticon.anticon-loading {
-    width: 14px;
-    height: 14px;
-    font-size: 14px;
+    width: 12px;
+    height: 12px;
+    font-size: 12px;
   }
 }
 

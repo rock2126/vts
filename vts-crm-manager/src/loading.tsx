@@ -26,7 +26,7 @@ export default () => {
           background: isDark ? '#0b1120' : '#f8fafc'
         }}
       >
-        <PageLoading indicator={<BubbleSpinner size={30} />} />
+        <PageLoading indicator={<BubbleSpinner size={20} />} />
       </div>
     </ConfigProvider>
   )

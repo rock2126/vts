@@ -1,9 +1,16 @@
 .leijiyingkui {
   .ant-segmented {
-    background-color: white;
+    background-color: var(--crm-surface-muted);
+    border: 1px solid var(--crm-border-subtle);
+
+    .ant-segmented-item {
+      color: var(--color-text-secondary);
+    }
 
     .ant-segmented-item-selected {
-      background-color: var(--color-gray-50);
+      background-color: var(--crm-surface);
+      color: var(--color-text-primary);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
     }
   }
 }

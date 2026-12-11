@@ -37,6 +37,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 跟单人订单 服务实现类
@@ -115,7 +116,7 @@ public class FollowerOrdersServiceImpl extends ServiceImpl<FollowerOrdersMapper,
 		if (CollectionUtils.isEmpty(followerOrdersEntities)) {
 			return BigDecimal.ZERO;
 		}
-		return followerOrdersEntities.stream().map(FollowerOrdersEntity::getProfit).reduce(BigDecimal.ZERO, BigDecimal::add);
+		return followerOrdersEntities.stream().map(FollowerOrdersEntity::getProfit).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
 	}
 
 	@Override
@@ -128,7 +129,7 @@ public class FollowerOrdersServiceImpl extends ServiceImpl<FollowerOrdersMapper,
 		if (CollectionUtils.isEmpty(followerOrdersEntities)) {
 			return BigDecimal.ZERO;
 		}
-		return followerOrdersEntities.stream().map(FollowerOrdersEntity::getOrderMargin).reduce(BigDecimal.ZERO, BigDecimal::add);
+		return followerOrdersEntities.stream().map(FollowerOrdersEntity::getOrderMargin).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
 	}
 
 	@Override
@@ -141,7 +142,7 @@ public class FollowerOrdersServiceImpl extends ServiceImpl<FollowerOrdersMapper,
 		if (CollectionUtils.isEmpty(followerOrdersEntities)) {
 			return BigDecimal.ZERO;
 		}
-		return followerOrdersEntities.stream().map(FollowerOrdersEntity::getProfitSharingAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
+		return followerOrdersEntities.stream().map(FollowerOrdersEntity::getProfitSharingAmount).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
 	}
 
 	@Override

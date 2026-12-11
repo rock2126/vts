@@ -294,7 +294,7 @@ const DragSortTable = <T extends Record<string, any>, U extends ParamsType = Par
                 <IconFontButton
                   type="primary"
                   icon="sousuo"
-                  loading={loading}
+                  disabled={loading}
                   onClick={() => {
                     searchConfig?.form?.submit()
                   }}
@@ -598,7 +598,7 @@ const DragSortTable = <T extends Record<string, any>, U extends ParamsType = Par
               ...pagination
             }
       }
-      locale={{ emptyText: <Empty /> }}
+      locale={{ emptyText: loading ? <div style={{ minHeight: 160 }} /> : <Empty /> }}
       // 幽灵模式，是否取消表格区域的 padding
       ghost={false}
       scroll={{ x: 1200, ...scroll }}

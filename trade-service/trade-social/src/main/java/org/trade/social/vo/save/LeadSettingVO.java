@@ -42,4 +42,7 @@ public class LeadSettingVO implements Serializable {
 
 	@Schema(description = "标签")
 	private String tags;
+
+	@Schema(description = "简介")
+	private String desc;
 }

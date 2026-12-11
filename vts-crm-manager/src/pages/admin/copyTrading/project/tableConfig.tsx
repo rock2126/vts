@@ -198,7 +198,12 @@ export const getColumns = (): {
       formItemProps: {
         label: ''
       },
-      width: 100
+      width: 100,
+      renderText(val) {
+        const num = Number(val)
+        if (val === null || val === undefined || val === '' || Number.isNaN(num) || num < 0) return '--'
+        return `${num}%`
+      }
     },
     {
       title: <FormattedMessage id="mt.chuangjianshijian" />,

@@ -80,7 +80,7 @@ export default function copyTradingDetail() {
   }, [followerId])
 
   useEffect(() => {
-    if (trader && trader.endTime === null) {
+    if (trader && !trader.endTime) {
       setTakeState(3)
     }
   }, [trader])
@@ -115,7 +115,7 @@ export default function copyTradingDetail() {
     onChange
   } = useTabsConfig({
     leadId: String(id),
-    followerId: String(currentAccountInfo.id),
+    followerId: String(followerId || trader?.followerId || ''),
     defaultTabKey: takeState === 3 ? '1' : '2'
   })
 
@@ -139,7 +139,7 @@ export default function copyTradingDetail() {
     if (readonly !== undefined) setReadonly(readonly)
 
     if (takerState === 1 || takerState === 3) {
-      if (ableList.length === 0) {
+      if (!readonly && ableList.length === 0) {
         setOpenTips(true)
         return
       }

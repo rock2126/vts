@@ -16,9 +16,13 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 import org.springblade.common.constant.RedisKey;
 import org.trade.core.entity.AccountGroupEntity;
+import org.trade.core.entity.BagOrderEntity;
 import org.trade.core.entity.OrdersEntity;
 import org.trade.core.entity.SymbolConfEntity;
+import org.trade.core.enums.BagOrderStatus;
 import org.trade.core.enums.OrderCreateReason;
+import org.trade.core.enums.OrderType;
+import org.trade.core.enums.TradeDirection;
 import org.trade.core.enums.TradeType;
 import org.trade.core.feign.IAccountClient;
 import org.trade.core.feign.ITradeClient;
@@ -88,9 +92,9 @@ public class ApplicationServiceImpl implements IApplicationService {
 		vo.setOpenFlag(leadEntity.getOpenFlag());
 		vo.setCreateDayTotal(DateUtils.calculateDaysBetween(leadEntity.getCreateTime(), LocalDateTime.now()));
 		BigDecimal money = leadService.getAccountMoney(leadEntity.getTradeAccountId(), leadEntity.getClientId(), leadEntity.getAccountGroupId());
-		vo.setRemainingGuaranteedAmount(money);
-		vo.setProfitSharingRatio(leadEntity.getProfitSharingRatio());
-		vo.setAssetRequirement(leadEntity.getAssetRequirement());
+		vo.setRemainingGuaranteedAmount(money != null ? money : BigDecimal.ZERO);
+		vo.setProfitSharingRatio(leadEntity.getProfitSharingRatio() != null ? leadEntity.getProfitSharingRatio() : BigDecimal.ZERO);
+		vo.setAssetRequirement(leadEntity.getAssetRequirement() != null ? leadEntity.getAssetRequirement() : BigDecimal.ZERO);
 		vo.setShareProfitTotal(getShareProfitTotal(leadEntity.getId()));
 		vo.setShareProfitToday(getShareProfitToday(leadId));
 		vo.setShareProfitYesterday(getShareProfitYesterday(leadId));
@@ -98,14 +102,16 @@ public class ApplicationServiceImpl implements IApplicationService {
 		vo.setFollowerNumber(followerService.getFollowerTotal(leadId));
 		vo.setProfitTotal(getProfitTotal(leadId));
 		vo.setTradeAccountId(leadEntity.getTradeAccountId());
-		vo.setAssetScaleLimit(leadEntity.getAssetScaleLimit());
-		vo.setAssetRequirementLimit(leadEntity.getAssetRequirementLimit());
-		vo.setMaxSupportCountLimit(leadEntity.getMaxSupportCountLimit());
-		vo.setProfitSharingRatioLimit(leadEntity.getProfitSharingRatioLimit());
-		vo.setAssetScale(leadEntity.getAssetScale());
-		vo.setMaxSupportCount(leadEntity.getMaxSupportCount());
+		vo.setAssetScaleLimit(leadEntity.getAssetScaleLimit() != null ? leadEntity.getAssetScaleLimit() : new BigDecimal("1000000"));
+		vo.setAssetRequirementLimit(leadEntity.getAssetRequirementLimit() != null ? leadEntity.getAssetRequirementLimit() : new BigDecimal("10000"));
+		vo.setMaxSupportCountLimit(leadEntity.getMaxSupportCountLimit() != null && leadEntity.getMaxSupportCountLimit() > 0 ? leadEntity.getMaxSupportCountLimit() : 100);
+		vo.setProfitSharingRatioLimit(leadEntity.getProfitSharingRatioLimit() != null ? leadEntity.getProfitSharingRatioLimit() : new BigDecimal("30"));
+		vo.setAssetScale(leadEntity.getAssetScale() != null ? leadEntity.getAssetScale() : BigDecimal.ZERO);
+		vo.setMaxSupportCount(leadEntity.getMaxSupportCount() != null ? leadEntity.getMaxSupportCount() : 0);
 		AccountGroupEntity accountGroupEntity = otherMapper.getAccountGroupById(leadEntity.getAccountGroupId());
-		vo.setGroupCode(accountGroupEntity.getGroupCode());
+		if (accountGroupEntity != null) {
+			vo.setGroupCode(accountGroupEntity.getGroupCode());
+		}
 		Integer followerNumber = Math.toIntExact(followerService.getInProgressFollowerNumber(leadEntity.getId()));
 		if (leadEntity.getMaxSupportCount() != null && leadEntity.getMaxSupportCount() <= followerNumber) {
 			vo.setStatus(LeadStatusEnum.FULL.getValue());
@@ -120,10 +126,19 @@ public class ApplicationServiceImpl implements IApplicationService {
 	@Override
 	public LeadStatisticsVO getLeadStatistics(Long leadId, LocalDateTime startDatetime, LocalDateTime endDatetime) {
 		LeadStatisticsVO vo = new LeadStatisticsVO();
+		vo.setWinRate(BigDecimal.ZERO);
+		vo.setEarningRateTotal(BigDecimal.ZERO);
+		vo.setRetracementRate(BigDecimal.ZERO);
+		vo.setAverageProfitRate(BigDecimal.ZERO);
+		vo.setLeadProfit(BigDecimal.ZERO);
+		vo.setFollowerProfit(BigDecimal.ZERO);
+		vo.setAssetScaleTotal(BigDecimal.ZERO);
+		vo.setAvgHoldingSeconds(0L);
 
+		LeadEntity leadEntity = leadService.getById(leadId);
 		List<LeadOrdersEntity> ordersEntities = leadOrdersService.listProfit(leadId, startDatetime, endDatetime);
 		vo.setAssetScaleTotal(getAssetScaleTotal(leadId));
-		vo.setLastTradeTime(ordersEntities.stream().map(LeadOrdersEntity::getCreateTime).max(LocalDateTime::compareTo).orElse(null));
+		vo.setLastTradeTime(ordersEntities.stream().map(LeadOrdersEntity::getCreateTime).filter(Objects::nonNull).max(LocalDateTime::compareTo).orElse(null));
 
 		Map<Long, LocalDateTime> inOrderCreateTimeMap = leadOrdersService.list(
 			new QueryWrapper<LeadOrdersEntity>()
@@ -148,30 +163,57 @@ public class ApplicationServiceImpl implements IApplicationService {
 		}
 		vo.setAvgHoldingSeconds(holdingPairCount > 0 ? totalHoldingSeconds / holdingPairCount : 0L);
 
-		Integer bagCount = ordersEntities.size();
-		Long successProfitCount = ordersEntities.stream().filter(o -> o.getProfit().compareTo(BigDecimal.ZERO) > 0).count();
-		boolean isZero = new BigDecimal(bagCount).equals(BigDecimal.ZERO) || new BigDecimal(successProfitCount).equals(BigDecimal.ZERO);
+		int bagCount = ordersEntities.size();
+		long successProfitCount = ordersEntities.stream()
+			.filter(o -> o.getProfit() != null && o.getProfit().compareTo(BigDecimal.ZERO) > 0)
+			.count();
+		vo.setWinRate(bagCount == 0
+			? BigDecimal.ZERO
+			: BigDecimal.valueOf(successProfitCount * 100L).divide(BigDecimal.valueOf(bagCount), 2, RoundingMode.HALF_UP));
 
-		vo.setWinRate(isZero ? BigDecimal.ZERO : BigDecimal.valueOf(successProfitCount).divide(BigDecimal.valueOf(bagCount), 2, BigDecimal.ROUND_HALF_UP).multiply(BigDecimal.valueOf(100)));
-
-		List<EarningRateVO> earningRates = tradeAccountEarningService.list(leadId, startDatetime, endDatetime);
+		Long tradeAccountId = leadEntity != null ? leadEntity.getTradeAccountId() : leadId;
+		List<EarningRateVO> earningRates = tradeAccountEarningService.list(tradeAccountId, startDatetime, endDatetime);
 		if (!CollectionUtils.isEmpty(earningRates)) {
-			EarningRateVO earningRateVO = earningRates.get(earningRates.size() - 1);
-			vo.setEarningRateTotal(earningRateVO.getEarningRate());
+			EarningRateVO lastRate = earningRates.get(earningRates.size() - 1);
+			vo.setEarningRateTotal(lastRate.getEarningRate() != null ? lastRate.getEarningRate() : BigDecimal.ZERO);
 
-			BigDecimal maxEarningRate = earningRates.stream()
-				.map(EarningRateVO::getEarningRate)
-				.reduce((a, b) -> a.max(b)).get();
-
-			BigDecimal minEarningRate = earningRates.stream()
-				.map(EarningRateVO::getEarningRate)
-				.reduce((a, b) -> a.min(b)).get();
-
-			vo.setRetracementRate(((maxEarningRate.subtract(minEarningRate)).multiply(maxEarningRate)));
-			vo.setAverageProfitRate(earningRateVO.getEarningRate().multiply(new BigDecimal(earningRates.size())));
+			// Real chronological peak-to-trough max drawdown on cumulative return curve
+			BigDecimal peak = BigDecimal.ZERO;
+			BigDecimal maxDrawdown = BigDecimal.ZERO;
+			for (EarningRateVO rateVO : earningRates) {
+				BigDecimal current = rateVO.getEarningRate() != null ? rateVO.getEarningRate() : BigDecimal.ZERO;
+				if (current.compareTo(peak) > 0) {
+					peak = current;
+				}
+				BigDecimal dd = peak.subtract(current);
+				if (dd.compareTo(maxDrawdown) > 0) {
+					maxDrawdown = dd;
+				}
+			}
+			vo.setRetracementRate(maxDrawdown.setScale(2, RoundingMode.HALF_UP));
 		}
 
-		vo.setLeadProfit(ordersEntities.stream().map(LeadOrdersEntity::getProfit).reduce(BigDecimal.ZERO, BigDecimal::add));
+		// Real average per-trade return rate (%)
+		if (bagCount > 0) {
+			BigDecimal rateSum = BigDecimal.ZERO;
+			int rateCount = 0;
+			for (LeadOrdersEntity outOrder : ordersEntities) {
+				if (outOrder.getProfit() != null && outOrder.getOrderMargin() != null && outOrder.getOrderMargin().compareTo(BigDecimal.ZERO) > 0) {
+					BigDecimal tradeRate = outOrder.getProfit()
+						.multiply(BigDecimal.valueOf(100))
+						.divide(outOrder.getOrderMargin(), 4, RoundingMode.HALF_UP);
+					rateSum = rateSum.add(tradeRate);
+					rateCount++;
+				}
+			}
+			if (rateCount > 0) {
+				vo.setAverageProfitRate(rateSum.divide(BigDecimal.valueOf(rateCount), 2, RoundingMode.HALF_UP));
+			} else if (vo.getEarningRateTotal() != null && vo.getEarningRateTotal().compareTo(BigDecimal.ZERO) != 0) {
+				vo.setAverageProfitRate(vo.getEarningRateTotal().divide(BigDecimal.valueOf(bagCount), 2, RoundingMode.HALF_UP));
+			}
+		}
+
+		vo.setLeadProfit(ordersEntities.stream().map(LeadOrdersEntity::getProfit).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add));
 		vo.setFollowerProfit(followerOrdersService.getProfitByLeadId(leadId, startDatetime, endDatetime));
 		return vo;
 	}
@@ -179,15 +221,25 @@ public class ApplicationServiceImpl implements IApplicationService {
 	@Override
 	public LeadProfitStatisticsVO getLeadProfitStatistics(Long leadId, LocalDateTime startDatetime, LocalDateTime endDatetime) {
 		LeadProfitStatisticsVO vo = new LeadProfitStatisticsVO();
+		LeadEntity leadEntity = leadService.getById(leadId);
 		List<LeadOrdersEntity> ordersEntities = leadOrdersService.listProfit(leadId, startDatetime, endDatetime);
-		Map<LocalDate, BigDecimal> calculateProfitByDate = ordersEntities.stream().collect(Collectors.groupingBy(o -> o.getCreateTime().toLocalDate(),
-			// 计算每个日期的盈亏总和
-			Collectors.reducing(BigDecimal.ZERO,    // 初始值为0
-				o -> o.getProfit(),  // 累加每个订单的盈亏
-				BigDecimal::add     // 使用BigDecimal的add方法进行累加
-			)));
-		vo.setProfitAmounts(calculateProfitByDate.entrySet().stream().map(entry -> new LeadProfitStatisticsVO.ProfitAmount(entry.getKey(), entry.getValue())).collect(Collectors.toList()));
-		vo.setEarningRates(tradeAccountEarningService.list(leadId, startDatetime, endDatetime));
+		Map<LocalDate, BigDecimal> dailyProfitMap = new TreeMap<>();
+		for (LeadOrdersEntity order : ordersEntities) {
+			if (order.getCreateTime() == null || order.getProfit() == null) {
+				continue;
+			}
+			LocalDate date = order.getCreateTime().toLocalDate();
+			dailyProfitMap.merge(date, order.getProfit(), BigDecimal::add);
+		}
+		List<LeadProfitStatisticsVO.ProfitAmount> cumulativeList = new ArrayList<>();
+		BigDecimal runningTotal = BigDecimal.ZERO;
+		for (Map.Entry<LocalDate, BigDecimal> entry : dailyProfitMap.entrySet()) {
+			runningTotal = runningTotal.add(entry.getValue());
+			cumulativeList.add(new LeadProfitStatisticsVO.ProfitAmount(entry.getKey(), runningTotal));
+		}
+		vo.setProfitAmounts(cumulativeList);
+		Long tradeAccountId = leadEntity != null ? leadEntity.getTradeAccountId() : leadId;
+		vo.setEarningRates(tradeAccountEarningService.list(tradeAccountId, startDatetime, endDatetime));
 		return vo;
 	}
 
@@ -197,23 +249,26 @@ public class ApplicationServiceImpl implements IApplicationService {
 		if (CollectionUtils.isEmpty(leadOrders)) {
 			return Collections.emptyList();
 		}
-		Map<String, List<LeadOrderVO>> leadOrderMap = leadOrders.stream().collect(Collectors.groupingBy(LeadOrderVO::getSymbol));
+		Map<String, List<LeadOrderVO>> leadOrderMap = leadOrders.stream()
+			.filter(o -> StringUtils.isNotBlank(o.getSymbol()))
+			.collect(Collectors.groupingBy(LeadOrderVO::getSymbol));
 
 		List<Map.Entry<String, List<LeadOrderVO>>> groupedEntries = new ArrayList<>(leadOrderMap.entrySet());
 		groupedEntries.sort(Map.Entry.<String, List<LeadOrderVO>>comparingByValue(Comparator.comparingInt(List::size)).reversed());
-		List<Map.Entry<String, List<LeadOrderVO>>> topThreeEntries = groupedEntries.subList(0, Math.min(3, groupedEntries.size()));
+		List<Map.Entry<String, List<LeadOrderVO>>> topEntries = groupedEntries.subList(0, Math.min(10, groupedEntries.size()));
 
-		// 计算前三组的总元素数量
-		int topThreeTotalSize = topThreeEntries.stream()
+		int totalSize = topEntries.stream()
 			.mapToInt(entry -> entry.getValue().size())
 			.sum();
 		List<SymbolStatisticsVO> vos = new ArrayList<>();
-		topThreeEntries.forEach(entry -> {
+		topEntries.forEach(entry -> {
 			SymbolStatisticsVO vo = new SymbolStatisticsVO();
 			vo.setSymbol(entry.getKey());
 			vo.setTradeCount(entry.getValue().size());
-			vo.setRate(new BigDecimal(entry.getValue().size()).multiply(new BigDecimal(topThreeTotalSize)).divide(new BigDecimal(100)));
-			vo.setProfit(CollectionUtils.isEmpty(entry.getValue()) ? BigDecimal.ZERO : entry.getValue().stream().map(LeadOrderVO::getProfit).reduce(BigDecimal.ZERO, BigDecimal::add));
+			vo.setRate(totalSize > 0
+				? BigDecimal.valueOf(entry.getValue().size() * 100L).divide(BigDecimal.valueOf(totalSize), 2, RoundingMode.HALF_UP)
+				: BigDecimal.ZERO);
+			vo.setProfit(entry.getValue().stream().map(LeadOrderVO::getProfit).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add));
 			vos.add(vo);
 		});
 		return vos;
@@ -313,10 +368,10 @@ public class ApplicationServiceImpl implements IApplicationService {
 		vo.setAccountMoney(tradeAccountVO.getMoney());
 
 		List<FollowerOrdersEntity> ordersEntities = followerOrdersService.listProfitByFollowerAccountId(followerAccountId);
-		BigDecimal profitTotal = ordersEntities.stream().map(FollowerOrdersEntity::getProfit).reduce(BigDecimal.ZERO, BigDecimal::add);
+		BigDecimal profitTotal = ordersEntities.stream().map(FollowerOrdersEntity::getProfit).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
 		vo.setProfitTotal(profitTotal);
 
-		BigDecimal profitSharing = ordersEntities.stream().map(FollowerOrdersEntity::getProfit).reduce(BigDecimal.ZERO, BigDecimal::add);
+		BigDecimal profitSharing = ordersEntities.stream().map(FollowerOrdersEntity::getProfitSharingAmount).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
 		vo.setNetProfitLoss(profitTotal.subtract(profitSharing));
 
 		vo.setTradeAccountId(followerAccountId);
@@ -394,42 +449,61 @@ public class ApplicationServiceImpl implements IApplicationService {
 			return;
 		}
 		int success = 0;
+		SymbolConfEntity symbolConfEntity = StringUtils.isNotBlank(ordersEntity.getConf())
+			? new Gson().fromJson(ordersEntity.getConf(), SymbolConfEntity.class)
+			: null;
+		int volumeScale = (symbolConfEntity != null && symbolConfEntity.getMinTrade() != null)
+			? Math.max(0, symbolConfEntity.getMinTrade().stripTrailingZeros().scale())
+			: 2;
+
 		for (FollowerEntity followerEntity : followerEntities) {
-			log.info("带单人->{},跟单人信息->{}", leadEntity.toString(), followerEntity.toString());
-			Long tradeOrderId = null;
-			if (FollowerTypeEnum.FIXED_AMOUNT.eq(followerEntity.getType())) {
-				//创建跟单
-				OrdersEntity orders = createFollowerOrder(ordersEntity, followerEntity, followerEntity.getGuaranteedAmount());
-				if (orders != null) {
-					tradeOrderId = orders.getId();
+			try {
+				log.info("带单人->{},跟单人信息->{}", leadEntity.getId(), followerEntity.getId());
+				Long tradeOrderId = null;
+				if (FollowerTypeEnum.FIXED_AMOUNT.eq(followerEntity.getType())) {
+					if (followerEntity.getGuaranteedAmount() == null || followerEntity.getGuaranteedAmount().compareTo(BigDecimal.ZERO) <= 0) {
+						log.warn("跟单跳过：固定金额配置无效 followerId={}", followerEntity.getId());
+						continue;
+					}
+					OrdersEntity orders = createFollowerOrder(ordersEntity, followerEntity, followerEntity.getGuaranteedAmount());
+					if (orders != null) {
+						tradeOrderId = orders.getId();
+					}
+				} else {
+					if (followerEntity.getGuaranteedAmountRatio() == null || followerEntity.getGuaranteedAmountRatio().compareTo(BigDecimal.ZERO) <= 0) {
+						log.warn("跟单跳过：固定比例配置无效 followerId={}", followerEntity.getId());
+						continue;
+					}
+					// Proportional copy volume = leadVolume * (ratio / 100)
+					BigDecimal orderVolume = ordersEntity.getOrderVolume()
+						.multiply(followerEntity.getGuaranteedAmountRatio())
+						.divide(BigDecimal.valueOf(100), volumeScale, RoundingMode.DOWN);
+					if (symbolConfEntity != null && symbolConfEntity.getMinTrade() != null && orderVolume.compareTo(symbolConfEntity.getMinTrade()) < 0) {
+						log.info("跟单跳过：跟单手数小于最小交易手数 followerId={} orderVolume={} minTrade={}", followerEntity.getId(), orderVolume, symbolConfEntity.getMinTrade());
+						continue;
+					}
+					if (symbolConfEntity != null && symbolConfEntity.getMaxTrade() != null && orderVolume.compareTo(symbolConfEntity.getMaxTrade()) > 0) {
+						log.info("跟单跳过：跟单手数大于最大交易手数 followerId={} orderVolume={} maxTrade={}", followerEntity.getId(), orderVolume, symbolConfEntity.getMaxTrade());
+						continue;
+					}
+					if (orderVolume.compareTo(BigDecimal.ZERO) <= 0) {
+						log.info("跟单跳过：计算手数为0 followerId={}", followerEntity.getId());
+						continue;
+					}
+					OrdersEntity orders = createFollowerOrderVolume(ordersEntity, followerEntity, orderVolume);
+					if (orders != null) {
+						tradeOrderId = orders.getId();
+					}
 				}
-			} else {
-
-				SymbolConfEntity symbolConfEntity = new Gson().fromJson(ordersEntity.getConf(), SymbolConfEntity.class);
-
-				//交易手数
-				BigDecimal orderVolume = ordersEntity.getOrderVolume().divide(followerEntity.getGuaranteedAmountRatio().divide(new BigDecimal(100)), symbolConfEntity.getMinTrade().scale(), RoundingMode.DOWN);
-				if (orderVolume.compareTo(symbolConfEntity.getMinTrade()) < 0) {
-					log.info("跟单失败，原有跟单人手数小于最小交易手数，orderVolume：{}，MinTrade：{}", orderVolume, symbolConfEntity.getMinTrade());
-					continue;
+				if (tradeOrderId != null) {
+					followerOrdersService.save(FollowerOrdersEntity.initBagOrder(leadOrdersEntity, followerEntity, tradeOrderId));
+					success++;
 				}
-				if (orderVolume.compareTo(symbolConfEntity.getMaxTrade()) > 0) {
-					log.info("跟单失败，原有跟单人手数大于最大交易手数，orderVolume：{}，MinTrade：{}", orderVolume, symbolConfEntity.getMaxTrade());
-					continue;
-				}
-
-				//创建跟单
-				OrdersEntity orders = createFollowerOrderVolume(ordersEntity, followerEntity, orderVolume);
-				if (orders != null) {
-					tradeOrderId = orders.getId();
-				}
-			}
-			if (tradeOrderId != null) {
-				followerOrdersService.save(FollowerOrdersEntity.initBagOrder(leadOrdersEntity, followerEntity, tradeOrderId));
-				success++;
+			} catch (Exception ex) {
+				log.error("单个跟单人开仓失败（已隔离不影响其他跟单人） leadId={} followerId={} err={}", leadEntity.getId(), followerEntity.getId(), ex.getMessage(), ex);
 			}
 		}
-		log.info("带单成功->{}，带单人数->{},带单成功人数->{},失败人数->{}", leadEntity.toString(), followerEntities.size(), success, followerEntities.size() - success);
+		log.info("带单处理完成 leadId={} 总跟单人数={} 成功={} 失败/跳过={}", leadEntity.getId(), followerEntities.size(), success, followerEntities.size() - success);
 	}
 
 
@@ -488,42 +562,80 @@ public class ApplicationServiceImpl implements IApplicationService {
 		}
 
 		FollowerEntity followerEntity = followerService.getById(inFollowerOrder.getFollowerId());
-
 		LeadEntity leadEntity = leadService.getById(inFollowerOrder.getLeadId());
+		if (followerEntity == null || leadEntity == null) {
+			log.warn("平仓分润跳过：未找到跟单/带单实体 inFollowerOrder={}", inFollowerOrder.getId());
+			return;
+		}
 
-		boolean isProfit = ordersEntity.getProfit().compareTo(new BigDecimal(0)) > 0;
+		BigDecimal orderProfit = ordersEntity.getProfit() != null ? ordersEntity.getProfit() : BigDecimal.ZERO;
+		BigDecimal profitSharingRatio = leadEntity.getProfitSharingRatio();
+		BigDecimal profitSharingSumAmount = BigDecimal.ZERO;
 
-		BigDecimal profitSharingSumAmount = isProfit ? ordersEntity.getProfit().divide(leadEntity.getProfitSharingRatio()) : new BigDecimal(0);
-		FollowerOrdersEntity followerOrdersEntity = null;
+		// High-Water Mark profit-sharing (Binance/OKX/Exness standard):
+		// Only charge profit sharing on net cumulative profit above prior high-water mark
+		if (orderProfit.compareTo(BigDecimal.ZERO) > 0
+			&& profitSharingRatio != null
+			&& profitSharingRatio.compareTo(BigDecimal.ZERO) > 0) {
+			BigDecimal priorRealizedProfit = followerOrdersService.getProfitByLeadIdAndFollowerId(
+				followerEntity.getLeadId(), followerEntity.getId(), followerEntity.getStartTime(), LocalDateTime.now());
+			BigDecimal cumulativeProfit = priorRealizedProfit.add(orderProfit);
+			if (cumulativeProfit.compareTo(BigDecimal.ZERO) > 0) {
+				BigDecimal totalShareDue = cumulativeProfit
+					.multiply(profitSharingRatio)
+					.divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+				BigDecimal alreadyShared = followerOrdersService.getProfitSharingTotal(followerEntity.getId(), followerEntity.getLeadId());
+				BigDecimal incrementalShare = totalShareDue.subtract(alreadyShared != null ? alreadyShared : BigDecimal.ZERO);
+				BigDecimal singleTradeCap = orderProfit
+					.multiply(profitSharingRatio)
+					.divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+				if (incrementalShare.compareTo(BigDecimal.ZERO) > 0) {
+					profitSharingSumAmount = incrementalShare.min(singleTradeCap);
+				}
+			}
+		}
+
+		FollowerOrdersEntity followerOrdersEntity;
 		if (followerOrder != null) {
-			followerOrdersEntity = FollowerOrdersEntity.editOutOrder(profitSharingSumAmount);
+			followerOrdersEntity = FollowerOrdersEntity.editOutOrder(ordersEntity, profitSharingSumAmount);
 			followerOrdersEntity.setId(followerOrder.getId());
 			followerOrdersService.updateById(followerOrdersEntity);
+			followerOrdersEntity = followerOrdersService.getById(followerOrder.getId());
 		} else {
-
 			followerOrdersEntity = FollowerOrdersEntity.initOutOrder(ordersEntity, followerEntity);
 			followerOrdersEntity.setProfitSharingAmount(profitSharingSumAmount);
 			followerOrdersEntity.setProfitSharingTime(LocalDateTime.now());
 			followerOrdersService.save(followerOrdersEntity);
 		}
 
-		if (profitSharingSumAmount.compareTo(new BigDecimal(0)) > 0) {
-			ProfitSharingRecordEntity profitSharingRecordEntity = ProfitSharingRecordEntity.init(followerOrdersService.getById(followerOrdersEntity.getId()), null);
-			profitSharingRecordService.save(profitSharingRecordEntity);
+		if (profitSharingSumAmount.compareTo(BigDecimal.ZERO) > 0) {
+			ProfitSharingRecordEntity profitSharingRecordEntity = ProfitSharingRecordEntity.init(followerOrdersEntity, ProfitSharingRecordStatusEnum.SUCCESS);
+			if (profitSharingRecordEntity != null) {
+				profitSharingRecordService.save(profitSharingRecordEntity);
+			}
 			SocialProfitVO followProfitVO = new SocialProfitVO();
 			followProfitVO.setFollowAccountId(followerOrdersEntity.getTradeAccountId());
 			followProfitVO.setLeadAccountId(leadEntity.getTradeAccountId());
-			followProfitVO.setProfitMoney(profitSharingRecordEntity.getProfitSharingAmount());
+			followProfitVO.setProfitMoney(profitSharingSumAmount);
+			followProfitVO.setRemark("Copy trading profit share order #" + ordersEntity.getId());
 			accountClient.followProfit(followProfitVO);
 		}
 
-		BigDecimal profitTotal = followerOrdersService.getProfitByLeadIdAndFollowerId(followerEntity.getLeadId(), followerEntity.getId(), followerEntity.getStartTime(), LocalDateTime.now());
+		BigDecimal profitTotal = followerOrdersService.getProfitByLeadIdAndFollowerId(
+			followerEntity.getLeadId(), followerEntity.getId(), followerEntity.getStartTime(), LocalDateTime.now());
+		BigDecimal baseAmount = followerEntity.getAccountAmount() != null ? followerEntity.getAccountAmount() : BigDecimal.ZERO;
+		BigDecimal takeProfitUsd = (followerEntity.getProfitRatio() != null && followerEntity.getProfitRatio().compareTo(BigDecimal.ZERO) > 0)
+			? baseAmount.multiply(followerEntity.getProfitRatio()).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP)
+			: BigDecimal.ZERO;
+		BigDecimal stopLossUsd = (followerEntity.getStopLossRatio() != null && followerEntity.getStopLossRatio().compareTo(BigDecimal.ZERO) > 0)
+			? baseAmount.multiply(followerEntity.getStopLossRatio()).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP)
+			: BigDecimal.ZERO;
 
 		JSONObject followAccountJson = new JSONObject();
 		followAccountJson.put("profit", profitTotal);
-		followAccountJson.put("stopLoss", followerEntity.getStopLossRatio());
-		followAccountJson.put("takeProfit", followerEntity.getProfitRatio());
-		bladeRedis.getHashOps().put(RedisKey.FOLLOW_ACCOUNT_INFO, followerEntity.getTradeAccountId(), JSON.toJSONString(followAccountJson));
+		followAccountJson.put("stopLoss", stopLossUsd);
+		followAccountJson.put("takeProfit", takeProfitUsd);
+		bladeRedis.getHashOps().put(RedisKey.FOLLOW_ACCOUNT_INFO, String.valueOf(followerEntity.getTradeAccountId()), JSON.toJSONString(followAccountJson));
 	}
 
 
@@ -548,39 +660,55 @@ public class ApplicationServiceImpl implements IApplicationService {
 			log.warn("无跟单{}", ordersEntity);
 			return;
 		}
-		for (FollowerOrdersEntity followerOrdersEntity : followerOrdersEntities) {
-			FollowerEntity followerEntity = followerService.getById(followerOrdersEntity.getFollowerId());
-			Long tradeOrderId = null;
-			if (FollowerTypeEnum.FIXED_AMOUNT.eq(followerEntity.getType())) {
-				//创建跟单
-				OrdersEntity orders = createFollowerOrder(ordersEntity, followerEntity, followerEntity.getGuaranteedAmount());
-				if (orders != null) {
-					tradeOrderId = orders.getId();
-				}
-			} else {
 
-				SymbolConfEntity symbolConfEntity = new Gson().fromJson(ordersEntity.getConf(), SymbolConfEntity.class);
-				//交易手数
-				BigDecimal orderVolume = ordersEntity.getOrderVolume().divide(followerEntity.getGuaranteedAmountRatio().divide(new BigDecimal(100)), symbolConfEntity.getMinTrade().scale(), RoundingMode.DOWN);
-				if (orderVolume.compareTo(symbolConfEntity.getMinTrade()) < 0) {
-					log.info("平仓跟单失败，原有跟单人手数小于最小交易手数，orderVolume：{}，MinTrade：{}", orderVolume, symbolConfEntity.getMinTrade());
-					continue;
-				}
-				if (orderVolume.compareTo(symbolConfEntity.getMaxTrade()) > 0) {
-					log.info("平仓跟单失败，原有跟单人手数大于最大交易手数，orderVolume：{}，MinTrade：{}", orderVolume, symbolConfEntity.getMaxTrade());
-					continue;
-				}
-
-
-				//创建跟单
-				OrdersEntity orders = createFollowerOrderVolume(ordersEntity, followerEntity, orderVolume);
-				if (orders != null) {
-					tradeOrderId = orders.getId();
-				}
-			}
-			followerOrdersService.save(FollowerOrdersEntity.initOutOrder(ordersEntity, followerOrdersEntity, tradeOrderId));
+		// Determine lead close ratio (handles both full close and partial close accurately)
+		BagOrderEntity leadBag = inLeadOrdersEntity.getBagOrderId() != null ? otherMapper.getBagOrderById(inLeadOrdersEntity.getBagOrderId()) : null;
+		boolean leadFullyClosed = leadBag == null || leadBag.getStatus() != BagOrderStatus.BAG || leadBag.getOrderVolume() == null || leadBag.getOrderVolume().compareTo(BigDecimal.ZERO) <= 0;
+		BigDecimal leadCloseRatio = BigDecimal.ONE;
+		if (!leadFullyClosed && inLeadOrdersEntity.getTradingVolume() != null && inLeadOrdersEntity.getTradingVolume().compareTo(BigDecimal.ZERO) > 0
+			&& ordersEntity.getTradingVolume() != null && ordersEntity.getTradingVolume().compareTo(BigDecimal.ZERO) > 0) {
+			leadCloseRatio = ordersEntity.getTradingVolume().divide(inLeadOrdersEntity.getTradingVolume(), 6, RoundingMode.HALF_UP).min(BigDecimal.ONE);
 		}
 
+		for (FollowerOrdersEntity followerOrdersEntity : followerOrdersEntities) {
+			try {
+				if (followerOrdersEntity.getBagOrderId() == null) {
+					log.warn("平仓跟单跳过：跟单持仓ID为空 followerOrderId={}", followerOrdersEntity.getId());
+					continue;
+				}
+				BagOrderEntity followerBag = otherMapper.getBagOrderById(followerOrdersEntity.getBagOrderId());
+				if (followerBag == null || followerBag.getStatus() != BagOrderStatus.BAG
+					|| followerBag.getOrderVolume() == null || followerBag.getOrderVolume().compareTo(BigDecimal.ZERO) <= 0) {
+					log.info("平仓跟单跳过：跟单持仓已平仓 bagOrderId={}", followerOrdersEntity.getBagOrderId());
+					continue;
+				}
+				BigDecimal closeVolume = leadFullyClosed
+					? followerBag.getOrderVolume()
+					: followerBag.getOrderVolume().multiply(leadCloseRatio).setScale(Math.max(2, followerBag.getOrderVolume().stripTrailingZeros().scale()), RoundingMode.DOWN);
+				if (closeVolume.compareTo(BigDecimal.ZERO) <= 0 || closeVolume.compareTo(followerBag.getOrderVolume()) > 0) {
+					closeVolume = followerBag.getOrderVolume();
+				}
+
+				OrderCreateVO closeVo = new OrderCreateVO();
+				closeVo.setTradeAccountId(followerBag.getTradeAccountId());
+				closeVo.setSymbol(followerBag.getSymbol());
+				closeVo.setBuySell(followerBag.getBuySell() == TradeDirection.BUY ? TradeDirection.SELL : TradeDirection.BUY);
+				closeVo.setType(OrderType.MARKET_ORDER);
+				closeVo.setMarginType(followerBag.getMarginType());
+				closeVo.setOrderVolume(closeVolume);
+				closeVo.setExecuteOrderId(followerBag.getId());
+				closeVo.setCreateReason(OrderCreateReason.FOLLOW_ORDER);
+				R<OrdersEntity> closeResult = tradeClient.createOrder(closeVo);
+				Long tradeOrderId = closeResult != null && closeResult.getData() != null ? closeResult.getData().getId() : null;
+				if (tradeOrderId != null) {
+					followerOrdersService.save(FollowerOrdersEntity.initOutOrder(ordersEntity, followerOrdersEntity, tradeOrderId));
+				} else {
+					log.error("平仓跟单下单失败 followerId={} bagOrderId={} result={}", followerOrdersEntity.getFollowerId(), followerBag.getId(), closeResult);
+				}
+			} catch (Exception ex) {
+				log.error("单个跟单人平仓失败（已隔离） followerId={} err={}", followerOrdersEntity.getFollowerId(), ex.getMessage(), ex);
+			}
+		}
 	}
 
 
@@ -697,11 +825,14 @@ public class ApplicationServiceImpl implements IApplicationService {
 
 			List<EarningRateVO> earningRates = tradeAccountEarningService.list(leadEntity.getTradeAccountId(), LocalDateTime.of(startTime, LocalTime.MIN), LocalDateTime.of(endTime, LocalTime.MAX));
 			vo.setEarningRates(earningRates);
-			vo.setEarningRate(CollectionUtils.isEmpty(earningRates) ? new BigDecimal(0) : earningRates.stream().reduce((second, first) -> second).get().getEarningRate());
+			vo.setEarningRate(CollectionUtils.isEmpty(earningRates)
+				? BigDecimal.ZERO
+				: earningRates.get(earningRates.size() - 1).getEarningRate());
 
 			AccountGroupEntity accountGroupEntity = accountGroupEntityMap.get(leadEntity.getAccountGroupId());
-
-			vo.setGroupCode(accountGroupEntity.getGroupCode());
+			if (accountGroupEntity != null) {
+				vo.setGroupCode(accountGroupEntity.getGroupCode());
+			}
 
 			leadPlazas.add(vo);
 		}
@@ -713,40 +844,42 @@ public class ApplicationServiceImpl implements IApplicationService {
 	@Transactional(rollbackFor = Exception.class)
 	public void earningRateTask() {
 		List<LeadEntity> leadEntities = leadService.list();
+		LocalDate today = LocalDate.now();
+		LocalDateTime todayStart = LocalDateTime.of(today, LocalTime.MIN);
+		LocalDateTime todayEnd = LocalDateTime.of(today, LocalTime.MAX);
 		for (LeadEntity leadEntity : leadEntities) {
-			QueryWrapper<TradeAccountEarningEntity> query = new QueryWrapper();
+			QueryWrapper<TradeAccountEarningEntity> query = new QueryWrapper<>();
 			query.eq("trade_account_id", leadEntity.getTradeAccountId());
-			query.eq("date", LocalDate.now());
+			query.eq("date", today);
 			TradeAccountEarningEntity earningEntity = tradeAccountEarningService.getOne(query);
 			if (earningEntity != null) {
 				continue;
 			}
 			BigDecimal money = leadService.getAccountMoney(leadEntity.getTradeAccountId(), leadEntity.getClientId(), leadEntity.getAccountGroupId());
-			QueryWrapper<TradeAccountEarningEntity> queryWrapper = new QueryWrapper();
-			queryWrapper.eq("trade_account_id", leadEntity.getTradeAccountId());
-			queryWrapper.eq("date", LocalDate.now().minusDays(1));
-			TradeAccountEarningEntity tradeAccountEarningEntity = tradeAccountEarningService.getOne(queryWrapper);
-			BigDecimal netValue = new BigDecimal(1);
-			BigDecimal earningRate = new BigDecimal(0);
-			if (tradeAccountEarningEntity != null) {
-				//出金，暂时为0
-				BigDecimal withdrawal = new BigDecimal(0);
-				//入金，暂时为0
-				BigDecimal deposit = new BigDecimal(0);
-				money = money.subtract(withdrawal).add(deposit);
-				BigDecimal shareProfitTotal = followerOrdersService.getProfitSharing(leadEntity.getId(), LocalDateTime.MIN, LocalDateTime.MAX);
-				money = money.subtract(shareProfitTotal);
-				netValue = money.divide(tradeAccountEarningEntity.getMoney(), 2, RoundingMode.HALF_DOWN).multiply(tradeAccountEarningEntity.getNetValue());
-				earningRate = (netValue.subtract(new BigDecimal(1))).divide(new BigDecimal(1));
+			if (money == null) {
+				money = BigDecimal.ZERO;
 			}
-			tradeAccountEarningEntity = new TradeAccountEarningEntity();
-			tradeAccountEarningEntity.setMoney(money);
-			tradeAccountEarningEntity.setTradeAccountId(leadEntity.getTradeAccountId());
-			tradeAccountEarningEntity.setDate(LocalDate.now());
-			tradeAccountEarningEntity.setEarningRate(earningRate);
-			tradeAccountEarningEntity.setNetValue(netValue);
-			tradeAccountEarningEntity.setCreateTime(LocalDateTime.now());
-			tradeAccountEarningService.save(tradeAccountEarningEntity);
+			QueryWrapper<TradeAccountEarningEntity> queryWrapper = new QueryWrapper<>();
+			queryWrapper.eq("trade_account_id", leadEntity.getTradeAccountId());
+			queryWrapper.eq("date", today.minusDays(1));
+			TradeAccountEarningEntity prevEarning = tradeAccountEarningService.getOne(queryWrapper);
+			BigDecimal netValue = BigDecimal.ONE;
+			BigDecimal earningRate = BigDecimal.ZERO;
+			if (prevEarning != null && prevEarning.getMoney() != null && prevEarning.getMoney().compareTo(BigDecimal.ZERO) > 0) {
+				BigDecimal shareProfitToday = followerOrdersService.getProfitSharing(leadEntity.getId(), todayStart, todayEnd);
+				BigDecimal adjustedMoney = money.subtract(shareProfitToday != null ? shareProfitToday : BigDecimal.ZERO);
+				BigDecimal prevNetValue = prevEarning.getNetValue() != null ? prevEarning.getNetValue() : BigDecimal.ONE;
+				netValue = adjustedMoney.divide(prevEarning.getMoney(), 6, RoundingMode.HALF_UP).multiply(prevNetValue).setScale(6, RoundingMode.HALF_UP);
+				earningRate = netValue.subtract(BigDecimal.ONE).multiply(BigDecimal.valueOf(100)).setScale(2, RoundingMode.HALF_UP);
+			}
+			TradeAccountEarningEntity newRecord = new TradeAccountEarningEntity();
+			newRecord.setMoney(money);
+			newRecord.setTradeAccountId(leadEntity.getTradeAccountId());
+			newRecord.setDate(today);
+			newRecord.setEarningRate(earningRate);
+			newRecord.setNetValue(netValue);
+			newRecord.setCreateTime(LocalDateTime.now());
+			tradeAccountEarningService.save(newRecord);
 		}
 	}
 

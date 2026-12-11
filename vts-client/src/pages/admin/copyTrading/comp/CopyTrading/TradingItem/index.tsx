@@ -3,6 +3,7 @@ import classNames from 'classnames'
 import { useEffect } from 'react'
 
 import Iconfont from '@/components/Base/Iconfont'
+import StoredImage from '@/components/Base/StoredImage'
 import { IOrderProps } from '@/models/takers'
 
 import { AccountTag } from '../../AccountTag'
@@ -54,19 +55,25 @@ export const TradingItem = ({
         {/* <div className=" grid grid-cols-7 gap-1 items-center "> */}
         <div className=" flex gap-2 items-center ">
           <div className="flex items-center gap-0.5 w-28">
-            <Iconfont name="ren" width={38} color="black" height={38} />
+            <Iconfont name="ren" width={38} color="var(--color-text-primary)" height={38} />
             <div className="flex flex-col ">
               <span className=" text-base font-normal leading-5">{tradeAccountId} </span>
               <span className=" text-xs text-gray-600">{name}</span>
             </div>
           </div>
-          <Iconfont name="zhixiang" width={22} color="black" height={22} />
+          <Iconfont name="zhixiang" width={22} color="var(--color-text-primary)" height={22} />
           {/* <div className="flex gap-3 items-center max-w-28  col-span-5"> */}
           <div className="flex gap-3 items-center max-w-28 ">
             {/* 頭像列表 第一个 */}
-            <div className=" text-primary text-sm font-pf-medium flex gap-1 items-center">
-              <img src={imageUrl} width={24} height={24} className="rounded-full border border-solid border-gray-340" />
-              &nbsp;{projectName}
+            <div className=" text-primary text-sm font-pf-medium flex gap-1.5 items-center">
+              <div className="w-6 h-6 rounded-full overflow-hidden border border-solid border-gray-340 shrink-0">
+                {imageUrl ? (
+                  <StoredImage src={imageUrl} width={24} height={24} preview={false} className="w-full h-full object-cover" />
+                ) : (
+                  <img src="/img/logo-only.png" width={24} height={24} className="w-full h-full object-cover" />
+                )}
+              </div>
+              <span>{projectName}</span>
             </div>
             {/* {followers
               .filter((item, idx) => idx < 1)

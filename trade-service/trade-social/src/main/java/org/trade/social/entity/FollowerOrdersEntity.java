@@ -121,12 +121,15 @@ public class FollowerOrdersEntity implements Serializable {
 
 
 	public LocalDate getProfitSharingDate() {
-		return getProfitSharingTime().toLocalDate();
+		if (getProfitSharingTime() != null) {
+			return getProfitSharingTime().toLocalDate();
+		}
+		return getCreateTime() != null ? getCreateTime().toLocalDate() : LocalDate.now();
 	}
 
-	public static FollowerOrdersEntity initBagOrder(LeadOrdersEntity leadOrdersEntity, FollowerEntity followerEntity,  Long tradeOrdersId) {
+	public static FollowerOrdersEntity initBagOrder(LeadOrdersEntity leadOrdersEntity, FollowerEntity followerEntity, Long tradeOrdersId) {
 		FollowerOrdersEntity followerOrdersEntity = new FollowerOrdersEntity();
-		followerOrdersEntity.setTradeAccountId(leadOrdersEntity.getTradeAccountId());
+		followerOrdersEntity.setTradeAccountId(followerEntity.getTradeAccountId());
 		followerOrdersEntity.setFollowerId(followerEntity.getId());
 		followerOrdersEntity.setLeadId(followerEntity.getLeadId());
 		followerOrdersEntity.setInOut(leadOrdersEntity.getInOut());
@@ -145,12 +148,14 @@ public class FollowerOrdersEntity implements Serializable {
 		FollowerOrdersEntity followerOrdersEntity = new FollowerOrdersEntity();
 		followerOrdersEntity.setTradingVolume(ordersEntity.getTradingVolume());
 		followerOrdersEntity.setOrderMargin(ordersEntity.getOrderMargin());
+		followerOrdersEntity.setBagOrderId(LeadOrdersEntity.parseBagOrderId(ordersEntity.getBagOrderIds()));
+		followerOrdersEntity.setUpdateTime(LocalDateTime.now());
 		followerOrdersEntity.setStatus(FollowerOrderStatusEnum.COMPLETED.getValue());
 		return followerOrdersEntity;
 	}
 
 
-	public static FollowerOrdersEntity initOutOrder(OrdersEntity leadOutOrder, FollowerOrdersEntity inFollowerOrdersEntity,  Long tradeOrdersId) {
+	public static FollowerOrdersEntity initOutOrder(OrdersEntity leadOutOrder, FollowerOrdersEntity inFollowerOrdersEntity, Long tradeOrdersId) {
 		FollowerOrdersEntity followerOrdersEntity = new FollowerOrdersEntity();
 		followerOrdersEntity.setTradeAccountId(inFollowerOrdersEntity.getTradeAccountId());
 		followerOrdersEntity.setLeadOrderId(leadOutOrder.getId());
@@ -162,6 +167,7 @@ public class FollowerOrdersEntity implements Serializable {
 		followerOrdersEntity.setCreateTime(LocalDateTime.now());
 		followerOrdersEntity.setUpdateTime(LocalDateTime.now());
 		followerOrdersEntity.setInOut(leadOutOrder.getInOut().getCode());
+		followerOrdersEntity.setStatus(tradeOrdersId == null ? FollowerOrderStatusEnum.FAIL.getValue() : FollowerOrderStatusEnum.IN_PROGRESS.getValue());
 		return followerOrdersEntity;
 	}
 
@@ -171,13 +177,28 @@ public class FollowerOrdersEntity implements Serializable {
 		followerOrdersEntity.setFollowerId(followerEntity.getId());
 		followerOrdersEntity.setLeadId(followerEntity.getLeadId());
 		followerOrdersEntity.setTradeOrdersId(ordersEntity.getId());
-		followerOrdersEntity.setBagOrderId(Long.decode(ordersEntity.getBagOrderIds()));
+		followerOrdersEntity.setBagOrderId(LeadOrdersEntity.parseBagOrderId(ordersEntity.getBagOrderIds()));
 		followerOrdersEntity.setBuySell(ordersEntity.getBuySell().getCode());
+		followerOrdersEntity.setTradingVolume(ordersEntity.getTradingVolume());
 		followerOrdersEntity.setCreateTime(LocalDateTime.now());
 		followerOrdersEntity.setUpdateTime(LocalDateTime.now());
 		followerOrdersEntity.setOrderMargin(ordersEntity.getOrderMargin());
 		followerOrdersEntity.setInOut(ordersEntity.getInOut().getCode());
 		followerOrdersEntity.setProfit(ordersEntity.getProfit());
+		followerOrdersEntity.setStatus(FollowerOrderStatusEnum.COMPLETED.getValue());
+		return followerOrdersEntity;
+	}
+
+	public static FollowerOrdersEntity editOutOrder(OrdersEntity ordersEntity, BigDecimal profitSharingSumAmount) {
+		FollowerOrdersEntity followerOrdersEntity = new FollowerOrdersEntity();
+		followerOrdersEntity.setProfit(ordersEntity.getProfit());
+		followerOrdersEntity.setTradingVolume(ordersEntity.getTradingVolume());
+		followerOrdersEntity.setOrderMargin(ordersEntity.getOrderMargin());
+		followerOrdersEntity.setBagOrderId(LeadOrdersEntity.parseBagOrderId(ordersEntity.getBagOrderIds()));
+		followerOrdersEntity.setProfitSharingAmount(profitSharingSumAmount);
+		followerOrdersEntity.setProfitSharingTime(LocalDateTime.now());
+		followerOrdersEntity.setUpdateTime(LocalDateTime.now());
+		followerOrdersEntity.setStatus(FollowerOrderStatusEnum.COMPLETED.getValue());
 		return followerOrdersEntity;
 	}
 
@@ -185,6 +206,8 @@ public class FollowerOrdersEntity implements Serializable {
 		FollowerOrdersEntity followerOrdersEntity = new FollowerOrdersEntity();
 		followerOrdersEntity.setProfitSharingAmount(profitSharingSumAmount);
 		followerOrdersEntity.setProfitSharingTime(LocalDateTime.now());
+		followerOrdersEntity.setUpdateTime(LocalDateTime.now());
+		followerOrdersEntity.setStatus(FollowerOrderStatusEnum.COMPLETED.getValue());
 		return followerOrdersEntity;
 	}
 }

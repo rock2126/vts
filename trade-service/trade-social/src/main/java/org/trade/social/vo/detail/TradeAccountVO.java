@@ -42,4 +42,9 @@ public class TradeAccountVO {
 	 * @see OrderMode
 	 */
 	private String orderMode;
+
+	/**
+	 * 是否模拟账户
+	 */
+	private Boolean isSimulate;
 }

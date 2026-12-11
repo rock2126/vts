@@ -79,7 +79,8 @@ public class LeadApiController {
     @Operation(summary = "带单人-结束带单")
     @PostMapping("/close")
     public R close(@Parameter(description = "带单人Id", required = true) @NotNull @RequestParam Long leadId) {
-        return R.status(leadService.close(leadId));
+        applicationService.closeLeadOrder(leadId);
+        return R.status(true);
     }
 
 
@@ -190,9 +191,11 @@ public class LeadApiController {
             leadVO.setLeadId(leadEntity.getId());
             leadVO.setProjectName(leadEntity.getProjectName());
             leadVO.setTradeAccountId(leadEntity.getTradeAccountId());
-            leadVO.setGroupName(leadVO.getGroupName());
+            leadVO.setGroupName(leadEntity.getAccountGroupName());
             AccountGroupEntity accountGroupEntity = accountGroupEntityMap.get(leadEntity.getAccountGroupId());
-            leadVO.setGroupCode(accountGroupEntity.getGroupCode());
+            if (accountGroupEntity != null) {
+                leadVO.setGroupCode(accountGroupEntity.getGroupCode());
+            }
             leadVOS.add(leadVO);
         }
         return R.data(leadVOS);
@@ -214,24 +217,14 @@ public class LeadApiController {
     @GetMapping("/lead_info")
     public R<LeadInfoVO> getLead(@Parameter(description = "交易账户Id", required = true) @NotNull @RequestParam Long tradeAccountId) {
         LeadEntity leadEntity = leadService.getByTradeAccountId(tradeAccountId);
+        AssertUtils.assertTrue(leadEntity != null, "带单人不存在");
         LeadInfoVO vo = new LeadInfoVO();
         BeanUtils.copyProperties(leadEntity, vo);
         AccountGroupEntity accountGroupEntity = otherMapper.getAccountGroupById(leadEntity.getAccountGroupId());
-        vo.setGroupCode(accountGroupEntity.getGroupCode());
+        if (accountGroupEntity != null) {
+            vo.setGroupCode(accountGroupEntity.getGroupCode());
+        }
         return R.data(vo);
-    }
-
-
-    @Operation(summary = "测试跟单")
-    @GetMapping("/test")
-    public void test(@Parameter(description = "交易账户Id", required = true) @NotNull @RequestParam Long id){
-        applicationService.bagOrderHandler(otherMapper.getByOrderId(id));
-    }
-
-    @Operation(summary = "测试平仓单")
-    @GetMapping("/test2")
-    public void test2(@Parameter(description = "交易账户Id", required = true) @NotNull @RequestParam Long id){
-        applicationService.outOrderHandler(otherMapper.getByOrderId(id));
     }
 
     @GetMapping("/key_metrics")

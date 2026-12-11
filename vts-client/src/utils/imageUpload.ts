@@ -29,8 +29,7 @@ export const imageUploadRequest = async ({ file, onSuccess, onError }: any) => {
 export async function storedImageSource(source: string, signal?: AbortSignal): Promise<string> {
   if (!source || source.startsWith('blob:') || source.startsWith('data:')) return source
   const parsed = new URL(source, window.location.origin)
-  // Existing external image services and bundled public icons retain their own URLs.
-  if (parsed.origin !== window.location.origin || !parsed.pathname.startsWith('/trade/')) return source
+  if (!parsed.pathname.startsWith('/trade/')) return source
   const name = decodeURIComponent(parsed.pathname.slice('/trade/'.length))
   if (/^upload\/(symbol|datasource|payment)\//.test(name)) return source
   if (!name) return ''

@@ -150,8 +150,10 @@ public class FollowerEntity implements Serializable {
 		return follower;
 	}
 
-	public static FollowerEntity editConfig(FollowerSaveVO vo) {
+	public static FollowerEntity editConfig(FollowerSaveVO vo, TradeAccountVO tradeAccount) {
 		FollowerEntity follower = new FollowerEntity();
+		follower.setLeadId(vo.getLeadId());
+		follower.setAccountAmount(tradeAccount != null ? tradeAccount.getMoney() : null);
 		follower.setGuaranteedAmount(vo.getGuaranteedAmount());
 		follower.setGuaranteedAmountRatio(vo.getGuaranteedAmountRatio());
 		follower.setProfitRatio(vo.getProfitRatio());
@@ -162,6 +164,10 @@ public class FollowerEntity implements Serializable {
 		follower.setType(vo.getType());
 		follower.setUpdateTime(LocalDateTime.now());
 		return follower;
+	}
+
+	public static FollowerEntity editConfig(FollowerSaveVO vo) {
+		return editConfig(vo, null);
 	}
 
 }

@@ -1,58 +1,48 @@
-import { useIntl, useModel } from '@umijs/max'
+import { useIntl } from '@umijs/max'
 import ReactECharts from 'echarts-for-react'
-import { useEffect, useRef, useState } from 'react'
+import { useMemo, useRef } from 'react'
 
-export default function PieChart({ datas }: { datas: Record<string, any>[] }) {
-  const [options, setOptions] = useState<any>({})
+import Empty from '@/components/Base/Empty'
+import { useTheme } from '@/context/themeProvider'
+
+export default function PieChart({ datas = [] }: { datas: Record<string, any>[] }) {
   const instance = useRef<any>(null)
   const intl = useIntl()
-  const [width, setWidth] = useState(500)
-  const { sidebarCollapsed } = useModel('global')
+  const { theme } = useTheme()
+  const isDark = theme === 'dark'
 
-  /** 只显示前十个 */
-  const data = datas
-    .map((item) => {
-      return {
-        value: item.tradeCount,
-        name: item.symbol,
-        meta: {
-          profit: item.profit,
-          rate: item.rate
-        }
-      }
-    })
-    .sort((a, b) => b.value - a.value)
-    .slice(0, 10)
+  const data = useMemo(
+    () =>
+      (datas || [])
+        .map((item) => ({
+          value: Number(item.tradeCount ?? 0),
+          name: item.symbol,
+          meta: {
+            profit: Number(item.profit ?? 0),
+            rate: Number(item.rate ?? 0)
+          }
+        }))
+        .filter((item) => item.name && item.value > 0)
+        .sort((a, b) => b.value - a.value)
+        .slice(0, 10),
+    [datas]
+  )
 
-  // const data = [
-  //   { value: 89, name: 'BTCUSDT', meta: { profit: 1234, rate: 88 } },
-  //   { value: 120, name: 'ETHUSDT', meta: { profit: -1234, rate: 45.12 } },
-  //   { value: 120, name: 'GOLD', meta: { profit: -1234, rate: 45.12 } },
-  //   { value: 120, name: 'SILVER', meta: { profit: -1234, rate: 45.12 } },
-  //   { value: 120, name: 'EURJPY', meta: { profit: -1234, rate: 45.12 } },
-  //   { value: 120, name: 'AUDUSD', meta: { profit: -1234, rate: 45.12 } },
-  //   { value: 120, name: 'XUGUSD', meta: { profit: -1234, rate: 45.12 } },
-  //   { value: 120, name: 'XUGUSD1', meta: { profit: -1234, rate: 45.12 } },
-  //   { value: 120, name: 'XUGUSD2', meta: { profit: -1234, rate: 45.12 } },
-  //   { value: 120, name: 'XUGUSD3', meta: { profit: -1234, rate: 45.12 } },
+  const options = useMemo(() => {
+    const primaryText = isDark ? '#f1f5f9' : '#0f172a'
+    const secondaryText = isDark ? '#94a3b8' : '#64748b'
+    const profitUp = isDark ? '#34d399' : '#16a34a'
+    const profitDown = isDark ? '#f87171' : '#dc2626'
 
-  //   { value: 120, name: 'EURJPY33', meta: { profit: -1234, rate: 45.12 } },
-  //   { value: 120, name: 'AUDUSD22', meta: { profit: -1234, rate: 45.12 } },
-  //   { value: 120, name: 'XUGUSD11', meta: { profit: -1234, rate: 45.12 } },
-  //   { value: 120, name: 'XUGUSD13', meta: { profit: -1234, rate: 45.12 } },
-  //   { value: 120, name: 'XUGUSD24', meta: { profit: -1234, rate: 45.12 } }
-  // ]
-  //   .sort((a, b) => b.value - a.value)
-  //   .slice(0, 10)
-
-  useEffect(() => {
-    const echarts = instance.current?.echarts
-
-    setOptions({
+    return {
       tooltip: {
-        trigger: 'item'
+        trigger: 'item',
+        backgroundColor: isDark ? '#1e293b' : '#ffffff',
+        borderColor: isDark ? '#334155' : '#e2e8f0',
+        textStyle: { color: primaryText },
+        formatter: (params: any) =>
+          `${params.name}<br/>${intl.formatMessage({ id: 'mt.jiaoyicishu' })}: ${params.value} (${params.percent}%)`
       },
-      // color: ['#45A48A', '#183EFC', '#32cd32', '#da70d6', '#6495ed', '#45A48A', '#183EFC', '#45A48A', '#183EFC', '#32cd32'],
       graphic: [
         {
           type: 'group',
@@ -62,9 +52,11 @@ export default function PieChart({ datas }: { datas: Record<string, any>[] }) {
             {
               type: 'text',
               style: {
-                text: `交易对                    交易次数                交易盈亏`,
-                font: 'bold 12px Arial',
-                fill: '#666'
+                text: `${intl.formatMessage({ id: 'mt.jiaoyidui' })}               ${intl.formatMessage({
+                  id: 'mt.jiaoyicishu'
+                })}            ${intl.formatMessage({ id: 'mt.jiaoyiyingkui' })}`,
+                font: '600 12px sans-serif',
+                fill: secondaryText
               },
               position: [0, 0]
             }
@@ -74,87 +66,59 @@ export default function PieChart({ datas }: { datas: Record<string, any>[] }) {
       legend: {
         orient: 'vertical',
         right: 0,
-        top: 30,
+        top: 34,
         symbolKeepAspect: true,
-        // padding: 10,
-        formatter: function (name) {
-          let target = data.find((item) => item.name === name)
-
+        formatter: function (name: string) {
+          const target = data.find((item) => item.name === name)
           if (target) {
+            const profitStr = `${target.meta.profit > 0 ? '+' : ''}${target.meta.profit.toFixed(2)} USD`
             const arr = [
-              '{name|' + name + '}',
-              '{value|' + target.value + '}',
-              target.meta.profit > 0 ? '{amount1|' + target.meta.profit + ' USD}' : '{amount2|' + target.meta.profit + ' USD}'
+              `{name|${name}}`,
+              `{value|${target.value}}`,
+              target.meta.profit >= 0 ? `{amount1|${profitStr}}` : `{amount2|${profitStr}}`
             ]
-
             return arr.join('')
           }
           return name
         },
         icon: 'circle',
-        itemStyle: {
-          borderWidth: 0,
-          alignSelf: 'self-end',
-          verticalAlign: 'end',
-          position: 'absolute',
-          bottom: 0
-        },
-        itemWidth: 6,
-        itemHeight: 6,
+        itemWidth: 7,
+        itemHeight: 7,
         itemGap: 10,
         textStyle: {
           rich: {
-            title: {
-              width: 80,
-              align: 'center',
-              fontSize: 12,
-              fontWeight: 'bold',
-              padding: [0, 0, 5, 0],
-              color: '#666'
-            },
-            hr: {
-              width: '100%',
-              borderColor: '#aaa',
-              borderWidth: 0.5,
-              height: 0,
-              lineHeight: 10
-            },
-            blank: {
-              height: 1,
-              lineHeight: 1
-            },
             name: {
-              width: 80,
+              width: 84,
               align: 'left',
-              fontSize: 14,
-              color: '#061c2c',
+              fontSize: 13,
+              color: primaryText,
               fontWeight: 500,
               height: 20,
               lineHeight: 20
             },
             value: {
-              width: 80,
+              width: 68,
               align: 'center',
-              fontSize: 14,
-              color: '#061c2c',
+              fontSize: 13,
+              color: primaryText,
               fontWeight: 500,
               height: 20,
               lineHeight: 20
             },
             amount1: {
-              width: 80,
+              width: 96,
               align: 'right',
-              color: '#45a48a',
-              fontSize: 14,
+              color: profitUp,
+              fontSize: 13,
               fontWeight: 500,
               height: 20,
               lineHeight: 20
             },
             amount2: {
-              width: 80,
+              width: 96,
               align: 'right',
-              color: '#c54747',
-              fontSize: 14,
+              color: profitDown,
+              fontSize: 13,
               fontWeight: 500,
               height: 20,
               lineHeight: 20
@@ -166,50 +130,40 @@ export default function PieChart({ datas }: { datas: Record<string, any>[] }) {
         {
           name: '',
           type: 'pie',
-          top: 40,
-          radius: ['43%', '60%'],
-          center: ['20%', '35%'],
+          top: 32,
+          radius: ['44%', '62%'],
+          center: ['22%', '42%'],
           avoidLabelOverlap: false,
           label: {
             show: false,
             position: 'center',
-            formatter: (e: any) => {
-              return `${e?.data?.name} \n\n ${e?.data?.meta?.rate}%`
-            }
+            color: primaryText,
+            formatter: (e: any) => `${e?.data?.name}\n${Number(e?.data?.meta?.rate ?? e?.percent ?? 0).toFixed(1)}%`
           },
           emphasis: {
             label: {
               show: true,
-              fontSize: 14,
-              fontWeight: 'bold'
+              fontSize: 13,
+              fontWeight: 'bold',
+              color: primaryText
             }
           },
           labelLine: {
             show: false
           },
-          // itemStyle: {
-          //   color: function (params: any) {
-          //     // 预定义颜色数组
-          //     const colors = ['#45A48A', '#183EFC', '#32cd32', '#da70d6', '#6495ed', '#45A48A', '#183EFC', '#45A48A', '#183EFC', '#32cd32']
-          //     return colors[params.dataIndex]
-          //   }
-          // },
           data
         }
       ]
-    } as echarts.EChartOption)
-  }, [])
+    }
+  }, [data, isDark, intl])
 
-  // useEffect(() => {
-  //   setTimeout(() => {
-  //     // @ts-ignore
-  //     const { width } = document.querySelector('.pie-chart-wrapper')?.getBoundingClientRect() || {}
+  if (!data.length) {
+    return (
+      <div className="w-full h-[290px] flex items-center justify-center">
+        <Empty />
+      </div>
+    )
+  }
 
-  //     if (width) {
-  //       setWidth(width - 40)
-  //     }
-  //   }, 200)
-  // }, [sidebarCollapsed])
-
-  return <ReactECharts option={options} ref={instance} style={{ height: 360 }} />
+  return <ReactECharts option={options} ref={instance} style={{ height: 300 }} notMerge />
 }

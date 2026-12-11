@@ -57,6 +57,8 @@ export default ({ info, trigger, open, onOpenChange, onConfirm }: IProps) => {
     }
   ]
 
+  const nonNegativeOrEmpty = (val?: number | null) => (val !== null && val !== undefined && Number(val) >= 0 ? Number(val) : undefined)
+
   const handleOpenChange = (open: boolean) => {
     open &&
       form.setFieldsValue({
@@ -66,10 +68,10 @@ export default ({ info, trigger, open, onOpenChange, onConfirm }: IProps) => {
         projectName: info?.projectName || '',
         desc: info?.desc || '',
         tags: info?.tags || '',
-        assetRequirement: info?.assetRequirement || 0,
-        maxSupportCount: info?.maxSupportCount || 0,
-        profitSharingRatio: info?.profitSharingRatio || 0,
-        assetScale: info?.assetScale || 0
+        assetRequirement: nonNegativeOrEmpty(info?.assetRequirement),
+        maxSupportCount: nonNegativeOrEmpty(info?.maxSupportCount),
+        profitSharingRatio: nonNegativeOrEmpty(info?.profitSharingRatio),
+        assetScale: nonNegativeOrEmpty(info?.assetScale)
       })
 
     onOpenChange?.(open)
@@ -77,20 +79,22 @@ export default ({ info, trigger, open, onOpenChange, onConfirm }: IProps) => {
 
   const onFinish = async (values: any) => {
     loadingRef.current?.show()
-    setTradeSocialLeadSettings({
-      ...values
-    })
-      .then((res) => {
-        // form.setFieldsValue(formDefault) // 重置
-        if (res.success) {
-          message.info(getIntl().formatMessage({ id: 'common.opSuccess' }))
-          onConfirm?.(values)
-        }
+    try {
+      const res = await setTradeSocialLeadSettings({
+        ...values
       })
-      .finally(() => {
-        loadingRef.current?.close()
+      if (res.success) {
+        message.info(getIntl().formatMessage({ id: 'common.opSuccess' }))
         onOpenChange?.(false)
-      })
+        onConfirm?.(values)
+      } else {
+        message.info(res.msg || res.message || getIntl().formatMessage({ id: 'common.opFailed' }))
+      }
+    } catch (err: any) {
+      message.info(err?.message || getIntl().formatMessage({ id: 'common.opFailed' }))
+    } finally {
+      loadingRef.current?.close()
+    }
   }
 
   useEffect(() => {
@@ -134,8 +138,8 @@ export default ({ info, trigger, open, onOpenChange, onConfirm }: IProps) => {
 
       <ModalLoading
         ref={loadingRef}
-        title={intl.formatMessage({ id: 'mt.jieshugendan' })}
-        tips={intl.formatMessage({ id: 'mt.jieshugendanzhong' })}
+        title={intl.formatMessage({ id: 'mt.daidanshezhi' })}
+        tips={intl.formatMessage({ id: 'common.qingqiuzhong' })}
       />
     </div>
   )

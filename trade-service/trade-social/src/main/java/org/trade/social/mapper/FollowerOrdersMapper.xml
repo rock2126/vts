@@ -39,14 +39,13 @@
 
 
     <select id="listBagOrders" resultType="org.trade.social.vo.detail.FollowerBagOrderVO">
-        select bo.*,s.*  from follow_lead_orders lo
-        left join trade_bag_order bo on bo.id = lo.bag_order_id and lo.trade_account_id = bo.trade_account_id
-        left join follow_follower_orders fo on fo.lead_order_id = lo.id
+        select bo.*,s.*,fo.lead_id,fo.follower_id from follow_follower_orders fo
+        inner join trade_bag_order bo on bo.id = fo.bag_order_id and fo.trade_account_id = bo.trade_account_id
         left join follow_follower f on f.id = fo.follower_id
         left join trade_symbols s on s.symbol = bo.symbol
-        where   bo.status = '10'  and lo.in_out = 'in'
+        where bo.status = '10' and fo.in_out in ('10', 'in')
         <if test="query.leadId != null">
-            and lo.lead_id =  #{query.leadId}
+            and fo.lead_id = #{query.leadId}
         </if>
         <if test="query.followerId != null">
             and fo.follower_id = #{query.followerId}
@@ -72,23 +71,22 @@
     <select id="listProfitSharingDetail" resultType="org.trade.social.vo.detail.ProfitSharingDetailVO">
         select s.*,fo.profit_sharing_time,fo.profit_sharing_amount,a.name as trade_account_name,o.leverage_multiple,o.mode from follow_follower_orders fo
         left join trade_orders o on o.id = fo.trade_orders_id
-        left join trade_account a on fo.id = fo.trade_account_id
+        left join trade_account a on a.id = fo.trade_account_id
         left join trade_symbols s on s.symbol = o.symbol
-         where fo.lead_id = #{leadId} and fo.in_out = 'out'
+         where fo.lead_id = #{leadId} and fo.in_out in ('20', 'out')
          and fo.profit_sharing_time &gt;= #{startTime,jdbcType=TIMESTAMP} and fo.profit_sharing_time &lt;= #{endTime,jdbcType=TIMESTAMP}
     </select>
 
 
 
     <select id="listHistoryOrders" resultType="org.trade.social.vo.detail.FollowerHistoryOrderVO">
-        select bo.*,s.*,lo.lead_id  from follow_lead_orders lo
-        left join trade_bag_order bo on bo.id = lo.bag_order_id and lo.trade_account_id = bo.trade_account_id
-        left join follow_follower_orders fo on fo.lead_order_id = lo.id
+        select bo.*,s.*,fo.lead_id,fo.follower_id from follow_follower_orders fo
+        inner join trade_bag_order bo on bo.id = fo.bag_order_id and fo.trade_account_id = bo.trade_account_id
         left join follow_follower f on f.id = fo.follower_id
         left join trade_symbols s on s.symbol = bo.symbol
-        where lo.in_out = 'out' and  bo.status = '20'
+        where fo.in_out in ('20', 'out') and bo.status = '20'
         <if test="query.leadId != null">
-            and lo.lead_id =  #{query.leadId}
+            and fo.lead_id = #{query.leadId}
         </if>
         <if test="query.followerId != null">
             and fo.follower_id = #{query.followerId}

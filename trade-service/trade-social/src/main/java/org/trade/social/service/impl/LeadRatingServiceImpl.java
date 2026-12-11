@@ -51,20 +51,32 @@ public class LeadRatingServiceImpl extends ServiceImpl<LeadRatingMapper, LeadRat
         qw.eq("lead_id", leadId).orderByDesc("rating_date").last("LIMIT 1");
         LeadRatingEntity entity = getOne(qw);
         if (entity == null) {
-            return new LeadKeyMetricsVO();
+            LeadKeyMetricsVO zero = new LeadKeyMetricsVO();
+            zero.setTotalReturn(BigDecimal.ZERO);
+            zero.setReturnWeek(BigDecimal.ZERO);
+            zero.setReturnMonth(BigDecimal.ZERO);
+            zero.setReturnQuarter(BigDecimal.ZERO);
+            zero.setReturnHalfYear(BigDecimal.ZERO);
+            zero.setReturnYear(BigDecimal.ZERO);
+            zero.setMaxDrawdown(BigDecimal.ZERO);
+            zero.setSharpeRatio(BigDecimal.ZERO);
+            zero.setRecoveryFactor(BigDecimal.ZERO);
+            zero.setVolatility(BigDecimal.ZERO);
+            zero.setWinRate(BigDecimal.ZERO);
+            return zero;
         }
         LeadKeyMetricsVO vo = new LeadKeyMetricsVO();
-        vo.setTotalReturn(entity.getTotalReturn());
-        vo.setReturnWeek(entity.getReturnWeek());
-        vo.setReturnMonth(entity.getReturnMonth());
-        vo.setReturnQuarter(entity.getReturnQuarter());
-        vo.setReturnHalfYear(entity.getReturnHalfYear());
-        vo.setReturnYear(entity.getReturnYear());
-        vo.setMaxDrawdown(entity.getMaxDrawdown());
-        vo.setSharpeRatio(entity.getSharpeRatio());
-        vo.setRecoveryFactor(entity.getRecoveryFactor());
-        vo.setVolatility(entity.getVolatility());
-        vo.setWinRate(entity.getWinRate());
+        vo.setTotalReturn(entity.getTotalReturn() != null ? entity.getTotalReturn() : BigDecimal.ZERO);
+        vo.setReturnWeek(entity.getReturnWeek() != null ? entity.getReturnWeek() : BigDecimal.ZERO);
+        vo.setReturnMonth(entity.getReturnMonth() != null ? entity.getReturnMonth() : BigDecimal.ZERO);
+        vo.setReturnQuarter(entity.getReturnQuarter() != null ? entity.getReturnQuarter() : BigDecimal.ZERO);
+        vo.setReturnHalfYear(entity.getReturnHalfYear() != null ? entity.getReturnHalfYear() : BigDecimal.ZERO);
+        vo.setReturnYear(entity.getReturnYear() != null ? entity.getReturnYear() : BigDecimal.ZERO);
+        vo.setMaxDrawdown(entity.getMaxDrawdown() != null ? entity.getMaxDrawdown() : BigDecimal.ZERO);
+        vo.setSharpeRatio(entity.getSharpeRatio() != null ? entity.getSharpeRatio() : BigDecimal.ZERO);
+        vo.setRecoveryFactor(entity.getRecoveryFactor() != null ? entity.getRecoveryFactor() : BigDecimal.ZERO);
+        vo.setVolatility(entity.getVolatility() != null ? entity.getVolatility() : BigDecimal.ZERO);
+        vo.setWinRate(entity.getWinRate() != null ? entity.getWinRate() : BigDecimal.ZERO);
         return vo;
     }
 

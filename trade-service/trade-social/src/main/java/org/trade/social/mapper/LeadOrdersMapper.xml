@@ -36,7 +36,7 @@
         follow_lead_orders lo
         LEFT JOIN trade_orders tr ON tr.id = lo.trade_orders_id
         LEFT JOIN trade_symbols ts ON ts.symbol = tr.symbol
-        where lo.lead_id = #{leadId,jdbcType=BIGINT} and lo.in_out = 'out'
+        where lo.lead_id = #{leadId,jdbcType=BIGINT} and lo.in_out in ('20', 'out')
         <if test="startTime != null">
             and lo.create_time &gt;= #{startTime,jdbcType=TIMESTAMP}
         </if>
@@ -46,13 +46,13 @@
     </select>
 
     <select id="listBagOrders" resultType="org.trade.social.vo.detail.LeadBagOrderVO">
-        select lo.id as lead_order_d, bo.*,COUNT(DISTINCT fo.follower_id) AS follower_number,s.alias,s.symbol_group_id,s.symbol_conf_id,s.quote_source_code,s.quote_source_symbol,s.classify,s.symbol_decimal,s.img_url ,lo.lead_id,l.account_group_name,l.project_name,ag.group_code from follow_lead_orders lo
+        select lo.id as lead_order_id, bo.*,COUNT(DISTINCT fo.follower_id) AS follower_number,s.alias,s.symbol_group_id,s.symbol_conf_id,s.quote_source_code,s.quote_source_symbol,s.classify,s.symbol_decimal,s.img_url ,lo.lead_id,l.account_group_name,l.project_name,ag.group_code from follow_lead_orders lo
         left join follow_lead l on l.id = lo.lead_id
         left join trade_account_group ag on ag.id = l.account_group_id
         left join trade_bag_order bo on bo.id = lo.bag_order_id and lo.trade_account_id = bo.trade_account_id
         left join follow_follower_orders fo on fo.lead_order_id = lo.id
         left join trade_symbols s on s.symbol = bo.symbol
-        where  bo.status = '10'  and lo.in_out = 'in'
+        where  bo.status = '10'  and lo.in_out in ('10', 'in')
         <if test="query.leadId != null">
             and lo.lead_id =  #{query.leadId,jdbcType=BIGINT}
         </if>
@@ -84,7 +84,7 @@
         left join trade_bag_order bo on bo.id = lo.bag_order_id and lo.trade_account_id = bo.trade_account_id
         left join follow_follower_orders fo on fo.lead_order_id = lo.id
         left join trade_symbols s on s.symbol = bo.symbol
-        where  lo.in_out = 'out' and  bo.status = '20'
+        where  lo.in_out in ('20', 'out') and  bo.status = '20'
         <if test="leadId != null">
             and lo.lead_id =  #{leadId,jdbcType=BIGINT}
         </if>

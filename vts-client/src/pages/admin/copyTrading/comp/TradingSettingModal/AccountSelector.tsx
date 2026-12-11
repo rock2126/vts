@@ -25,30 +25,45 @@ const AccountSelector = ({
 
   const { initialState } = useModel('@@initialState')
 
-  // 過濾只留下相同賬戶組
+  // 过滤只留下相同账户组的真实账户，且排除带单员本人账户
   const accountList = useMemo(
     () =>
       (initialState?.currentUser?.accountList?.filter((item) => !item.isSimulate) || []).filter((item) => {
-        return item.groupName === lead?.groupName
+        if (lead?.groupName && item.groupName !== lead.groupName) return false
+        if (!readonly && lead?.tradeAccountId && String(item.id) === String(lead.tradeAccountId)) return false
+        return true
       }),
-    [initialState, lead?.groupName]
+    [initialState, lead?.groupName, lead?.tradeAccountId, readonly]
   )
 
   const money = Form.useWatch('money', form)
+  const selectedAccountId = Form.useWatch('accountId', form)
 
   useEffect(() => {
-    if (trader) {
-      if (readonly && trader.tradeAccountId) {
-        const item = accountList.find((item) => item.id === trader.tradeAccountId)
-        if (item) {
-          form.setFieldValue('accountGroupId', String(item.accountGroupId))
-          form.setFieldValue('accountId', String(item.id))
-          form.setFieldValue('clientId', String(item.clientId))
-          form.setFieldValue('money', item.money)
-        }
+    if (trader && readonly && trader.tradeAccountId) {
+      const item = accountList.find((item) => String(item.id) === String(trader.tradeAccountId))
+      if (item) {
+        form.setFieldsValue({
+          accountGroupId: String(item.accountGroupId),
+          accountId: String(item.id),
+          clientId: String(item.clientId),
+          money: item.money
+        })
+      }
+      return
+    }
+    if (!readonly && !selectedAccountId && accountList.length > 0) {
+      const firstEnabled = accountList.find((item) => item.status === 'ENABLE' && item.followStatus !== 1)
+      if (firstEnabled) {
+        form.setFieldsValue({
+          accountGroupId: String(firstEnabled.accountGroupId),
+          accountId: String(firstEnabled.id),
+          clientId: String(firstEnabled.clientId),
+          money: firstEnabled.money
+        })
       }
     }
-  }, [form, trader, accountList, readonly])
+  }, [form, trader, accountList, readonly, selectedAccountId])
 
   return (
     <>
@@ -137,9 +152,9 @@ const AccountSelector = ({
           placeholder={`${intl.formatMessage({ id: 'common.qingxuanze' })}${intl.formatMessage({ id: 'mt.gendanzhanghu' })}`}
           options={accountList.map((item) => ({
             ...item,
-            value: item.id,
+            value: String(item.id),
             label: `${item.name} #${item?.id}`,
-            disabled: item?.followStatus === 1
+            disabled: !readonly && (item?.followStatus === 1 || item?.status !== 'ENABLE')
           }))}
         />
       </div>

@@ -58,8 +58,9 @@ public class TradeAccountEarningServiceImpl extends ServiceImpl<TradeAccountEarn
 	public List<EarningRateVO> list(Long accountId, LocalDateTime startTime, LocalDateTime endTime) {
 		QueryWrapper<TradeAccountEarningEntity> queryWrapper = new QueryWrapper<>();
 		queryWrapper.eq("trade_account_id", accountId);
-		queryWrapper.le(startTime != null, "date", startTime.toLocalDate());
-		queryWrapper.ge(endTime != null, "date", endTime.toLocalDate());
+		queryWrapper.ge(startTime != null, "date", startTime.toLocalDate());
+		queryWrapper.le(endTime != null, "date", endTime.toLocalDate());
+		queryWrapper.orderByAsc("date");
 		List<TradeAccountEarningEntity> tradeAccountEarningEntities = list(queryWrapper);
 		if (CollectionUtils.isEmpty(tradeAccountEarningEntities)) {
 			return Collections.emptyList();

@@ -8,6 +8,7 @@ import ProFormDigit from '@/components/Admin/Form/ProFormDigit'
 import ProFormText from '@/components/Admin/Form/ProFormText'
 // import Dropdown from '@/components/Base/Dropdown'
 import Iconfont from '@/components/Base/Iconfont'
+import StoredImage from '@/components/Base/StoredImage'
 import {
   DEFAULT_ASSET_REQUIREMENT,
   DEFAULT_ASSET_SCALE,
@@ -17,9 +18,17 @@ import {
 } from '@/constants'
 import { tradeSocialSymbolAudit } from '@/services/api/tradeSocial/project'
 import { formatNum } from '@/utils'
+import { storedImageSource } from '@/utils/imageUpload'
 import { message } from '@/utils/message'
 
 import ConfirmModal from './ConfirmModal'
+
+const positiveOrDefault = (val: any, fallback: number, allowZero = false) => {
+  const num = Number(val)
+  if (val === null || val === undefined || val === '' || Number.isNaN(num)) return fallback
+  if (allowZero ? num < 0 : num <= 0) return fallback
+  return num
+}
 
 type IProps = {
   style?: React.CSSProperties
@@ -36,56 +45,89 @@ export default forwardRef(({ style, onFieldsChange, onValuesChange, initialValue
   const [form] = Form.useForm()
 
   const img = useMemo(() => initialValues?.imageUrl || DEFAULT_AVATAR, [initialValues?.imageUrl])
+  const proofList = useMemo(
+    () =>
+      String(initialValues?.contractProof || '')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
+    [initialValues?.contractProof]
+  )
+  const [resolvedProofUrls, setResolvedProofUrls] = useState<string[]>([])
+  const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
-    console.log('initialValues', initialValues)
-  }, [initialValues])
+    const controller = new AbortController()
+    const createdBlobUrls: string[] = []
+    if (!proofList.length) {
+      setResolvedProofUrls([])
+      return () => controller.abort()
+    }
+    Promise.all(
+      proofList.map((raw) =>
+        storedImageSource(raw, controller.signal)
+          .then((resolved) => {
+            if (resolved.startsWith('blob:') && resolved !== raw) createdBlobUrls.push(resolved)
+            return resolved
+          })
+          .catch(() => raw)
+      )
+    ).then((urls) => {
+      if (!controller.signal.aborted) {
+        setResolvedProofUrls(urls)
+      }
+    })
+    return () => {
+      controller.abort()
+      createdBlobUrls.forEach((u) => URL.revokeObjectURL(u))
+    }
+  }, [proofList])
 
   useImperativeHandle(ref, () => {
     return form
   })
 
-  // 动态回显表单项值，不能通过initialValues回显
+  // 动态回显表单项值，过滤 BladeX 后端可能返回的 -1 哨兵值
   useEffect(() => {
-    const { id, password, ...userInfo } = initialValues?.userInfo || {}
     form.setFieldsValue({
       /** 跟隨人數 */
-      maxSupportCountLimit: initialValues?.maxSupportCountLimit || DEFAULT_FOLLOWER_NUMBER,
+      maxSupportCountLimit: positiveOrDefault(initialValues?.maxSupportCountLimit, DEFAULT_FOLLOWER_NUMBER),
       /** 资产要求限制 */
-      assetRequirementLimit: initialValues?.assetRequirementLimit || DEFAULT_ASSET_REQUIREMENT,
+      assetRequirementLimit: positiveOrDefault(initialValues?.assetRequirementLimit, DEFAULT_ASSET_REQUIREMENT, true),
       /** 资产规模限制 */
-      assetScaleLimit: initialValues?.assetScaleLimit || DEFAULT_ASSET_SCALE,
+      assetScaleLimit: positiveOrDefault(initialValues?.assetScaleLimit, DEFAULT_ASSET_SCALE),
       /** 利润分成比例限制 */
-      profitSharingRatioLimit: initialValues?.profitSharingRatioLimit || DEFAULT_PROFIT_SHARING_RATIO,
+      profitSharingRatioLimit: positiveOrDefault(initialValues?.profitSharingRatioLimit, DEFAULT_PROFIT_SHARING_RATIO, true),
       /** 審核原因 */
       auditReason: initialValues?.auditReason || '',
       /** 审核状态 */
-      auditStatus: initialValues?.auditStatus || 0,
+      auditStatus: initialValues?.auditStatus ?? 0,
       leadId: initialValues?.leadId
     })
-  }, [initialValues])
+  }, [initialValues, form])
 
   const onFinish = async (values: any) => {
-    console.log('onFinish', values)
-
-    tradeSocialSymbolAudit(values)
-      .then((res) => {
-        // form.setFieldsValue(formDefault) // 重置
-        if (res.success) {
-          message.info(getIntl().formatMessage({ id: 'common.opSuccess' }))
-        }
-      })
-      .catch((error) => {
-        message.info(getIntl().formatMessage({ id: 'common.opFailed' }))
-      })
+    setSubmitting(true)
+    try {
+      const res = await tradeSocialSymbolAudit(values)
+      if (res?.success) {
+        message.info(getIntl().formatMessage({ id: 'common.opSuccess' }))
+        close?.()
+        return true
+      }
+      message.info(res?.msg || getIntl().formatMessage({ id: 'common.opFailed' }))
+    } catch (error: any) {
+      message.info(error?.message || getIntl().formatMessage({ id: 'common.opFailed' }))
+    } finally {
+      setSubmitting(false)
+    }
+    return false
   }
 
   const handleMenuClick: MenuProps['onClick'] = (e) => {
     form.setFieldValue('auditReason', intl.formatMessage({ id: e.key }))
     form.setFieldValue('auditStatus', 2)
-
     form.submit()
-    close?.()
   }
 
   const btn2ClassName = useEmotionCss(() => ({
@@ -130,20 +172,21 @@ export default forwardRef(({ style, onFieldsChange, onValuesChange, initialValue
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-x-[50px]">
             <div>
-              <Image.PreviewGroup
-                preview={{
-                  onChange: (current, prev) => console.log(`current index: ${current}, prev index: ${prev}`)
-                }}
-              >
-                <Image src={img} width={66} height={66} className="border-gray-150 border rounded-full" />
-              </Image.PreviewGroup>
+              <StoredImage
+                src={img}
+                fallback={DEFAULT_AVATAR}
+                preview
+                width={66}
+                height={66}
+                className="border-gray-150 border rounded-full object-cover"
+              />
             </div>
             <div className="w-full grid grid-cols-4 gap-x-7">
               <div className="flex flex-col items-center">
                 <ProFormDigit
                   name="maxSupportCountLimit"
                   required
-                  fieldProps={{ size: 'middle', controls: false, style: { height: 32 } }}
+                  fieldProps={{ size: 'middle', controls: false, min: 1, precision: 0, style: { height: 32 } }}
                   width={100}
                   placeholder={intl.formatMessage({ id: 'mt.shuru' })}
                 />
@@ -155,7 +198,7 @@ export default forwardRef(({ style, onFieldsChange, onValuesChange, initialValue
                 <ProFormDigit
                   name="assetRequirementLimit"
                   required
-                  fieldProps={{ size: 'middle', controls: false, style: { height: 32 } }}
+                  fieldProps={{ size: 'middle', controls: false, min: 0, precision: 0, style: { height: 32 } }}
                   width={100}
                   placeholder={intl.formatMessage({ id: 'mt.shuru' })}
                 />
@@ -167,7 +210,7 @@ export default forwardRef(({ style, onFieldsChange, onValuesChange, initialValue
                 <ProFormDigit
                   name="assetScaleLimit"
                   required
-                  fieldProps={{ size: 'middle', controls: false, style: { height: 32 } }}
+                  fieldProps={{ size: 'middle', controls: false, min: 1, precision: 0, style: { height: 32 } }}
                   width={100}
                   placeholder={intl.formatMessage({ id: 'mt.shuru' })}
                 />
@@ -182,6 +225,8 @@ export default forwardRef(({ style, onFieldsChange, onValuesChange, initialValue
                   fieldProps={{
                     size: 'middle',
                     controls: false,
+                    min: 0,
+                    max: 100,
                     style: { height: 32 },
                     precision: 2,
                     suffix: '%',
@@ -209,12 +254,14 @@ export default forwardRef(({ style, onFieldsChange, onValuesChange, initialValue
                 onConfirm={() => {
                   form.setFieldValue('auditReason', intl.formatMessage({ id: 'mt.shenhetongguo' }))
                   form.setFieldValue('auditStatus', 1)
-
                   form.submit()
-                  close?.()
                 }}
               >
-                <Button type="primary" className="!text-white !bg-green-700 !w-[150px] !h-10 !border-none group-hover:!text-white">
+                <Button
+                  type="primary"
+                  loading={submitting}
+                  className="!text-white !bg-green-700 !w-[150px] !h-10 !border-none group-hover:!text-white"
+                >
                   <span className=" w-full indent-4 text-start">
                     <FormattedMessage id="mt.shenhetongguo" />
                   </span>
@@ -267,33 +314,30 @@ export default forwardRef(({ style, onFieldsChange, onValuesChange, initialValue
           <div className="text-secondary text-sm mb-1">
             <FormattedMessage id="mt.mingcheng" />
           </div>
-          <div className="text-primary text-base font-semibold">{initialValues?.projectName || 'Aaron Almaraz'}</div>
+          <div className="text-primary text-base font-semibold">{initialValues?.projectName || '--'}</div>
         </div>
         <div className="mb-6">
           <div className="text-secondary text-sm mb-1">
             <FormattedMessage id="mt.jianjie" />
           </div>
-          <div className="text-primary text-base font-medium leading-6">
-            {initialValues?.projectDesc ||
-              'Jennifer Reid Aaron Almaraz Jennifer Reid Aaron AlmarazJennifer Reid Aaron AlmarazJennifer Reid Aaron AlmarazJennifer Reid Aaron Almaraz'}
-          </div>
+          <div className="text-primary text-base font-medium leading-6">{initialValues?.projectDesc || '--'}</div>
         </div>
 
-        {initialValues?.contractProof && (
+        {proofList.length > 0 && (
           <div className="mb-6">
-            <div className="text-secondary text-sm mb-1">
+            <div className="text-secondary text-sm mb-2">
               <FormattedMessage id="mt.heyuejiaoyizhengming" />
             </div>
-            <div className="text-primary text-base font-medium leading-6">
-              {/* 用逗号分割字符串 */}
-
-              <Image.PreviewGroup
-                preview={{
-                  onChange: (current, prev) => console.log(`current index: ${current}, prev index: ${prev}`)
-                }}
-              >
-                {initialValues.contractProof.split(',').map((item: string, index: number) => (
-                  <Image key={item} src={item} width={66} height={66} className="border-gray-150 border " />
+            <div className="flex flex-wrap gap-3">
+              <Image.PreviewGroup>
+                {resolvedProofUrls.map((url, index) => (
+                  <Image
+                    key={`${proofList[index] || index}`}
+                    src={url}
+                    width={84}
+                    height={84}
+                    className="border-gray-150 border rounded-lg object-cover"
+                  />
                 ))}
               </Image.PreviewGroup>
             </div>
@@ -323,7 +367,6 @@ export default forwardRef(({ style, onFieldsChange, onValuesChange, initialValue
             form.setFieldValue('auditStatus', 2)
             form.submit()
             setModalConfirm(false)
-            close?.()
           }}
         ></ConfirmModal>
       </ProForm>

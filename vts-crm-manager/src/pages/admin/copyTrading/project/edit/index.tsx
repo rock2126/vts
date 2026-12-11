@@ -69,6 +69,21 @@ export default function AddAndEdit() {
         })
   }, [id])
 
+  const fetchLeadInfo = () => {
+    if (!id) return
+    tradeSocialLeadInfo({
+      leadId: String(id)
+    })
+      .then((res) => {
+        if (res.success) {
+          setLeadInfo(res.data)
+        }
+      })
+      .catch(() => {
+        message.info(intl.formatMessage({ id: 'mt.qingqiushibai' }))
+      })
+  }
+
   const tabList = [
     {
       label: intl.formatMessage({ id: 'mt.gailan' }),
@@ -77,6 +92,8 @@ export default function AddAndEdit() {
       component: Overview,
       ref: useRef(),
       props: {
+        leadInfo,
+        onRefreshLead: fetchLeadInfo,
         children: selector
       }
     },
@@ -154,17 +171,7 @@ export default function AddAndEdit() {
   )
 
   useEffect(() => {
-    tradeSocialLeadInfo({
-      leadId: String(id)
-    })
-      .then((res) => {
-        if (res.success) {
-          setLeadInfo(res.data)
-        }
-      })
-      .catch(() => {
-        message.info(intl.formatMessage({ id: 'mt.qingqiushibai' }))
-      })
+    fetchLeadInfo()
   }, [id])
 
   return (

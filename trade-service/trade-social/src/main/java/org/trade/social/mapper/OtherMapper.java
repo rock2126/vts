@@ -19,6 +19,7 @@ package org.trade.social.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 import org.trade.core.entity.AccountGroupEntity;
+import org.trade.core.entity.BagOrderEntity;
 import org.trade.core.entity.OrdersEntity;
 
 import java.util.List;
@@ -38,4 +39,6 @@ public interface OtherMapper extends BaseMapper {
 
 
 	OrdersEntity getByOrderId(Long id);
+
+	BagOrderEntity getBagOrderById(@Param("id") Long id);
 }
