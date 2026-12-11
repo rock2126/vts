@@ -1,7 +1,7 @@
 import { DownOutlined, LogoutOutlined, TeamOutlined } from '@ant-design/icons'
 import { useEmotionCss } from '@ant-design/use-emotion-css'
 import { FormattedMessage, history, useModel } from '@umijs/max'
-import { Spin, Tooltip } from 'antd'
+import { Spin } from 'antd'
 import { stringify } from 'querystring'
 import type { MenuInfo } from 'rc-menu/lib/interface'
 import React, { useCallback, useEffect, useState } from 'react'
@@ -30,12 +30,10 @@ export const AvatarName = () => {
   const rawRole = (currentUser as any)?.role_name || (currentUser as any)?.roleName
   const displayRole = rawRole ? rawRole.split(',')[0] : undefined
   return (
-    <Tooltip title={[displayName, displayRole].filter(Boolean).join(' · ')}>
-      <span className="crm-account-name">
-        <span className="crm-account-username">{displayName}</span>
-        {displayRole && <span className="crm-account-role">{displayRole}</span>}
-      </span>
-    </Tooltip>
+    <span className="crm-account-name">
+      <span className="crm-account-username">{displayName}</span>
+      {displayRole && <span className="crm-account-role">{displayRole}</span>}
+    </span>
   )
 }
 
@@ -152,7 +150,10 @@ export const AvatarDropdown: React.FC<GlobalHeaderRightProps> = ({ menu, childre
                   </div>
                 ) : (
                   <div>
-                    <span className="text-weak bg-gray-50 rounded-[2px] text-xs font-pf-bold px-[3px] py-[2px]">
+                    <span
+                      className="text-weak rounded-[4px] text-xs font-pf-bold px-[6px] py-[2px]"
+                      style={{ background: 'var(--crm-surface-subtle)', border: '1px solid var(--crm-border)' }}
+                    >
                       <FormattedMessage id="mt.weiqiyong" />
                     </span>
                   </div>

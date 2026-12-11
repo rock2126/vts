@@ -1,6 +1,6 @@
 import { GlobalOutlined } from '@ant-design/icons'
 import { getAllLocales, useIntl } from '@umijs/max'
-import { Button, Dropdown, Tooltip } from 'antd'
+import { Button, Dropdown } from 'antd'
 import { observer } from 'mobx-react'
 
 import { ILanguage, LanguageMap } from '@/constants/enum'
@@ -60,16 +60,14 @@ function HeaderActions() {
   return (
     <div className="crm-header-actions">
       <span className="crm-timezone">{global.timeZone || 'GMT+8'}</span>
-      <Tooltip title={themeTooltip} placement="bottom">
-        <Button
-          type="text"
-          shape="circle"
-          className="crm-header-icon-btn crm-theme-toggle"
-          icon={isDark ? <SunIcon /> : <MoonIcon />}
-          aria-label={themeTooltip}
-          onClick={() => setTheme(isDark ? 'light' : 'dark')}
-        />
-      </Tooltip>
+      <Button
+        type="text"
+        shape="circle"
+        className="crm-header-icon-btn crm-theme-toggle"
+        icon={isDark ? <SunIcon /> : <MoonIcon />}
+        aria-label={themeTooltip}
+        onClick={() => setTheme(isDark ? 'light' : 'dark')}
+      />
       {!getEnv().HIDE_SWITCH_LANGUAGE && (
         <Dropdown
           menu={{
