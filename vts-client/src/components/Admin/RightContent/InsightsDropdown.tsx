@@ -1,5 +1,5 @@
 import { useIntl, useLocation } from '@umijs/max'
-import { Dropdown } from 'antd'
+import { Dropdown, Tooltip } from 'antd'
 import React, { useMemo, useState } from 'react'
 
 import { HeaderTheme } from '@/components/Admin/Header/types'
@@ -16,6 +16,10 @@ interface InsightMenuItem {
   icon: React.ReactNode
 }
 
+/**
+ * Icon-only top header trigger for Insights (Trading Signals / News / Economic Calendar),
+ * matching the visual weight, size (36x36 / 20px icon), and hover behavior of sibling header icons.
+ */
 export default function InsightsDropdown({ theme = 'black' }: InsightsDropdownProps) {
   const intl = useIntl()
   const { pathname } = useLocation()
@@ -89,6 +93,8 @@ export default function InsightsDropdown({ theme = 'black' }: InsightsDropdownPr
     [items, activeItem, intl]
   )
 
+  const title = intl.formatMessage({ id: 'insights.menu.title' })
+
   return (
     <Dropdown
       menu={{
@@ -96,40 +102,37 @@ export default function InsightsDropdown({ theme = 'black' }: InsightsDropdownPr
         selectedKeys: activeItem ? [activeItem.key] : []
       }}
       trigger={['hover', 'click']}
-      placement="bottomLeft"
+      placement="bottom"
       open={open}
       onOpenChange={setOpen}
     >
-      <button
-        type="button"
-        className="flex items-center gap-1.5 h-9 px-3 rounded-lg border-0 cursor-pointer transition-colors"
-        style={{
-          background: activeItem ? (isLightText ? 'rgba(255, 255, 255, 0.12)' : 'rgba(15, 23, 42, 0.06)') : 'transparent',
-          color: isLightText ? '#f8fafc' : '#111827',
-          fontSize: 14,
-          fontWeight: activeItem ? 600 : 500
-        }}
-      >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-          <path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5Z" />
-          <path d="M8 9h8M8 13h5M8 17h3" strokeLinecap="round" />
-        </svg>
-        <span>{intl.formatMessage({ id: 'insights.menu.title' })}</span>
-        <svg
-          width="13"
-          height="13"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
+      <Tooltip title={open ? '' : title} placement="bottom">
+        <button
+          type="button"
+          aria-label={title}
+          className="w-9 h-9 rounded-lg border-0 flex items-center justify-center cursor-pointer transition-colors hover:bg-[#fbfbfb] dark:hover:bg-[#222222]"
           style={{
-            transform: open ? 'rotate(180deg)' : 'rotate(0deg)',
-            transition: 'transform 0.16s ease'
+            background: activeItem ? (isLightText ? '#222222' : '#f3f4f6') : 'transparent',
+            color: isLightText ? '#ffffff' : '#111827'
           }}
         >
-          <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
+          <svg
+            width="21"
+            height="21"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <rect x="3.5" y="4" width="17" height="16" rx="2.5" />
+            <path d="M8 9h8" />
+            <path d="M8 13h5" />
+            <path d="M8 17h3" />
+          </svg>
+        </button>
+      </Tooltip>
     </Dropdown>
   )
 }

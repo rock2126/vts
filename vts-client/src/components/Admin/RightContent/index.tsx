@@ -96,8 +96,6 @@ export const HeaderRightContent = observer(({ isAdmin, isTrade, theme = 'black' 
   return (
     <div className="flex items-center">
       <div className="flex items-center md:gap-x-[26px] sm:gap-x-3 gap-x-2">
-        {/* 顶部洞见下拉菜单（交易信号 / 新闻 / 财经日历） */}
-        <InsightsDropdown theme={theme} />
         {/* 交易页面账户信息下拉dropdown */}
         {isTradePage && <TradeAccountDropdown theme={theme} />}
         {/* 个人中心账户信息下拉dropdown */}
@@ -106,6 +104,8 @@ export const HeaderRightContent = observer(({ isAdmin, isTrade, theme = 'black' 
         <SwitchTheme isTrade={isTrade} />
         {/* 语言切换 */}
         {!env.HIDE_SWITCH_LANGUAGE && <SwitchLanguage isAdmin={isAdmin} theme={theme} isTrade={isTrade} />}
+        {/* 顶部洞见图标菜单（交易信号 / 新闻 / 经济日历） */}
+        <InsightsDropdown theme={theme} />
         {/* 消息管理 */}
         <Message theme={theme} />
         <Tooltip title={<FormattedMessage id="mt.zaixiankefu" />} placement="bottom">
