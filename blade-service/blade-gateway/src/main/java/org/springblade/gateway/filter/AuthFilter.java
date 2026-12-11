@@ -88,7 +88,7 @@ public class AuthFilter implements GlobalFilter, Ordered {
 			return unAuth(resp, "请求未授权");
 		}
 		//判断 Token 状态
-		if (jwtProperties.getState()) {
+		if (jwtProperties != null && jwtProperties.getState()) {
 			String tenantId = String.valueOf(claims.get(TokenConstant.TENANT_ID));
 			String clientId = String.valueOf(claims.get(TokenConstant.CLIENT_ID));
 			String userId = String.valueOf(claims.get(TokenConstant.USER_ID));
@@ -97,7 +97,28 @@ public class AuthFilter implements GlobalFilter, Ordered {
 				return unAuth(resp, "令牌已失效");
 			}
 		}
+		// 强制校验 2FA 状态：未完成 Google Authenticator 二次验证的令牌仅允许访问验码与登出接口
+		String jti = claims.getId();
+		if (isPendingTwoFactor(jti) && !isAllowedDuringTwoFactor(path) && !isAllowedDuringTwoFactor(originalRequestUrl)) {
+			return unAuth(resp, "请先完成 Google Authenticator 二次验证");
+		}
 		return chain.filter(exchange);
+	}
+
+	protected boolean isPendingTwoFactor(String jti) {
+		if (StringUtils.isBlank(jti) || JwtUtil.getRedisTemplate() == null) {
+			return false;
+		}
+		return Boolean.TRUE.equals(JwtUtil.getRedisTemplate().hasKey("blade:token:2fa:pending:" + jti));
+	}
+
+	protected boolean isAllowedDuringTwoFactor(String path) {
+		if (StringUtils.isBlank(path)) {
+			return false;
+		}
+		return antPathMatcher.match("/**/crmApi/manager/checkGoogleCode", path)
+			|| antPathMatcher.match("/**/crmApi/manager/isBind", path)
+			|| antPathMatcher.match("/**/oauth/logout", path);
 	}
 
 	private boolean isSkip(String path) {

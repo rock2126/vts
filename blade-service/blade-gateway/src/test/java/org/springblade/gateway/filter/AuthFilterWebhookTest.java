@@ -35,6 +35,18 @@ class AuthFilterWebhookTest {
         assertEquals(HttpStatus.UNAUTHORIZED, admin.getResponse().getStatusCode());
     }
 
+    @Test void pendingTwoFactorAllowlistOnlyPermitsVerifyBindCheckAndLogout() {
+        var filter = new AuthFilter(new AuthProperties(), new ObjectMapper(), null, null);
+        assertTrue(filter.isAllowedDuringTwoFactor("/trade-crm/crmApi/manager/checkGoogleCode"));
+        assertTrue(filter.isAllowedDuringTwoFactor("/crmApi/manager/checkGoogleCode"));
+        assertTrue(filter.isAllowedDuringTwoFactor("/trade-crm/crmApi/manager/isBind"));
+        assertTrue(filter.isAllowedDuringTwoFactor("/blade-auth/oauth/logout"));
+        assertFalse(filter.isAllowedDuringTwoFactor("/blade-system/user/info"));
+        assertFalse(filter.isAllowedDuringTwoFactor("/blade-system/menu/routes"));
+        assertFalse(filter.isAllowedDuringTwoFactor("/trade-crm/crmApi/manager/resetMchGoogle"));
+        assertFalse(filter.isAllowedDuringTwoFactor("/trade-crm/crmApi/client/page"));
+    }
+
     private MockServerWebExchange exchange(String path) {
         var exchange = MockServerWebExchange.from(MockServerHttpRequest.post("http://localhost" + path).build());
         exchange.getAttributes().put(ServerWebExchangeUtils.GATEWAY_ORIGINAL_REQUEST_URL_ATTR,

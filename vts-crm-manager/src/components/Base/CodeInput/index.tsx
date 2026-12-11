@@ -21,7 +21,7 @@ export default function CodeInput({ onChange, form, name = 'validateCode', ...re
         }
       },
       '.ant-input-outlined:hover': {
-        borderColor: '#110E23 !important'
+        borderColor: `${token.colorPrimary} !important`
       }
     }
   })

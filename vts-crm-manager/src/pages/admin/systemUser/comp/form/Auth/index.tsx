@@ -1,5 +1,5 @@
 import { CopyOutlined } from '@ant-design/icons'
-import { FormattedMessage, useIntl } from '@umijs/max'
+import { FormattedMessage, useIntl, useModel } from '@umijs/max'
 import { Form, Popconfirm, Spin } from 'antd'
 import { QRCodeCanvas } from 'qrcode.react'
 import { forwardRef, useEffect, useImperativeHandle, useState } from 'react'
@@ -18,24 +18,20 @@ type IProps = {
 
 export default forwardRef(({ style, onFieldsChange, onValuesChange, initialValues }: IProps, ref) => {
   const intl = useIntl()
+  const { initialState } = useModel('@@initialState')
   const [formData, setFormData] = useState<any>({})
   const [form] = Form.useForm()
   const [code, setCode] = useState('')
   const id = initialValues?.id
   const isAdd = !id
   const userId = initialValues?.userId as string
+  const isSelf = !userId || String(userId) === String(initialState?.currentUser?.user_id || '')
 
-  const {
-    onSubmit,
-    onVerifyGoogleScret,
-    onCheckUserAuth,
-    onRefreshScret,
-    scretInfo,
-    isBindGoogleAuth,
-    setIsBindGoogleAuth,
-    loading,
-    error
-  } = useAuthenticator({ userId, code })
+  const { onSubmit, onCheckUserAuth, scretInfo, isBindGoogleAuth, loading, submitting, error } = useAuthenticator({
+    userId,
+    code,
+    requireUnbindCode: isSelf
+  })
 
   useImperativeHandle(ref, () => {
     return form
@@ -98,40 +94,58 @@ export default forwardRef(({ style, onFieldsChange, onValuesChange, initialValue
                 </div>
               </>
             )}
-            <div className="flex items-end justify-between">
+            <div className="flex items-end justify-between gap-6">
               {!isBindGoogleAuth && scretInfo?.qrCode && (
-                <QRCodeCanvas
-                  value={scretInfo?.qrCode as string}
-                  size={142}
-                  fgColor="#000000"
-                  bgColor="#ffffff"
-                  level="L"
-                  // imageSettings={{
-                  //   src: '/img/saomiao.svg',
-                  //   height: 35, // 设置 logo 大小
-                  //   width: 35,
-                  //   excavate: true // 设置是否挖空二维码的中间部分
-                  // }}
-                />
+                <div
+                  style={{
+                    background: '#ffffff',
+                    padding: 10,
+                    borderRadius: 12,
+                    border: '1px solid var(--crm-border)',
+                    lineHeight: 0
+                  }}
+                >
+                  <QRCodeCanvas value={scretInfo.qrCode} size={142} fgColor="#000000" bgColor="#ffffff" level="M" includeMargin />
+                </div>
               )}
               <div>
-                {
-                  // 输入验证码进行绑定谷歌验证码
-                  !isBindGoogleAuth && (
-                    <div className="my-6 flex items-center justify-center">
-                      <CodeInput onChange={handleChangeCode} status={error ? 'error' : ''} />
-                    </div>
-                  )
-                }
+                {(!isBindGoogleAuth || isSelf) && (
+                  <div className="my-6 flex items-center justify-center">
+                    <CodeInput value={code} onChange={handleChangeCode} status={error ? 'error' : ''} />
+                  </div>
+                )}
 
                 {isBindGoogleAuth ? (
-                  <Popconfirm title={intl.formatMessage({ id: 'mt.querenjiechubangdingma' })} onConfirm={onSubmit}>
-                    <Button block style={{ height: 42, fontWeight: 500, fontSize: 18 }}>
+                  <Popconfirm
+                    title={intl.formatMessage({ id: 'mt.querenjiechubangdingma' })}
+                    onConfirm={async () => {
+                      const ok = await onSubmit()
+                      if (ok) setCode('')
+                    }}
+                  >
+                    <Button
+                      danger
+                      type="primary"
+                      block
+                      loading={submitting}
+                      disabled={isSelf && code.trim().length < 6}
+                      style={{ height: 40, fontWeight: 600, fontSize: 15 }}
+                    >
                       <FormattedMessage id="mt.jiechubangding" />
                     </Button>
                   </Popconfirm>
                 ) : (
-                  <Button block style={{ height: 42, fontWeight: 500, fontSize: 18 }} onClick={onSubmit}>
+                  <Button
+                    type="primary"
+                    block
+                    loading={submitting}
+                    disabled={code.trim().length < 6}
+                    style={{ height: 40, fontWeight: 600, fontSize: 15 }}
+                    onClick={async () => {
+                      const ok = await onSubmit()
+                      if (ok) setCode('')
+                    }}
+                  >
                     <FormattedMessage id="mt.bangdinggugeyanzhengma" />
                   </Button>
                 )}

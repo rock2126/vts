@@ -2,34 +2,32 @@ package org.trade.crm.util;
 
 import cn.hutool.core.codec.Base32;
 import lombok.extern.slf4j.Slf4j;
-import org.jasypt.contrib.org.apache.commons.codec_1_3.binary.Base64;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 
 /**
- * 谷歌验证器
+ * 谷歌验证器 (RFC 6238 TOTP)
  */
 @Component
 @Slf4j
 public class GoogleAuthenticatorUtils {
 
-
 	public static final int SECRET_SIZE = 10;
 
-	// 解密
-	public static final String SEED = "g8GjEvTbW5oVSV7avLBdwIHqGlUYNzKFI7izOF8GwLDVKs2m0QN7vxRs2im5MDaNCWGmcD2rvcZx";
+	public static final String ISSUER = "LEX";
 
-	// 算法
-	public static final String RANDOM_NUMBER_ALGORITHM = "SHA1PRNG";
+	public static final String MANGE_FORMAT = "otpauth://totp/" + ISSUER + ":%s?secret=%s&issuer=" + ISSUER;
 
-	public static  final String MANGE_FORMAT = "otpauth://totp/%s?secret=%s";
+	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
-	// default 3 - max 17  最多可偏移的时间
+	// 允许前后各偏移 1 个 30s 时间窗口（共 ±30s 容错）
 	int window_size = 1;
 
 	public void setWindowSize(int s) {
@@ -39,44 +37,41 @@ public class GoogleAuthenticatorUtils {
 	}
 
 	/**
-	 * 身份验证代码
-	 * @param savedSecret
-	 * @param codes
-	 * @return
+	 * 校验 6 位动态验证码
+	 *
+	 * @param codes       用户输入的 6 位数字验证码
+	 * @param savedSecret Base32 密钥
+	 * @return 是否验证通过
 	 */
-	public static Boolean authcode(String codes,String savedSecret) {
-		long code = Long.parseLong(codes);
+	public static Boolean authcode(String codes, String savedSecret) {
+		if (codes == null || savedSecret == null || savedSecret.trim().isEmpty()) {
+			return false;
+		}
+		String trimmed = codes.trim();
+		if (!trimmed.matches("^\\d{6}$")) {
+			return false;
+		}
+		long code = Long.parseLong(trimmed);
 		long t = System.currentTimeMillis();
 		GoogleAuthenticatorUtils ga = new GoogleAuthenticatorUtils();
-		ga.setWindowSize(1); // should give 5 * 30 seconds of grace...
-		boolean r = ga.check_code(savedSecret, code, t);
-		return r;
+		ga.setWindowSize(1);
+		return ga.check_code(savedSecret.trim(), code, t);
 	}
-
 
 	/**
-	 * 生成密钥
+	 * 使用系统加密安全随机源生成 Base32 密钥
 	 *
-	 * @return
+	 * @return 16 位 Base32 密钥
 	 */
 	public static String generateSecretKey() {
-		SecureRandom sr = null;
-		try {
-			sr = SecureRandom.getInstance(RANDOM_NUMBER_ALGORITHM);
-			sr.setSeed(Base64.decodeBase64(SEED.getBytes()));
-			byte[] buffer = sr.generateSeed(SECRET_SIZE);
-			Base32 codec = new Base32();
-			byte[] bEncodedKey = Base32.encode(buffer).getBytes();
-			String encodedKey = new String(bEncodedKey);
-			return encodedKey;
-		} catch (NoSuchAlgorithmException e) {
-		}
-		return null;
+		byte[] buffer = new byte[SECRET_SIZE];
+		SECURE_RANDOM.nextBytes(buffer);
+		return Base32.encode(buffer);
 	}
 
-
-	public static String getQRBarcodeURL(String format,String client, String secret) {
-		return String.format(format, client, secret);
+	public static String getQRBarcodeURL(String format, String client, String secret) {
+		String safeClient = URLEncoder.encode(client == null ? "user" : client, StandardCharsets.UTF_8);
+		return String.format(format, safeClient, secret);
 	}
 
 	/**

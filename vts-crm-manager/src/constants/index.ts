@@ -17,6 +17,7 @@ export const KEY_HOME_PAGE = NAMESPACE + '_' + 'home_path_v6'
 
 // 本地存储-用户信息-键
 export const KEY_TOKEN = NAMESPACE + '_' + 'token'
+export const KEY_PENDING_2FA = NAMESPACE + '_' + 'pending_2fa'
 export const KEY_USER_INFO = NAMESPACE + '_' + 'userInfo'
 export const KEY_PARAMS = NAMESPACE + '_' + 'params'
 export const KEY_PWD = NAMESPACE + '_' + 'pwd'

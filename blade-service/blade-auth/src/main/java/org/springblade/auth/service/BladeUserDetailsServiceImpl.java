@@ -241,7 +241,7 @@ public class BladeUserDetailsServiceImpl implements UserDetailsService {
 			}
 			return new BladeUserDetails(user.getId(),
 				user.getTenantId(), StringPool.EMPTY, user.getName(), user.getRealName(), user.getDeptId(), user.getPostId(), user.getRoleId(), Func.join(userInfo.getRoles()), Func.toStr(user.getAvatar(), TokenUtil.DEFAULT_AVATAR),
-				username, AuthConstant.ENCRYPT + user.getPassword(), Kv.create().setAll(userInfo.getDetail()).set("imPrincipal", "user"), true, true, true, true,
+				username, AuthConstant.ENCRYPT + user.getPassword(), Kv.create().setAll(userInfo.getDetail()).set("imPrincipal", "user").set("googleStatus", user.getGoogleStatus()), true, true, true, true,
 				AuthorityUtils.commaSeparatedStringToAuthorityList(Func.join(result.getData().getRoles())));
 		} else {
 			throw new UsernameNotFoundException(result.getMsg());

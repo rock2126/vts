@@ -19,12 +19,20 @@ package org.trade.crm.service.impl;
 import cn.hutool.crypto.symmetric.AES;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.lang.Assert;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springblade.common.constant.RedisLockConstant;
 import org.springblade.common.utils.I18nUtil;
+import org.springblade.core.jwt.JwtUtil;
+import org.springblade.core.log.exception.ServiceException;
 import org.springblade.core.redis.lock.RedisLock;
 import org.springblade.core.secure.utils.AuthUtil;
 import org.springblade.core.tool.api.R;
+import org.springblade.core.tool.utils.StringUtil;
+import org.springblade.core.tool.utils.WebUtil;
+import org.springframework.data.redis.core.RedisTemplate;
+import java.util.concurrent.TimeUnit;
 import org.springblade.system.entity.User;
 import org.springblade.system.entity.UserInfo;
 import org.springblade.system.enums.UserEnum;
@@ -179,87 +187,245 @@ public class ManagerServiceImpl extends ServiceImpl<ManagerMapper, ManagerEntity
 		return page.setRecords(baseMapper.selectManagerPage(page, managerSearch));
 	}
 
+	private static final String TWO_FACTOR_PENDING_KEY_PREFIX = "blade:token:2fa:pending:";
+	private static final String TWO_FACTOR_REFRESH_LINK_PREFIX = "blade:token:2fa:refresh-link:";
+	private static final String TWO_FACTOR_BIND_SECRET_PREFIX = "blade:token:2fa:bind-secret:";
+	private static final String TWO_FACTOR_FAIL_COUNT_PREFIX = "blade:token:2fa:fail:";
+	private static final int TWO_FACTOR_BIND_SECRET_TTL_SECONDS = 900;
+	private static final int TWO_FACTOR_MAX_FAIL_ATTEMPTS = 5;
+	private static final int TWO_FACTOR_FAIL_WINDOW_SECONDS = 300;
+
+	/**
+	 * 校验目标用户归属：默认仅允许本人操作，超级管理员可代为管理其他系统用户
+	 */
+	private Long resolveAuthorizedTargetUserId(Long requestedUserId, boolean allowAdminForOthers) {
+		Long currentUserId = AuthUtil.getUserId();
+		if (currentUserId == null) {
+			throw new ServiceException("登录状态已失效，请重新登录");
+		}
+		if (requestedUserId == null || requestedUserId.equals(currentUserId)) {
+			return currentUserId;
+		}
+		if (allowAdminForOthers && AuthUtil.isAdministrator()) {
+			return requestedUserId;
+		}
+		throw new ServiceException("无权操作其他用户的谷歌验证器");
+	}
+
+	private void checkTwoFactorRateLimit(Long userId) {
+		RedisTemplate<String, Object> redisTemplate = JwtUtil.getRedisTemplate();
+		if (redisTemplate == null || userId == null) {
+			return;
+		}
+		Object raw = redisTemplate.opsForValue().get(TWO_FACTOR_FAIL_COUNT_PREFIX + userId);
+		if (raw != null) {
+			try {
+				int fails = Integer.parseInt(String.valueOf(raw));
+				if (fails >= TWO_FACTOR_MAX_FAIL_ATTEMPTS) {
+					throw new ServiceException("验证码错误次数过多，请 5 分钟后再试");
+				}
+			} catch (NumberFormatException ignored) {
+				// ignore malformed counter
+			}
+		}
+	}
+
+	private void recordTwoFactorFailure(Long userId) {
+		RedisTemplate<String, Object> redisTemplate = JwtUtil.getRedisTemplate();
+		if (redisTemplate == null || userId == null) {
+			return;
+		}
+		String key = TWO_FACTOR_FAIL_COUNT_PREFIX + userId;
+		Long count = redisTemplate.opsForValue().increment(key, 1);
+		if (count != null && count == 1L) {
+			redisTemplate.expire(key, TWO_FACTOR_FAIL_WINDOW_SECONDS, TimeUnit.SECONDS);
+		}
+	}
+
+	private void clearTwoFactorFailure(Long userId) {
+		RedisTemplate<String, Object> redisTemplate = JwtUtil.getRedisTemplate();
+		if (redisTemplate == null || userId == null) {
+			return;
+		}
+		redisTemplate.delete(TWO_FACTOR_FAIL_COUNT_PREFIX + userId);
+	}
+
+	private void clearCurrentTokenPendingTwoFactor() {
+		RedisTemplate<String, Object> redisTemplate = JwtUtil.getRedisTemplate();
+		HttpServletRequest request = WebUtil.getRequest();
+		if (redisTemplate == null || request == null) {
+			return;
+		}
+		String auth = request.getHeader("Blade-Auth");
+		if (StringUtil.isBlank(auth)) {
+			auth = request.getParameter("Blade-Auth");
+		}
+		if (StringUtil.isBlank(auth)) {
+			return;
+		}
+		String token = JwtUtil.getToken(auth);
+		Claims claims = JwtUtil.parseJWT(token);
+		if (claims == null || StringUtil.isBlank(claims.getId())) {
+			return;
+		}
+		String jti = claims.getId();
+		redisTemplate.delete(TWO_FACTOR_PENDING_KEY_PREFIX + jti);
+		Object linkedRefreshJti = redisTemplate.opsForValue().get(TWO_FACTOR_REFRESH_LINK_PREFIX + jti);
+		if (linkedRefreshJti != null) {
+			redisTemplate.delete(TWO_FACTOR_PENDING_KEY_PREFIX + String.valueOf(linkedRefreshJti));
+			redisTemplate.delete(TWO_FACTOR_REFRESH_LINK_PREFIX + jti);
+		}
+	}
+
 	@Override
 	public R<GoogleSecretVo> createGoogleScret(Long userId) {
+		Long targetUserId = resolveAuthorizedTargetUserId(userId, true);
 		GoogleSecretVo googleSecretVo = new GoogleSecretVo();
-		// 获取用户
-		User user = userClient.userInfoById(userId).getData();
-		if (user.getGoogleStatus().intValue() == GoogleEnum.GOOGLE_STATUS_NO.getStatus()) {
-			// 未绑定
+		User user = userClient.userInfoById(targetUserId).getData();
+		if (user == null) {
+			throw new ServiceException("用户不存在");
+		}
+		Integer status = user.getGoogleStatus() == null ? GoogleEnum.GOOGLE_STATUS_NO.getStatus() : user.getGoogleStatus();
+		if (status.intValue() == GoogleEnum.GOOGLE_STATUS_NO.getStatus()) {
+			// 未绑定：生成新的加密安全随机密钥并暂存服务端 Redis（15 分钟有效）
 			String secretKey = GoogleAuthenticatorUtils.generateSecretKey();
 			String qrBarcodeURL = GoogleAuthenticatorUtils.getQRBarcodeURL(GoogleAuthenticatorUtils.MANGE_FORMAT, user.getAccount(), secretKey);
+			RedisTemplate<String, Object> redisTemplate = JwtUtil.getRedisTemplate();
+			if (redisTemplate != null) {
+				redisTemplate.opsForValue().set(
+					TWO_FACTOR_BIND_SECRET_PREFIX + targetUserId,
+					secretKey,
+					TWO_FACTOR_BIND_SECRET_TTL_SECONDS,
+					TimeUnit.SECONDS
+				);
+			}
 			googleSecretVo.setSecret(secretKey);
 			googleSecretVo.setQrCode(qrBarcodeURL);
-			googleSecretVo.setGoogleStatus(user.getGoogleStatus());
-		} else if (user.getGoogleStatus().intValue() == GoogleEnum.GOOGLE_STATUS_YES.getStatus()) {
-			// 已绑定
-			String qrBarcodeURL = GoogleAuthenticatorUtils.getQRBarcodeURL(GoogleAuthenticatorUtils.MANGE_FORMAT, user.getAccount(), user.getGoogleSecretKey());
-			googleSecretVo.setQrCode(qrBarcodeURL);
-			googleSecretVo.setSecret(user.getGoogleSecretKey());
-			googleSecretVo.setGoogleStatus(user.getGoogleStatus());
+			googleSecretVo.setGoogleStatus(status);
+		} else {
+			// 已绑定：禁止再次明文下发密钥或二维码，防止密钥泄露
+			googleSecretVo.setGoogleStatus(GoogleEnum.GOOGLE_STATUS_YES.getStatus());
 		}
 		return R.data(googleSecretVo);
 	}
 
 	@Override
 	public Boolean verifyGoogleScret(VerifySecretDTO verifySecretDTO) {
-		Long userId = verifySecretDTO.getUserId();
-		if (userId == null) {
-			userId = AuthUtil.getUserId();
+		Long targetUserId = resolveAuthorizedTargetUserId(verifySecretDTO.getUserId(), true);
+		checkTwoFactorRateLimit(targetUserId);
+		User user = userClient.userInfoById(targetUserId).getData();
+		if (user == null) {
+			throw new ServiceException("用户不存在");
 		}
-		User user = userClient.userInfoById(userId).getData();
-		Boolean authcode = GoogleAuthenticatorUtils.authcode(verifySecretDTO.getGoogleCode(), verifySecretDTO.getSecret());
-		Assert.isTrue(authcode, I18nUtil.language("crm.google_fail"));
-		if (authcode) {
-			User temp = new User();
-			temp.setId(user.getId());
-			temp.setGoogleStatus(GoogleEnum.GOOGLE_STATUS_YES.getStatus());
-			temp.setGoogleSecretKey(verifySecretDTO.getSecret());
-			R<Boolean> r = this.userClient.updateUser(temp);
-			if (!r.isSuccess()) {
-				log.error("修改谷歌验证绑定状态失败，参数：{}");
-				throw new IllegalArgumentException("Failed to bind Google verification code");
+		if (Integer.valueOf(GoogleEnum.GOOGLE_STATUS_YES.getStatus()).equals(user.getGoogleStatus())) {
+			throw new ServiceException("该账号已绑定谷歌验证器，请先解绑后再重新绑定");
+		}
+
+		String secretToVerify = verifySecretDTO.getSecret();
+		RedisTemplate<String, Object> redisTemplate = JwtUtil.getRedisTemplate();
+		if (redisTemplate != null) {
+			Object pendingSecretObj = redisTemplate.opsForValue().get(TWO_FACTOR_BIND_SECRET_PREFIX + targetUserId);
+			if (pendingSecretObj == null) {
+				throw new ServiceException("绑定密钥已过期，请刷新二维码后重试");
 			}
+			String pendingSecret = String.valueOf(pendingSecretObj);
+			if (!pendingSecret.equals(secretToVerify)) {
+				throw new ServiceException("绑定密钥不匹配，请刷新二维码后重试");
+			}
+			secretToVerify = pendingSecret;
 		}
-		return authcode;
+
+		Boolean authcode = GoogleAuthenticatorUtils.authcode(verifySecretDTO.getGoogleCode(), secretToVerify);
+		if (!Boolean.TRUE.equals(authcode)) {
+			recordTwoFactorFailure(targetUserId);
+			Assert.isTrue(false, I18nUtil.language("crm.google_fail"));
+		}
+
+		User temp = new User();
+		temp.setId(user.getId());
+		temp.setGoogleStatus(GoogleEnum.GOOGLE_STATUS_YES.getStatus());
+		temp.setGoogleSecretKey(secretToVerify);
+		R<Boolean> r = this.userClient.updateUser(temp);
+		if (!r.isSuccess()) {
+			log.error("修改谷歌验证绑定状态失败，userId：" + targetUserId);
+			throw new IllegalArgumentException("Failed to bind Google verification code");
+		}
+		clearTwoFactorFailure(targetUserId);
+		if (redisTemplate != null) {
+			redisTemplate.delete(TWO_FACTOR_BIND_SECRET_PREFIX + targetUserId);
+		}
+		return true;
 	}
 
 	@Override
 	public Boolean resetGoogle(ResetGoogleDTO resetGoogleDTO) {
-		Long userId = resetGoogleDTO.getUserId();
-		if (userId == null) {
-			userId = AuthUtil.getUserId();
+		Long currentUserId = AuthUtil.getUserId();
+		Long targetUserId = resolveAuthorizedTargetUserId(resetGoogleDTO.getUserId(), true);
+		User user = userClient.userInfoById(targetUserId).getData();
+		if (user == null) {
+			throw new ServiceException("用户不存在");
 		}
-		User user = userClient.userInfoById(userId).getData();
-		user.setGoogleStatus(0);
-		user.setGoogleSecretKey(null);
-		R<Boolean> updateR = this.userClient.updateUser(user);
+
+		boolean isSelfUnbind = targetUserId.equals(currentUserId);
+		if (isSelfUnbind && Integer.valueOf(GoogleEnum.GOOGLE_STATUS_YES.getStatus()).equals(user.getGoogleStatus())) {
+			checkTwoFactorRateLimit(targetUserId);
+			if (StringUtil.isBlank(resetGoogleDTO.getGoogleCode())) {
+				throw new ServiceException("请输入当前 6 位谷歌验证码后再解除绑定");
+			}
+			Boolean verified = GoogleAuthenticatorUtils.authcode(resetGoogleDTO.getGoogleCode(), user.getGoogleSecretKey());
+			if (!Boolean.TRUE.equals(verified)) {
+				recordTwoFactorFailure(targetUserId);
+				Assert.isTrue(false, I18nUtil.language("crm.google_fail"));
+			}
+		}
+
+		User update = new User();
+		update.setId(user.getId());
+		update.setGoogleStatus(GoogleEnum.GOOGLE_STATUS_NO.getStatus());
+		update.setGoogleSecretKey("");
+		R<Boolean> updateR = this.userClient.updateUser(update);
 		if (!updateR.isSuccess()) {
-			log.error("调用用户服务重置谷歌验证码失败");
+			log.error("调用用户服务重置谷歌验证码失败，userId：" + targetUserId);
 			throw new IllegalArgumentException("Failed to reset Google verification code");
+		}
+		clearTwoFactorFailure(targetUserId);
+		RedisTemplate<String, Object> redisTemplate = JwtUtil.getRedisTemplate();
+		if (redisTemplate != null) {
+			redisTemplate.delete(TWO_FACTOR_BIND_SECRET_PREFIX + targetUserId);
 		}
 		return updateR.getData();
 	}
 
 	@Override
 	public Boolean checkGoogleCode(VerifyGoogleCodeDTO resetGoogleDTO) {
-		User user = userClient.userInfoById(AuthUtil.getUserId()).getData();
+		Long currentUserId = AuthUtil.getUserId();
+		if (currentUserId == null) {
+			throw new ServiceException("登录状态已失效，请重新登录");
+		}
+		checkTwoFactorRateLimit(currentUserId);
+		User user = userClient.userInfoById(currentUserId).getData();
+		if (user == null || StringUtil.isBlank(user.getGoogleSecretKey())) {
+			throw new ServiceException("当前账号未绑定谷歌验证器");
+		}
 		Boolean authcode = GoogleAuthenticatorUtils.authcode(resetGoogleDTO.getGoogleCode(), user.getGoogleSecretKey());
-		Assert.isTrue(authcode, I18nUtil.language("crm.google_fail"));
-		return authcode;
+		if (!Boolean.TRUE.equals(authcode)) {
+			recordTwoFactorFailure(currentUserId);
+			Assert.isTrue(false, I18nUtil.language("crm.google_fail"));
+		}
+		clearTwoFactorFailure(currentUserId);
+		clearCurrentTokenPendingTwoFactor();
+		return true;
 	}
 
 	@Override
 	public Boolean userId(Long userId) {
-		R<User> userR= userClient.userInfoById(userId);
-		if(userR.getData() == null) {
+		Long targetUserId = resolveAuthorizedTargetUserId(userId, true);
+		R<User> userR = userClient.userInfoById(targetUserId);
+		if (userR.getData() == null) {
 			return false;
 		}
 		Integer googleStatus = userR.getData().getGoogleStatus();
-		if(googleStatus != null && googleStatus.equals(1)){
-			return true;
-		}
-		return false;
+		return googleStatus != null && googleStatus.equals(1);
 	}
 
 }

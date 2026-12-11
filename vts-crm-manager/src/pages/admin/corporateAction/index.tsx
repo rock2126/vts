@@ -768,11 +768,11 @@ export default function CorporateActionPage() {
   }
 
   return (
-    <div className="p-6 bg-[#f7f8fc] min-h-full">
+    <div className="p-6 min-h-full" style={{ background: 'var(--bg-base-gray)' }}>
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
         <div>
-          <h1 className="text-2xl font-semibold text-gray-900 m-0 leading-tight">{t('公司行动', 'Corporate Actions')}</h1>
+          <h1 className="text-2xl font-semibold text-primary m-0 leading-tight">{t('公司行动', 'Corporate Actions')}</h1>
           <p className="text-sm text-gray-500 mt-1 mb-0">
             {t('现金分红事件、持仓快照、审核与余额调整', 'Cash dividend events, position snapshots, review & balance adjustments')}
           </p>
@@ -997,7 +997,7 @@ export default function CorporateActionPage() {
         }
       >
         <Form form={form} layout="vertical">
-          <div className="text-sm font-semibold text-gray-800 mb-3">{t('事件信息', 'Event Information')}</div>
+          <div className="text-sm font-semibold text-primary mb-3">{t('事件信息', 'Event Information')}</div>
           <Form.Item label={t('事件类型', 'Event Type')} name="eventType">
             <Input disabled />
           </Form.Item>
@@ -1112,7 +1112,7 @@ export default function CorporateActionPage() {
             </Col>
           </Row>
 
-          <div className="text-sm font-semibold text-gray-800 mt-2 mb-3">{t('结算参数', 'Settlement Parameters')}</div>
+          <div className="text-sm font-semibold text-primary mt-2 mb-3">{t('结算参数', 'Settlement Parameters')}</div>
           <Alert
             type="info"
             showIcon
@@ -1151,7 +1151,7 @@ export default function CorporateActionPage() {
             </Col>
           </Row>
 
-          <div className="text-sm font-semibold text-gray-800 mt-2 mb-3">{t('模板参数', 'Template Parameters')}</div>
+          <div className="text-sm font-semibold text-primary mt-2 mb-3">{t('模板参数', 'Template Parameters')}</div>
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item

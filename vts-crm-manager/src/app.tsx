@@ -27,7 +27,7 @@ import { checkVersion } from './utils/checkVersion'
 import { getMenuData } from './utils/menu'
 import { getBrowerLng, getPathname, getPathnameLng } from './utils/navigator'
 import { beforeCaptureSetUserInfo } from './utils/sentry'
-import { STORAGE_GET_HOME_PAGE, STORAGE_GET_TOKEN } from './utils/storage'
+import { STORAGE_GET_HOME_PAGE, STORAGE_GET_PENDING_2FA, STORAGE_GET_TOKEN } from './utils/storage'
 import { groupWorkspaceMenus } from './utils/workspaceMenu'
 
 const loginPath = '/user/login'
@@ -56,8 +56,8 @@ export async function getInitialState(): Promise<{
   const { location } = history
 
   const fetchUserInfo = stores.global.fetchUserInfo
-  // 登录页进不来
-  if (getPathname(location.pathname) !== loginPath && STORAGE_GET_TOKEN()) {
+  // 登录页或待完成 2FA 校验时不提前拉取用户信息
+  if (getPathname(location.pathname) !== loginPath && STORAGE_GET_TOKEN() && !STORAGE_GET_PENDING_2FA()) {
     // 获取全局用户信息
     const { currentUser, menuButtons, menuData } = (await fetchUserInfo()) as UserInfo
 
@@ -215,8 +215,13 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
     onPageChange: () => {
       const { location } = history
 
+      // 未完成 Google Authenticator 二次验证时强制停留在登录验码页
+      if (STORAGE_GET_PENDING_2FA() && getPathname(location.pathname) !== loginPath) {
+        history.replace(`${loginPath}?bindKey=1`)
+        return
+      }
       // 如果没有登录，重定向到 login
-      if (!initialState?.currentUser && location.pathname !== loginPath) {
+      if (!initialState?.currentUser && getPathname(location.pathname) !== loginPath) {
         history.push(loginPath)
         return
       }

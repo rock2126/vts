@@ -12,6 +12,7 @@ import {
   KEY_NEXT_REFRESH_TOKEN_TIME,
   KEY_OPEN_MENU_LIST,
   KEY_PARAMS,
+  KEY_PENDING_2FA,
   KEY_PLATFORM_CONFIG,
   KEY_PWD,
   KEY_SYMBOL_NAME_LIST,
@@ -29,6 +30,11 @@ import { valuetype } from './type'
 export const STORAGE_GET_TOKEN = genStorageGet(KEY_TOKEN)
 export const STORAGE_SET_TOKEN = genStorageSet(KEY_TOKEN)
 export const STORAGE_REMOVE_TOKEN = storageRemove(KEY_TOKEN)
+
+// 本地存储-待完成 2FA 校验标记
+export const STORAGE_GET_PENDING_2FA = genStorageGet(KEY_PENDING_2FA)
+export const STORAGE_SET_PENDING_2FA = genStorageSet(KEY_PENDING_2FA)
+export const STORAGE_REMOVE_PENDING_2FA = storageRemove(KEY_PENDING_2FA)
 
 // 本地存储-刷新token时间
 export const STORAGE_GET_NEXT_REFRESH_TOKEN_TIME = genStorageGet(KEY_NEXT_REFRESH_TOKEN_TIME)

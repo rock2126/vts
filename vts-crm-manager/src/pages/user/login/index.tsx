@@ -21,8 +21,8 @@ import { getEnv } from '@/env'
 import useAuthenticator from '@/hooks/useAuthenticator'
 import { getCaptcha, login } from '@/services/api/user'
 import { message } from '@/utils/message'
-import { push } from '@/utils/navigator'
-import { setLocalUserInfo } from '@/utils/storage'
+import { onLogout, push } from '@/utils/navigator'
+import { setLocalUserInfo, STORAGE_GET_PENDING_2FA, STORAGE_REMOVE_PENDING_2FA, STORAGE_SET_PENDING_2FA } from '@/utils/storage'
 import { observer } from 'mobx-react'
 import GoogleAuth from './GoogleAuth'
 import LanguageSelect from './LanguageSelect'
@@ -49,7 +49,7 @@ function Login() {
   }, [])
 
   useEffect(() => {
-    if (bindKey) {
+    if (bindKey || STORAGE_GET_PENDING_2FA()) {
       setIsBindGoogleAuth(true)
     }
   }, [bindKey])
@@ -89,26 +89,31 @@ function Login() {
 
       // @ts-ignore
       if (result?.success) {
-        // 缓存用户信息
+        // 缓存登录令牌
         setLocalUserInfo(result as User.UserInfo)
 
-        // 重新获取用户信息
+        // 先检查是否需要完成 Google Authenticator 二次验证（后端已强制拦截未验码令牌）
+        const tokenRequires2FA = Boolean((result as any)?.google_auth_required)
+        const needGoogleAuth = tokenRequires2FA || (await onQueryIsBindGoogleAuth((result as any)?.user_id))
+
+        if (needGoogleAuth) {
+          STORAGE_SET_PENDING_2FA(true)
+          setIsBindGoogleAuth(true)
+          return
+        }
+
+        STORAGE_REMOVE_PENDING_2FA()
+        // 无需 2FA 时再拉取用户信息与菜单
         const userInfo = await fetchUserInfo()
 
         if (userInfo) {
-          const isBindGoogleAuth = await onQueryIsBindGoogleAuth(userInfo?.currentUser?.user_id)
-          // 是否绑定谷歌验证码
-          setIsBindGoogleAuth(isBindGoogleAuth)
-
-          if (!isBindGoogleAuth) {
-            message.info(intl.formatMessage({ id: 'mt.dengluchenggong' }))
-            // 设置默认首页为返回的菜单第一项，不同角色看到的菜单不一样
-            const firstItem = userInfo?.menuData?.[0] as User.MenuItem
-            // 如果有二级菜单，展示二级菜单的第一项路径，否则展示一级菜单路径
-            const defaultHomePath = firstItem?.children?.length ? firstItem?.children[0]?.path : firstItem?.path
-            stores.global.setHomePagePath(defaultHomePath)
-            push(defaultHomePath || '')
-          }
+          message.info(intl.formatMessage({ id: 'mt.dengluchenggong' }))
+          // 设置默认首页为返回的菜单第一项，不同角色看到的菜单不一样
+          const firstItem = userInfo?.menuData?.[0] as User.MenuItem
+          // 如果有二级菜单，展示二级菜单的第一项路径，否则展示一级菜单路径
+          const defaultHomePath = firstItem?.children?.length ? firstItem?.children[0]?.path : firstItem?.path
+          stores.global.setHomePagePath(defaultHomePath)
+          push(defaultHomePath || '')
         }
 
         return
@@ -232,7 +237,8 @@ function Login() {
               <button
                 type="button"
                 className={styles.back}
-                onClick={() => {
+                onClick={async () => {
+                  await onLogout()
                   setIsBindGoogleAuth(false)
                   push('/user/login')
                 }}

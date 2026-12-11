@@ -47,6 +47,7 @@ import java.util.Date;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 /**
  * 自定义 Token 颁发端点（替代 spring-security-oauth2 的 /oauth/token）
@@ -64,6 +65,8 @@ public class BladeTokenController {
 	private static final String GRANT_REFRESH = "refresh_token";
 	private static final String GRANT_PASSWORD = "password";
 	private static final int AUTH_SUCCESS_CODE = 2000;
+	private static final String TWO_FACTOR_PENDING_KEY_PREFIX = "blade:token:2fa:pending:";
+	private static final String TWO_FACTOR_REFRESH_LINK_PREFIX = "blade:token:2fa:refresh-link:";
 
 	private final BladeClientService bladeClientService;
 	private final BladeUserDetailsServiceImpl userDetailsService;
@@ -125,7 +128,7 @@ public class BladeTokenController {
 		} catch (UsernameNotFoundException e) {
 				throw new BadCredentialsException(e.getMessage());
 		}
-		return buildTokenResponse(client, (BladeUserDetails) userDetails, getClientId(client));
+		return buildTokenResponse(client, (BladeUserDetails) userDetails, getClientId(client), true);
 	}
 
 	private Kv handleSocialGrant(HttpServletRequest request, Map<String, Object> client,
@@ -167,7 +170,7 @@ public class BladeTokenController {
 				result.getData().getDetail(), true, true, true, true,
 				AuthorityUtils.commaSeparatedStringToAuthorityList(Func.join(result.getData().getRoles())));
 
-		return buildTokenResponse(client, bladeUserDetails, getClientId(client));
+		return buildTokenResponse(client, bladeUserDetails, getClientId(client), false);
 	}
 
 	private Kv handleRefreshGrant(HttpServletRequest request, Map<String, Object> client, String refreshTokenStr) {
@@ -179,6 +182,13 @@ public class BladeTokenController {
 		if (claims == null) {
 			throw new BadCredentialsException("Invalid refresh_token");
 		}
+		// 未完成 2FA 的 refresh token 禁止换发新令牌，防止绕过二次验证
+		String refreshJti = claims.getId();
+		if (StringUtil.isNotBlank(refreshJti)
+				&& JwtUtil.getRedisTemplate() != null
+				&& Boolean.TRUE.equals(JwtUtil.getRedisTemplate().hasKey(TWO_FACTOR_PENDING_KEY_PREFIX + refreshJti))) {
+			throw new BadCredentialsException("Please complete Google Authenticator verification first");
+		}
 		String username = claims.getSubject();
 		UserDetails userDetails;
 		try {
@@ -186,7 +196,7 @@ public class BladeTokenController {
 		} catch (UsernameNotFoundException e) {
 			throw new BadCredentialsException(e.getMessage());
 		}
-		return buildTokenResponse(client, (BladeUserDetails) userDetails, getClientId(client));
+		return buildTokenResponse(client, (BladeUserDetails) userDetails, getClientId(client), false);
 	}
 
 	// --------------------------------------------------
@@ -219,15 +229,35 @@ public class BladeTokenController {
 	}
 
 	/**
+	 * 判断该登录会话是否需要先完成 Google Authenticator 二次验证
+	 */
+	private boolean isTwoFactorRequired(BladeUserDetails user, String clientId, boolean checkTwoFactor) {
+		if (!checkTwoFactor || user == null) {
+			return false;
+		}
+		// 仅针对 CRM 后台用户（非 client 交易端）且已绑定谷歌验证器
+		if (clientId != null && clientId.endsWith("client")) {
+			return false;
+		}
+		if (user.getDetail() == null) {
+			return false;
+		}
+		Object googleStatus = user.getDetail().get("googleStatus");
+		return googleStatus != null && "1".equals(String.valueOf(googleStatus));
+	}
+
+	/**
 	 * 构建 JWT access token + refresh token 并组装响应
 	 */
-	private Kv buildTokenResponse(Map<String, Object> client, BladeUserDetails user, String clientId) {
+	private Kv buildTokenResponse(Map<String, Object> client, BladeUserDetails user, String clientId, boolean checkTwoFactor) {
 		int accessExpiresIn = bladeClientService.getAccessTokenValidity(client);
 		int refreshExpiresIn = bladeClientService.getRefreshTokenValidity(client);
 		String scope = bladeClientService.getScope(client);
 
-		String accessToken = buildJwt(user, clientId, accessExpiresIn, false);
-		String refreshToken = buildJwt(user, clientId, refreshExpiresIn, true);
+		String accessJti = UUID.randomUUID().toString();
+		String refreshJti = UUID.randomUUID().toString();
+		String accessToken = buildJwt(user, clientId, accessExpiresIn, false, accessJti);
+		String refreshToken = buildJwt(user, clientId, refreshExpiresIn, true, refreshJti);
 
 		// Redis token state tracking
 		if (jwtProperties.getState()) {
@@ -237,6 +267,14 @@ public class BladeTokenController {
 			if (jwtProperties.getSingle()) {
 				JwtUtil.addRefreshToken(tenantId, clientId, userId, refreshToken, refreshExpiresIn);
 			}
+		}
+
+		boolean googleAuthRequired = isTwoFactorRequired(user, clientId, checkTwoFactor);
+		if (googleAuthRequired && JwtUtil.getRedisTemplate() != null) {
+			String uid = Func.toStr(user.getUserId());
+			JwtUtil.getRedisTemplate().opsForValue().set(TWO_FACTOR_PENDING_KEY_PREFIX + accessJti, uid, accessExpiresIn, TimeUnit.SECONDS);
+			JwtUtil.getRedisTemplate().opsForValue().set(TWO_FACTOR_PENDING_KEY_PREFIX + refreshJti, uid, refreshExpiresIn, TimeUnit.SECONDS);
+			JwtUtil.getRedisTemplate().opsForValue().set(TWO_FACTOR_REFRESH_LINK_PREFIX + accessJti, refreshJti, accessExpiresIn, TimeUnit.SECONDS);
 		}
 
 		return Kv.create()
@@ -258,16 +296,17 @@ public class BladeTokenController {
 				.set("role_name", user.getRoleName())
 				.set("avatar", user.getAvatar())
 				.set("detail", user.getDetail())
+				.set("google_auth_required", googleAuthRequired)
 				.set("license", "powered by bladex");
 	}
 
-	private String buildJwt(BladeUserDetails user, String clientId, int expiresInSeconds, boolean isRefresh) {
+	private String buildJwt(BladeUserDetails user, String clientId, int expiresInSeconds, boolean isRefresh, String jti) {
 		Date now = new Date();
 		Date expiry = new Date(now.getTime() + expiresInSeconds * 1000L);
 
 		// tenant_id / client_id / user_id 必须同时写入 refresh token，judgeRefreshToken 依赖这三个 claims
 		var builder = Jwts.builder()
-				.id(UUID.randomUUID().toString())
+				.id(jti)
 				.subject(user.getUsername())
 				.issuedAt(now)
 				.expiration(expiry)

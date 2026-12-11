@@ -76,7 +76,7 @@ export async function isBindGoogleAuthCode(params: { userId: string }) {
 }
 
 // 重置谷歌验证码
-export async function resetMchGoogle(body: { userId: string }) {
+export async function resetMchGoogle(body: { userId?: string; googleCode?: string }) {
   return request<API.Response<boolean>>('/api/trade-crm/crmApi/manager/resetMchGoogle', {
     method: 'POST',
     data: body
@@ -85,7 +85,7 @@ export async function resetMchGoogle(body: { userId: string }) {
 
 // 绑定谷歌验证码
 export async function verifyGoogleScret(body: Manager.VerifyGoogleScretParams) {
-  return request<API.Response<any>>('/api/trade-crm/trade-crm/crmApi/manager/verifyGoogleScret', {
+  return request<API.Response<any>>('/api/trade-crm/crmApi/manager/verifyGoogleScret', {
     method: 'POST',
     data: body
   })
