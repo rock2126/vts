@@ -91,7 +91,6 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
   const { pathname } = useLocation()
   const isInsightsRoute =
     pathname.includes('/trading-signals') || pathname.includes('/market-news') || pathname.includes('/economic-calendar')
-  const isPaymentsRoute = pathname.includes('/deposit') || pathname.includes('/withdrawal') || pathname.includes('/record')
   const isCopyTradingRoute = pathname.includes('/copy-trading')
   const baseToken = (initialState?.settings as any)?.token
 
@@ -206,7 +205,6 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
         // userId: initialState?.currentUser?.userid,
         count,
         isInsightsRoute,
-        isPaymentsRoute,
         isCopyTradingRoute
       },
       // @TODO 动态菜单
@@ -226,29 +224,6 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
               name: intl.formatMessage({ id: 'menu.copyTrading' }),
               locale: false,
               icon: <MenuIcon name="copyTrading" size={20} />
-            }
-          ]
-        }
-        if (params?.isPaymentsRoute) {
-          const intl = getIntl()
-          return [
-            {
-              path: `/${lng}/deposit`,
-              name: intl.formatMessage({ id: 'menu.deposit' }),
-              locale: false,
-              icon: <MenuIcon name="deposit" size={20} />
-            },
-            {
-              path: `/${lng}/withdrawal`,
-              name: intl.formatMessage({ id: 'menu.withdrawal' }),
-              locale: false,
-              icon: <MenuIcon name="withdrawal" size={20} />
-            },
-            {
-              path: `/${lng}/record`,
-              name: intl.formatMessage({ id: 'menu.depositAndwithdrawalRecord' }),
-              locale: false,
-              icon: <MenuIcon name="depositAndwithdrawalRecord" size={20} />
             }
           ]
         }
