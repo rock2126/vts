@@ -44,7 +44,7 @@ export const LoadingProvider: React.FC<{ children: React.ReactNode }> = ({ child
             zIndex: 9999
           }}
         >
-          <BubbleSpinner size={42} />
+          <BubbleSpinner size={30} />
         </div>
       )}
     </LoadingContext.Provider>

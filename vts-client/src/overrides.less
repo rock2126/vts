@@ -623,139 +623,76 @@ input:focus {
 
 // Global dark mode overrides live in src/global.less (overrides.less prepends `body` to every selector)
 
-// Rotating ring + rising floating bubbles API loader
+// Clean 2x2 four-dot clockwise pulsing loader (no spinning ring)
 .vts-bubble-loader {
-  --vts-loader-size: 38px;
+  --vts-loader-size: 26px;
+  --vts-loader-color: #6b7280;
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: inline-grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  place-items: center;
+  gap: calc(var(--vts-loader-size) * 0.18);
   width: var(--vts-loader-size);
   height: var(--vts-loader-size);
   vertical-align: middle;
 }
 
 .ant-spin-sm .vts-bubble-loader {
-  --vts-loader-size: 24px;
+  --vts-loader-size: 18px;
 }
 
 .ant-spin-lg .vts-bubble-loader {
-  --vts-loader-size: 46px;
+  --vts-loader-size: 32px;
 }
 
 .ant-spin .vts-bubble-loader.ant-spin-dot {
   width: var(--vts-loader-size) !important;
   height: var(--vts-loader-size) !important;
-  display: inline-flex !important;
+  display: inline-grid !important;
   transform: none !important;
   animation: none !important;
 }
 
-.vts-bubble-orbit {
-  position: absolute;
-  inset: 14%;
+.vts-grid-dot {
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
-  border: 2px solid rgba(15, 23, 42, 0.1);
+  background-color: var(--vts-loader-color);
+  opacity: 0.25;
+  will-change: opacity, transform;
+  animation: vts-grid-dot-pulse 1.04s ease-in-out infinite;
 }
 
-.vts-bubble-ring {
-  position: absolute;
-  inset: -2px;
-  border-radius: 50%;
-  border: 2.5px solid transparent;
-  border-top-color: #84cc16;
-  border-right-color: #baf640;
-  animation: vts-bubble-spin 0.95s linear infinite;
+// Clockwise order: top-left -> top-right -> bottom-right -> bottom-left
+.vts-grid-dot-1 {
+  animation-delay: 0s;
+}
 
-  &::after {
-    content: '';
-    position: absolute;
-    top: 1px;
-    right: 1px;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #baf640;
-    box-shadow: 0 0 8px rgba(132, 204, 22, 0.8);
+.vts-grid-dot-2 {
+  animation-delay: 0.26s;
+}
+
+.vts-grid-dot-4 {
+  animation-delay: 0.52s;
+}
+
+.vts-grid-dot-3 {
+  animation-delay: 0.78s;
+}
+
+@keyframes vts-grid-dot-pulse {
+  0%,
+  100% {
+    opacity: 0.22;
+    transform: scale(0.88);
   }
-}
-
-.vts-bubble-dot {
-  position: absolute;
-  bottom: 20%;
-  border-radius: 50%;
-  background: radial-gradient(circle at 32% 32%, #ecfccb 0%, #baf640 55%, #84cc16 100%);
-  box-shadow: 0 0 6px rgba(132, 204, 22, 0.45);
-  opacity: 0;
-  pointer-events: none;
-}
-
-.vts-bubble-dot-1 {
-  left: 28%;
-  width: 6px;
-  height: 6px;
-  animation: vts-bubble-float-left 1.5s ease-out infinite;
-}
-
-.vts-bubble-dot-2 {
-  left: 52%;
-  width: 7px;
-  height: 7px;
-  animation: vts-bubble-float-right 1.65s ease-out 0.35s infinite;
-}
-
-.vts-bubble-dot-3 {
-  left: 40%;
-  width: 5px;
-  height: 5px;
-  animation: vts-bubble-float-left 1.4s ease-out 0.72s infinite;
-}
-
-.vts-bubble-dot-4 {
-  left: 62%;
-  width: 4.5px;
-  height: 4.5px;
-  animation: vts-bubble-float-right 1.55s ease-out 1.08s infinite;
-}
-
-@keyframes vts-bubble-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes vts-bubble-float-left {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 4px, 0) scale(0.45);
-  }
-  25% {
-    opacity: 0.95;
+  35% {
+    opacity: 0.96;
+    transform: scale(1);
   }
   70% {
-    opacity: 0.75;
-    transform: translate3d(-4px, -16px, 0) scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(-2px, -28px, 0) scale(0.75);
-  }
-}
-
-@keyframes vts-bubble-float-right {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 4px, 0) scale(0.45);
-  }
-  25% {
-    opacity: 0.95;
-  }
-  70% {
-    opacity: 0.75;
-    transform: translate3d(4px, -17px, 0) scale(1.05);
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(2px, -30px, 0) scale(0.75);
+    opacity: 0.42;
+    transform: scale(0.92);
   }
 }

@@ -27,7 +27,7 @@ export default () => {
           }
         }}
       >
-        <PageLoading indicator={<BubbleSpinner size={46} />} />
+        <PageLoading indicator={<BubbleSpinner size={30} />} />
       </ConfigProvider>
     </div>
   )
