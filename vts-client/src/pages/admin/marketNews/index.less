@@ -8,6 +8,23 @@
   --mn-chip-bg: #eef1f4;
   --mn-chip-text: #475467;
   --mn-pill-hover: #f3f4f6;
+  --mn-official-bg: #eff6ff;
+  --mn-official-text: #1d4ed8;
+  --mn-official-border: #bfdbfe;
+  --mn-wire-bg: #f1f5f9;
+  --mn-wire-text: #475569;
+  --mn-bullish-bg: #ecfdf3;
+  --mn-bullish-text: #15803d;
+  --mn-bullish-border: #bbf7d0;
+  --mn-bearish-bg: #fef2f2;
+  --mn-bearish-text: #dc2626;
+  --mn-bearish-border: #fecaca;
+  --mn-neutral-bg: #f3f4f6;
+  --mn-neutral-text: #4b5563;
+  --mn-neutral-border: #e5e7eb;
+  --mn-ai-bg: #f5f3ff;
+  --mn-ai-text: #6d28d9;
+  --mn-ai-border: #ddd6fe;
 
   width: 100%;
   color: var(--mn-text-primary);
@@ -23,10 +40,32 @@ html.dark .mn-page {
   --mn-chip-bg: #262d36;
   --mn-chip-text: #cbd5e1;
   --mn-pill-hover: #242a32;
+  --mn-official-bg: rgba(37, 99, 235, 0.16);
+  --mn-official-text: #60a5fa;
+  --mn-official-border: rgba(96, 165, 250, 0.35);
+  --mn-wire-bg: rgba(148, 163, 184, 0.15);
+  --mn-wire-text: #cbd5e1;
+  --mn-bullish-bg: rgba(22, 163, 74, 0.16);
+  --mn-bullish-text: #4ade80;
+  --mn-bullish-border: rgba(74, 222, 128, 0.32);
+  --mn-bearish-bg: rgba(220, 38, 38, 0.16);
+  --mn-bearish-text: #f87171;
+  --mn-bearish-border: rgba(248, 113, 113, 0.32);
+  --mn-neutral-bg: rgba(148, 163, 184, 0.14);
+  --mn-neutral-text: #cbd5e1;
+  --mn-neutral-border: rgba(148, 163, 184, 0.28);
+  --mn-ai-bg: rgba(124, 58, 237, 0.16);
+  --mn-ai-text: #c4b5fd;
+  --mn-ai-border: rgba(167, 139, 250, 0.32);
 }
 
 .mn-header {
-  margin-bottom: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
 }
 
 .mn-title {
@@ -37,13 +76,185 @@ html.dark .mn-page {
   color: var(--mn-text-primary);
 }
 
+/* ==================== Search Box ==================== */
+.mn-search-box {
+  width: 300px;
+  max-width: 100%;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--mn-border);
+  background: var(--mn-surface-tinted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mn-text-secondary);
+  transition: border-color 0.14s ease;
+
+  &:focus-within {
+    border-color: #94a3b8;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--mn-text-primary);
+    font-size: 13px;
+
+    &::placeholder {
+      color: var(--mn-text-muted);
+    }
+  }
+}
+
+.mn-search-clear {
+  border: none;
+  background: transparent;
+  color: var(--mn-text-muted);
+  font-size: 16px;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0 2px;
+
+  &:hover {
+    color: var(--mn-text-primary);
+  }
+}
+
+/* ==================== Tier & Sentiment Controls ==================== */
+.mn-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--mn-border);
+}
+
+.mn-tier-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.mn-tier-tab {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 6px;
+  border: 1px solid var(--mn-border);
+  background: var(--mn-surface);
+  color: var(--mn-text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+
+  &:hover {
+    background: var(--mn-pill-hover);
+    color: var(--mn-text-primary);
+  }
+
+  &.is-active {
+    background: #14171a;
+    border-color: #14171a;
+    color: #ffffff;
+  }
+
+  &.is-official-tab.is-active {
+    background: var(--mn-official-text);
+    border-color: var(--mn-official-text);
+    color: #ffffff;
+  }
+}
+
+html.dark .mn-tier-tab.is-active {
+  background: #ffda00;
+  border-color: #ffda00;
+  color: #14171a;
+}
+
+html.dark .mn-tier-tab.is-official-tab.is-active {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+.mn-sentiment-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.mn-sentiment-pill {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--mn-border);
+  background: var(--mn-surface);
+  color: var(--mn-text-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+
+  &:hover {
+    background: var(--mn-pill-hover);
+  }
+
+  &.is-active {
+    background: #14171a;
+    border-color: #14171a;
+    color: #ffffff;
+  }
+
+  &.is-bullish.is-active {
+    background: var(--mn-bullish-bg);
+    border-color: var(--mn-bullish-border);
+    color: var(--mn-bullish-text);
+    font-weight: 600;
+  }
+
+  &.is-bearish.is-active {
+    background: var(--mn-bearish-bg);
+    border-color: var(--mn-bearish-border);
+    color: var(--mn-bearish-text);
+    font-weight: 600;
+  }
+
+  &.is-neutral.is-active {
+    background: var(--mn-neutral-bg);
+    border-color: var(--mn-neutral-border);
+    color: var(--mn-text-primary);
+    font-weight: 600;
+  }
+}
+
+html.dark .mn-sentiment-pill.is-active:not(.is-bullish):not(.is-bearish):not(.is-neutral) {
+  background: #ffda00;
+  border-color: #ffda00;
+  color: #14171a;
+}
+
 /* ==================== Tag Filter Bar ==================== */
 .mn-tag-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
 .mn-tag-prefix {
@@ -60,13 +271,13 @@ html.dark .mn-page {
 }
 
 .mn-tag-pill {
-  height: 32px;
-  padding: 0 16px;
+  height: 30px;
+  padding: 0 14px;
   border-radius: 999px;
   border: 1px solid var(--mn-border);
   background: var(--mn-surface);
   color: var(--mn-text-primary);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
   display: inline-flex;
@@ -97,6 +308,21 @@ html.dark .mn-tag-pill.is-active {
   line-height: 1;
 }
 
+.mn-clear-all-btn {
+  height: 30px;
+  padding: 0 10px;
+  border: none;
+  background: transparent;
+  color: var(--mn-text-muted);
+  font-size: 12.5px;
+  cursor: pointer;
+  text-decoration: underline;
+
+  &:hover {
+    color: var(--mn-text-primary);
+  }
+}
+
 /* ==================== News Feed ==================== */
 .mn-feed {
   border-top: 1px solid var(--mn-border);
@@ -120,6 +346,11 @@ html.dark .mn-tag-pill.is-active {
 
   &.is-tinted {
     background: var(--mn-surface-tinted);
+  }
+
+  &.is-official-card {
+    border-left: 3px solid var(--mn-official-text);
+    padding-left: 15px;
   }
 }
 
@@ -146,7 +377,7 @@ html.dark .mn-tag-pill.is-active {
 }
 
 .mn-card-title {
-  margin: 0 0 6px;
+  margin: 0 0 8px;
   font-size: 16px;
   font-weight: 600;
   line-height: 1.45;
@@ -179,10 +410,34 @@ html.dark .mn-tag-pill.is-active {
 
 .mn-card-meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin-bottom: 10px;
   font-size: 12px;
+}
+
+.mn-source-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+
+  &.is-official {
+    background: var(--mn-official-bg);
+    color: var(--mn-official-text);
+    border: 1px solid var(--mn-official-border);
+  }
+
+  &.is-wire {
+    background: var(--mn-wire-bg);
+    color: var(--mn-wire-text);
+  }
 }
 
 .mn-author {
@@ -196,6 +451,77 @@ html.dark .mn-tag-pill.is-active {
 
 .mn-time {
   color: var(--mn-text-muted);
+}
+
+/* ==================== AI Sentiment & Impact ==================== */
+.mn-sentiment-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 21px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid transparent;
+
+  &.is-bullish {
+    background: var(--mn-bullish-bg);
+    color: var(--mn-bullish-text);
+    border-color: var(--mn-bullish-border);
+  }
+
+  &.is-bearish {
+    background: var(--mn-bearish-bg);
+    color: var(--mn-bearish-text);
+    border-color: var(--mn-bearish-border);
+  }
+
+  &.is-neutral {
+    background: var(--mn-neutral-bg);
+    color: var(--mn-neutral-text);
+    border-color: var(--mn-neutral-border);
+  }
+}
+
+.mn-ai-tag {
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--mn-ai-bg);
+  color: var(--mn-ai-text);
+  border: 1px solid var(--mn-ai-border);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 15px;
+  letter-spacing: 0.03em;
+}
+
+.mn-sentiment-score {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+
+.mn-ai-impact {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: var(--mn-ai-bg);
+  border: 1px solid var(--mn-ai-border);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.mn-ai-impact-label {
+  flex-shrink: 0;
+  font-weight: 600;
+  color: var(--mn-ai-text);
+}
+
+.mn-ai-impact-text {
+  color: var(--mn-text-primary);
 }
 
 .mn-card-content {
@@ -249,6 +575,25 @@ html.dark .mn-chip:hover,
 html.dark .mn-chip.is-active {
   background: #ffda00;
   color: #14171a;
+}
+
+.mn-card-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.mn-source-link {
+  font-size: 12px;
+  color: var(--mn-text-muted);
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover {
+    color: var(--mn-text-primary);
+    text-decoration: underline;
+  }
 }
 
 .mn-expand-btn {

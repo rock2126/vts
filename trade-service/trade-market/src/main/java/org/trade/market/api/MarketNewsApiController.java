@@ -32,12 +32,18 @@ public class MarketNewsApiController extends BladeController {
 	@Operation(summary = "分页查询市场新闻", description = "支持按标签、页码、每页条数与语言查询市场新闻流")
 	public R<MarketNewsListResponseVO> list(
 		@Parameter(description = "标签筛选（如 EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, DXY 或中文标签）") @RequestParam(required = false) String tag,
+		@Parameter(description = "历史关键词检索（由 Cloudflare D1 支撑）") @RequestParam(required = false) String keyword,
+		@Parameter(description = "情绪筛选：bullish | bearish | neutral") @RequestParam(required = false) String sentiment,
+		@Parameter(description = "来源分级筛选：official | wire | market") @RequestParam(required = false) String tier,
 		@Parameter(description = "页码（从1开始）") @RequestParam(required = false, defaultValue = "1") Integer page,
 		@Parameter(description = "每页条数") @RequestParam(required = false, defaultValue = "6") Integer pageSize,
 		@Parameter(description = "语言代码（如 zh-CN, en-US）") @RequestParam(required = false, defaultValue = "zh-CN") String lang
 	) {
 		MarketNewsQuery query = new MarketNewsQuery();
 		query.setTag(tag);
+		query.setKeyword(keyword);
+		query.setSentiment(sentiment);
+		query.setTier(tier);
 		query.setPage(page);
 		query.setPageSize(pageSize);
 		query.setLang(lang);

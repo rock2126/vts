@@ -1,4 +1,7 @@
 declare namespace MarketNews {
+  type SourceTier = 'official' | 'wire' | 'market'
+  type Sentiment = 'bullish' | 'bearish' | 'neutral'
+
   interface NewsItem {
     id: string
     title: string
@@ -13,6 +16,12 @@ declare namespace MarketNews {
     tagCodes?: string[]
     breaking?: boolean
     sourceUrl?: string | null
+    sourceAdapter?: string | null
+    sourceTier?: SourceTier | string | null
+    sentiment?: Sentiment | string | null
+    sentimentScore?: number | null
+    aiImpact?: string | null
+    aiEnriched?: boolean | null
   }
 
   interface ListResponse {
@@ -28,6 +37,9 @@ declare namespace MarketNews {
 
   interface QueryParams {
     tag?: string
+    keyword?: string
+    sentiment?: Sentiment
+    tier?: SourceTier
     page?: number
     pageSize?: number
     lang?: string

@@ -24,6 +24,21 @@ public class MarketNewsQuery {
 	private Integer pageSize = 6;
 
 	/**
+	 * Optional keyword search query (delegated to D1 full history on Worker).
+	 */
+	private String keyword;
+
+	/**
+	 * Optional sentiment filter: bullish | bearish | neutral.
+	 */
+	private String sentiment;
+
+	/**
+	 * Optional source tier filter: official | wire | market.
+	 */
+	private String tier;
+
+	/**
 	 * Frontend locale (e.g. zh-CN, zh-TW, en-US).
 	 */
 	private String lang = "zh-CN";

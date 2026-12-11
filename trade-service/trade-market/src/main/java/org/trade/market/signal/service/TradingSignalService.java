@@ -8,8 +8,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.trade.market.signal.config.TradingSignalProperties;
 import org.trade.market.signal.dto.TradingSignalQuery;
-import org.trade.market.signal.provider.MockTradingSignalProvider;
 import org.trade.market.signal.provider.TradingSignalProvider;
+import org.trade.market.signal.provider.WorkerTradingSignalProvider;
 import org.trade.market.signal.vo.TradingSignalListResponseVO;
 import org.trade.market.signal.vo.TradingSignalVO;
 
@@ -55,46 +55,14 @@ public class TradingSignalService {
 		String category = StringUtils.hasText(safeQuery.getCategory()) ? safeQuery.getCategory().trim().toLowerCase(Locale.ROOT) : "forex";
 		String lang = StringUtils.hasText(safeQuery.getLang()) ? safeQuery.getLang() : "zh-CN";
 
-		String configuredCode = resolveActiveProviderCode();
-		TradingSignalProvider primary = providerMap.get(configuredCode);
-		TradingSignalProvider mockProvider = providerMap.get(MockTradingSignalProvider.CODE);
-
-		String effectiveCode = configuredCode;
-		boolean fallback = false;
-		List<TradingSignalVO> raw;
-
-		if (primary == null || !primary.isConfigured()) {
-			if (properties.isFallbackToMock() && mockProvider != null) {
-				if (!MockTradingSignalProvider.CODE.equals(configuredCode)) {
-					log.info("Trading signal provider '{}' is not configured, falling back to '{}'",
-						configuredCode, MockTradingSignalProvider.CODE);
-				}
-				effectiveCode = MockTradingSignalProvider.CODE;
-				fallback = !MockTradingSignalProvider.CODE.equals(configuredCode);
-				raw = fetchWithCache(mockProvider, category, lang);
-			} else {
-				throw new IllegalStateException("Trading signal provider '" + configuredCode + "' is not configured");
-			}
-		} else {
-			try {
-				raw = fetchWithCache(primary, category, lang);
-				fallback = MockTradingSignalProvider.CODE.equals(primary.getCode());
-			} catch (Exception ex) {
-				log.error("Trading signal provider '{}' failed: {}", primary.getCode(), ex.getMessage(), ex);
-				if (properties.isFallbackToMock() && mockProvider != null && primary != mockProvider) {
-					effectiveCode = MockTradingSignalProvider.CODE;
-					fallback = true;
-					raw = fetchWithCache(mockProvider, category, lang);
-				} else {
-					throw ex;
-				}
-			}
-		}
-
+		TradingSignalProvider primary = requireConfiguredProvider();
+		String fetchCategory = StringUtils.hasText(safeQuery.getKeyword()) ? "all" : category;
+		List<TradingSignalVO> raw = fetchWithCache(primary, fetchCategory, lang);
 		List<TradingSignalVO> filtered = applyFilters(raw, category, safeQuery.getKeyword());
+
 		return TradingSignalListResponseVO.builder()
-			.provider(effectiveCode)
-			.fallback(fallback)
+			.provider(primary.getCode())
+			.fallback(false)
 			.category(category)
 			.serverTime(System.currentTimeMillis())
 			.items(filtered)
@@ -107,14 +75,21 @@ public class TradingSignalService {
 		Map<String, Object> meta = new LinkedHashMap<>();
 		meta.put("configuredProvider", configuredCode);
 		meta.put("primaryReady", primary != null && primary.isConfigured());
-		meta.put("fallbackToMock", properties.isFallbackToMock());
 		meta.put("availableProviders", new ArrayList<>(providerMap.keySet()));
 		return meta;
 	}
 
+	private TradingSignalProvider requireConfiguredProvider() {
+		String configuredCode = resolveActiveProviderCode();
+		TradingSignalProvider primary = providerMap.get(configuredCode);
+		if (primary == null || !primary.isConfigured()) {
+			throw new IllegalStateException("Trading signal provider '" + configuredCode + "' is not configured");
+		}
+		return primary;
+	}
+
 	private List<TradingSignalVO> fetchWithCache(TradingSignalProvider provider, String category, String lang) {
-		String keyCat = MockTradingSignalProvider.CODE.equals(provider.getCode()) ? "all" : category;
-		String cacheKey = REDIS_PREFIX + provider.getCode() + ":" + safeKeyPart(lang) + ":" + safeKeyPart(keyCat);
+		String cacheKey = REDIS_PREFIX + provider.getCode() + ":" + safeKeyPart(lang) + ":" + safeKeyPart(category);
 		String cached = getCached(cacheKey);
 		if (StringUtils.hasText(cached)) {
 			try {
@@ -140,7 +115,6 @@ public class TradingSignalService {
 		return items.stream()
 			.filter(item -> {
 				if (kw != null) {
-					// When searching by keyword, match across the selected category (or all if category=all)
 					String hay = ((item.getSymbol() != null ? item.getSymbol() : "") + " "
 						+ (item.getTradeSymbol() != null ? item.getTradeSymbol() : "")).toLowerCase(Locale.ROOT);
 					if (!hay.contains(kw)) {
@@ -160,7 +134,7 @@ public class TradingSignalService {
 
 	private String resolveActiveProviderCode() {
 		String configured = properties.getProvider();
-		return StringUtils.hasText(configured) ? configured.trim().toLowerCase(Locale.ROOT) : "tradingcentral";
+		return StringUtils.hasText(configured) ? configured.trim().toLowerCase(Locale.ROOT) : WorkerTradingSignalProvider.CODE;
 	}
 
 	private static String safeKeyPart(String val) {
@@ -173,7 +147,7 @@ public class TradingSignalService {
 				Object val = bladeRedis.get(key);
 				if (val instanceof String s && StringUtils.hasText(s)) return s;
 			} catch (Exception ex) {
-				log.debug("Redis read unavailable for key={}: {}", key, ex.getMessage());
+				log.debug("Redis read unavailable for key={}, using local cache: {}", key, ex.getMessage());
 			}
 		}
 		LocalCacheEntry entry = localCache.get(key);
@@ -189,7 +163,7 @@ public class TradingSignalService {
 			try {
 				bladeRedis.setEx(key, payload, Duration.ofSeconds(ttlSeconds));
 			} catch (Exception ex) {
-				log.debug("Redis write unavailable for key={}: {}", key, ex.getMessage());
+				log.debug("Redis write unavailable for key={}, storing in local cache: {}", key, ex.getMessage());
 			}
 		}
 		if (localCache.size() > 200) localCache.clear();

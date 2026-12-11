@@ -1,93 +1,87 @@
 package org.trade.market.news;
 
+import com.sun.net.httpserver.HttpServer;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.trade.market.insights.InsightsWorkerHttpClient;
+import org.trade.market.insights.InsightsWorkerProperties;
 import org.trade.market.news.config.MarketNewsProperties;
 import org.trade.market.news.dto.MarketNewsQuery;
-import org.trade.market.news.provider.FxStreetNewsProvider;
-import org.trade.market.news.provider.MockMarketNewsProvider;
+import org.trade.market.news.provider.WorkerMarketNewsProvider;
 import org.trade.market.news.service.MarketNewsService;
 import org.trade.market.news.vo.MarketNewsItemVO;
 import org.trade.market.news.vo.MarketNewsListResponseVO;
 
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class MarketNewsAdapterTest {
 
-	@Test
-	void fxStreetNewsAdapterParsesV4PostsAndOAuthToken() {
-		MarketNewsProperties props = new MarketNewsProperties();
-		props.getFxstreet().setClientId("demo-news-id");
-		props.getFxstreet().setClientSecret("demo-news-secret");
+	private HttpServer server;
 
-		FxStreetNewsProvider provider = new FxStreetNewsProvider(props) {
-			@Override
-			protected HttpResponseData sendRequest(String method, String url, Map<String, String> headers, String body) {
-				if (url.contains("/v2/token")) {
-					return new HttpResponseData(200, "{\"access_token\":\"news_tok_99\",\"expires_in\":3600}");
-				}
-				assertEquals("Bearer news_tok_99", headers.get("Authorization"));
-				return new HttpResponseData(200, """
-					{
-					  "posts": [
-					    {
-					      "id": "p-1",
-					      "title": "瑞士国家银行将利率维持在0%不变",
-					      "summary": "<p>瑞士央行（SNB）将关键政策利率维持在 0% 不变。</p>",
-					      "content": "<p>第一段内容。</p><p>第二段内容。</p>",
-					      "author": {"name": "Sagar Dua"},
-					      "publishedDate": "2026-12-10T08:31:00Z",
-					      "isBreaking": true,
-					      "tags": [{"name": "瑞士央行"}, {"name": "EUR/USD"}]
-					    }
-					  ]
-					}
-					""");
-			}
-		};
-
-		assertTrue(provider.isConfigured());
-		MarketNewsQuery q = new MarketNewsQuery();
-		q.setLang("zh-CN");
-		List<MarketNewsItemVO> items = provider.fetchNews(q);
-		assertEquals(1, items.size());
-		assertEquals("Sagar Dua", items.get(0).getAuthor());
-		assertTrue(Boolean.TRUE.equals(items.get(0).getBreaking()));
-		assertTrue(items.get(0).getTagCodes().contains("EURUSD"));
-		assertFalse(items.get(0).getSummary().contains("<p>"));
+	@AfterEach
+	void tearDown() {
+		if (server != null) {
+			server.stop(0);
+		}
 	}
 
 	@Test
-	void newsServiceFallsBackToMockAndPaginatesAndFiltersByTag() {
+	void queriesWorkerNewsAppliesTagFilterAndFetchesDetail() throws Exception {
+		server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+		server.createContext("/api/v1/news/articles", exchange -> {
+			String path = exchange.getRequestURI().getPath();
+			String payload;
+			if (!path.equals("/api/v1/news/articles")) {
+				payload = """
+					{"code":0,"msg":"success","data":{
+					  "id":"dHY6MQ","title":"美元指数延续强势","summary":"摘要","content":"第一段正文。\\n\\n第二段正文。",
+					  "author":"Reuters","publishedAtUtc":"2026-12-11T02:30:00Z","publishedTimestamp":1796956200000,
+					  "coverVariant":"forex","tags":["美元指数"],"tagCodes":["DXY"],"breaking":true
+					},"meta":{"selectedAdapter":"tradingview-news","fallbackUsed":false,"fetchedAt":"2026-12-11T03:00:00Z","requestId":"req-1"}}
+					""";
+			} else {
+				payload = """
+					{"code":0,"msg":"success","data":[
+					  {"id":"dHY6MQ","title":"美元指数延续强势","summary":"摘要","content":"正文","author":"Reuters","publishedAtUtc":"2026-12-11T02:30:00Z","publishedTimestamp":1796956200000,"coverVariant":"forex","tags":["美元指数"],"tagCodes":["DXY"],"breaking":true},
+					  {"id":"dHY6Mg","title":"欧元/美元承压测试支撑","summary":"摘要2","content":"正文2","author":"FXStreet","publishedAtUtc":"2026-12-11T02:00:00Z","publishedTimestamp":1796954400000,"coverVariant":"forex","tags":["欧元/美元"],"tagCodes":["EURUSD"],"breaking":false}
+					],"meta":{"selectedAdapter":"tradingview-news","fallbackUsed":false,"fetchedAt":"2026-12-11T03:00:00Z","requestId":"req-2"}}
+					""";
+			}
+			byte[] bytes = payload.getBytes(StandardCharsets.UTF_8);
+			exchange.getResponseHeaders().set("Content-Type", "application/json");
+			exchange.sendResponseHeaders(200, bytes.length);
+			try (OutputStream os = exchange.getResponseBody()) {
+				os.write(bytes);
+			}
+		});
+		server.start();
+
+		InsightsWorkerProperties workerProps = new InsightsWorkerProperties();
+		workerProps.setBaseUrl("http://127.0.0.1:" + server.getAddress().getPort());
+		WorkerMarketNewsProvider provider = new WorkerMarketNewsProvider(new InsightsWorkerHttpClient(workerProps));
+
 		MarketNewsProperties props = new MarketNewsProperties();
-		props.setProvider("fxstreet");
-		props.setFallbackToMock(true);
+		props.setProvider("worker");
+		MarketNewsService service = new MarketNewsService(props, List.of(provider), null);
 
-		MarketNewsService service = new MarketNewsService(
-			props,
-			List.of(new FxStreetNewsProvider(props), new MockMarketNewsProvider()),
-			null
-		);
+		MarketNewsQuery query = new MarketNewsQuery();
+		query.setTag("EURUSD");
+		query.setPage(1);
+		query.setPageSize(6);
+		query.setLang("zh-CN");
 
-		MarketNewsQuery page1 = new MarketNewsQuery();
-		page1.setPage(1);
-		page1.setPageSize(5);
-		page1.setLang("zh-CN");
-		MarketNewsListResponseVO resp1 = service.queryNews(page1);
-		assertEquals("mock", resp1.getProvider());
-		assertTrue(Boolean.TRUE.equals(resp1.getFallback()));
-		assertEquals(5, resp1.getItems().size());
-		assertTrue(Boolean.TRUE.equals(resp1.getHasMore()));
+		MarketNewsListResponseVO res = service.queryNews(query);
+		assertEquals("worker", res.getProvider());
+		assertEquals(1, res.getTotal());
+		assertEquals("dHY6Mg", res.getItems().get(0).getId());
 
-		MarketNewsQuery filtered = new MarketNewsQuery();
-		filtered.setTag("EURUSD");
-		filtered.setPage(1);
-		filtered.setPageSize(10);
-		filtered.setLang("zh-CN");
-		MarketNewsListResponseVO resp2 = service.queryNews(filtered);
-		assertFalse(resp2.getItems().isEmpty());
-		assertTrue(resp2.getItems().stream().allMatch(i -> i.getTagCodes().contains("EURUSD")));
+		MarketNewsItemVO detail = service.queryNewsDetail("dHY6MQ", "zh-CN");
+		assertNotNull(detail);
+		assertTrue(detail.getContent().contains("第二段正文"));
 	}
 }

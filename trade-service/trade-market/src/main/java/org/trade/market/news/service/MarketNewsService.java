@@ -9,7 +9,7 @@ import org.springframework.util.StringUtils;
 import org.trade.market.news.config.MarketNewsProperties;
 import org.trade.market.news.dto.MarketNewsQuery;
 import org.trade.market.news.provider.MarketNewsProvider;
-import org.trade.market.news.provider.MockMarketNewsProvider;
+import org.trade.market.news.provider.WorkerMarketNewsProvider;
 import org.trade.market.news.vo.MarketNewsItemVO;
 import org.trade.market.news.vo.MarketNewsListResponseVO;
 
@@ -56,51 +56,18 @@ public class MarketNewsService {
 		int pageSize = safeQuery.getPageSize() != null && safeQuery.getPageSize() > 0 ? Math.min(50, safeQuery.getPageSize()) : 6;
 		String lang = StringUtils.hasText(safeQuery.getLang()) ? safeQuery.getLang() : "zh-CN";
 
-		String configuredCode = resolveActiveProviderCode();
-		MarketNewsProvider primary = providerMap.get(configuredCode);
-		MarketNewsProvider mockProvider = providerMap.get(MockMarketNewsProvider.CODE);
-
-		String effectiveCode = configuredCode;
-		boolean fallback = false;
-		List<MarketNewsItemVO> allItems;
-
-		if (primary == null || !primary.isConfigured()) {
-			if (properties.isFallbackToMock() && mockProvider != null) {
-				if (!MockMarketNewsProvider.CODE.equals(configuredCode)) {
-					log.info("Market news provider '{}' is not configured, falling back to '{}'",
-						configuredCode, MockMarketNewsProvider.CODE);
-				}
-				effectiveCode = MockMarketNewsProvider.CODE;
-				fallback = !MockMarketNewsProvider.CODE.equals(configuredCode);
-				allItems = fetchAllWithCache(mockProvider, lang, safeQuery.getTag());
-			} else {
-				throw new IllegalStateException("Market news provider '" + configuredCode + "' is not configured");
-			}
-		} else {
-			try {
-				allItems = fetchAllWithCache(primary, lang, safeQuery.getTag());
-				fallback = MockMarketNewsProvider.CODE.equals(primary.getCode());
-			} catch (Exception ex) {
-				log.error("Market news provider '{}' fetchNews failed: {}", primary.getCode(), ex.getMessage(), ex);
-				if (properties.isFallbackToMock() && mockProvider != null && primary != mockProvider) {
-					effectiveCode = MockMarketNewsProvider.CODE;
-					fallback = true;
-					allItems = fetchAllWithCache(mockProvider, lang, safeQuery.getTag());
-				} else {
-					throw ex;
-				}
-			}
-		}
-
+		MarketNewsProvider primary = requireConfiguredProvider();
+		List<MarketNewsItemVO> allItems = fetchAllWithCache(primary, safeQuery, lang);
 		List<MarketNewsItemVO> filtered = applyTagFilter(allItems, safeQuery.getTag());
+
 		int total = filtered.size();
 		int fromIndex = Math.min(total, (page - 1) * pageSize);
 		int toIndex = Math.min(total, fromIndex + pageSize);
 		List<MarketNewsItemVO> pageItems = filtered.subList(fromIndex, toIndex);
 
 		return MarketNewsListResponseVO.builder()
-			.provider(effectiveCode)
-			.fallback(fallback)
+			.provider(primary.getCode())
+			.fallback(false)
 			.page(page)
 			.pageSize(pageSize)
 			.total(total)
@@ -112,25 +79,8 @@ public class MarketNewsService {
 
 	public MarketNewsItemVO queryNewsDetail(String id, String lang) {
 		String safeLang = StringUtils.hasText(lang) ? lang : "zh-CN";
-		String configuredCode = resolveActiveProviderCode();
-		MarketNewsProvider primary = providerMap.get(configuredCode);
-		MarketNewsProvider mockProvider = providerMap.get(MockMarketNewsProvider.CODE);
-
-		if (primary == null || !primary.isConfigured()) {
-			if (properties.isFallbackToMock() && mockProvider != null) {
-				return fetchDetailWithCache(mockProvider, id, safeLang);
-			}
-			throw new IllegalStateException("Market news provider '" + configuredCode + "' is not configured");
-		}
-		try {
-			return fetchDetailWithCache(primary, id, safeLang);
-		} catch (Exception ex) {
-			log.error("Market news provider '{}' fetchNewsDetail failed for id={}: {}", primary.getCode(), id, ex.getMessage(), ex);
-			if (properties.isFallbackToMock() && mockProvider != null && primary != mockProvider) {
-				return fetchDetailWithCache(mockProvider, id, safeLang);
-			}
-			throw ex;
-		}
+		MarketNewsProvider primary = requireConfiguredProvider();
+		return fetchDetailWithCache(primary, id, safeLang);
 	}
 
 	public Map<String, Object> getProviderMeta() {
@@ -139,14 +89,22 @@ public class MarketNewsService {
 		Map<String, Object> meta = new LinkedHashMap<>();
 		meta.put("configuredProvider", configuredCode);
 		meta.put("primaryReady", primary != null && primary.isConfigured());
-		meta.put("fallbackToMock", properties.isFallbackToMock());
 		meta.put("availableProviders", new ArrayList<>(providerMap.keySet()));
 		return meta;
 	}
 
-	private List<MarketNewsItemVO> fetchAllWithCache(MarketNewsProvider provider, String lang, String tag) {
-		String keyTag = MockMarketNewsProvider.CODE.equals(provider.getCode()) ? "all" : safeKeyPart(tag);
-		String cacheKey = REDIS_PREFIX + "list:" + provider.getCode() + ":" + safeKeyPart(lang) + ":" + keyTag;
+	private MarketNewsProvider requireConfiguredProvider() {
+		String configuredCode = resolveActiveProviderCode();
+		MarketNewsProvider primary = providerMap.get(configuredCode);
+		if (primary == null || !primary.isConfigured()) {
+			throw new IllegalStateException("Market news provider '" + configuredCode + "' is not configured");
+		}
+		return primary;
+	}
+
+	private List<MarketNewsItemVO> fetchAllWithCache(MarketNewsProvider provider, MarketNewsQuery query, String lang) {
+		String cacheKey = REDIS_PREFIX + "list:" + provider.getCode() + ":" + safeKeyPart(lang)
+			+ ":" + safeKeyPart(query.getTier()) + ":" + safeKeyPart(query.getSentiment()) + ":" + safeKeyPart(query.getKeyword());
 		String cached = getCached(cacheKey);
 		if (StringUtils.hasText(cached)) {
 			try {
@@ -161,9 +119,11 @@ public class MarketNewsService {
 
 		MarketNewsQuery upstream = new MarketNewsQuery();
 		upstream.setLang(lang);
-		upstream.setTag(MockMarketNewsProvider.CODE.equals(provider.getCode()) ? null : tag);
+		upstream.setKeyword(query.getKeyword());
+		upstream.setSentiment(query.getSentiment());
+		upstream.setTier(query.getTier());
 		upstream.setPage(1);
-		upstream.setPageSize(50);
+		upstream.setPageSize(80);
 
 		List<MarketNewsItemVO> fetched = provider.fetchNews(upstream);
 		if (fetched == null) {
@@ -220,6 +180,9 @@ public class MarketNewsService {
 						}
 					}
 				}
+				if (item.getTitle() != null && item.getTitle().toLowerCase(Locale.ROOT).contains(needle)) {
+					return true;
+				}
 				return false;
 			})
 			.collect(Collectors.toList());
@@ -227,7 +190,7 @@ public class MarketNewsService {
 
 	private String resolveActiveProviderCode() {
 		String configured = properties.getProvider();
-		return StringUtils.hasText(configured) ? configured.trim().toLowerCase(Locale.ROOT) : "fxstreet";
+		return StringUtils.hasText(configured) ? configured.trim().toLowerCase(Locale.ROOT) : WorkerMarketNewsProvider.CODE;
 	}
 
 	private static String safeKeyPart(String val) {
@@ -242,7 +205,7 @@ public class MarketNewsService {
 					return s;
 				}
 			} catch (Exception ex) {
-				log.debug("Redis read unavailable for key={}: {}", key, ex.getMessage());
+				log.debug("Redis read unavailable for key={}, using local cache: {}", key, ex.getMessage());
 			}
 		}
 		LocalCacheEntry entry = localCache.get(key);
@@ -260,7 +223,7 @@ public class MarketNewsService {
 			try {
 				bladeRedis.setEx(key, payload, Duration.ofSeconds(ttlSeconds));
 			} catch (Exception ex) {
-				log.debug("Redis write unavailable for key={}: {}", key, ex.getMessage());
+				log.debug("Redis write unavailable for key={}, storing in local cache: {}", key, ex.getMessage());
 			}
 		}
 		if (localCache.size() > 300) {

@@ -59,4 +59,22 @@ public class MarketNewsItemVO implements Serializable {
 
 	@Schema(description = "原文链接")
 	private String sourceUrl;
+
+	@Schema(description = "采集来源适配器标识（如 federal-reserve, ecb, boe, boj, sec, bea, wallstreetcn）")
+	private String sourceAdapter;
+
+	@Schema(description = "来源可信分级：official=央行/监管官方, wire=通讯社, market=垂直市场")
+	private String sourceTier;
+
+	@Schema(description = "情绪方向：bullish | bearish | neutral")
+	private String sentiment;
+
+	@Schema(description = "情绪评分（-1.0 到 1.0）")
+	private Double sentimentScore;
+
+	@Schema(description = "Cloudflare Workers AI 一句话市场影响解读")
+	private String aiImpact;
+
+	@Schema(description = "是否已完成 Cloudflare Workers AI 富化")
+	private Boolean aiEnriched;
 }

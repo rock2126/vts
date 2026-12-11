@@ -214,12 +214,6 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
           const intl = getIntl()
           return [
             {
-              path: `/${lng}/trade`,
-              name: intl.formatMessage({ id: 'menu.trade' }),
-              locale: false,
-              icon: <MenuIcon name="trade" size={20} />
-            },
-            {
               path: `/${lng}/copy-trading`,
               name: intl.formatMessage({ id: 'menu.copyTrading' }),
               locale: false,

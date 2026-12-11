@@ -9,7 +9,7 @@ import org.springframework.util.StringUtils;
 import org.trade.market.calendar.config.EconomicCalendarProperties;
 import org.trade.market.calendar.dto.EconomicCalendarQuery;
 import org.trade.market.calendar.provider.EconomicCalendarProvider;
-import org.trade.market.calendar.provider.MockEconomicCalendarProvider;
+import org.trade.market.calendar.provider.WorkerEconomicCalendarProvider;
 import org.trade.market.calendar.vo.EconomicCalendarDetailVO;
 import org.trade.market.calendar.vo.EconomicCalendarEventVO;
 import org.trade.market.calendar.vo.EconomicCalendarListResponseVO;
@@ -22,12 +22,7 @@ import java.util.stream.Collectors;
 
 /**
  * Economic calendar orchestration service using the Provider Adapter pattern.
- *
- * Responsibilities:
- * 1. Route requests to the configured {@link EconomicCalendarProvider} adapter (default: fxstreet).
- * 2. Optionally fall back to {@link MockEconomicCalendarProvider} when credentials are absent or upstream fails.
- * 3. Cache upstream responses in Redis (with local TTL fallback) to protect provider rate limits.
- * 4. Apply consistent filtering (countries, impacts, eventType, keyword) regardless of upstream capability.
+ * Routes requests to the configured {@link EconomicCalendarProvider} adapter (default: worker).
  */
 @Slf4j
 @Service
@@ -59,46 +54,12 @@ public class EconomicCalendarService {
 
 	public EconomicCalendarListResponseVO queryEvents(EconomicCalendarQuery query) {
 		EconomicCalendarQuery safeQuery = query != null ? query : new EconomicCalendarQuery();
-		String configuredCode = resolveActiveProviderCode();
-		EconomicCalendarProvider primary = providerMap.get(configuredCode);
-		EconomicCalendarProvider mockProvider = providerMap.get(MockEconomicCalendarProvider.CODE);
-
-		String effectiveProviderCode = configuredCode;
-		boolean isFallback = false;
-		List<EconomicCalendarEventVO> rawEvents;
-
-		if (primary == null || !primary.isConfigured()) {
-			if (properties.isFallbackToMock() && mockProvider != null) {
-				if (!MockEconomicCalendarProvider.CODE.equals(configuredCode)) {
-					log.info("Economic calendar provider '{}' is not configured, falling back to '{}'",
-						configuredCode, MockEconomicCalendarProvider.CODE);
-				}
-				effectiveProviderCode = MockEconomicCalendarProvider.CODE;
-				isFallback = !MockEconomicCalendarProvider.CODE.equals(configuredCode);
-				rawEvents = fetchEventsWithCache(mockProvider, safeQuery);
-			} else {
-				throw new IllegalStateException("Economic calendar provider '" + configuredCode + "' is not configured");
-			}
-		} else {
-			try {
-				rawEvents = fetchEventsWithCache(primary, safeQuery);
-				isFallback = MockEconomicCalendarProvider.CODE.equals(primary.getCode());
-			} catch (Exception ex) {
-				log.error("Economic calendar provider '{}' fetchEvents failed: {}", primary.getCode(), ex.getMessage(), ex);
-				if (properties.isFallbackToMock() && mockProvider != null && primary != mockProvider) {
-					effectiveProviderCode = MockEconomicCalendarProvider.CODE;
-					isFallback = true;
-					rawEvents = fetchEventsWithCache(mockProvider, safeQuery);
-				} else {
-					throw ex;
-				}
-			}
-		}
-
+		EconomicCalendarProvider primary = requireConfiguredProvider();
+		List<EconomicCalendarEventVO> rawEvents = fetchEventsWithCache(primary, safeQuery);
 		List<EconomicCalendarEventVO> filtered = applyFilters(rawEvents, safeQuery);
 		return EconomicCalendarListResponseVO.builder()
-			.provider(effectiveProviderCode)
-			.fallback(isFallback)
+			.provider(primary.getCode())
+			.fallback(false)
 			.serverTime(System.currentTimeMillis())
 			.items(filtered)
 			.build();
@@ -106,33 +67,8 @@ public class EconomicCalendarService {
 
 	public EconomicCalendarDetailVO queryEventDetail(String eventId, String eventDateId, String lang) {
 		String safeLang = StringUtils.hasText(lang) ? lang : "zh-CN";
-		String configuredCode = resolveActiveProviderCode();
-		EconomicCalendarProvider primary = providerMap.get(configuredCode);
-		EconomicCalendarProvider mockProvider = providerMap.get(MockEconomicCalendarProvider.CODE);
-
-		if (primary == null || !primary.isConfigured()) {
-			if (properties.isFallbackToMock() && mockProvider != null) {
-				EconomicCalendarDetailVO detail = fetchDetailWithCache(mockProvider, eventId, eventDateId, safeLang);
-				detail.setFallback(!MockEconomicCalendarProvider.CODE.equals(configuredCode));
-				return detail;
-			}
-			throw new IllegalStateException("Economic calendar provider '" + configuredCode + "' is not configured");
-		}
-
-		try {
-			EconomicCalendarDetailVO detail = fetchDetailWithCache(primary, eventId, eventDateId, safeLang);
-			detail.setFallback(MockEconomicCalendarProvider.CODE.equals(primary.getCode()));
-			return detail;
-		} catch (Exception ex) {
-			log.error("Economic calendar provider '{}' fetchEventDetail failed for eventId={}: {}",
-				primary.getCode(), eventId, ex.getMessage(), ex);
-			if (properties.isFallbackToMock() && mockProvider != null && primary != mockProvider) {
-				EconomicCalendarDetailVO detail = fetchDetailWithCache(mockProvider, eventId, eventDateId, safeLang);
-				detail.setFallback(true);
-				return detail;
-			}
-			throw ex;
-		}
+		EconomicCalendarProvider primary = requireConfiguredProvider();
+		return fetchDetailWithCache(primary, eventId, eventDateId, safeLang);
 	}
 
 	public Map<String, Object> getProviderMeta() {
@@ -141,9 +77,17 @@ public class EconomicCalendarService {
 		Map<String, Object> meta = new LinkedHashMap<>();
 		meta.put("configuredProvider", configuredCode);
 		meta.put("primaryReady", primary != null && primary.isConfigured());
-		meta.put("fallbackToMock", properties.isFallbackToMock());
 		meta.put("availableProviders", new ArrayList<>(providerMap.keySet()));
 		return meta;
+	}
+
+	private EconomicCalendarProvider requireConfiguredProvider() {
+		String configuredCode = resolveActiveProviderCode();
+		EconomicCalendarProvider primary = providerMap.get(configuredCode);
+		if (primary == null || !primary.isConfigured()) {
+			throw new IllegalStateException("Economic calendar provider '" + configuredCode + "' is not configured");
+		}
+		return primary;
 	}
 
 	private List<EconomicCalendarEventVO> fetchEventsWithCache(EconomicCalendarProvider provider, EconomicCalendarQuery query) {
@@ -160,7 +104,6 @@ public class EconomicCalendarService {
 			}
 		}
 
-		// Fetch full date range for this provider+lang so subsequent filter changes hit cache directly
 		EconomicCalendarQuery upstreamQuery = new EconomicCalendarQuery();
 		upstreamQuery.setFromUtc(query.getFromUtc());
 		upstreamQuery.setToUtc(query.getToUtc());
@@ -265,7 +208,7 @@ public class EconomicCalendarService {
 
 	private String resolveActiveProviderCode() {
 		String configured = properties.getProvider();
-		return StringUtils.hasText(configured) ? configured.trim().toLowerCase(Locale.ROOT) : "fxstreet";
+		return StringUtils.hasText(configured) ? configured.trim().toLowerCase(Locale.ROOT) : WorkerEconomicCalendarProvider.CODE;
 	}
 
 	private String buildEventsCacheKey(String providerCode, EconomicCalendarQuery query) {
