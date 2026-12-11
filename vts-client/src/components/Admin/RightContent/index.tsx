@@ -9,7 +9,7 @@ import Iconfont from '@/components/Base/Iconfont'
 import SwitchLanguage from '@/components/SwitchLanguage'
 import SwitchTheme from '@/components/SwitchTheme'
 import { useEnv } from '@/context/envProvider'
-import { goKefu } from '@/utils/navigator'
+import { goKefu, push } from '@/utils/navigator'
 
 import { getEnv } from '@/env'
 import { HeaderTheme } from '../Header/types'
@@ -96,6 +96,28 @@ export const HeaderRightContent = observer(({ isAdmin, isTrade, theme = 'black' 
   return (
     <div className="flex items-center">
       <div className="flex items-center md:gap-x-[26px] sm:gap-x-3 gap-x-2">
+        {/* 添加资金快捷按钮 */}
+        <button
+          type="button"
+          className="h-9 px-3.5 rounded-lg border-0 bg-[#FFDA00] hover:brightness-95 text-[#111827] text-[13.5px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all whitespace-nowrap shrink-0"
+          onClick={() => push('/deposit')}
+        >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          <span>
+            <FormattedMessage id="header.addFunds" />
+          </span>
+        </button>
         {/* 交易页面账户信息下拉dropdown */}
         {isTradePage && <TradeAccountDropdown theme={theme} />}
         {/* 个人中心账户信息下拉dropdown */}

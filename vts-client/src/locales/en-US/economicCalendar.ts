@@ -77,6 +77,7 @@ export default {
   'insights.menu.tradingSignals': 'Trading Signals',
   'insights.menu.news': 'News',
   'insights.menu.economicCalendar': 'Economic Calendar',
+  'header.addFunds': 'Add Funds',
   'menu.tradingSignals': 'Trading Signals',
   'menu.marketNews': 'News',
 
