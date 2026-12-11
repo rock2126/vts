@@ -1,5 +1,5 @@
 import { useIntl, useLocation } from '@umijs/max'
-import { Dropdown, Tooltip } from 'antd'
+import { Dropdown } from 'antd'
 import React, { useMemo, useState } from 'react'
 
 import { HeaderTheme } from '@/components/Admin/Header/types'
@@ -17,8 +17,9 @@ interface InsightMenuItem {
 }
 
 /**
- * Icon-only top header trigger for Insights (Trading Signals / News / Economic Calendar),
- * matching the visual weight, size (36x36 / 20px icon), and hover behavior of sibling header icons.
+ * Top header Insights icon button aligned visually with sibling header icons
+ * (globe, message, support, account): crisp 24px vector stroke, transparent default
+ * background, no tooltip label, hover dropdown + click to enter Insights workspace.
  */
 export default function InsightsDropdown({ theme = 'black' }: InsightsDropdownProps) {
   const intl = useIntl()
@@ -45,8 +46,8 @@ export default function InsightsDropdown({ theme = 'black' }: InsightsDropdownPr
         labelId: 'insights.menu.news',
         icon: (
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-            <path d="M4 5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5Z" />
-            <path d="M8 8h7M8 12h7M8 16h4" strokeLinecap="round" />
+            <rect x="4" y="3.5" width="16" height="17" rx="2" />
+            <path d="M8 8.5h8M8 12.5h8M8 16.5h5" strokeLinecap="round" />
           </svg>
         )
       },
@@ -93,46 +94,47 @@ export default function InsightsDropdown({ theme = 'black' }: InsightsDropdownPr
     [items, activeItem, intl]
   )
 
-  const title = intl.formatMessage({ id: 'insights.menu.title' })
-
   return (
     <Dropdown
       menu={{
         items: menuItems,
         selectedKeys: activeItem ? [activeItem.key] : []
       }}
-      trigger={['hover', 'click']}
+      trigger={['hover']}
       placement="bottom"
       open={open}
       onOpenChange={setOpen}
     >
-      <Tooltip title={open ? '' : title} placement="bottom">
-        <button
-          type="button"
-          aria-label={title}
-          className="w-9 h-9 rounded-lg border-0 flex items-center justify-center cursor-pointer transition-colors hover:bg-[#fbfbfb] dark:hover:bg-[#222222]"
-          style={{
-            background: activeItem ? (isLightText ? '#222222' : '#f3f4f6') : 'transparent',
-            color: isLightText ? '#ffffff' : '#111827'
-          }}
+      <button
+        type="button"
+        aria-label={intl.formatMessage({ id: 'insights.menu.title' })}
+        className="w-9 h-9 rounded-lg border-0 bg-transparent flex items-center justify-center cursor-pointer transition-colors hover:bg-[#fbfbfb] dark:hover:bg-[#222222]"
+        style={{
+          color: isLightText ? '#ffffff' : '#000000'
+        }}
+        onClick={() => {
+          setOpen(false)
+          if (!activeItem) {
+            push('/trading-signals')
+          }
+        }}
+      >
+        {/* 24px full-bleed stroke icon matching sibling globe / message / headset / profile icons */}
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.05"
+          strokeLinecap="round"
+          strokeLinejoin="round"
         >
-          <svg
-            width="21"
-            height="21"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <rect x="3.5" y="4" width="17" height="16" rx="2.5" />
-            <path d="M8 9h8" />
-            <path d="M8 13h5" />
-            <path d="M8 17h3" />
-          </svg>
-        </button>
-      </Tooltip>
+          <path d="M3 4v15a1 1 0 0 0 1 1h17" />
+          <path d="m7 14 4-4 3 3 6-6.5" />
+          <path d="M16.5 6.5H20V10" />
+        </svg>
+      </button>
     </Dropdown>
   )
 }

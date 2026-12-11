@@ -2,7 +2,7 @@ import { Provider } from '@/context'
 import { SupportOverlay } from '@/im/ChatWindow'
 import { pcCssVars } from '@/theme/theme.config'
 import { Settings as LayoutSettings } from '@ant-design/pro-components'
-import { history, Link, Navigate, RunTimeLayoutConfig, useLocation, useModel } from '@umijs/max'
+import { getIntl, history, Link, Navigate, RunTimeLayoutConfig, useLocation, useModel } from '@umijs/max'
 import 'animate.css'
 // import { ClickToComponent } from 'click-to-react-component'
 import React, { useEffect, useState } from 'react'
@@ -88,6 +88,9 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
   const [showMenuExtra, setShowMenuExtra] = useState(false)
   const { pageBgColor } = useModel('global')
   const { theme } = useTheme()
+  const { pathname } = useLocation()
+  const isInsightsRoute =
+    pathname.includes('/trading-signals') || pathname.includes('/market-news') || pathname.includes('/economic-calendar')
   const baseToken = (initialState?.settings as any)?.token
 
   return {
@@ -199,11 +202,35 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
       // 每当 initialState?.currentUser?.userid 发生修改时重新执行 request
       params: {
         // userId: initialState?.currentUser?.userid,
-        count
+        count,
+        isInsightsRoute
       },
       // @TODO 动态菜单
       // config.ts/routes.ts文件里的路由还是要添加,和静态路由是一样
       request: async (params, defaultMenuData) => {
+        if (params?.isInsightsRoute) {
+          const intl = getIntl()
+          return [
+            {
+              path: `/${lng}/trading-signals`,
+              name: intl.formatMessage({ id: 'insights.menu.tradingSignals' }),
+              locale: false,
+              icon: <MenuIcon name="tradingSignals" size={20} />
+            },
+            {
+              path: `/${lng}/market-news`,
+              name: intl.formatMessage({ id: 'insights.menu.news' }),
+              locale: false,
+              icon: <MenuIcon name="marketNews" size={20} />
+            },
+            {
+              path: `/${lng}/economic-calendar`,
+              name: intl.formatMessage({ id: 'insights.menu.economicCalendar' }),
+              locale: false,
+              icon: <MenuIcon name="economicCalendar" size={20} />
+            }
+          ]
+        }
         // initialState.currentUser 中包含了所有用户信息
         // const menuData = await fetchMenuData();
         // return menuData;

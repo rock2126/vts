@@ -7,6 +7,8 @@ export type CustomMenuIconName =
   | 'depositAndwithdrawalRecord'
   | 'trade'
   | 'copyTrading'
+  | 'tradingSignals'
+  | 'marketNews'
   | 'economicCalendar'
   | 'setting'
 
@@ -119,7 +121,41 @@ const iconMap: Record<CustomMenuIconName, (size: number) => React.ReactNode> = {
       <path d="M16.5 14.5c2.5 0 4.5 1.8 4.5 4.5" />
     </svg>
   ),
-  // 财经日历：现代线框日历图标
+  // 交易信号：现代线框折线趋势图标
+  tradingSignals: (size) => (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M3 3v18h18" />
+      <path d="m7 15 4-4 3 3 5-6" />
+    </svg>
+  ),
+  // 新闻：现代线框资讯文档图标
+  marketNews: (size) => (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="4" y="3.5" width="16" height="17" rx="2" />
+      <path d="M8 8.5h8" />
+      <path d="M8 12.5h8" />
+      <path d="M8 16.5h5" />
+    </svg>
+  ),
+  // 经济日历：现代线框日历图标
   economicCalendar: (size) => (
     <svg
       viewBox="0 0 24 24"
