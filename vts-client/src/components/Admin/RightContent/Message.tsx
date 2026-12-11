@@ -197,19 +197,11 @@ function Message({ theme }: IProps) {
       }}
       // align={{ offset: [0, -15] }}
     >
-      <div className="mr-2 cursor-pointer relative">
-        <Badge count={unReadCount} color="var(--color-red)">
-          <Iconfont
-            name="xiaoxi"
-            width={26}
-            color={theme}
-            className="cursor-pointer rounded-lg"
-            hoverStyle={{
-              background: theme === 'black' ? '#fbfbfb' : '#222222'
-            }}
-            height={26}
-            style={{ position: 'relative', top: 4 }}
-          />
+      <div className="w-9 h-9 flex items-center justify-center rounded-lg cursor-pointer relative transition-colors hover:bg-[#fbfbfb] dark:hover:bg-[#222222]">
+        <Badge count={unReadCount} color="var(--color-red)" offset={[-2, 2]}>
+          <span className="inline-flex items-center justify-center w-6 h-6">
+            <Iconfont name="xiaoxi" width={24} height={24} color={theme} className="cursor-pointer" />
+          </span>
         </Badge>
       </div>
     </Dropdown>
