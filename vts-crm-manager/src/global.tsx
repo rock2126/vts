@@ -1,7 +1,11 @@
 import { useIntl } from '@umijs/max'
-import { Button, message, notification } from 'antd'
+import { Button, message, notification, Spin } from 'antd'
+
+import BubbleSpinner from '@/components/Base/BubbleSpinner'
 
 import defaultSettings from '../config/defaultSettings'
+
+Spin.setDefaultIndicator(<BubbleSpinner />)
 
 const { pwa } = defaultSettings
 const isHttps = document.location.protocol === 'https:'

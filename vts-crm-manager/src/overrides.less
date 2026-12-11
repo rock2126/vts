@@ -494,3 +494,77 @@ body .position-table-expand-row .ant-table-cell-row-hover {
     text-underline-offset: 3px;
   }
 }
+
+// Clean 2x2 four-dot clockwise pulsing loader (no spinning ring)
+.vts-bubble-loader {
+  --vts-loader-size: 26px;
+  --vts-loader-color: #6b7280;
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  place-items: center;
+  gap: calc(var(--vts-loader-size) * 0.18);
+  width: var(--vts-loader-size);
+  height: var(--vts-loader-size);
+  vertical-align: middle;
+}
+
+.ant-spin-sm .vts-bubble-loader {
+  --vts-loader-size: 18px;
+}
+
+.ant-spin-lg .vts-bubble-loader {
+  --vts-loader-size: 32px;
+}
+
+.ant-spin .vts-bubble-loader.ant-spin-dot {
+  width: var(--vts-loader-size) !important;
+  height: var(--vts-loader-size) !important;
+  display: inline-grid !important;
+  transform: none !important;
+  animation: none !important;
+}
+
+.vts-grid-dot {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background-color: var(--vts-loader-color);
+  opacity: 0.25;
+  will-change: opacity, transform;
+  animation: vts-grid-dot-pulse 1.04s ease-in-out infinite;
+}
+
+// Clockwise order: top-left -> top-right -> bottom-right -> bottom-left
+.vts-grid-dot-1 {
+  animation-delay: 0s;
+}
+
+.vts-grid-dot-2 {
+  animation-delay: 0.26s;
+}
+
+.vts-grid-dot-4 {
+  animation-delay: 0.52s;
+}
+
+.vts-grid-dot-3 {
+  animation-delay: 0.78s;
+}
+
+@keyframes vts-grid-dot-pulse {
+  0%,
+  100% {
+    opacity: 0.22;
+    transform: scale(0.88);
+  }
+  35% {
+    opacity: 0.96;
+    transform: scale(1);
+  }
+  70% {
+    opacity: 0.42;
+    transform: scale(0.92);
+  }
+}

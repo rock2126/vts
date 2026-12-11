@@ -1,6 +1,8 @@
 import { PageLoading } from '@ant-design/pro-components'
 import { ConfigProvider } from 'antd'
 
+import BubbleSpinner from '@/components/Base/BubbleSpinner'
+
 import { gray } from './theme/theme.config'
 
 // 全局加载组件
@@ -14,7 +16,7 @@ export default () => {
         }
       }}
     >
-      <PageLoading />
+      <PageLoading indicator={<BubbleSpinner size={30} />} />
     </ConfigProvider>
   )
 }
