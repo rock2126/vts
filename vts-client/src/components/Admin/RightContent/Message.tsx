@@ -198,9 +198,28 @@ function Message({ theme }: IProps) {
       // align={{ offset: [0, -15] }}
     >
       <div className="w-9 h-9 flex items-center justify-center rounded-lg cursor-pointer relative transition-colors hover:bg-[#fbfbfb] dark:hover:bg-[#222222]">
-        <Badge count={unReadCount} color="var(--color-red)" offset={[-2, 2]}>
-          <span className="inline-flex items-center justify-center w-6 h-6">
-            <Iconfont name="xiaoxi" width={24} height={24} color={theme} className="cursor-pointer" />
+        <Badge
+          count={unReadCount}
+          color="var(--color-red)"
+          offset={[-1, 2]}
+          className="inline-flex items-center justify-center leading-none"
+        >
+          <span className="inline-flex items-center justify-center w-6 h-6" style={{ color: theme === 'white' ? '#ffffff' : '#000000' }}>
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.05"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v10a1.5 1.5 0 0 1-1.5 1.5h-4.8L12 19.8 10.3 17H5.5A1.5 1.5 0 0 1 4 15.5v-10Z" />
+              <circle cx="8.5" cy="10.5" r="0.9" fill="currentColor" stroke="none" />
+              <circle cx="12" cy="10.5" r="0.9" fill="currentColor" stroke="none" />
+              <circle cx="15.5" cy="10.5" r="0.9" fill="currentColor" stroke="none" />
+            </svg>
           </span>
         </Badge>
       </div>
