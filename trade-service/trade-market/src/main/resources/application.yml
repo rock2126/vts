@@ -84,3 +84,32 @@ market:
       referer: ${FXSTREET_REFERER:https://calendar.fxstreet.com/}
       timeout-millis: ${FXSTREET_TIMEOUT_MILLIS:10000}
       default-culture: ${FXSTREET_DEFAULT_CULTURE:zh}
+  news:
+    provider: ${MARKET_NEWS_PROVIDER:fxstreet}
+    fallback-to-mock: ${MARKET_NEWS_FALLBACK_TO_MOCK:true}
+    cache-ttl-seconds: ${MARKET_NEWS_CACHE_TTL:60}
+    detail-cache-ttl-seconds: ${MARKET_NEWS_DETAIL_CACHE_TTL:300}
+    fxstreet:
+      base-url: ${FXSTREET_NEWS_BASE_URL:https://news-api.fxstreet.com}
+      token-url: ${FXSTREET_TOKEN_URL:https://authorization.fxstreet.com/v2/token}
+      client-id: ${FXSTREET_NEWS_CLIENT_ID:${FXSTREET_CLIENT_ID:}}
+      client-secret: ${FXSTREET_NEWS_CLIENT_SECRET:${FXSTREET_CLIENT_SECRET:}}
+      scope: ${FXSTREET_NEWS_SCOPE:news}
+      access-token: ${FXSTREET_NEWS_ACCESS_TOKEN:${FXSTREET_ACCESS_TOKEN:}}
+      api-key: ${FXSTREET_NEWS_API_KEY:${FXSTREET_API_KEY:}}
+      api-key-header: ${FXSTREET_NEWS_API_KEY_HEADER:X-API-Key}
+      filter-type: ${FXSTREET_NEWS_FILTER_TYPE:news}
+      product-feature: ${FXSTREET_NEWS_PRODUCT_FEATURE:default}
+      timeout-millis: ${FXSTREET_TIMEOUT_MILLIS:10000}
+      default-culture: ${FXSTREET_NEWS_DEFAULT_CULTURE:zh-CN}
+  trading-signals:
+    provider: ${MARKET_TRADING_SIGNALS_PROVIDER:tradingcentral}
+    fallback-to-mock: ${MARKET_TRADING_SIGNALS_FALLBACK_TO_MOCK:true}
+    cache-ttl-seconds: ${MARKET_TRADING_SIGNALS_CACHE_TTL:120}
+    tradingcentral:
+      base-url: ${TRADING_CENTRAL_BASE_URL:https://api.tradingcentral.com}
+      signals-path: ${TRADING_CENTRAL_SIGNALS_PATH:/v1/technical-views}
+      api-token: ${TRADING_CENTRAL_API_TOKEN:}
+      token-header: ${TRADING_CENTRAL_TOKEN_HEADER:Authorization}
+      token-prefix: "${TRADING_CENTRAL_TOKEN_PREFIX:Bearer }"
+      timeout-millis: ${TRADING_CENTRAL_TIMEOUT_MILLIS:10000}

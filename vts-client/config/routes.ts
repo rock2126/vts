@@ -233,13 +233,28 @@ export default [
     headerRender: true,
     layout: false // 关闭页面布局，使用自定义布局
   },
-  // 财经日历
+  // 洞见：交易信号 / 新闻 / 财经日历（收拢于顶部「洞见」下拉菜单，不在左侧菜单展示）
+  {
+    path: '/:lng/trading-signals',
+    name: 'tradingSignals',
+    access: 'canAdmin', // 权限配置
+    component: './admin/tradingSignals',
+    hideInMenu: true
+  },
+  {
+    path: '/:lng/market-news',
+    name: 'marketNews',
+    access: 'canAdmin', // 权限配置
+    component: './admin/marketNews',
+    hideInMenu: true
+  },
   {
     path: '/:lng/economic-calendar',
     name: 'economicCalendar',
     icon: 'icon-caijingrili',
     access: 'canAdmin', // 权限配置
-    component: './admin/economicCalendar'
+    component: './admin/economicCalendar',
+    hideInMenu: true
   },
   {
     path: '/:lng/setting',

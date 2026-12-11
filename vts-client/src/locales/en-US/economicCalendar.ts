@@ -70,5 +70,47 @@ export default {
   'economicCalendar.weekdayShort.4': 'Th',
   'economicCalendar.weekdayShort.5': 'Fr',
   'economicCalendar.weekdayShort.6': 'Sa',
-  'economicCalendar.weekdayShort.0': 'Su'
+  'economicCalendar.weekdayShort.0': 'Su',
+
+  // Top Insights menu
+  'insights.menu.title': 'Insights',
+  'insights.menu.tradingSignals': 'Trading Signals',
+  'insights.menu.news': 'News',
+  'insights.menu.economicCalendar': 'Economic Calendar',
+  'menu.tradingSignals': 'Trading Signals',
+  'menu.marketNews': 'News',
+
+  // News page
+  'marketNews.title': 'News',
+  'marketNews.tagsLabel': 'Tags:',
+  'marketNews.tag.EURUSD': 'EUR/USD',
+  'marketNews.tag.GBPUSD': 'GBP/USD',
+  'marketNews.tag.USDJPY': 'USD/JPY',
+  'marketNews.tag.AUDUSD': 'AUD/USD',
+  'marketNews.tag.USDCAD': 'USD/CAD',
+  'marketNews.tag.DXY': 'DXY',
+  'marketNews.loadMore': 'Load more news',
+  'marketNews.loadingMore': 'Loading...',
+  'marketNews.noMore': 'All news loaded',
+  'marketNews.empty': 'No news found for the selected tag',
+  'marketNews.clearTag': 'Clear filter',
+
+  // Trading Signals page
+  'tradingSignals.title': 'Trading Signals',
+  'tradingSignals.searchPlaceholder': 'Enter symbol or name',
+  'tradingSignals.tab.forex': 'Forex',
+  'tradingSignals.tab.crypto': 'Crypto',
+  'tradingSignals.tab.stocks': 'Stocks',
+  'tradingSignals.tab.indices': 'Indices',
+  'tradingSignals.tab.commodities': 'Commodities',
+  'tradingSignals.expectedMove': 'Expected move',
+  'tradingSignals.target': 'Target',
+  'tradingSignals.pivot': 'Pivot',
+  'tradingSignals.tradeBtn': 'Trade',
+  'tradingSignals.empty': 'No matching trading signals',
+  'tradingSignals.detail.preferred': 'Preferred scenario',
+  'tradingSignals.detail.alternative': 'Alternative scenario',
+  'tradingSignals.detail.resistance': 'Resistance',
+  'tradingSignals.detail.support': 'Support',
+  'tradingSignals.detail.currentPrice': 'Reference price'
 }

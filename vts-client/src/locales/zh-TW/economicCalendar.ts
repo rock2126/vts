@@ -70,5 +70,47 @@ export default {
   'economicCalendar.weekdayShort.4': '四',
   'economicCalendar.weekdayShort.5': '五',
   'economicCalendar.weekdayShort.6': '六',
-  'economicCalendar.weekdayShort.0': '日'
+  'economicCalendar.weekdayShort.0': '日',
+
+  // 頂部洞見菜單
+  'insights.menu.title': '洞見',
+  'insights.menu.tradingSignals': '交易信號',
+  'insights.menu.news': '新聞',
+  'insights.menu.economicCalendar': '財經日曆',
+  'menu.tradingSignals': '交易信號',
+  'menu.marketNews': '新聞',
+
+  // 新聞頁面
+  'marketNews.title': '新聞',
+  'marketNews.tagsLabel': '標籤:',
+  'marketNews.tag.EURUSD': '歐元/美元',
+  'marketNews.tag.GBPUSD': '英鎊/美元',
+  'marketNews.tag.USDJPY': '美元/日元',
+  'marketNews.tag.AUDUSD': '澳元/美元',
+  'marketNews.tag.USDCAD': '美元/加元',
+  'marketNews.tag.DXY': '美元指數',
+  'marketNews.loadMore': '加載更多新聞',
+  'marketNews.loadingMore': '加載中...',
+  'marketNews.noMore': '已顯示全部新聞',
+  'marketNews.empty': '當前標籤下暫無相關新聞',
+  'marketNews.clearTag': '清除篩選',
+
+  // 交易信號頁面
+  'tradingSignals.title': '交易信號',
+  'tradingSignals.searchPlaceholder': '輸入代碼或名稱',
+  'tradingSignals.tab.forex': '外匯',
+  'tradingSignals.tab.crypto': '加密貨幣',
+  'tradingSignals.tab.stocks': '股票',
+  'tradingSignals.tab.indices': '指數',
+  'tradingSignals.tab.commodities': '商品',
+  'tradingSignals.expectedMove': '預期動向',
+  'tradingSignals.target': '目標位',
+  'tradingSignals.pivot': '轉折位',
+  'tradingSignals.tradeBtn': '交易',
+  'tradingSignals.empty': '未找到匹配的交易信號',
+  'tradingSignals.detail.preferred': '首選情景',
+  'tradingSignals.detail.alternative': '備選情景',
+  'tradingSignals.detail.resistance': '阻力位',
+  'tradingSignals.detail.support': '支撐位',
+  'tradingSignals.detail.currentPrice': '當前參考價'
 }

@@ -14,6 +14,7 @@ import { goKefu } from '@/utils/navigator'
 import { getEnv } from '@/env'
 import { HeaderTheme } from '../Header/types'
 import AccountDropdown from './AccountDropdown'
+import InsightsDropdown from './InsightsDropdown'
 import Message from './Message'
 import TradeAccountDropdown from './TradeAccountDropdown'
 import UserCenterAccountDropdown from './UserCenterAccountDropdown'
@@ -95,6 +96,8 @@ export const HeaderRightContent = observer(({ isAdmin, isTrade, theme = 'black' 
   return (
     <div className="flex items-center">
       <div className="flex items-center md:gap-x-[26px] sm:gap-x-3 gap-x-2">
+        {/* 顶部洞见下拉菜单（交易信号 / 新闻 / 财经日历） */}
+        <InsightsDropdown theme={theme} />
         {/* 交易页面账户信息下拉dropdown */}
         {isTradePage && <TradeAccountDropdown theme={theme} />}
         {/* 个人中心账户信息下拉dropdown */}

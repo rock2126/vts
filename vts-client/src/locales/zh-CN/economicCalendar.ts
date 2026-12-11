@@ -70,5 +70,47 @@ export default {
   'economicCalendar.weekdayShort.4': '四',
   'economicCalendar.weekdayShort.5': '五',
   'economicCalendar.weekdayShort.6': '六',
-  'economicCalendar.weekdayShort.0': '日'
+  'economicCalendar.weekdayShort.0': '日',
+
+  // 顶部洞见菜单
+  'insights.menu.title': '洞见',
+  'insights.menu.tradingSignals': '交易信号',
+  'insights.menu.news': '新闻',
+  'insights.menu.economicCalendar': '财经日历',
+  'menu.tradingSignals': '交易信号',
+  'menu.marketNews': '新闻',
+
+  // 新闻页面
+  'marketNews.title': '新闻',
+  'marketNews.tagsLabel': '标签:',
+  'marketNews.tag.EURUSD': '欧元/美元',
+  'marketNews.tag.GBPUSD': '英镑/美元',
+  'marketNews.tag.USDJPY': '美元/日元',
+  'marketNews.tag.AUDUSD': '澳元/美元',
+  'marketNews.tag.USDCAD': '美元/加元',
+  'marketNews.tag.DXY': '美元指数',
+  'marketNews.loadMore': '加载更多新闻',
+  'marketNews.loadingMore': '加载中...',
+  'marketNews.noMore': '已显示全部新闻',
+  'marketNews.empty': '当前标签下暂无相关新闻',
+  'marketNews.clearTag': '清除筛选',
+
+  // 交易信号页面
+  'tradingSignals.title': '交易信号',
+  'tradingSignals.searchPlaceholder': '输入代码或名称',
+  'tradingSignals.tab.forex': '外汇',
+  'tradingSignals.tab.crypto': '加密货币',
+  'tradingSignals.tab.stocks': '股票',
+  'tradingSignals.tab.indices': '指数',
+  'tradingSignals.tab.commodities': '商品',
+  'tradingSignals.expectedMove': '预期动向',
+  'tradingSignals.target': '目标位',
+  'tradingSignals.pivot': '转折位',
+  'tradingSignals.tradeBtn': '交易',
+  'tradingSignals.empty': '未找到匹配的交易信号',
+  'tradingSignals.detail.preferred': '首选情景',
+  'tradingSignals.detail.alternative': '备选情景',
+  'tradingSignals.detail.resistance': '阻力位',
+  'tradingSignals.detail.support': '支撑位',
+  'tradingSignals.detail.currentPrice': '当前参考价'
 }
