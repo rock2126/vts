@@ -91,6 +91,7 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
   const { pathname } = useLocation()
   const isInsightsRoute =
     pathname.includes('/trading-signals') || pathname.includes('/market-news') || pathname.includes('/economic-calendar')
+  const isPaymentsRoute = pathname.includes('/deposit') || pathname.includes('/withdrawal') || pathname.includes('/record')
   const baseToken = (initialState?.settings as any)?.token
 
   return {
@@ -203,11 +204,35 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
       params: {
         // userId: initialState?.currentUser?.userid,
         count,
-        isInsightsRoute
+        isInsightsRoute,
+        isPaymentsRoute
       },
       // @TODO 动态菜单
       // config.ts/routes.ts文件里的路由还是要添加,和静态路由是一样
       request: async (params, defaultMenuData) => {
+        if (params?.isPaymentsRoute) {
+          const intl = getIntl()
+          return [
+            {
+              path: `/${lng}/deposit`,
+              name: intl.formatMessage({ id: 'menu.deposit' }),
+              locale: false,
+              icon: <MenuIcon name="deposit" size={20} />
+            },
+            {
+              path: `/${lng}/withdrawal`,
+              name: intl.formatMessage({ id: 'menu.withdrawal' }),
+              locale: false,
+              icon: <MenuIcon name="withdrawal" size={20} />
+            },
+            {
+              path: `/${lng}/record`,
+              name: intl.formatMessage({ id: 'menu.depositAndwithdrawalRecord' }),
+              locale: false,
+              icon: <MenuIcon name="depositAndwithdrawalRecord" size={20} />
+            }
+          ]
+        }
         if (params?.isInsightsRoute) {
           const intl = getIntl()
           return [

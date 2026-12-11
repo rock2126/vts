@@ -16,6 +16,7 @@ import { HeaderTheme } from '../Header/types'
 import AccountDropdown from './AccountDropdown'
 import InsightsDropdown from './InsightsDropdown'
 import Message from './Message'
+import PaymentsDropdown from './PaymentsDropdown'
 import TradeAccountDropdown from './TradeAccountDropdown'
 import UserCenterAccountDropdown from './UserCenterAccountDropdown'
 
@@ -126,6 +127,8 @@ export const HeaderRightContent = observer(({ isAdmin, isTrade, theme = 'black' 
         <SwitchTheme isTrade={isTrade} />
         {/* 语言切换 */}
         {!env.HIDE_SWITCH_LANGUAGE && <SwitchLanguage isAdmin={isAdmin} theme={theme} isTrade={isTrade} />}
+        {/* 顶部支付和钱包图标菜单（入金 / 出金 / 出入金记录） */}
+        <PaymentsDropdown theme={theme} />
         {/* 顶部洞见图标菜单（交易信号 / 新闻 / 经济日历） */}
         <InsightsDropdown theme={theme} />
         {/* 消息管理 */}

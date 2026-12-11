@@ -78,6 +78,7 @@ export default {
   'insights.menu.news': '新聞',
   'insights.menu.economicCalendar': '經濟日曆',
   'header.addFunds': '添加資金',
+  'header.paymentsAndWallet': '支付和錢包',
   'menu.tradingSignals': '交易信號',
   'menu.marketNews': '新聞',
 

@@ -134,7 +134,8 @@ export default [
     name: 'deposit',
     icon: 'icon-geren-rujin',
     access: 'canAdmin', // 权限配置
-    component: './admin/deposit'
+    component: './admin/deposit',
+    hideInMenu: true
   },
   {
     path: '/:lng/deposit/process/:method',
@@ -165,7 +166,8 @@ export default [
     name: 'withdrawal',
     icon: 'icon-geren-chujin',
     access: 'canAdmin', // 权限配置
-    component: './admin/withdrawal'
+    component: './admin/withdrawal',
+    hideInMenu: true
   },
   {
     path: '/:lng/withdrawal/process/:method',
@@ -185,7 +187,8 @@ export default [
     name: 'depositAndwithdrawalRecord',
     icon: 'icon-geren-churujinjilu',
     access: 'canAdmin', // 权限配置
-    component: './admin/record'
+    component: './admin/record',
+    hideInMenu: true
   },
   // 交易（跳转至交易终端，由 WebLayout 渲染）
   // 注：layout:false 的路由会被 ProLayout 从菜单中排除，故不加 layout:false

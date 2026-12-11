@@ -77,6 +77,9 @@ export default function InsightsDropdown({ theme = 'black' }: InsightsDropdownPr
         boxShadow: isDark ? '0 12px 28px rgba(0, 0, 0, 0.5)' : '0 10px 28px rgba(15, 23, 42, 0.12)'
       }}
     >
+      <div className="px-3 pt-1.5 pb-1 text-[12px] font-medium" style={{ color: isDark ? '#94a3b8' : '#64748b' }}>
+        {intl.formatMessage({ id: 'insights.menu.title' })}
+      </div>
       {items.map((item) => {
         const isActive = activeItem?.key === item.key
         return (
