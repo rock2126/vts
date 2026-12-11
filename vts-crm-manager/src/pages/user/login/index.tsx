@@ -17,6 +17,7 @@ import { useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
 
 import { stores } from '@/context/mobxProvider'
+import { useTheme } from '@/context/themeProvider'
 import { getEnv } from '@/env'
 import useAuthenticator from '@/hooks/useAuthenticator'
 import { getCaptcha, login } from '@/services/api/user'
@@ -33,6 +34,8 @@ function Login() {
   const isLex = /^(vts|lex)$/i.test(ENV.name || '')
   const brand = isLex ? 'LEX' : ENV.name
   const intl = useIntl()
+  const { theme, setTheme } = useTheme()
+  const isDark = theme === 'dark'
   const { setInitialState } = useModel('@@initialState')
   const [captchaInfo, setCaptchaInfo] = useState({} as User.Captcha)
   const { isBindGoogleAuth, onQueryIsBindGoogleAuth, setIsBindGoogleAuth } = useAuthenticator()
@@ -229,7 +232,24 @@ function Login() {
         </aside>
         <section className={styles.panel} aria-label={intl.formatMessage({ id: 'mt.loginSubTitle' }, { name: brand })}>
           <header className={styles.toolbar}>
-            <img className={styles.compactLogo} src={platformAssetUrl('img/pc-logo.svg')} alt={brand} />
+            <img className={styles.compactLogo} src={platformAssetUrl(isDark ? 'img/pc-logo-dark.svg' : 'img/pc-logo.svg')} alt={brand} />
+            <button
+              type="button"
+              className={styles.themeToggle}
+              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              onClick={() => setTheme(isDark ? 'light' : 'dark')}
+            >
+              {isDark ? (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="4.6" />
+                  <path d="M12 1.8v2.4M12 19.8v2.4M4.79 4.79l1.7 1.7M17.51 17.51l1.7 1.7M1.8 12h2.4M19.8 12h2.4M4.79 19.21l1.7-1.7M17.51 6.49l1.7-1.7" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" />
+                </svg>
+              )}
+            </button>
             <LanguageSelect />
           </header>
           <div className={styles.form}>

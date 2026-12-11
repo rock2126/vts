@@ -312,7 +312,34 @@ body:has(.page) {
   display: flex;
   justify-content: flex-end;
   align-items: center;
+  gap: 6px;
   min-height: 36px;
+}
+.themeToggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: #62758d;
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  svg {
+    display: block;
+    width: 17px;
+    height: 17px;
+  }
+  &:hover,
+  &:focus-visible {
+    outline: none;
+    border-color: #dce5ef;
+    color: #294a70;
+    background: #f3f6fa;
+  }
 }
 .compactLogo {
   display: none;
@@ -408,9 +435,13 @@ body:has(.page) {
     margin-right: 10px;
     color: #8e9eb3;
   }
-  :global(input:-webkit-autofill) {
+  :global(input:-webkit-autofill),
+  :global(input:-webkit-autofill:hover),
+  :global(input:-webkit-autofill:focus) {
     box-shadow: 0 0 0 1000px #fbfcfe inset !important;
-    -webkit-text-fill-color: #263c57;
+    -webkit-text-fill-color: #263c57 !important;
+    caret-color: #263c57;
+    transition: background-color 5000s ease-in-out 0s;
   }
   :global(.ant-form-item-explain-error) {
     padding-top: 3px;
@@ -679,4 +710,146 @@ body:has(.page) {
   font-size: 24px;
   color: #426b9a;
   background: #e7eef8;
+}
+
+/* ==================== Login Page Dark Mode Adaptation ==================== */
+:global(html.dark) {
+  .page {
+    --login-ink: #f1f5f9;
+    --login-muted: #94a3b8;
+    background: radial-gradient(ellipse at 12% 12%, rgba(37, 99, 235, 0.16) 0, transparent 48%), #0b1120;
+  }
+
+  .shell {
+    border-color: #1e293b;
+    background: #111827;
+    box-shadow: 0 24px 80px rgba(2, 6, 23, 0.65), 0 2px 10px rgba(2, 6, 23, 0.45);
+  }
+
+  .brandPanel {
+    background: radial-gradient(ellipse at 100% 38%, rgba(59, 130, 246, 0.24), transparent 68%), linear-gradient(145deg, #0f1b2d, #0b1120);
+  }
+
+  .panel {
+    background: #111827;
+  }
+
+  .languageSelect,
+  .themeToggle {
+    color: #cbd5e1;
+    &:hover,
+    &:focus-visible {
+      border-color: #26354d;
+      color: #f8fafc;
+      background: #1e293b;
+    }
+  }
+
+  .themeToggle:hover {
+    color: #fbbf24;
+  }
+
+  .intro {
+    h1 {
+      color: #f8fafc;
+    }
+    > p {
+      color: #94a3b8;
+    }
+  }
+
+  .formEyebrow {
+    color: #60a5fa;
+  }
+
+  .back {
+    color: #94a3b8;
+    &:hover {
+      color: #f8fafc;
+    }
+  }
+
+  .form {
+    :global(.ant-form-item-label > label) {
+      color: #cbd5e1 !important;
+    }
+    :global(.ant-input-affix-wrapper) {
+      border-color: #26354d !important;
+      background: #0f172a !important;
+      &:hover {
+        border-color: #3b82f6 !important;
+      }
+      &:global(.ant-input-affix-wrapper-focused) {
+        border-color: #3b82f6 !important;
+        background: #0f172a !important;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2) !important;
+      }
+    }
+    :global(.ant-input) {
+      color: #f1f5f9 !important;
+      background: transparent !important;
+    }
+    :global(.ant-input::placeholder) {
+      color: #64748b !important;
+    }
+    :global(.ant-input-prefix),
+    :global(.ant-input-password-icon),
+    :global(.ant-input-clear-icon) {
+      color: #94a3b8 !important;
+    }
+    :global(input:-webkit-autofill),
+    :global(input:-webkit-autofill:hover),
+    :global(input:-webkit-autofill:focus) {
+      box-shadow: 0 0 0 1000px #0f172a inset !important;
+      -webkit-text-fill-color: #f1f5f9 !important;
+      caret-color: #f1f5f9 !important;
+    }
+  }
+
+  .captchaImage {
+    border-color: #26354d;
+    background: #ffffff;
+    &:hover {
+      border-color: #3b82f6;
+    }
+  }
+
+  .submitButton:global(.ant-btn) {
+    border-color: #2563eb !important;
+    background: #2563eb !important;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+    &:hover {
+      border-color: #3b82f6 !important;
+      background: #3b82f6 !important;
+    }
+  }
+
+  .accessHint {
+    color: #94a3b8;
+  }
+
+  .footer {
+    color: #64748b;
+  }
+
+  .authPanel {
+    border-color: #1e293b;
+    background: #0f172a;
+    h2 {
+      color: #f8fafc;
+    }
+    > p {
+      color: #94a3b8;
+    }
+    :global(.ant-otp-input) {
+      background: #162032 !important;
+      border-color: #26354d !important;
+      color: #f1f5f9 !important;
+    }
+  }
+
+  .authIcon {
+    color: #60a5fa;
+    background: rgba(59, 130, 246, 0.18);
+  }
 }
