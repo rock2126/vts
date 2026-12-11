@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { beijingSessions, beijingWeekStart, inContractSession } from '../packages/trading-session.mjs'
+import { beijingSessions, beijingWeekStart, inContractSession, nextContractSessionOpen } from '../packages/trading-session.mjs'
 
 const days = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY']
 const stock = days.map((weekDay, i) => ({
@@ -31,4 +31,22 @@ test('夏令时跳过的本地时间无时段，冬令时重复的时段在北�
   const schedule = stock.map(row => ({...row, price: row.weekDay === 'SUNDAY' ? [90,105,135,150] : []}))
   assert.deepEqual(beijingSessions(schedule, week('2026-03-08'))[6].trade, [[870,885]])
   assert.deepEqual(beijingSessions(schedule, week('2026-11-01'))[6].trade, [[810,825],[870,885],[915,930]])
+})
+
+test('休市时正确计算下次开盘时间，跨周末与开盘中状态均准确', () => {
+  // Friday 2026-12-11 17:00 America/New_York (after 16:00 close) -> Monday 2026-12-14 09:30 EST (14:30 UTC)
+  const fridayAfterClose = new Date('2026-12-11T22:00:00Z')
+  const nextMondayOpen = nextContractSessionOpen(stock, 'trade', fridayAfterClose)
+  assert.equal(nextMondayOpen?.toISOString(), '2026-12-14T14:30:00.000Z')
+
+  // During open session -> null
+  const fridayOpen = new Date('2026-12-11T15:00:00Z')
+  assert.equal(nextContractSessionOpen(stock, 'trade', fridayOpen), null)
+
+  // Mid-day break -> resumes same day
+  const splitSchedule = days.map(weekDay => ({
+    weekDay, timeZone: 'Asia/Shanghai', isAlone: false, price: [540, 720, 780, 960], trade: []
+  }))
+  const lunchBreak = new Date('2026-12-11T12:15:00+08:00')
+  assert.equal(nextContractSessionOpen(splitSchedule, 'trade', lunchBreak)?.toISOString(), new Date('2026-12-11T13:00:00+08:00').toISOString())
 })

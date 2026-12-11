@@ -308,6 +308,8 @@ export default {
   'mt.dangqianfuwumeiyouhangqingshujutuisong': 'Dịch vụ hiện tại không đẩy dữ liệu thị trường',
   'mt.zanwuhangqing': 'Không có dữ liệu thị trường',
   'mt.xiushizhong': 'Đang đóng giao dịch',
+  'mt.marketClosedShort': 'Đóng cửa',
+  'mt.marketOpenAt': 'Mở cửa: {time}',
   'mt.zhanghubeijinyong': 'Tài khoản đã bị vô hiệu hóa',
   'mt.dangqianzhanghuyuebuzu': 'Số dư tài khoản hiện tại không đủ',
 

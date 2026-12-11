@@ -306,6 +306,8 @@ export default {
   'mt.dangqianfuwumeiyouhangqingshujutuisong': 'ไม่มีข้อมูลตลาดที่ส่งโดยบริการปัจจุบัน',
   'mt.zanwuhangqing': 'ไม่มีข้อมูลตลาด',
   'mt.xiushizhong': 'ปิดซื้อขาย',
+  'mt.marketClosedShort': 'ปิดตลาด',
+  'mt.marketOpenAt': 'เปิด: {time}',
   'mt.zhanghubeijinyong': 'บัญชีถูกปิดใช้งาน',
   'mt.dangqianzhanghuyuebuzu': 'ยอดคงเหลือบัญชีปัจจุบันไม่เพียงพอ',
   'mt.tiaozhengganggantips': 'เลเวอเรจสูงสุดสำหรับตำแหน่งคือ: {count}',

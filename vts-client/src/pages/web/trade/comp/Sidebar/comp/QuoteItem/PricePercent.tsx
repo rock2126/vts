@@ -25,34 +25,34 @@ function OptimizedPricePercent({ symbol, closed }: IProps) {
   const bidRef = useRef<HTMLDivElement>(null)
   const askRef = useRef<HTMLDivElement>(null)
 
-  // 计算状态
-  let bidColor: 'up' | 'down' | 'same' = 'same'
-  let askColor: 'up' | 'down' | 'same' = 'same'
+  // 计算状态（休市时冻结为中性灰态，不触发红绿跳动）
+  let bidColor: 'up' | 'down' | 'same' | 'closed' = closed ? 'closed' : 'same'
+  let askColor: 'up' | 'down' | 'same' | 'closed' = closed ? 'closed' : 'same'
 
-  if (res?.hasQuote && res?.quotes?.size > 0) {
+  if (!closed && res?.hasQuote && res?.quotes?.size > 0) {
     bidColor = res?.bidDiff === 0 ? 'same' : res?.bidDiff > 0 ? 'up' : 'down'
     askColor = res?.askDiff === 0 ? 'same' : res?.askDiff > 0 ? 'up' : 'down'
   }
 
   // 使用effect来触发动画，而不是通过重创建组件
   useEffect(() => {
-    if (bidRef.current && bidColor !== 'same') {
+    if (!closed && bidRef.current && bidColor !== 'same' && bidColor !== 'closed') {
       bidRef.current.style.animation = 'none'
       // 强制重排
       bidRef.current.offsetHeight
       bidRef.current.style.animation = `flash${bidColor === 'up' ? 'Up' : 'Down'} 800ms ease-out`
     }
-  }, [res?.bidDiff, bidColor])
+  }, [closed, res?.bidDiff, bidColor])
 
   useEffect(() => {
-    if (askRef.current && askColor !== 'same') {
+    if (!closed && askRef.current && askColor !== 'same' && askColor !== 'closed') {
       askRef.current.style.animation = 'none'
       askRef.current.offsetHeight
       askRef.current.style.animation = `flash${askColor === 'up' ? 'Up' : 'Down'} 800ms ease-out`
     }
-  }, [res?.askDiff, askColor])
+  }, [closed, res?.askDiff, askColor])
 
-  const getBoxStyle = (colorType: 'up' | 'down' | 'same') => {
+  const getBoxStyle = (colorType: 'up' | 'down' | 'same' | 'closed') => {
     const baseStyle = {
       borderRadius: '4px',
       overflow: 'hidden',
@@ -67,6 +67,13 @@ function OptimizedPricePercent({ symbol, closed }: IProps) {
     }
 
     switch (colorType) {
+      case 'closed':
+        return {
+          ...baseStyle,
+          backgroundColor: isDark ? '#252a32' : '#eef0f3',
+          color: isDark ? '#8b949e' : '#7b8491',
+          border: `1px solid ${isDark ? '#333a45' : '#e2e5ea'}`
+        }
       case 'up':
         return {
           ...baseStyle,
@@ -103,12 +110,25 @@ function OptimizedPricePercent({ symbol, closed }: IProps) {
       </Col>
       <Col span={4} className="flex flex-col items-end pr-2">
         <div
-          style={{
-            fontSize: '12px',
-            fontWeight: 500,
-            textAlign: 'right',
-            color: Number(percent) > 0 ? upColor : Number(percent) < 0 ? downColor : 'var(--color-text-primary)'
-          }}
+          style={
+            closed
+              ? {
+                  fontSize: '11.5px',
+                  fontWeight: 500,
+                  textAlign: 'center',
+                  lineHeight: '18px',
+                  padding: '1px 6px',
+                  borderRadius: '4px',
+                  backgroundColor: isDark ? '#2d333d' : '#d8dce2',
+                  color: isDark ? '#cbd5e1' : '#ffffff'
+                }
+              : {
+                  fontSize: '12px',
+                  fontWeight: 500,
+                  textAlign: 'right',
+                  color: Number(percent) > 0 ? upColor : Number(percent) < 0 ? downColor : 'var(--color-text-primary)'
+                }
+          }
         >
           {formatQuotePercent(percent)}
         </div>

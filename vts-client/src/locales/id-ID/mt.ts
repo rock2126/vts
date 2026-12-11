@@ -305,6 +305,8 @@ export default {
   'mt.dangqianfuwumeiyouhangqingshujutuisong': 'Layanan saat ini tidak memiliki data pasar',
   'mt.zanwuhangqing': 'Tidak ada data pasar',
   'mt.xiushizhong': 'Jam tutup',
+  'mt.marketClosedShort': 'Tutup',
+  'mt.marketOpenAt': 'Buka: {time}',
   'mt.zhanghubeijinyong': 'Akun dinonaktifkan',
   'mt.dangqianzhanghuyuebuzu': 'Saldo akun saat ini tidak mencukupi',
   'mt.tiaozhengganggantips': 'Leverage saat ini dapat membuka posisi: {count}',

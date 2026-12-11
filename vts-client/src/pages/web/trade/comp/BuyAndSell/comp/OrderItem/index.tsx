@@ -7,9 +7,10 @@ import InputNumber from '@/components/Base/InputNumber'
 import { useStores } from '@/context/mobxProvider'
 
 import Checkbox from '@/components/Base/Checkbox'
+import MarketClosedIcon from '@/components/Base/MarketClosedIcon'
+import { formatNextOpenTime, useMarketStatus } from '@/hooks/useMarketClosed'
 import useTrade from '@/hooks/useTrade'
 import { validateNonEmptyFields } from '@/utils/form'
-import { MinusCircleOutlined } from '@ant-design/icons'
 import { FormattedMessage, useIntl } from '@umijs/max'
 import BuyAndSellBtnGroup from '../../../BuyAndSellBtnGroup'
 import SelectMarginTypeOrLevelAge from '../comp/SelectMarginTypeOrLevelAge'
@@ -26,12 +27,15 @@ type IProps = {
 
 const SubmitButton = observer(() => {
   const { trade } = useStores()
+  const intl = useIntl()
   const { orderVolume, isBuy, loading, onSubmitOrder, hasQuote, disabledBtn, disabledTrade, symbol } = useTrade()
   const recordModalItem = trade.recordModalItem
 
+  const { closed, nextOpenTime } = useMarketStatus(symbol)
+  const isMarketOpen = !closed && trade.isMarketOpen()
+  const nextOpenLabel = formatNextOpenTime(nextOpenTime)
   // 禁用交易
-  const disabledSubmitBtn = recordModalItem.id ? false : disabledBtn
-  const isMarketOpen = trade.isMarketOpen()
+  const disabledSubmitBtn = recordModalItem.id ? false : disabledBtn || !isMarketOpen
 
   const BuySellButton = (
     <>
@@ -43,24 +47,26 @@ const SubmitButton = observer(() => {
   return (
     <Button
       type="primary"
-      style={{ background: isBuy ? 'var(--color-green-700)' : 'var(--color-red-600)' }}
+      style={!isMarketOpen && !disabledTrade ? undefined : { background: isBuy ? 'var(--color-green-700)' : 'var(--color-red-600)' }}
       className="!h-[44px] !rounded-lg !text-[13px]"
       block
       onClick={onSubmitOrder}
       loading={loading}
       disabled={disabledSubmitBtn}
     >
-      {hasQuote ? (
-        <>
-          {!disabledTrade && isMarketOpen && BuySellButton}
-          {disabledTrade && <FormattedMessage id="mt.zhanghubeijinyong" />}
-          {!isMarketOpen && !disabledTrade && (
-            <div className="flex items-center">
-              <MinusCircleOutlined style={{ fontSize: 14, paddingRight: 6 }} />
-              <FormattedMessage id="mt.xiushizhong" />
-            </div>
+      {disabledTrade ? (
+        <FormattedMessage id="mt.zhanghubeijinyong" />
+      ) : !isMarketOpen ? (
+        <div className="flex items-center justify-center gap-1.5">
+          <MarketClosedIcon size={14} />
+          <FormattedMessage id="mt.marketClosedShort" />
+          {nextOpenLabel && (
+            <>
+              <span className="opacity-50">|</span>
+              <span className="text-xs font-normal">{intl.formatMessage({ id: 'mt.marketOpenAt' }, { time: nextOpenLabel })}</span>
+            </>
           )}
-        </>
+        </div>
       ) : (
         BuySellButton
       )}

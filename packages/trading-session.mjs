@@ -44,6 +44,46 @@ export function inContractSession(schedule, kind, date = new Date()) {
   return false
 }
 
+// 查找休市后的下一次开盘时间（UTC Date），覆盖周末与夏令时切换。开盘中或无有效时段时返回 null。
+export function nextContractSessionOpen(schedule, kind = 'trade', date = new Date()) {
+  if (!Array.isArray(schedule) || !schedule.length) return null
+  if (inContractSession(schedule, kind, date)) return null
+
+  const byDay = new Map(schedule.map(day => [day.weekDay, day]))
+  const zone = byDay.get('MONDAY')?.timeZone
+  const effectiveZone = zone || 'Asia/Shanghai'
+
+  let cursorMs = (Math.floor(date.getTime() / minuteMs) + 1) * minuteMs
+  const limitMs = cursorMs + 8 * dayMinutes * minuteMs
+
+  while (cursorMs < limitMs) {
+    const start = sessionClock(new Date(cursorMs), effectiveZone)
+    const remaining = Math.min(dayMinutes - start.minute, Math.ceil((limitMs - cursorMs) / minuteMs))
+    let length = Math.max(1, remaining)
+    let last = sessionClock(new Date(cursorMs + (length - 1) * minuteMs), effectiveZone)
+    while (length > 1 && (last.day !== start.day || last.minute !== start.minute + length - 1)) {
+      length = Math.ceil(length / 2)
+      last = sessionClock(new Date(cursorMs + (length - 1) * minuteMs), effectiveZone)
+    }
+
+    const ranges = rangesOf(byDay.get(start.day), kind)
+    let earliest = null
+    for (let i = 0; i + 1 < ranges.length; i += 2) {
+      const from = Math.max(start.minute, Number(ranges[i]))
+      const to = Math.min(start.minute + length, Number(ranges[i + 1]) + (zone ? 0 : 1))
+      if (from < to && (earliest === null || from < earliest)) {
+        earliest = from
+      }
+    }
+    if (earliest !== null) {
+      return new Date(cursorMs + (earliest - start.minute) * minuteMs)
+    }
+    cursorMs += length * minuteMs
+  }
+
+  return null
+}
+
 // 将本周的合约时段按北京时间的自然日拆分。夏令时切换前后分别投影，包含重复出现的本地时间。
 export function beijingSessions(schedule, weekStart) {
   if (!Array.isArray(schedule) || !schedule.length) return []

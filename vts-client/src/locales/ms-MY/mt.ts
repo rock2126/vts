@@ -307,6 +307,8 @@ export default {
   'mt.dangqianfuwumeiyouhangqingshujutuisong': 'Tiada Data Pasaran yang Ditolak oleh Perkhidmatan Semasa',
   'mt.zanwuhangqing': 'Tiada data pasaran',
   'mt.xiushizhong': 'Dagangan Ditutup',
+  'mt.marketClosedShort': 'Ditutup',
+  'mt.marketOpenAt': 'Buka: {time}',
   'mt.zhanghubeijinyong': 'Akaun Dilumpuhkan',
   'mt.dangqianzhanghuyuebuzu': 'Baki akaun semasa tidak mencukupi',
   'mt.tiaozhengganggantips': 'Leverage tertinggi untuk kedudukan adalah: {count}',

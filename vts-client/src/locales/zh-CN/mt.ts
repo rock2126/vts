@@ -306,6 +306,8 @@ export default {
   'mt.dangqianfuwumeiyouhangqingshujutuisong': '当前服务没有行情数据推送',
   'mt.zanwuhangqing': '暂无行情',
   'mt.xiushizhong': '休市中',
+  'mt.marketClosedShort': '休市',
+  'mt.marketOpenAt': '开盘: {time}',
   'mt.zhanghubeijinyong': '账户被禁用',
   'mt.dangqianzhanghuyuebuzu': '当前账户余额不足',
   'mt.tiaozhengganggantips': '当前杠杆倍数最高可开仓位: {count}',

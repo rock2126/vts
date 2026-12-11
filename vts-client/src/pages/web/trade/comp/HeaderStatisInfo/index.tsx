@@ -1,9 +1,10 @@
 import { formatQuotePercent } from '@/utils/quotePrices'
-import { useMarketClosed } from '@/hooks/useMarketClosed'
-import { FormattedMessage, useModel } from '@umijs/max'
+import { formatNextOpenTime, useMarketStatus } from '@/hooks/useMarketClosed'
+import { FormattedMessage, useIntl, useModel } from '@umijs/max'
 import { observer } from 'mobx-react'
 import { useMemo, useRef, useState } from 'react'
 
+import MarketClosedIcon from '@/components/Base/MarketClosedIcon'
 import SymbolIcon from '@/components/Base/SymbolIcon'
 import FavoriteIcon from '@/components/Web/FavoriteIcon'
 import { useStores } from '@/context/mobxProvider'
@@ -20,14 +21,18 @@ type IProps = {
 
 function HeaderStatisInfo({ sidebarRef }: IProps) {
   const { ws, trade } = useStores()
+  const intl = useIntl()
   const symbol = trade.activeSymbolName
   const [showSidebar, setShowSidebar] = useState(false)
   const { openTradeSidebar } = useModel('global')
   const symbolInfo = (trade.openSymbolNameList || []).find((item) => item?.symbol === symbol)
-  const closed = useMarketClosed(symbol)
+  const { closed, nextOpenTime } = useMarketStatus(symbol)
+  const nextOpenLabel = formatNextOpenTime(nextOpenTime)
 
   const res = useCurrentQuote()
-  const color = res?.percent && Number(res.percent) > 0 ? 'text-green' : 'text-red'
+  const displayPrice = closed ? res?.closingQuote?.bid || res?.bid || res?.close : res?.bid
+  const displayPercent = closed ? res?.closePercent ?? res?.percent : res?.percent
+  const color = displayPercent && Number(displayPercent) > 0 ? 'text-green' : Number(displayPercent) < 0 ? 'text-red' : 'text-primary'
 
   const openSidebarRef = useRef<any>()
   useClickOutside([openSidebarRef], () => {
@@ -83,17 +88,7 @@ function HeaderStatisInfo({ sidebarRef }: IProps) {
               }}
               ref={openSidebarRef}
             >
-              <SymbolIcon
-                width={28}
-                height={28}
-                src={symbolInfo?.imgUrl}
-                showMarketCloseIcon
-                className="relative xl:top-[9px] xxl:top-0"
-                closeIconStyle={{
-                  width: 18,
-                  height: 18
-                }}
-              />
+              <SymbolIcon width={28} height={28} src={symbolInfo?.imgUrl} className="relative xl:top-[9px] xxl:top-0" />
               <div
                 className="flex items-center xl:relative xl:left-[5px] xxl:left-0"
                 onClick={(e) => {
@@ -115,16 +110,25 @@ function HeaderStatisInfo({ sidebarRef }: IProps) {
 
               {renderSidebar}
             </div>
-            <div className="flex items-center xxl:pl-3 xl:pl-7 !pt-[2px] xl:relative xl:top-[-6px] xl:left-[10px] xxl:top-0 xxl:left-0">
-              {(res?.bid || closed) && (
+            <div className="flex flex-wrap items-center gap-y-1 xxl:pl-3 xl:pl-7 !pt-[2px] xl:relative xl:top-[-6px] xl:left-[10px] xxl:top-0 xxl:left-0">
+              {(displayPrice || closed) && (
                 <>
-                  <span className={cn('!font-dingpro-medium text-xl', res?.percent && Number(res.percent) > 0 ? 'text-green' : 'text-red')}>
-                    {res?.bid ? formatNum(res.bid) : ''}
-                  </span>
-                  {!closed && <span className={cn('pl-2 text-base !font-dingpro-medium', color)}>{formatQuotePercent(res?.percent)}</span>}
+                  <span className={cn('!font-dingpro-medium text-xl', color)}>{displayPrice ? formatNum(displayPrice) : '--'}</span>
+                  {displayPercent !== null && displayPercent !== undefined && (
+                    <span className={cn('pl-2 text-base !font-dingpro-medium', color)}>{formatQuotePercent(displayPercent)}</span>
+                  )}
                   {closed && (
-                    <span className="text-sm leading-6 px-[6px] rounded-[6px] text-red-600 bg-red-600/10 dark:text-red-650 dark:bg-red-650/10 ml-2">
-                      <FormattedMessage id="mt.xiushizhong" />
+                    <span className="inline-flex items-center gap-1.5 text-xs text-[#7c8594] dark:text-[#94a3b8] ml-3 whitespace-nowrap">
+                      <MarketClosedIcon size={14} />
+                      <span>
+                        <FormattedMessage id="mt.marketClosedShort" />
+                      </span>
+                      {nextOpenLabel && (
+                        <>
+                          <span className="text-[#d1d5db] dark:text-[#3b4252]">|</span>
+                          <span>{intl.formatMessage({ id: 'mt.marketOpenAt' }, { time: nextOpenLabel })}</span>
+                        </>
+                      )}
                     </span>
                   )}
                 </>

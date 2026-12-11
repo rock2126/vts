@@ -308,6 +308,8 @@ export default {
   'mt.dangqianfuwumeiyouhangqingshujutuisong': 'No Market Data Pushed by Current Service',
   'mt.zanwuhangqing': 'No market data',
   'mt.xiushizhong': 'Trading Closed',
+  'mt.marketClosedShort': 'Closed',
+  'mt.marketOpenAt': 'Open: {time}',
   'mt.zhanghubeijinyong': 'Account Disabled',
   'mt.dangqianzhanghuyuebuzu': 'Insufficient current account balance',
 

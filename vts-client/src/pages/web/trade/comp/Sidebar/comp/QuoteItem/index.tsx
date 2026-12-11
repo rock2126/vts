@@ -1,9 +1,11 @@
-import { useMarketClosed } from '@/hooks/useMarketClosed'
+import { formatNextOpenTime, useMarketStatus } from '@/hooks/useMarketClosed'
 import { useEmotionCss } from '@ant-design/use-emotion-css'
+import { useIntl } from '@umijs/max'
 import { Col, Row, Tooltip } from 'antd'
 import { observer } from 'mobx-react'
 import { forwardRef, useTransition } from 'react'
 
+import MarketClosedIcon from '@/components/Base/MarketClosedIcon'
 import SymbolIcon from '@/components/Base/SymbolIcon'
 import FavoriteIcon from '@/components/Web/FavoriteIcon'
 import { useEnv } from '@/context/envProvider'
@@ -29,8 +31,13 @@ function QuoteItem({ item, popupRef }: IProps, ref: any) {
   const { theme } = useTheme()
   const { isDark } = theme
   const { trade, ws, kline } = useStores()
+  const intl = useIntl()
   const symbol = item.symbol
-  const closed = useMarketClosed(symbol)
+  const { closed, nextOpenTime } = useMarketStatus(symbol)
+  const nextOpenLabel = formatNextOpenTime(nextOpenTime)
+  const closedTooltip = nextOpenLabel
+    ? `${intl.formatMessage({ id: 'mt.marketClosedShort' })} | ${intl.formatMessage({ id: 'mt.marketOpenAt' }, { time: nextOpenLabel })}`
+    : intl.formatMessage({ id: 'mt.xiushizhong' })
   const isActive = trade.activeSymbolName === symbol
   const { switchSymbol } = useSwitchSymbol()
 
@@ -85,11 +92,18 @@ function QuoteItem({ item, popupRef }: IProps, ref: any) {
                 trade.toggleSymbolFavorite(symbol)
               }}
             />
-            <SymbolIcon src={item?.imgUrl} width={20} height={20} symbol={symbol} showMarketCloseIcon />
+            <SymbolIcon src={item?.imgUrl} width={20} height={20} symbol={symbol} />
             {/* 品种别名 */}
             <Tooltip placement="bottom" title={item.remark}>
-              <span className="pl-[6px] text-sm font-pf-bold text-gray tracking-[0.5px]">{(item.alias || '').slice(0, 7)}</span>
+              <span className="pl-[6px] text-sm font-pf-bold text-gray tracking-[0.5px] truncate">{(item.alias || '').slice(0, 7)}</span>
             </Tooltip>
+            {closed && (
+              <Tooltip placement="top" title={closedTooltip}>
+                <span className="inline-flex items-center ml-1 text-[#8c95a6] dark:text-[#8b949e]">
+                  <MarketClosedIcon size={13} />
+                </span>
+              </Tooltip>
+            )}
           </Col>
           {/* 买卖价格、涨跌幅 */}
           <PricePercent symbol={symbol} closed={closed} />

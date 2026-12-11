@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { useStores } from '@/context/mobxProvider'
-import { inContractSession } from '../../../packages/trading-session.mjs'
+import { inContractSession, nextContractSessionOpen } from '../../../packages/trading-session.mjs'
 
 const listeners = new Set<() => void>()
 let timer: ReturnType<typeof setTimeout>
@@ -25,13 +25,41 @@ function subscribe(listener: () => void) {
     }
   }
 }
+
 const currentMinute = () => Math.floor(Date.now() / 60000)
 
-export function useMarketClosed(symbol?: string) {
+export function formatNextOpenTime(date: Date | null): string {
+  if (!date || Number.isNaN(date.getTime())) return ''
+  const hh = String(date.getHours()).padStart(2, '0')
+  const mm = String(date.getMinutes()).padStart(2, '0')
+  const dd = String(date.getDate()).padStart(2, '0')
+  const mo = String(date.getMonth() + 1).padStart(2, '0')
+  return `${hh}:${mm} ${dd}/${mo}`
+}
+
+export function useMarketStatus(symbol?: string) {
   const { trade } = useStores()
   const minute = useSyncExternalStore(subscribe, currentMinute, currentMinute)
   const name = symbol || trade.activeSymbolName
   const schedule = trade.symbolMapAll[name]?.symbolConf?.tradeTimeConf
-  if (trade.holidaySymbolMap[name] === false) return true
-  return Array.isArray(schedule) && schedule.length > 0 && !inContractSession(schedule, 'trade', new Date(minute * 60000))
+
+  if (trade.holidaySymbolMap[name] === false) {
+    return { closed: true, isHoliday: true, nextOpenTime: null as Date | null }
+  }
+
+  const now = new Date(minute * 60000)
+  const closed = Array.isArray(schedule) && schedule.length > 0 && !inContractSession(schedule, 'trade', now)
+  if (!closed) {
+    return { closed: false, isHoliday: false, nextOpenTime: null as Date | null }
+  }
+
+  return {
+    closed: true,
+    isHoliday: false,
+    nextOpenTime: nextContractSessionOpen(schedule, 'trade', now) as Date | null
+  }
+}
+
+export function useMarketClosed(symbol?: string) {
+  return useMarketStatus(symbol).closed
 }

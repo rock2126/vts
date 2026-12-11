@@ -1,8 +1,10 @@
 import { formatQuotePercent } from '@/utils/quotePrices'
+import { formatNextOpenTime, useMarketStatus } from '@/hooks/useMarketClosed'
 import { useIntl } from '@umijs/max'
 import { observer } from 'mobx-react'
 
 import Iconfont from '@/components/Base/Iconfont'
+import MarketClosedIcon from '@/components/Base/MarketClosedIcon'
 import { useTheme } from '@/context/themeProvider'
 import { useCurrentQuote } from '@/hooks/useCurrentQuote'
 import { Text } from '@/pages/webapp/components/Base/Text'
@@ -15,14 +17,19 @@ function Header() {
   const { cn, theme } = useTheme()
   const intl = useIntl()
   const res: any = useCurrentQuote()
+  const { closed, nextOpenTime } = useMarketStatus()
+  const nextOpenLabel = formatNextOpenTime(nextOpenTime)
+  const displayPrice = closed ? res?.closingQuote?.bid || res?.bid || res?.close : res?.bid
+  const displayPercent = closed ? res?.closePercent ?? res?.percent : res?.percent
+  const priceColor = Number(displayPercent) > 0 ? 'green' : Number(displayPercent) < 0 ? 'red' : 'primary'
 
   return (
     <View className={cn('px-4')}>
       <SelectSymbolBtn />
       <View className={cn('mt-1 items-center justify-between flex-row gap-2 flex overflow-hidden')}>
         <View>
-          <Text color="primary" className={cn('text-[28px] font-dingpro-medium leading-9')}>
-            {res?.bid ? formatNum(res.bid) : '--'}
+          <Text color={priceColor} className={cn('text-[28px] font-dingpro-medium leading-9')}>
+            {displayPrice ? formatNum(displayPrice) : '--'}
           </Text>
           <View className={cn('items-center flex-row mt-1')}>
             <FuturesModal
@@ -35,10 +42,32 @@ function Header() {
                 </View>
               }
             />
-            <Text size="sm" color={res?.percent > 0 ? 'green' : 'red'} className={cn('font-semibold')}>
-              {formatQuotePercent(res?.percent)}
+            <Text
+              size="sm"
+              color={Number(displayPercent) > 0 ? 'green' : Number(displayPercent) < 0 ? 'red' : 'weak'}
+              className={cn('font-semibold')}
+            >
+              {formatQuotePercent(displayPercent)}
             </Text>
           </View>
+          {closed && (
+            <View className={cn('items-center flex-row mt-1.5 gap-1.5 text-[#7c8594] dark:text-[#94a3b8]')}>
+              <MarketClosedIcon size={14} />
+              <Text size="xs" className={cn('!text-[#7c8594] dark:!text-[#94a3b8]')}>
+                {intl.formatMessage({ id: 'mt.marketClosedShort' })}
+              </Text>
+              {nextOpenLabel && (
+                <>
+                  <Text size="xs" className={cn('!text-[#d1d5db] dark:!text-[#3b4252]')}>
+                    |
+                  </Text>
+                  <Text size="xs" className={cn('!text-[#7c8594] dark:!text-[#94a3b8]')}>
+                    {intl.formatMessage({ id: 'mt.marketOpenAt' }, { time: nextOpenLabel })}
+                  </Text>
+                </>
+              )}
+            </View>
+          )}
         </View>
         <View className={cn('overflow-hidden gap-1 flex-1 flex  items-center justify-end')}>
           <View className={cn('flex flex-row gap-x-4 justify-start ')}>

@@ -307,6 +307,8 @@ export default {
   'mt.dangqianfuwumeiyouhangqingshujutuisong': '現在のサービスはマーケットデータを配信していません',
   'mt.zanwuhangqing': 'マーケットデータなし',
   'mt.xiushizhong': '取引停止中',
+  'mt.marketClosedShort': '休場',
+  'mt.marketOpenAt': '再開: {time}',
   'mt.zhanghubeijinyong': 'アカウント無効',
   'mt.dangqianzhanghuyuebuzu': '現在のアカウント残高が不足しています',
 
