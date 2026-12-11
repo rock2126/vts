@@ -17,6 +17,7 @@ import AccountDropdown from './AccountDropdown'
 import InsightsDropdown from './InsightsDropdown'
 import Message from './Message'
 import PaymentsDropdown from './PaymentsDropdown'
+import MenuIcon from '../MenuIcon'
 import TradeAccountDropdown from './TradeAccountDropdown'
 import UserCenterAccountDropdown from './UserCenterAccountDropdown'
 
@@ -127,6 +128,26 @@ export const HeaderRightContent = observer(({ isAdmin, isTrade, theme = 'black' 
         <SwitchTheme isTrade={isTrade} />
         {/* 语言切换 */}
         {!env.HIDE_SWITCH_LANGUAGE && <SwitchLanguage isAdmin={isAdmin} theme={theme} isTrade={isTrade} />}
+        {/* 顶部交易入口图标 */}
+        <button
+          type="button"
+          aria-label="Trade"
+          className="w-9 h-9 rounded-lg border-0 bg-transparent flex items-center justify-center cursor-pointer transition-colors hover:bg-[#fbfbfb] dark:hover:bg-[#222222]"
+          style={{ color: theme === 'white' ? '#ffffff' : '#000000' }}
+          onClick={() => push('/trade')}
+        >
+          <MenuIcon name="trade" size={22} />
+        </button>
+        {/* 顶部跟单入口图标 */}
+        <button
+          type="button"
+          aria-label="Copy Trading"
+          className="w-9 h-9 rounded-lg border-0 bg-transparent flex items-center justify-center cursor-pointer transition-colors hover:bg-[#fbfbfb] dark:hover:bg-[#222222]"
+          style={{ color: theme === 'white' ? '#ffffff' : '#000000' }}
+          onClick={() => push('/copy-trading')}
+        >
+          <MenuIcon name="copyTrading" size={22} />
+        </button>
         {/* 顶部支付和钱包图标菜单（入金 / 出金 / 出入金记录） */}
         <PaymentsDropdown theme={theme} />
         {/* 顶部洞见图标菜单（交易信号 / 新闻 / 经济日历） */}

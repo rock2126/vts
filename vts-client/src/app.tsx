@@ -92,6 +92,7 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
   const isInsightsRoute =
     pathname.includes('/trading-signals') || pathname.includes('/market-news') || pathname.includes('/economic-calendar')
   const isPaymentsRoute = pathname.includes('/deposit') || pathname.includes('/withdrawal') || pathname.includes('/record')
+  const isCopyTradingRoute = pathname.includes('/copy-trading')
   const baseToken = (initialState?.settings as any)?.token
 
   return {
@@ -205,11 +206,29 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
         // userId: initialState?.currentUser?.userid,
         count,
         isInsightsRoute,
-        isPaymentsRoute
+        isPaymentsRoute,
+        isCopyTradingRoute
       },
       // @TODO 动态菜单
       // config.ts/routes.ts文件里的路由还是要添加,和静态路由是一样
       request: async (params, defaultMenuData) => {
+        if (params?.isCopyTradingRoute) {
+          const intl = getIntl()
+          return [
+            {
+              path: `/${lng}/trade`,
+              name: intl.formatMessage({ id: 'menu.trade' }),
+              locale: false,
+              icon: <MenuIcon name="trade" size={20} />
+            },
+            {
+              path: `/${lng}/copy-trading`,
+              name: intl.formatMessage({ id: 'menu.copyTrading' }),
+              locale: false,
+              icon: <MenuIcon name="copyTrading" size={20} />
+            }
+          ]
+        }
         if (params?.isPaymentsRoute) {
           const intl = getIntl()
           return [

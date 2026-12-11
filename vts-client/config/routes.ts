@@ -199,6 +199,7 @@ export default [
     icon: 'icon-caidan-jiaoyi',
     access: 'canAdmin',
     hideChildrenInMenu: true,
+    hideInMenu: true,
     component: './web/trade'
   },
   // 跟单管理
@@ -207,6 +208,7 @@ export default [
     access: 'canAdmin', // 权限配置
     name: 'copyTrading',
     icon: 'icon-gendanguanli',
+    hideInMenu: true,
     component: './admin/copyTrading'
   },
   {
