@@ -4,6 +4,7 @@ import { observer } from 'mobx-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { DEFAULT_PRECISION } from '@/constants'
+import { useTheme } from '@/context/themeProvider'
 import { formatTime } from '@/utils'
 import { numberFormatUnit } from '@/utils/number'
 
@@ -17,6 +18,8 @@ type IProps = {
 }
 
 function LineChart({ data, showType }: IProps) {
+  const { theme } = useTheme()
+  const isDark = theme === 'dark'
   const [options, setOptions] = useState<any>({})
   const instance = useRef<any>(null)
   const { sidebarCollapsed } = useModel('global')
@@ -86,6 +89,9 @@ function LineChart({ data, showType }: IProps) {
     setOptions({
       tooltip: {
         trigger: 'axis',
+        backgroundColor: isDark ? '#162032' : '#ffffff',
+        borderColor: isDark ? '#243247' : '#e2e8f0',
+        borderWidth: 1,
         axisPointer: {
           type: 'shadow',
           snap: true, // Add snap to ensure the tooltip follows the mouse pointer
@@ -95,10 +101,11 @@ function LineChart({ data, showType }: IProps) {
         formatter: (params: any) => {
           const item = dataSource[params[0].dataIndex] as CrmTrading.StatisticsDayItem
           const value = params[0].value
-          const valueColor = value >= 0 ? '#395EF3' : '#FF7823'
+          const textColor = isDark ? '#f1f5f9' : '#0f172a'
+          const subColor = isDark ? '#94a3b8' : '#64748b'
 
-          return `<div style="display:flex;flex-direction:column;align-items:start;width:180px;color:#110e23;gap:2px;padding:2px;">
-            <span style="color:#6a7073;font-size:12px;font-weight:500;">${item.showDateStr}</span>
+          return `<div style="display:flex;flex-direction:column;align-items:start;width:180px;color:${textColor};gap:2px;padding:2px;">
+            <span style="color:${subColor};font-size:12px;font-weight:500;">${item.showDateStr}</span>
             <div style="width:100%;display:flex;flex-direction:row;justify-content:space-between;align-items:center;">
               <span style="font-size:12px;font-weight:500;">${showTypes?.[showType]?.label}</span>
             </div>
@@ -130,23 +137,25 @@ function LineChart({ data, showType }: IProps) {
         axisLine: {
           lineStyle: {
             type: 'solid',
-            color: '#ccc',
+            color: isDark ? '#334155' : '#cbd5e1',
             width: '1'
           }
         },
         axisLabel: {
-          // rotate: sidebarCollapsed ? 0 : 45, // 将x轴的文字旋转45度
           textStyle: {
-            color: '#6A7073'
+            color: isDark ? '#94a3b8' : '#64748b'
           }
         },
         data: dataSource.map((item) => formatTime(item.showDateStr, 'MM-DD'))
       },
       yAxis: {
         type: 'value',
+        axisLabel: {
+          color: isDark ? '#94a3b8' : '#64748b'
+        },
         splitLine: {
           lineStyle: {
-            color: '#f0f0f0' // 设置 y 轴轴线颜色
+            color: isDark ? '#1e293b' : '#f0f0f0'
           }
         }
       },
@@ -159,12 +168,12 @@ function LineChart({ data, showType }: IProps) {
             style: {
               text: 'No Data Available',
               fontSize: 20,
-              fill: '#aaa'
+              fill: isDark ? '#64748b' : '#aaa'
             }
           }
         : null
     })
-  }, [sidebarCollapsed, series, dataSource, hasShowType])
+  }, [sidebarCollapsed, series, dataSource, hasShowType, isDark])
 
   useEffect(() => {}, [options])
 

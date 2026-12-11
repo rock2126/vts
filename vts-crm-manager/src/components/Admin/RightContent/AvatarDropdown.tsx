@@ -1,4 +1,4 @@
-import { LogoutOutlined, TeamOutlined } from '@ant-design/icons'
+import { DownOutlined, LogoutOutlined, TeamOutlined } from '@ant-design/icons'
 import { useEmotionCss } from '@ant-design/use-emotion-css'
 import { FormattedMessage, history, useModel } from '@umijs/max'
 import { Spin, Tooltip } from 'antd'
@@ -7,8 +7,6 @@ import type { MenuInfo } from 'rc-menu/lib/interface'
 import React, { useCallback, useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
 
-import SelectSuffixIcon from '@/components/Base/SelectSuffixIcon'
-import { DEFAULT_AVATAR } from '@/constants'
 import useAuthenticator from '@/hooks/useAuthenticator'
 import { onLogout, push } from '@/utils/navigator'
 
@@ -119,7 +117,6 @@ export const AvatarDropdown: React.FC<GlobalHeaderRightProps> = ({ menu, childre
 
   const { currentUser, menuButtons } = initialState
   const userId = currentUser?.user_id
-  const avatarSrc = currentUser?.imgUrl && currentUser.imgUrl !== '/img/default-avatar.png' ? currentUser.imgUrl : DEFAULT_AVATAR
 
   // if (!currentUser || !currentUser.user_name) {
   //   return loading
@@ -198,9 +195,8 @@ export const AvatarDropdown: React.FC<GlobalHeaderRightProps> = ({ menu, childre
         }}
       >
         <button type="button" className="crm-account-trigger">
-          <img alt="" src={avatarSrc} className="crm-account-avatar" />
           <AvatarName />
-          <SelectSuffixIcon style={{ width: 14, height: 14, flexShrink: 0 }} />
+          <DownOutlined style={{ fontSize: 11, color: '#94a3b8', flexShrink: 0 }} />
         </button>
       </HeaderDropdown>
       <GoogleAuthModal open={openAuthModal} onClose={() => setOpenAuthModal(false)} />

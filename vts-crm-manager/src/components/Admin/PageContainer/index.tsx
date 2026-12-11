@@ -123,7 +123,7 @@ export default function PageContainer({
   }, [showTabLabel, tabList])
 
   useEffect(() => {
-    setPageBgColor(pageBgColorMode === 'white' ? 'var(--color-white)' : 'var(--bg-base-gray)')
+    setPageBgColor(pageBgColorMode === 'white' ? 'var(--bg-primary)' : 'var(--bg-base-gray)')
   }, [pageBgColorMode])
 
   const onSetTabKey = (tabKey: string) => {

@@ -4,6 +4,7 @@ import { default as EChartsReact, default as ReactECharts } from 'echarts-for-re
 import { useEffect, useMemo, useRef } from 'react'
 
 import { DEFAULT_PRECISION } from '@/constants'
+import { useTheme } from '@/context/themeProvider'
 import { formatTime } from '@/utils'
 import { numberFormatUnit } from '@/utils/number'
 
@@ -17,6 +18,8 @@ type IProps = {
 }
 
 export default function BarChart({ data, showType }: IProps) {
+  const { theme } = useTheme()
+  const isDark = theme === 'dark'
   // const keys = showType?.map((item) => item.value) || [] // 多选
   const keys = [showTypes?.[showType]?.value] // 单选
   const raw = showTypes?.[showType]?.raw
@@ -94,7 +97,7 @@ export default function BarChart({ data, showType }: IProps) {
       label: {
         show: true,
         position: 'top',
-        color: '#110e23', // 字体颜色
+        color: isDark ? '#e2e8f0' : '#0f172a', // 字体颜色
         fontFamily: 'dingpro-regular', // 字体系列
         fontSize: 12, // 字体大小
         formatter: (val: { value: any }) =>
@@ -102,14 +105,20 @@ export default function BarChart({ data, showType }: IProps) {
       },
       tooltip: {
         show: true,
+        backgroundColor: isDark ? '#162032' : '#ffffff',
+        borderColor: isDark ? '#243247' : '#e2e8f0',
+        borderWidth: 1,
         formatter: (params: any) => {
           const item = dataSource[params[0].dataIndex] as CrmTrading.StatisticsDayItem
           const value = params[0].value
-          const valueColor = value >= 0 ? '#395EF3' : '#FF7823'
+          const valueColor = value >= 0 ? (isDark ? '#60a5fa' : '#2563eb') : '#fb923c'
+          const textColor = isDark ? '#f1f5f9' : '#0f172a'
+          const subColor = isDark ? '#94a3b8' : '#64748b'
+          const dividerColor = isDark ? '#243247' : '#e2e8f0'
 
-          return `<div style="display:flex;flex-direction:column;align-items:start;width:180px;color:#110e23;gap:8px;padding:4px;">
-            <span style="color:#6a7073;font-size:12px;font-weight:500;">${item.showDateStr}</span>
-            <div style="width:100%;height:1px;background:#efefef;margin:2px 0;"></div>
+          return `<div style="display:flex;flex-direction:column;align-items:start;width:180px;color:${textColor};gap:8px;padding:4px;">
+            <span style="color:${subColor};font-size:12px;font-weight:500;">${item.showDateStr}</span>
+            <div style="width:100%;height:1px;background:${dividerColor};margin:2px 0;"></div>
             <div style="width:100%;display:flex;flex-direction:row;justify-content:space-between;align-items:center;">
               <span style="font-size:12px;font-weight:500;">${showTypes?.[showType]?.label}</span>
               <span style="font-size:14px;font-weight:600;color:${valueColor};">${
@@ -125,7 +134,7 @@ export default function BarChart({ data, showType }: IProps) {
       },
       z: 3
     }))
-  }, [dataSource, keys, showType, hasFloat])
+  }, [dataSource, keys, showType, hasFloat, isDark])
 
   // [
   //   {
@@ -311,14 +320,21 @@ export default function BarChart({ data, showType }: IProps) {
             axisLine: {
               // 坐标轴
               show: true,
-              onZero: true // 确保 x 轴在 y=0 处
+              onZero: true, // 确保 x 轴在 y=0 处
+              lineStyle: {
+                color: isDark ? '#334155' : '#cbd5e1'
+              }
             },
             axisTick: {
               // 刻度线
-              show: true
+              show: true,
+              lineStyle: {
+                color: isDark ? '#334155' : '#cbd5e1'
+              }
             },
             axisLabel: {
-              width: 42 // 设置 x 轴宽度为 42
+              width: 42, // 设置 x 轴宽度为 42
+              color: isDark ? '#94a3b8' : '#64748b'
             }
           }
         ],
@@ -327,10 +343,13 @@ export default function BarChart({ data, showType }: IProps) {
             type: 'value',
             min: hasNegative ? -max : 0,
             max: hasPositive ? max : 0,
+            axisLabel: {
+              color: isDark ? '#94a3b8' : '#64748b'
+            },
             splitLine: {
               show: true,
               lineStyle: {
-                color: '#f0f0f0' // 设置辅助线颜色为浅灰色
+                color: isDark ? '#1e293b' : '#f0f0f0'
               }
             }
             // min: 'dataMin',
@@ -346,12 +365,12 @@ export default function BarChart({ data, showType }: IProps) {
               style: {
                 text: 'No Data Available',
                 fontSize: 20,
-                fill: '#aaa'
+                fill: isDark ? '#64748b' : '#aaa'
               }
             }
           : null
       } as echarts.EChartOption),
-    [dataSource, series, hasNegative]
+    [dataSource, series, hasNegative, isDark]
   )
 
   const chartRef = useRef<EChartsReact | null>(null)

@@ -218,7 +218,7 @@ export default function Dashboard() {
     <div className="m-4">
       <ProCard
         bordered
-        bodyStyle={{ minHeight: 900, backgroundColor: 'white', padding: 0 }}
+        bodyStyle={{ minHeight: 900, backgroundColor: 'var(--bg-primary)', padding: 0 }}
         // headerBordered
         extra={
           <ProForm

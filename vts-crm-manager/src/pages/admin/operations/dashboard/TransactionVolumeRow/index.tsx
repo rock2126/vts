@@ -110,7 +110,10 @@ export default ({ defaultData: _defaultData }: { defaultData?: IData[] }) => {
   return (
     <div className=" flex flex-row gap-[6px]" style={{ height: 42, width: '100%' }}>
       {sum === 0 && (
-        <div className="flex items-center justify-center rounded-lg bg-[#d9d9d9]" style={{ width: '100%', height: 42 }}>
+        <div
+          className="flex items-center justify-center rounded-lg border border-dashed border-gray-200 text-secondary text-sm"
+          style={{ width: '100%', height: 42, background: 'var(--crm-surface-subtle, #f1f5f9)' }}
+        >
           {intl.formatMessage({ id: 'mt.zanwutongjishuju' })}
         </div>
       )}

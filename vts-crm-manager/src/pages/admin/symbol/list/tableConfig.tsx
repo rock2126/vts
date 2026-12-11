@@ -22,7 +22,7 @@ export const getColumns = (): ProColumns<Symbol.SymbolListItem>[] => {
         label: '' // 去掉form label
       },
       fixed: 'left',
-      width: 150,
+      width: 115,
       renderText(text, record, index, action) {
         return record.symbol
       }
@@ -31,14 +31,14 @@ export const getColumns = (): ProColumns<Symbol.SymbolListItem>[] => {
       title: <FormattedMessage id="mt.shuoming" />,
       dataIndex: 'remark',
       hideInSearch: true, // 在 table的查询表单 中隐藏
-      ellipsis: false,
+      ellipsis: true,
       fieldProps: {
         placeholder: ''
       },
       formItemProps: {
         label: '' // 去掉form label
       },
-      width: 250
+      width: 190
     },
     {
       title: <FormattedMessage id="mt.xiaoshuwei" />,
@@ -51,7 +51,7 @@ export const getColumns = (): ProColumns<Symbol.SymbolListItem>[] => {
       formItemProps: {
         label: '' // 去掉form label
       },
-      width: 150
+      width: 80
     },
     {
       title: <FormattedMessage id="common.status" />,
@@ -65,7 +65,7 @@ export const getColumns = (): ProColumns<Symbol.SymbolListItem>[] => {
       formItemProps: {
         label: '' // 去掉form label
       },
-      width: 150
+      width: 90
     },
 
     // @TODO 暂时没接口

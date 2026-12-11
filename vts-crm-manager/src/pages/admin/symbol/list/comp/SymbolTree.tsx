@@ -309,13 +309,13 @@ const SymbolTree = ({ onChange, activeKeys }: IProps) => {
           borderRadius: 8,
           overflow: 'hidden',
           '&.ant-tree-treenode-selected': {
-            backgroundColor: '#f6f6f6 !important',
+            backgroundColor: 'var(--crm-surface-subtle, #f6f6f6) !important',
             '.dropDown': {
               display: 'block'
             }
           },
           '&:hover': {
-            backgroundColor: '#f6f6f6',
+            backgroundColor: 'var(--crm-surface-subtle, #f6f6f6)',
             '.dropDown': {
               display: 'block'
             }
@@ -360,7 +360,7 @@ const SymbolTree = ({ onChange, activeKeys }: IProps) => {
             placeholder={intl.formatMessage({ id: 'common.search' })}
             suffix={
               <Tooltip title="Extra information">
-                <SearchOutlined style={{ color: 'rgba(0,0,0,.45)' }} />
+                <SearchOutlined style={{ color: 'var(--color-text-weak, #94a3b8)' }} />
               </Tooltip>
             }
             allowClear

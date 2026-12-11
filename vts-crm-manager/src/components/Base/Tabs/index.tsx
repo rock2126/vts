@@ -66,10 +66,10 @@ export default function Tabs({
         alignItems: 'center',
         justifyContent: 'center',
         minWidth: 160,
-        background: '#f8fbfd !important',
+        background: 'var(--crm-surface-subtle, #f8fbfd) !important',
         borderRadius: '16px 16px 0 0 !important',
         '&.ant-tabs-tab-active': {
-          background: '#fff !important'
+          background: 'var(--bg-primary, #fff) !important'
         }
       }
     }

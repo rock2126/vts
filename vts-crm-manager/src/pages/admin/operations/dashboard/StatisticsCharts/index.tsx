@@ -80,7 +80,8 @@ export default function StatisticsCharts({
   const selectClassName = useEmotionCss(({ token }) => {
     return {
       '.ant-select-selector': {
-        border: '1px solid #d9d9d9 !important'
+        border: `1px solid ${token.colorBorder} !important`,
+        backgroundColor: `${token.colorBgContainer} !important`
       }
     }
   })
@@ -123,7 +124,6 @@ export default function StatisticsCharts({
             fieldProps={{
               size: 'middle',
               bordered: false,
-              style: { background: '#fff' },
               className: selectClassName
             }}
             className="!mb-4"
@@ -134,7 +134,7 @@ export default function StatisticsCharts({
             initialValue={'1'}
             options={chartTypeOptions}
             width={180}
-            fieldProps={{ size: 'middle', bordered: false, style: { background: '#fff' }, className: selectClassName }}
+            fieldProps={{ size: 'middle', bordered: false, className: selectClassName }}
             className="!mb-4"
           />
           <ProFormDateRangePicker

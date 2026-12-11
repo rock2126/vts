@@ -178,7 +178,7 @@ function Modal(
         wrapClassName="modal-no-padding"
         styles={{
           header: {
-            background: isTabList || showHeaderBg ? headerBgColor || 'var(--modal-header-bg)' : '#fff',
+            background: isTabList || showHeaderBg ? headerBgColor || 'var(--modal-header-bg)' : 'var(--modal-bg)',
             paddingTop: 24,
             paddingLeft: 0,
             paddingRight: 0,

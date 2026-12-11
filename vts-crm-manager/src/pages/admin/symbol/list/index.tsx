@@ -28,8 +28,8 @@ export default function List() {
 
   return (
     <PageContainer>
-      <div className="flex justify-between gap-5">
-        <div style={{ width: 320 }} className="bg-white rounded-2xl py-4">
+      <div className="flex justify-between gap-4">
+        <div style={{ width: 270, flexShrink: 0 }} className="bg-white rounded-2xl py-4">
           <SymbolTree
             onChange={(key, path) => {
               setCurrentTreeKey(key)
@@ -42,9 +42,10 @@ export default function List() {
             activeKeys={symbolGroupId ? [symbolGroupId] : []}
           />
         </div>
-        <div style={{ width: 'calc(100% - 330px)' }}>
+        <div style={{ width: 'calc(100% - 286px)', minWidth: 0 }}>
           <StandardTable<Symbol.SymbolListItem, API.PageParam & { symbolGroupId?: string }>
             columns={getColumns()}
+            opColumnWidth={136}
             tableExtraRender={() => (
               <AddButton href="/symbol/add">
                 <FormattedMessage id="mt.addSymbol" />

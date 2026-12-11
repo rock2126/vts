@@ -31,7 +31,12 @@ function Iconfont({ name, width = 24, height = 24, size, color, hoverColor, hove
   return (
     <svg
       className={cn(`w-[1rem] h-[1rem] overflow-hidden align-[-0.15em]`, hoverClassName, className)}
-      style={{ width: size ? size : width, height: size ? size : height, fill: disabled ? 'rgba(217, 221, 227,1)' : color, ...style }}
+      style={{
+        width: size ? size : width,
+        height: size ? size : height,
+        fill: disabled ? 'rgba(217, 221, 227,1)' : color || 'currentColor',
+        ...style
+      }}
       {...res}
     >
       <use xlinkHref={`#icon-${name}`}></use>

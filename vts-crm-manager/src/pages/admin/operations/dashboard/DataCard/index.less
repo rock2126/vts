@@ -31,24 +31,14 @@
 }
 
 .hover-effect {
-  border: 1px solid #f0f0f0;
+  border: 1px solid var(--crm-border, #e2e8f0);
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .hover-effect:hover {
-  animation: hoverEffect 350ms ease-in-out forwards;
-}
-
-@keyframes hoverEffect {
-  0% {
-    border: 1px solid #f0f0f0;
-    // box-shadow: 0 0 0 rgba(0, 0, 0, 0);
-    transform: translate(0, 0);
-  }
-  100% {
-    border: 1px solid #333;
-    // box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-    transform: translate(-1px, -2px);
-  }
+  border-color: var(--color-brand-primary, #2563eb);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  transform: translateY(-2px);
 }
 
 // 子元素的 hover 效果

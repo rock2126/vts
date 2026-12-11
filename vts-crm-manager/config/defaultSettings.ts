@@ -20,21 +20,21 @@ const Settings: ProLayoutProps & { pwa?: boolean; logo?: string } = {
     header: {
       colorBgHeader: workspace.header,
       colorHeaderTitle: '#fff',
-      colorTextMenu: '#d6e2f1',
+      colorTextMenu: '#cbd5e1',
       colorTextMenuSelected: '#fff',
       colorTextMenuActive: '#fff',
       colorBgMenuItemSelected: workspace.headerSelected,
-      colorBgMenuItemHover: '#203c5d',
-      colorTextRightActionsItem: '#e5edf8',
-      colorBgRightActionsItemHover: '#294a70'
+      colorBgMenuItemHover: workspace.headerHover,
+      colorTextRightActionsItem: '#e2e8f0',
+      colorBgRightActionsItemHover: workspace.headerHover
     },
     sider: {
       colorMenuBackground: workspace.sider,
       colorTextMenu: workspace.text,
-      colorTextMenuSelected: '#1456a5',
-      colorTextSubMenuSelected: '#1456a5',
+      colorTextMenuSelected: workspace.textSelected,
+      colorTextSubMenuSelected: workspace.textSelected,
       colorBgMenuItemSelected: workspace.siderSelected,
-      colorBgMenuItemHover: '#dbe6f4'
+      colorBgMenuItemHover: workspace.siderHover
     }
   }
 }

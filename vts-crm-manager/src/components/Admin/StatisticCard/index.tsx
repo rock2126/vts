@@ -60,7 +60,7 @@ export default function StatisticCard({
   const { lng } = useLang()
   const proCardStyle = {} as React.CSSProperties
   if (showCardBg) {
-    proCardStyle.background = 'linear-gradient(270deg, #FFFFFF 60%, #F0FFE9 100%)'
+    proCardStyle.background = 'var(--card-gradient-header-bg)'
   }
   const labelFontSize = isMobile ? 12 : 14
   const valueFontSize = isMobile ? 15 : 16
@@ -71,7 +71,7 @@ export default function StatisticCard({
         <span
           className="text-primary text-base pb-[4px] !font-dingpro-medium font-medium"
           style={{
-            color: Number(item.value) ? item.valueColor || colorTextPrimary : colorTextPrimary,
+            color: Number(item.value) ? item.valueColor || 'var(--color-text-primary)' : 'var(--color-text-primary)',
             fontSize: valueFontSize,
             lineHeight,
             ...valueStyle,

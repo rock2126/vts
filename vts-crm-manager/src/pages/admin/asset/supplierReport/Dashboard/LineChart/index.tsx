@@ -11,7 +11,7 @@ export default function Line() {
 
   const option = {
     color: ['#66CCC2', '#ff6d00'],
-    backgroundColor: '#fff',
+    backgroundColor: 'transparent',
     tooltip: {
       trigger: 'axis'
     },

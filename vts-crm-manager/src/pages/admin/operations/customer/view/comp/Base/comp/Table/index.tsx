@@ -41,7 +41,7 @@ export default function Table() {
           initialValue="ALLALL"
           options={[{ label: getIntl().formatMessage({ id: 'mt.quanbu' }), value: 'ALLALL' }, ...realAccountGroupOptions]}
           width={180}
-          fieldProps={{ size: 'middle', bordered: false, style: { background: '#fff' } }}
+          fieldProps={{ size: 'middle', bordered: false }}
           className="!mb-4"
         />
       </ProForm>

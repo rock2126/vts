@@ -42,7 +42,7 @@ export default function PhoneSelectFormItem({ form, names = [], required = false
         }
       },
       '.ant-input-group .ant-input-group-addon': {
-        backgroundColor: '#fff !important',
+        backgroundColor: 'var(--input-bg) !important',
         border: 'none !important'
       },
       '.ant-input-group-wrapper-lg': {
@@ -96,7 +96,14 @@ export default function PhoneSelectFormItem({ form, names = [], required = false
             selectProps={{
               fieldProps: {
                 bordered: false,
-                style: { height: 30, width: 'auto', textAlign: 'left', paddingRight: 10, backgroundColor: '#fff', borderRadius: 12 },
+                style: {
+                  height: 30,
+                  width: 'auto',
+                  textAlign: 'left',
+                  paddingRight: 10,
+                  backgroundColor: 'transparent',
+                  borderRadius: 12
+                },
                 dropdownStyle: { width: 380 }
               },
               showSearch: true,

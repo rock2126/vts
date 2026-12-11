@@ -47,10 +47,10 @@ export default function AccountGroupSelectFormItem({ form, size = 'large', requi
   const popupClassName = useEmotionCss(({ token }) => {
     return {
       '.ant-select-item-option-active': {
-        backgroundColor: '#fff !important'
+        backgroundColor: 'var(--select-item-hover-bg) !important'
       },
       '.ant-select-item-option-selected': {
-        backgroundColor: '#fff !important'
+        backgroundColor: 'var(--select-item-hover-bg) !important'
       }
     }
   })

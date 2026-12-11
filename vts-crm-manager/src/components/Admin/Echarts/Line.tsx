@@ -3,7 +3,7 @@ import ReactECharts from 'echarts-for-react'
 export default function Line() {
   const option = {
     color: ['#66CCC2', '#ff6d00'],
-    backgroundColor: '#fafafa',
+    backgroundColor: 'transparent',
     tooltip: {
       trigger: 'axis'
     },

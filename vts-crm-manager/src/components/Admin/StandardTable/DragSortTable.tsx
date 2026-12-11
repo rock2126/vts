@@ -523,10 +523,10 @@ const DragSortTable = <T extends Record<string, any>, U extends ParamsType = Par
       },
       '.ant-table .ant-table-content': {
         scrollbarWidth: 'thin',
-        scrollbarColor: '#fff #fff'
+        scrollbarColor: `${token.colorBgContainer} ${token.colorBgContainer}`
       },
       '.ant-table:hover .ant-table-content': {
-        scrollbarColor: 'rgba(0, 0, 0, 0.05)  #fff'
+        scrollbarColor: `${token.colorFillSecondary} ${token.colorBgContainer}`
       },
       '.ant-form': {
         background: `${searchFormBgColor || token.colorBgContainer} !important`

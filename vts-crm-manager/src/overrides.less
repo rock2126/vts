@@ -65,25 +65,25 @@
   margin-right: 8px !important;
 }
 .ant-pagination:not(.ant-pagination-disabled) .ant-pagination-item:not(.ant-pagination-item-active) {
-  border: 1px solid #efefef !important;
+  border: 1px solid var(--crm-border, #e2e8f0) !important;
 }
 .ant-pagination .ant-pagination-next,
 .ant-pagination .ant-pagination-prev {
-  border: 1px solid #efefef !important;
+  border: 1px solid var(--crm-border, #e2e8f0) !important;
 }
 // .ant-pagination .ant-pagination-item-link {
 //   margin-top: -2px;
 // }
 
 .table-even {
-  background: #fbfbfb;
+  background: var(--crm-surface-subtle, #f8fafc);
   .ant-table-cell-fix-left,
   .ant-table-cell-fix-right {
-    background: #fbfbfb !important;
+    background: var(--crm-surface-subtle, #f8fafc) !important;
   }
 }
 .table-odd {
-  background: #fff;
+  background: var(--bg-primary, #ffffff);
 }
 
 .no-table-bordered {
@@ -99,7 +99,7 @@
   }
   .ant-form {
     margin-bottom: 30px !important;
-    background: white !important;
+    background: var(--bg-primary, #ffffff) !important;
   }
 }
 
@@ -236,8 +236,8 @@
 .ant-btn-default {
   &:hover {
     color: var(--color-text-primary) !important;
-    background-color: hsla(0, 0%, 97%, 0.7) !important;
-    border-color: #d9d9d9 !important;
+    background-color: var(--hover-primary-bg, #f1f5f9) !important;
+    border-color: var(--crm-border, #cbd5e1) !important;
   }
 }
 
@@ -270,8 +270,8 @@
 
 // 按钮禁用样式
 .ant-btn-primary:disabled {
-  color: #6a7073 !important;
-  background: #efefef !important;
+  color: var(--btn-disabled-text-color, #6a7073) !important;
+  background: var(--btn-disabled-bg, #efefef) !important;
 }
 
 // 修改select、input size为lg的组件字体大小
@@ -395,10 +395,10 @@ input:focus {
 
 body .position-table-expand-row .ant-table-cell-fix-left,
 body .position-table-expand-row .ant-table-cell-fix-right {
-  background: #f7f7f7 !important;
+  background: var(--crm-surface-subtle, #f8fafc) !important;
 }
 body .position-table-expand-row .ant-table-cell-row-hover {
-  background: #f7f7f7 !important;
+  background: var(--crm-surface-subtle, #f8fafc) !important;
 }
 
 // Reserve real space for query actions; legacy fractional colSize values otherwise
@@ -447,20 +447,20 @@ body .position-table-expand-row .ant-table-cell-row-hover {
   gap: 6px;
   min-width: 28px;
   min-height: 28px;
-  padding: 2px 8px;
-  border: 1px solid rgba(22, 119, 255, 0.2);
-  border-radius: 4px;
-  color: var(--color-brand-primary) !important;
-  background: rgba(22, 119, 255, 0.06);
+  padding: 2px 9px;
+  border: 1px solid var(--crm-action-border, rgba(37, 99, 235, 0.24));
+  border-radius: 6px;
+  color: var(--crm-action-color, var(--color-brand-primary)) !important;
+  background: var(--crm-action-bg, rgba(37, 99, 235, 0.07));
   font-weight: 500;
   cursor: pointer;
   text-decoration: none;
-  transition: background-color 0.15s, border-color 0.15s;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 
   &:hover {
-    color: #0958d9 !important;
-    background: rgba(22, 119, 255, 0.12);
-    border-color: var(--color-brand-primary);
+    color: var(--crm-action-hover-color, #1d4ed8) !important;
+    background: var(--crm-action-hover-bg, rgba(37, 99, 235, 0.14));
+    border-color: var(--crm-action-color, var(--color-brand-primary));
   }
   &:focus-visible {
     outline: 2px solid var(--color-brand-primary);
@@ -468,12 +468,13 @@ body .position-table-expand-row .ant-table-cell-row-hover {
   }
 }
 .ant-table .option-column .crm-table-action.ant-btn-dangerous:not(:disabled) {
-  color: var(--color-red) !important;
-  background: rgba(255, 77, 79, 0.06);
-  border-color: rgba(255, 77, 79, 0.25);
+  color: var(--crm-danger-color, var(--color-red)) !important;
+  background: var(--crm-danger-bg, rgba(220, 38, 38, 0.07));
+  border-color: var(--crm-danger-border, rgba(220, 38, 38, 0.24));
   &:hover {
-    border-color: var(--color-red);
-    background: rgba(255, 77, 79, 0.12);
+    color: var(--crm-danger-hover-color, #b91c1c) !important;
+    border-color: var(--crm-danger-color, var(--color-red));
+    background: var(--crm-danger-hover-bg, rgba(220, 38, 38, 0.14));
   }
 }
 .ant-table .option-column [aria-disabled='true'],
@@ -498,7 +499,6 @@ body .position-table-expand-row .ant-table-cell-row-hover {
 // Clean 2x2 four-dot clockwise pulsing loader (no spinning ring)
 .vts-bubble-loader {
   --vts-loader-size: 26px;
-  --vts-loader-color: #6b7280;
   position: relative;
   display: inline-grid;
   grid-template-columns: repeat(2, 1fr);
@@ -566,5 +566,84 @@ body .position-table-expand-row .ant-table-cell-row-hover {
   70% {
     opacity: 0.42;
     transform: scale(0.92);
+  }
+}
+
+// Replace all Ant Design inline LoadingOutlined spinners (Button loading, Select loading,
+// Switch loading, Modal confirmLoading, message.loading, etc.) with the same 2x2 four-dot pulse.
+.anticon.anticon-loading {
+  position: relative;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  animation: none !important;
+  transform: none !important;
+
+  > svg {
+    display: none !important;
+    animation: none !important;
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0.04em;
+    left: 0.04em;
+    width: 0.38em;
+    height: 0.38em;
+    border-radius: 50%;
+    background-color: color-mix(in srgb, currentColor 96%, transparent);
+    box-shadow:
+      0.54em 0 0 0 color-mix(in srgb, currentColor 32%, transparent),
+      0.54em 0.54em 0 0 color-mix(in srgb, currentColor 22%, transparent),
+      0 0.54em 0 0 color-mix(in srgb, currentColor 55%, transparent);
+    animation: vts-inline-grid-pulse 1.04s ease-in-out infinite;
+  }
+}
+
+.ant-btn-loading-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  .anticon.anticon-loading {
+    width: 14px;
+    height: 14px;
+    font-size: 14px;
+  }
+}
+
+@keyframes vts-inline-grid-pulse {
+  0%,
+  100% {
+    background-color: color-mix(in srgb, currentColor 96%, transparent);
+    box-shadow:
+      0.54em 0 0 0 color-mix(in srgb, currentColor 32%, transparent),
+      0.54em 0.54em 0 0 color-mix(in srgb, currentColor 22%, transparent),
+      0 0.54em 0 0 color-mix(in srgb, currentColor 55%, transparent);
+  }
+  25% {
+    background-color: color-mix(in srgb, currentColor 55%, transparent);
+    box-shadow:
+      0.54em 0 0 0 color-mix(in srgb, currentColor 96%, transparent),
+      0.54em 0.54em 0 0 color-mix(in srgb, currentColor 32%, transparent),
+      0 0.54em 0 0 color-mix(in srgb, currentColor 22%, transparent);
+  }
+  50% {
+    background-color: color-mix(in srgb, currentColor 22%, transparent);
+    box-shadow:
+      0.54em 0 0 0 color-mix(in srgb, currentColor 55%, transparent),
+      0.54em 0.54em 0 0 color-mix(in srgb, currentColor 96%, transparent),
+      0 0.54em 0 0 color-mix(in srgb, currentColor 32%, transparent);
+  }
+  75% {
+    background-color: color-mix(in srgb, currentColor 32%, transparent);
+    box-shadow:
+      0.54em 0 0 0 color-mix(in srgb, currentColor 22%, transparent),
+      0.54em 0.54em 0 0 color-mix(in srgb, currentColor 55%, transparent),
+      0 0.54em 0 0 color-mix(in srgb, currentColor 96%, transparent);
   }
 }

@@ -1,14 +1,12 @@
-import { RightOutlined } from '@ant-design/icons'
+import { CheckCircleOutlined, ClockCircleOutlined, CloseCircleOutlined, RightOutlined } from '@ant-design/icons'
 import { ProColumns } from '@ant-design/pro-components'
 import { FormattedMessage, getIntl } from '@umijs/max'
+import { Tag, Tooltip } from 'antd'
 import { useState } from 'react'
 
-import Button from '@/components/Base/Button'
 import { getEnum } from '@/constants/enum'
 import { getAccountGroupPageList } from '@/services/api/tradeCore/accountGroup'
-import { push } from '@/utils/navigator'
 
-//
 export const getColumns = (): {
   columns: ProColumns<TradeSocialProject.TradeSocialPageItem>[]
   modalInfo: any
@@ -18,204 +16,210 @@ export const getColumns = (): {
 
   const columns: ProColumns<TradeSocialProject.TradeSocialPageItem>[] = [
     {
-      title: <FormattedMessage id="mt.yonghuuid" />, // 与 antd 中基本相同，但是支持通过传入一个方法
+      title: <FormattedMessage id="mt.yonghuuid" />,
       dataIndex: 'leadId',
-      hideInSearch: true, // 在 table的查询表单 中隐藏
-      ellipsis: false,
+      hideInSearch: true,
+      ellipsis: true,
       formItemProps: {
-        label: '' // 去掉form label
+        label: ''
       },
       fixed: 'left',
-      width: 200,
+      width: 185,
       fieldProps: {}
     },
     {
       title: <FormattedMessage id="mt.xiangmumingcheng" />,
       dataIndex: 'projectName',
-      hideInSearch: true, // 在 table的查询表单 中隐藏
-      ellipsis: false,
+      hideInSearch: true,
+      ellipsis: true,
       copyable: false,
       fieldProps: {
         placeholder: ''
       },
       formItemProps: {
-        label: '' // 去掉form label
+        label: ''
       },
-      width: 200
-    },
-    {
-      title: <FormattedMessage id="mt.jiaoyizhanghu" />,
-      dataIndex: 'tradeAccountId',
-      hideInSearch: true, // 在 table的查询表单 中隐藏
-      ellipsis: false,
-      fieldProps: {
-        placeholder: ''
-      },
-      formItemProps: {
-        label: '' // 去掉form label
-      },
-      width: 200
-    },
-    {
-      title: <FormattedMessage id="mt.jiaoyizhanghuzu" />,
-      dataIndex: 'groupName',
-      hideInSearch: true, // 在 table的查询表单 中隐藏
-      ellipsis: false,
-      fieldProps: {
-        placeholder: ''
-      },
-      formItemProps: {
-        label: '' // 去掉form label
-      },
-      width: 240
-    },
-    {
-      title: <FormattedMessage id="mt.gendanrenshu" />,
-      dataIndex: 'followerNumber',
-      hideInSearch: true, // 在 table的查询表单 中隐藏
-      ellipsis: false,
-      fieldProps: {
-        placeholder: ''
-      },
-      formItemProps: {
-        label: '' // 去掉form label
-      },
-      width: 140
-    },
-    {
-      title: <FormattedMessage id="mt.fenrunbili" />,
-      dataIndex: 'profitSharingRatio',
-      hideInSearch: true, // 在 table的查询表单 中隐藏
-      ellipsis: false,
-      fieldProps: {
-        placeholder: ''
-      },
-      formItemProps: {
-        label: '' // 去掉form label
-      },
-      width: 140
-    },
-    {
-      title: <FormattedMessage id="mt.xiangmuzhuangtai" />,
-      dataIndex: 'auditStatus',
-      valueEnum: getEnum().Enum.Status,
-      hideInSearch: true, // 在 table的查询表单 中隐藏
-      ellipsis: false,
-      fieldProps: {
-        placeholder: ''
-      },
-      formItemProps: {
-        label: '' // 去掉form label
-      },
-      width: 140,
-      renderText(text, record, index, action) {
-        return (
-          <span className=" pl-2 rounded p-1">
-            {record.enabledFlag === 0 ? (
-              <span className=" text-primary">
-                <FormattedMessage id="mt.qiyong" />
-              </span>
-            ) : (
-              <span className=" text-gray-400">
-                <FormattedMessage id="mt.jinyong" />
-              </span>
-            )}
-          </span>
-        )
-      }
+      width: 170
     },
     {
       title: <FormattedMessage id="mt.shenhezhuangtai" />,
       dataIndex: 'auditStatus',
       valueEnum: getEnum().Enum.Status,
-      hideInSearch: true, // 在 table的查询表单 中隐藏
+      hideInSearch: true,
       ellipsis: false,
       fieldProps: {
         placeholder: ''
       },
       formItemProps: {
-        label: '' // 去掉form label
+        label: ''
       },
       sorter: true,
-      width: 140,
-      renderText(text, record, index, action) {
-        // @ts-ignore
-        // const auditStatus = (Math.floor(Math.random() * 100) + 1) % 3
+      width: 145,
+      renderText(_text, record) {
         const auditStatus = record.auditStatus
+        const isPending = auditStatus === 0
+        const isApproved = auditStatus === 1
+
+        if (isPending) {
+          return (
+            <Tooltip title={<FormattedMessage id="mt.shenpi" />}>
+              <Tag
+                color="warning"
+                icon={<ClockCircleOutlined />}
+                onClick={() => setModalInfo(record)}
+                style={{
+                  cursor: 'pointer',
+                  fontWeight: 600,
+                  padding: '2px 10px',
+                  borderRadius: 999,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 4
+                }}
+              >
+                <FormattedMessage id="mt.daishenhe" />
+                <RightOutlined style={{ fontSize: 10 }} />
+              </Tag>
+            </Tooltip>
+          )
+        }
+
+        if (isApproved) {
+          return (
+            <Tag
+              color="success"
+              icon={<CheckCircleOutlined />}
+              style={{
+                padding: '2px 10px',
+                borderRadius: 999,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 4
+              }}
+            >
+              <FormattedMessage id="mt.shenhetongguo" />
+            </Tag>
+          )
+        }
 
         return (
-          <div
-            onClick={() => {
-              setModalInfo(record)
-            }}
-          >
-            {auditStatus === 0 ? (
-              <span className="text-yellow hover:!text-primary pl-2 cursor-pointer hover:bg-gray-150 rounded p-1">
-                <FormattedMessage id="mt.daishenhe" />
-                <RightOutlined />
-              </span>
-            ) : auditStatus === 1 ? (
-              <span className="text-green hover:!text-primary pl-2 cursor-pointer hover:bg-gray-150 rounded p-1">
-                <FormattedMessage id="mt.shenhetongguo" />
-                {/* <RightOutlined /> */}
-              </span>
-            ) : (
-              <span className="text-red hover:!text-primary pl-2 cursor-pointer hover:bg-gray-150 rounded p-1">
-                <FormattedMessage id="mt.shenheweitongguo" />
-                <RightOutlined />
-              </span>
-            )}
-          </div>
+          <Tooltip title={<FormattedMessage id="mt.shenpi" />}>
+            <Tag
+              color="error"
+              icon={<CloseCircleOutlined />}
+              onClick={() => setModalInfo(record)}
+              style={{
+                cursor: 'pointer',
+                padding: '2px 10px',
+                borderRadius: 999,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 4
+              }}
+            >
+              <FormattedMessage id="mt.shenheweitongguo" />
+              <RightOutlined style={{ fontSize: 10 }} />
+            </Tag>
+          </Tooltip>
         )
       }
+    },
+    {
+      title: <FormattedMessage id="mt.xiangmuzhuangtai" />,
+      dataIndex: 'enabledFlag',
+      hideInSearch: true,
+      ellipsis: false,
+      fieldProps: {
+        placeholder: ''
+      },
+      formItemProps: {
+        label: ''
+      },
+      width: 100,
+      renderText(_text, record) {
+        return record.enabledFlag === 0 ? (
+          <Tag color="blue" style={{ borderRadius: 999 }}>
+            <FormattedMessage id="mt.qiyong" />
+          </Tag>
+        ) : (
+          <Tag color="default" style={{ borderRadius: 999 }}>
+            <FormattedMessage id="mt.jinyong" />
+          </Tag>
+        )
+      }
+    },
+    {
+      title: <FormattedMessage id="mt.jiaoyizhanghu" />,
+      dataIndex: 'tradeAccountId',
+      hideInSearch: true,
+      ellipsis: true,
+      fieldProps: {
+        placeholder: ''
+      },
+      formItemProps: {
+        label: ''
+      },
+      width: 140
+    },
+    {
+      title: <FormattedMessage id="mt.jiaoyizhanghuzu" />,
+      dataIndex: 'groupName',
+      hideInSearch: true,
+      ellipsis: true,
+      fieldProps: {
+        placeholder: ''
+      },
+      formItemProps: {
+        label: ''
+      },
+      width: 150
+    },
+    {
+      title: <FormattedMessage id="mt.gendanrenshu" />,
+      dataIndex: 'followerNumber',
+      hideInSearch: true,
+      ellipsis: false,
+      fieldProps: {
+        placeholder: ''
+      },
+      formItemProps: {
+        label: ''
+      },
+      width: 100
+    },
+    {
+      title: <FormattedMessage id="mt.fenrunbili" />,
+      dataIndex: 'profitSharingRatio',
+      hideInSearch: true,
+      ellipsis: false,
+      fieldProps: {
+        placeholder: ''
+      },
+      formItemProps: {
+        label: ''
+      },
+      width: 100
     },
     {
       title: <FormattedMessage id="mt.chuangjianshijian" />,
       dataIndex: 'createTime',
-      hideInSearch: true, // 在 table的查询表单 中隐藏
+      hideInSearch: true,
       ellipsis: false,
       fieldProps: {
         placeholder: ''
       },
       formItemProps: {
-        label: '' // 去掉form label
+        label: ''
       },
-      width: 200
-    },
-    {
-      title: <FormattedMessage id="mt.shezhi" />,
-      dataIndex: 'setting',
-      hideInSearch: true, // 在 table的查询表单 中隐藏
-      ellipsis: false,
-      fieldProps: {
-        placeholder: ''
-      },
-      formItemProps: {
-        label: '' // 去掉form label
-      },
-      align: 'right',
-      fixed: 'right',
-      width: 80,
-      renderText(text, record, index, action) {
-        return (
-          <Button
-            type="text"
-            onClick={() => {
-              push(`/copy-trading/project/edit/${record.leadId}#Setting`)
-            }}
-          >
-            <FormattedMessage id="mt.bianji" />
-          </Button>
-        )
-      }
+      width: 170
     },
 
     // 表单搜索项
     {
       dataIndex: 'groupName',
-      filters: true, // 表头的筛选菜单项，当值为 true 时，自动使用 valueEnum 生成
-      onFilter: true, //筛选表单，为 true 时使用 ProTable 自带的，为 false 时关闭本地筛选
-      valueType: 'select', // 值的类型,会生成不同的渲染器
+      filters: true,
+      onFilter: true,
+      valueType: 'select',
       hideInSearch: false,
       hideInTable: true,
       request: async () => {
@@ -230,9 +234,9 @@ export const getColumns = (): {
     },
     {
       dataIndex: 'openFlag',
-      filters: true, // 表头的筛选菜单项，当值为 true 时，自动使用 valueEnum 生成
-      onFilter: true, //筛选表单，为 true 时使用 ProTable 自带的，为 false 时关闭本地筛选
-      valueType: 'select', // 值的类型,会生成不同的渲染器
+      filters: true,
+      onFilter: true,
+      valueType: 'select',
       hideInSearch: false,
       hideInTable: true,
       valueEnum: getEnum().Enum.OpenFlag,
@@ -242,8 +246,8 @@ export const getColumns = (): {
     },
     {
       dataIndex: 'leadId',
-      filters: true, // 表头的筛选菜单项，当值为 true 时，自动使用 valueEnum 生成
-      onFilter: true, //筛选表单，为 true 时使用 ProTable 自带的，为 false 时关闭本地筛选
+      filters: true,
+      onFilter: true,
       hideInSearch: false,
       hideInTable: true,
       fieldProps: {

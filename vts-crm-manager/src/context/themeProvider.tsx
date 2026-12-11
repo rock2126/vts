@@ -1,10 +1,11 @@
 import { ConfigProvider, theme } from 'antd'
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 
+import BubbleSpinner from '@/components/Base/BubbleSpinner'
 import themeColor from '@/theme/theme.antd'
 import themeDarkColor from '@/theme/theme.antd.dark'
 import { showInsetEffect } from '@/utils/antdWave'
-import { STORAGE_SET_THEME } from '@/utils/storage'
+import { STORAGE_GET_THEME, STORAGE_SET_THEME } from '@/utils/storage'
 
 const { defaultAlgorithm, darkAlgorithm, compactAlgorithm } = theme
 
@@ -29,64 +30,58 @@ interface IProps {
   children: JSX.Element
 }
 
+function getInitialTheme(): IThemeMode {
+  try {
+    const saved = STORAGE_GET_THEME()
+    if (saved === 'dark' || saved === 'light') {
+      return saved
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return 'light'
+}
+
 export const ThemeContext = createContext<IThemeContextProps>({} as IThemeContextProps)
 
 export const ThemeProvider = ({ children }: IProps): JSX.Element => {
-  const [theme, setTheme] = useState<IThemeMode>('light') // 主题色
-  const [direction, setDirection] = useState<any>(0) // 0绿涨红跌 1红涨绿跌 @TODO 暂时未使用
+  const [themeMode, setThemeMode] = useState<IThemeMode>(getInitialTheme)
+  const [direction, setDirection] = useState<any>(0)
 
   const themeConfig = useMemo(() => {
     const themeToken = {
       light: themeColor,
-      dark: themeDarkColor // 黑色主题
-    }[theme]
+      dark: themeDarkColor
+    }[themeMode]
 
     return {
       themeToken,
       upColor: direction === 1 ? 'var(--color-red)' : 'var(--color-green)',
       downColor: direction === 1 ? 'var(--color-green)' : 'var(--color-red)'
     }
-  }, [theme, direction])
+  }, [themeMode, direction])
 
-  // 切换主题模式
-  const setThemeClassName = (theme: IThemeMode) => {
-    // 避免设置null值
-    document.documentElement.className = ['dark', 'light'].includes(theme) ? theme : 'light'
-    document.body.style.background = 'var(--bg-primary)'
+  const applyThemeClass = (mode: IThemeMode) => {
+    const resolved: IThemeMode = mode === 'dark' ? 'dark' : 'light'
+    document.documentElement.className = resolved
+    document.body.style.background = 'var(--bg-base-gray)'
   }
 
-  // 监听系统主题模式
-  // useEffect(() => {
-  //   const darkModeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
-  //   setTheme(darkModeMediaQuery.matches ? 'dark' : 'light')
-  //   const listener = (event: any) => {
-  //     const themeMode = event.matches ? 'dark' : 'light'
-  //     setTheme(themeMode)
-  //     setThemeClassName(themeMode)
-  //   }
-
-  //   darkModeMediaQuery.addEventListener('change', listener)
-  //   return () => {
-  //     darkModeMediaQuery.removeEventListener('change', listener)
-  //   }
-  // }, [])
-
   const handleSetTheme = (mode: IThemeMode) => {
-    STORAGE_SET_THEME(mode)
-    setTheme(mode)
-    setThemeClassName(mode)
+    const resolved: IThemeMode = mode === 'dark' ? 'dark' : 'light'
+    STORAGE_SET_THEME(resolved)
+    setThemeMode(resolved)
+    applyThemeClass(resolved)
   }
 
   useEffect(() => {
-    // The CRM opens in the selected light workspace, including for old dark-theme sessions.
-    setThemeClassName('light')
-    STORAGE_SET_THEME('light')
-  }, [])
+    applyThemeClass(themeMode)
+  }, [themeMode])
 
   return (
     <ThemeContext.Provider
       value={{
-        theme,
+        theme: themeMode,
         direction,
         setDirection,
         upColor: themeConfig.upColor,
@@ -98,12 +93,11 @@ export const ThemeProvider = ({ children }: IProps): JSX.Element => {
         }
       }}
     >
-      {/* 使用ConfigProvider配置主题，方便动态切换主题，不在使用config/theme来配置 */}
       <ConfigProvider
         theme={{
           ...themeConfig.themeToken,
           cssVar: true,
-          algorithm: [theme === 'dark' ? darkAlgorithm : defaultAlgorithm, compactAlgorithm]
+          algorithm: [themeMode === 'dark' ? darkAlgorithm : defaultAlgorithm, compactAlgorithm]
         }}
         warning={{ strict: false }}
         wave={{
@@ -111,6 +105,9 @@ export const ThemeProvider = ({ children }: IProps): JSX.Element => {
         }}
         button={{
           autoInsertSpace: false
+        }}
+        spin={{
+          indicator: <BubbleSpinner />
         }}
       >
         {children}

@@ -53,7 +53,13 @@ function TimeSetting() {
       <ProCard bodyStyle={{ height: 500, paddingTop: 50 }}>
         <div className="flex items-center">
           <div className="mr-6">
-            <div className="flex items-center rounded-full justify-center w-[64px] h-[64px] bg-gray-50 p-4">
+            <div
+              className="flex items-center rounded-full justify-center w-[64px] h-[64px] p-4"
+              style={{
+                background: 'var(--crm-surface-subtle, #f1f5f9)',
+                border: '1px solid var(--crm-border, #e2e8f0)'
+              }}
+            >
               <ClockCircleOutlined style={{ fontSize: 28, color: 'var(--color-brand-primary)' }} />
             </div>
           </div>
@@ -87,7 +93,7 @@ function TimeSetting() {
                     fieldProps={{
                       min: -12,
                       max: 12,
-                      prefix: <span className="text-gray-600 text-base pr-2">GMT +</span>
+                      prefix: <span className="text-secondary text-base pr-2">GMT +</span>
                     }}
                     required
                     name="timeZone"

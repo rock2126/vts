@@ -11,7 +11,7 @@
     }
     .ant-tabs-nav {
       margin: 0;
-      min-height: 38px;
+      min-height: 36px;
     }
     .ant-tabs-nav::before {
       border: 0;
@@ -20,28 +20,28 @@
       min-width: 0;
     }
     .ant-tabs-tab {
-      padding: 7px 12px !important;
+      padding: 6px 12px !important;
       border: 1px solid transparent !important;
-      border-radius: 6px !important;
+      border-radius: 7px !important;
       background: transparent !important;
-      transition: background-color 0.15s;
+      transition: background-color 0.15s, border-color 0.15s, color 0.15s;
     }
     .ant-tabs-tab + .ant-tabs-tab {
-      margin-left: 6px !important;
+      margin-left: 4px !important;
     }
     .ant-tabs-tab:hover {
-      background: #e3ebf6 !important;
+      background: var(--crm-tab-hover, #f1f5f9) !important;
     }
     .ant-tabs-tab-active {
-      background: #fff !important;
-      border-color: #cbd9eb !important;
-      box-shadow: 0 1px 3px #213b5d0a;
+      background: var(--crm-tab-active-bg, #eff6ff) !important;
+      border-color: var(--crm-tab-active-border, #bfdbfe) !important;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
     .ant-tabs-content-holder {
       display: none;
     }
     .ant-tabs-nav-operations {
-      background: #eef3fa;
+      background: var(--crm-workspace-bar-bg, #ffffff);
     }
     .crm-page-tab-label {
       display: block;
@@ -49,6 +49,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      font-size: 13px;
     }
     .crm-tabs-more {
       flex: 0 0 32px;

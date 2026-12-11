@@ -6,7 +6,7 @@ import { Helmet } from 'react-helmet'
 
 import { Provider } from '@/context'
 import { cssVars } from '@/theme/theme.config'
-import { workspace } from '@/theme/workspace'
+import { workspace, workspaceDark } from '@/theme/workspace'
 import { platformAssetUrl } from '@/utils/platformAsset'
 
 import defaultSettings from '../config/defaultSettings'
@@ -20,6 +20,7 @@ import { DEFAULT_HOME_PAGE, DEFAULT_LOCALE, ICONFONT_URL } from './constants'
 import { useEnv } from './context/envProvider'
 import { useLang } from './context/languageProvider'
 import { stores } from './context/mobxProvider'
+import { useTheme } from './context/themeProvider'
 import { getEnv } from './env'
 import { errorConfig } from './requestErrorConfig'
 import { checkVersion } from './utils/checkVersion'
@@ -80,6 +81,9 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
   const { sidebarCollapsed: collapsed, setSidebarCollapsed: setCollapsed } = useModel('global')
   const { breakPoint, isMobileOrIpad, isMobile, isIpad, screenSize } = useEnv()
   const { lng, count } = useLang()
+  const { theme: themeMode } = useTheme()
+  const isDark = themeMode === 'dark'
+  const activePalette = isDark ? workspaceDark : workspace
   const { pageBgColor } = useModel('global')
   const [openKeys, setOpenKeys] = useState<any[]>([])
   const [isUpdateVersion, setIsUpdateVersion] = useState<boolean>(false)
@@ -124,14 +128,28 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
 
   return {
     ...initialState?.settings,
-    // title: '测试',// layout 的左上角 的 title
-    // logo: '', // layout 的左上角 logo 的 url，可以动态修改
-    // loading: false, // layout 的加载态
-    // 渲染 logo 和 title, 优先级比 headerTitleRender 更高
-    // headerTitleRender: () => <div>headerTitleRender</div>,
-    // 在 layout 底部渲染一个块
-    // menuFooterRender: () => <div>菜单底部区域</div>,
-    // logo: !collapsed ? <Logo /> : undefined,
+    navTheme: isDark ? 'realDark' : 'light',
+    token: {
+      header: {
+        colorBgHeader: activePalette.header,
+        colorHeaderTitle: '#ffffff',
+        colorTextMenu: '#cbd5e1',
+        colorTextMenuSelected: '#ffffff',
+        colorTextMenuActive: '#ffffff',
+        colorBgMenuItemSelected: activePalette.headerSelected,
+        colorBgMenuItemHover: activePalette.headerHover,
+        colorTextRightActionsItem: '#e2e8f0',
+        colorBgRightActionsItemHover: activePalette.headerHover
+      },
+      sider: {
+        colorMenuBackground: activePalette.sider,
+        colorTextMenu: activePalette.text,
+        colorTextMenuSelected: activePalette.textSelected,
+        colorTextSubMenuSelected: activePalette.textSelected,
+        colorBgMenuItemSelected: activePalette.siderSelected,
+        colorBgMenuItemHover: activePalette.siderHover
+      }
+    },
     logo: <Logo />,
     title: '',
     // layout 的内容区 style
@@ -204,6 +222,7 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
       }
       // Track real routes so top-level workspace clicks and browser history never create synthetic page tabs.
       stores.global.setActiveMenuPath(location.pathname)
+      window.scrollTo({ top: 0, left: 0 })
 
       // 刷新token，更新用户信息
       // const nextRefreshTokenTime = STORAGE_GET_NEXT_REFRESH_TOKEN_TIME()

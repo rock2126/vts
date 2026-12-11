@@ -24,7 +24,7 @@ export type DataCardItem = {
 
 export default ({ item }: { item: DataCardItem }) => {
   return (
-    <div className={cn('flex h-full rounded-xl p-[1px] overflow-hidden hover-effect click-effect', item.onClick ? 'cursor-pointer ' : '')}>
+    <div className={cn('flex h-full rounded-xl overflow-hidden hover-effect click-effect', item.onClick ? 'cursor-pointer ' : '')}>
       <div className="flex flex-col justify-between flex-1 flex-shrink overflow-hidden bg-white rounded-xl z-10 box-content">
         <div
           onClick={item.onClick}
@@ -51,15 +51,17 @@ export default ({ item }: { item: DataCardItem }) => {
               <span
                 className={classNames(
                   'text-xs font-semibold flex flex-row items-center py-[1px] px-1.5 rounded-[9px] gap-1',
-                  Number(item.mom) > 0 ? 'text-[#45a48a] bg-[#c8fff0]' : 'text-[#ff4518] bg-[#ffc2b6] '
+                  Number(item.mom) > 0
+                    ? 'text-[#059669] bg-[#d1fae5] dark:text-[#34d399] dark:bg-[#064e3b]/60'
+                    : 'text-[#e11d48] bg-[#ffe4e6] dark:text-[#fb7185] dark:bg-[#881337]/50'
                 )}
               >
                 <div
                   className={classNames(
                     'w-0 h-0 border-solid',
                     Number(item.mom) > 0
-                      ? 'border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-b-[7px] border-b-[#45a48a]'
-                      : 'border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-t-[7px] border-t-[#ff4518]'
+                      ? 'border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-b-[7px] border-b-current'
+                      : 'border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-t-[7px] border-t-current'
                   )}
                 ></div>
                 <span>{formatNum(Number(item.mom ?? 0), { precision: 2 })}%</span>
