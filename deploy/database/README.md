@@ -1,6 +1,8 @@
 # 数据库部署入口
 
-当前版本为 `20261202-job-authors-v12`。新库只加载 `baseline/` 中的建库、结构和种子 SQL。两个数据库共有 205 张表和 1 个视图，66 张配置表初始化 6,176 条记录，139 张运行时表初始化为空。
+当前版本为 `20261212-copy-trading-columns-v13`。新库只加载 `baseline/` 中的建库、结构和种子 SQL。两个数据库共有 205 张表和 1 个视图，66 张配置表初始化 6,176 条记录，139 张运行时表初始化为空。
+
+v12 既有库升级到 v13 时，在 `bladex` 中执行 [跟单字段扩容迁移](migrations/copy-trading/20261211-copy-trading-columns.sql)（扩展 `follow_follower`、`follow_follower_record` 比例字段精度及 `follow_lead.contract_proof` 长度），再按下文 `check`、`adopt` 流程验证并登记新基线。
 
 v12 将 15 个 XXL-JOB 初始任务（ID 2–16）的作者统一为 `VTS`。v11 既有库使用下文的 `check` 和 `adopt` 登记 v12，原有任务配置和 v11 回执保留。
 
