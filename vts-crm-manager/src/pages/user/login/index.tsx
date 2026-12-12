@@ -31,8 +31,8 @@ import styles from './login.module.less'
 
 function Login() {
   const ENV = getEnv()
-  const isLex = /^(vts|lex)$/i.test(ENV.name || '')
-  const brand = isLex ? 'LEX' : ENV.name
+  const isCv = /^(vts|lex|cv)$/i.test(ENV.name || '')
+  const brand = isCv ? 'CV' : ENV.name
   const intl = useIntl()
   const { theme, setTheme } = useTheme()
   const isDark = theme === 'dark'
@@ -371,7 +371,7 @@ function Login() {
             </p>
           </div>
           <footer className={styles.footer}>
-            {intl.formatMessage({ id: 'mt.baoquanxinxi' }, { name: isLex ? 'Lex' : brand, year: new Date().getFullYear() })}
+            {intl.formatMessage({ id: 'mt.baoquanxinxi' }, { name: isCv ? 'CV' : brand, year: new Date().getFullYear() })}
           </footer>
         </section>
       </div>

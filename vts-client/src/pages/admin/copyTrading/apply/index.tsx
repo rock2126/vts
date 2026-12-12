@@ -23,7 +23,7 @@ import ContractUpload from './ContractUpload'
 // 申请成为带单员
 export default function Apply() {
   const ENV = getEnv()
-  const brandName = !ENV.name || ENV.name === 'VTS' ? 'LEX' : ENV.name
+  const brandName = !ENV.name || ENV.name === 'VTS' ? 'CV' : ENV.name
   const intl = useIntl()
   const placeholderName = intl.formatMessage({
     id: 'mt.mingcheng'

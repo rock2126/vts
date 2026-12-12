@@ -21,11 +21,11 @@ class GoogleAuthenticatorUtilsTest {
 	}
 
 	@Test
-	void qrBarcodeUrlIncludesLexIssuerAndEncodedAccount() {
-		String url = GoogleAuthenticatorUtils.getQRBarcodeURL(GoogleAuthenticatorUtils.MANGE_FORMAT, "admin@lex.com", "JBSWY3DPEHPK3PXP");
-		assertTrue(url.startsWith("otpauth://totp/LEX:"));
+	void qrBarcodeUrlIncludesCvIssuerAndEncodedAccount() {
+		String url = GoogleAuthenticatorUtils.getQRBarcodeURL(GoogleAuthenticatorUtils.MANGE_FORMAT, "admin@cv.com", "JBSWY3DPEHPK3PXP");
+		assertTrue(url.startsWith("otpauth://totp/CV:"));
 		assertTrue(url.contains("secret=JBSWY3DPEHPK3PXP"));
-		assertTrue(url.contains("issuer=LEX"));
+		assertTrue(url.contains("issuer=CV"));
 	}
 
 	@Test

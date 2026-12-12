@@ -56,7 +56,7 @@ export default function UserLayout() {
             :Digital asset trading is an emerging industry with bright prospects, but it also co
             <br />
             <span>
-              {ENV.name === 'VTS' ? 'Lex' : ENV.name} © {new Date().getFullYear()} Cookie Preferences
+              {ENV.name === 'VTS' ? 'CV' : ENV.name} © {new Date().getFullYear()} Cookie Preferences
             </span>
           </div>
         </div>
