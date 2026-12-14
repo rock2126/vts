@@ -10,6 +10,9 @@ if android.exists():
     ET.register_namespace('android', ns)
     tree = ET.parse(android)
     manifest = tree.getroot()
+    for permission in ('android.permission.INTERNET', 'android.permission.POST_NOTIFICATIONS'):
+        if not any(item.get(f'{{{ns}}}name') == permission for item in manifest.findall('uses-permission')):
+            ET.SubElement(manifest, 'uses-permission', {f'{{{ns}}}name': permission})
     application = manifest.find('application')
     if application is None:
         raise SystemExit('Android application element is missing')
@@ -27,7 +30,7 @@ if android.exists():
         ET.SubElement(intent, 'category', {f'{{{ns}}}name': 'android.intent.category.DEFAULT'})
         ET.SubElement(intent, 'category', {f'{{{ns}}}name': 'android.intent.category.BROWSABLE'})
         ET.SubElement(intent, 'data', {f'{{{ns}}}scheme': 'vtsapp', f'{{{ns}}}host': 'kyc-result'})
-        tree.write(android, encoding='utf-8', xml_declaration=True)
+    tree.write(android, encoding='utf-8', xml_declaration=True)
 
 ios_info = root / 'ios/Runner/Info.plist'
 if ios_info.exists():
