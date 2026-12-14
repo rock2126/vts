@@ -108,16 +108,17 @@ CI 从 Maven Central 下载第三方依赖，本地开发默认使用阿里云�
 
 国际号码使用 E.164 格式，验证码入口也接受分开的国际区号和本地号码。MQ 消费者可使用租户数据库配置，或在资源服务配置 `sms.name=ali` 或 `twilio` 并填写同名渠道字段。服务商受理后由其负责最终投递。[阿里云 SendSms](https://help.aliyun.com/zh/sms/developer-reference/api-dysmsapi-2017-05-25-sendsms) · [Twilio Messages](https://www.twilio.com/docs/messaging/api/message-resource)
 
-要通过 Cloudflare 发送邮箱验证码，先为发件域名开通 Email Sending，再向 `blade-email` 注入以下环境变量。使用 GitHub 生产部署时，可将这些变量存入部署目录下的 `.env.email`，并限制文件读取权限。验证码由 VTS 生成和校验，其他类型的通知继续走原邮件模板。
+要通过 Cloudflare 发送全部邮件，先为发件域名开通 Email Sending，再向 `blade-email` 注入以下环境变量。服务统一使用 Cloudflare SMTPS，不再调用腾讯云邮件服务。使用 GitHub 生产部署时，可将这些变量存入部署目录下的 `.env.email`，并限制文件读取权限。
 
 | 变量 | 值 |
 | --- | --- |
-| `VTS_EMAIL_VERIFICATION_PROVIDER` | `cloudflare` |
-| `VTS_EMAIL_CLOUDFLARE_ACCOUNT` | Cloudflare Account ID |
-| `VTS_EMAIL_CLOUDFLARE_TOKEN` | 具备 Email Sending Write 权限的 API Token |
+| `VTS_EMAIL_CLOUDFLARE_TOKEN` 或 `CLOUDFLARE_API_TOKEN` | 具备 Email Sending Edit 权限的 API Token，仅作为 SMTP 密码 |
 | `VTS_EMAIL_CLOUDFLARE_FROM` | 已验证发件域名下的邮箱地址 |
+| `VTS_EMAIL_CLOUDFLARE_SMTP_HOST` | `smtp.mx.cloudflare.net` |
+| `VTS_EMAIL_CLOUDFLARE_SMTP_PORT` | `465` |
+| `VTS_EMAIL_CLOUDFLARE_USERNAME` | `api_token` |
 
-[Cloudflare Email Sending REST API](https://developers.cloudflare.com/email-service/api/send-emails/rest-api/)
+[Cloudflare Email Sending SMTP](https://developers.cloudflare.com/email-service/api/send-emails/smtp/)
 
 生产部署工作流还需要配置环境 Secret `DEPLOY_HOST`、`DEPLOY_USER`、`DEPLOY_DIR` 和 `DEPLOY_SSH_KEY`。手动运行 `VTS CI/CD` 并勾选 `deploy` 后，工作流会登录 GHCR、上传 Compose 文件并重启远程服务。
 
@@ -1057,4 +1058,21 @@ ssh -i ~/.ssh/id_ed25519_vts ec2-user@13.215.120.134 \
 
 ---
 
-最后更新: 2026年4月15日
+## Flutter 原生客户端迁移
+
+新客户端位于 [`vts-app`](../vts-app/)，使用 Dart + Flutter 面向 iOS 和 Android。当前采用行情、发现、交易、资产、我的五栏交易优先布局，发现区承载经济日历、交易信号和市场新闻。
+
+本地开发需要 Flutter 3.22+ 和 Dart 3.4+：
+
+```bash
+cd vts-app
+flutter create . --platforms=android,ios --org=com.vts --project-name=vts_app
+flutter pub get
+flutter analyze
+flutter test
+flutter run --dart-define=VTS_ORIGIN=https://your-vts-host.example
+```
+
+发布前必须在 Flutter CI 中完成 `dart format`、`flutter analyze`、`flutter test`、Android 构建、iOS 构建和真机验收。上传证件图片使用资源服务的登录接口，不要开放凭证或认证目录的匿名读取。
+
+最后更新: 2026年12月14日

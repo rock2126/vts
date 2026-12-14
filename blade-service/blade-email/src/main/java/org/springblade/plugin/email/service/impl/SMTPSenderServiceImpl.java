@@ -1,22 +1,13 @@
 package org.springblade.plugin.email.service.impl;
 
-import com.alibaba.fastjson.JSON;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Assert;
-import lombok.AllArgsConstructor;
 import org.springblade.core.log.exception.ServiceException;
 import org.springblade.core.tool.utils.Func;
 import org.springblade.core.tool.utils.StringUtil;
-import org.springblade.plugin.email.builder.MailBuilder;
 import org.springblade.plugin.email.cache.EmailCache;
-import org.springblade.plugin.email.entity.EmailConfig;
 import org.springblade.plugin.email.entity.EmailStrategy;
-import org.springblade.plugin.email.entity.EmailTemplate;
 import org.springblade.plugin.email.model.ComAttach;
 import org.springblade.plugin.email.model.MailRequest;
 import org.springblade.plugin.email.model.StrategyRequest;
-import org.springblade.plugin.email.model.TemplateRequest;
-import org.springblade.plugin.email.service.IEmailTemplateService;
 import org.springblade.plugin.email.service.ISenderService;
 import org.springblade.plugin.email.utils.MailUtils;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
@@ -33,10 +24,19 @@ import java.net.URL;
  * @author Ricky
  * @since 2021/5/11 10:16
  */
-@AllArgsConstructor
 public class SMTPSenderServiceImpl implements ISenderService {
 
 	private final JavaMailSenderImpl javaMailSender;
+	private final String fromAddress;
+
+	public SMTPSenderServiceImpl(JavaMailSenderImpl javaMailSender) {
+		this(javaMailSender, javaMailSender.getUsername());
+	}
+
+	public SMTPSenderServiceImpl(JavaMailSenderImpl javaMailSender, String fromAddress) {
+		this.javaMailSender = javaMailSender;
+		this.fromAddress = fromAddress;
+	}
 
 	@Override
 	public boolean sendMail(MailRequest mailRequest) {
@@ -72,7 +72,7 @@ public class SMTPSenderServiceImpl implements ISenderService {
 		try {
 			MimeMessage mimeMessage = javaMailSender.createMimeMessage();
 			MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, Boolean.TRUE);
-			helper.setFrom(MailUtils.processAddress(javaMailSender.getUsername()));
+			helper.setFrom(MailUtils.processAddress(fromAddress));
 
 			helper.setTo(MailUtils.processToCcBccName(mailRequest.getTo()));
 

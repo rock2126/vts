@@ -12,11 +12,11 @@ import org.springblade.plugin.email.entity.EmailSendRecordsEntity;
 import org.springblade.plugin.email.enums.MessageStatusEnum;
 import org.springblade.plugin.email.enums.RecipientTypeEnum;
 import org.springblade.plugin.email.enums.SendTimeEnum;
+import org.springblade.plugin.email.builder.MailBuilder;
 import org.springblade.plugin.email.mapper.EmailSendRecordsMapper;
-import org.springblade.plugin.email.rabbitmq.handler.MailSendUtil;
+import org.springblade.plugin.email.model.MailRequest;
 import org.springblade.plugin.email.service.IEmailSendRecordsService;
 import org.springblade.plugin.email.vo.EmailSendRecordsVO;
-import org.springblade.plugin.email.vo.TemplateEmailVO;
 import org.springblade.system.entity.User;
 import org.springblade.system.feign.IUserClient;
 import org.springframework.beans.BeanUtils;
@@ -29,11 +29,11 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.Executors;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springblade.plugin.email.constant.KeyConstant;
-import org.springframework.util.StringUtils;
 
 
 @Service
@@ -43,6 +43,9 @@ public class EmailSendRecordsServiceImpl extends ServiceImpl<EmailSendRecordsMap
 
 	@Resource
 	private IUserClient userClient;
+
+	@Resource
+	private MailBuilder mailBuilder;
 
 	@Override
 	public Boolean saveOrUpdate(EmailSendRecordAddDTO emailSendRecordAddDTO) {
@@ -90,65 +93,61 @@ public class EmailSendRecordsServiceImpl extends ServiceImpl<EmailSendRecordsMap
 				// 所有用户群发公告
 				R<List<User>> userListR = userClient.userListByType("1");
 				List<User> userList = userListR.getData();
-				if (!CollectionUtils.isEmpty(userList)) {
-					CountDownLatch latch = new CountDownLatch(userList.size()); // 初始化计数器
-					for (User user : userList) {
-						executorService.submit(() -> {
-							try {
-								sendMessage(user, record); // 发送消息
-							} finally {
-								latch.countDown(); // 发送完成，计数器减一
-							}
-						});
-					}
-					try {
-						latch.await(); // 等待所有发送完成
-					} catch (InterruptedException e) {
-						Thread.currentThread().interrupt(); // 处理线程中断
-					}
-				}
+				updateRecordStatus(record, sendToUsers(userList, record));
 			}
-			// 更新指定的 record 状态
-			updateRecordStatus(record);
+			else {
+				updateRecordStatus(record, true);
+			}
 		}
 		// 查询可以定时发送的记录
 		List<EmailSendRecordsEntity> scheduledSendRecords = findScheduledSendRecords(1, currentTime);
 		for (EmailSendRecordsEntity record : scheduledSendRecords) {
-			// 所有用户群发公告
 			R<List<User>> userListR = userClient.userListByType("1");
-			List<User> userList = userListR.getData();
-			if (!CollectionUtils.isEmpty(userList)) {
-				CountDownLatch latch = new CountDownLatch(userList.size()); // 初始化计数器
-				for (User user : userList) {
-					executorService.submit(() -> {
-						try {
-							sendMessage(user, record); // 发送消息
-						} finally {
-							latch.countDown(); // 发送完成，计数器减一
-						}
-					});
-				}
-				try {
-					latch.await(); // 等待所有发送完成
-				} catch (InterruptedException e) {
-					Thread.currentThread().interrupt(); // 处理线程中断
-				}
-			}
+			updateRecordStatus(record, sendToUsers(userListR.getData(), record));
 		}
 	}
 
-	private void updateRecordStatus(EmailSendRecordsEntity record) {
-		record.setStatus(MessageStatusEnum.SUCCESS);
+	private boolean sendToUsers(List<User> userList, EmailSendRecordsEntity record) {
+		if (CollectionUtils.isEmpty(userList)) {
+			return true;
+		}
+		AtomicBoolean failed = new AtomicBoolean(false);
+		CountDownLatch latch = new CountDownLatch(userList.size());
+		for (User user : userList) {
+			executorService.submit(() -> {
+				try {
+					sendMessage(user, record);
+				} catch (RuntimeException failure) {
+					failed.set(true);
+				} finally {
+					latch.countDown();
+				}
+			});
+		}
+		try {
+			latch.await();
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+			failed.set(true);
+		}
+		return !failed.get();
+	}
+
+	private void updateRecordStatus(EmailSendRecordsEntity record, boolean success) {
+		record.setStatus(success ? MessageStatusEnum.SUCCESS : MessageStatusEnum.FAIL);
 		super.saveOrUpdate(record);
 	}
 
 	private void sendMessage(User user, EmailSendRecordsEntity record) {
-		TemplateEmailVO templateEmailVO=new TemplateEmailVO();
-		if(StringUtils.isEmpty(user.getEmail())){
+		if (user.getEmail() == null || user.getEmail().isBlank()) {
 			return;
 		}
-		templateEmailVO.setToEmail(user.getEmail());
-		MailSendUtil.sendEmail(templateEmailVO,record.getTitle());
+		MailRequest mailRequest = MailRequest.builder()
+			.to(user.getEmail())
+			.subject(record.getTitle())
+			.htmlContent(record.getContent())
+			.build();
+		mailBuilder.getSenderServiceByTenantId("000000").sendMail(mailRequest);
 	}
 
 	public List<EmailSendRecordsEntity> findImmediateSendRecords(int status) {

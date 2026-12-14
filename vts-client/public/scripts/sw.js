@@ -2,7 +2,7 @@
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker
-      .register('/service-wroker.js') //这块注意不要改动
+      .register('/service-wroker.js', { updateViaCache: 'none' }) //这块注意不要改动
       .then((registration) => {
         // console.log('SW registered: ', registration)
       })

@@ -41,6 +41,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.context.i18n.LocaleContextHolder;
+import org.springblade.common.cache.CacheKeys;
+import org.springblade.core.cache.utils.CacheUtil;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -222,6 +225,7 @@ public class ClientServiceImpl extends ServiceImpl<ClientMapper, ClientEntity> i
 			BeanUtils.copyProperties(clientSaveVO, user);
 			user.setPhoneAreaCode(clientSaveVO.getPhoneAreaCode());
 			user.setAccount(uid);
+			user.setLanguage(LocaleContextHolder.getLocale().toLanguageTag());
 			user.setId(clientEntity.getId());
 			user.setUserType(UserEnum.WEB.getCategory());
 			if (null != clientSaveVO.getUserType()) {
@@ -236,6 +240,9 @@ public class ClientServiceImpl extends ServiceImpl<ClientMapper, ClientEntity> i
 			user.setCreateTime(new Date());
 			R<Boolean> saveUserIdR = userClient.saveUser(user);
 			Assert.isTrue(saveUserIdR.getCode() == 200 && saveUserIdR.getData(), saveUserIdR.getMsg());
+			// Set the notification locale before registration notifications enter the queue.
+			CacheUtil.put(CacheKeys.USER_LANGUAGE_KEY, "", user.getId(), user.getLanguage());
+			redisTemplate.opsForValue().set(CacheKeys.USER_LANGUAGE_KEY + user.getId(), user.getLanguage());
 		}
 		log.info("客户用户新增结果={}", uid);
 		// 根据排序查询真实账户组和模拟账户组中的第一个，并创建交易账户，如果通过邀请码进来的，这里需要创建邀请参数的账户组

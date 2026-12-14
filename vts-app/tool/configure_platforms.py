@@ -1,0 +1,40 @@
+from pathlib import Path
+import plistlib
+import xml.etree.ElementTree as ET
+
+root = Path(__file__).resolve().parents[1]
+
+android = root / 'android/app/src/main/AndroidManifest.xml'
+if android.exists():
+    ns = 'http://schemas.android.com/apk/res/android'
+    ET.register_namespace('android', ns)
+    tree = ET.parse(android)
+    manifest = tree.getroot()
+    application = manifest.find('application')
+    if application is None:
+        raise SystemExit('Android application element is missing')
+    activity = None
+    for candidate in application.findall('activity'):
+        if candidate.get(f'{{{ns}}}name') == '.MainActivity':
+            activity = candidate
+            break
+    if activity is None:
+        raise SystemExit('Android MainActivity is missing')
+    exists = any(filter_node.get(f'{{{ns}}}scheme') == 'vtsapp' for intent in activity.findall('intent-filter') for filter_node in intent.findall('data'))
+    if not exists:
+        intent = ET.SubElement(activity, 'intent-filter')
+        ET.SubElement(intent, 'action', {f'{{{ns}}}name': 'android.intent.action.VIEW'})
+        ET.SubElement(intent, 'category', {f'{{{ns}}}name': 'android.intent.category.DEFAULT'})
+        ET.SubElement(intent, 'category', {f'{{{ns}}}name': 'android.intent.category.BROWSABLE'})
+        ET.SubElement(intent, 'data', {f'{{{ns}}}scheme': 'vtsapp', f'{{{ns}}}host': 'kyc-result'})
+        tree.write(android, encoding='utf-8', xml_declaration=True)
+
+ios_info = root / 'ios/Runner/Info.plist'
+if ios_info.exists():
+    with ios_info.open('rb') as handle:
+        info = plistlib.load(handle)
+    entries = info.setdefault('CFBundleURLTypes', [])
+    if not any('vtsapp' in item.get('CFBundleURLSchemes', []) for item in entries):
+        entries.append({'CFBundleTypeRole': 'Editor', 'CFBundleURLName': 'com.vts.vts_app', 'CFBundleURLSchemes': ['vtsapp']})
+        with ios_info.open('wb') as handle:
+            plistlib.dump(info, handle, sort_keys=False)

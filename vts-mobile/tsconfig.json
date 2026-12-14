@@ -1,5 +1,0 @@
-{
-  "extends": "expo/tsconfig.base",
-  "compilerOptions": { "strict": true, "noEmit": true },
-  "include": ["src", "index.ts", "../vts-client/src/services/api/wallet/typings.d.ts"]
-}

@@ -26,6 +26,8 @@ import org.springblade.auth.constant.AuthConstant;
 import org.springblade.auth.utils.TokenUtil;
 import org.springblade.auth.vo.TemplateMessageVO;
 import org.springblade.common.cache.CacheNames;
+import org.springblade.common.cache.CacheKeys;
+import org.springblade.core.cache.utils.CacheUtil;
 import org.springblade.common.constant.RabbitMqConstant;
 import org.springblade.common.enums.MessagePushEnum;
 import org.springblade.common.utils.I18nUtil;
@@ -232,6 +234,13 @@ public class BladeUserDetailsServiceImpl implements UserDetailsService {
 			log.warn("{} 更新登录时间：{}, IP：{}", user.getId(), JSON.toJSONString(updateLoginTimeR), ip);
 			// 成功则清除登录错误次数
 			delFailCount(tenantId, username, userType);
+			// Synchronize the page locale before enqueueing the login notification.
+			String language = request.getHeader("Language");
+			if (StringUtil.isBlank(language)) language = user.getLanguage();
+			if (!StringUtil.isBlank(language)) {
+				CacheUtil.put(CacheKeys.USER_LANGUAGE_KEY, "", user.getId(), language);
+				redisTemplate.opsForValue().set(CacheKeys.USER_LANGUAGE_KEY + user.getId(), language);
+			}
 			String key = AuthConstant.LOGIN_COUNT + user.getId();
 			Long longCount = redisTemplate.opsForValue().increment(key, 1);
 			if (longCount == 1) {

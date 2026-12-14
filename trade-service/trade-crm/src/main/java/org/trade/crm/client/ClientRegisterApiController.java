@@ -36,6 +36,7 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.web.bind.annotation.*;
 import org.trade.crm.constant.KeyConstant;
 import org.trade.crm.entity.ClientGroupEntity;
+import org.trade.crm.enums.RegisterWay;
 import org.trade.crm.service.*;
 import org.trade.crm.serviceUtils.ISendEmailService;
 import org.trade.crm.serviceUtils.ISendSmsService;
@@ -69,6 +70,27 @@ public class ClientRegisterApiController extends BladeController {
 
 
 
+	private ClientGroupEntity registrationGroup(String code, RegisterWay requestedWay) {
+		QueryWrapper<ClientGroupEntity> query = new QueryWrapper<>();
+		query.eq("code", code);
+		ClientGroupEntity group = clientGroupService.getOne(query);
+		Assert.notNull(group, I18nUtil.language("validate.not_null", "clientGroup"));
+		// Match the public client-group endpoint used by the registration form.
+		RegisterWay configuredWay = group.getRegisterWay();
+		boolean supported;
+		if (configuredWay != null) {
+			supported = configuredWay == requestedWay;
+		} else {
+			R<String> globalWay = sysClient.getParamValue("trade.recharge");
+			supported = globalWay != null && globalWay.isSuccess()
+				&& requestedWay.name().equalsIgnoreCase(globalWay.getData());
+		}
+		Assert.isTrue(supported, I18nUtil.language(requestedWay == RegisterWay.EMAIL
+			? "crm.not_support_email_register" : "crm.not_support_phone_register"));
+		return group;
+	}
+
+
 	/**
 	 * 客户用户-邮箱注册
 	 */
@@ -76,15 +98,10 @@ public class ClientRegisterApiController extends BladeController {
 	@ApiOperationSupport(order = 10)
 	@Operation(summary = "客户用户-邮箱注册", description = "传入")
 	public R<Boolean> submitEmail(@Valid @RequestBody ClientRegusterSubmitVO clientRegusterSubmitVO) {
-		R<String> paramValue = sysClient.getParamValue("trade.recharge");
-		Assert.isTrue(paramValue.isSuccess() && "EMAIL".equalsIgnoreCase(paramValue.getData()), I18nUtil.language("crm.not_support_email_register"));
+		ClientGroupEntity clientGroup = registrationGroup(clientRegusterSubmitVO.getCode(), RegisterWay.EMAIL);
 		// 验证码校验 TODO 万能验证码
 		Integer validateCode = (Integer) redisTemplate.opsForValue().get(KeyConstant.CODE_KEY_PREFIX + KeyConstant.VALIDATE_CODE_EMAIL + clientRegusterSubmitVO.getEmailOrPhone());
 		userService.checkEmailValidateCode(clientRegusterSubmitVO.getValidateCode(), validateCode);
-		// 根据识别码查询客户组
-		QueryWrapper<ClientGroupEntity> queryWrapper = new QueryWrapper<>();
-		queryWrapper.eq("code", clientRegusterSubmitVO.getCode());
-		ClientGroupEntity clientGroup = clientGroupService.getOne(queryWrapper);
 
 		ClientSaveVO clientSave = new ClientSaveVO();
 		clientSave.setClientGroupId(clientGroup.getId());
@@ -109,18 +126,12 @@ public class ClientRegisterApiController extends BladeController {
 	@Operation(summary = "客户用户-手机注册", description = "传入")
 	public R<Boolean> submitPhone(@Valid @RequestBody ClientRegusterSubmitVO clientRegusterSubmitVO) {
 		log.info("手机注册入参={}", JSON.toJSON(clientRegusterSubmitVO));
-		R<String> paramValue = sysClient.getParamValue("trade.recharge");
-		Assert.isTrue(paramValue.isSuccess() && "PHONE".equalsIgnoreCase(paramValue.getData()), I18nUtil.language("crm.not_support_phone_register"));
+		ClientGroupEntity clientGroup = registrationGroup(clientRegusterSubmitVO.getCode(), RegisterWay.PHONE);
 		// 验证码校验
 		String dataKey = KeyConstant.CODE_KEY_PREFIX + KeyConstant.VALIDATE_CODE_PHONE + clientRegusterSubmitVO.getEmailOrPhone();
 		Integer validateCode = (Integer) redisTemplate.opsForValue().get(dataKey);
 		log.info("注册手机号={},缓存验证码={},输入验证码={}", clientRegusterSubmitVO.getEmailOrPhone(),validateCode,clientRegusterSubmitVO.getValidateCode());
 		userService.checkPhoneValidateCode(clientRegusterSubmitVO.getValidateCode(), validateCode);
-		// 根据识别码查询客户组
-		QueryWrapper<ClientGroupEntity> queryWrapper = new QueryWrapper<>();
-		queryWrapper.eq("code", clientRegusterSubmitVO.getCode());
-		ClientGroupEntity clientGroup = clientGroupService.getOne(queryWrapper);
-		Assert.notNull(clientGroup, I18nUtil.language("validate.not_null", "clientGroup"));
 		ClientSaveVO clientSave = new ClientSaveVO();
 		clientSave.setClientGroupId(clientGroup.getId());
 		clientSave.setPhoneAreaCode(clientRegusterSubmitVO.getPhoneAreaCode());

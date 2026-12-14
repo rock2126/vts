@@ -29,7 +29,7 @@ export default defineConfig({
   hash: true,
 
   plugins: [
-    require.resolve('./plugins/prefetch.ts'),
+    require.resolve('./plugins/prefetch.ts')
     // '@alitajs/sentry'
   ],
 
@@ -330,9 +330,12 @@ export default defineConfig({
           runtimeCaching: [
             {
               urlPattern: /.*\.js.*/i,
-              handler: 'StaleWhileRevalidate',
+              // Hashed bundles must be fetched from the current deployment first.
+              // Serving an older cached entry can mix runtime and chunk versions.
+              handler: 'NetworkFirst',
               options: {
-                cacheName: 'seed-js',
+                cacheName: 'seed-js-v2',
+                networkTimeoutSeconds: 10,
                 expiration: {
                   maxEntries: 30, //最多缓存30个，超过的按照LRU原则删除
                   maxAgeSeconds: 12 * 60 * 60 // 12hour
@@ -399,6 +402,6 @@ export default defineConfig({
       )
     }
 
-    config.plugin("git-version").use(GitRevisionPlugin,[])
+    config.plugin('git-version').use(GitRevisionPlugin, [])
   }
 })

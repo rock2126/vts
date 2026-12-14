@@ -7,7 +7,6 @@ import org.springblade.core.log.exception.ServiceException;
 import org.springblade.core.secure.utils.AuthUtil;
 import org.springblade.core.tool.constant.BladeConstant;
 import org.springblade.core.tool.utils.Func;
-import org.springblade.core.tool.utils.SpringUtil;
 import org.springblade.plugin.email.builder.receive.ExchangeReceiverBuilder;
 import org.springblade.plugin.email.builder.receive.ImapReceiverBuilder;
 import org.springblade.plugin.email.builder.receive.Pop3ReceiverBuilder;
@@ -15,6 +14,7 @@ import org.springblade.plugin.email.entity.EmailConfig;
 import org.springblade.plugin.email.entity.EmailPlatFrom;
 import org.springblade.plugin.email.enums.EnableStatusEnum;
 import org.springblade.plugin.email.enums.ReceiveTypeEnum;
+import org.springblade.plugin.email.props.CloudflareSmtpProperties;
 import org.springblade.plugin.email.service.*;
 import org.springblade.plugin.email.service.impl.SMTPSenderServiceImpl;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
@@ -40,10 +40,13 @@ public class MailBuilder {
 	private static final String SMTPS = "smtps";
 	private final IEmailConfigService configService;
 	private final IEmailPlatFromService platFromService;
+	private final CloudflareSmtpProperties cloudflareSmtpProperties;
 
-	public MailBuilder(IEmailConfigService configService, IEmailPlatFromService platFromService){
+	public MailBuilder(IEmailConfigService configService, IEmailPlatFromService platFromService,
+		CloudflareSmtpProperties cloudflareSmtpProperties){
 		this.configService = configService;
 		this.platFromService = platFromService;
+		this.cloudflareSmtpProperties = cloudflareSmtpProperties;
 	}
 
 	/**
@@ -71,8 +74,17 @@ public class MailBuilder {
 	 * 平台发送服务配置缓存池
 	 */
 	private final Map<String, ISenderService> platFromSenderPool = new ConcurrentHashMap<>();
+	private volatile ISenderService cloudflareSenderService;
+
+	public boolean isCloudflareConfigured() {
+		return cloudflareSmtpProperties.isConfigured();
+	}
 
 	public ISenderService getSenderServiceByTenantId(String tenantId){
+		ISenderService cloudflareSender = getCloudflareSenderService();
+		if (cloudflareSender != null) {
+			return cloudflareSender;
+		}
 		EmailPlatFrom platFrom = getPlatFrom(tenantId);
 		EmailPlatFrom platFromCache = platFromPool.get(tenantId);
 		ISenderService senderService = platFromSenderPool.get(tenantId);
@@ -85,8 +97,8 @@ public class MailBuilder {
 				if (Func.hasEmpty(platFromCache, senderService) || !platFrom.getId().equals(platFromCache.getId())
 					|| !platFrom.getUserName().equals(platFromCache.getUserName())) {
 					JavaMailSenderImpl javaMailSender = new JavaMailSenderImpl();
-					this.applyProperties(platFrom, javaMailSender);
-					senderService = new SMTPSenderServiceImpl(javaMailSender);
+					String from = applySenderProperties(platFrom, javaMailSender);
+					senderService = new SMTPSenderServiceImpl(javaMailSender, from);
 					platFromSenderPool.put(tenantId, senderService);
 					platFromPool.put(tenantId, platFrom);
 				}
@@ -97,6 +109,10 @@ public class MailBuilder {
 
 
 	public ISenderService getSenderService() {
+		ISenderService cloudflareSender = getCloudflareSenderService();
+		if (cloudflareSender != null) {
+			return cloudflareSender;
+		}
 		Long userId = AuthUtil.getUserId();
 		String tenantId = AuthUtil.getTenantId();
 		EmailConfig mailConfig = getUserConfig(tenantId, userId);
@@ -104,11 +120,19 @@ public class MailBuilder {
 	}
 
 	public ISenderService getSenderService(Long cofMailId){
+		ISenderService cloudflareSender = getCloudflareSenderService();
+		if (cloudflareSender != null) {
+			return cloudflareSender;
+		}
 		EmailConfig mailConfig = getUserConfig(cofMailId);
 		return getSenderService(mailConfig, Boolean.FALSE);
 	}
 
 	public ISenderService getSenderService(EmailConfig mailConfig, boolean platFrom) {
+		ISenderService cloudflareSender = getCloudflareSenderService();
+		if (cloudflareSender != null) {
+			return cloudflareSender;
+		}
 		Long userId = mailConfig.getCreateUser();
 		EmailConfig mailConfigCache = emailConfigPool.get(userId);
 		ISenderService senderService = mailSenderPool.get(userId);
@@ -121,14 +145,66 @@ public class MailBuilder {
 				if (Func.hasEmpty(mailConfigCache, senderService) || !mailConfig.getId().equals(mailConfigCache.getId())
 					|| !mailConfig.getUserName().equals(mailConfigCache.getUserName())) {
 					JavaMailSenderImpl javaMailSender = new JavaMailSenderImpl();
-					this.applyProperties(mailConfig, javaMailSender);
-					senderService = new SMTPSenderServiceImpl(javaMailSender);
+					String from = applySenderProperties(mailConfig, javaMailSender);
+					senderService = new SMTPSenderServiceImpl(javaMailSender, from);
 					mailSenderPool.put(userId, senderService);
 					emailConfigPool.put(userId, mailConfig);
 				}
 			}
 		}
 		return senderService;
+	}
+
+	private ISenderService getCloudflareSenderService() {
+		if (!cloudflareSmtpProperties.isConfigured()) {
+			return null;
+		}
+		if (cloudflareSenderService == null) {
+			synchronized (this) {
+				if (cloudflareSenderService == null) {
+					JavaMailSenderImpl sender = new JavaMailSenderImpl();
+					applyCloudflareProperties(sender);
+					cloudflareSenderService = new SMTPSenderServiceImpl(sender, cloudflareSmtpProperties.getFrom());
+				}
+			}
+		}
+		return cloudflareSenderService;
+	}
+
+	private String applySenderProperties(EmailPlatFrom platFrom, JavaMailSenderImpl sender) {
+		if (cloudflareSmtpProperties.isConfigured()) {
+			applyCloudflareProperties(sender);
+			return cloudflareSmtpProperties.getFrom();
+		}
+		applyProperties(platFrom, sender);
+		return platFrom.getUserName();
+	}
+
+	private String applySenderProperties(EmailConfig mailConfig, JavaMailSenderImpl sender) {
+		if (cloudflareSmtpProperties.isConfigured()) {
+			applyCloudflareProperties(sender);
+			return cloudflareSmtpProperties.getFrom();
+		}
+		applyProperties(mailConfig, sender);
+		return mailConfig.getUserName();
+	}
+
+	private void applyCloudflareProperties(JavaMailSenderImpl sender) {
+		sender.setHost(cloudflareSmtpProperties.getSmtpHost());
+		sender.setPort(cloudflareSmtpProperties.getSmtpPort());
+		sender.setUsername(cloudflareSmtpProperties.getUsername());
+		sender.setPassword(cloudflareSmtpProperties.getEffectiveToken());
+		sender.setDefaultEncoding(BladeConstant.UTF_8);
+		Properties properties = new Properties();
+		properties.setProperty("mail.smtp.auth", "true");
+		properties.setProperty("mail.smtps.auth", "true");
+		properties.setProperty("mail.smtp.ssl.enable", "true");
+		properties.setProperty("mail.smtps.ssl.enable", "true");
+		properties.setProperty("mail.smtp.connectiontimeout", "5000");
+		properties.setProperty("mail.smtp.timeout", "15000");
+		properties.setProperty("mail.smtp.writetimeout", "15000");
+		sender.setJavaMailProperties(properties);
+		sender.setProtocol(SMTPS);
 	}
 
 	private void applyProperties(EmailPlatFrom platFrom, JavaMailSenderImpl sender) {

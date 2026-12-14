@@ -65,14 +65,15 @@ public class EmailPublicApiController {
 		queryWrapper.eq("tenant_id", "000000");
 		queryWrapper.eq("is_deleted", 0);
 		EmailConfig emailConfig = emailConfigService.getOne(queryWrapper);
-		Assert.notNull(emailConfig, "没有配置邮箱信息");
+		Assert.isTrue(emailConfig != null || mailBuilder.isCloudflareConfigured(), "没有配置邮箱信息");
 		// 发送邮件
 		MailRequest mailRequest = MailRequest.builder().subject("官网客户咨询")
 			.to("9772258@gmail.com")
 			.textContent(content).build();
-		boolean send = mailBuilder.getSenderService(emailConfig.getId()).sendMail(mailRequest);
+		Long emailConfigId = emailConfig == null ? null : emailConfig.getId();
+		boolean send = mailBuilder.getSenderService(emailConfigId).sendMail(mailRequest);
 		// 保存邮件发件箱
-		emailOutboxService.saveEmailOutbox(mailRequest, emailConfig.getId());
+		emailOutboxService.saveEmailOutbox(mailRequest, emailConfigId);
 
 		CacheUtil.put(TMP_WEBSITE_CONSULT_IP + "#180", "", ip, ip);
 		return R.status(send);

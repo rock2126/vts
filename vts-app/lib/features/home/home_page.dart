@@ -1,0 +1,80 @@
+import 'package:flutter/material.dart';
+
+import '../../core/auth/session_store.dart';
+import '../../core/network/vts_api_client.dart';
+import 'assets_page.dart';
+import '../insights/insights_page.dart';
+import '../insights/insights_repository.dart';
+import '../markets/market_repository.dart';
+import '../markets/markets_page.dart';
+import 'trade_home_page.dart';
+import '../profile/profile_page.dart';
+
+class HomePage extends StatefulWidget {
+  const HomePage({required this.insights, required this.api, required this.sessions, required this.userId, required this.onSignedOut, super.key});
+
+  final InsightsRepository insights;
+  final VtsApiClient api;
+  final SessionStore sessions;
+  final String? userId;
+  final VoidCallback onSignedOut;
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  var _index = 0;
+  String? _selectedAccountId;
+  late Future<String> _accountId = _loadAccountId();
+
+  Future<String> _loadAccountId() async {
+    if (widget.userId == null || widget.userId!.isEmpty) return '';
+    final data = await widget.api.getJson('/api/trade-crm/crmApi/client/detail', query: {'id': widget.userId});
+    final accounts = data['accountList'];
+    if (accounts is List && accounts.isNotEmpty && accounts.first is Map) return '${accounts.first['id'] ?? ''}';
+    return '';
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<String>(
+        future: _accountId,
+        builder: (context, snapshot) {
+          final accountId = _selectedAccountId ?? snapshot.data ?? '';
+          final pages = <Widget>[
+            snapshot.hasError
+                ? _ErrorPage(error: snapshot.error!, retry: () => setState(() => _accountId = _loadAccountId()))
+                : MarketsPage(repository: MarketRepository(widget.api), api: widget.api, accountId: accountId, userId: widget.userId ?? ''),
+            InsightsPage(repository: widget.insights),
+            TradeHomePage(repository: MarketRepository(widget.api), accountId: accountId),
+            AssetsPage(api: widget.api, accountId: accountId),
+            ProfilePage(api: widget.api, sessions: widget.sessions, userId: widget.userId, accountId: accountId, onAccountSelected: (value) => setState(() => _selectedAccountId = value), onSignedOut: widget.onSignedOut),
+          ];
+          return Scaffold(
+            appBar: AppBar(title: const Text('VTS')),
+            body: IndexedStack(index: _index, children: pages),
+            bottomNavigationBar: NavigationBar(
+              selectedIndex: _index,
+              onDestinationSelected: (value) => setState(() => _index = value),
+              destinations: const [
+                NavigationDestination(icon: Icon(Icons.show_chart), label: '行情'),
+                NavigationDestination(icon: Icon(Icons.insights), label: '发现'),
+                NavigationDestination(icon: Icon(Icons.flash_on), label: '交易'),
+                NavigationDestination(icon: Icon(Icons.account_balance_wallet), label: '资产'),
+                NavigationDestination(icon: Icon(Icons.person_outline), label: '我的'),
+              ],
+            ),
+          );
+        },
+      );
+}
+
+class _ErrorPage extends StatelessWidget {
+  const _ErrorPage({required this.error, required this.retry});
+
+  final Object error;
+  final VoidCallback retry;
+
+  @override
+  Widget build(BuildContext context) => Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text('$error'), const SizedBox(height: 12), FilledButton(onPressed: retry, child: const Text('重试'))]));
+}
