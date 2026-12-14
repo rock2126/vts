@@ -1,3 +1,4 @@
+import { countryName } from '@/utils/countryName'
 import { ProFormSelect } from '@ant-design/pro-components'
 import { ProFormSelectProps } from '@ant-design/pro-form/es/components/Select'
 import { FormattedMessage, useIntl, useModel } from '@umijs/max'
@@ -55,9 +56,7 @@ export default function AreaCodeSelect({
   const options = list
     ?.filter((item) => item.areaCode !== '0')
     ?.map((v: AreaCodeItem) => {
-      const areaNameZh = v.nameCn
-      const areaName = v.nameEn
-      const label = lng === 'zh-CN' ? areaNameZh : lng === 'zh-TW' ? v.nameTw || areaNameZh : areaName || areaNameZh
+      const label = countryName(v, lng)
       return {
         ...v,
         label,
@@ -181,14 +180,8 @@ export default function AreaCodeSelect({
           }}
           // 自定义选择后展示在输入框上的项
           renderSelectItem={({ items, selectedLabel }) => {
-            // @ts-ignore
-            const item = options?.find((v: AreaCodeItem) => {
-              const label = lng === 'zh-CN' ? v.nameCn : lng === 'zh-TW' ? v.nameTw || v.nameCn : v.nameEn
-              return label === selectedLabel
-            }) as AreaCodeItem
-
-            const label = lng === 'zh-CN' ? item?.nameCn : lng === 'zh-TW' ? item?.nameTw || item?.nameCn : item?.nameEn
-            return <span className="text-main">{item.areaCode}</span>
+            const item = options?.find((v) => v.label === selectedLabel)
+            return <span className="text-main">{item?.areaCode}</span>
           }}
           showSearch
           label={label}

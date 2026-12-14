@@ -1,3 +1,4 @@
+import { countryName } from '@/utils/countryName'
 import { getEnv } from '@/env'
 import { push } from '@/utils/navigator'
 import { FormattedMessage, useIntl, useModel } from '@umijs/max'
@@ -67,7 +68,7 @@ export default function Security() {
   const informations = [
     {
       title: <FormattedMessage id="common.guojia" />,
-      value: intl.locale === 'zh-TW' ? currentUser?.countryInfo?.nameCn : currentUser?.countryInfo?.nameEn
+      value: countryName(currentUser?.countryInfo, intl.locale)
     },
     {
       title: <FormattedMessage id="common.shoujihao" />,

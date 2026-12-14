@@ -1,6 +1,6 @@
 import common from './ms-MY/common'
 import deposit from './ms-MY/deposit'
-import economicCalendar from './en-US/economicCalendar'
+import economicCalendar from './ms-MY/economicCalendar'
 import menu from './ms-MY/menu'
 import mt from './ms-MY/mt'
 import pwa from './ms-MY/pwa'

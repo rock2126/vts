@@ -1,4 +1,6 @@
 export default {
+  'tradingSignals.daily': 'Daily',
+  'tradingSignals.halfHour': '30 min',
   'economicCalendar.title': 'Economic Calendar',
   'economicCalendar.timezonePlaceholder': 'Search timezone',
   'economicCalendar.date.lastMonth': 'Last month',

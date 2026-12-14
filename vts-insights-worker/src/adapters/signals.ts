@@ -1,3 +1,4 @@
+import { normalizeLangKey, signalCopy } from "../lib/locale.ts";
 import { fetchBoundedJson } from "../lib/http.ts";
 import type { AdapterResult, TradingSignalItem } from "../types.ts";
 
@@ -235,8 +236,9 @@ function formatPrice(value: number, decimals: number): string {
 	});
 }
 
-function formatPublishedLabel(date: Date): string {
-	return date.toLocaleString("en-US", {
+function formatPublishedLabel(date: Date, locale: string): string {
+	return date.toLocaleString(locale, {
+		calendar: "gregory",
 		weekday: "long",
 		year: "numeric",
 		month: "long",
@@ -249,26 +251,15 @@ function formatPublishedLabel(date: Date): string {
 	});
 }
 
-function buildXLabels(date: Date, timeframe: string): string[] {
-	const months = [
-		"Jan",
-		"Feb",
-		"Mar",
-		"Apr",
-		"May",
-		"Jun",
-		"Jul",
-		"Aug",
-		"Sep",
-		"Oct",
-		"Nov",
-		"Dec",
-	];
+function buildXLabels(date: Date, timeframe: string, locale: string): string[] {
+	const opts = { timeZone: "UTC", month: "short", calendar: "gregory" } as const;
 	if (timeframe === "DAILY") {
-		const m = date.getUTCMonth();
-		return [months[(m + 10) % 12], months[(m + 11) % 12], months[m]];
+		const month = new Intl.DateTimeFormat(locale, opts);
+		return [-2, -1, 0].map((offset) =>
+			month.format(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + offset, 1)),
+		);
 	}
-	return [`${months[date.getUTCMonth()]} ${date.getUTCDate()}`];
+	return [date.toLocaleDateString(locale, { ...opts, day: "numeric" })];
 }
 
 export async function aggregateTradingSignals(
@@ -312,8 +303,9 @@ export async function aggregateTradingSignals(
 	const now = new Date();
 	const nowIso = now.toISOString();
 	const nowMs = now.getTime();
-	const publishedLabel = formatPublishedLabel(now);
-	const zh = lang.toLowerCase().startsWith("zh");
+	const locale = normalizeLangKey(lang);
+	const publishedLabel = formatPublishedLabel(now, locale);
+	const copy = signalCopy[locale];
 	const items: TradingSignalItem[] = [];
 
 	for (const row of scanPayload.data ?? []) {
@@ -368,11 +360,7 @@ export async function aggregateTradingSignals(
 		const bullish = weightedScore >= 0;
 		const alignedCount = tfScores.filter((v) => (bullish ? v >= 0 : v < 0)).length;
 		const consensusTag =
-			tfScores.length > 1
-				? zh
-					? `（${alignedCount}/${tfScores.length} 周期技术指标共振）`
-					: ` (${alignedCount}/${tfScores.length} timeframes aligned)`
-				: "";
+			tfScores.length > 1 ? copy.alignment(`${alignedCount}/${tfScores.length}`) : "";
 
 		const direction: TradingSignalItem["direction"] = bullish ? "bullish" : "bearish";
 		const target1 = bullish ? r1 : s1;
@@ -399,21 +387,13 @@ export async function aggregateTradingSignals(
 		const alt1Str = formatPrice(altTarget1, spec.decimals);
 		const alt2Str = formatPrice(altTarget2, spec.decimals);
 
-		const preferredScenario = zh
-			? bullish
-				? `在 ${pivotStr} 之上看涨，目标位依次关注 ${target1Str} 与 ${target2Str}${consensusTag}。`
-				: `在 ${pivotStr} 之下看跌，目标位依次关注 ${target1Str} 与 ${target2Str}${consensusTag}。`
-			: bullish
-				? `Long positions above ${pivotStr} with targets at ${target1Str} & ${target2Str} in extension${consensusTag}.`
-				: `Short positions below ${pivotStr} with targets at ${target1Str} & ${target2Str} in extension${consensusTag}.`;
-
-		const alternativeScenario = zh
-			? bullish
-				? `若有效跌破 ${pivotStr}，则转为看跌，下看 ${alt1Str} 与 ${alt2Str}。`
-				: `若有效突破 ${pivotStr}，则转为看涨，上看 ${alt1Str} 与 ${alt2Str}。`
-			: bullish
-				? `Below ${pivotStr} look for further downside with ${alt1Str} & ${alt2Str} as targets.`
-				: `Above ${pivotStr} look for further upside with ${alt1Str} & ${alt2Str} as targets.`;
+		const preferredScenario =
+			(bullish ? copy.above : copy.below)(pivotStr, target1Str, target2Str) + consensusTag;
+		const alternativeScenario = (bullish ? copy.alternativeDown : copy.alternativeUp)(
+			pivotStr,
+			alt1Str,
+			alt2Str,
+		);
 
 		items.push({
 			id: `tv-sig-${spec.tradeSymbol.toLowerCase()}`,
@@ -432,13 +412,11 @@ export async function aggregateTradingSignals(
 			resistances: [formatPrice(r1, spec.decimals), formatPrice(r2, spec.decimals)],
 			supports: [formatPrice(s1, spec.decimals), formatPrice(s2, spec.decimals)],
 			decimals: spec.decimals,
-			xLabels: buildXLabels(now, timeframe),
+			xLabels: buildXLabels(now, timeframe, locale),
 			chartImageUrl: null,
 			preferredScenario,
 			alternativeScenario,
-			attribution: zh
-				? "技术分析聚合 · VTS Insights Worker"
-				: "Technical Views · VTS Insights Worker",
+			attribution: `${copy.attribution} · VTS Insights Worker`,
 		});
 	}
 

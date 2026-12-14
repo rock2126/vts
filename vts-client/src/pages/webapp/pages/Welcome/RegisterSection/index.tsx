@@ -1,3 +1,4 @@
+import { countryName } from '@/utils/countryName'
 import { zodResolver } from '@hookform/resolvers/zod'
 import type { ForwardRefRenderFunction } from 'react'
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react'
@@ -243,17 +244,7 @@ const _Section: ForwardRefRenderFunction<TypeSection, Props> = (
           }}
         >
           <TextField
-            value={
-              areaCodeItem
-                ? `${
-                    locale === 'zh-CN'
-                      ? areaCodeItem?.nameCn
-                      : locale === 'zh-TW'
-                      ? areaCodeItem?.nameTw || areaCodeItem?.nameCn
-                      : areaCodeItem?.nameEn
-                  }`
-                : ''
-            }
+            value={countryName(areaCodeItem, locale)}
             label={t('pages.login.Residence Country')}
             height={50}
             readOnly

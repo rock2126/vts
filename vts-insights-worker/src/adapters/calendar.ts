@@ -1,3 +1,4 @@
+import { normalizeLangKey } from "../lib/locale.ts";
 import { fetchBoundedJson, logError, stripHtml } from "../lib/http.ts";
 import type {
 	AdapterResult,
@@ -167,6 +168,20 @@ function normalizeCountryCode(raw: string | undefined | null): string {
 }
 
 function resolveCountryName(code: string, lang: string): string {
+	const locale = normalizeLangKey(lang);
+	if (locale !== "en-US" && locale !== "zh-CN") {
+		if (code === "EA")
+			return {
+				"zh-TW": "歐元區",
+				"id-ID": "Zona Euro",
+				"ja-JP": "ユーロ圏",
+				"ms-MY": "Zon Euro",
+				"th-TH": "ยูโรโซน",
+				"vi-VN": "Khu vực đồng euro",
+			}[locale];
+		if (/^[A-Z]{2}$/.test(code))
+			return new Intl.DisplayNames(locale, { type: "region" }).of(code) ?? code;
+	}
 	const map = isChineseLang(lang) ? COUNTRY_NAMES_ZH : COUNTRY_NAMES_EN;
 	return map[code] ?? code;
 }
@@ -209,37 +224,17 @@ function formatPeriod(
 	const date = new Date(periodDateUtc);
 	if (Number.isNaN(date.getTime())) return "";
 	const month = date.getUTCMonth() + 1;
-	const day = date.getUTCDate();
 	const type = (periodType ?? "").toUpperCase();
-	const zh = isChineseLang(lang);
-	if (type === "QUARTER") {
-		const q = Math.floor((month - 1) / 3) + 1;
-		return zh ? `Q${q}` : `Q${q}`;
-	}
-	if (type === "YEAR") {
-		return `${date.getUTCFullYear()}`;
-	}
-	if (type === "WEEK" || type === "DAY") {
-		const mm = String(month).padStart(2, "0");
-		const dd = String(day).padStart(2, "0");
-		return zh ? `${month}月${day}日` : `${mm}/${dd}`;
-	}
-	if (zh) return `${month}月`;
-	const months = [
-		"Jan",
-		"Feb",
-		"Mar",
-		"Apr",
-		"May",
-		"Jun",
-		"Jul",
-		"Aug",
-		"Sep",
-		"Oct",
-		"Nov",
-		"Dec",
-	];
-	return months[month - 1] ?? "";
+	const locale = normalizeLangKey(lang);
+	if (type === "QUARTER") return "Q" + (Math.floor((month - 1) / 3) + 1);
+	if (type === "YEAR") return String(date.getUTCFullYear());
+	const withDay = type === "WEEK" || type === "DAY";
+	return date.toLocaleDateString(locale, {
+		calendar: "gregory",
+		timeZone: "UTC",
+		month: "short",
+		day: withDay ? "numeric" : undefined,
+	});
 }
 
 function mapFxsVolatility(volatility: string | null | undefined): number {

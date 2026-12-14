@@ -1,3 +1,4 @@
+import { normalizeLangKey } from "./locale.ts";
 import { canonicalizeUrl } from "../adapters/news.ts";
 import { logError } from "./http.ts";
 import type {
@@ -73,8 +74,10 @@ interface RevisionRow {
 	detected_at: number;
 }
 
-function normalizeLangKey(lang: string): string {
-	return lang.trim().toLowerCase().startsWith("zh") ? "zh-CN" : "en-US";
+// D1 has a single-column primary key. Keep upstream IDs stable in the public API
+// and reuse legacy rows of the same language without a destructive migration.
+function storageId(locale: string, id: string): string {
+	return `locale:${locale}:${id}`;
 }
 
 function parseJsonStringArray(raw: string | null | undefined): string[] {
@@ -91,7 +94,9 @@ function parseJsonStringArray(raw: string | null | undefined): string[] {
 
 function rowToNewsItem(row: NewsRow): NewsArticleItem {
 	return {
-		id: row.id,
+		id: row.id.startsWith(storageId(row.lang, ""))
+			? row.id.slice(storageId(row.lang, "").length)
+			: row.id,
 		title: row.title,
 		summary: row.summary,
 		content: row.content,
@@ -155,8 +160,8 @@ export async function upsertNewsArticles(
 			published_at_utc, published_ts, image_url, cover_variant,
 			tags_json, tag_codes_json, sentiment, sentiment_score, breaking,
 			source_url, canonical_url, first_seen_at, updated_at
-		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-		ON CONFLICT(id) DO UPDATE SET
+		) VALUES (COALESCE((SELECT id FROM news_articles WHERE id=? AND lang=?), ?), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(id) DO UPDATE SET
 			title = excluded.title,
 			summary = CASE WHEN length(excluded.summary) > length(news_articles.summary) THEN excluded.summary ELSE news_articles.summary END,
 			content = CASE WHEN length(excluded.content) > length(news_articles.content) THEN excluded.content ELSE news_articles.content END,
@@ -172,6 +177,8 @@ export async function upsertNewsArticles(
 	const batches = items.map((item) =>
 		stmt.bind(
 			item.id,
+			langKey,
+			storageId(langKey, item.id),
 			langKey,
 			item.title,
 			item.summary || item.title,
@@ -217,17 +224,14 @@ export async function queryNewsFromD1(
 	},
 ): Promise<{ items: NewsArticleItem[]; latestUpdatedAt: number }> {
 	const langKey = normalizeLangKey(options.lang);
-	const conditions: string[] =
-		options.tier === "official"
-			? ["source_tier = 'official'"]
-			: ["(lang = ? OR source_tier = 'official')"];
-	const params: unknown[] = options.tier === "official" ? [] : [langKey];
+	const conditions = ["lang = ?"];
+	const params: unknown[] = [langKey];
 
 	if (options.sentiment && ["bullish", "bearish", "neutral"].includes(options.sentiment)) {
 		conditions.push("sentiment = ?");
 		params.push(options.sentiment);
 	}
-	if (options.tier && options.tier !== "official" && ["wire", "market"].includes(options.tier)) {
+	if (options.tier && ["official", "wire", "market"].includes(options.tier)) {
 		conditions.push("source_tier = ?");
 		params.push(options.tier);
 	}
@@ -276,15 +280,17 @@ export async function queryNewsFromD1(
 export async function getNewsDetailFromD1(
 	db: D1Database,
 	id: string,
+	lang: string,
 ): Promise<NewsArticleItem | null> {
+	const locale = normalizeLangKey(lang);
 	const row = await db
 		.prepare(
 			`SELECT id, lang, title, summary, content, author, source_adapter, source_tier,
 			published_at_utc, published_ts, image_url, cover_variant, tags_json, tag_codes_json,
 			sentiment, sentiment_score, ai_impact, ai_enriched, breaking, source_url
-			FROM news_articles WHERE id = ? LIMIT 1`,
+			FROM news_articles WHERE lang = ? AND id IN (?, ?) LIMIT 1`,
 		)
-		.bind(id)
+		.bind(locale, id, storageId(locale, id))
 		.first<NewsRow>();
 	return row ? rowToNewsItem(row) : null;
 }
@@ -320,13 +326,14 @@ export async function applyAiEnrichmentsToD1(
 		aiImpact: string;
 	}>,
 	existingById: Map<string, NewsArticleItem>,
+	lang: string,
 ): Promise<number> {
 	if (enrichments.length === 0) return 0;
 	const now = Date.now();
 	const stmt = db.prepare(
 		`UPDATE news_articles
 		 SET sentiment = ?, sentiment_score = ?, tag_codes_json = ?, ai_impact = ?, ai_enriched = 1, updated_at = ?
-		 WHERE id = ?`,
+		 WHERE lang = ? AND id IN (?, ?)`,
 	);
 	const stmts: D1PreparedStatement[] = [];
 	for (const item of enrichments) {
@@ -341,7 +348,9 @@ export async function applyAiEnrichmentsToD1(
 				JSON.stringify(mergedCodes),
 				item.aiImpact || null,
 				now,
+				normalizeLangKey(lang),
 				item.id,
+				storageId(normalizeLangKey(lang), item.id),
 			),
 		);
 	}

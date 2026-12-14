@@ -30,8 +30,8 @@ export const LanguageMap: Record<string, any> = {
     key: 'zh-TW',
     label: 'ZH',
     name: '繁體中文',
-    icon: '�🇾',
-    flagIcon: '/img/webapp/my_icon.png'
+    icon: '🇹🇼',
+    flagIcon: '/img/webapp/ft_icon.png'
   },
   'zh-CN': {
     key: 'zh-CN',

@@ -11,11 +11,12 @@ import Logo from '../Header/Logo'
 const Footer: React.FC = () => {
   const ENV = getEnv()
   const intl = useIntl()
+  const brand = !ENV.name || ENV.name === 'VTS' ? 'CV' : ENV.name
   const list = [
     {
-      title: intl.formatMessage({ id: 'mt.guanyucdex' }),
+      title: intl.formatMessage({ id: 'mt.guanyucdex' }, { name: brand }),
       value: [
-        intl.formatMessage({ id: 'mt.cdexsshequ' }, { name: ENV?.name }),
+        intl.formatMessage({ id: 'mt.cdexsshequ' }, { name: brand }),
         intl.formatMessage({ id: 'mt.gongsijianjie' }),
         intl.formatMessage({ id: 'mt.boke' })
       ]
@@ -50,7 +51,7 @@ const Footer: React.FC = () => {
 
           <div className=" flex flex-col gap-2 items-start">
             <span className=" text-sm text-gray-700">
-              <FormattedMessage id="mt.cdexsshequ" values={{ name: ENV.name }} />
+              <FormattedMessage id="mt.cdexsshequ" values={{ name: brand }} />
             </span>
             <span className=" grid grid-cols-6 items-center w-full gap-1">
               <img src="/img/footer/app_icon1.svg" width={20} height={20} className=" cursor-pointer" />
@@ -88,54 +89,62 @@ const Footer: React.FC = () => {
         <div className="flex flex-col gap-3 items-center footer_item">
           <img src="/img/footer/fcis.png" width={86} height={86} />
           <div className=" text-[22px] font-bold ">FCIS</div>
-          <div className=" text-gray-360 text-xs">License No.306008359</div>
+          <div className=" text-gray-360 text-xs">
+            <FormattedMessage id="ui.license" values={{ number: '306008359' }} />
+          </div>
           <div className=" text-gray-360 text-xs text-center">
-            Membership of Financial Crime <br /> Investigation Service of Lithuania
+            <FormattedMessage id="ui.member" values={{ agency: 'Financial Crime Investigation Service of Lithuania' }} />
           </div>
         </div>
         <div className="flex flex-col gap-3 items-center footer_item">
           <img src="/img/footer/sfc.png" width={86} height={86} />
           <div className=" text-[22px] font-bold ">SFC</div>
-          <div className=" text-gray-360 text-xs">License No.AXT242</div>
+          <div className=" text-gray-360 text-xs">
+            <FormattedMessage id="ui.license" values={{ number: 'AXT242' }} />
+          </div>
           <div className=" text-gray-360 text-xs text-center">
-            Membership of Securities and <br /> Futures Commission of Hong Kong
+            <FormattedMessage id="ui.member" values={{ agency: 'Securities and Futures Commission of Hong Kong' }} />
           </div>
         </div>
         <div className="flex flex-col gap-3 items-center footer_item">
           <img src="/img/footer/fsc.png" width={86} height={86} />
           <div className=" text-[22px] font-bold ">FSC</div>
-          <div className=" text-gray-360 text-xs">License No.GB23201764</div>
+          <div className=" text-gray-360 text-xs">
+            <FormattedMessage id="ui.license" values={{ number: 'GB23201764' }} />
+          </div>
           <div className=" text-gray-360 text-xs text-center">
-            Membership of Financial Services <br /> Commission - Mauritius
+            <FormattedMessage id="ui.member" values={{ agency: 'Financial Services Commission - Mauritius' }} />
           </div>
         </div>
         <div className="flex flex-col gap-3 items-center footer_item">
           <img src="/img/footer/cysec.png" width={86} height={86} />
           <div className=" text-[22px] font-bold ">CySEC</div>
-          <div className=" text-gray-360 text-xs">License No.299/16</div>
+          <div className=" text-gray-360 text-xs">
+            <FormattedMessage id="ui.license" values={{ number: '299/16' }} />
+          </div>
           <div className=" text-gray-360 text-xs text-center">
-            Membership of Cyprus Securities and <br /> Exchange Commission
+            <FormattedMessage id="ui.member" values={{ agency: 'Cyprus Securities and Exchange Commission' }} />
           </div>
         </div>
         <div className="flex flex-col gap-3 items-center footer_item">
           <img src="/img/footer/fsa.png" width={86} height={86} />
           <div className=" text-[22px] font-bold ">FSA</div>
-          <div className=" text-gray-360 text-xs">License No.SD184</div>
+          <div className=" text-gray-360 text-xs">
+            <FormattedMessage id="ui.license" values={{ number: 'SD184' }} />
+          </div>
           <div className=" text-gray-360 text-xs text-center">
-            Membership of Financial Services <br /> Authority Seychelles
+            <FormattedMessage id="ui.member" values={{ agency: 'Financial Services Authority Seychelles' }} />
           </div>
         </div>
       </div>
 
       <div className=" text-gray-360 text-xs text-center">
         <div className=" text-gray-360 text-[10px] w-[960px] ">
-          風險警告:Digital asset trading is an emerging industry with bright prospects, but it also comes with huge risks as it is a new
-          market. The risk is especially high in leveraged trading since amplifies risks at the same time.Please make sure you have a
-          thorough understanding of the industry, the leveraged trading models, and the rules oftrading before opening a
-          position.Additionally, westrongly before opening a position. Additionally, we strongly recommend that you identify your risk
-          tolerance and only accept the risks you are willing to take. Trading involves risks, so you must be
+          <FormattedMessage id="mt.fengxianjinggao" /> · <FormattedMessage id="ui.risk" />
         </div>
-        <div className="mt-4">CDEX © {CURRENT_YEAR} Cookie Preferences</div>
+        <div className="mt-4">
+          {brand} © {CURRENT_YEAR} <FormattedMessage id="ui.cookies" />
+        </div>
       </div>
     </div>
   )

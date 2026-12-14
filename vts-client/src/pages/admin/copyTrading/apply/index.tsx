@@ -130,7 +130,7 @@ export default function Apply() {
 
   const onFinish = async (values: any) => {
     if (read !== 1) {
-      message.info('请先阅读并同意跟单交易服务条款和隐私政策声明')
+      message.info(intl.formatMessage({ id: 'copy.acceptTerms' }))
       return false
     }
 
@@ -138,7 +138,7 @@ export default function Apply() {
     const resolvedClientId = selectedAccount?.clientId || (currentUser as any)?.clientId
 
     if (!selectedAccount || !resolvedClientId) {
-      message.info('请选择有效的真实交易账户')
+      message.info(intl.formatMessage({ id: 'copy.realAccount' }))
       return false
     }
 

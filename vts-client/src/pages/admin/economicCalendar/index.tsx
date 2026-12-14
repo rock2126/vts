@@ -135,7 +135,9 @@ export default function EconomicCalendarPage() {
     return TIMEZONE_OPTIONS.find((item) => item.id === timezoneId) || TIMEZONE_OPTIONS[0]
   }, [timezoneId])
 
+  const latestRequest = useRef(0)
   const fetchCalendarEvents = useCallback(async () => {
+    const requestId = ++latestRequest.current
     setLoading(true)
     try {
       const { fromUtc, toUtc } = computeUtcRangeForPreset(datePreset, currentTimezone.offsetMinutes, customDateRange)
@@ -147,8 +149,11 @@ export default function EconomicCalendarPage() {
         eventType,
         lang: intl.locale
       })
+      if (requestId !== latestRequest.current) return
       if (res?.success && res?.data) {
-        setEvents(res.data.items || [])
+        const next = res.data.items || []
+        setEvents(next)
+        setDetailEvent((old) => old && (next.find((item) => item.id === old.id) || null))
         if (res.data.serverTime) {
           setServerTime(res.data.serverTime)
         } else {
@@ -158,7 +163,7 @@ export default function EconomicCalendarPage() {
         setEvents([])
       }
     } finally {
-      setLoading(false)
+      if (requestId === latestRequest.current) setLoading(false)
     }
   }, [datePreset, currentTimezone.offsetMinutes, customDateRange, selectedCountries, selectedImpacts, eventType, intl.locale])
 
@@ -273,7 +278,7 @@ export default function EconomicCalendarPage() {
                       setSearchKeyword('')
                       setSearchOpen(false)
                     }}
-                    aria-label="Close search"
+                    aria-label={intl.formatMessage({ id: 'ui.closeSearch' })}
                   >
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                       <path d="M18 6 6 18M6 6l12 12" strokeLinecap="round" />

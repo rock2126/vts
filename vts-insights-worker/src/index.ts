@@ -130,7 +130,7 @@ async function runScheduledIngest(triggerType: "cron" | "on_demand"): Promise<{
 				);
 				if (enriched.length > 0) {
 					const byId = new Map(pending.map((item) => [item.id, item]));
-					aiEnriched += await applyAiEnrichmentsToD1(env.DB, enriched, byId);
+					aiEnriched += await applyAiEnrichmentsToD1(env.DB, enriched, byId, targetLang);
 				}
 			}
 		} catch (err) {
@@ -466,7 +466,7 @@ export default {
 				const ttl = parsePositiveInt(env.CACHE_TTL_NEWS_DETAIL_SECONDS, 300, 30, 86400);
 				return await withEdgeCache(request, ctx, ttl, requestId, async () => {
 					try {
-						const cached = await getNewsDetailFromD1(env.DB, encodedId);
+						const cached = await getNewsDetailFromD1(env.DB, encodedId, lang);
 						if (
 							cached &&
 							cached.content.length > Math.max(cached.title.length + 40, 200)

@@ -224,6 +224,18 @@ class ImFlowTest {
     }
 
     @Test
+    void changingLanguageKeepsSessionAndUsesLocalizedFaq() {
+        faq.save(supervisor, new Faq(null, "ja-JP", "質問", "回答", 0, true));
+        Session original = commit(() -> chats.open(user, "en-US"));
+        Session localized = commit(() -> chats.open(user, "ja-JP"));
+        assertEquals(original.id(), localized.id());
+        assertEquals(original.version(), localized.version());
+        assertEquals("ja-JP", localized.language());
+        commit(() -> chats.send(user, localized.id(), "lang1", "質問"));
+        assertEquals("回答", chats.thread(user, original.id(), 1).messages().get(0).body());
+    }
+
+    @Test
     void customerAiHumanAndReadReceipts() {
         faq.save(
                 supervisor,

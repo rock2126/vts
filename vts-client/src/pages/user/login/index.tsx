@@ -10,6 +10,7 @@ import { flushSync } from 'react-dom'
 
 import PhoneSelectFormItem from '@/components/Admin/Form/PhoneSelectFormItem'
 import Tabs from '@/components/Base/Tabs'
+import PlatformLogo from '@/components/Base/PlatformLogo'
 import { ADMIN_HOME_PAGE, DEFAULT_AREA_CODE, WEB_HOME_PAGE } from '@/constants'
 import { login, registerSubmitEmail, registerSubmitPhone } from '@/services/api/user'
 import { goHome, push } from '@/utils/navigator'
@@ -18,7 +19,7 @@ import { setLocalUserInfo } from '@/utils/storage'
 import SelectCountryFormItem from '@/components/Admin/Form/SelectCountryFormItem'
 import Loading from '@/components/Base/Lottie/Loading'
 import PwdTips from '@/components/PwdTips'
-import { getAppRegisterCode, PLATFORM_LOGO } from '@/constants/config'
+import { getAppRegisterCode } from '@/constants/config'
 import { useLang } from '@/context/languageProvider'
 import { useStores } from '@/context/mobxProvider'
 import { getEnv } from '@/env'
@@ -246,7 +247,7 @@ function Login() {
     const pending = pendingFormRef.current
     const rawPassword = pending.password || password || values.password
     if (!rawPassword) {
-      message.info('error')
+      message.info(intl.formatMessage({ id: 'common.opFailed' }))
       setLoading(false)
       return
     }
@@ -320,7 +321,7 @@ function Login() {
           <LoginForm
             title={
               <div className="mb-8 cursor-pointer" onClick={goHome}>
-                <img src={PLATFORM_LOGO} alt="logo" className="h-[68px] w-[242px]" />
+                <PlatformLogo placement="auth" />
               </div>
             }
             rootClassName={className}

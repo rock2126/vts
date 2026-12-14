@@ -1,6 +1,6 @@
 /* eslint-disable simple-import-sort/imports */
 import { QuestionCircleOutlined } from '@ant-design/icons'
-import { FormattedMessage, SelectLang as UmiSelectLang, useLocation, useModel } from '@umijs/max'
+import { FormattedMessage, SelectLang as UmiSelectLang, useIntl, useLocation, useModel } from '@umijs/max'
 import { Tooltip } from 'antd'
 import { observer } from 'mobx-react'
 import { useState } from 'react'
@@ -85,6 +85,7 @@ type IHeaderRightProps = {
 }
 export const HeaderRightContent = observer(({ isAdmin, isTrade, theme = 'black' }: IHeaderRightProps) => {
   const [accountTabActiveKey, setAccountTabActiveKey] = useState<'REAL' | 'DEMO'>('REAL') //  真实账户、模拟账户
+  const intl = useIntl()
   const { initialState } = useModel('@@initialState')
   const currentUser = initialState?.currentUser
   const accountList = currentUser?.accountList || []
@@ -100,7 +101,7 @@ export const HeaderRightContent = observer(({ isAdmin, isTrade, theme = 'black' 
         {/* 添加资金快捷按钮 */}
         <button
           type="button"
-          className="h-9 px-3.5 rounded-lg border-0 bg-[#FFDA00] hover:brightness-95 text-[#111827] text-[13.5px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all whitespace-nowrap shrink-0"
+          className="h-9 px-3.5 rounded-lg border-0 bg-gradient-to-br from-[#222836] via-[#13161E] to-[#090B10] hover:brightness-125 text-white text-[13.5px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all whitespace-nowrap shrink-0"
           onClick={() => push('/deposit')}
         >
           <svg
@@ -130,7 +131,7 @@ export const HeaderRightContent = observer(({ isAdmin, isTrade, theme = 'black' 
         {/* 顶部交易入口图标 */}
         <button
           type="button"
-          aria-label="Trade"
+          aria-label={intl.formatMessage({ id: 'menu.trade' })}
           className="w-9 h-9 rounded-lg border-0 bg-transparent flex items-center justify-center cursor-pointer transition-colors hover:bg-[#fbfbfb] dark:hover:bg-[#222222]"
           style={{ color: theme === 'white' ? '#ffffff' : '#000000' }}
           onClick={() => push('/trade')}
@@ -140,7 +141,7 @@ export const HeaderRightContent = observer(({ isAdmin, isTrade, theme = 'black' 
         {/* 顶部跟单入口图标 */}
         <button
           type="button"
-          aria-label="Copy Trading"
+          aria-label={intl.formatMessage({ id: 'menu.copyTrading' })}
           className="w-9 h-9 rounded-lg border-0 bg-transparent flex items-center justify-center cursor-pointer transition-colors hover:bg-[#fbfbfb] dark:hover:bg-[#222222]"
           style={{ color: theme === 'white' ? '#ffffff' : '#000000' }}
           onClick={() => push('/copy-trading')}

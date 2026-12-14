@@ -6,6 +6,7 @@ import { LanguageMap } from '@/constants/enum'
 import { useLang } from '@/context/languageProvider'
 import { setUserLanguage } from '@/services/api/user'
 import { cn } from '@/utils/cn'
+import { STORAGE_GET_TOKEN } from '@/utils/storage'
 
 import { HeaderTheme } from '../Admin/Header/types'
 import Iconfont from '../Base/Iconfont'
@@ -36,9 +37,8 @@ export default function SwitchLanguage({ isAdmin = true, isTrade = false, theme 
   const langMenu = {
     selectedKeys: [lng],
     onClick: async ({ key }: any) => {
-      // 调用接口设置语言保存到后台同步到不同终端
-      await setUserLanguage({ language: key })
       setLng(key)
+      if (STORAGE_GET_TOKEN()) await setUserLanguage({ language: key }).catch(() => undefined)
     },
     items: languages.map((key: any) => {
       const localeObj = LanguageMap[key]

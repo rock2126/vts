@@ -2,7 +2,7 @@ import './index.less'
 
 import { useIntl } from '@umijs/max'
 import { Empty, Spin } from 'antd'
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import PageContainer from '@/components/Admin/PageContainer'
 import { getMarketNewsList } from '@/services/api/market/news'
@@ -29,17 +29,6 @@ const SENTIMENT_OPTIONS: Array<{ value: '' | MarketNews.Sentiment; labelId: stri
   { value: 'bearish', labelId: 'marketNews.sentiment.bearish' },
   { value: 'neutral', labelId: 'marketNews.sentiment.neutral' }
 ]
-
-const MONTH_ABBR = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-
-function formatGmtTime(timestamp: number): string {
-  const d = new Date(timestamp)
-  const mon = MONTH_ABBR[d.getUTCMonth()]
-  const day = String(d.getUTCDate()).padStart(2, '0')
-  const hh = String(d.getUTCHours()).padStart(2, '0')
-  const mm = String(d.getUTCMinutes()).padStart(2, '0')
-  return `${mon} ${day}, ${hh}:${mm} GMT`
-}
 
 function normalizeSentiment(raw?: string | null): MarketNews.Sentiment | null {
   if (!raw) return null
@@ -144,6 +133,18 @@ export default function MarketNewsPage() {
   const [loadingMore, setLoadingMore] = useState(false)
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({})
 
+  const gmtTime = useMemo(
+    () =>
+      new Intl.DateTimeFormat(intl.locale, {
+        month: 'short',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23',
+        timeZone: 'UTC'
+      }),
+    [intl.locale]
+  )
   const pageSize = 10
 
   useEffect(() => {
@@ -151,6 +152,7 @@ export default function MarketNewsPage() {
     return () => clearTimeout(timer)
   }, [keyword])
 
+  const latestRequest = useRef(0)
   const loadNews = useCallback(
     async (
       targetPage: number,
@@ -162,6 +164,7 @@ export default function MarketNewsPage() {
       },
       append: boolean
     ) => {
+      const requestId = ++latestRequest.current
       if (append) {
         setLoadingMore(true)
       } else {
@@ -177,6 +180,7 @@ export default function MarketNewsPage() {
           pageSize,
           lang: intl.locale
         })
+        if (requestId !== latestRequest.current) return
         if (res?.success && res?.data) {
           const nextItems = res.data.items || []
           setItems((prev) => (append ? [...prev, ...nextItems] : nextItems))
@@ -187,8 +191,10 @@ export default function MarketNewsPage() {
           setHasMore(false)
         }
       } finally {
-        setLoading(false)
-        setLoadingMore(false)
+        if (requestId === latestRequest.current) {
+          setLoading(false)
+          setLoadingMore(false)
+        }
       }
     },
     [intl.locale]
@@ -248,7 +254,12 @@ export default function MarketNewsPage() {
               onChange={(e) => setKeyword(e.target.value)}
             />
             {keyword && (
-              <button type="button" className="mn-search-clear" onClick={() => setKeyword('')} aria-label="Clear">
+              <button
+                type="button"
+                className="mn-search-clear"
+                onClick={() => setKeyword('')}
+                aria-label={intl.formatMessage({ id: 'ui.clear' })}
+              >
                 ×
               </button>
             )}
@@ -364,7 +375,7 @@ export default function MarketNewsPage() {
                   <div className="mn-card-body">
                     <h2 className="mn-card-title" onClick={() => toggleExpand(item.id)}>
                       <span>{item.title}</span>
-                      {item.breaking && <span className="mn-breaking-dot" aria-label="breaking" />}
+                      {item.breaking && <span className="mn-breaking-dot" aria-label={intl.formatMessage({ id: 'ui.breaking' })} />}
                       <span className="mn-title-arrows" aria-hidden="true">
                         »
                       </span>
@@ -383,7 +394,7 @@ export default function MarketNewsPage() {
                       {isWire && <span className="mn-source-badge is-wire">{intl.formatMessage({ id: 'marketNews.badge.wire' })}</span>}
                       <span className="mn-author">{item.author}</span>
                       <span className="mn-meta-sep">|</span>
-                      <span className="mn-time">{formatGmtTime(item.publishedTimestamp)}</span>
+                      <span className="mn-time">{gmtTime.format(item.publishedTimestamp) + ' GMT'}</span>
 
                       {sentiment && (
                         <span className={`mn-sentiment-badge is-${sentiment}`}>

@@ -69,7 +69,7 @@ export default ({ trigger, open, onSuccess, onConfirm, onOpenChange, params }: I
         onFinish={async (values) => {
           await waitTime(2000)
           console.log(values.name)
-          message.success('提交成功')
+          message.success(intl.formatMessage({ id: 'common.submitSuccess' }))
           return true
         }}
         submitter={{

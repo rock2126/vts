@@ -160,6 +160,7 @@ export function Support({ locale, scope, onClose }: { locale: string; scope: 'us
       })
       setActive(closed)
       setView('chat')
+      onClose()
     })
   }
 

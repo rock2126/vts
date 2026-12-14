@@ -1,4 +1,6 @@
 export default {
+  'tradingSignals.daily': '日线',
+  'tradingSignals.halfHour': '30 分钟',
   'economicCalendar.title': '经济日历',
   'economicCalendar.timezonePlaceholder': '搜索时区',
   'economicCalendar.date.lastMonth': '上个月',

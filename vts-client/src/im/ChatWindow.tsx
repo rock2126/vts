@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react'
-import { getLocale } from '@umijs/max'
+import React, { useCallback, useState, useEffect } from 'react'
+import { useLang } from '@/context/languageProvider'
 import { STORAGE_GET_TOKEN, STORAGE_GET_USER_INFO } from '@/utils/storage'
 import { Support } from '../../../packages/im/Support'
 import { widgetLabels } from '../../../packages/im/copy'
@@ -11,6 +11,7 @@ function account() {
 }
 
 export function ChatWindow({ onClose }: { onClose: () => void }) {
+  const { lng } = useLang()
   const [key, setKey] = useState(account)
   useEffect(() => {
     const update = () => setKey(account())
@@ -23,39 +24,40 @@ export function ChatWindow({ onClose }: { onClose: () => void }) {
       window.removeEventListener('im.logout', onClose)
     }
   }, [onClose])
-  return <Support key={key} locale={getLocale()} scope={key ? 'user' : 'guest'} onClose={onClose} />
+  return <Support key={key} locale={lng} scope={key ? 'user' : 'guest'} onClose={onClose} />
 }
 
 export function SupportOverlay() {
+  const { lng } = useLang()
   const [open, setOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
+  const close = useCallback(() => {
+    setOpen(false)
+    setMounted(false)
+  }, [])
   useEffect(() => {
     const show = () => {
       setMounted(true)
       setOpen(true)
     }
-    const hide = () => {
-      setOpen(false)
-      setMounted(false)
-    }
     const esc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false)
     }
     window.addEventListener('im.open', show)
-    window.addEventListener('im.logout', hide)
+    window.addEventListener('im.logout', close)
     window.addEventListener('keydown', esc)
     return () => {
       window.removeEventListener('im.open', show)
-      window.removeEventListener('im.logout', hide)
+      window.removeEventListener('im.logout', close)
       window.removeEventListener('keydown', esc)
     }
-  }, [])
+  }, [close])
   if (!mounted) return null
-  const w = widgetLabels(getLocale())
+  const w = widgetLabels(lng)
   return (
     <div className="im-floating-root" style={{ display: open ? 'flex' : 'none' }}>
       <div className="im-floating-card" role="dialog" aria-modal="false" aria-label={w.assistantTitle}>
-        <ChatWindow onClose={() => setOpen(false)} />
+        <ChatWindow onClose={close} />
       </div>
       <button type="button" className="im-fab" title={w.minimize} aria-label={w.minimize} onClick={() => setOpen(false)}>
         <svg

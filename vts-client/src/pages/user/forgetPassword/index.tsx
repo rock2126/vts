@@ -1,3 +1,9 @@
+import { FormattedMessage } from '@umijs/max'
+
 export default function ForgetPassword() {
-  return <div>ForgetPassword</div>
+  return (
+    <div>
+      <FormattedMessage id="mt.wangjimima" />
+    </div>
+  )
 }

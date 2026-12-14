@@ -1,6 +1,6 @@
 import common from './ja-JP/common'
 import deposit from './ja-JP/deposit'
-import economicCalendar from './en-US/economicCalendar'
+import economicCalendar from './ja-JP/economicCalendar'
 import menu from './ja-JP/menu'
 import mt from './ja-JP/mt'
 import pwa from './ja-JP/pwa'

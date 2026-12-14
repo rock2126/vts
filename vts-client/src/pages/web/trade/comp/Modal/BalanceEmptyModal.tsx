@@ -41,7 +41,7 @@ export default observer((props, ref) => {
           onClick={() => {
             //  @TODO 跳转入金
             close()
-            message.info('unSupported currency')
+            message.info(intl.formatMessage({ id: 'ui.currency' }))
           }}
         >
           <Button block onClick={close} type="primary">

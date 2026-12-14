@@ -1,3 +1,4 @@
+import { countryName } from '@/utils/countryName'
 import { useTheme } from '@/context/themeProvider'
 import { Text } from '@/pages/webapp/components/Base/Text'
 import { View } from '@/pages/webapp/components/Base/View'
@@ -22,7 +23,7 @@ export default function VerifyStatus4() {
   const currentUser = initialState?.currentUser
   const intl = useIntl()
 
-  const country = intl.locale === 'zh-TW' ? currentUser?.countryInfo?.nameCn : currentUser?.countryInfo?.nameEn
+  const country = countryName(currentUser?.countryInfo, intl.locale)
   return (
     <>
       <View className={cn('px-2 flex-1')}>

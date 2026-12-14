@@ -1,3 +1,4 @@
+import { countryName } from '@/utils/countryName'
 import { observer } from 'mobx-react'
 import { useEffect, useRef } from 'react'
 
@@ -81,7 +82,7 @@ function UserCenter() {
       icon: 'earth',
       title: t('mt.guojia'),
       hiddenRightIcon: true,
-      subText: locale === 'zh-TW' ? currentUser?.countryInfo?.nameCn || '-' : currentUser?.countryInfo?.nameEn || '-'
+      subText: countryName(currentUser?.countryInfo, locale) || '-'
     },
     {
       icon: 'phone',

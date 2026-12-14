@@ -31,7 +31,7 @@ export const TakeItem = ({ item, state, onClick, onTake }: IProps) => {
           return
         }
         if (isPending) {
-          message.info('带单申请审核中，审核通过后可开启带单')
+          message.info(getIntl().formatMessage({ id: 'copy.pending' }))
           return
         }
         push(`/copy-trading/take-detail/${leadId}`)
@@ -54,7 +54,7 @@ export const TakeItem = ({ item, state, onClick, onTake }: IProps) => {
         {isPending && (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25">
             <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-            审核中
+            <FormattedMessage id="mt.shenhezhong" />
           </span>
         )}
 

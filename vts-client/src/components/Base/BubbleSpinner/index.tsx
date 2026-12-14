@@ -1,3 +1,4 @@
+import { getIntl } from '@umijs/max'
 import React from 'react'
 
 type Props = {
@@ -17,7 +18,12 @@ export default function BubbleSpinner({ size, className = '', style }: Props) {
   }
 
   return (
-    <span className={`vts-bubble-loader ${className}`.trim()} style={customStyle} role="status" aria-label="Loading">
+    <span
+      className={`vts-bubble-loader ${className}`.trim()}
+      style={customStyle}
+      role="status"
+      aria-label={getIntl().formatMessage({ id: 'ui.loading' })}
+    >
       <span className="vts-grid-dot vts-grid-dot-1" />
       <span className="vts-grid-dot vts-grid-dot-2" />
       <span className="vts-grid-dot vts-grid-dot-3" />

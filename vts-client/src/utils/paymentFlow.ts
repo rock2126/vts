@@ -6,11 +6,21 @@ export const paymentNetworkName = (method: Wallet.fundsMethodPageListItem) => {
   return method.channelRevealName || method.channelNo || ''
 }
 
+const paymentLabels: Record<string, { fiat: string; crypto: string; bank: string }> = {
+  'en-US': { fiat: 'Fiat', crypto: 'Crypto', bank: 'Bank Transfer' },
+  'zh-CN': { fiat: '法币', crypto: '数字货币', bank: '银行转账' },
+  'zh-TW': { fiat: '法幣', crypto: '數字貨幣', bank: '銀行轉帳' },
+  'ja-JP': { fiat: '法定通貨', crypto: '暗号資産', bank: '銀行振込' },
+  'id-ID': { fiat: 'Mata uang fiat', crypto: 'Kripto', bank: 'Transfer bank' },
+  'ms-MY': { fiat: 'Mata wang fiat', crypto: 'Kripto', bank: 'Pindahan bank' },
+  'th-TH': { fiat: 'เงินตรา', crypto: 'คริปโต', bank: 'โอนผ่านธนาคาร' },
+  'vi-VN': { fiat: 'Tiền pháp định', crypto: 'Tiền mã hóa', bank: 'Chuyển khoản ngân hàng' }
+}
+
 export const paymentCategoryLabel = (type: string, locale = '') => {
-  const isZhTw = locale === 'zh-TW'
-  const isZh = locale.startsWith('zh')
-  if (type === 'Fiat') return isZhTw ? '法幣' : isZh ? '法币' : 'Fiat'
-  if (type === 'Crypto') return isZhTw ? '數字貨幣' : isZh ? '数字货币' : 'Crypto'
+  const labels = paymentLabels[locale] || paymentLabels['en-US']
+  if (type === 'Fiat') return labels.fiat
+  if (type === 'Crypto') return labels.crypto
   return type
 }
 
@@ -19,11 +29,7 @@ export const paymentChannelLabel = (method?: { channelRevealName?: string; chann
   const rawNo = (method?.channelNo || '').trim().toLowerCase()
   const rawVal = (method?.channelNoValue || '').trim().toLowerCase()
   const isBankWire = rawNo === 'bank_wire' || rawVal === 'bank_wire' || /^bank[\s_-]*wire(\s*transfer)?$/i.test(rawName)
-  if (isBankWire) {
-    if (locale === 'zh-TW') return '銀行轉帳'
-    if (locale.startsWith('zh')) return '银行转账'
-    return 'Bank Transfer'
-  }
+  if (isBankWire) return (paymentLabels[locale] || paymentLabels['en-US']).bank
   return rawName || method?.channelNo || ''
 }
 

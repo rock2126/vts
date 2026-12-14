@@ -2,7 +2,7 @@ import './index.less'
 
 import { useIntl } from '@umijs/max'
 import { Empty, Spin } from 'antd'
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 
 import PageContainer from '@/components/Admin/PageContainer'
 import { useTheme } from '@/context/themeProvider'
@@ -44,7 +44,9 @@ export default function TradingSignalsPage() {
     return () => clearTimeout(timer)
   }, [keyword])
 
+  const latestRequest = useRef(0)
   const fetchSignals = useCallback(async () => {
+    const requestId = ++latestRequest.current
     setLoading(true)
     try {
       const res = await getTradingSignalsList({
@@ -52,19 +54,28 @@ export default function TradingSignalsPage() {
         keyword: debouncedKeyword || undefined,
         lang: intl.locale
       })
+      if (requestId !== latestRequest.current) return
       if (res?.success && res?.data) {
-        setItems(res.data.items || [])
+        const next = res.data.items || []
+        setItems(next)
+        setSelectedSignal((old) => old && (next.find((item) => item.id === old.id) || null))
       } else {
         setItems([])
       }
     } finally {
-      setLoading(false)
+      if (requestId === latestRequest.current) setLoading(false)
     }
   }, [activeCategory, debouncedKeyword, intl.locale])
 
   useEffect(() => {
     fetchSignals()
   }, [fetchSignals])
+
+  const timeframe = (value: string) => {
+    if (value === 'DAILY') return intl.formatMessage({ id: 'tradingSignals.daily' })
+    if (value === '30 MIN') return intl.formatMessage({ id: 'tradingSignals.halfHour' })
+    return value
+  }
 
   const handleTradeNow = (signal: TradingSignal.SignalItem) => {
     const targetSymbol = signal.tradeSymbol || signal.symbol.replace('/', '')
@@ -91,7 +102,12 @@ export default function TradingSignalsPage() {
               onChange={(e) => setKeyword(e.target.value)}
             />
             {keyword && (
-              <button type="button" className="ts-search-clear" onClick={() => setKeyword('')} aria-label="Clear">
+              <button
+                type="button"
+                className="ts-search-clear"
+                onClick={() => setKeyword('')}
+                aria-label={intl.formatMessage({ id: 'ui.clear' })}
+              >
                 ×
               </button>
             )}
@@ -138,7 +154,7 @@ export default function TradingSignalsPage() {
                     <div className="ts-card-head">
                       <div className="ts-card-symbol-wrap">
                         <span className="ts-card-symbol">{item.symbol}</span>
-                        <span className="ts-card-timeframe">{item.timeframe}</span>
+                        <span className="ts-card-timeframe">{timeframe(item.timeframe)}</span>
                       </div>
                       <span className="ts-card-time">{formatLocalTimeWithUtcOffset(item.publishedTimestamp)}</span>
                     </div>
@@ -196,9 +212,14 @@ export default function TradingSignalsPage() {
             <div className="ts-detail-head">
               <div className="ts-card-symbol-wrap">
                 <span className="ts-detail-symbol">{selectedSignal.symbol}</span>
-                <span className="ts-card-timeframe">{selectedSignal.timeframe}</span>
+                <span className="ts-card-timeframe">{timeframe(selectedSignal.timeframe)}</span>
               </div>
-              <button type="button" className="ts-detail-close" onClick={() => setSelectedSignal(null)} aria-label="Close">
+              <button
+                type="button"
+                className="ts-detail-close"
+                onClick={() => setSelectedSignal(null)}
+                aria-label={intl.formatMessage({ id: 'ui.close' })}
+              >
                 ×
               </button>
             </div>

@@ -37,7 +37,7 @@ export default function AccountSelect({ onClick, style }: { onClick?: (item: any
     const item = accountList.find((item) => item.id === key)
 
     if (!item) {
-      message.info('error')
+      message.info(intl.formatMessage({ id: 'common.opFailed' }))
     }
 
     if (onClick) {

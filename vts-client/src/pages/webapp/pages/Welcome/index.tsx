@@ -4,13 +4,13 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTheme } from '@/context/themeProvider'
 
 import { default as Icon, default as Iconfont } from '@/components/Base/Iconfont'
+import PlatformLogo from '@/components/Base/PlatformLogo'
 
 import { DEFAULT_AREA_CODE } from '@/constants'
 import { getEnv } from '@/env'
 import { getAreaCode } from '@/services/api/common'
 import { capitalizeFirstLetter } from '@/utils/str'
 import { useLocation, useSearchParams } from '@umijs/max'
-import { MenuProps } from 'antd'
 import Header from '../../components/Base/Header'
 import { ModalRef } from '../../components/Base/SheetModal'
 import { Text } from '../../components/Base/Text'
@@ -149,12 +149,6 @@ export default function WelcomeScreen() {
   //   outputRange: [0, 1, 1]
   // })
 
-  const actions = [
-    { key: 'en-US', text: t('common.language.en-US') },
-    { key: 'zh-TW', text: t('common.language.zh-TW') },
-    { key: 'vi-VN', text: t('common.language.vi-VN') }
-  ]
-
   const handleSubmit = () => {
     sectionRef.current?.submit?.()
   }
@@ -266,21 +260,6 @@ export default function WelcomeScreen() {
     )
   }
 
-  const items: MenuProps['items'] = [
-    {
-      key: 'en-US',
-      label: t('common.language.en-US')
-    },
-    {
-      key: 'zh-TW',
-      label: t('common.language.zh-TW')
-    },
-    {
-      key: 'vi-VN',
-      label: t('common.language.vi-VN')
-    }
-  ]
-
   const lngSelectModalRef = useRef<ModalRef>(null)
 
   return (
@@ -325,7 +304,7 @@ export default function WelcomeScreen() {
           }
           <View className={cn('w-full items-center mb-1 text-center flex justify-center')}>
             <Text color="weak" size="sm">
-              {ENV.name === 'VTS' ? 'CV' : capitalizeFirstLetter(ENV.name)} © {new Date().getFullYear()} Cookie Preferences
+              {ENV.name === 'VTS' ? 'CV' : capitalizeFirstLetter(ENV.name)} © {new Date().getFullYear()} {t('ui.cookies')}
             </Text>
           </View>
         </>
@@ -375,14 +354,7 @@ export default function WelcomeScreen() {
             }
             className={cn('mt-6 px-2 flex flex-col items-start gap-2 bg-transparent')}
           >
-            <img
-              style={{
-                width: 192,
-                height: 54,
-                left: -12
-              }}
-              src={'/platform/img/logo-text.png'}
-            />
+            <PlatformLogo placement="welcome" />
             {/* <View style={{ display: section === 'server' ? 'flex' : 'none' }}>
               <Text size="xl" color="primary" className={cn('font-bold')}>
                 {t('pages.login.Server Title')}

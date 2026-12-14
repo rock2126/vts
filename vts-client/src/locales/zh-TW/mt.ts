@@ -1,4 +1,7 @@
 export default {
+  'mt.zhanghuzhichigedna': '本帳戶支援跟單',
+  'mt.kaihuyinhang': '開戶銀行',
+  'mt.yinhangzhanghu': '銀行帳戶',
   'history.title': '歷史',
   'history.orders': '訂單',
   'history.positions': '倉位',
@@ -659,8 +662,8 @@ export default {
   'mt.qupingcang': '去平倉',
   'mt.wujiaoyizhanghu': '無交易賬戶',
   'mt.dangqianwujiaoyizhanghu': '您當前無此交易賬戶，是否需要創建？',
-  'mt.cdexsshequ': 'CDEX 社區',
-  'mt.guanyucdex': '關於 CDEX',
+  'mt.cdexsshequ': '{name} 社區',
+  'mt.guanyucdex': '關於 {name}',
   'mt.gongsijianjie': '公司簡介',
   'mt.boke': '博客',
   'mt.fuwu': '服務',

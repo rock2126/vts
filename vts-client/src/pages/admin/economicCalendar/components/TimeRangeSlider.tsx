@@ -1,3 +1,4 @@
+import { useIntl } from '@umijs/max'
 import React, { useCallback, useMemo, useRef, useState } from 'react'
 
 export interface SliderDataPoint {
@@ -14,7 +15,6 @@ interface TimeRangeSliderProps {
   /** Minimum allowed span in percentage */
   minSpanPercent?: number
   offsetMinutes: number
-  isZh: boolean
   isDark: boolean
   onChange: (startPercent: number, endPercent: number) => void
 }
@@ -38,7 +38,7 @@ function fromShiftedUtc(year: number, monthIndex: number, day: number, offsetMin
  * Generates clean calendar ticks matching the prototype timeline axis:
  * e.g. "2022 | 7月 | 2023 | 7月 | 2024 | 7月 | 2025 | 7月 | 2026 | 7月"
  */
-export function buildCalendarTicks(minTs: number, maxTs: number, offsetMinutes: number, isZh: boolean, maxTicks = 10): TimeTick[] {
+export function buildCalendarTicks(minTs: number, maxTs: number, offsetMinutes: number, locale: string, maxTicks = 10): TimeTick[] {
   if (maxTs <= minTs) {
     return []
   }
@@ -46,13 +46,13 @@ export function buildCalendarTicks(minTs: number, maxTs: number, offsetMinutes: 
   const startDate = toShiftedDate(minTs, offsetMinutes)
   const endDate = toShiftedDate(maxTs, offsetMinutes)
   const ticks: TimeTick[] = []
-  const monthNamesEn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+  const monthFormat = new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' })
 
   const formatMonth = (year: number, monthIdx: number) => {
     if (monthIdx === 0) {
       return String(year)
     }
-    return isZh ? `${monthIdx + 1}月` : monthNamesEn[monthIdx]
+    return monthFormat.format(Date.UTC(year, monthIdx, 1))
   }
 
   if (spanDays >= 450) {
@@ -105,7 +105,7 @@ export function buildCalendarTicks(minTs: number, maxTs: number, offsetMinutes: 
         const d = cursor.getUTCDate()
         let label = String(d)
         if (lastMonth !== -1 && m !== lastMonth) {
-          label = isZh ? `${m + 1}月` : monthNamesEn[m]
+          label = monthFormat.format(cursor)
         }
         lastMonth = m
         ticks.push({
@@ -176,10 +176,10 @@ export default function TimeRangeSlider({
   endPercent,
   minSpanPercent = 8,
   offsetMinutes,
-  isZh,
   isDark,
   onChange
 }: TimeRangeSliderProps) {
+  const intl = useIntl()
   const containerRef = useRef<HTMLDivElement>(null)
   const [dragMode, setDragMode] = useState<DragMode>(null)
   const dragOriginRef = useRef<{
@@ -212,9 +212,9 @@ export default function TimeRangeSlider({
 
     return {
       areaPath: buildSmoothAreaPath(coords, 100),
-      ticks: buildCalendarTicks(minTs, maxTs, offsetMinutes, isZh, 10)
+      ticks: buildCalendarTicks(minTs, maxTs, offsetMinutes, intl.locale, 10)
     }
-  }, [points, offsetMinutes, isZh])
+  }, [points, offsetMinutes, intl.locale])
 
   const beginDrag = useCallback(
     (mode: Exclude<DragMode, null>, e: React.PointerEvent) => {
@@ -337,7 +337,7 @@ export default function TimeRangeSlider({
           type="button"
           className={`ec-time-slider-handle ${dragMode === 'left' ? 'is-active' : ''}`}
           style={{ left: `${startPercent}%` }}
-          aria-label="Adjust range start"
+          aria-label={intl.formatMessage({ id: 'ui.rangeStart' })}
           onPointerDown={(e) => beginDrag('left', e)}
           onClick={(e) => e.stopPropagation()}
         />
@@ -345,7 +345,7 @@ export default function TimeRangeSlider({
           type="button"
           className={`ec-time-slider-handle ${dragMode === 'right' ? 'is-active' : ''}`}
           style={{ left: `${endPercent}%` }}
-          aria-label="Adjust range end"
+          aria-label={intl.formatMessage({ id: 'ui.rangeEnd' })}
           onPointerDown={(e) => beginDrag('right', e)}
           onClick={(e) => e.stopPropagation()}
         />

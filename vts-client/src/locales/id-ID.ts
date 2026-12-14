@@ -1,6 +1,6 @@
 import common from './id-ID/common'
 import deposit from './id-ID/deposit'
-import economicCalendar from './en-US/economicCalendar'
+import economicCalendar from './id-ID/economicCalendar'
 import menu from './id-ID/menu'
 import mt from './id-ID/mt'
 import pwa from './id-ID/pwa'

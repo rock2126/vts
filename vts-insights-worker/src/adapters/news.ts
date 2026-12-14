@@ -205,7 +205,7 @@ function isChineseLang(lang: string): boolean {
 	return lang.trim().toLowerCase().startsWith("zh");
 }
 
-function mapTvLang(lang: string): string {
+export function mapTvLang(lang: string): string {
 	const lower = lang.trim().toLowerCase();
 	if (lower.startsWith("zh-tw") || lower.startsWith("zh-hk") || lower.startsWith("zh-hant")) {
 		return "zh-Hant";
@@ -217,6 +217,9 @@ function mapTvLang(lang: string): string {
 	if (lower.startsWith("de")) return "de";
 	if (lower.startsWith("fr")) return "fr";
 	if (lower.startsWith("vi")) return "vi";
+	if (lower.startsWith("id")) return "id";
+	if (lower.startsWith("ms")) return "ms";
+	if (lower.startsWith("th")) return "th";
 	return "en";
 }
 

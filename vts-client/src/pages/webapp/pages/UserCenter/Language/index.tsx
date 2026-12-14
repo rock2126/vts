@@ -1,5 +1,5 @@
 import Iconfont from '@/components/Base/Iconfont'
-import { ILanguage, LanuageTransformMap } from '@/constants/enum'
+import { ILanguage, LanguageMap, LanuageTransformMap } from '@/constants/enum'
 import { useLang } from '@/context/languageProvider'
 import { useStores } from '@/context/mobxProvider'
 import { useTheme } from '@/context/themeProvider'
@@ -12,6 +12,7 @@ import BasicLayout from '@/pages/webapp/layouts/BasicLayout'
 import { navigateTo } from '@/pages/webapp/utils/navigator'
 import { setUserLanguage } from '@/services/api/user'
 import { onBack } from '@/utils/navigator'
+import { STORAGE_GET_TOKEN } from '@/utils/storage'
 import { observer } from 'mobx-react'
 import { useMemo, useState } from 'react'
 
@@ -29,11 +30,7 @@ export const LngList = ({ list }: { list: IlistItemProps[] }) => {
     }
     setLng(item.value as ILanguage)
 
-    // push('/app/user-center')
-
-    // 调用接口设置语言保存到后台同步到不同终端
-    await setUserLanguage({ language: item.value as ILanguage })
-    // console.log(window.location)
+    if (STORAGE_GET_TOKEN()) await setUserLanguage({ language: item.value as ILanguage }).catch(() => undefined)
   }
 
   const renderList = (listData: IlistItemProps[]) => {
@@ -48,20 +45,7 @@ export const LngList = ({ list }: { list: IlistItemProps[] }) => {
             return <></>
           }
 
-          // const icon = {
-          //   'en-US': require('@/img/webapp/en_icon.png'),
-          //   'zh-TW': require('@/img/webapp/ft_icon.png'),
-          //   'vi-VN': require('@/img/webapp/vn_icon.png')
-          // }[item.value as string]
-          const icon = {
-            'en-US': '/img/webapp/en_icon.png',
-            'zh-TW': '/img/webapp/ft_icon.png',
-            'zh-CN': '/img/webapp/cn_icon.png',
-            'vi-VN': '/img/webapp/vn_icon.png',
-            'id-ID': '/img/webapp/id_icon.png',
-            'th-TH': '/img/webapp/th_icon.png',
-            'ms-MY': '/img/webapp/my_icon.png'
-          }[item.value as string]
+          const icon = LanguageMap[item.value as string]?.flagIcon
 
           return (
             <ListItem

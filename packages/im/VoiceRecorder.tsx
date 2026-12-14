@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from '@/im/runtime'
+import { voiceLabels } from './copy'
 import { attachmentLimit } from './client'
 
 export function VoiceRecorder({
@@ -14,7 +15,7 @@ export function VoiceRecorder({
   onActive: (value: boolean) => void
   onError: (message: string) => void
 }) {
-  const zh = locale.startsWith('zh')
+  const labels = voiceLabels(locale)
   const [state, setState] = useState<'idle' | 'opening' | 'recording'>('idle')
   const [seconds, setSeconds] = useState(0)
   const recorder = useRef<MediaRecorder>()
@@ -47,11 +48,7 @@ export function VoiceRecorder({
   }, [state])
   async function start() {
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-      onError(
-        zh
-          ? '此浏览器无法录音，请使用 HTTPS 或本机地址打开，也可选择音频文件。'
-          : 'Recording requires a supported browser on HTTPS or localhost. You can also attach an audio file.'
-      )
+      onError(labels.unsupported)
       return
     }
     const token = ++generation.current
@@ -75,13 +72,13 @@ export function VoiceRecorder({
         size += e.data.size
         if (size > attachmentLimit) {
           cancel()
-          onError(zh ? '录音超过 5 MB，请缩短后重录。' : 'Recording exceeds 5 MB. Please record a shorter message.')
+          onError(labels.tooLarge)
         } else chunks.push(e.data)
       }
       rec.onerror = () => {
         if (token === generation.current) {
           cancel()
-          onError(zh ? '录音中断，请重试。' : 'Recording interrupted. Please try again.')
+          onError(labels.interrupted)
         }
       }
       rec.onstop = () => {
@@ -90,7 +87,7 @@ export function VoiceRecorder({
         onActive(false)
         setState('idle')
         if (!size) {
-          onError(zh ? '未录到声音，请重试。' : 'Empty recording. Please try again.')
+          onError(labels.empty)
           return
         }
         const type = (rec.mimeType || chunks[0].type).split(';')[0]
@@ -104,25 +101,17 @@ export function VoiceRecorder({
       if (token !== generation.current) return
       cancel()
       const denied = (error as Error).name === 'NotAllowedError'
-      onError(
-        denied
-          ? zh
-            ? '请允许使用麦克风后再录音。'
-            : 'Allow microphone access to record.'
-          : zh
-          ? '麦克风不可用，请检查设备。'
-          : 'Check your microphone and try again.'
-      )
+      onError(denied ? labels.denied : labels.unavailable)
     }
   }
   return (
     <>
       {state === 'idle' && (
         <button type="button" disabled={busy} onClick={start}>
-          {zh ? '录音' : 'Record voice'}
+          {labels.record}
         </button>
       )}
-      {state === 'opening' && <small>{zh ? '等待麦克风…' : 'Waiting for microphone…'}</small>}
+      {state === 'opening' && <small>{labels.waiting}</small>}
       {state === 'recording' && (
         <button
           type="button"
@@ -130,12 +119,12 @@ export function VoiceRecorder({
             if (recorder.current?.state === 'recording') recorder.current.stop()
           }}
         >
-          {zh ? '结束录音' : 'Finish recording'} · {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
+          {labels.finish} · {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
         </button>
       )}
       {state !== 'idle' && (
         <button type="button" onClick={cancel}>
-          {zh ? '取消' : 'Cancel'}
+          {labels.cancel}
         </button>
       )}
     </>

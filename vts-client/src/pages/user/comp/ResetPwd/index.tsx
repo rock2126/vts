@@ -1,4 +1,3 @@
-import { PLATFORM_LOGO } from '@/constants/config'
 import { ProFormText } from '@ant-design/pro-components'
 import { FormattedMessage, useIntl, useSearchParams } from '@umijs/max'
 import { Form } from 'antd'
@@ -8,6 +7,7 @@ import { forwardRef, useEffect, useRef, useState } from 'react'
 import PhoneSelectFormItem from '@/components/Admin/Form/PhoneSelectFormItem'
 import Button from '@/components/Base/Button'
 import Hidden from '@/components/Base/Hidden'
+import PlatformLogo from '@/components/Base/PlatformLogo'
 import PwdTips from '@/components/PwdTips'
 import { useStores } from '@/context/mobxProvider'
 import { forgetPasswordEmail, forgetPasswordPhone } from '@/services/api/user'
@@ -98,7 +98,7 @@ function ResetPwd({ onBack, onConfirm, sendType }: IProps, ref: any) {
     <div className="flex items-center flex-col justify-center mt-[100px]">
       {step !== 'FOUR' && (
         <div className="mb-8 cursor-pointer" onClick={onBack}>
-          <img src={PLATFORM_LOGO} alt="logo" className="h-[68px] w-[242px]" />
+          <PlatformLogo placement="auth" />
         </div>
       )}
       <div className="bg-white rounded-lg w-[490px] min-h-[200px] flex flex-col">

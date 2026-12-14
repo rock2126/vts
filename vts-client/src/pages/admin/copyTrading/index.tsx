@@ -1,6 +1,6 @@
 import './style.less'
 
-import { FormattedMessage, history, useIntl } from '@umijs/max'
+import { FormattedMessage, history } from '@umijs/max'
 import classNames from 'classnames'
 import _ from 'lodash'
 import { useEffect, useMemo, useState } from 'react'
@@ -16,10 +16,7 @@ import Take from './comp/Take'
 
 // 跟单管理
 export default function copyTrading() {
-  const intl = useIntl()
   const updateFollowStatus = useUpdateSocialStatus()
-  const isZhTw = intl.locale === 'zh-TW'
-  const isZh = intl.locale.startsWith('zh')
 
   // tab持久化
   const hash = history.location.hash?.replace(/^#/, '')
@@ -146,23 +143,14 @@ export default function copyTrading() {
             <div className="flex flex-col gap-1 min-w-0">
               <div className="flex items-center gap-2">
                 <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[rgba(186,246,64,0.14)] border border-[rgba(186,246,64,0.32)] text-[#baf640] text-[11px] font-semibold tracking-wide">
-                  {isZhTw ? '百日激勵計劃' : isZh ? '百日激励计划' : 'PARTNER PROGRAM'}
+                  <FormattedMessage id="copy.program" />
                 </span>
               </div>
               <div className="text-white text-[15px] md:text-[18px] font-bold leading-snug tracking-tight truncate">
-                {isZhTw ? (
-                  <>
-                    代理人100日，百萬富翁計劃，最高獲得 <span className="text-[#baf640] font-extrabold">20,000U</span> 獎勵
-                  </>
-                ) : isZh ? (
-                  <>
-                    代理人100日，百万富翁计划，最高获得 <span className="text-[#baf640] font-extrabold">20,000U</span> 奖励
-                  </>
-                ) : (
-                  <>
-                    100-Day Partner Program — Earn up to <span className="text-[#baf640] font-extrabold">20,000 USDT</span> in Rewards
-                  </>
-                )}
+                <FormattedMessage
+                  id="copy.reward"
+                  values={{ amount: <span className="text-[#baf640] font-extrabold">20,000 USDT</span> }}
+                />
               </div>
             </div>
           </div>

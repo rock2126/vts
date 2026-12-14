@@ -40,28 +40,10 @@ function resolveNumeric(num: number | null | undefined, display: string | null |
  * Formats an X-axis tick label dynamically based on the currently visible time span,
  * matching the prototype's adaptive year/month/day labels when zooming or panning.
  */
-function formatAdaptiveAxisLabel(timestamp: number, spanDays: number, offsetMinutes: number, isZh: boolean): string {
+function formatAdaptiveAxisLabel(timestamp: number, spanDays: number, offsetMinutes: number, monthFormat: Intl.DateTimeFormat): string {
   const { year, month, day } = formatWithOffset(timestamp, offsetMinutes)
-  const monthNamesEn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-
-  if (spanDays >= 450) {
-    if (month === 1) {
-      return String(year)
-    }
-    if (month === 7) {
-      return isZh ? '7月' : 'Jul'
-    }
-    return isZh ? `${month}月` : monthNamesEn[month - 1]
-  }
-  if (spanDays >= 75) {
-    if (month === 1) {
-      return String(year)
-    }
-    return isZh ? `${month}月` : monthNamesEn[month - 1]
-  }
-  if (day <= 3) {
-    return isZh ? `${month}月` : monthNamesEn[month - 1]
-  }
+  if (spanDays >= 75 && month === 1) return String(year)
+  if (spanDays >= 75 || day <= 3) return monthFormat.format(Date.UTC(year, month - 1, 1))
   return String(day)
 }
 
@@ -230,7 +212,8 @@ export default function EventDetailModal({ open, event, offsetMinutes, onClose }
     const actualLabel = intl.formatMessage({ id: 'economicCalendar.detail.actual' })
     const forecastLabel = intl.formatMessage({ id: 'economicCalendar.detail.forecast' })
 
-    const xLabels = visibleHistory.map((pt) => formatAdaptiveAxisLabel(pt.timestamp, visibleSpanDays, offsetMinutes, isZh))
+    const monthFormat = new Intl.DateTimeFormat(intl.locale, { month: 'short', timeZone: 'UTC' })
+    const xLabels = visibleHistory.map((pt) => formatAdaptiveAxisLabel(pt.timestamp, visibleSpanDays, offsetMinutes, monthFormat))
     const actualSeries = visibleHistory.map((pt) => resolveNumeric(pt.actual, pt.displayActual))
     const forecastSeries = visibleHistory.map((pt) => resolveNumeric(pt.forecast, pt.displayForecast))
 
@@ -403,7 +386,7 @@ export default function EventDetailModal({ open, event, offsetMinutes, onClose }
             <span className="ec-detail-pipe">|</span>
             <span>{timeStr}</span>
           </div>
-          <button type="button" className="ec-detail-close" onClick={onClose} aria-label="Close">
+          <button type="button" className="ec-detail-close" onClick={onClose} aria-label={intl.formatMessage({ id: 'ui.close' })}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
               <path d="M18 6 6 18M6 6l12 12" strokeLinecap="round" />
             </svg>
@@ -477,7 +460,6 @@ export default function EventDetailModal({ open, event, offsetMinutes, onClose }
                   endPercent={rangeEnd}
                   minSpanPercent={minSliderSpan}
                   offsetMinutes={offsetMinutes}
-                  isZh={isZh}
                   isDark={theme.isDark}
                   onChange={(nextStart, nextEnd) => {
                     setRangeStart(nextStart)

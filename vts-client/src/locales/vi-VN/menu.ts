@@ -1,4 +1,5 @@
 export default {
+  'menu.depositProcess': 'Quy trình nạp tiền',
   'menu.myAccount': 'Tài khoản của tôi',
   'menu.deposit': 'Nạp tiền',
   'menu.withdrawal': 'Rút tiền',

@@ -334,7 +334,107 @@ const widgetEn = {
   rateChat: 'Rate this chat'
 }
 
-const widgetRows: Record<string, Partial<typeof widgetEn>> = {
+const widgetRows: Record<string, typeof widgetEn> = {
+  'id-ID': {
+    assistantTitle: "Asisten dukungan",
+    startedAt: "Obrolan dimulai pukul",
+    welcome: "Selamat datang! Ada yang bisa kami bantu?",
+    botName: "Bot",
+    endedNotice: "Obrolan berakhir. Riwayat disimpan, tetapi asisten tidak dapat mengaksesnya.",
+    startNewChat: "Mulai obrolan baru",
+    endChatTitle: "Akhiri obrolan",
+    endChatPrompt: "Akhiri obrolan ini?",
+    endChatDesc: "Kami menyimpan riwayat obrolan, tetapi asisten tidak dapat mengaksesnya.",
+    continueChat: "Lanjutkan obrolan",
+    rateTitle: "Bantu kami meningkatkan layanan",
+    ratePrompt: "Beri nilai obrolan ini",
+    nextPage: "Berikutnya",
+    solvedPrompt: "Apakah masalah Anda sudah teratasi?",
+    solvedYes: "Ya",
+    solvedNo: "Tidak",
+    solvedSoon: "Belum, tetapi saya yakin akan segera teratasi",
+    submit: "Kirim",
+    thanksTitle: "Terima kasih!",
+    thanksDesc: "Kami menghargai masukan Anda.",
+    returnChat: "Kembali ke obrolan",
+    minimize: "Minimalkan",
+    rateChat: "Nilai obrolan"
+  },
+  'ms-MY': {
+    assistantTitle: "Pembantu khidmat pelanggan",
+    startedAt: "Sembang bermula pada",
+    welcome: "Selamat datang! Bagaimana kami boleh membantu anda?",
+    botName: "Bot",
+    endedNotice: "Sembang tamat. Sejarah sembang disimpan tetapi pembantu tidak boleh mengaksesnya.",
+    startNewChat: "Mulakan sembang baharu",
+    endChatTitle: "Tamatkan sembang",
+    endChatPrompt: "Tamatkan sembang ini?",
+    endChatDesc: "Kami menyimpan sejarah sembang anda tetapi pembantu tidak boleh mengaksesnya.",
+    continueChat: "Teruskan sembang",
+    rateTitle: "Bantu kami menambah baik perkhidmatan",
+    ratePrompt: "Sila nilai sembang ini",
+    nextPage: "Seterusnya",
+    solvedPrompt: "Adakah masalah anda telah diselesaikan?",
+    solvedYes: "Ya",
+    solvedNo: "Tidak",
+    solvedSoon: "Belum, tetapi saya yakin ia akan diselesaikan tidak lama lagi",
+    submit: "Hantar",
+    thanksTitle: "Terima kasih!",
+    thanksDesc: "Kami menghargai maklum balas anda.",
+    returnChat: "Kembali ke sembang",
+    minimize: "Minimumkan",
+    rateChat: "Nilai sembang"
+  },
+  'vi-VN': {
+    assistantTitle: "Trợ lý hỗ trợ",
+    startedAt: "Cuộc trò chuyện bắt đầu lúc",
+    welcome: "Xin chào! Chúng tôi có thể giúp gì cho bạn?",
+    botName: "Trợ lý ảo",
+    endedNotice: "Cuộc trò chuyện đã kết thúc. Lịch sử được lưu nhưng trợ lý không thể truy cập.",
+    startNewChat: "Bắt đầu cuộc trò chuyện mới",
+    endChatTitle: "Kết thúc trò chuyện",
+    endChatPrompt: "Bạn muốn kết thúc trò chuyện?",
+    endChatDesc: "Chúng tôi sẽ lưu lịch sử trò chuyện nhưng trợ lý không thể truy cập.",
+    continueChat: "Tiếp tục trò chuyện",
+    rateTitle: "Giúp chúng tôi cải thiện",
+    ratePrompt: "Hãy đánh giá cuộc trò chuyện",
+    nextPage: "Tiếp theo",
+    solvedPrompt: "Vấn đề của bạn đã được giải quyết chưa?",
+    solvedYes: "Có",
+    solvedNo: "Không",
+    solvedSoon: "Chưa, nhưng tôi tin rằng vấn đề sẽ sớm được giải quyết",
+    submit: "Gửi",
+    thanksTitle: "Cảm ơn bạn!",
+    thanksDesc: "Chúng tôi rất trân trọng ý kiến của bạn.",
+    returnChat: "Quay lại trò chuyện",
+    minimize: "Thu nhỏ",
+    rateChat: "Đánh giá cuộc trò chuyện"
+  },
+  'th-TH': {
+    assistantTitle: "ผู้ช่วยฝ่ายบริการ",
+    startedAt: "เริ่มแชทเมื่อ",
+    welcome: "ยินดีต้อนรับ มีอะไรให้เราช่วยไหม",
+    botName: "บอต",
+    endedNotice: "แชทสิ้นสุดแล้ว เราเก็บประวัติแชทไว้แต่ผู้ช่วยไม่สามารถเข้าถึงได้",
+    startNewChat: "เริ่มแชทใหม่",
+    endChatTitle: "จบแชท",
+    endChatPrompt: "ต้องการจบแชทหรือไม่",
+    endChatDesc: "เราจะเก็บประวัติแชทของคุณไว้ แต่ผู้ช่วยไม่สามารถเข้าถึงได้",
+    continueChat: "แชทต่อ",
+    rateTitle: "ช่วยเราปรับปรุงบริการ",
+    ratePrompt: "โปรดให้คะแนนการแชท",
+    nextPage: "ถัดไป",
+    solvedPrompt: "ปัญหาของคุณได้รับการแก้ไขแล้วหรือยัง",
+    solvedYes: "ใช่",
+    solvedNo: "ไม่",
+    solvedSoon: "ยัง แต่มั่นใจว่าจะได้รับการแก้ไขในเร็ว ๆ นี้",
+    submit: "ส่ง",
+    thanksTitle: "ขอบคุณ!",
+    thanksDesc: "ขอบคุณสำหรับความคิดเห็นของคุณ",
+    returnChat: "กลับไปที่แชท",
+    minimize: "ย่อหน้าต่าง",
+    rateChat: "ให้คะแนนแชท"
+  },
   'zh-CN': {
     assistantTitle: '在线助手',
     startedAt: '聊天开始于',
@@ -414,4 +514,107 @@ const widgetRows: Record<string, Partial<typeof widgetEn>> = {
 
 export function widgetLabels(locale: string): typeof widgetEn {
   return { ...widgetEn, ...(widgetRows[locale] || {}) }
+}
+
+const voiceRows: Record<string, Record<'record' | 'waiting' | 'finish' | 'cancel' | 'unsupported' | 'tooLarge' | 'interrupted' | 'empty' | 'denied' | 'unavailable', string>> = {
+  'en-US': {
+    record: "Record voice",
+    waiting: "Waiting for microphone…",
+    finish: "Finish recording",
+    cancel: "Cancel",
+    unsupported: "Recording requires a supported browser on HTTPS or localhost. You can also attach an audio file.",
+    tooLarge: "Recording exceeds 5 MB. Please record a shorter message.",
+    interrupted: "Recording interrupted. Please try again.",
+    empty: "Empty recording. Please try again.",
+    denied: "Allow microphone access to record.",
+    unavailable: "Check your microphone and try again."
+  },
+  'zh-CN': {
+    record: "录音",
+    waiting: "等待麦克风…",
+    finish: "结束录音",
+    cancel: "取消",
+    unsupported: "请使用支持录音的浏览器通过 HTTPS 或本机地址打开，也可选择音频文件。",
+    tooLarge: "录音超过 5 MB，请缩短后重录。",
+    interrupted: "录音中断，请重试。",
+    empty: "未录到声音，请重试。",
+    denied: "请允许使用麦克风后再录音。",
+    unavailable: "麦克风不可用，请检查设备。"
+  },
+  'zh-TW': {
+    record: "錄音",
+    waiting: "等待麥克風…",
+    finish: "結束錄音",
+    cancel: "取消",
+    unsupported: "請使用支援錄音的瀏覽器透過 HTTPS 或本機位址開啟，也可選擇音訊檔案。",
+    tooLarge: "錄音超過 5 MB，請縮短後重錄。",
+    interrupted: "錄音中斷，請重試。",
+    empty: "未錄到聲音，請重試。",
+    denied: "請允許使用麥克風後再錄音。",
+    unavailable: "麥克風無法使用，請檢查裝置。"
+  },
+  'ja-JP': {
+    record: "録音",
+    waiting: "マイクを待っています…",
+    finish: "録音終了",
+    cancel: "キャンセル",
+    unsupported: "録音には対応ブラウザーで HTTPS または localhost を使用してください。音声ファイルも添付できます。",
+    tooLarge: "録音が5 MBを超えました。短く録り直してください。",
+    interrupted: "録音が中断されました。もう一度お試しください。",
+    empty: "音声が録音されませんでした。もう一度お試しください。",
+    denied: "マイクの使用を許可してください。",
+    unavailable: "マイクを確認してもう一度お試しください。"
+  },
+  'id-ID': {
+    record: "Rekam suara",
+    waiting: "Menunggu mikrofon…",
+    finish: "Selesai merekam",
+    cancel: "Batal",
+    unsupported: "Gunakan browser yang mendukung perekaman melalui HTTPS atau localhost. Anda juga dapat melampirkan file audio.",
+    tooLarge: "Rekaman melebihi 5 MB. Rekam pesan yang lebih pendek.",
+    interrupted: "Rekaman terputus. Coba lagi.",
+    empty: "Suara tidak terekam. Coba lagi.",
+    denied: "Izinkan akses mikrofon untuk merekam.",
+    unavailable: "Periksa mikrofon dan coba lagi."
+  },
+  'ms-MY': {
+    record: "Rakam suara",
+    waiting: "Menunggu mikrofon…",
+    finish: "Tamatkan rakaman",
+    cancel: "Batal",
+    unsupported: "Gunakan pelayar yang menyokong rakaman melalui HTTPS atau localhost. Anda juga boleh melampirkan fail audio.",
+    tooLarge: "Rakaman melebihi 5 MB. Rakam mesej yang lebih pendek.",
+    interrupted: "Rakaman terganggu. Cuba lagi.",
+    empty: "Tiada suara dirakam. Cuba lagi.",
+    denied: "Benarkan akses mikrofon untuk merakam.",
+    unavailable: "Semak mikrofon dan cuba lagi."
+  },
+  'vi-VN': {
+    record: "Ghi âm",
+    waiting: "Đang chờ micrô…",
+    finish: "Kết thúc ghi âm",
+    cancel: "Hủy",
+    unsupported: "Dùng trình duyệt hỗ trợ ghi âm qua HTTPS hoặc localhost. Bạn cũng có thể đính kèm tệp âm thanh.",
+    tooLarge: "Bản ghi vượt quá 5 MB. Vui lòng ghi lại ngắn hơn.",
+    interrupted: "Ghi âm bị gián đoạn. Hãy thử lại.",
+    empty: "Không ghi được âm thanh. Hãy thử lại.",
+    denied: "Cho phép truy cập micrô để ghi âm.",
+    unavailable: "Kiểm tra micrô và thử lại."
+  },
+  'th-TH': {
+    record: "บันทึกเสียง",
+    waiting: "กำลังรอไมโครโฟน…",
+    finish: "หยุดบันทึก",
+    cancel: "ยกเลิก",
+    unsupported: "ใช้เบราว์เซอร์ที่รองรับการบันทึกผ่าน HTTPS หรือ localhost หรือแนบไฟล์เสียงแทน",
+    tooLarge: "ไฟล์เสียงเกิน 5 MB โปรดบันทึกใหม่ให้สั้นลง",
+    interrupted: "การบันทึกถูกขัดจังหวะ โปรดลองอีกครั้ง",
+    empty: "ไม่มีเสียงที่บันทึกได้ โปรดลองอีกครั้ง",
+    denied: "อนุญาตให้ใช้ไมโครโฟนเพื่อบันทึกเสียง",
+    unavailable: "ตรวจสอบไมโครโฟนแล้วลองอีกครั้ง"
+  },
+}
+
+export function voiceLabels(locale: string) {
+  return voiceRows[locale] || voiceRows['en-US']
 }

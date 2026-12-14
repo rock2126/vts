@@ -1,3 +1,5 @@
+import { FormattedMessage } from '@umijs/max'
+
 export type WebviewComponentProps = {
   onSuccess?: (params?: any) => void
   onDisabledChange?: (disabled: boolean) => void
@@ -8,5 +10,9 @@ export type WebviewComponentRef = {
 }
 
 export default function WebviewPage() {
-  return <div>WebviewPage</div>
+  return (
+    <div>
+      <FormattedMessage id="menu.withdrawal" />
+    </div>
+  )
 }

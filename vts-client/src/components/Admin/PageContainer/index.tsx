@@ -1,8 +1,9 @@
 import { PageContainerProps } from '@ant-design/pro-components'
-import { history, useModel, useSelectedRoutes } from '@umijs/max'
+import { history, useIntl, useModel, useSelectedRoutes } from '@umijs/max'
 import { TabBarExtraContent } from 'rc-tabs/lib/interface'
 import { useEffect, useState } from 'react'
 
+import { SUPPORTED_LANGUAGES } from '@/constants/enum'
 import { useEnv } from '@/context/envProvider'
 import { cn } from '@/utils/cn'
 import { push } from '@/utils/navigator'
@@ -51,6 +52,7 @@ export default function PageContainer({
   onChangeTab,
   headerWrapperStyle
 }: IProps & PageContainerProps) {
+  const intl = useIntl()
   const { setPageBgColor } = useModel('global')
   const { isMobileOrIpad, isMobile } = useEnv()
   const routes = useSelectedRoutes()
@@ -71,7 +73,7 @@ export default function PageContainer({
     .at(-1)
     ?.pathname?.split('/')
     .filter((v) => v)
-    .filter((item) => !['zh-TW', 'zh-CN', 'en-US', 'vi-VN', 'id-ID', 'th-TH', 'ms-MY'].includes(item))
+    .filter((item) => !SUPPORTED_LANGUAGES.includes(item))
 
   const backPath = lastRoute
     ?.filter((v) => v)
@@ -147,7 +149,7 @@ export default function PageContainer({
           <div className="flex items-center relative -left-2 xl:w-1300 w-1120 mx-0 md:mx-4">
             <button
               type="button"
-              aria-label="Back"
+              aria-label={intl.formatMessage({ id: 'common.back' })}
               className="w-9 h-9 rounded-full border-0 bg-transparent hover:bg-[#f1f5f9] dark:hover:bg-[#262c33] text-[#111827] dark:text-[#f8fafc] flex items-center justify-center cursor-pointer transition-colors shrink-0"
               onClick={() => {
                 push(backUrl || `/${backPath}`)

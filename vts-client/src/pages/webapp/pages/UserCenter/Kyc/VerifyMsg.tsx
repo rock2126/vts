@@ -1,3 +1,4 @@
+import { countryName } from '@/utils/countryName'
 import Button from '@/components/Base/Button'
 import Iconfont from '@/components/Base/Iconfont'
 import { useEnv } from '@/context/envProvider'
@@ -165,7 +166,7 @@ export default function VerifyMsg() {
           <View className={cn('flex flex-col mt-3 gap-[11px]')}>
             <TextField
               ref={areacodeRef}
-              value={areaCodeItem ? `(${areaCodeItem.areaCode}) ${locale === 'zh-TW' ? areaCodeItem?.nameCn : areaCodeItem?.nameEn}` : ''}
+              value={areaCodeItem ? `(${areaCodeItem.areaCode}) ${countryName(areaCodeItem, locale)}` : ''}
               onFocus={handlerAreaCodeFocus}
               onChange={(val) => {
                 if (val) selectCountryModalRef.current?.show()

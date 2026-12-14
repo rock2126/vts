@@ -1,3 +1,4 @@
+import { useIntl } from '@umijs/max'
 import React from 'react'
 
 interface ImpactBarsProps {
@@ -13,6 +14,7 @@ interface ImpactBarsProps {
  * - Level 3 (High):   3 red bars
  */
 export default function ImpactBars({ impact = 1, dimmed = false, size = 'sm' }: ImpactBarsProps) {
+  const intl = useIntl()
   const level = Math.max(1, Math.min(3, impact || 1))
   const isHigh = level === 3
   const activeColor = isHigh ? '#C94141' : '#F4BE2A'
@@ -23,7 +25,11 @@ export default function ImpactBars({ impact = 1, dimmed = false, size = 'sm' }: 
   const gap = size === 'md' ? 3 : 2.5
 
   return (
-    <span className="inline-flex items-center align-middle" style={{ gap, opacity: dimmed ? 0.42 : 1 }} aria-label={`impact-${level}`}>
+    <span
+      className="inline-flex items-center align-middle"
+      style={{ gap, opacity: dimmed ? 0.42 : 1 }}
+      aria-label={intl.formatMessage({ id: `economicCalendar.impact.${['low', 'medium', 'high'][level - 1]}` })}
+    >
       {[1, 2, 3].map((idx) => (
         <span
           key={idx}

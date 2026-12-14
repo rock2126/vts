@@ -114,7 +114,7 @@ const _Section: ForwardRefRenderFunction<TypeSection, Props> = (
     })
 
     if ((!email && (!phone || !areaCode)) || !code || !password) {
-      message.info('error')
+      message.info(t('common.opFailed'))
       loadingRef.current?.close()
       return
     }

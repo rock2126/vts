@@ -1,3 +1,4 @@
+import { countryName } from '@/utils/countryName'
 import Iconfont from '@/components/Base/Iconfont'
 import { DEFAULT_AREA_CODE } from '@/constants'
 import { useTheme } from '@/context/themeProvider'
@@ -156,7 +157,7 @@ const Messages = forwardRef(
       <View className={cn('flex flex-col mt-1 gap-[11px]')}>
         <TextField
           ref={areacodeRef}
-          value={areaCodeItem ? `(${areaCodeItem.areaCode}) ${locale === 'zh-TW' ? areaCodeItem?.nameCn : areaCodeItem?.nameEn}` : ''}
+          value={areaCodeItem ? `(${areaCodeItem.areaCode}) ${countryName(areaCodeItem, locale)}` : ''}
           onFocus={handlerAreaCodeFocus}
           onChange={(val) => {
             if (val) selectCountryModalRef.current?.show()

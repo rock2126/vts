@@ -11,12 +11,12 @@ type FileType = Parameters<GetProp<UploadProps, 'beforeUpload'>>[0]
 const beforeUpload = (file: FileType) => {
   const isAllowedImage = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'].includes(file.type)
   if (!isAllowedImage) {
-    message.error('仅支持上传 JPG/PNG/WEBP 格式图片')
+    message.error(getIntl().formatMessage({ id: 'copy.imageFormat' }))
     return Upload.LIST_IGNORE
   }
   const isLt10M = file.size / 1024 / 1024 < 10
   if (!isLt10M) {
-    message.error('图片大小不能超过 10MB')
+    message.error(getIntl().formatMessage({ id: 'copy.imageSize' }, { size: 10 }))
     return Upload.LIST_IGNORE
   }
   return true
@@ -118,7 +118,7 @@ export default ({ onChange, maxCount = 3 }: { onChange: (p: UploadFile[]) => voi
               )}
               <button
                 type="button"
-                aria-label="remove"
+                aria-label={getIntl().formatMessage({ id: 'common.shanchu' })}
                 onClick={() => handleRemove(file.uid)}
                 className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full border-0 bg-black/65 hover:bg-black/85 text-white flex items-center justify-center cursor-pointer text-xs leading-none"
               >

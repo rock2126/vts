@@ -126,10 +126,12 @@ export const getBrowerLng = () => {
   const browerLng = navigator.language?.toLocaleLowerCase()
 
   let locationLng = 'en-US'
-  if (['zh-tw', 'zh-hk'].includes(browerLng)) {
+  if (['zh-tw', 'zh-hk', 'zh-mo'].includes(browerLng) || browerLng.startsWith('zh-hant')) {
     locationLng = 'zh-TW'
-  } else if (['zh-cn', 'zh-sg', 'zh'].includes(browerLng)) {
+  } else if (browerLng === 'zh' || browerLng.startsWith('zh-')) {
     locationLng = 'zh-CN'
+  } else if (browerLng === 'ja' || browerLng.startsWith('ja-')) {
+    locationLng = 'ja-JP'
   } else if (browerLng === 'vi' || browerLng.startsWith('vi-')) {
     locationLng = 'vi-VN'
   } else if (browerLng === 'id' || browerLng.startsWith('id-')) {

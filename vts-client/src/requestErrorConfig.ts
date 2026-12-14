@@ -1,4 +1,4 @@
-﻿import { RequestConfig } from '@umijs/max'
+﻿import { getIntl, RequestConfig } from '@umijs/max'
 import { Base64 } from 'js-base64'
 
 import { STORAGE_GET_TOKEN, STORAGE_GET_USER_INFO } from '@/utils/storage'
@@ -86,23 +86,23 @@ export const errorConfig: RequestConfig = {
         let statusText
         switch (status) {
           case 400:
-            statusText = 'Bad Request'
+            statusText = getIntl().formatMessage({ id: 'ui.invalidRequest' })
             break
           case 401:
             // 重新去登录
             onLogout(true)
             break
           case 413:
-            statusText = 'Payload Too Large'
+            statusText = getIntl().formatMessage({ id: 'ui.tooLarge' })
             break
           case 500:
-            statusText = 'Internal Server Error'
+            statusText = getIntl().formatMessage({ id: 'ui.serverError' })
             break
           case 502:
-            statusText = 'Bad Gateway'
+            statusText = getIntl().formatMessage({ id: 'ui.gateway' })
             break
           case 504:
-            statusText = 'Gateway Timeout'
+            statusText = getIntl().formatMessage({ id: 'ui.timeout' })
             break
         }
         statusText = errorMessage || statusText
@@ -113,9 +113,9 @@ export const errorConfig: RequestConfig = {
         // 请求已经成功发起，但没有收到响应
         // \`error.request\` 在浏览器中是 XMLHttpRequest 的实例，
         // 而在node.js中是 http.ClientRequest 的实例
-        message.info('None response! Please retry.')
+        message.info(getIntl().formatMessage({ id: 'ui.retry' }))
       } else if (error.message?.startsWith('timeout')) {
-        message.info('Request Timeout')
+        message.info(getIntl().formatMessage({ id: 'ui.timeout' }))
       } else {
         // 发送请求时出了点问题
         // message.info('Request error, please retry.')

@@ -13,12 +13,12 @@ type FileType = Parameters<GetProp<UploadProps, 'beforeUpload'>>[0]
 const beforeUpload = (file: FileType) => {
   const isAllowedImage = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'].includes(file.type)
   if (!isAllowedImage) {
-    message.error('仅支持上传 JPG/PNG/WEBP 格式图片')
+    message.error(getIntl().formatMessage({ id: 'copy.imageFormat' }))
     return Upload.LIST_IGNORE
   }
   const isLt2M = file.size / 1024 / 1024 < 2
   if (!isLt2M) {
-    message.error('图片大小不能超过 2MB')
+    message.error(getIntl().formatMessage({ id: 'copy.imageSize' }, { size: 2 }))
     return Upload.LIST_IGNORE
   }
   return true

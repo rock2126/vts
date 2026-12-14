@@ -103,7 +103,20 @@ public class ConversationService {
 
     @Transactional(isolation = Isolation.REPEATABLE_READ)
     public Session open(Actor actor, String locale) {
-        return create(actor, null, language(locale));
+        String requested = language(locale);
+        Session session = create(actor, null, requested);
+        if (locale == null || locale.isBlank() || requested.equals(session.language())) return session;
+
+        // Keep the conversation, assignment and optimistic version when switching UI language.
+        db.update(
+                "UPDATE im_session SET language=? WHERE tenant=? AND brand=? AND id=?"
+                        + " AND customer=? AND kind='SUPPORT' AND active_key IS NOT NULL",
+                requested,
+                actor.tenant(),
+                actor.brand(),
+                session.id(),
+                actor.id());
+        return load(actor.tenant(), session.id(), true);
     }
 
     @Transactional(isolation = Isolation.REPEATABLE_READ)
@@ -289,9 +302,16 @@ AND (updated_at<? OR (updated_at=? AND id<?)) ORDER BY updated_at DESC,id DESC L
                 "system",
                 "SYSTEM",
                 id(),
-                s.language().startsWith("zh")
-                        ? "AI 暂时无法回答，请稍后再发一次，或点击「转人工」。"
-                        : "AI is temporarily unavailable. Please try again or request a person.");
+                switch (s.language()) {
+                    case "zh-CN", "zh" -> "AI 暂时无法回答，请稍后再发一次，或点击「转人工」。";
+                    case "zh-TW" -> "AI 暫時無法回答，請稍後再試或轉接人工客服。";
+                    case "ja-JP" -> "現在AIは応答できません。後でもう一度試すか、担当者にお問い合わせください。";
+                    case "id-ID" -> "AI sedang tidak tersedia. Coba lagi nanti atau hubungi agen.";
+                    case "ms-MY" -> "AI tidak tersedia buat masa ini. Cuba lagi atau hubungi ejen.";
+                    case "th-TH" -> "AI ไม่พร้อมตอบในขณะนี้ โปรดลองอีกครั้งหรือติดต่อเจ้าหน้าที่";
+                    case "vi-VN" -> "AI tạm thời không thể trả lời. Hãy thử lại hoặc liên hệ nhân viên.";
+                    default -> "AI is temporarily unavailable. Please try again or request a person.";
+                });
     }
 
     void checkRead(Actor actor, Session s) {
@@ -495,10 +515,16 @@ ORDER BY m.seq LIMIT 100
                         "ai",
                         "AI",
                         "attachment_" + m.seq(),
-                        s.language().startsWith("zh")
-                                ? "已收到附件，请用文字说明需要我帮您解决什么问题。"
-                                : "Attachment received. What would you like help with? Please"
-                                      + " describe it in a message.");
+                        switch (s.language()) {
+                            case "zh-CN", "zh" -> "已收到附件，请用文字说明需要我帮您解决什么问题。";
+                            case "zh-TW" -> "已收到附件，請用文字說明您需要什麼協助。";
+                            case "ja-JP" -> "添付ファイルを受け取りました。ご用件を文章でお知らせください。";
+                            case "id-ID" -> "Lampiran diterima. Jelaskan bantuan yang Anda perlukan melalui pesan.";
+                            case "ms-MY" -> "Lampiran diterima. Nyatakan bantuan yang anda perlukan dalam mesej.";
+                            case "th-TH" -> "ได้รับไฟล์แนบแล้ว โปรดพิมพ์ข้อความอธิบายสิ่งที่ต้องการให้ช่วย";
+                            case "vi-VN" -> "Đã nhận tệp đính kèm. Hãy nhắn tin mô tả vấn đề bạn cần hỗ trợ.";
+                            default -> "Attachment received. What would you like help with? Please describe it in a message.";
+                        });
             } else if (aiEnabled(actor.tenant(), s.brand())) {
                 var exact = knowledge.exact(actor.tenant(), s.brand(), s.language(), body);
                 if (exact.isPresent()) {

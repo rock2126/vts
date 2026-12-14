@@ -1,11 +1,38 @@
 import { exports } from "cloudflare:workers";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import { deduplicateRankedArticles } from "../src/adapters/news.ts";
+import { normalizeLangKey, signalCopy } from "../src/lib/locale.ts";
+import { deduplicateRankedArticles, mapTvLang } from "../src/adapters/news.ts";
 import { parseAiEnrichmentJson } from "../src/lib/aiEnricher.ts";
 import { fromBase64Url, stripHtml, toBase64Url } from "../src/lib/http.ts";
 import { analyzeFinancialText } from "../src/lib/nlp.ts";
 
 describe("vts-insights-worker", () => {
+	it("keeps all client languages distinct and preserves price placeholders", () => {
+		const locales = ["en-US", "zh-CN", "zh-TW", "vi-VN", "ja-JP", "id-ID", "th-TH", "ms-MY"];
+		expect(locales.map(normalizeLangKey)).toEqual(locales);
+		expect(locales.map(mapTvLang)).toEqual([
+			"en",
+			"zh-Hans",
+			"zh-Hant",
+			"vi",
+			"ja",
+			"id",
+			"th",
+			"ms",
+		]);
+		for (const locale of locales) {
+			const copy = signalCopy[normalizeLangKey(locale)];
+			for (const render of [
+				copy.above,
+				copy.below,
+				copy.alternativeUp,
+				copy.alternativeDown,
+			]) {
+				expect(render("1.2300", "1.2310", "1.2320")).toMatch(/1\.2300.*1\.2310.*1\.2320/);
+			}
+		}
+		expect(normalizeLangKey("invalid_language")).toBe("en-US");
+	});
 	afterEach(() => {
 		vi.restoreAllMocks();
 	});

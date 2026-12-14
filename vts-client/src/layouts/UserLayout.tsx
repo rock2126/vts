@@ -53,10 +53,11 @@ export default function UserLayout() {
           </div> */}
           <div className="text-center text-xs mb-2 text-gray-380">
             <FormattedMessage id="mt.fengxianjinggao" />
-            :Digital asset trading is an emerging industry with bright prospects, but it also co
+            <span> · </span>
+            <FormattedMessage id="ui.risk" />
             <br />
             <span>
-              {ENV.name === 'VTS' ? 'CV' : ENV.name} © {new Date().getFullYear()} Cookie Preferences
+              {ENV.name === 'VTS' ? 'CV' : ENV.name} © {new Date().getFullYear()} <FormattedMessage id="ui.cookies" />
             </span>
           </div>
         </div>
