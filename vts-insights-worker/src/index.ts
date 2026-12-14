@@ -23,7 +23,7 @@ import {
 	parsePositiveInt,
 	verifyBearerOrHeaderToken,
 } from "./lib/http.ts";
-import type { AdapterResult, SourceProvenance } from "./types.ts";
+import type { AdapterResult, SourceProvenance, SourceTier } from "./types.ts";
 
 const D1_FRESHNESS_MS = 10 * 60 * 1000; // 10 minutes before live refresh
 
@@ -420,6 +420,8 @@ export default {
 				const toTs = toTsRaw ? Number(toTsRaw) : undefined;
 				const liveOnly = url.searchParams.get("live") === "1";
 				const hasHistoryFilter = Boolean(keyword || sentiment || tier || fromTs || toTs);
+				const liveTier: SourceTier | undefined =
+					tier === "official" || tier === "wire" || tier === "market" ? tier : undefined;
 				const ttl = parsePositiveInt(env.CACHE_TTL_NEWS_SECONDS, 60, 10, 3600);
 
 				return await withEdgeCache(request, ctx, ttl, requestId, async () => {
@@ -449,7 +451,7 @@ export default {
 						}
 					}
 
-					const live = await aggregateNewsList(lang, timeoutMs);
+					const live = await aggregateNewsList(lang, timeoutMs, liveTier);
 					ctx.waitUntil(
 						upsertNewsArticles(env.DB, lang, live.data).catch((err) =>
 							logError("d1_news_write_failed", { error: String(err) }),

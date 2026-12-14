@@ -567,6 +567,7 @@ async function fetchFromRssSpec(
 export async function aggregateNewsList(
 	lang: string,
 	timeoutMs: number,
+	tier?: SourceTier,
 ): Promise<AdapterResult<NewsArticleItem[]>> {
 	const zh = isChineseLang(lang);
 	const tasks: Array<{
@@ -577,42 +578,49 @@ export async function aggregateNewsList(
 	}> = [];
 
 	if (zh) {
-		tasks.push(
-			{
-				adapter: "wallstreetcn",
-				tier: "wire",
-				trustRank: 92,
-				promise: fetchFromWallstreetCn(lang, timeoutMs),
-			},
-			{
-				adapter: "wallstreetcn-lives",
-				tier: "wire",
-				trustRank: 88,
-				promise: fetchFromWallstreetCnLives(lang, timeoutMs),
-			},
-			{
+		if (!tier || tier === "wire") {
+			tasks.push(
+				{
+					adapter: "wallstreetcn",
+					tier: "wire",
+					trustRank: 92,
+					promise: fetchFromWallstreetCn(lang, timeoutMs),
+				},
+				{
+					adapter: "wallstreetcn-lives",
+					tier: "wire",
+					trustRank: 88,
+					promise: fetchFromWallstreetCnLives(lang, timeoutMs),
+				},
+				{
+					adapter: "tradingview-news",
+					tier: "wire",
+					trustRank: 90,
+					promise: fetchFromTradingViewNews(lang, timeoutMs),
+				},
+			);
+		}
+		if (!tier || tier === "official") {
+			for (const spec of OFFICIAL_FEEDS) {
+				tasks.push({
+					adapter: spec.adapter,
+					tier: spec.tier,
+					trustRank: spec.trustRank,
+					promise: fetchFromRssSpec(spec, lang, timeoutMs),
+				});
+			}
+		}
+	} else {
+		if (!tier || tier === "wire") {
+			tasks.push({
 				adapter: "tradingview-news",
 				tier: "wire",
 				trustRank: 90,
 				promise: fetchFromTradingViewNews(lang, timeoutMs),
-			},
-		);
-		for (const spec of OFFICIAL_FEEDS) {
-			tasks.push({
-				adapter: spec.adapter,
-				tier: spec.tier,
-				trustRank: spec.trustRank,
-				promise: fetchFromRssSpec(spec, lang, timeoutMs),
 			});
 		}
-	} else {
-		tasks.push({
-			adapter: "tradingview-news",
-			tier: "wire",
-			trustRank: 90,
-			promise: fetchFromTradingViewNews(lang, timeoutMs),
-		});
-		for (const spec of ALL_RSS_SPECS) {
+		const feeds = tier ? ALL_RSS_SPECS.filter((spec) => spec.tier === tier) : ALL_RSS_SPECS;
+		for (const spec of feeds) {
 			tasks.push({
 				adapter: spec.adapter,
 				tier: spec.tier,
