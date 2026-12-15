@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../core/network/vts_api_client.dart';
-import 'chart_page.dart';
 import 'instrument_page.dart';
 import 'market_repository.dart';
 import 'quote_stream.dart';
@@ -45,7 +44,9 @@ class _MarketsPageState extends State<MarketsPage> {
   Future<void> _connect(List<Map<String, dynamic>> symbols) async {
     final websocketUrl = widget.api.websocketUrl;
     final token = widget.api.accessToken;
-    if (websocketUrl == null || token == null || widget.api.accessToken == null) {
+    if (websocketUrl == null ||
+        token == null ||
+        widget.api.accessToken == null) {
       return;
     }
     final stream = QuoteStream(

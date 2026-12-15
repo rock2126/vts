@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../core/auth/session_store.dart';
 import '../../core/network/vts_api_client.dart';
+import '../../core/notifications/push_notification_service.dart';
 import 'assets_page.dart';
 import '../insights/insights_page.dart';
 import '../insights/insights_repository.dart';
@@ -14,16 +14,16 @@ class HomePage extends StatefulWidget {
   const HomePage(
       {required this.insights,
       required this.api,
-      required this.sessions,
       required this.userId,
       required this.onSignedOut,
+      required this.push,
       super.key});
 
   final InsightsRepository insights;
   final VtsApiClient api;
-  final SessionStore sessions;
   final String? userId;
-  final VoidCallback onSignedOut;
+  final Future<void> Function() onSignedOut;
+  final PushNotificationService push;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -66,12 +66,12 @@ class _HomePageState extends State<HomePage> {
             AssetsPage(api: widget.api, accountId: accountId),
             ProfilePage(
                 api: widget.api,
-                sessions: widget.sessions,
                 userId: widget.userId,
                 accountId: accountId,
                 onAccountSelected: (value) =>
                     setState(() => _selectedAccountId = value),
-                onSignedOut: widget.onSignedOut),
+                onSignedOut: widget.onSignedOut,
+                push: widget.push),
           ];
           return Scaffold(
             appBar: AppBar(title: const Text('VTS')),

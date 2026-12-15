@@ -77,7 +77,7 @@ class _AccountCreationPageState extends State<AccountCreationPage> {
                 }
                 if (snapshot.hasError) return Text('加载账户组失败：${snapshot.error}');
                 return DropdownButtonFormField<String>(
-                    initialValue: _group,
+                    value: _group,
                     decoration: const InputDecoration(labelText: '账户组'),
                     items: (snapshot.data ?? const [])
                         .map((row) => DropdownMenuItem(

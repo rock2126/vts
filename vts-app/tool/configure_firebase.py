@@ -32,7 +32,7 @@ if (root / 'android').exists():
         settings.write_text(text)
     text = app.read_text()
     if 'com.google.gms.google-services' not in text:
-        app.write_text(text.replace('plugins {', 'plugins {\n    id "com.google.gms.google-services"', 1))
+        app.write_text(text.replace('id "dev.flutter.flutter-gradle-plugin"', 'id "dev.flutter.flutter-gradle-plugin"\n    id "com.google.gms.google-services"', 1))
     shutil.copy2(source / 'google-services.json', root / 'android/app/google-services.json')
 
 if (root / 'ios').exists():

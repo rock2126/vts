@@ -37,4 +37,35 @@ flutter build apk --release --dart-define=VTS_ORIGIN=https://your-vts-host.examp
 flutter build ios --release --dart-define=VTS_ORIGIN=https://your-vts-host.example
 ```
 
-The current development environment does not contain the Flutter SDK, so those commands must be run on a Flutter-enabled CI runner or workstation before release.
+Flutter 3.24.5 is installed for validation. Full Xcode and Apple signing remain required for iOS builds.
+
+## Firebase configuration and release evidence
+
+Firebase project `vts-trading` has registered Android (`com.vts.vts_app`) and iOS
+(`com.vts.vtsApp`) applications. FCM HTTP v1 is enabled. Downloaded client files
+are kept in the ignored `config/firebase/` directory. After `flutter create`, run
+`python3 tool/configure_firebase.py` to validate the project/application IDs,
+configure the Android Google Services plugin, and bundle the iOS plist.
+
+CI restores these files from repository secrets `VTS_FIREBASE_ANDROID_BASE64`
+and `VTS_FIREBASE_IOS_BASE64`; missing configuration fails the job. Run
+`python3 tool/configure_platforms.py` to install Android permissions/deep links.
+
+GitHub run 49264154718 did not start either job because GitHub reported failed
+account payments or a spending-limit restriction. It provides no analyzer,
+test, or build evidence. Hosted CI requires resolving that billing restriction.
+
+The Firebase console has no development or production APNs keys/certificates.
+iOS delivery still requires Apple Developer APNs credentials, matching Push
+Notifications entitlement and signing, and a device delivery test. The app registers FCM
+tokens on login and session restoration, listens for rotation and unbinds on
+logout. The profile page shows registration status and supports retry. API
+requests use the H5 tenant default (`VTS_TENANT_ID`, default `000000`). Email
+and phone registration use `VTS_REGISTER_CODE` (default `STANDARD`).
+Server-side FCM delivery still requires authorization and end-to-end testing.
+See [validation evidence](../docs/flutter-release-validation.md). The CI builds debug Android and unsigned debug iOS targets;
+passing them does not establish release signing or store readiness.
+
+Validation worktree uses Flutter 3.24.5 / Dart 3.5.4 in isolation from the main
+checkout, which is also being used by Flutter 3.47. Do not share `.dart_tool/`
+or `build/` between those SDK versions.

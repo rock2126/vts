@@ -25,6 +25,8 @@ class VtsApiClient {
     'VTS_ORIGIN',
     defaultValue: 'https://client.vts.io',
   );
+  static const tenantId =
+      String.fromEnvironment('VTS_TENANT_ID', defaultValue: '000000');
   String locale = 'zh-CN';
   String? clientId;
   String? clientSecret;
@@ -32,8 +34,8 @@ class VtsApiClient {
   String? accessToken;
   String? tokenType;
 
-  Future<Map<String, dynamic>> postForm(
-      Uri uri, String clientId, String clientSecret) async {
+  Future<Map<String, dynamic>> postForm(Uri uri, Map<String, String> fields,
+      String clientId, String clientSecret) async {
     final credentials = base64Encode(utf8.encode('$clientId:$clientSecret'));
     try {
       final response = await _client
@@ -41,10 +43,11 @@ class VtsApiClient {
             uri,
             headers: {
               'Accept': 'application/json',
+              'Tenant-Id': tenantId,
               'Authorization': 'Basic $credentials',
               'Content-Type': 'application/x-www-form-urlencoded',
             },
-            body: uri.queryParameters,
+            body: fields,
           )
           .timeout(timeout);
       dynamic decoded;
@@ -79,6 +82,7 @@ class VtsApiClient {
         queryParameters: query?.map((key, value) => MapEntry(key, '$value')));
     final headers = <String, String>{
       'Accept': 'application/json',
+      'Tenant-Id': tenantId,
       'Content-Type': 'application/json',
       'Language': locale,
       if (clientId != null && clientSecret != null)
@@ -114,6 +118,7 @@ class VtsApiClient {
     final request = http.MultipartRequest('POST', uri)
       ..headers.addAll({
         'Accept': 'application/json',
+        'Tenant-Id': tenantId,
         'Language': locale,
         if (clientId != null && clientSecret != null)
           'Authorization':
@@ -150,6 +155,7 @@ class VtsApiClient {
     final uri = Uri.parse(origin).resolve(path);
     final headers = <String, String>{
       'Accept': 'application/json',
+      'Tenant-Id': tenantId,
       'Language': locale,
       if (clientId != null && clientSecret != null)
         'Authorization':
@@ -190,14 +196,16 @@ class VtsApiClient {
     bool authorized = true,
   }) async {
     final uri = Uri.parse(origin).resolve(path).replace(
-      queryParameters: Map<String, String>.fromEntries(
-        (query?.entries ?? const <MapEntry<String, dynamic>>[])
-            .where((entry) => entry.value != null && '${entry.value}'.isNotEmpty)
-            .map((entry) => MapEntry(entry.key, '${entry.value}')),
-      ),
-    );
+          queryParameters: Map<String, String>.fromEntries(
+            (query?.entries ?? const <MapEntry<String, dynamic>>[])
+                .where((entry) =>
+                    entry.value != null && '${entry.value}'.isNotEmpty)
+                .map((entry) => MapEntry(entry.key, '${entry.value}')),
+          ),
+        );
     final headers = <String, String>{
       'Accept': 'application/json',
+      'Tenant-Id': tenantId,
       'Language': locale,
       if (clientId != null && clientSecret != null)
         'Authorization':
