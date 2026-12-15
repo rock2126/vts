@@ -90,72 +90,54 @@
   <section id="architecture">
     <h2>二、总体架构图</h2>
     <div class="panel">
-      <div class="diagram">
-        <pre class="mermaid">flowchart TB
-  subgraph Clients[客户端与运营入口]
-    WEB["vts-client\n用户交易端"]
-    CRM["vts-crm-manager\nCRM/运营后台"]
-    AGENT["vts-agent-client\n代理商端"]
-    APP["vts-app\nFlutter iOS/Android"]
-    TV["vts-tradingview\nTradingView 前端"]
-  end
+      <h3>分层总览</h3>
+      <div class="diagram architecture-diagram"><pre class="mermaid">flowchart TB
+  CLIENTS["客户端与运营入口\nvts-client · vts-crm-manager · vts-agent-client · vts-app · TradingView"]
+  GATEWAY["接入层\nblade-gateway"]
+  PLATFORM["平台支撑\nblade-auth · blade-system · blade-resource · blade-message · blade-email"]
+  BUSINESS["交易业务层\ntrade-core · trade-crm · trade-payment · trade-social · trade-agent · trade-operation"]
+  REALTIME["实时与事件层\ntrade-market · trade-listener · trade-websocket"]
+  QUOTES["行情适配层\nBinance · MT5 · PrimeXM · OneZero"]
+  DATA["数据与基础设施\nMySQL · Redis · RabbitMQ · Nacos · MinIO · XXL-Job"]
 
-  subgraph Edge[接入与平台支撑]
-    GW["blade-gateway\nAPI Gateway"]
-    AUTH["blade-auth\nOAuth2/Token"]
-    SYSTEM["blade-system\n用户/角色/菜单/租户"]
-    RESOURCE["blade-resource\n文件/OSS/SMS"]
-    MSG["blade-message / blade-email\n站内信/邮件"]
-  end
+  CLIENTS --> GATEWAY
+  GATEWAY --> PLATFORM
+  GATEWAY --> BUSINESS
+  GATEWAY --> REALTIME
+  QUOTES --> REALTIME
+  REALTIME --> BUSINESS
+  BUSINESS --> DATA
+  REALTIME --> DATA
+  PLATFORM --> DATA
+  REALTIME --> CLIENTS</pre></div>
+    </div>
+    <div class="panel">
+      <h3>核心服务关系</h3>
+      <div class="diagram architecture-diagram"><pre class="mermaid">flowchart TB
+  CORE["trade-core\n账户 · 订单 · 持仓 · 保证金"]
+  CRM_S["trade-crm\n客户 · KYC · 银行卡"]
+  PAYMENT["trade-payment\n入金 · 出金 · 通道"]
+  SOCIAL["trade-social\n跟单 · 信号源"]
+  MARKET["trade-market\n报价 · 品种 · K线"]
+  LISTENER["trade-listener\n事件消费 · 风控缓存"]
+  WS["trade-websocket\nNetty · 订阅鉴权"]
+  ADAPTER["行情适配器\nBinance · MT5 · PrimeXM · OneZero"]
+  REDIS[("Redis\n行情快照 · 分布式锁")]
+  MYSQL[("MySQL\n业务持久化")]
+  MQ[("RabbitMQ\n异步事件 · 通知")]
 
-  subgraph Trade[交易业务服务]
-    CRM_S["trade-crm\n客户/KYC/银行卡"]
-    CORE["trade-core\n账户/订单/持仓/保证金"]
-    MARKET["trade-market\n行情/品种/K线"]
-    PAYMENT["trade-payment\n入金/出金/通道"]
-    SOCIAL["trade-social\n跟单/信号源"]
-    AGENT_S["trade-agent\n代理/佣金"]
-    OP["trade-operation\n报表/运营"]
-    LISTENER["trade-listener\n事件消费/持仓缓存"]
-    WS["trade-websocket\nNetty WS/订阅鉴权"]
-    ACTIVITY["trade-activity\n活动/首入"]
-  end
-
-  subgraph Quotes[行情适配层]
-    BINANCE["trade-quote-binance"]
-    MT5["trade-quote-mt5"]
-    PRIMEXM["trade-quote-primexm"]
-    ONEZERO["trade-quote-onezero"]
-  end
-
-  subgraph Infra[基础设施]
-    NACOS[(Nacos)]
-    MYSQL[(MySQL 8)]
-    REDIS[(Redis 7)]
-    MQ[(RabbitMQ)]
-    MINIO[(MinIO)]
-    XXL["XXL-Job"]
-  end
-
-  WEB & CRM & AGENT & APP & TV --> GW
-  GW --> AUTH
-  GW --> SYSTEM
-  GW --> CRM_S & CORE & MARKET & PAYMENT & SOCIAL & AGENT_S & OP
-  CORE <--> CRM_S
-  CORE <--> MARKET
-  CORE <--> PAYMENT
-  CORE <--> SOCIAL
-  CORE <--> LISTENER
+  CRM_S --> CORE
+  PAYMENT --> CORE
+  SOCIAL --> CORE
+  ADAPTER --> MARKET
+  MARKET --> REDIS
   MARKET --> WS
-  WS --> WEB & CRM & AGENT & APP
-  BINANCE & MT5 & PRIMEXM & ONEZERO --> MARKET
-  CORE & CRM_S & PAYMENT & SOCIAL & AGENT_S & OP & MARKET & LISTENER --> MYSQL
-  CORE & MARKET & LISTENER & WS --> REDIS
-  CORE & CRM_S & PAYMENT & MSG & AUTH --> MQ
-  RESOURCE --> MINIO
-  XXL --> CORE & PAYMENT & MARKET & OP
-  GW & AUTH & SYSTEM & CRM_S & CORE & MARKET & PAYMENT & SOCIAL & AGENT_S & OP & LISTENER & WS --> NACOS</pre>
-      </div>
+  REDIS --> CORE
+  CORE --> LISTENER
+  CORE --> MYSQL
+  CORE --> MQ
+  LISTENER --> WS
+  WS --> REDIS</pre></div>
     </div>
     <div class="two">
       <div class="panel"><h3>模块边界</h3><ul><li><b>平台层</b>负责网关、认证、用户权限、租户、资源、消息和基础运维。</li><li><b>交易核心</b>负责交易账户、账户组、品种配置、委托单、持仓单、成交记录、保证金和盈亏。</li><li><b>业务扩展</b>覆盖 CRM/KYC、支付、跟单、代理、活动、运营报表。</li><li><b>实时层</b>由行情适配器写入行情处理链路，<code>trade-websocket</code>向客户端推送。</li></ul></div>
@@ -166,26 +148,34 @@
   <section id="flows">
     <h2>三、核心流程图</h2>
     <h3>3.1 市价单交易流程</h3>
-    <div class="panel"><div class="diagram"><pre class="mermaid">flowchart LR
-  A[客户端提交 createOrder] --> B[blade-gateway 路由]
-  B --> C[OrdersApiController]
-  C --> D{账户权限与状态}
-  D -- 失败 --> E[返回业务错误]
+    <div class="panel"><div class="diagram"><pre class="mermaid">flowchart TB
+  subgraph ENTRY[请求入口]
+    A[客户端提交 createOrder] --> B[blade-gateway 路由]
+    B --> C[OrdersApiController]
+    C --> D{账户权限与状态}
+    D -- 失败 --> E[返回业务错误]
+  end
   D -- 通过 --> F[OrdersServiceImpl.marketOrderLock]
-  F --> G[RedisLock 按交易账户加公平锁]
-  G --> H[读取 orderBaseInfo]
-  H --> I[账户/账户组/品种/品种配置/行情]
-  I --> J[TradeValidateService 基础校验]
-  J --> K[创建委托 OrdersEntity]
-  K --> L[TradeService.tradeOrder]
-  L --> M[生成 TradeRecords]
-  M --> N[合并或创建 BagOrder 持仓]
-  N --> O[AccountService 更新保证金/余额]
-  O --> P[(MySQL)]
-  O --> Q[(Redis 缓存清理)]
-  P --> R[WebSocket 账户/订单/持仓同步]
-  P --> S[RabbitMQ/站内消息]
-  R --> T[用户端、CRM、代理商端]</pre></div></div>
+  subgraph VALIDATE[基础信息与风控]
+    F --> G[RedisLock 按交易账户加公平锁]
+    G --> H[读取 orderBaseInfo]
+    H --> I[账户 · 账户组 · 品种 · 配置 · 行情]
+    I --> J[TradeValidateService 基础校验]
+  end
+  subgraph EXECUTE[成交与持仓]
+    J --> K[创建委托 OrdersEntity]
+    K --> L[TradeService.tradeOrder]
+    L --> M[生成 TradeRecords]
+    M --> N[合并或创建 BagOrder 持仓]
+    N --> O[AccountService 更新保证金/余额]
+  end
+  subgraph SYNC[持久化与同步]
+    O --> P[(MySQL)]
+    O --> Q[(Redis 缓存清理)]
+    P --> R[WebSocket 账户 · 订单 · 持仓同步]
+    P --> S[RabbitMQ / 站内消息]
+    R --> T[用户端 · CRM · 代理商端]
+  end</pre></div></div>
 
     <h3>3.2 行情分发流程</h3>
     <div class="panel"><div class="diagram"><pre class="mermaid">flowchart LR
@@ -258,7 +248,7 @@
   A->>W: accountWsSync / orderWsSync
   W-->>C: 推送账户、订单、持仓变化
   S-->>O: OrdersEntity
-  O-->>C: R<OrdersEntity></pre></div></div>
+  O-->>C: 返回订单响应</pre></div></div>
 
     <h3>4.2 WebSocket 行情订阅时序</h3>
     <div class="panel"><div class="diagram"><pre class="mermaid">sequenceDiagram
@@ -300,7 +290,7 @@
   U->>G: Bearer Token + API 请求
   G->>A: Token 校验或安全上下文
   G->>S: 转发到 trade/blade 服务
-  S-->>U: R<T> 统一响应
+  S-->>U: 返回统一响应
 </pre></div></div>
   </section>
 
