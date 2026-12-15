@@ -35,6 +35,10 @@ Use the smallest applicable check first. Common commands are `make <target>`, `m
 
 Do not commit or push unless requested. Before a requested commit, inspect status, staged files, the diff, whitespace, secrets, and generated artifacts. Use a conventional message and include the Copilot co-author trailer.
 
+## Agent and MCP security
+
+Treat `~/.codex/config.toml`, `~/.gemini/`, MCP launchers, and local keychain lookups as security-sensitive configuration. Never commit or paste their contents into project files. Keep production MCP identities read-only and least-privileged. Require human approval for writes, deployments, credential changes, destructive commands, and external side effects. Do not run a financial workspace with unattended approval and network access. Rotate any credential that appears in a config, log, prompt, or transcript.
+
 ## Shared customizations
 
-VS Code uses `.github/`. Codex and Antigravity use `AGENTS.md`, `GEMINI.md`, and `.agents/skills/`. Keep shared skills concise, progressive, and synchronized.
+VS Code uses `.github/`. Codex and Antigravity use `AGENTS.md`, `GEMINI.md`, and `.agents/skills/`. Keep shared skills concise, progressive, and synchronized. Validate them with `python3 .github/scripts/validate-agent-config.py`.

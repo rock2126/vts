@@ -1,5 +1,5 @@
 ---
-name: local-operations
+name: ops
 description: Diagnose and operate VTS Docker Compose, Nacos, dependencies, images, CI, and deployment configuration safely.
 ---
 
