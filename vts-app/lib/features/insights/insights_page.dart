@@ -206,7 +206,7 @@ class _SignalsTabState extends State<SignalsTab> {
           padding: const EdgeInsets.all(16),
           children: [
             DropdownButtonFormField<String>(
-              value: _category,
+              initialValue: _category,
               decoration: const InputDecoration(labelText: '资产分类'),
               items: const [
                 'forex',

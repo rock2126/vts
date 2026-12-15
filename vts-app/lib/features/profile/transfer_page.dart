@@ -79,7 +79,7 @@ class _TransferPageState extends State<TransferPage> {
             final accounts = snapshot.data ?? const [];
             return ListView(padding: const EdgeInsets.all(16), children: [
               DropdownButtonFormField<String>(
-                  value: _from,
+                  initialValue: _from,
                   decoration: const InputDecoration(labelText: '转出账户'),
                   items: accounts
                       .map((account) => DropdownMenuItem(
@@ -89,7 +89,7 @@ class _TransferPageState extends State<TransferPage> {
                   onChanged: (value) => setState(() => _from = value)),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
-                  value: _to,
+                  initialValue: _to,
                   decoration: const InputDecoration(labelText: '转入账户'),
                   items: accounts
                       .map((account) => DropdownMenuItem(

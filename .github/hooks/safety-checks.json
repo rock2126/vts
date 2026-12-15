@@ -1,10 +1,11 @@
 {
+  "version": 1,
   "hooks": {
-    "PreToolUse": [
+    "preToolUse": [
       {
         "type": "command",
-        "command": "bash .github/hooks/scripts/check-destructive.sh",
-        "timeout": 5
+        "command": "zsh .github/hooks/scripts/check-destructive.zsh",
+        "timeoutSec": 5
       }
     ]
   }

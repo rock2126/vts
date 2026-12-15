@@ -109,7 +109,7 @@ class _KycPageState extends State<KycPage> {
               decoration: const InputDecoration(labelText: '姓')),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
-              value: _country,
+              initialValue: _country,
               decoration: const InputDecoration(labelText: '国家或地区'),
               items: const [
                 DropdownMenuItem(value: 'CN', child: Text('中国')),
@@ -121,7 +121,7 @@ class _KycPageState extends State<KycPage> {
               }),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
-              value: _type,
+              initialValue: _type,
               decoration: const InputDecoration(labelText: '证件类型'),
               items: const [
                 DropdownMenuItem(value: 'ID_CARD', child: Text('身份证')),
