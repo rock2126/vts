@@ -22,7 +22,6 @@ public class QuoteHistory
 //C# TO JAVA CONVERTER WARNING: Unsigned integer types have no direct equivalent in Java:
 //ORIGINAL LINE: buf.Add((byte)0xE);
 		buf.Add((byte)(0xE & 0xFF));
-//C# TO JAVA CONVERTER TODO TASK: There is no equivalent to implicit typing in Java:
 		byte[] bytes = symbol.getBytes(java.nio.charset.StandardCharsets.UTF_16LE);
 		buf.Add(bytes);
 //C# TO JAVA CONVERTER WARNING: Unsigned integer types have no direct equivalent in Java:
@@ -71,7 +70,6 @@ public class QuoteHistory
 //C# TO JAVA CONVERTER WARNING: Unsigned integer types have no direct equivalent in Java:
 //ORIGINAL LINE: buf.Add((byte)9);
 		buf.Add((byte)(9 & 0xFF));
-//C# TO JAVA CONVERTER TODO TASK: There is no equivalent to implicit typing in Java:
 		byte[] bytes = symbol.getBytes(java.nio.charset.StandardCharsets.UTF_16LE);
 		buf.Add(bytes);
 //C# TO JAVA CONVERTER WARNING: Unsigned integer types have no direct equivalent in Java:

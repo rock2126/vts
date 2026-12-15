@@ -236,7 +236,6 @@ export const getColumns = (
         )
       }
     },
-    // @TODO
     // {
     //   title: <FormattedMessage id="mt.baozhengjinlv" />,
     //   dataIndex: 'rate',

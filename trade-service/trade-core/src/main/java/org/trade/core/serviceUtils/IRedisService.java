@@ -3,6 +3,7 @@ package org.trade.core.serviceUtils;
 import com.alibaba.fastjson.JSONObject;
 import org.trade.core.entity.BagOrderEntity;
 import org.trade.core.entity.OrdersEntity;
+import org.trade.core.enums.MarginType;
 import org.trade.core.enums.TradeDirection;
 
 import java.math.BigDecimal;
@@ -112,6 +113,17 @@ public interface IRedisService {
 	 * @return
 	 */
 	List<Object> getBagOrderIsolated(Long accountId);
+
+	/**
+	 * 查询净额模式下指定品种和保证金类型的持仓
+	 *
+	 * @param accountId 交易账户 ID
+	 * @param accountGroupId 账户组 ID
+	 * @param symbol 交易品种
+	 * @param marginType 保证金类型
+	 * @return 匹配的持仓，没有则返回 null
+	 */
+	BagOrderEntity getNettingBagOrder(Long accountId, Long accountGroupId, String symbol, MarginType marginType);
 
 	/**
 	 * 查询用户逐仓+全仓数量

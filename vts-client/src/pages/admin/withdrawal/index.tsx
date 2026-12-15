@@ -73,7 +73,6 @@ function Withdrawal() {
       return
     }
 
-    // TODO
     if (status === 0) {
       baseModal.current?.show()
     } else if (status === 4) {

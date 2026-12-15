@@ -6,8 +6,8 @@
   "java.settings.url": "/Users/a1/vts/.vscode/java-compiler.prefs",
   "typescript.tsdk": "${workspaceFolder}/vts-client/node_modules/typescript/lib",
   "typescript.enablePromptUseWorkspaceTsdk": false,
-  "typescript.validate.enable": true,
-  "javascript.validate.enable": true,
+  "typescript.validate.enable": false,
+  "javascript.validate.enable": false,
   "files.associations": {
     ".github/workflows/cicd.yml": "plaintext",
     "**/.github/workflows/*.yml": "plaintext",

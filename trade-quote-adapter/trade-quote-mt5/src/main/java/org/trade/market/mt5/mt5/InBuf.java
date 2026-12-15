@@ -24,7 +24,6 @@ class InBuf
 		Ind = start;
 	}
 
-//C# TO JAVA CONVERTER TODO TASK: The C# 'new()' constraint has no equivalent in Java:
 //ORIGINAL LINE: public T Struct<T>() where T : FromBufReader, new()
 	public final <T extends FromBufReader> T Struct(T t)
 	{
@@ -34,7 +33,6 @@ class InBuf
 		return res;
 	}
 
-//C# TO JAVA CONVERTER TODO TASK: The C# 'new()' constraint has no equivalent in Java:
 //ORIGINAL LINE: public T CryptStruct<T>(int size) where T : FromBufReader, new()
 	public final <T extends FromBufReader> T CryptStruct(int size, T t)
 	{
@@ -46,7 +44,6 @@ class InBuf
 		return UDT.<T>ReadStruct(bytes, 0, size, t);
 	}
 
-//C# TO JAVA CONVERTER TODO TASK: The C# 'new()' constraint has no equivalent in Java:
 //ORIGINAL LINE: public T[] CryptArray<T>(int size) where T : FromBufReader, new()
 	public final <T extends FromBufReader> T[] CryptArray(int size, T t)
 	{
@@ -59,7 +56,6 @@ class InBuf
 		return ar;
 	}
 
-//C# TO JAVA CONVERTER TODO TASK: The C# 'new()' constraint has no equivalent in Java:
 //ORIGINAL LINE: public T[] Array<T>() where T : FromBufReader, new()
 	public final <T extends FromBufReader> T[] Array(T t)
 	{

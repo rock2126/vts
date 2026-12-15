@@ -126,7 +126,6 @@ export default function Security() {
       return
     }
 
-    // TODO
     if (status === 0) {
       baseModal.current?.show()
     } else if (status === 4) {

@@ -160,12 +160,13 @@ public class MarginServiceImpl implements IMarginService {
 			}
 		}
 
-		// 根据最大最小下单量 处理 计算手数
+		// 按交易步长向下取整，再校验最大最小下单量
+		BigDecimal tradeStep = symbolConf.getTradeStep();
+		if (tradeStep != null && tradeStep.signum() > 0) {
+			computeVolume = computeVolume.divide(tradeStep, 0, BigDecimal.ROUND_DOWN).multiply(tradeStep);
+		}
 		if (computeVolume.compareTo(symbolConf.getMaxTrade()) > 0 || computeVolume.compareTo(symbolConf.getMinTrade()) < 0) {
 			computeVolume = BigDecimal.ZERO;
-		} else {
-			// TODO 手数小数位按步长截取
-			computeVolume = computeVolume.setScale(2, BigDecimal.ROUND_DOWN);
 		}
 		return computeVolume;
 	}

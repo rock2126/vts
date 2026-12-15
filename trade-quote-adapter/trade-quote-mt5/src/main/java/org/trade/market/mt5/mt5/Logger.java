@@ -1,6 +1,5 @@
 package org.trade.market.mt5.mt5;
 
-//C# TO JAVA CONVERTER TODO TASK: There is no preprocessor in Java:
 //#if TradingAPI
 //#else
 

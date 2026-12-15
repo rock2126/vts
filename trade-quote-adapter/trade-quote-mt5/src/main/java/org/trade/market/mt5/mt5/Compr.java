@@ -2,37 +2,31 @@ package org.trade.market.mt5.mt5;
 //
 //public class Compr
 //{
-////C# TO JAVA CONVERTER TODO TASK: C# 'unsafe' code is not converted by C# to Java Converter:
 ////	unsafe void DINDEX1(ref uint d, byte* p)
 ////		{
 ////			d = DM(DMUL(0x21, DX3(p, 5, 5, 6)) >> 5);
 ////		}
 //
-////C# TO JAVA CONVERTER TODO TASK: C# 'unsafe' code is not converted by C# to Java Converter:
 ////	unsafe uint DX3(byte* p, int s1, int s2, int s3)
 ////		{
 ////			return ((DX2((p) + 1, s2, s3) << (s1)) ^ (p)[0]);
 ////		}
 //
-////C# TO JAVA CONVERTER TODO TASK: C# 'unsafe' code is not converted by C# to Java Converter:
 ////	unsafe uint DX2(byte* p, int s1, int s2)
 ////		{
 ////			return (((((uint)((p)[2]) << (s2)) ^ (p)[1]) << (s1)) ^ (p)[0]);
 ////		}
 //
-////C# TO JAVA CONVERTER TODO TASK: C# 'unsafe' code is not converted by C# to Java Converter:
 //	int DMUL(int a, int b)
 //		{
 //			return ((int)((a) * (b)));
 //		}
 //
-////C# TO JAVA CONVERTER TODO TASK: C# 'unsafe' code is not converted by C# to Java Converter:
 ////	unsafe uint DM(uint v)
 ////		{
 ////			return DMS(v, 0);
 ////		}
 //
-////C# TO JAVA CONVERTER TODO TASK: C# 'unsafe' code is not converted by C# to Java Converter:
 ////	unsafe uint DMS(uint v, int s)
 ////		{
 ////			return ((uint)(((v) & (D_MASK >> (s))) << (s)));
@@ -48,19 +42,16 @@ package org.trade.market.mt5.mt5;
 //		return LZO_MASK(D_BITS);
 //	}
 //
-////C# TO JAVA CONVERTER TODO TASK: C# 'unsafe' code is not converted by C# to Java Converter:
 ////	unsafe uint LZO_MASK(int bits)
 ////		{
 ////			return (LZO_SIZE(bits) - 1);
 ////		}
 //
-////C# TO JAVA CONVERTER TODO TASK: C# 'unsafe' code is not converted by C# to Java Converter:
 ////	unsafe uint LZO_SIZE(int bits)
 ////		{
 ////			return (1u << (bits));
 ////		}
 //
-////C# TO JAVA CONVERTER TODO TASK: C# 'unsafe' code is not converted by C# to Java Converter:
 ////	unsafe void GINDEX(ref byte* m_pos, uint m_off, byte*[] dict, uint dindex, byte* inn)
 ////		{
 ////			m_pos = dict[dindex];
@@ -70,20 +61,17 @@ package org.trade.market.mt5.mt5;
 ////ORIGINAL LINE: readonly uint M4_MAX_OFFSET = 0xbfff;
 //	private final int M4_MAX_OFFSET = 0xbfff;
 //
-////C# TO JAVA CONVERTER TODO TASK: C# 'unsafe' code is not converted by C# to Java Converter:
 ////	unsafe bool LZO_CHECK_MPOS_NON_DET(ref byte* m_pos, uint m_off, byte* inn, byte* ip, uint max_offset)
 ////		{
 ////			m_pos = ip - (uint)PTR_DIFF(ip, m_pos);
 ////			return PTR_LT(m_pos, inn) || (m_off = (uint)PTR_DIFF(ip, m_pos)) == 0 || m_off > max_offset;
 ////		}
 //
-////C# TO JAVA CONVERTER TODO TASK: C# 'unsafe' code is not converted by C# to Java Converter:
 ////	unsafe bool PTR_LT(byte* a, byte* b)
 ////		{
 ////			return a < b;
 ////		}
 //
-////C# TO JAVA CONVERTER TODO TASK: C# 'unsafe' code is not converted by C# to Java Converter:
 ////	unsafe uint PTR_DIFF(byte* a, byte* b)
 ////		{
 ////			return (uint)(a - b);
@@ -99,19 +87,16 @@ package org.trade.market.mt5.mt5;
 //		return ((getD_MASK() & 0xFFFFFFFFL) >> 1) + 1;
 //	}
 //
-////C# TO JAVA CONVERTER TODO TASK: C# 'unsafe' code is not converted by C# to Java Converter:
 ////	unsafe void DINDEX2(ref uint d, byte* p)
 ////		{
 ////			d = (d & (D_MASK & 0x7ff)) ^ (D_HIGH | 0x1f);
 ////		}
 //
-////C# TO JAVA CONVERTER TODO TASK: C# 'unsafe' code is not converted by C# to Java Converter:
 ////	unsafe void UPDATE_I(byte*[] dict, int drun, uint index, byte* p, byte* inn)
 ////		{
 ////			dict[index] = p;
 ////		}
 //
-////C# TO JAVA CONVERTER TODO TASK: C# 'unsafe' code is not converted by C# to Java Converter:
 ////	unsafe void MEMCPY_DS(ref byte* dest, ref byte* src, uint len)
 ////		{
 ////			do
@@ -119,7 +104,6 @@ package org.trade.market.mt5.mt5;
 ////			while (--len > 0);
 ////		}
 //
-////C# TO JAVA CONVERTER TODO TASK: C# 'unsafe' code is not converted by C# to Java Converter:
 ////	unsafe bool PS(ref byte* m_pos, ref byte* ip)
 ////		{
 ////			return *m_pos++ != *ip++;
@@ -141,7 +125,6 @@ package org.trade.market.mt5.mt5;
 ////ORIGINAL LINE: readonly byte M4_MAX_LEN =9;
 //	private final byte M4_MAX_LEN = 9;
 //
-////C# TO JAVA CONVERTER TODO TASK: C# 'unsafe' code is not converted by C# to Java Converter:
 ////	unsafe uint DoDeflate(byte* pSrc, uint szSrc, byte* pDst, uint szDst, byte*[] m_pBuffer)
 ////		{
 ////			byte* op = pDst;
@@ -286,7 +269,6 @@ package org.trade.market.mt5.mt5;
 ////ORIGINAL LINE: byte[] Dst;
 //	private byte[] Dst;
 //
-////C# TO JAVA CONVERTER TODO TASK: C# 'unsafe' code is not converted by C# to Java Converter:
 ////	public unsafe byte[] Deflate(byte[] src)
 ////		{
 ////			Src = src;
@@ -307,7 +289,6 @@ package org.trade.market.mt5.mt5;
 ////			return data;
 ////		}
 //			//+879480 a
-////C# TO JAVA CONVERTER TODO TASK: C# 'unsafe' code is not converted by C# to Java Converter:
 ////	unsafe bool Deflate(byte* pSrc, uint szSrc, byte* pDst, uint* pszDst, byte*[] m_pBuffer)
 ////		{
 ////			byte* op = pDst;
@@ -351,13 +332,11 @@ package org.trade.market.mt5.mt5;
 ////			return true;
 ////		}
 //
-////C# TO JAVA CONVERTER TODO TASK: C# 'unsafe' code is not converted by C# to Java Converter:
 ////	unsafe uint Pd(byte* a, byte* b)
 ////		{
 ////			return ((uint)((a) - (b)));
 ////		}
 //
-////C# TO JAVA CONVERTER TODO TASK: C# 'unsafe' code is not converted by C# to Java Converter:
 ////	unsafe void DZERO_BLK(byte* s, uint n)
 ////		{
 ////			uint sz = (n - 256) / 255 + 1;
@@ -370,7 +349,6 @@ package org.trade.market.mt5.mt5;
 ////			while (--sz > 0);
 ////		}
 //
-////C# TO JAVA CONVERTER TODO TASK: C# 'unsafe' code is not converted by C# to Java Converter:
 ////	unsafe void Memset(byte* s, byte value, uint size)
 ////		{
 ////			for (int i = 0; i < size; i++)

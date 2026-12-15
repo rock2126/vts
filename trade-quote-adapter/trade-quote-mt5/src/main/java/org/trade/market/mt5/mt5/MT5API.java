@@ -579,7 +579,6 @@ public class MT5API {
 	public volatile boolean GotAccountInfo = false;
 
 
-//C# TO JAVA CONVERTER TODO TASK: There is no preprocessor in Java:
 //#if LoginDLL
 //#else
 

@@ -134,7 +134,7 @@ public class TradeValidateServiceImpl implements ITradeValidateService {
 			I18nUtil.language("core.order_volumn_min_max_limit")
 		);
 
-		// 交易量限制 TODO 交易量查询数据库，需要优化
+		// 交易量限制查询仍依赖数据库，后续可通过账户交易量缓存优化
 		BigDecimal totalVolume;
 		try (var timer = new SlowTradeStep("account.totalTradeValue", symbol.getSymbol())) {
 			totalVolume = accountService.totalTradeValue(account.getId(), orderCreate.getSymbol());

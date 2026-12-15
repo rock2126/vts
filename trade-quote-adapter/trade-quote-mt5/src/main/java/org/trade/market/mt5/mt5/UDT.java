@@ -30,14 +30,12 @@ class UDT
 	//	return temp;
 	//}
 
-//C# TO JAVA CONVERTER TODO TASK: The C# 'new()' constraint has no equivalent in Java:
 //ORIGINAL LINE: public static T ReadStruct<T>(InBuf buf) where T : FromBufReader, new()
 	public static <T extends FromBufReader> T ReadStruct(InBuf buf, T t)
 	{
 		return (T) t.ReadFromBuf(buf);
 	}
 
-//C# TO JAVA CONVERTER TODO TASK: The C# 'new()' constraint has no equivalent in Java:
 //ORIGINAL LINE: public static T ReadStruct<T>(byte[] data, int offset, int size) where T : FromBufReader, new()
 //C# TO JAVA CONVERTER WARNING: Unsigned integer types have no direct equivalent in Java:
 	public static <T extends FromBufReader> T ReadStruct(byte[] data, int offset, int size, T t)

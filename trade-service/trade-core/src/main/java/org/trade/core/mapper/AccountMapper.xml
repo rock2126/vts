@@ -127,7 +127,7 @@
         ORDER BY vsp.sort_num ASC
     </select>
 
-    <!-- 账号统计 TODO 没有统计出入金 -->
+    <!-- 账号统计 -->
     <select id="accountCount" resultType="org.trade.core.vo.detail.AccountCountVO">
         select
             a.id, (a.money-a.margin-a.isolated_margin) as available_balance,

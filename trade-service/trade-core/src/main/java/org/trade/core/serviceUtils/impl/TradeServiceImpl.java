@@ -652,20 +652,22 @@ public class TradeServiceImpl implements ITradeService {
 		} else {
 			// 根据持仓订单信息，判断是净额
 			if (tradeRecordsCreateDTO.getMode() == OrderMode.NETTING) {
-				// TODO 优化 从redis中匹配是否有同产品持仓单
-				// 净额模式，判断是否有同产品持仓单, 【优化】索引 idx_netting_query_bag_order TODO 修改查询需要调整索引
-				QueryWrapper<BagOrderEntity> bagOrderQW = new QueryWrapper<>();
-				bagOrderQW.eq("trade_account_id", tradeRecordsCreateDTO.getTradeAccountId());
-				bagOrderQW.eq("symbol", tradeRecordsCreateDTO.getSymbol());
-				bagOrderQW.eq("mode", tradeRecordsCreateDTO.getMode().getCode());
-				bagOrderQW.eq("margin_type", tradeRecordsCreateDTO.getMarginType().getCode());
-				bagOrderQW.eq("status", BagOrderStatus.BAG.getCode());
-				List<BagOrderEntity> bagOrderList;
 				try (var timer = new SlowTradeStep("position.nettingLookup", tradeRecordsCreateDTO.getSymbol())) {
-					bagOrderList = bagOrderService.list(bagOrderQW);
+					bagOrder = redisService.getNettingBagOrder(
+						tradeRecordsCreateDTO.getTradeAccountId(),
+						tradeRecordsCreateDTO.getTradeAccountGroupId(),
+						tradeRecordsCreateDTO.getSymbol(),
+						tradeRecordsCreateDTO.getMarginType());
+					if (bagOrder == null) {
+						QueryWrapper<BagOrderEntity> bagOrderQW = new QueryWrapper<>();
+						bagOrderQW.eq("trade_account_id", tradeRecordsCreateDTO.getTradeAccountId());
+						bagOrderQW.eq("symbol", tradeRecordsCreateDTO.getSymbol());
+						bagOrderQW.eq("mode", tradeRecordsCreateDTO.getMode().getCode());
+						bagOrderQW.eq("margin_type", tradeRecordsCreateDTO.getMarginType().getCode());
+						bagOrderQW.eq("status", BagOrderStatus.BAG.getCode());
+						bagOrder = bagOrderService.list(bagOrderQW).stream().findFirst().orElse(null);
+					}
 				}
-				if (bagOrderList != null && bagOrderList.size() > 0)
-					bagOrder = bagOrderList.get(0);
 			}
 		}
 		if (logInput && bagOrder != null) log.warn("=== 成交持仓单: {}", bagOrder.inputLog());

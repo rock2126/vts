@@ -145,7 +145,6 @@ public class SubscribeService implements ISocketService {
 	 */
 	private void returnLastInfo(SocketData data, String topic, SocketHeader header) {
 		try {
-			// TODO
 			String[] topicSplit = topic.split("/");
 			if(topicSplit.length == 5) {
 				String type = topicSplit[2];

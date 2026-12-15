@@ -175,7 +175,6 @@ public class AccountServiceImpl extends ServiceImpl<AccountMapper, AccountEntity
 	 */
 	@Override
 	@RedisLock(value = RedisLockConstant.LOCK_CORE_TRADE_ACCOUNT, type = LockType.FAIR, param = "#accountId")
-	// TODO RedisLock 账户公平锁
 	public void updateMarginLock(Long accountId, MarginType marginType, List<TradeRecordsEntity> tradeRecords, String symbolMarginExchangeRate) {
 		List<TradeRecordsEntity> tradeRecordList = new ArrayList<>(tradeRecords);    // 深拷贝
 		// 查询账户信息
@@ -328,7 +327,6 @@ public class AccountServiceImpl extends ServiceImpl<AccountMapper, AccountEntity
 	 */
 	@Override
 	@RedisLock(value = RedisLockConstant.LOCK_CORE_TRADE_ACCOUNT, type = LockType.FAIR, param = "#accountUpdate.id")
-	// TODO RedisLock 账户公平锁
 	public Boolean accountUpdateLock(AccountUpdateVO accountUpdate) {
 		AccountEntity accountNew = new AccountEntity();
 		BeanUtils.copyProperties(accountUpdate, accountNew);
@@ -356,7 +354,6 @@ public class AccountServiceImpl extends ServiceImpl<AccountMapper, AccountEntity
 	@Override
 	@Transactional
 	@RedisLock(value = RedisLockConstant.LOCK_CORE_TRADE_ACCOUNT, type = LockType.FAIR, param = "#accountId")
-	// TODO RedisLock 账户公平锁
 	public AccountEntity accountChangeLock(Long accountId, MoneyRecordsType moneyRecordsType, BigDecimal money, String remark, String operationUser, String orderNo) {
 		return moneyChange(accountId, moneyRecordsType, money, remark, operationUser, orderNo);
 	}

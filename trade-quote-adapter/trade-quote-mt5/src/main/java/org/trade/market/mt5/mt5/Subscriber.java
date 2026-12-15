@@ -105,7 +105,6 @@ class Subscriber
 		OutBuf buf = new OutBuf();
 		buf.ByteToBuffer((byte)9);
 		buf.IntToBuffer(Quotes.keySet().size());
-//C# TO JAVA CONVERTER TODO TASK: There is no equivalent to implicit typing in Java:
 		for (String item : Quotes.keySet())
 		{
 			SymbolInfo si = QuoteClient.Symbols.GetInfo(item);

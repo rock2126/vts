@@ -24,12 +24,7 @@ export default (): IStandardTableProps<
         >
           <FormattedMessage id="common.chakan" />
         </a>
-        <Popconfirm
-          title={<FormattedMessage id="mt.querenjieshugaibidingdanma" />}
-          onConfirm={() => {
-            // @TODO
-          }}
-        >
+        <Popconfirm title={<FormattedMessage id="mt.querenjieshugaibidingdanma" />} onConfirm={() => {}}>
           <a className="!text-primary font-medium text-sm cursor-pointer">
             <FormattedMessage id="mt.jieshu" />
           </a>

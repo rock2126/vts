@@ -199,7 +199,7 @@ public class OrdersServiceImpl extends ServiceImpl<OrdersMapper, OrdersEntity> i
 	 * @return
 	 */
 	@Override
-	@RedisLock(value = RedisLockConstant.LOCK_CORE_TRADE_ACCOUNT, type = LockType.FAIR, param = "#orderCreate.tradeAccountId") // TODO RedisLock 账户公平锁
+	@RedisLock(value = RedisLockConstant.LOCK_CORE_TRADE_ACCOUNT, type = LockType.FAIR, param = "#orderCreate.tradeAccountId")
 	public OrdersEntity limitOrderLock(OrderCreateVO orderCreate) {
 		StopWatch createOrderWatch001 = new StopWatch();
 		StopWatch createOrderWatch002 = new StopWatch();
@@ -230,22 +230,19 @@ public class OrdersServiceImpl extends ServiceImpl<OrdersMapper, OrdersEntity> i
 		// 基础信息验证
 		tradeValidateService.baseInfoValidate(account, accountGroup, symbol, symbolConf, priceJson);
 
-		// TODO 判断金额是否充足
-		// 生成成交记录，生成成交记录时更新保证金
-//		TradeRecordsCreateDTO tradeRecordsCreateDTO = new TradeRecordsCreateDTO();
-//		BeanUtils.copyProperties(orderCreate, tradeRecordsCreateDTO);
-//		tradeRecordsCreateDTO.setOrderVolume(orderCreate.getOrderVolume());
-//		tradeRecordsCreateDTO.setTradeVolume(orderCreate.getOrderVolume());
-//		tradeRecordsCreateDTO.setTradeAccountGroupId(accountGroup.getId());
-//		tradeRecordsCreateDTO.setMode(accountGroup.getOrderMode());
-//		tradeRecordsCreateDTO.setConf(JSON.toJSONString(symbolConf));
-//		BagOrderEntity tradeBagOrder = tradeService.tradeBagOrder(tradeRecordsCreateDTO);
-//		List<TradeRecordsEntity> tradeRecordsValidateList = tradeService.tradeRecordsCreate(tradeBagOrder, tradeRecordsCreateDTO, null, false);
-//		// 判断保证金是否充足, 平仓除外
-//		if (orderCreate.getExecuteOrderId() == null) {
-//			Boolean sufficientMargin = accountService.isSufficientMargin(account, accountGroup, orderCreate.getMarginType(), tradeRecordsValidateList);
-//			Assert.isTrue(sufficientMargin, I18nUtil.language("core.margin_insufficient"));
-//		}
+		TradeRecordsCreateDTO tradeRecordsCreateDTO = new TradeRecordsCreateDTO();
+		BeanUtils.copyProperties(orderCreate, tradeRecordsCreateDTO);
+		tradeRecordsCreateDTO.setOrderVolume(orderCreate.getOrderVolume());
+		tradeRecordsCreateDTO.setTradeVolume(orderCreate.getOrderVolume());
+		tradeRecordsCreateDTO.setTradeAccountGroupId(accountGroup.getId());
+		tradeRecordsCreateDTO.setMode(accountGroup.getOrderMode());
+		tradeRecordsCreateDTO.setConf(JSON.toJSONString(symbolConf));
+		BagOrderEntity tradeBagOrder = tradeService.tradeBagOrder(tradeRecordsCreateDTO);
+		List<TradeRecordsEntity> tradeRecordsValidateList = tradeService.tradeRecordsCreate(tradeBagOrder, tradeRecordsCreateDTO, null, false);
+		if (orderCreate.getExecuteOrderId() == null) {
+			Boolean sufficientMargin = accountService.isSufficientMargin(account, accountGroup, orderCreate.getMarginType(), tradeRecordsValidateList);
+			Assert.isTrue(sufficientMargin, I18nUtil.language("core.margin_insufficient"));
+		}
 		createOrderWatch001.stop();
 
 		createOrderWatch002.start();
@@ -279,7 +276,7 @@ public class OrdersServiceImpl extends ServiceImpl<OrdersMapper, OrdersEntity> i
 	 * @return
 	 */
 	@Override
-	@RedisLock(value = RedisLockConstant.LOCK_CORE_TRADE_ACCOUNT, type = LockType.FAIR, param = "#orderCreate.tradeAccountId") // TODO RedisLock 账户公平锁
+	@RedisLock(value = RedisLockConstant.LOCK_CORE_TRADE_ACCOUNT, type = LockType.FAIR, param = "#orderCreate.tradeAccountId")
 	public OrdersEntity marketOrderLock(OrderCreateVO orderCreate) {
 		StopWatch tradeOrderWatch001 = new StopWatch();
 		StopWatch tradeOrderWatch002 = new StopWatch();
@@ -455,7 +452,7 @@ public class OrdersServiceImpl extends ServiceImpl<OrdersMapper, OrdersEntity> i
 	 * @return
 	 */
 	@Override
-	@RedisLock(value = RedisLockConstant.LOCK_CORE_TRADE_ACCOUNT, type = LockType.FAIR, param = "#tradeAccountId") // TODO RedisLock 账户公平锁
+	@RedisLock(value = RedisLockConstant.LOCK_CORE_TRADE_ACCOUNT, type = LockType.FAIR, param = "#tradeAccountId")
 	public void tradeOrderLock(Long orderId, Long tradeAccountId, JSONObject priceData) {
 		OrdersEntity order = super.getById(orderId);
 		AccountEntity account = accountService.getAccount(tradeAccountId);
@@ -749,7 +746,7 @@ public class OrdersServiceImpl extends ServiceImpl<OrdersMapper, OrdersEntity> i
 	 * @return
 	 */
 	@Override
-	@RedisLock(value = RedisLockConstant.LOCK_CORE_TRADE_ACCOUNT, type = LockType.FAIR, param = "#tradeAccountId") // TODO RedisLock 账户公平锁
+	@RedisLock(value = RedisLockConstant.LOCK_CORE_TRADE_ACCOUNT, type = LockType.FAIR, param = "#tradeAccountId")
 	public Boolean orderCancelLock(Long id, Long tradeAccountId, OrderStatus orderStatus, Date expirationTime, String remark) {
 		return orderCancel(id, orderStatus, expirationTime, remark);
 	}
@@ -793,7 +790,7 @@ public class OrdersServiceImpl extends ServiceImpl<OrdersMapper, OrdersEntity> i
 	 * @return
 	 */
 	@Override
-	@RedisLock(value = RedisLockConstant.LOCK_CORE_TRADE_ACCOUNT, type = LockType.FAIR, param = "#tradeAccountId") // TODO RedisLock 账户公平锁
+	@RedisLock(value = RedisLockConstant.LOCK_CORE_TRADE_ACCOUNT, type = LockType.FAIR, param = "#tradeAccountId")
 	public Boolean orderEditLock(OrderEditVO orderEdit, Long tradeAccountId) {
 		// 查询订单
 		OrdersEntity ordersEntity = super.getById(orderEdit.getOrderId());
@@ -861,7 +858,7 @@ public class OrdersServiceImpl extends ServiceImpl<OrdersMapper, OrdersEntity> i
 	 * @return
 	 */
 	@Override
-	@RedisLock(value = RedisLockConstant.LOCK_CORE_TRADE_ACCOUNT, type = LockType.FAIR, param = "#tradeAccountId") // TODO RedisLock 账户公平锁
+	@RedisLock(value = RedisLockConstant.LOCK_CORE_TRADE_ACCOUNT, type = LockType.FAIR, param = "#tradeAccountId")
 	public Boolean editStopProfitLossLock(StopProfitLossVO stopProfitLossVO, Long tradeAccountId) {
 		// 查询持仓单
 		BagOrderEntity bagOrder = bagOrderService.getById(stopProfitLossVO.getBagOrderId());
@@ -912,7 +909,7 @@ public class OrdersServiceImpl extends ServiceImpl<OrdersMapper, OrdersEntity> i
 	 * @param tradeAccountId
 	 */
 	@Override
-	@RedisLock(value = RedisLockConstant.LOCK_CORE_TRADE_ACCOUNT, type = LockType.FAIR, param = "#tradeAccountId") // TODO RedisLock 账户公平锁
+	@RedisLock(value = RedisLockConstant.LOCK_CORE_TRADE_ACCOUNT, type = LockType.FAIR, param = "#tradeAccountId")
 	public void updateRedisOrder(Long orderId, Long tradeAccountId) {
 		OrdersEntity orders = super.getById(orderId);
 		if (orders != null) redisService.addLimitOrder(orders, StaticCache.accountGroupIdMap.get(orders.getTradeAccountId()));

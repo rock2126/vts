@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VTS 工程架构与 TODO 完成路线图</title>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: true, theme: 'base', securityLevel: 'loose', themeVariables: {
+      primaryColor: '#e8f1ff', primaryTextColor: '#0f172a', primaryBorderColor: '#2563eb',
+      lineColor: '#64748b', secondaryColor: '#f8fafc', tertiaryColor: '#fff7ed'
+    }});
+  </script>
+  <style>
+    :root { --ink:#0f172a; --muted:#475569; --line:#dbe4ef; --blue:#2563eb; --blue-bg:#eff6ff; --red:#b91c1c; --red-bg:#fef2f2; --amber:#a16207; --amber-bg:#fffbeb; --green:#166534; --green-bg:#f0fdf4; --surface:#ffffff; --bg:#f5f7fb; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; }
+    .shell { max-width:1500px; margin:0 auto; padding:28px; }
+    header { background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 72%,#2563eb 100%); color:white; border-radius:20px; padding:34px 38px; box-shadow:0 16px 38px rgba(15,23,42,.18); }
+    h1 { margin:0 0 8px; font-size:32px; letter-spacing:.02em; }
+    h2 { margin:34px 0 14px; font-size:24px; }
+    h3 { margin:22px 0 8px; font-size:18px; }
+    p { margin:8px 0; }
+    .subtitle { color:#dbeafe; font-size:17px; }
+    .meta { display:flex; flex-wrap:wrap; gap:9px; margin-top:18px; }
+    .pill { display:inline-flex; align-items:center; gap:5px; border:1px solid rgba(255,255,255,.28); border-radius:999px; padding:4px 11px; color:#e0f2fe; font-size:13px; }
+    .grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin:22px 0; }
+    .card, .panel { background:var(--surface); border:1px solid var(--line); border-radius:14px; box-shadow:0 5px 18px rgba(15,23,42,.05); }
+    .card { padding:18px; }
+    .metric { font-size:28px; font-weight:750; color:var(--blue); }
+    .label { color:var(--muted); font-size:13px; }
+    .panel { padding:22px; margin:16px 0; overflow:hidden; }
+    .callout { border-left:5px solid var(--blue); background:var(--blue-bg); padding:13px 16px; border-radius:8px; margin:14px 0; }
+    .warning { border-left-color:#d97706; background:var(--amber-bg); }
+    .danger { border-left-color:#dc2626; background:var(--red-bg); }
+    .success { border-left-color:#16a34a; background:var(--green-bg); }
+    table { width:100%; border-collapse:collapse; margin:10px 0; }
+    th, td { text-align:left; vertical-align:top; padding:10px 11px; border-bottom:1px solid var(--line); }
+    th { background:#f8fafc; color:#334155; font-weight:700; }
+    tr:last-child td { border-bottom:0; }
+    code { font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color:#334155; background:#f1f5f9; padding:2px 5px; border-radius:4px; }
+    .diagram { overflow:auto; padding:8px; background:#fbfdff; border:1px solid #e5edf7; border-radius:10px; }
+    .tag { display:inline-block; border-radius:5px; padding:1px 7px; font-size:12px; font-weight:700; margin-right:4px; }
+    .p0 { color:#991b1b; background:#fee2e2; } .p1 { color:#92400e; background:#fef3c7; } .p2 { color:#1e40af; background:#dbeafe; } .done { color:#166534; background:#dcfce7; } .info { color:#475569; background:#e2e8f0; }
+    .todo { display:grid; grid-template-columns:70px 1fr 120px; gap:10px; align-items:start; padding:13px 0; border-bottom:1px solid var(--line); }
+    .todo:last-child { border-bottom:0; }
+    .todo-id { color:#64748b; font:12px ui-monospace,monospace; }
+    .todo-title { font-weight:700; }
+    .todo-meta { color:var(--muted); font-size:13px; }
+    .two { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    ul { margin:8px 0 8px 22px; padding:0; }
+    li { margin:5px 0; }
+    .small { color:var(--muted); font-size:13px; }
+    .footer { color:#64748b; border-top:1px solid var(--line); margin-top:34px; padding:18px 0 4px; font-size:13px; }
+    .toc { position:sticky; top:10px; z-index:2; background:rgba(245,247,251,.92); backdrop-filter:blur(8px); padding:8px 0; }
+    .toc a { color:var(--blue); text-decoration:none; margin-right:16px; font-size:13px; }
+    @media (max-width:1000px) { .grid { grid-template-columns:repeat(2,1fr); } .two { grid-template-columns:1fr; } }
+    @media (max-width:650px) { .shell { padding:14px; } header { padding:24px; } h1 { font-size:25px; } .grid { grid-template-columns:1fr 1fr; gap:8px; } .card { padding:12px; } .todo { grid-template-columns:55px 1fr; } .todo > :last-child { grid-column:2; } }
+  </style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <h1>VTS 工程架构与 TODO 完成路线图</h1>
+    <div class="subtitle">基于当前仓库代码、Maven 模块、Docker Compose、前端入口和核心交易服务的静态架构审查</div>
+    <div class="meta">
+      <span class="pill">生成时间：2026-12-15</span>
+      <span class="pill">仓库：rock2126/vts</span>
+      <span class="pill">分支：main</span>
+      <span class="pill">Java 17 · Spring Boot 3.5.6 · BladeX 4.7.0</span>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <a href="#summary">结论</a><a href="#architecture">架构图</a><a href="#flows">核心流程</a><a href="#sequences">时序图</a><a href="#modules">模块清单</a><a href="#todos">TODO 清单</a><a href="#roadmap">执行顺序</a><a href="#risks">风险</a>
+  </nav>
+
+  <section id="summary">
+    <h2>一、审查结论</h2>
+    <div class="grid">
+      <div class="card"><div class="metric">6</div><div class="label">主要业务层</div><div class="small">客户端、平台支撑、交易业务、行情适配、数据契约、基础设施</div></div>
+      <div class="card"><div class="metric">23</div><div class="label">Java 启动应用</div><div class="small">12 个 Blade 服务、11 个交易服务应用</div></div>
+      <div class="card"><div class="metric">4</div><div class="label">行情适配器</div><div class="small">Binance、MT5、PrimeXM、OneZero</div></div>
+      <div class="card"><div class="metric">417</div><div class="label">TODO 类原始匹配</div><div class="small">包含状态枚举、翻译、生成产物和历史说明</div></div>
+    </div>
+    <div class="callout success"><b>核心判断</b> 当前系统的真实交易核心位于 <code>trade-core</code>。下单经过账户权限、账户组、品种配置、行情、保证金和 Redis 分布式锁校验，然后形成委托单、持仓单和成交记录，并通过 WebSocket 与消息服务同步状态。当前架构文档中仍保留一部分早期的 computing-center、Chronicle、Kafka、trade-bridge 等旧系统名称，不能直接当作当前仓库的实际服务。</div>
+    <div class="callout warning"><b>范围说明</b> 本报告是静态代码和配置审查，未启动完整基础设施，也未执行全量 Java、前端和 Flutter 构建。因此“已实现”表示代码路径存在，“已验证”需要后续通过测试、集成环境和运行观测确认。</div>
+  </section>
+
+  <section id="architecture">
+    <h2>二、总体架构图</h2>
+    <div class="panel">
+      <div class="diagram">
+        <pre class="mermaid">flowchart TB
+  subgraph Clients[客户端与运营入口]
+    WEB["vts-client\n用户交易端"]
+    CRM["vts-crm-manager\nCRM/运营后台"]
+    AGENT["vts-agent-client\n代理商端"]
+    APP["vts-app\nFlutter iOS/Android"]
+    TV["vts-tradingview\nTradingView 前端"]
+  end
+
+  subgraph Edge[接入与平台支撑]
+    GW["blade-gateway\nAPI Gateway"]
+    AUTH["blade-auth\nOAuth2/Token"]
+    SYSTEM["blade-system\n用户/角色/菜单/租户"]
+    RESOURCE["blade-resource\n文件/OSS/SMS"]
+    MSG["blade-message / blade-email\n站内信/邮件"]
+  end
+
+  subgraph Trade[交易业务服务]
+    CRM_S["trade-crm\n客户/KYC/银行卡"]
+    CORE["trade-core\n账户/订单/持仓/保证金"]
+    MARKET["trade-market\n行情/品种/K线"]
+    PAYMENT["trade-payment\n入金/出金/通道"]
+    SOCIAL["trade-social\n跟单/信号源"]
+    AGENT_S["trade-agent\n代理/佣金"]
+    OP["trade-operation\n报表/运营"]
+    LISTENER["trade-listener\n事件消费/持仓缓存"]
+    WS["trade-websocket\nNetty WS/订阅鉴权"]
+    ACTIVITY["trade-activity\n活动/首入"]
+  end
+
+  subgraph Quotes[行情适配层]
+    BINANCE["trade-quote-binance"]
+    MT5["trade-quote-mt5"]
+    PRIMEXM["trade-quote-primexm"]
+    ONEZERO["trade-quote-onezero"]
+  end
+
+  subgraph Infra[基础设施]
+    NACOS[(Nacos)]
+    MYSQL[(MySQL 8)]
+    REDIS[(Redis 7)]
+    MQ[(RabbitMQ)]
+    MINIO[(MinIO)]
+    XXL["XXL-Job"]
+  end
+
+  WEB & CRM & AGENT & APP & TV --> GW
+  GW --> AUTH
+  GW --> SYSTEM
+  GW --> CRM_S & CORE & MARKET & PAYMENT & SOCIAL & AGENT_S & OP
+  CORE <--> CRM_S
+  CORE <--> MARKET
+  CORE <--> PAYMENT
+  CORE <--> SOCIAL
+  CORE <--> LISTENER
+  MARKET --> WS
+  WS --> WEB & CRM & AGENT & APP
+  BINANCE & MT5 & PRIMEXM & ONEZERO --> MARKET
+  CORE & CRM_S & PAYMENT & SOCIAL & AGENT_S & OP & MARKET & LISTENER --> MYSQL
+  CORE & MARKET & LISTENER & WS --> REDIS
+  CORE & CRM_S & PAYMENT & MSG & AUTH --> MQ
+  RESOURCE --> MINIO
+  XXL --> CORE & PAYMENT & MARKET & OP
+  GW & AUTH & SYSTEM & CRM_S & CORE & MARKET & PAYMENT & SOCIAL & AGENT_S & OP & LISTENER & WS --> NACOS</pre>
+      </div>
+    </div>
+    <div class="two">
+      <div class="panel"><h3>模块边界</h3><ul><li><b>平台层</b>负责网关、认证、用户权限、租户、资源、消息和基础运维。</li><li><b>交易核心</b>负责交易账户、账户组、品种配置、委托单、持仓单、成交记录、保证金和盈亏。</li><li><b>业务扩展</b>覆盖 CRM/KYC、支付、跟单、代理、活动、运营报表。</li><li><b>实时层</b>由行情适配器写入行情处理链路，<code>trade-websocket</code>向客户端推送。</li></ul></div>
+      <div class="panel"><h3>跨服务通信</h3><ul><li><b>Feign</b>通过 <code>blade-service-api</code> 和 <code>trade-service-api</code> 发布服务契约。</li><li><b>RabbitMQ</b>用于消息、邮件及交易相关异步通知。</li><li><b>Redis</b>承载行情快照、订单基础信息、持仓缓存和分布式锁。</li><li><b>WebSocket</b>使用 Netty，自定义 topic 订阅和账户鉴权。</li></ul></div>
+    </div>
+  </section>
+
+  <section id="flows">
+    <h2>三、核心流程图</h2>
+    <h3>3.1 市价单交易流程</h3>
+    <div class="panel"><div class="diagram"><pre class="mermaid">flowchart LR
+  A[客户端提交 createOrder] --> B[blade-gateway 路由]
+  B --> C[OrdersApiController]
+  C --> D{账户权限与状态}
+  D -- 失败 --> E[返回业务错误]
+  D -- 通过 --> F[OrdersServiceImpl.marketOrderLock]
+  F --> G[RedisLock 按交易账户加公平锁]
+  G --> H[读取 orderBaseInfo]
+  H --> I[账户/账户组/品种/品种配置/行情]
+  I --> J[TradeValidateService 基础校验]
+  J --> K[创建委托 OrdersEntity]
+  K --> L[TradeService.tradeOrder]
+  L --> M[生成 TradeRecords]
+  M --> N[合并或创建 BagOrder 持仓]
+  N --> O[AccountService 更新保证金/余额]
+  O --> P[(MySQL)]
+  O --> Q[(Redis 缓存清理)]
+  P --> R[WebSocket 账户/订单/持仓同步]
+  P --> S[RabbitMQ/站内消息]
+  R --> T[用户端、CRM、代理商端]</pre></div></div>
+
+    <h3>3.2 行情分发流程</h3>
+    <div class="panel"><div class="diagram"><pre class="mermaid">flowchart LR
+  LP[外部行情源\nBinance/MT5/PrimeXM/OneZero] --> ADAPTER[trade-quote-adapter]
+  ADAPTER --> MS[trade-market\nQuoteSourceService / MarketService]
+  MS --> FILTER[加点差、过滤、账户组路由]
+  FILTER --> PRICE[(Redis MARKET_SPREAD_PRICE)]
+  FILTER --> DEPTH[(Redis MARKET_SPREAD_DEPTH)]
+  PRICE & DEPTH --> WS[trade-websocket]
+  PRICE & DEPTH --> CORE[trade-core 下单校验与成交计算]
+  WS --> FE[Web/CRM/Agent/Flutter]
+  MS --> KLINE[K线接口与行情历史]</pre></div></div>
+
+    <h3>3.3 资金与出入金流程</h3>
+    <div class="panel"><div class="diagram"><pre class="mermaid">flowchart LR
+  U[客户端/CRM] --> GW[网关认证]
+  GW --> PAY[trade-payment]
+  PAY --> ORDER[入金/出金订单]
+  ORDER --> CHANNEL[支付通道或人工审核]
+  CHANNEL --> CALLBACK[回调/补单/定时任务]
+  CALLBACK --> MONEY[trade-core AccountService.accountChangeLock]
+  MONEY --> RECORD[资金流水 MoneyRecords]
+  MONEY --> BALANCE[(账户余额/保证金)]
+  BALANCE --> WS[WebSocket 账户同步]
+  ORDER --> REPORT[trade-operation 报表]</pre></div></div>
+
+    <h3>3.4 跟单业务流程</h3>
+    <div class="panel"><div class="diagram"><pre class="mermaid">flowchart LR
+  LEAD[信号源账户] --> SOCIAL[trade-social]
+  SOCIAL --> CONFIG[跟单配置/跟随关系]
+  LEAD --> EVENT[订单或持仓变化]
+  EVENT --> COPY[生成跟随订单]
+  COPY --> CORE[trade-core 下单/持仓/保证金]
+  CORE --> RESULT[跟随结果与盈亏]
+  RESULT --> SOCIAL
+  SOCIAL --> CRM[CRM 查询与运营展示]
+  CORE --> WS[实时行情和订单推送]</pre></div></div>
+  </section>
+
+  <section id="sequences">
+    <h2>四、核心时序图</h2>
+    <h3>4.1 市价单时序</h3>
+    <div class="panel"><div class="diagram"><pre class="mermaid">sequenceDiagram
+  autonumber
+  participant C as 用户端/CRM
+  participant G as blade-gateway
+  participant O as OrdersApiController
+  participant S as OrdersServiceImpl
+  participant R as Redis
+  participant V as TradeValidateService
+  participant T as TradeService
+  participant A as AccountService
+  participant DB as MySQL
+  participant W as trade-websocket
+
+  C->>G: POST coreApi/orders/createOrder
+  G->>O: 鉴权后路由
+  O->>O: 校验账户操作权限
+  O->>S: marketOrderLock(orderCreate)
+  S->>R: 获取账户锁与 orderBaseInfo
+  R-->>S: 账户、账户组、品种、配置、价格
+  S->>V: baseInfoValidate(...)
+  V-->>S: 校验通过
+  S->>S: createOrder(...)
+  S->>T: tradeOrder(order,...)
+  T->>T: 计算成交记录与持仓合并
+  T->>A: 更新保证金、余额和流水
+  A->>DB: 事务保存账户/订单/持仓/成交
+  A->>R: 清理账户缓存
+  A->>W: accountWsSync / orderWsSync
+  W-->>C: 推送账户、订单、持仓变化
+  S-->>O: OrdersEntity
+  O-->>C: R<OrdersEntity></pre></div></div>
+
+    <h3>4.2 WebSocket 行情订阅时序</h3>
+    <div class="panel"><div class="diagram"><pre class="mermaid">sequenceDiagram
+  autonumber
+  participant C as 客户端
+  participant WS as Netty WebSocket
+  participant SUB as SubscribeService
+  participant AC as IAccountClient
+  participant R as Redis
+  participant M as SubscribeManager
+
+  C->>WS: 发送 topic 订阅消息
+  WS->>SUB: handle(direction,data)
+  SUB->>SUB: 校验租户、topic、会话权限
+  SUB->>AC: trade topic 查询账户可见性
+  AC-->>SUB: 允许或拒绝
+  alt 拒绝
+    SUB-->>C: subscribe_tenant_error
+  else 允许
+    SUB->>M: put(topic, session)
+    SUB->>R: 读取 MARKET_SPREAD_PRICE/DEPTH
+    R-->>SUB: 最近行情快照
+    SUB-->>C: success + 最近一笔行情
+  end
+  Note over WS,M: 后续行情由 trade-market 写入 Redis 并广播给订阅会话</pre></div></div>
+
+    <h3>4.3 认证与 API 访问时序</h3>
+    <div class="panel"><div class="diagram"><pre class="mermaid">sequenceDiagram
+  participant U as Web/APP
+  participant G as blade-gateway
+  participant A as blade-auth
+  participant N as Nacos
+  participant S as 业务服务
+  U->>G: 登录或业务请求
+  G->>N: 服务发现/路由配置
+  G->>A: OAuth2 Token 请求
+  A->>A: 用户、客户端、权限校验
+  A-->>U: Access Token
+  U->>G: Bearer Token + API 请求
+  G->>A: Token 校验或安全上下文
+  G->>S: 转发到 trade/blade 服务
+  S-->>U: R<T> 统一响应
+</pre></div></div>
+  </section>
+
+  <section id="modules">
+    <h2>五、模块与证据清单</h2>
+    <div class="panel"><table>
+      <thead><tr><th>层</th><th>模块</th><th>职责</th><th>代码证据</th></tr></thead>
+      <tbody>
+        <tr><td>平台</td><td>blade-gateway / blade-auth / blade-system</td><td>网关、Token、用户角色菜单、租户与权限</td><td><code>blade-service/*/src/main/java</code></td></tr>
+        <tr><td>交易核心</td><td>trade-core</td><td>账户、账户组、品种配置、订单、持仓、成交、保证金、资金流水</td><td><code>trade-core/api/OrdersApiController.java</code><br><code>trade-core/service/impl/OrdersServiceImpl.java</code></td></tr>
+        <tr><td>客户</td><td>trade-crm</td><td>客户注册、KYC、人脸、银行卡、客户管理</td><td><code>trade-crm/client/*</code> 与 <code>trade-crm/service/impl/*</code></td></tr>
+        <tr><td>行情</td><td>trade-market</td><td>行情源、报价、深度、K线、交易品种和报价源配置</td><td><code>trade-market/service/impl/MarketServiceImpl.java</code></td></tr>
+        <tr><td>适配器</td><td>trade-quote-binance / mt5 / primexm / onezero</td><td>外部行情连接、重连和订阅</td><td><code>trade-quote-adapter/*</code></td></tr>
+        <tr><td>实时</td><td>trade-websocket</td><td>Netty WebSocket、topic 订阅、账户可见性鉴权、行情快照</td><td><code>trade-websocket/websocketservice/SubscribeService.java</code></td></tr>
+        <tr><td>事件</td><td>trade-listener</td><td>异步事件、订单处理、静态持仓缓存、风险通知</td><td><code>trade-listener/service/impl/OrderServiceImpl.java</code></td></tr>
+        <tr><td>资金</td><td>trade-payment</td><td>入金、出金、支付通道、回调、汇率和补单</td><td><code>trade-payment/api</code> 与 <code>trade-payment/client</code></td></tr>
+        <tr><td>扩展</td><td>trade-social / trade-agent / trade-activity / trade-operation</td><td>跟单、代理佣金、活动和运营报表</td><td>各模块 <code>api</code>、<code>service</code>、<code>mapper</code></td></tr>
+        <tr><td>客户端</td><td>vts-client / vts-crm-manager / vts-agent-client / vts-app</td><td>用户交易端、CRM 管理端、代理商端、原生移动端</td><td>各模块 <code>src/app.tsx</code> 或 <code>lib/app.dart</code></td></tr>
+        <tr><td>基础设施</td><td>Nacos / MySQL / Redis / RabbitMQ / MinIO / XXL-Job</td><td>注册配置、持久化、缓存锁、异步消息、文件、定时任务</td><td><code>deploy/docker-compose/docker-compose_dev.yml</code></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="todos">
+    <h2>六、TODO 清单与分析</h2>
+    <div class="callout"><b>统计口径</b> 原始扫描得到约 417 条 TODO/FIXME/XXX/HACK/待办匹配，分布在约 354 个文件。这里剔除了明显的状态值 <code>TODO</code>、翻译文本、构建生成文件、第三方压缩包和旧文档重复说明，保留对业务行为有实际影响的候选项。</div>
+
+    <h3><span class="tag p0">P0</span>资金、交易和一致性</h3>
+    <div class="panel">
+      <div class="todo"><div class="todo-id">T-01</div><div><div class="todo-title">补齐订单和持仓初始化的幂等启动流程</div><div class="todo-meta">启动恢复期间，限价单成交或爆仓可能与初始化并发。需要定义恢复锁、版本号、重复消费策略和可观测指标。</div><code>trade-core/conf/InitRedisConfig.java:65</code></div><span class="tag p0">P0 未验证</span></div>
+      <div class="todo"><div class="todo-id">T-02</div><div><div class="todo-title">统一订单状态变更的事务边界和消息投递</div><div class="todo-meta">订单、成交、持仓、账户资金和通知存在分步处理。应采用事务事件或可靠消息，明确重试和幂等键。</div><code>trade-core/service/impl/OrdersServiceImpl.java:553,672,701</code><br><code>trade-core/serviceUtils/impl/TradeServiceImpl.java:916</code></div><span class="tag p0">P0 未验证</span></div>
+      <div class="todo"><div class="todo-id">T-03</div><div><div class="todo-title">修复并发缓存结构的线程安全保证</div><div class="todo-meta">行情盘口和 listener 静态持仓缓存明确标注线程安全待处理。应选定并发容器、读写锁或单线程事件模型，并进行高并发测试。</div><code>trade-quote-primexm/.../MarketBookInfo.java:24,32,46,61</code><br><code>trade-listener/conf/StaticCache.java:106,134</code></div><span class="tag p0">P0 未验证</span></div>
+      <div class="todo"><div class="todo-id">T-04</div><div><div class="todo-title">移除默认 USD 假设，完成多币种结算</div><div class="todo-meta">保证金、交易盈亏和名义价值多处默认 USD。需要以账户货币、品种利润货币和汇率源为输入，补齐跨币种测试。</div><code>trade-core/serviceUtils/impl/MarginServiceImpl.java:94,129,387</code><br><code>trade-core/serviceUtils/impl/ExchangeSettlementServiceImpl.java:73,103</code></div><span class="tag p0">P0 业务风险</span></div>
+      <div class="todo"><div class="todo-id">T-05</div><div><div class="todo-title">完善验证码与敏感操作的安全策略</div><div class="todo-meta">注册、改绑手机等流程保留万能验证码 TODO。应删除后门路径，使用环境隔离的测试验证码和限流审计。</div><code>trade-crm/client/ClientRegisterApiController.java:102,160,182</code><br><code>trade-crm/client/ClientUserApiController.java:90</code></div><span class="tag p0">P0 安全</span></div>
+    </div>
+
+    <h3><span class="tag p1">P1</span>行情、实时和核心业务闭环</h3>
+    <div class="panel">
+      <div class="todo"><div class="todo-id">T-06</div><div><div class="todo-title">补齐行情源与品种订阅校验</div><div class="todo-meta">WebSocket 订阅目前仍标注需验证行情源代码和品种存在，适配器对未知品种的失败策略也不统一。</div><code>trade-websocket/websocketservice/SubscribeService.java:80</code><br><code>trade-quote-*/service/impl/*MarketServiceImpl.java</code></div><span class="tag p1">P1 可用性</span></div>
+      <div class="todo"><div class="todo-id">T-07</div><div><div class="todo-title">统一行情基础信息读取和缓存快照</div><div class="todo-meta">市价单和限价单重复读取账户、账户组、品种、配置和价格。应形成带版本和时间戳的只读快照，减少竞态与重复 IO。</div><code>trade-core/service/impl/OrdersServiceImpl.java:211,288</code></div><span class="tag p1">P1 性能</span></div>
+      <div class="todo"><div class="todo-id">T-08</div><div><div class="todo-title">完善多实例 WebSocket 广播</div><div class="todo-meta">行情服务注释指出多实例部署时需要向所有 WebSocket 实例发送。应引入 Redis Pub/Sub、Stream 或消息广播，并验证断线重连。</div><code>trade-market/service/impl/MarketServiceImpl.java:417,444</code></div><span class="tag p1">P1 集群</span></div>
+      <div class="todo"><div class="todo-id">T-09</div><div><div class="todo-title">补齐止盈止损异步修改的幂等性</div><div class="todo-meta">同一订单的异步修改需要请求 ID、目标版本和最终一致性策略，避免旧消息覆盖新配置。</div><code>trade-core/service/impl/OrdersServiceImpl.java:553</code></div><span class="tag p1">P1 交易正确性</span></div>
+      <div class="todo"><div class="todo-id">T-10</div><div><div class="todo-title">补齐风控提醒和通知渠道</div><div class="todo-meta">追加保证金、爆仓和订单成功通知仍有 TODO。应明确站内信、WebSocket、短信、邮件的优先级和重试策略。</div><code>trade-listener/service/impl/OrderServiceImpl.java:258,328</code><br><code>trade-core/mq/CreateOrderQueueHandler.java:46</code></div><span class="tag p1">P1 运营</span></div>
+      <div class="todo"><div class="todo-id">T-11</div><div><div class="todo-title">补齐跟单实时价格和跟单完成态</div><div class="todo-meta">跟单页面存在实时价格 TODO，当前清单文件中的“结束跟单”确认回调为空，需要串联后端接口、权限、状态机和刷新。</div><code>vts-crm-manager/src/pages/admin/copyTrading/copyTrading/view/currentCopyTrading.tsx</code><br><code>vts-crm-manager/src/pages/admin/copyTrading/takeOrder/list/currentTakeOrder.tsx</code></div><span class="tag p1">P1 业务闭环</span></div>
+    </div>
+
+    <h3><span class="tag p2">P2</span>产品能力和工程质量</h3>
+    <div class="panel">
+      <div class="todo"><div class="todo-id">T-12</div><div><div class="todo-title">补齐钱包地址、银行账户和订单确认接口</div><div class="todo-meta">三个前端 API 文件均只保留接口 TODO，需要先确认后端模型、风控和审核状态。</div><code>vts-client/src/services/api/wallet/index.ts:226-228</code><br><code>vts-crm-manager/src/services/api/wallet/index.ts:224-226</code></div><span class="tag p2">P2 产品</span></div>
+      <div class="todo"><div class="todo-id">T-13</div><div><div class="todo-title">补齐出入金手续费和到账金额计算</div><div class="todo-meta">客户端展示层待补，但计算必须由后端最终确认，前端只负责预览。</div><code>vts-client/src/pages/admin/withdrawal/process/comp/TransferAmount.tsx:34</code><br><code>vts-client/src/pages/webapp/pages/Withdraw/Process/comp/TransferAmount.tsx:43</code></div><span class="tag p2">P2 资金体验</span></div>
+      <div class="todo"><div class="todo-id">T-14</div><div><div class="todo-title">补齐二维码下载和入金流程状态推进</div><div class="todo-meta">支付订单完成后需要明确二维码资源、轮询、回调和超时状态。</div><code>vts-client/src/pages/admin/deposit/process/index.tsx:333</code><br><code>vts-client/src/pages/webapp/pages/Deposit/Process/comp/Body.tsx:333</code></div><span class="tag p2">P2 资金体验</span></div>
+      <div class="todo"><div class="todo-id">T-15</div><div><div class="todo-title">补齐前端动态菜单和主题能力</div><div class="todo-meta">当前有临时主题切换、动态菜单和移动端暗色主题限制，需要统一产品策略后再收敛。</div><code>vts-client/src/app.tsx:209</code><br><code>vts-client/src/context/themeProvider.tsx</code></div><span class="tag p2">P2 前端</span></div>
+      <div class="todo"><div class="todo-id">T-16</div><div><div class="todo-title">清理临时文件和重复备份实现</div><div class="todo-meta">存在 .bak、复制页面、生成目录和旧架构文档。应先确认发布依赖，再从版本库删除或移入归档。</div><code>vts-client/**/*.bak.tsx</code><br><code>vts-crm-manager/src/pages/admin/operations/dashboard/index copy.tsx</code></div><span class="tag p2">P2 维护</span></div>
+    </div>
+  </section>
+
+  <section id="roadmap">
+    <h2>七、建议的逐项完成顺序</h2>
+    <div class="panel"><table>
+      <thead><tr><th>阶段</th><th>工作项</th><th>完成标准</th><th>依赖</th></tr></thead>
+      <tbody>
+        <tr><td><span class="tag p0">阶段 0</span></td><td>建立交易基线测试</td><td>覆盖下单、撤单、平仓、保证金、出入金、重连和重复消息，记录当前失败项。</td><td>无</td></tr>
+        <tr><td><span class="tag p0">阶段 1</span></td><td>T-01/T-02/T-03</td><td>重启恢复、重复投递、并发盘口和持仓缓存均有幂等测试，核心资金变更可审计。</td><td>阶段 0</td></tr>
+        <tr><td><span class="tag p0">阶段 2</span></td><td>T-04/T-05</td><td>多币种结算使用真实汇率，生产环境不存在万能验证码和绕过授权路径。</td><td>阶段 1</td></tr>
+        <tr><td><span class="tag p1">阶段 3</span></td><td>T-06/T-07/T-08/T-09</td><td>行情订阅可验证、多实例推送稳定、下单快照一致、止盈止损修改可重放。</td><td>阶段 1</td></tr>
+        <tr><td><span class="tag p1">阶段 4</span></td><td>T-10/T-11</td><td>风控通知和跟单结束态完成前后端闭环，含权限、状态机和失败重试。</td><td>阶段 2、3</td></tr>
+        <tr><td><span class="tag p2">阶段 5</span></td><td>T-12/T-13/T-14/T-15/T-16</td><td>钱包、支付体验、菜单主题和工程清理完成，所有接口有明确 owner 与验收用例。</td><td>阶段 4</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout success"><b>每项完成的统一定义</b> 代码实现、单元或集成测试、日志和指标、失败重试或幂等策略、接口文档、前端状态处理、灰度验证和提交记录必须同时具备。只有删除 TODO 注释不算完成。</div>
+  </section>
+
+  <section id="risks">
+    <h2>八、需要优先确认的架构风险</h2>
+    <div class="panel"><table>
+      <thead><tr><th>风险</th><th>现象</th><th>建议</th></tr></thead>
+      <tbody>
+        <tr><td><span class="tag p0">高</span>资金一致性</td><td>订单、成交、持仓、账户保证金和消息跨多个步骤。</td><td>以交易请求 ID 和业务版本号建立幂等边界，明确本地事务、可靠事件和补偿任务。</td></tr>
+        <tr><td><span class="tag p0">高</span>多币种</td><td>多个核心计算处默认 USD。</td><td>先定义货币模型和汇率有效时间，再改保证金、盈亏、结算和报表。</td></tr>
+        <tr><td><span class="tag p0">高</span>认证安全</td><td>万能验证码和授权绕过相关 TODO 仍在业务代码附近。</td><td>生产配置禁止测试路径，所有验证码和敏感操作必须限流、过期、审计。</td></tr>
+        <tr><td><span class="tag p1">中</span>集群实时性</td><td>行情写入 Redis，WebSocket 多实例广播仍有 TODO。</td><td>采用可追踪的跨实例广播机制，并测试实例扩缩容和断线恢复。</td></tr>
+        <tr><td><span class="tag p1">中</span>文档漂移</td><td>旧文档使用 computing-center、Chronicle、Kafka 等当前仓库未对应的服务名。</td><td>以当前 Maven 模块和 Compose 服务为准，给旧系统章节加“历史/规划”标识或归档。</td></tr>
+        <tr><td><span class="tag p1">中</span>配置安全</td><td>本地 Compose 中存在默认口令和关闭 Nacos 认证的开发配置。</td><td>开发配置与生产配置隔离，敏感值全部使用环境变量或密钥管理，不把真实凭据写入仓库。</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>九、参考代码入口</h2>
+    <div class="panel"><ul>
+      <li><code>pom.xml</code>：根 Maven 聚合与 Java 17、版本和模块关系。</li>
+      <li><code>trade-service/trade-core/src/main/java/org/trade/core/api/OrdersApiController.java</code>：订单 API 入口。</li>
+      <li><code>trade-service/trade-core/src/main/java/org/trade/core/service/impl/OrdersServiceImpl.java</code>：订单锁、基础信息、成交入口。</li>
+      <li><code>trade-service/trade-core/src/main/java/org/trade/core/service/impl/AccountServiceImpl.java</code>：保证金、账户和资金变更。</li>
+      <li><code>trade-service/trade-market/src/main/java/org/trade/market/service/impl/MarketServiceImpl.java</code>：行情处理与 Redis 写入。</li>
+      <li><code>trade-service/trade-websocket/src/main/java/org/trade/websocket/websocketservice/SubscribeService.java</code>：订阅、权限和最近行情返回。</li>
+      <li><code>deploy/docker-compose/docker-compose_dev.yml</code>：开发基础设施、服务和网络拓扑。</li>
+      <li><code>docs/VTS-Architecture.md</code>：历史架构说明，部分名称需与当前代码重新校准。</li>
+    </ul></div>
+  </section>
+
+  <div class="footer">本报告由仓库静态分析生成。Mermaid 图表通过 jsDelivr 加载，离线打开时图表可能需要网络。报告不复制仓库中的口令、Token 或其他敏感配置值。</div>
+</div>
+</body>
+</html>

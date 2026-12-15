@@ -133,7 +133,7 @@ public class BagOrderServiceImpl extends ServiceImpl<BagOrderMapper, BagOrderEnt
 	 * @return
 	 */
 	@Override
-	@RedisLock(value = RedisLockConstant.LOCK_CORE_TRADE_ACCOUNT, type = LockType.FAIR, param = "#tradeAccountId") // TODO RedisLock 账户公平锁
+	@RedisLock(value = RedisLockConstant.LOCK_CORE_TRADE_ACCOUNT, type = LockType.FAIR, param = "#tradeAccountId")
 	public Boolean addMarginLock(Long bagOrderId, Long tradeAccountId, BigDecimal addMargin) {
 		BagOrderEntity bagOrder = super.getById(bagOrderId);
 		Assert.notNull(bagOrder, I18nUtil.language("validate.not_null", "bagOrder"));
@@ -150,7 +150,7 @@ public class BagOrderServiceImpl extends ServiceImpl<BagOrderMapper, BagOrderEnt
 	 */
 	@Transactional
 	@Override
-	@RedisLock(value = RedisLockConstant.LOCK_CORE_TRADE_ACCOUNT, type = LockType.FAIR, param = "#tradeAccountId") // TODO RedisLock 账户公平锁
+	@RedisLock(value = RedisLockConstant.LOCK_CORE_TRADE_ACCOUNT, type = LockType.FAIR, param = "#tradeAccountId")
 	public Boolean extractMarginLock(Long bagOrderId, Long tradeAccountId, BigDecimal extractMargin) {
 		BagOrderEntity bagOrder = super.getById(bagOrderId);
 		Assert.notNull(bagOrder, I18nUtil.language("validate.not_null", "bagOrder"));
@@ -198,7 +198,7 @@ public class BagOrderServiceImpl extends ServiceImpl<BagOrderMapper, BagOrderEnt
 	 * @param tradeAccountId
 	 */
 	@Override
-	@RedisLock(value = RedisLockConstant.LOCK_CORE_TRADE_ACCOUNT, type = LockType.FAIR, param = "#tradeAccountId") // TODO RedisLock 账户公平锁
+	@RedisLock(value = RedisLockConstant.LOCK_CORE_TRADE_ACCOUNT, type = LockType.FAIR, param = "#tradeAccountId")
 	public void recordInventoryFeesLock(Long bagOrderId, Long tradeAccountId) {
 		BagOrderEntity bagOrder = super.getById(bagOrderId);
 		if (bagOrder == null || bagOrder.getStatus() != BagOrderStatus.BAG) return;
@@ -328,7 +328,7 @@ public class BagOrderServiceImpl extends ServiceImpl<BagOrderMapper, BagOrderEnt
 	 * @param tradeAccountId
 	 */
 	@Override
-	@RedisLock(value = RedisLockConstant.LOCK_CORE_TRADE_ACCOUNT, type = LockType.FAIR, param = "#tradeAccountId") // TODO RedisLock 账户公平锁
+	@RedisLock(value = RedisLockConstant.LOCK_CORE_TRADE_ACCOUNT, type = LockType.FAIR, param = "#tradeAccountId")
 	public void updateRedisBagOrder(Long bagOrderId, Long tradeAccountId) {
 		BagOrderEntity bagOrder = super.getById(bagOrderId);
 		if (bagOrder != null) redisService.updateBagOrder(bagOrder);

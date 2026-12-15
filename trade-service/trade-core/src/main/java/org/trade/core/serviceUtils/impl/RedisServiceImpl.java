@@ -13,7 +13,9 @@ import org.springblade.common.constant.RedisKey;
 import org.trade.core.constant.TradeCoreRedisKey;
 import org.trade.core.entity.BagOrderEntity;
 import org.trade.core.entity.OrdersEntity;
+import org.trade.core.enums.BagOrderStatus;
 import org.trade.core.enums.MarginType;
+import org.trade.core.enums.OrderMode;
 import org.trade.core.enums.TradeDirection;
 import org.trade.core.mapper.BagOrderMapper;
 import org.trade.core.serviceUtils.IRedisService;
@@ -212,6 +214,24 @@ public class RedisServiceImpl implements IRedisService {
 		String redisAccountKey = RedisKey.BAG_ORDER_ISOLATED + ":" + accountId;
 		List<Object> bagOrderIsolatedList = bladeRedis.getHashOps().values(redisAccountKey);
 		return bagOrderIsolatedList;
+	}
+
+	@Override
+	public BagOrderEntity getNettingBagOrder(Long accountId, Long accountGroupId, String symbol, MarginType marginType) {
+		List<Object> bagOrders = marginType == MarginType.ISOLATED_MARGIN
+			? getBagOrderIsolated(accountId)
+			: getBagOrderCross(accountId);
+		for (Object value : bagOrders) {
+			BagOrderEntity bagOrder = (BagOrderEntity) value;
+			if (bagOrder.getStatus() == BagOrderStatus.BAG
+				&& Objects.equals(bagOrder.getAccountGroupId(), accountGroupId)
+				&& Objects.equals(bagOrder.getSymbol(), symbol)
+				&& bagOrder.getMode() == OrderMode.NETTING
+				&& bagOrder.getMarginType() == marginType) {
+				return bagOrder;
+			}
+		}
+		return null;
 	}
 
 	/**
