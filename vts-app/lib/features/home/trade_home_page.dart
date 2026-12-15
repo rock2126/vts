@@ -33,14 +33,16 @@ class _TradeHomePageState extends State<TradeHomePage> {
           FutureBuilder<List<Map<String, dynamic>>>(
             future: _future,
             builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting)
+              if (snapshot.connectionState == ConnectionState.waiting) {
                 return const Center(child: CircularProgressIndicator());
+              }
               if (snapshot.hasError) return Text('加载品种失败：${snapshot.error}');
               final symbols = snapshot.data ?? const [];
-              if (symbols.isEmpty)
+              if (symbols.isEmpty) {
                 return const Card(
                     child: Padding(
                         padding: EdgeInsets.all(24), child: Text('暂无可交易品种')));
+              }
               return Column(
                 children: symbols
                     .take(20)

@@ -80,8 +80,9 @@ class _FaceVerificationPageState extends State<FaceVerificationPage> {
       final url = raw is String ? Uri.tryParse(raw) : null;
       if (url == null ||
           url.scheme != 'https' ||
-          !await launchUrl(url, mode: LaunchMode.externalApplication))
+          !await launchUrl(url, mode: LaunchMode.externalApplication)) {
         throw const FormatException('无法打开核身地址');
+      }
     } catch (error) {
       if (mounted) setState(() => _message = '$error');
     } finally {

@@ -18,7 +18,7 @@ class AccountSwitchPage extends StatefulWidget {
 }
 
 class _AccountSwitchPageState extends State<AccountSwitchPage> {
-  late Future<List<Map<String, dynamic>>> _future = _load();
+  late final Future<List<Map<String, dynamic>>> _future = _load();
 
   Future<List<Map<String, dynamic>>> _load() async {
     final data = await widget.api.getJson('/api/trade-crm/crmApi/client/detail',
@@ -38,10 +38,12 @@ class _AccountSwitchPageState extends State<AccountSwitchPage> {
         body: FutureBuilder<List<Map<String, dynamic>>>(
           future: _future,
           builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting)
+            if (snapshot.connectionState == ConnectionState.waiting) {
               return const Center(child: CircularProgressIndicator());
-            if (snapshot.hasError)
+            }
+            if (snapshot.hasError) {
               return Center(child: Text('加载失败：${snapshot.error}'));
+            }
             final accounts = snapshot.data ?? const [];
             return ListView(
                 padding: const EdgeInsets.all(16),

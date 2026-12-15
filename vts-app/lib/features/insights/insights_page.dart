@@ -108,9 +108,10 @@ class _CalendarTabState extends State<CalendarTab> {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());
                 }
-                if (snapshot.hasError)
+                if (snapshot.hasError) {
                   return _ErrorCard(
                       error: snapshot.error!, retry: () => setState(_reload));
+                }
                 final events = snapshot.data ?? const <CalendarEvent>[];
                 if (events.isEmpty) return const _EmptyCard(text: '暂无经济事件');
                 return Column(
@@ -205,7 +206,7 @@ class _SignalsTabState extends State<SignalsTab> {
           padding: const EdgeInsets.all(16),
           children: [
             DropdownButtonFormField<String>(
-              value: _category,
+              initialValue: _category,
               decoration: const InputDecoration(labelText: '资产分类'),
               items: const [
                 'forex',
@@ -229,10 +230,12 @@ class _SignalsTabState extends State<SignalsTab> {
             FutureBuilder<List<Signal>>(
               future: _future,
               builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting)
+                if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());
-                if (snapshot.hasError)
+                }
+                if (snapshot.hasError) {
                   return _ErrorCard(error: snapshot.error!, retry: _reload);
+                }
                 final signals = snapshot.data ?? const <Signal>[];
                 if (signals.isEmpty) return const _EmptyCard(text: '暂无交易信号');
                 return Column(
@@ -310,7 +313,7 @@ class NewsTab extends StatefulWidget {
 class _NewsTabState extends State<NewsTab> {
   var _page = 1;
   var _tier = '';
-  var _sentiment = '';
+  final _sentiment = '';
   late Future<NewsPage> _future = _load();
 
   Future<NewsPage> _load() =>
@@ -346,10 +349,12 @@ class _NewsTabState extends State<NewsTab> {
             FutureBuilder<NewsPage>(
               future: _future,
               builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting)
+                if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());
-                if (snapshot.hasError)
+                }
+                if (snapshot.hasError) {
                   return _ErrorCard(error: snapshot.error!, retry: _reload);
+                }
                 final page =
                     snapshot.data ?? const NewsPage(items: [], hasMore: false);
                 if (page.items.isEmpty) return const _EmptyCard(text: '暂无新闻');

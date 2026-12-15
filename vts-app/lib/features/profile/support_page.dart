@@ -30,8 +30,9 @@ class _SupportPageState extends State<SupportPage> {
     });
     try {
       final session = (await _future)['active'];
-      if (session is! Map || session['id'] == null)
+      if (session is! Map || session['id'] == null) {
         throw const FormatException('客服会话不可用');
+      }
       await widget.api.postJson(
           '/api/im-manager/user/sessions/${session['id']}/messages', {
         'body': text,
@@ -58,10 +59,12 @@ class _SupportPageState extends State<SupportPage> {
         body: FutureBuilder<Map<String, dynamic>>(
           future: _future,
           builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting)
+            if (snapshot.connectionState == ConnectionState.waiting) {
               return const Center(child: CircularProgressIndicator());
-            if (snapshot.hasError)
+            }
+            if (snapshot.hasError) {
               return Center(child: Text('加载失败：${snapshot.error}'));
+            }
             final active = snapshot.data?['active'];
             final messages = active is Map && active['messages'] is List
                 ? (active['messages'] as List).whereType<Map>().toList()

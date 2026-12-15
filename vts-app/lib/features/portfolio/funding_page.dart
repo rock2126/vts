@@ -20,12 +20,14 @@ class _FundingPageState extends State<FundingPage> {
   late Future<List<Map<String, dynamic>>> _future = _load();
 
   Future<List<Map<String, dynamic>>> _load() {
-    if (_pane == '渠道')
+    if (_pane == '渠道') {
       return _repository.methods(
           fundsType: _mode == '入金' ? 1 : 2, accountId: widget.accountId);
-    if (_pane == '记录')
+    }
+    if (_pane == '记录') {
       return _repository.orders(
           deposit: _mode == '入金', accountId: widget.accountId);
+    }
     return _repository.addresses(bank: _mode == '出金');
   }
 
@@ -65,18 +67,21 @@ class _FundingPageState extends State<FundingPage> {
           FutureBuilder<List<Map<String, dynamic>>>(
             future: _future,
             builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting)
+              if (snapshot.connectionState == ConnectionState.waiting) {
                 return const Center(child: CircularProgressIndicator());
-              if (snapshot.hasError)
+              }
+              if (snapshot.hasError) {
                 return Card(
                     child: Padding(
                         padding: const EdgeInsets.all(16),
                         child: Text('加载失败：${snapshot.error}')));
+              }
               final rows = snapshot.data ?? const [];
-              if (rows.isEmpty)
+              if (rows.isEmpty) {
                 return const Card(
                     child: Padding(
                         padding: EdgeInsets.all(24), child: Text('暂无数据')));
+              }
               return Column(
                   children: rows
                       .map((row) => _FundingRow(

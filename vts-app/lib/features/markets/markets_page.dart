@@ -45,8 +45,9 @@ class _MarketsPageState extends State<MarketsPage> {
   Future<void> _connect(List<Map<String, dynamic>> symbols) async {
     final websocketUrl = widget.api.websocketUrl;
     final token = widget.api.accessToken;
-    if (websocketUrl == null || token == null || widget.api.accessToken == null)
+    if (websocketUrl == null || token == null || widget.api.accessToken == null) {
       return;
+    }
     final stream = QuoteStream(
         websocketUrl: websocketUrl, userId: widget.userId, token: token);
     _stream = stream;
@@ -81,21 +82,24 @@ class _MarketsPageState extends State<MarketsPage> {
             FutureBuilder<List<Map<String, dynamic>>>(
               future: _future,
               builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting)
+                if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());
-                if (snapshot.hasError)
+                }
+                if (snapshot.hasError) {
                   return _ErrorCard(
                       error: snapshot.error!,
                       retry: () => setState(() => _future =
                           widget.repository.symbols(widget.accountId)));
+                }
                 final symbols = (snapshot.data ?? const [])
                     .where((row) =>
                         '${row['symbol'] ?? ''}'.toUpperCase().contains(_query))
                     .toList();
-                if (symbols.isEmpty)
+                if (symbols.isEmpty) {
                   return const Card(
                       child: Padding(
                           padding: EdgeInsets.all(24), child: Text('暂无品种')));
+                }
                 return Column(
                     children: symbols
                         .map((row) => Card(

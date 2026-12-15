@@ -63,7 +63,7 @@ class VtsApiClient {
           statusCode: response.statusCode,
         );
       }
-      return Map<String, dynamic>.from(decoded as Map);
+      return Map<String, dynamic>.from(decoded);
     } on TimeoutException {
       throw const VtsApiException('登录请求超时，请稍后重试');
     } on VtsApiException {
@@ -129,9 +129,10 @@ class VtsApiClient {
       final decoded = body.isEmpty ? <String, dynamic>{} : jsonDecode(body);
       if (response.statusCode < 200 ||
           response.statusCode >= 300 ||
-          decoded is! Map)
+          decoded is! Map) {
         throw VtsApiException('上传失败 (${response.statusCode})',
             statusCode: response.statusCode);
+      }
       final data = decoded['data'];
       if (data is! Map) throw const VtsApiException('上传响应格式错误');
       return Map<String, dynamic>.from(data);
@@ -173,7 +174,7 @@ class VtsApiClient {
         throw VtsApiException('配置请求失败 (${response.statusCode})',
             statusCode: response.statusCode);
       }
-      return Map<String, dynamic>.from(decoded as Map);
+      return Map<String, dynamic>.from(decoded);
     } on TimeoutException {
       throw const VtsApiException('请求超时，请稍后重试');
     } on VtsApiException {

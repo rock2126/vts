@@ -63,8 +63,9 @@ class _AccountAccessPageState extends State<AccountAccessPage> {
         if (_seconds <= 1) {
           timer.cancel();
           setState(() => _seconds = 0);
-        } else
+        } else {
           setState(() => _seconds--);
+        }
       });
     } catch (error) {
       if (mounted) setState(() => _error = '$error');

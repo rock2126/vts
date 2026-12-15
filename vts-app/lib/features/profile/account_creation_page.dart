@@ -72,11 +72,12 @@ class _AccountCreationPageState extends State<AccountCreationPage> {
           FutureBuilder<List<Map<String, dynamic>>>(
               future: _future,
               builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting)
+                if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());
+                }
                 if (snapshot.hasError) return Text('加载账户组失败：${snapshot.error}');
                 return DropdownButtonFormField<String>(
-                    value: _group,
+                    initialValue: _group,
                     decoration: const InputDecoration(labelText: '账户组'),
                     items: (snapshot.data ?? const [])
                         .map((row) => DropdownMenuItem(

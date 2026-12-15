@@ -13,7 +13,7 @@ class TransferPage extends StatefulWidget {
 }
 
 class _TransferPageState extends State<TransferPage> {
-  late Future<List<Map<String, dynamic>>> _future = _load();
+  late final Future<List<Map<String, dynamic>>> _future = _load();
   String? _from;
   String? _to;
   final _amount = TextEditingController();
@@ -70,14 +70,16 @@ class _TransferPageState extends State<TransferPage> {
         body: FutureBuilder<List<Map<String, dynamic>>>(
           future: _future,
           builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting)
+            if (snapshot.connectionState == ConnectionState.waiting) {
               return const Center(child: CircularProgressIndicator());
-            if (snapshot.hasError)
+            }
+            if (snapshot.hasError) {
               return Center(child: Text('加载失败：${snapshot.error}'));
+            }
             final accounts = snapshot.data ?? const [];
             return ListView(padding: const EdgeInsets.all(16), children: [
               DropdownButtonFormField<String>(
-                  value: _from,
+                  initialValue: _from,
                   decoration: const InputDecoration(labelText: '转出账户'),
                   items: accounts
                       .map((account) => DropdownMenuItem(
@@ -87,7 +89,7 @@ class _TransferPageState extends State<TransferPage> {
                   onChanged: (value) => setState(() => _from = value)),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
-                  value: _to,
+                  initialValue: _to,
                   decoration: const InputDecoration(labelText: '转入账户'),
                   items: accounts
                       .map((account) => DropdownMenuItem(

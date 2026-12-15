@@ -28,8 +28,9 @@ class _WalletPageState extends State<WalletPage> {
             FutureBuilder<Map<String, dynamic>>(
               future: _future,
               builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting)
+                if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());
+                }
                 if (snapshot.hasError) return Text('加载失败：${snapshot.error}');
                 final data = snapshot.data ?? const <String, dynamic>{};
                 return Card(

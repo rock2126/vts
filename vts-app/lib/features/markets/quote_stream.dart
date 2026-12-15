@@ -75,8 +75,9 @@ class QuoteStream {
     _subscription = channel.stream.listen((message) {
       try {
         final decoded = jsonDecode('$message');
-        if (decoded is Map && decoded['header']?['msgId'] == 'tick')
+        if (decoded is Map && decoded['header']?['msgId'] == 'tick') {
           _ticks.add(QuoteTick.fromMessage(decoded));
+        }
       } catch (_) {
         // Invalid upstream frames are ignored so one frame cannot terminate the stream.
       }

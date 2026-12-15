@@ -63,19 +63,22 @@ class _PortfolioPageState extends State<PortfolioPage> {
           FutureBuilder<List<Map<String, dynamic>>>(
             future: _future,
             builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting)
+              if (snapshot.connectionState == ConnectionState.waiting) {
                 return const Center(child: CircularProgressIndicator());
-              if (snapshot.hasError)
+              }
+              if (snapshot.hasError) {
                 return Card(
                     child: Padding(
                         padding: const EdgeInsets.all(16),
                         child: Text('加载失败：${snapshot.error}')));
+              }
               final rows = snapshot.data ?? const [];
-              if (rows.isEmpty)
+              if (rows.isEmpty) {
                 return const Card(
                     child: Padding(
                         padding: EdgeInsets.all(24),
                         child: Center(child: Text('暂无持仓'))));
+              }
               return Column(
                   children: rows
                       .map((row) => Card(
@@ -95,8 +98,9 @@ class _PortfolioPageState extends State<PortfolioPage> {
                                                   accountId: widget.accountId,
                                                   order: row,
                                                   kind: _kind)));
-                                      if (changed == true && mounted)
+                                      if (changed == true && mounted) {
                                         setState(() => _future = _load());
+                                      }
                                     }
                                   : null)))
                       .toList());

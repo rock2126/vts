@@ -39,8 +39,9 @@ class _HomePageState extends State<HomePage> {
     final data = await widget.api.getJson('/api/trade-crm/crmApi/client/detail',
         query: {'id': widget.userId});
     final accounts = data['accountList'];
-    if (accounts is List && accounts.isNotEmpty && accounts.first is Map)
+    if (accounts is List && accounts.isNotEmpty && accounts.first is Map) {
       return '${accounts.first['id'] ?? ''}';
+    }
     return '';
   }
 

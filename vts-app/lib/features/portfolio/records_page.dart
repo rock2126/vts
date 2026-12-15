@@ -26,14 +26,16 @@ class _RecordsPageState extends State<RecordsPage> {
         FutureBuilder<Map<String, dynamic>>(
           future: _future,
           builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting)
+            if (snapshot.connectionState == ConnectionState.waiting) {
               return const Center(child: CircularProgressIndicator());
+            }
             if (snapshot.hasError) return Text('加载失败：${snapshot.error}');
             final rows = snapshot.data?['records'];
-            if (rows is! List || rows.isEmpty)
+            if (rows is! List || rows.isEmpty) {
               return const Card(
                   child: Padding(
                       padding: EdgeInsets.all(24), child: Text('暂无资金记录')));
+            }
             return Column(
                 children: rows
                     .whereType<Map>()

@@ -55,11 +55,11 @@ class ProfilePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       ListView(padding: const EdgeInsets.all(16), children: [
-        Card(
+        const Card(
             child: ListTile(
-                leading: const Icon(Icons.person_outline),
-                title: const Text('个人资料'),
-                subtitle: const Text('账户信息、语言和安全设置'))),
+                leading: Icon(Icons.person_outline),
+                title: Text('个人资料'),
+                subtitle: Text('账户信息、语言和安全设置'))),
         if (userId != null)
           Card(
               child: ListTile(
