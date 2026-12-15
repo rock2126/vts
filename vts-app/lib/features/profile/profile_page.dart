@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../core/auth/session_store.dart';
 import '../../core/network/vts_api_client.dart';
+import '../../core/notifications/push_notification_service.dart';
 import 'account_creation_page.dart';
 import 'account_switch_page.dart';
 import 'kyc_page.dart';
@@ -16,19 +16,19 @@ import 'transfer_page.dart';
 class ProfilePage extends StatelessWidget {
   const ProfilePage(
       {required this.api,
-      required this.sessions,
       required this.userId,
       required this.accountId,
       required this.onAccountSelected,
       required this.onSignedOut,
+      required this.push,
       super.key});
 
   final VtsApiClient api;
-  final SessionStore sessions;
   final String? userId;
   final ValueChanged<String> onAccountSelected;
   final String accountId;
-  final VoidCallback onSignedOut;
+  final Future<void> Function() onSignedOut;
+  final PushNotificationService push;
 
   Future<void> _selectLanguage(BuildContext context) async {
     final selected = await showDialog<String>(
@@ -46,15 +46,38 @@ class ProfilePage extends StatelessWidget {
   }
 
   Future<void> _signOut(BuildContext context) async {
-    await sessions.clear();
-    api.accessToken = null;
-    api.tokenType = null;
-    if (context.mounted) onSignedOut();
+    try {
+      await onSignedOut();
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('本地退出失败，请重试')),
+        );
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) =>
       ListView(padding: const EdgeInsets.all(16), children: [
+        ValueListenableBuilder<PushState>(
+          valueListenable: push.state,
+          builder: (context, state, _) => Card(
+              child: ListTile(
+            leading: const Icon(Icons.notifications_outlined),
+            title: const Text('通知推送'),
+            subtitle: Text(switch (state) {
+              PushState.registered => '设备已注册',
+              PushState.registering => '正在连接',
+              PushState.denied => '未获得通知权限',
+              PushState.failed => '连接失败，点击重试',
+              PushState.idle => '未连接，点击开启',
+            }),
+            onTap: userId == null || state == PushState.registering
+                ? null
+                : () => push.start(userId!),
+          )),
+        ),
         const Card(
             child: ListTile(
                 leading: Icon(Icons.person_outline),

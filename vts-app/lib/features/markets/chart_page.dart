@@ -111,7 +111,7 @@ class _CandlePainter extends CustomPainter {
     for (var index = 0; index < bars.length; index++) {
       final bar = bars[index];
       final x = width * index + width / 2;
-      y(value) => size.height - ((value - min) / range) * size.height;
+      double y(value) => size.height - ((value - min) / range) * size.height;
       final rising = bar.close >= bar.open;
       final color = rising ? colors.primary : colors.error;
       wick.color = color;

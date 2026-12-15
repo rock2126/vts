@@ -57,10 +57,13 @@ test, or build evidence. Hosted CI requires resolving that billing restriction.
 
 The Firebase console has no development or production APNs keys/certificates.
 iOS delivery still requires Apple Developer APNs credentials, matching Push
-Notifications entitlement and signing, and a device delivery test. Backend FCM
-device-token registration, refresh/logout cleanup, and delivery remain unfinished;
-the push service is not yet wired into login. Client config is not server-side
-FCM authorization. The CI builds debug Android and unsigned debug iOS targets;
+Notifications entitlement and signing, and a device delivery test. The app registers FCM
+tokens on login and session restoration, listens for rotation and unbinds on
+logout. The profile page shows registration status and supports retry. API
+requests use the H5 tenant default (`VTS_TENANT_ID`, default `000000`). Email
+and phone registration use `VTS_REGISTER_CODE` (default `STANDARD`).
+Server-side FCM delivery still requires authorization and end-to-end testing.
+See [validation evidence](../docs/flutter-release-validation.md). The CI builds debug Android and unsigned debug iOS targets;
 passing them does not establish release signing or store readiness.
 
 Validation worktree uses Flutter 3.24.5 / Dart 3.5.4 in isolation from the main

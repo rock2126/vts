@@ -7,6 +7,6 @@ class AppTheme {
         scaffoldBackgroundColor: const Color(0xfff2f6f5),
         inputDecorationTheme:
             const InputDecorationTheme(border: OutlineInputBorder()),
-        cardTheme: const CardTheme(margin: EdgeInsets.zero),
+        cardTheme: ThemeData().cardTheme.copyWith(margin: EdgeInsets.zero),
       );
 }

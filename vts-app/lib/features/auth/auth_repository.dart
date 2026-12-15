@@ -42,16 +42,15 @@ class AuthRepository {
       await signOut();
       return null;
     }
-    final uri = Uri.parse(_api.origin)
-        .resolve('/api/blade-auth/oauth/token')
-        .replace(queryParameters: {
+    final uri = Uri.parse(_api.origin).resolve('/api/blade-auth/oauth/token');
+    final fields = {
       'grant_type': 'refresh_token',
       'scope': 'all',
-      'refresh_token': session.refreshToken,
-    });
+      'refresh_token': session.refreshToken!,
+    };
     try {
       final response =
-          await _api.postForm(uri, _api.clientId!, _api.clientSecret!);
+          await _api.postForm(uri, fields, _api.clientId!, _api.clientSecret!);
       final next = VtsSession.fromJson({
         ...session.toJson(),
         ...response,
@@ -80,18 +79,15 @@ class AuthRepository {
     _api.clientId = clientId;
     _api.clientSecret = clientSecret;
     _api.websocketUrl = config['ws']?.toString();
-    final uri =
-        Uri.parse(_api.origin).resolve('/api/blade-auth/oauth/token').replace(
-      queryParameters: {
-        'grant_type': 'password',
-        'scope': 'all',
-        'username': username.trim(),
-        'password': md5.convert(utf8.encode(password)).toString(),
-      },
-    );
-    // The token endpoint expects Basic auth and query parameters. This method is
-    // intentionally kept in the repository so the API client remains generic.
-    final tokenResponse = await _api.postForm(uri, clientId, clientSecret);
+    final uri = Uri.parse(_api.origin).resolve('/api/blade-auth/oauth/token');
+    final fields = {
+      'grant_type': 'password',
+      'scope': 'all',
+      'username': username.trim(),
+      'password': md5.convert(utf8.encode(password)).toString(),
+    };
+    final tokenResponse =
+        await _api.postForm(uri, fields, clientId, clientSecret);
     final session = VtsSession.fromJson({
       ...tokenResponse,
       'expires_at': DateTime.now().millisecondsSinceEpoch +
@@ -135,6 +131,8 @@ class AuthRepository {
           'emailOrPhone': address.trim(),
           'validateCode': int.tryParse(code),
           'country': country,
+          'code': const String.fromEnvironment('VTS_REGISTER_CODE',
+              defaultValue: 'STANDARD'),
           'password': md5.convert(utf8.encode(password)).toString(),
           if (phoneAreaCode != null) 'phoneAreaCode': phoneAreaCode,
         },
