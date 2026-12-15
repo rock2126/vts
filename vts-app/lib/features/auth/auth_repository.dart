@@ -33,25 +33,31 @@ class AuthRepository {
     }
   }
 
-  bool _isExpired(VtsSession session) => session.expiresAt != null && session.expiresAt! <= DateTime.now().millisecondsSinceEpoch + 30000;
+  bool _isExpired(VtsSession session) =>
+      session.expiresAt != null &&
+      session.expiresAt! <= DateTime.now().millisecondsSinceEpoch + 30000;
 
   Future<VtsSession?> _refresh(VtsSession session) async {
     if (session.refreshToken == null || session.refreshToken!.isEmpty) {
       await signOut();
       return null;
     }
-    final uri = Uri.parse(_api.origin).resolve('/api/blade-auth/oauth/token').replace(queryParameters: {
+    final uri = Uri.parse(_api.origin)
+        .resolve('/api/blade-auth/oauth/token')
+        .replace(queryParameters: {
       'grant_type': 'refresh_token',
       'scope': 'all',
       'refresh_token': session.refreshToken,
     });
     try {
-      final response = await _api.postForm(uri, _api.clientId!, _api.clientSecret!);
+      final response =
+          await _api.postForm(uri, _api.clientId!, _api.clientSecret!);
       final next = VtsSession.fromJson({
         ...session.toJson(),
         ...response,
         'user_id': session.userId,
-        'expires_at': DateTime.now().millisecondsSinceEpoch + (int.tryParse('${response['expires_in'] ?? 3600}') ?? 3600) * 1000,
+        'expires_at': DateTime.now().millisecondsSinceEpoch +
+            (int.tryParse('${response['expires_in'] ?? 3600}') ?? 3600) * 1000,
       });
       await _sessions.write(next);
       _api.accessToken = next.accessToken;
@@ -63,7 +69,8 @@ class AuthRepository {
     }
   }
 
-  Future<VtsSession> signIn({required String username, required String password}) async {
+  Future<VtsSession> signIn(
+      {required String username, required String password}) async {
     final config = await _api.getRawJson('/platform/config.json');
     final clientId = '${config['CLIENT_ID_H5'] ?? ''}';
     final clientSecret = '${config['CLIENT_SECRET_H5'] ?? ''}';
@@ -73,7 +80,8 @@ class AuthRepository {
     _api.clientId = clientId;
     _api.clientSecret = clientSecret;
     _api.websocketUrl = config['ws']?.toString();
-    final uri = Uri.parse(_api.origin).resolve('/api/blade-auth/oauth/token').replace(
+    final uri =
+        Uri.parse(_api.origin).resolve('/api/blade-auth/oauth/token').replace(
       queryParameters: {
         'grant_type': 'password',
         'scope': 'all',
@@ -86,7 +94,9 @@ class AuthRepository {
     final tokenResponse = await _api.postForm(uri, clientId, clientSecret);
     final session = VtsSession.fromJson({
       ...tokenResponse,
-      'expires_at': DateTime.now().millisecondsSinceEpoch + (int.tryParse('${tokenResponse['expires_in'] ?? 3600}') ?? 3600) * 1000,
+      'expires_at': DateTime.now().millisecondsSinceEpoch +
+          (int.tryParse('${tokenResponse['expires_in'] ?? 3600}') ?? 3600) *
+              1000,
     });
     if (session.accessToken.isEmpty) throw const VtsApiException('登录响应缺少令牌');
     await _sessions.write(session);
@@ -95,34 +105,56 @@ class AuthRepository {
     return session;
   }
 
-  Future<void> sendVerificationCode({required String address, required bool phone, String? phoneAreaCode}) async {
+  Future<void> sendVerificationCode(
+      {required String address,
+      required bool phone,
+      String? phoneAreaCode}) async {
     await _loadConfig();
     final suffix = phone ? 'Phone' : 'Email';
-    await _api.postJson('/api/trade-crm/crmClient/validateCode/custom$suffix', {
-      if (phone) 'phone': address.trim(),
-      if (phone) 'phoneAreaCode': phoneAreaCode,
-      if (!phone) 'email': address.trim(),
-    }, authorized: false);
+    await _api.postJson(
+        '/api/trade-crm/crmClient/validateCode/custom$suffix',
+        {
+          if (phone) 'phone': address.trim(),
+          if (phone) 'phoneAreaCode': phoneAreaCode,
+          if (!phone) 'email': address.trim(),
+        },
+        authorized: false);
   }
 
-  Future<void> register({required String address, required String password, required String code, required String country, bool phone = false, String? phoneAreaCode}) async {
+  Future<void> register(
+      {required String address,
+      required String password,
+      required String code,
+      required String country,
+      bool phone = false,
+      String? phoneAreaCode}) async {
     await _loadConfig();
-    await _api.postJson('/api/trade-crm/crmClient/register/submit${phone ? 'Phone' : 'Email'}', {
-      'emailOrPhone': address.trim(),
-      'validateCode': int.tryParse(code),
-      'country': country,
-      'password': md5.convert(utf8.encode(password)).toString(),
-      if (phoneAreaCode != null) 'phoneAreaCode': phoneAreaCode,
-    }, authorized: false);
+    await _api.postJson(
+        '/api/trade-crm/crmClient/register/submit${phone ? 'Phone' : 'Email'}',
+        {
+          'emailOrPhone': address.trim(),
+          'validateCode': int.tryParse(code),
+          'country': country,
+          'password': md5.convert(utf8.encode(password)).toString(),
+          if (phoneAreaCode != null) 'phoneAreaCode': phoneAreaCode,
+        },
+        authorized: false);
   }
 
-  Future<void> resetPassword({required String address, required String password, required String code, bool phone = false}) async {
+  Future<void> resetPassword(
+      {required String address,
+      required String password,
+      required String code,
+      bool phone = false}) async {
     await _loadConfig();
-    await _api.postJson('/api/trade-crm/crmClient/register/forgetPassword${phone ? 'Phone' : 'Email'}', {
-      'emailOrPhone': address.trim(),
-      'validateCode': int.tryParse(code),
-      'newPassword': md5.convert(utf8.encode(password)).toString(),
-    }, authorized: false);
+    await _api.postJson(
+        '/api/trade-crm/crmClient/register/forgetPassword${phone ? 'Phone' : 'Email'}',
+        {
+          'emailOrPhone': address.trim(),
+          'validateCode': int.tryParse(code),
+          'newPassword': md5.convert(utf8.encode(password)).toString(),
+        },
+        authorized: false);
   }
 
   Future<void> signOut() async {

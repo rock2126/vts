@@ -12,6 +12,16 @@ on:
         required: true
         default: false
         type: boolean
+  workflow_call:
+    secrets:
+      DEPLOY_HOST:
+        required: true
+      DEPLOY_USER:
+        required: true
+      DEPLOY_DIR:
+        required: true
+      DEPLOY_SSH_KEY:
+        required: true
 
 permissions:
   contents: read

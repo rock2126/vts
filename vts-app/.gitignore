@@ -5,6 +5,9 @@ build/
 .flutter-plugins
 .flutter-plugins-dependencies
 .metadata
+.idea/
+*.iml
+tool/__pycache__/
 config/firebase/
 android/app/google-services.json
 ios/Runner/GoogleService-Info.plist

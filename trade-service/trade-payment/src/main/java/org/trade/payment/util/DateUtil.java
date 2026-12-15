@@ -1,4 +1,4 @@
-package org.trade.operation.util;
+package org.trade.payment.util;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.util.Assert;

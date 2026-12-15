@@ -3,14 +3,21 @@ import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class VtsSession {
-  const VtsSession({required this.accessToken, this.refreshToken, this.tokenType = 'Bearer', this.userId, this.expiresAt});
+  const VtsSession(
+      {required this.accessToken,
+      this.refreshToken,
+      this.tokenType = 'Bearer',
+      this.userId,
+      this.expiresAt});
 
   factory VtsSession.fromJson(Map<String, dynamic> json) => VtsSession(
         accessToken: '${json['access_token'] ?? ''}',
         refreshToken: json['refresh_token'] as String?,
         tokenType: '${json['token_type'] ?? 'Bearer'}',
         userId: json['user_id']?.toString(),
-        expiresAt: json['expires_at'] is num ? (json['expires_at'] as num).toInt() : int.tryParse('${json['expires_at'] ?? ''}'),
+        expiresAt: json['expires_at'] is num
+            ? (json['expires_at'] as num).toInt()
+            : int.tryParse('${json['expires_at'] ?? ''}'),
       );
 
   final String accessToken;
@@ -29,7 +36,8 @@ class VtsSession {
 }
 
 class SessionStore {
-  SessionStore({FlutterSecureStorage? storage}) : _storage = storage ?? const FlutterSecureStorage();
+  SessionStore({FlutterSecureStorage? storage})
+      : _storage = storage ?? const FlutterSecureStorage();
 
   static const _key = 'vts.session.v1';
   final FlutterSecureStorage _storage;
@@ -45,6 +53,7 @@ class SessionStore {
     }
   }
 
-  Future<void> write(VtsSession session) => _storage.write(key: _key, value: jsonEncode(session.toJson()));
+  Future<void> write(VtsSession session) =>
+      _storage.write(key: _key, value: jsonEncode(session.toJson()));
   Future<void> clear() => _storage.delete(key: _key);
 }

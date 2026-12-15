@@ -19,7 +19,8 @@ class MarketRepository {
       );
 
   Future<dynamic> estimateMargin(Map<String, dynamic> order) async {
-    final data = await _api.postJson('/api/trade-core/coreApi/orders/newOrderMargin', order);
+    final data = await _api.postJson(
+        '/api/trade-core/coreApi/orders/newOrderMargin', order);
     return data['value'] ?? data;
   }
 
@@ -28,6 +29,9 @@ class MarketRepository {
   }
 
   static List<Map<String, dynamic>> _list(dynamic value) => value is List
-      ? value.whereType<Map>().map((row) => Map<String, dynamic>.from(row)).toList()
+      ? value
+          .whereType<Map>()
+          .map((row) => Map<String, dynamic>.from(row))
+          .toList()
       : const [];
 }

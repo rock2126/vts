@@ -5,7 +5,8 @@ class AppTheme {
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff006b60)),
         useMaterial3: true,
         scaffoldBackgroundColor: const Color(0xfff2f6f5),
-        inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
-        cardTheme: const CardTheme(margin: EdgeInsets.zero),
+        inputDecorationTheme:
+            const InputDecorationTheme(border: OutlineInputBorder()),
+        cardTheme: const CardThemeData(margin: EdgeInsets.zero),
       );
 }

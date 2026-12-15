@@ -5,7 +5,8 @@ import 'account_access_page.dart';
 import 'auth_repository.dart';
 
 class LoginPage extends StatefulWidget {
-  const LoginPage({required this.repository, required this.onAuthenticated, super.key});
+  const LoginPage(
+      {required this.repository, required this.onAuthenticated, super.key});
 
   final AuthRepository repository;
   final void Function(VtsSession session) onAuthenticated;
@@ -28,7 +29,11 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<void> _openAccess(BuildContext context, AccessMode mode) async {
-    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => AccountAccessPage(repository: widget.repository, mode: mode, onDone: () => Navigator.of(context).pop())));
+    await Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => AccountAccessPage(
+            repository: widget.repository,
+            mode: mode,
+            onDone: () => Navigator.of(context).pop())));
   }
 
   Future<void> _submit() async {
@@ -41,7 +46,8 @@ class _LoginPageState extends State<LoginPage> {
       _error = null;
     });
     try {
-      final session = await widget.repository.signIn(username: _username.text, password: _password.text);
+      final session = await widget.repository
+          .signIn(username: _username.text, password: _password.text);
       if (mounted) widget.onAuthenticated(session);
     } catch (error) {
       if (mounted) setState(() => _error = '$error');
@@ -61,21 +67,48 @@ class _LoginPageState extends State<LoginPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Icon(Icons.candlestick_chart, size: 72, color: Theme.of(context).colorScheme.primary),
+                    Icon(Icons.candlestick_chart,
+                        size: 72, color: Theme.of(context).colorScheme.primary),
                     const SizedBox(height: 16),
-                    Text('VTS', textAlign: TextAlign.center, style: Theme.of(context).textTheme.displaySmall),
+                    Text('VTS',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.displaySmall),
                     const SizedBox(height: 32),
-                    TextField(controller: _username, decoration: const InputDecoration(labelText: '邮箱或手机号'), keyboardType: TextInputType.emailAddress),
+                    TextField(
+                        controller: _username,
+                        decoration: const InputDecoration(labelText: '邮箱或手机号'),
+                        keyboardType: TextInputType.emailAddress),
                     const SizedBox(height: 16),
-                    TextField(controller: _password, decoration: const InputDecoration(labelText: '密码'), obscureText: true, onSubmitted: (_) => _submit()),
+                    TextField(
+                        controller: _password,
+                        decoration: const InputDecoration(labelText: '密码'),
+                        obscureText: true,
+                        onSubmitted: (_) => _submit()),
                     if (_error != null) ...[
                       const SizedBox(height: 12),
-                      Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                      Text(_error!,
+                          style: TextStyle(
+                              color: Theme.of(context).colorScheme.error)),
                     ],
                     const SizedBox(height: 24),
-                    FilledButton(onPressed: _busy ? null : _submit, child: _busy ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('登录')),
-                    TextButton(onPressed: _busy ? null : () => _openAccess(context, AccessMode.reset), child: const Text('忘记密码')),
-                    OutlinedButton(onPressed: _busy ? null : () => _openAccess(context, AccessMode.register), child: const Text('注册')),
+                    FilledButton(
+                        onPressed: _busy ? null : _submit,
+                        child: _busy
+                            ? const SizedBox.square(
+                                dimension: 20,
+                                child:
+                                    CircularProgressIndicator(strokeWidth: 2))
+                            : const Text('登录')),
+                    TextButton(
+                        onPressed: _busy
+                            ? null
+                            : () => _openAccess(context, AccessMode.reset),
+                        child: const Text('忘记密码')),
+                    OutlinedButton(
+                        onPressed: _busy
+                            ? null
+                            : () => _openAccess(context, AccessMode.register),
+                        child: const Text('注册')),
                   ],
                 ),
               ),

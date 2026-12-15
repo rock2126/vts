@@ -12,7 +12,8 @@ class InsightsPage extends StatefulWidget {
   State<InsightsPage> createState() => _InsightsPageState();
 }
 
-class _InsightsPageState extends State<InsightsPage> with SingleTickerProviderStateMixin {
+class _InsightsPageState extends State<InsightsPage>
+    with SingleTickerProviderStateMixin {
   late final TabController _tabs = TabController(length: 3, vsync: this);
 
   @override
@@ -28,7 +29,11 @@ class _InsightsPageState extends State<InsightsPage> with SingleTickerProviderSt
             color: Theme.of(context).colorScheme.surface,
             child: TabBar(
               controller: _tabs,
-              tabs: const [Tab(text: '经济日历'), Tab(text: '交易信号'), Tab(text: '市场新闻')],
+              tabs: const [
+                Tab(text: '经济日历'),
+                Tab(text: '交易信号'),
+                Tab(text: '市场新闻')
+              ],
             ),
           ),
           Expanded(
@@ -65,7 +70,8 @@ class _CalendarTabState extends State<CalendarTab> {
     _reload();
   }
 
-  void _reload() => _future = widget.repository.calendar(keyword: _keyword, impacts: _impact);
+  void _reload() =>
+      _future = widget.repository.calendar(keyword: _keyword, impacts: _impact);
 
   @override
   Widget build(BuildContext context) => RefreshIndicator(
@@ -74,7 +80,8 @@ class _CalendarTabState extends State<CalendarTab> {
           padding: const EdgeInsets.all(16),
           children: [
             TextField(
-              decoration: const InputDecoration(labelText: '搜索事件', prefixIcon: Icon(Icons.search)),
+              decoration: const InputDecoration(
+                  labelText: '搜索事件', prefixIcon: Icon(Icons.search)),
               onChanged: (value) => setState(() {
                 _keyword = value;
                 _reload();
@@ -101,10 +108,16 @@ class _CalendarTabState extends State<CalendarTab> {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());
                 }
-                if (snapshot.hasError) return _ErrorCard(error: snapshot.error!, retry: () => setState(_reload));
+                if (snapshot.hasError)
+                  return _ErrorCard(
+                      error: snapshot.error!, retry: () => setState(_reload));
                 final events = snapshot.data ?? const <CalendarEvent>[];
                 if (events.isEmpty) return const _EmptyCard(text: '暂无经济事件');
-                return Column(children: events.map((event) => _CalendarCard(event: event, repository: widget.repository)).toList());
+                return Column(
+                    children: events
+                        .map((event) => _CalendarCard(
+                            event: event, repository: widget.repository))
+                        .toList());
               },
             ),
           ],
@@ -123,12 +136,14 @@ class _CalendarCard extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 12),
         child: ListTile(
           title: Text(event.name),
-          subtitle: Text('${DateTime.fromMillisecondsSinceEpoch(event.timestamp).toLocal()} · ${event.countryName ?? event.countryCode ?? '—'}'),
+          subtitle: Text(
+              '${DateTime.fromMillisecondsSinceEpoch(event.timestamp).toLocal()} · ${event.countryName ?? event.countryCode ?? '—'}'),
           trailing: Text('★' * event.impact),
           onTap: () => showModalBottomSheet<void>(
             context: context,
             isScrollControlled: true,
-            builder: (_) => _CalendarDetail(event: event, repository: repository),
+            builder: (_) =>
+                _CalendarDetail(event: event, repository: repository),
           ),
         ),
       );
@@ -152,11 +167,14 @@ class _CalendarDetail extends StatelessWidget {
                   : ListView(
                       shrinkWrap: true,
                       children: [
-                        Text(event.name, style: Theme.of(context).textTheme.titleLarge),
+                        Text(event.name,
+                            style: Theme.of(context).textTheme.titleLarge),
                         const SizedBox(height: 12),
-                        Text('${snapshot.data?['description'] ?? event.description ?? '暂无说明'}'),
+                        Text(
+                            '${snapshot.data?['description'] ?? event.description ?? '暂无说明'}'),
                         const SizedBox(height: 12),
-                        Text('历史数据：${(snapshot.data?['history'] as List?)?.length ?? 0} 条'),
+                        Text(
+                            '历史数据：${(snapshot.data?['history'] as List?)?.length ?? 0} 条'),
                       ],
                     ),
         ),
@@ -174,9 +192,11 @@ class SignalsTab extends StatefulWidget {
 
 class _SignalsTabState extends State<SignalsTab> {
   var _category = 'forex';
-  late Future<List<Signal>> _future = widget.repository.signals(category: _category);
+  late Future<List<Signal>> _future =
+      widget.repository.signals(category: _category);
 
-  void _reload() => setState(() => _future = widget.repository.signals(category: _category));
+  void _reload() =>
+      setState(() => _future = widget.repository.signals(category: _category));
 
   @override
   Widget build(BuildContext context) => RefreshIndicator(
@@ -187,8 +207,15 @@ class _SignalsTabState extends State<SignalsTab> {
             DropdownButtonFormField<String>(
               value: _category,
               decoration: const InputDecoration(labelText: '资产分类'),
-              items: const ['forex', 'crypto', 'stocks', 'indices', 'commodities']
-                  .map((value) => DropdownMenuItem(value: value, child: Text(value)))
+              items: const [
+                'forex',
+                'crypto',
+                'stocks',
+                'indices',
+                'commodities'
+              ]
+                  .map((value) =>
+                      DropdownMenuItem(value: value, child: Text(value)))
                   .toList(),
               onChanged: (value) {
                 if (value == null) return;
@@ -202,19 +229,30 @@ class _SignalsTabState extends State<SignalsTab> {
             FutureBuilder<List<Signal>>(
               future: _future,
               builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
-                if (snapshot.hasError) return _ErrorCard(error: snapshot.error!, retry: _reload);
+                if (snapshot.connectionState == ConnectionState.waiting)
+                  return const Center(child: CircularProgressIndicator());
+                if (snapshot.hasError)
+                  return _ErrorCard(error: snapshot.error!, retry: _reload);
                 final signals = snapshot.data ?? const <Signal>[];
                 if (signals.isEmpty) return const _EmptyCard(text: '暂无交易信号');
-                return Column(children: signals.map((signal) => Card(
-                      margin: const EdgeInsets.only(bottom: 12),
-                      child: ListTile(
-                        title: Text(signal.symbol),
-                        subtitle: Text('${signal.timeframe} · ${signal.expectedMove}'),
-                        trailing: Text(signal.direction == 'bullish' ? '看涨' : '看跌'),
-                        onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => _SignalDetail(signal: signal))),
-                      ),
-                    )).toList());
+                return Column(
+                    children: signals
+                        .map((signal) => Card(
+                              margin: const EdgeInsets.only(bottom: 12),
+                              child: ListTile(
+                                title: Text(signal.symbol),
+                                subtitle: Text(
+                                    '${signal.timeframe} · ${signal.expectedMove}'),
+                                trailing: Text(signal.direction == 'bullish'
+                                    ? '看涨'
+                                    : '看跌'),
+                                onTap: () => Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                        builder: (_) =>
+                                            _SignalDetail(signal: signal))),
+                              ),
+                            ))
+                        .toList());
               },
             ),
           ],
@@ -233,11 +271,28 @@ class _SignalDetail extends StatelessWidget {
         body: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Card(child: ListTile(title: const Text('方向'), trailing: Text(signal.direction == 'bullish' ? '看涨' : '看跌'))),
-            Card(child: ListTile(title: const Text('预期波动'), trailing: Text(signal.expectedMove))),
-            Card(child: ListTile(title: const Text('目标价'), trailing: Text(signal.targetPrice))),
-            Card(child: ListTile(title: const Text('枢轴价'), trailing: Text(signal.pivotPrice))),
-            if (signal.preferredScenario != null) Card(child: Padding(padding: const EdgeInsets.all(16), child: Text(signal.preferredScenario!))),
+            Card(
+                child: ListTile(
+                    title: const Text('方向'),
+                    trailing:
+                        Text(signal.direction == 'bullish' ? '看涨' : '看跌'))),
+            Card(
+                child: ListTile(
+                    title: const Text('预期波动'),
+                    trailing: Text(signal.expectedMove))),
+            Card(
+                child: ListTile(
+                    title: const Text('目标价'),
+                    trailing: Text(signal.targetPrice))),
+            Card(
+                child: ListTile(
+                    title: const Text('枢轴价'),
+                    trailing: Text(signal.pivotPrice))),
+            if (signal.preferredScenario != null)
+              Card(
+                  child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Text(signal.preferredScenario!))),
           ],
         ),
       );
@@ -258,7 +313,8 @@ class _NewsTabState extends State<NewsTab> {
   var _sentiment = '';
   late Future<NewsPage> _future = _load();
 
-  Future<NewsPage> _load() => widget.repository.news(page: _page, tier: _tier, sentiment: _sentiment);
+  Future<NewsPage> _load() =>
+      widget.repository.news(page: _page, tier: _tier, sentiment: _sentiment);
   void _reload() => setState(() => _future = _load());
 
   @override
@@ -268,31 +324,71 @@ class _NewsTabState extends State<NewsTab> {
           padding: const EdgeInsets.all(16),
           children: [
             Wrap(spacing: 8, children: [
-              ChoiceChip(label: const Text('全部'), selected: _tier.isEmpty, onSelected: (_) => setState(() { _tier = ''; _page = 1; _future = _load(); })),
+              ChoiceChip(
+                  label: const Text('全部'),
+                  selected: _tier.isEmpty,
+                  onSelected: (_) => setState(() {
+                        _tier = '';
+                        _page = 1;
+                        _future = _load();
+                      })),
               for (final tier in ['official', 'wire', 'market'])
-                ChoiceChip(label: Text(tier), selected: _tier == tier, onSelected: (_) => setState(() { _tier = tier; _page = 1; _future = _load(); })),
+                ChoiceChip(
+                    label: Text(tier),
+                    selected: _tier == tier,
+                    onSelected: (_) => setState(() {
+                          _tier = tier;
+                          _page = 1;
+                          _future = _load();
+                        })),
             ]),
             const SizedBox(height: 12),
             FutureBuilder<NewsPage>(
               future: _future,
               builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
-                if (snapshot.hasError) return _ErrorCard(error: snapshot.error!, retry: _reload);
-                final page = snapshot.data ?? const NewsPage(items: [], hasMore: false);
+                if (snapshot.connectionState == ConnectionState.waiting)
+                  return const Center(child: CircularProgressIndicator());
+                if (snapshot.hasError)
+                  return _ErrorCard(error: snapshot.error!, retry: _reload);
+                final page =
+                    snapshot.data ?? const NewsPage(items: [], hasMore: false);
                 if (page.items.isEmpty) return const _EmptyCard(text: '暂无新闻');
                 return Column(children: [
                   ...page.items.map((item) => Card(
                         margin: const EdgeInsets.only(bottom: 12),
                         child: ListTile(
                           title: Text(item.title),
-                          subtitle: Text('${item.author ?? item.sourceAdapter ?? '—'} · ${DateTime.fromMillisecondsSinceEpoch(item.publishedAt).toLocal()}'),
-                          onTap: () => showModalBottomSheet<void>(context: context, isScrollControlled: true, builder: (_) => _NewsDetail(item: item, repository: widget.repository)),
+                          subtitle: Text(
+                              '${item.author ?? item.sourceAdapter ?? '—'} · ${DateTime.fromMillisecondsSinceEpoch(item.publishedAt).toLocal()}'),
+                          onTap: () => showModalBottomSheet<void>(
+                              context: context,
+                              isScrollControlled: true,
+                              builder: (_) => _NewsDetail(
+                                  item: item, repository: widget.repository)),
                         ),
                       )),
                   Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    TextButton(onPressed: _page > 1 ? () { setState(() { _page--; _future = _load(); }); } : null, child: const Text('上一页')),
+                    TextButton(
+                        onPressed: _page > 1
+                            ? () {
+                                setState(() {
+                                  _page--;
+                                  _future = _load();
+                                });
+                              }
+                            : null,
+                        child: const Text('上一页')),
                     Text('$_page'),
-                    TextButton(onPressed: page.hasMore ? () { setState(() { _page++; _future = _load(); }); } : null, child: const Text('下一页')),
+                    TextButton(
+                        onPressed: page.hasMore
+                            ? () {
+                                setState(() {
+                                  _page++;
+                                  _future = _load();
+                                });
+                              }
+                            : null,
+                        child: const Text('下一页')),
                   ]),
                 ]);
               },
@@ -317,7 +413,15 @@ class _NewsDetail extends StatelessWidget {
               ? const Center(child: CircularProgressIndicator())
               : snapshot.hasError
                   ? Text('加载失败：${snapshot.error}')
-                  : ListView(shrinkWrap: true, children: [Text(snapshot.data?.title ?? item.title, style: Theme.of(context).textTheme.titleLarge), const SizedBox(height: 16), Text(snapshot.data?.content ?? item.content ?? item.summary ?? '暂无正文')]),
+                  : ListView(shrinkWrap: true, children: [
+                      Text(snapshot.data?.title ?? item.title,
+                          style: Theme.of(context).textTheme.titleLarge),
+                      const SizedBox(height: 16),
+                      Text(snapshot.data?.content ??
+                          item.content ??
+                          item.summary ??
+                          '暂无正文')
+                    ]),
         ),
       );
 }
@@ -328,7 +432,9 @@ class _EmptyCard extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Card(child: Padding(padding: const EdgeInsets.all(24), child: Center(child: Text(text))));
+  Widget build(BuildContext context) => Card(
+      child: Padding(
+          padding: const EdgeInsets.all(24), child: Center(child: Text(text))));
 }
 
 class _ErrorCard extends StatelessWidget {
@@ -338,5 +444,12 @@ class _ErrorCard extends StatelessWidget {
   final VoidCallback retry;
 
   @override
-  Widget build(BuildContext context) => Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(children: [Text('$error'), const SizedBox(height: 8), FilledButton(onPressed: retry, child: const Text('重试'))])));
+  Widget build(BuildContext context) => Card(
+      child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(children: [
+            Text('$error'),
+            const SizedBox(height: 8),
+            FilledButton(onPressed: retry, child: const Text('重试'))
+          ])));
 }

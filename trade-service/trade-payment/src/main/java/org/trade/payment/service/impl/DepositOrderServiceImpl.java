@@ -70,7 +70,7 @@ import org.trade.crm.enums.ExamineStatus;
 import org.trade.crm.feign.IClient;
 import org.trade.crm.vo.UserDetailVO;
 import org.trade.operation.feign.IOperationChannelClient;
-import org.trade.operation.util.DateUtil;
+import org.trade.payment.util.DateUtil;
 import org.trade.operation.vo.OperationChannelRelayionVO;
 import org.trade.payment.common.PaymentFees;
 import org.trade.payment.common.IWsMsgTypeService;

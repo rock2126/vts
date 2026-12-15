@@ -5,7 +5,8 @@ class PushNotificationService {
   Future<String?> initialize() async {
     try {
       await Firebase.initializeApp();
-      await FirebaseMessaging.instance.requestPermission(alert: true, badge: true, sound: true);
+      await FirebaseMessaging.instance
+          .requestPermission(alert: true, badge: true, sound: true);
       final token = await FirebaseMessaging.instance.getToken();
       FirebaseMessaging.onMessage.listen((message) {});
       return token;

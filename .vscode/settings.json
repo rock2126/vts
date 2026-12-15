@@ -2,7 +2,18 @@
   // Java 配置
   "java.configuration.updateBuildConfiguration": "automatic",
   "java.import.maven.enabled": true,
-  "java.compile.nullAnalysis.mode": "automatic",
+  "java.compile.nullAnalysis.mode": "disabled",
+  "java.settings.url": "/Users/a1/vts/.vscode/java-compiler.prefs",
+  "typescript.tsdk": "${workspaceFolder}/vts-client/node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": false,
+  "typescript.validate.enable": true,
+  "javascript.validate.enable": true,
+  "files.associations": {
+    ".github/workflows/cicd.yml": "plaintext",
+    "**/.github/workflows/*.yml": "plaintext",
+    "**/.github/workflows/*.yaml": "plaintext"
+  },
+  "yaml.validate": false,
   "java.configuration.runtimes": [
     {
       "name": "JavaSE-17",

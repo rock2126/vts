@@ -57,7 +57,10 @@ class _VtsAppState extends State<VtsApp> {
             : _startupError != null
                 ? _StartupError(error: _startupError!, retry: _restoreSession)
                 : _session == null
-                    ? LoginPage(repository: _auth, onAuthenticated: (session) => setState(() => _session = session))
+                    ? LoginPage(
+                        repository: _auth,
+                        onAuthenticated: (session) =>
+                            setState(() => _session = session))
                     : HomePage(
                         insights: _insights,
                         api: _api,

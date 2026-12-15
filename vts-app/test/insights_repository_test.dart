@@ -10,11 +10,16 @@ void main() {
     Uri? requested;
     final client = _FakeClient((uri, _) async {
       requested = uri;
-      return _json({'data': {'items': [_calendarJson()]}});
+      return _json({
+        'data': {
+          'items': [_calendarJson()]
+        }
+      });
     });
     final api = VtsApiClient(client: client)..locale = 'en-US';
 
-    final events = await InsightsRepository(api).calendar(keyword: 'CPI', impacts: '3');
+    final events =
+        await InsightsRepository(api).calendar(keyword: 'CPI', impacts: '3');
 
     expect(events.single.name, 'CPI');
     expect(requested?.queryParameters['keyword'], 'CPI');
@@ -27,9 +32,18 @@ void main() {
     final client = _FakeClient((uri, _) async {
       calls++;
       if (uri.path.contains('trading-signals')) {
-        return _json({'data': {'items': [_signalJson()]}});
+        return _json({
+          'data': {
+            'items': [_signalJson()]
+          }
+        });
       }
-      return _json({'data': {'items': [_newsJson()], 'hasMore': true}});
+      return _json({
+        'data': {
+          'items': [_newsJson()],
+          'hasMore': true
+        }
+      });
     });
     final api = VtsApiClient(client: client);
     final repository = InsightsRepository(api);
@@ -70,16 +84,20 @@ Map<String, dynamic> _newsJson() => {
       'publishedTimestamp': 1797000000000,
     };
 
-http.Response _json(Map<String, dynamic> body) => http.Response(jsonEncode(body), 200);
+http.Response _json(Map<String, dynamic> body) =>
+    http.Response(jsonEncode(body), 200);
 
 class _FakeClient extends http.BaseClient {
   _FakeClient(this.handler);
 
-  final Future<http.Response> Function(Uri uri, Map<String, String> headers) handler;
+  final Future<http.Response> Function(Uri uri, Map<String, String> headers)
+      handler;
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     final response = await handler(request.url, request.headers);
-    return http.StreamedResponse(Stream.value(response.bodyBytes), response.statusCode, headers: response.headers);
+    return http.StreamedResponse(
+        Stream.value(response.bodyBytes), response.statusCode,
+        headers: response.headers);
   }
 }
