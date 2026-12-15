@@ -3,7 +3,8 @@ import 'package:vts_app/features/markets/quote_stream.dart';
 
 void main() {
   test('parses legacy comma-delimited quote frames', () {
-    final tick = QuoteTick.fromMessage({'body': '1,1.1000,0,1.1002,0,source,EURUSD,7'});
+    final tick =
+        QuoteTick.fromMessage({'body': '1,1.1000,0,1.1002,0,source,EURUSD,7'});
     expect(tick.symbol, 'EURUSD');
     expect(tick.group, '7');
     expect(tick.buy, 1.1);

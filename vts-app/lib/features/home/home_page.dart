@@ -11,7 +11,13 @@ import 'trade_home_page.dart';
 import '../profile/profile_page.dart';
 
 class HomePage extends StatefulWidget {
-  const HomePage({required this.insights, required this.api, required this.sessions, required this.userId, required this.onSignedOut, super.key});
+  const HomePage(
+      {required this.insights,
+      required this.api,
+      required this.sessions,
+      required this.userId,
+      required this.onSignedOut,
+      super.key});
 
   final InsightsRepository insights;
   final VtsApiClient api;
@@ -30,9 +36,12 @@ class _HomePageState extends State<HomePage> {
 
   Future<String> _loadAccountId() async {
     if (widget.userId == null || widget.userId!.isEmpty) return '';
-    final data = await widget.api.getJson('/api/trade-crm/crmApi/client/detail', query: {'id': widget.userId});
+    final data = await widget.api.getJson('/api/trade-crm/crmApi/client/detail',
+        query: {'id': widget.userId});
     final accounts = data['accountList'];
-    if (accounts is List && accounts.isNotEmpty && accounts.first is Map) return '${accounts.first['id'] ?? ''}';
+    if (accounts is List && accounts.isNotEmpty && accounts.first is Map) {
+      return '${accounts.first['id'] ?? ''}';
+    }
     return '';
   }
 
@@ -43,12 +52,26 @@ class _HomePageState extends State<HomePage> {
           final accountId = _selectedAccountId ?? snapshot.data ?? '';
           final pages = <Widget>[
             snapshot.hasError
-                ? _ErrorPage(error: snapshot.error!, retry: () => setState(() => _accountId = _loadAccountId()))
-                : MarketsPage(repository: MarketRepository(widget.api), api: widget.api, accountId: accountId, userId: widget.userId ?? ''),
+                ? _ErrorPage(
+                    error: snapshot.error!,
+                    retry: () => setState(() => _accountId = _loadAccountId()))
+                : MarketsPage(
+                    repository: MarketRepository(widget.api),
+                    api: widget.api,
+                    accountId: accountId,
+                    userId: widget.userId ?? ''),
             InsightsPage(repository: widget.insights),
-            TradeHomePage(repository: MarketRepository(widget.api), accountId: accountId),
+            TradeHomePage(
+                repository: MarketRepository(widget.api), accountId: accountId),
             AssetsPage(api: widget.api, accountId: accountId),
-            ProfilePage(api: widget.api, sessions: widget.sessions, userId: widget.userId, accountId: accountId, onAccountSelected: (value) => setState(() => _selectedAccountId = value), onSignedOut: widget.onSignedOut),
+            ProfilePage(
+                api: widget.api,
+                sessions: widget.sessions,
+                userId: widget.userId,
+                accountId: accountId,
+                onAccountSelected: (value) =>
+                    setState(() => _selectedAccountId = value),
+                onSignedOut: widget.onSignedOut),
           ];
           return Scaffold(
             appBar: AppBar(title: const Text('VTS')),
@@ -57,11 +80,14 @@ class _HomePageState extends State<HomePage> {
               selectedIndex: _index,
               onDestinationSelected: (value) => setState(() => _index = value),
               destinations: const [
-                NavigationDestination(icon: Icon(Icons.show_chart), label: '行情'),
+                NavigationDestination(
+                    icon: Icon(Icons.show_chart), label: '行情'),
                 NavigationDestination(icon: Icon(Icons.insights), label: '发现'),
                 NavigationDestination(icon: Icon(Icons.flash_on), label: '交易'),
-                NavigationDestination(icon: Icon(Icons.account_balance_wallet), label: '资产'),
-                NavigationDestination(icon: Icon(Icons.person_outline), label: '我的'),
+                NavigationDestination(
+                    icon: Icon(Icons.account_balance_wallet), label: '资产'),
+                NavigationDestination(
+                    icon: Icon(Icons.person_outline), label: '我的'),
               ],
             ),
           );
@@ -76,5 +102,10 @@ class _ErrorPage extends StatelessWidget {
   final VoidCallback retry;
 
   @override
-  Widget build(BuildContext context) => Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text('$error'), const SizedBox(height: 12), FilledButton(onPressed: retry, child: const Text('重试'))]));
+  Widget build(BuildContext context) => Center(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Text('$error'),
+        const SizedBox(height: 12),
+        FilledButton(onPressed: retry, child: const Text('重试'))
+      ]));
 }

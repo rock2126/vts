@@ -26,7 +26,14 @@ class _AssetsPageState extends State<AssetsPage> {
       RecordsPage(api: widget.api, accountId: widget.accountId),
     ];
     return Column(children: [
-      Material(child: SegmentedButton<int>(segments: const [ButtonSegment(value: 0, label: Text('持仓')), ButtonSegment(value: 1, label: Text('入金/出金')), ButtonSegment(value: 2, label: Text('资金记录'))], selected: {_index}, onSelectionChanged: (value) => setState(() => _index = value.first))),
+      Material(
+          child: SegmentedButton<int>(segments: const [
+        ButtonSegment(value: 0, label: Text('持仓')),
+        ButtonSegment(value: 1, label: Text('入金/出金')),
+        ButtonSegment(value: 2, label: Text('资金记录'))
+      ], selected: {
+        _index
+      }, onSelectionChanged: (value) => setState(() => _index = value.first))),
       Expanded(child: pages[_index]),
     ]);
   }

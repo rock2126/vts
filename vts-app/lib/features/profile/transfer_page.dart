@@ -13,7 +13,7 @@ class TransferPage extends StatefulWidget {
 }
 
 class _TransferPageState extends State<TransferPage> {
-  late Future<List<Map<String, dynamic>>> _future = _load();
+  late final Future<List<Map<String, dynamic>>> _future = _load();
   String? _from;
   String? _to;
   final _amount = TextEditingController();
@@ -21,20 +21,35 @@ class _TransferPageState extends State<TransferPage> {
   var _busy = false;
 
   Future<List<Map<String, dynamic>>> _load() async {
-    final data = await widget.api.getJson('/api/trade-crm/crmApi/client/detail', query: {'id': widget.userId});
+    final data = await widget.api.getJson('/api/trade-crm/crmApi/client/detail',
+        query: {'id': widget.userId});
     final list = data['accountList'];
-    return list is List ? list.whereType<Map>().map((row) => Map<String, dynamic>.from(row)).where((row) => row['isSimulate'] != true).toList() : const [];
+    return list is List
+        ? list
+            .whereType<Map>()
+            .map((row) => Map<String, dynamic>.from(row))
+            .where((row) => row['isSimulate'] != true)
+            .toList()
+        : const [];
   }
 
   Future<void> _submit() async {
     final amount = double.tryParse(_amount.text);
-    if (_from == null || _to == null || _from == _to || amount == null || amount <= 0) {
+    if (_from == null ||
+        _to == null ||
+        _from == _to ||
+        amount == null ||
+        amount <= 0) {
       setState(() => _message = '请选择不同账户并填写有效金额');
       return;
     }
-    setState(() { _busy = true; _message = null; });
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
     try {
-      await widget.api.postJson('/api/trade-core/coreApi/account/transfer', {'fromAccountId': _from, 'toAccountId': _to, 'money': _amount.text});
+      await widget.api.postJson('/api/trade-core/coreApi/account/transfer',
+          {'fromAccountId': _from, 'toAccountId': _to, 'money': _amount.text});
       if (mounted) setState(() => _message = '划转申请已提交');
     } catch (error) {
       if (mounted) setState(() => _message = '$error');
@@ -44,7 +59,10 @@ class _TransferPageState extends State<TransferPage> {
   }
 
   @override
-  void dispose() { _amount.dispose(); super.dispose(); }
+  void dispose() {
+    _amount.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -52,18 +70,49 @@ class _TransferPageState extends State<TransferPage> {
         body: FutureBuilder<List<Map<String, dynamic>>>(
           future: _future,
           builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
-            if (snapshot.hasError) return Center(child: Text('加载失败：${snapshot.error}'));
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (snapshot.hasError) {
+              return Center(child: Text('加载失败：${snapshot.error}'));
+            }
             final accounts = snapshot.data ?? const [];
             return ListView(padding: const EdgeInsets.all(16), children: [
-              DropdownButtonFormField<String>(value: _from, decoration: const InputDecoration(labelText: '转出账户'), items: accounts.map((account) => DropdownMenuItem(value: '${account['id']}', child: Text('${account['name'] ?? account['id']}'))).toList(), onChanged: (value) => setState(() => _from = value)),
+              DropdownButtonFormField<String>(
+                  value: _from,
+                  decoration: const InputDecoration(labelText: '转出账户'),
+                  items: accounts
+                      .map((account) => DropdownMenuItem(
+                          value: '${account['id']}',
+                          child: Text('${account['name'] ?? account['id']}')))
+                      .toList(),
+                  onChanged: (value) => setState(() => _from = value)),
               const SizedBox(height: 12),
-              DropdownButtonFormField<String>(value: _to, decoration: const InputDecoration(labelText: '转入账户'), items: accounts.map((account) => DropdownMenuItem(value: '${account['id']}', child: Text('${account['name'] ?? account['id']}'))).toList(), onChanged: (value) => setState(() => _to = value)),
+              DropdownButtonFormField<String>(
+                  value: _to,
+                  decoration: const InputDecoration(labelText: '转入账户'),
+                  items: accounts
+                      .map((account) => DropdownMenuItem(
+                          value: '${account['id']}',
+                          child: Text('${account['name'] ?? account['id']}')))
+                      .toList(),
+                  onChanged: (value) => setState(() => _to = value)),
               const SizedBox(height: 12),
-              TextField(controller: _amount, decoration: const InputDecoration(labelText: '金额'), keyboardType: const TextInputType.numberWithOptions(decimal: true)),
-              if (_message != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_message!)),
+              TextField(
+                  controller: _amount,
+                  decoration: const InputDecoration(labelText: '金额'),
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true)),
+              if (_message != null)
+                Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Text(_message!)),
               const SizedBox(height: 16),
-              FilledButton(onPressed: _busy ? null : _submit, child: _busy ? const CircularProgressIndicator() : const Text('确认划转')),
+              FilledButton(
+                  onPressed: _busy ? null : _submit,
+                  child: _busy
+                      ? const CircularProgressIndicator()
+                      : const Text('确认划转')),
             ]);
           },
         ),
