@@ -59,8 +59,6 @@ const AddPwaAppModal = () => {
     if (isIOS) {
       type = isSafari ? 'iphoneSafari' : 'iphoneChrome'
     } else if (isAndroid) {
-      //TODO 根据浏览器不同添加其他类型
-      //   type = browser === 'Chrome' ? 'androidChrome' : 'other'
       type = 'androidChrome'
     } else {
       type = 'androidChrome'

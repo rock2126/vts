@@ -1,6 +1,6 @@
 import { CaretDownOutlined } from '@ant-design/icons'
 import { Select } from 'antd'
-import clsx from 'clsx'
+import type { ClassValue } from 'clsx'
 import { useState } from 'react'
 
 import { cn } from '@/utils/cn'
@@ -14,7 +14,7 @@ type IProps = {
     label: string | React.JSX.Element
   }[]
   defaultValue?: string
-  style?: clsx.ClassValue
+  style?: ClassValue
   children: React.ReactNode
 }
 export const CardContainer = ({ title, subtitle, defaultValue, onChange, options, children, style }: IProps) => {

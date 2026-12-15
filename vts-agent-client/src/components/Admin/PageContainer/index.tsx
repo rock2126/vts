@@ -7,13 +7,13 @@ import { useEnv } from '@/context/envProvider'
 import { cn } from '@/utils/cn'
 import { push } from '@/utils/navigator'
 
-import clsx from 'clsx'
+import type { ClassValue } from 'clsx'
 import Tabs, { ITabItem } from '../Tabs'
 
 interface IProps {
   children: React.ReactNode
   contentStyle?: React.CSSProperties
-  contentClassNames?: clsx.ClassValue
+  contentClassNames?: ClassValue
   style?: React.CSSProperties
   /**页面背景颜色 */
   pageBgColorMode?: 'white' | 'gray'

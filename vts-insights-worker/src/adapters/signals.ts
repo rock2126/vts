@@ -85,42 +85,6 @@ const INSTRUMENTS: InstrumentSpec[] = [
 		decimals: 4,
 		pipScale: 10000,
 	},
-	// Crypto
-	{
-		ticker: "BINANCE:BTCUSDT",
-		symbol: "BTC/USD",
-		tradeSymbol: "BTCUSD",
-		category: "crypto",
-		decimals: 2,
-	},
-	{
-		ticker: "BINANCE:ETHUSDT",
-		symbol: "ETH/USD",
-		tradeSymbol: "ETHUSD",
-		category: "crypto",
-		decimals: 2,
-	},
-	{
-		ticker: "BINANCE:SOLUSDT",
-		symbol: "SOL/USD",
-		tradeSymbol: "SOLUSD",
-		category: "crypto",
-		decimals: 2,
-	},
-	{
-		ticker: "BINANCE:XRPUSDT",
-		symbol: "XRP/USD",
-		tradeSymbol: "XRPUSD",
-		category: "crypto",
-		decimals: 4,
-	},
-	{
-		ticker: "BINANCE:BNBUSDT",
-		symbol: "BNB/USD",
-		tradeSymbol: "BNBUSD",
-		category: "crypto",
-		decimals: 2,
-	},
 	// Stocks
 	{ ticker: "NASDAQ:AAPL", symbol: "AAPL", tradeSymbol: "AAPL", category: "stocks", decimals: 2 },
 	{ ticker: "NASDAQ:NVDA", symbol: "NVDA", tradeSymbol: "NVDA", category: "stocks", decimals: 2 },

@@ -591,32 +591,6 @@ services:
   ###=================================  以下为数据源服务模块  =====================================###
   ####################################################################################################
 
-  # ds-binance:
-  #     image: "${DOCKER_URI}/ds-binance:${DOCKER_VERSION}"
-  #     container_name: "ds-binance"
-  #     # hostname: "ds-binance"
-  #     environment:
-  #       - TZ=${TZ}
-  #     privileged: true
-  #     restart: always
-  #     # entrypoint: [
-  #     #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
-  #     #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
-  #     #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
-  #     command:
-  #      -Xms256M -Xmx512M
-  #      --spring.cloud.nacos.config.server-addr=${NACOS_ADDR}
-  #      --spring.cloud.nacos.discovery.server-addr=${NACOS_ADDR}
-  #      --spring.cloud.nacos.discovery.namespace=${NACOS_NAMESPACE}
-  #      --spring.cloud.nacos.config.namespace=${NACOS_NAMESPACE}
-  #      --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
-  #     volumes:
-  #       - ./logs/ds-binance:/logs
-  #     expose:
-  #       - "8204"
-  #     ports:
-  #       - 8204:8204
-  #     network_mode: "host"
 
   ds-mt5:
     image: "${DOCKER_URI}/ds-mt5:${DOCKER_VERSION}"

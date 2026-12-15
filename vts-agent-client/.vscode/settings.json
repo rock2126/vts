@@ -1,4 +1,14 @@
 {
+  "files.associations": {
+    "**/tsconfig.json": "plaintext",
+    "**/jsconfig.json": "plaintext"
+  },
+  "typescript.tsdk": "/Users/a1/vts/vts-agent-client/node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": false,
+  "typescript.validate.enable": false,
+  "javascript.validate.enable": false,
+  "typescript.tsserver.experimental.enableProjectDiagnostics": false,
+  "js/ts.tsserver.experimental.enableProjectDiagnostics": false,
   // 保存自动格式化
   "editor.formatOnSave": true,
   // 每次保存的时候按eslint格式进行修复

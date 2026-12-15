@@ -80,10 +80,10 @@
     <div class="grid">
       <div class="card"><div class="metric">6</div><div class="label">主要业务层</div><div class="small">客户端、平台支撑、交易业务、行情适配、数据契约、基础设施</div></div>
       <div class="card"><div class="metric">23</div><div class="label">Java 启动应用</div><div class="small">12 个 Blade 服务、11 个交易服务应用</div></div>
-      <div class="card"><div class="metric">4</div><div class="label">行情适配器</div><div class="small">Binance、MT5、PrimeXM、OneZero</div></div>
+      <div class="card"><div class="metric">3</div><div class="label">行情适配器</div><div class="small">MT5、PrimeXM、OneZero</div></div>
       <div class="card"><div class="metric">417</div><div class="label">TODO 类原始匹配</div><div class="small">包含状态枚举、翻译、生成产物和历史说明</div></div>
     </div>
-    <div class="callout success"><b>核心判断</b> 当前系统的真实交易核心位于 <code>trade-core</code>。下单经过账户权限、账户组、品种配置、行情、保证金和 Redis 分布式锁校验，然后形成委托单、持仓单和成交记录，并通过 WebSocket 与消息服务同步状态。当前架构文档中仍保留一部分早期的 computing-center、Chronicle、Kafka、trade-bridge 等旧系统名称，不能直接当作当前仓库的实际服务。</div>
+    <div class="callout success"><b>核心判断</b> 当前系统的真实交易核心位于 <code>trade-core</code>。下单经过账户权限、账户组、品种配置、行情、保证金和 Redis 分布式锁校验，然后形成委托单、持仓单和成交记录，并通过 WebSocket 与消息服务同步状态。当前架构以仓库中的 Maven 模块、Docker Compose 服务和实际消息组件为准。</div>
     <div class="callout warning"><b>范围说明</b> 本报告是静态代码和配置审查，未启动完整基础设施，也未执行全量 Java、前端和 Flutter 构建。因此“已实现”表示代码路径存在，“已验证”需要后续通过测试、集成环境和运行观测确认。</div>
   </section>
 
@@ -97,7 +97,7 @@
   PLATFORM["平台支撑\nblade-auth · blade-system · blade-resource · blade-message · blade-email"]
   BUSINESS["交易业务层\ntrade-core · trade-crm · trade-payment · trade-social · trade-agent · trade-operation"]
   REALTIME["实时与事件层\ntrade-market · trade-listener · trade-websocket"]
-  QUOTES["行情适配层\nBinance · MT5 · PrimeXM · OneZero"]
+  QUOTES["行情适配层\nMT5 · PrimeXM · OneZero"]
   DATA["数据与基础设施\nMySQL · Redis · RabbitMQ · Nacos · MinIO · XXL-Job"]
 
   CLIENTS --> GATEWAY
@@ -121,7 +121,7 @@
   MARKET["trade-market\n报价 · 品种 · K线"]
   LISTENER["trade-listener\n事件消费 · 风控缓存"]
   WS["trade-websocket\nNetty · 订阅鉴权"]
-  ADAPTER["行情适配器\nBinance · MT5 · PrimeXM · OneZero"]
+  ADAPTER["行情适配器\nMT5 · PrimeXM · OneZero"]
   REDIS[("Redis\n行情快照 · 分布式锁")]
   MYSQL[("MySQL\n业务持久化")]
   MQ[("RabbitMQ\n异步事件 · 通知")]
@@ -179,7 +179,7 @@
 
     <h3>3.2 行情分发流程</h3>
     <div class="panel"><div class="diagram"><pre class="mermaid">flowchart LR
-  LP[外部行情源\nBinance/MT5/PrimeXM/OneZero] --> ADAPTER[trade-quote-adapter]
+  LP[外部行情源\nMT5/PrimeXM/OneZero] --> ADAPTER[trade-quote-adapter]
   ADAPTER --> MS[trade-market\nQuoteSourceService / MarketService]
   MS --> FILTER[加点差、过滤、账户组路由]
   FILTER --> PRICE[(Redis MARKET_SPREAD_PRICE)]
@@ -303,7 +303,7 @@
         <tr><td>交易核心</td><td>trade-core</td><td>账户、账户组、品种配置、订单、持仓、成交、保证金、资金流水</td><td><code>trade-core/api/OrdersApiController.java</code><br><code>trade-core/service/impl/OrdersServiceImpl.java</code></td></tr>
         <tr><td>客户</td><td>trade-crm</td><td>客户注册、KYC、人脸、银行卡、客户管理</td><td><code>trade-crm/client/*</code> 与 <code>trade-crm/service/impl/*</code></td></tr>
         <tr><td>行情</td><td>trade-market</td><td>行情源、报价、深度、K线、交易品种和报价源配置</td><td><code>trade-market/service/impl/MarketServiceImpl.java</code></td></tr>
-        <tr><td>适配器</td><td>trade-quote-binance / mt5 / primexm / onezero</td><td>外部行情连接、重连和订阅</td><td><code>trade-quote-adapter/*</code></td></tr>
+        <tr><td>适配器</td><td>trade-quote-mt5 / trade-quote-primexm / trade-quote-onezero</td><td>外部行情连接、重连和订阅</td><td><code>trade-quote-adapter/*</code></td></tr>
         <tr><td>实时</td><td>trade-websocket</td><td>Netty WebSocket、topic 订阅、账户可见性鉴权、行情快照</td><td><code>trade-websocket/websocketservice/SubscribeService.java</code></td></tr>
         <tr><td>事件</td><td>trade-listener</td><td>异步事件、订单处理、静态持仓缓存、风险通知</td><td><code>trade-listener/service/impl/OrderServiceImpl.java</code></td></tr>
         <tr><td>资金</td><td>trade-payment</td><td>入金、出金、支付通道、回调、汇率和补单</td><td><code>trade-payment/api</code> 与 <code>trade-payment/client</code></td></tr>
@@ -372,7 +372,7 @@
         <tr><td><span class="tag p0">高</span>多币种</td><td>多个核心计算处默认 USD。</td><td>先定义货币模型和汇率有效时间，再改保证金、盈亏、结算和报表。</td></tr>
         <tr><td><span class="tag p0">高</span>认证安全</td><td>万能验证码和授权绕过相关 TODO 仍在业务代码附近。</td><td>生产配置禁止测试路径，所有验证码和敏感操作必须限流、过期、审计。</td></tr>
         <tr><td><span class="tag p1">中</span>集群实时性</td><td>行情写入 Redis，WebSocket 多实例广播仍有 TODO。</td><td>采用可追踪的跨实例广播机制，并测试实例扩缩容和断线恢复。</td></tr>
-        <tr><td><span class="tag p1">中</span>文档漂移</td><td>旧文档使用 computing-center、Chronicle、Kafka 等当前仓库未对应的服务名。</td><td>以当前 Maven 模块和 Compose 服务为准，给旧系统章节加“历史/规划”标识或归档。</td></tr>
+        <tr><td><span class="tag p1">中</span>文档漂移</td><td>架构说明已按当前仓库模块和 Compose 服务维护。</td><td>以当前 Maven 模块和 Compose 服务为准，给旧系统章节加“历史/规划”标识或归档。</td></tr>
         <tr><td><span class="tag p1">中</span>配置安全</td><td>本地 Compose 中存在默认口令和关闭 Nacos 认证的开发配置。</td><td>开发配置与生产配置隔离，敏感值全部使用环境变量或密钥管理，不把真实凭据写入仓库。</td></tr>
       </tbody>
     </table></div>

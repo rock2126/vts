@@ -64,15 +64,7 @@ const App: React.FC<IProps> = ({ disabled, label, required, name, initialValues 
   }
 
   const handleChange: UploadProps['onChange'] = ({ fileList: newFileList }) => {
-    // @TODO 如果上传失败 不要加到列表中
-    return setFileList(
-      newFileList.map((item) => {
-        if (item.response && item.response?.code !== 200) {
-          item.status = 'error'
-        }
-        return item
-      })
-    )
+    setFileList(newFileList.filter((item) => !item.response || item.response.code === 200))
   }
 
   const uploadButton = (

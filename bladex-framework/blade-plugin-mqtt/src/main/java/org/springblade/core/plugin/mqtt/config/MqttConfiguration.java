@@ -133,6 +133,10 @@ public class MqttConfiguration {
 	 */
 	@Bean
 	public MqttPahoClientFactory mqttClientFactory() {
+		return createClientFactory(props.getAutomaticReconnect());
+	}
+
+	private MqttPahoClientFactory createClientFactory(boolean automaticReconnect) {
 		MqttConnectOptions options = new MqttConnectOptions();
 		// 设置主机地址、用户名、密码
 		options.setServerURIs(Func.toStrArray(props.getHost()));
@@ -145,7 +149,7 @@ public class MqttConfiguration {
 		// 如要设置SSL证书，请在此处设置
 
 		options.setKeepAliveInterval(props.getKeepAliveInterval());
-		options.setAutomaticReconnect(props.getAutomaticReconnect());
+		options.setAutomaticReconnect(automaticReconnect);
 		options.setMaxInflight(props.getMaxInflight());
 
 		DefaultMqttPahoClientFactory factory = new DefaultMqttPahoClientFactory();
@@ -172,7 +176,8 @@ public class MqttConfiguration {
 	public MessageHandler mqttOutbound() {
 		String realClientId = String.format("%s_producer", clientId);
 		// 在这里进行mqttOutboundChannel的相关设置
-		MqttPahoMessageHandler messageHandler = new MqttPahoMessageHandler(realClientId, mqttClientFactory());
+		// 出站处理器会在下一次发送时自行检查并重建连接。关闭 Paho 自动重连，避免两套重连机制使用同一 Client ID 互相踢连接。
+		MqttPahoMessageHandler messageHandler = new MqttPahoMessageHandler(realClientId, createClientFactory(false));
 		// 默认推送主题
 		if (Func.isNotEmpty(props.getOutboundDefaultTopic())) {
 			// 获取默认消费的真实地址后，进行设置

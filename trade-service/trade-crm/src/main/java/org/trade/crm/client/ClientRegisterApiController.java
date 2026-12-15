@@ -99,7 +99,7 @@ public class ClientRegisterApiController extends BladeController {
 	@Operation(summary = "客户用户-邮箱注册", description = "传入")
 	public R<Boolean> submitEmail(@Valid @RequestBody ClientRegusterSubmitVO clientRegusterSubmitVO) {
 		ClientGroupEntity clientGroup = registrationGroup(clientRegusterSubmitVO.getCode(), RegisterWay.EMAIL);
-		// 验证码校验 TODO 万能验证码
+		// 校验邮箱验证码
 		Integer validateCode = (Integer) redisTemplate.opsForValue().get(KeyConstant.CODE_KEY_PREFIX + KeyConstant.VALIDATE_CODE_EMAIL + clientRegusterSubmitVO.getEmailOrPhone());
 		userService.checkEmailValidateCode(clientRegusterSubmitVO.getValidateCode(), validateCode);
 
@@ -157,7 +157,7 @@ public class ClientRegisterApiController extends BladeController {
 	@ApiOperationSupport(order = 20)
 	@Operation(summary = "客户用户-忘记密码【邮箱】", description = "传入")
 	public R<Boolean> forgetPasswordEmail(@Valid @RequestBody ClientForgePasswordVO clientForgePasswordVO) {
-		// 验证验证码 TODO 万能验证码
+		// 校验邮箱验证码
 		Integer validateCode = (Integer) redisTemplate.opsForValue().get(KeyConstant.CODE_KEY_PREFIX + KeyConstant.VALIDATE_CODE_EMAIL + clientForgePasswordVO.getEmailOrPhone());
 		userService.checkEmailValidateCode(clientForgePasswordVO.getValidateCode(), validateCode);
 
@@ -179,7 +179,7 @@ public class ClientRegisterApiController extends BladeController {
 	@ApiOperationSupport(order = 21)
 	@Operation(summary = "客户用户-忘记密码【手机】", description = "传入")
 	public R<Boolean> forgetPasswordPhone(@Valid @RequestBody ClientForgePasswordVO clientForgePasswordVO) {
-		// 验证验证码 TODO 万能验证码
+		// 校验手机验证码
 		String emailOrPhone = clientForgePasswordVO.getEmailOrPhone();
 		String dataKey = KeyConstant.CODE_KEY_PREFIX + KeyConstant.VALIDATE_CODE_PHONE + clientForgePasswordVO.getEmailOrPhone();
 		Integer validateCode = (Integer) redisTemplate.opsForValue().get(dataKey);

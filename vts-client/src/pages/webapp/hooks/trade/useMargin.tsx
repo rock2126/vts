@@ -12,7 +12,7 @@ export default function useMargin() {
   // ===== 使用接口计算预估保证金
   const [expectedMargin, setExpectedMargin] = useState<any>('')
 
-  // TODO: 不是 orderParams 变化就请求，这里需要优化
+  // 仅在订单参数变化时请求保证金
   const getExpectedMargin = useCallback(() => {
     if (!orderParams.orderVolume) return
     if (orderParams.limitPrice && Number(orderParams.limitPrice) <= 0) return

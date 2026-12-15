@@ -8,7 +8,15 @@
   "typescript.enablePromptUseWorkspaceTsdk": false,
   "typescript.validate.enable": false,
   "javascript.validate.enable": false,
+  "typescript.tsserver.experimental.enableProjectDiagnostics": false,
+  "js/ts.tsserver.experimental.enableProjectDiagnostics": false,,
   "files.associations": {
+    "vts-agent-client/tsconfig.json": "plaintext",
+    "vts-client/tsconfig.json": "plaintext",
+    "vts-crm-manager/tsconfig.json": "plaintext",
+    "vts-client/jsconfig.json": "plaintext",
+    "**/tsconfig.json": "plaintext",
+    "**/jsconfig.json": "plaintext",
     ".github/workflows/cicd.yml": "plaintext",
     "**/.github/workflows/*.yml": "plaintext",
     "**/.github/workflows/*.yaml": "plaintext"

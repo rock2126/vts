@@ -167,7 +167,6 @@ function TransferPreviewModal({ from, to, amount }: IProps, ref: ForwardedRef<Mo
   const handleOnPress = async () => {
     if (state === 'pending') {
       await new Promise((resolve) => setTimeout(resolve, 1000))
-      // TODO: 提交轉賬
       setSubmitLoading(true)
       const res = await transferAccount({
         fromAccountId: from.id,

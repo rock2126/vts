@@ -71,13 +71,11 @@ public class SubscribeService implements ISocketService {
 		Session session = sessionManager.findBySessionId(Session.buildId(data.getChannel()));
 		var topics = Func.toStrList(subscribeBody.getTopic());
 		if (session == null || topics.isEmpty() || !topics.stream().allMatch(topic -> allowsTopic(session, topic)
-			&& (subscribeBody.isCancel() || canSubscribeAccount(session, topic)))) {
+			&& (subscribeBody.isCancel() || (canSubscribeAccount(session, topic) && canSubscribeMarket(session, topic))))) {
 			log.error("WS Server，频道订阅[{}]，租户[{}]，用户[{}]，流水号[{}]，订阅内容非法，返回码[{}]", header.getMsgId(), header.getTenantId(), header.getUserId(), header.getFlowId(), ServerRespVO.subscribe_tenant_error);
 			SocketUtil.sendMessage(data.getChannel(), new ServerRespVO(header.getMsgId(), header.getFlowId(), ServerRespVO.subscribe_tenant_error));
 			return true;
 		}
-
-		// TODO 验证行情源代码和品种是否存在
 
 		if (!data.getChannel().isActive()) return false;
 		if (subscribeBody.isCancel()) { // 取消订阅
@@ -116,6 +114,16 @@ public class SubscribeService implements ISocketService {
 	private static boolean hasMembership(Session session, String[] parts, String assigned) {
 		return session.isAuthenticated() && parts.length == 4 && !parts[3].isBlank() && assigned != null
 			&& Arrays.asList(assigned.split(",")).contains(parts[3]);
+	}
+
+	private boolean canSubscribeMarket(Session session, String topic) {
+		String[] parts = topic.split("/", -1);
+		if ((!"symbol".equals(parts[2]) && !"depth".equals(parts[2])) || parts.length != 5) return true;
+		String symbol = parts[3];
+		String accountGroupId = parts[4];
+		Object symbolInfo = bladeRedis.get(RedisKey.SYMBOL_INFO + "::" + symbol);
+		Object symbolConfig = bladeRedis.getHashOps().get(RedisKey.TRADE_GROUP_SYMBOL_CONF, symbol + "-" + accountGroupId);
+		return symbolInfo != null && symbolConfig != null;
 	}
 
 	private boolean canSubscribeAccount(Session session, String topic) {

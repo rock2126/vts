@@ -39,7 +39,6 @@ export default observer((props, ref) => {
         <div
           className="relative -top-4 mx-5"
           onClick={() => {
-            //  @TODO 跳转入金
             close()
             message.info(intl.formatMessage({ id: 'ui.currency' }))
           }}

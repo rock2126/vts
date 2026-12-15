@@ -189,7 +189,6 @@ public class QuoteSourceServiceImpl extends ServiceImpl<QuoteSourceMapper, Quote
 		IQuoteSourceMarketService quoteSourceMarketService = null;
 		if (quoteSourceType == QuoteSourceType.PRIMEXM) quoteSourceMarketService = SpringUtil.getBean("PrimexmMarketServiceImpl");
 		else if (quoteSourceType == QuoteSourceType.MT5) quoteSourceMarketService = SpringUtil.getBean("Mt5MarketServiceImpl");
-		else if (quoteSourceType == QuoteSourceType.BINANCE) quoteSourceMarketService = SpringUtil.getBean("BinanceMarketServiceImpl");
 		else if (quoteSourceType == QuoteSourceType.ONEZERO) quoteSourceMarketService = SpringUtil.getBean("OnezeroMarketServiceImpl");
 		Assert.notNull(quoteSourceMarketService, I18nUtil.language("validate.not_null","IQuoteSourceMarketServiceBean"));
 		return quoteSourceMarketService;

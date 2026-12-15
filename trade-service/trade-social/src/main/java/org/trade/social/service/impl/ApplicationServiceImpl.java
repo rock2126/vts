@@ -572,7 +572,7 @@ public class ApplicationServiceImpl implements IApplicationService {
 		BigDecimal profitSharingRatio = leadEntity.getProfitSharingRatio();
 		BigDecimal profitSharingSumAmount = BigDecimal.ZERO;
 
-		// High-Water Mark profit-sharing (Binance/OKX/Exness standard):
+		// High-Water Mark profit-sharing standard:
 		// Only charge profit sharing on net cumulative profit above prior high-water mark
 		if (orderProfit.compareTo(BigDecimal.ZERO) > 0
 			&& profitSharingRatio != null

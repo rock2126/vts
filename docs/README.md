@@ -1038,7 +1038,7 @@ nc -zvw2 127.0.0.1 10320
 
 | 现象 | 可能原因 |
 |------|---------|
-| Quote 会话发出 Logon 后即 END_OF_STREAM，Trade 正常 | 另一套服务（如 bifu pushgw/orion）已占用 `Decode_UAT_Q` 会话 |
+| Quote 会话发出 Logon 后即 END_OF_STREAM，Trade 正常 | 另一套 FIX 客户端或服务已占用 `Decode_UAT_Q` 会话 |
 | 两个会话都反复 END_OF_STREAM | 快速重连循环触发 LP 侧保护，需等待一段时间再重试 |
 
 **排查命令**（通过跳板机查看 LP 侧活跃连接）：

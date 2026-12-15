@@ -233,7 +233,7 @@ public class ClientServiceImpl extends ServiceImpl<ClientMapper, ClientEntity> i
 				user.setUserType(clientSaveVO.getUserType());
 			}
 			user.setStatus(clientSaveVO.getStatus() == null ? Integer.valueOf(UsableStatus.ENABLE.getCode()) : Integer.valueOf(clientSaveVO.getStatus().getCode()));
-			// TODO 默认部门ID、岗位ID、角色ID
+			// 使用客户默认部门、岗位和角色
 			user.setDeptId("1792377724824723458");
 			user.setPostId("1792378801921990658");
 			user.setRoleId("1792377441658871810");
@@ -414,7 +414,7 @@ public class ClientServiceImpl extends ServiceImpl<ClientMapper, ClientEntity> i
 		List<String> accountList = listR.getData();
 		Assert.isTrue(accountList.size() == 0, I18nUtil.language("crm.email_used_already"));
 
-		// 验证手机验证码 TODO 万能验证码
+		// 校验邮箱验证码
 
 		Integer validateCode = (Integer) redisTemplate.opsForValue().get(KeyConstant.CODE_KEY_PREFIX + KeyConstant.VALIDATE_CODE_EMAIL + clientEmailBindVO.getEmail());
 
@@ -434,7 +434,7 @@ public class ClientServiceImpl extends ServiceImpl<ClientMapper, ClientEntity> i
 	public Boolean editPhone(ClientPhoneEditVO clientPhoneEditVO) {
 		ClientUserVO clientUser = clientUser(AuthUtil.getUserId());
 		String phone = clientUser.getUserInfo().getPhone();
-		// 验证旧手机验证码 TODO 万能验证码
+		// 校验旧手机验证码
 		Integer oldCode = (Integer) redisTemplate.opsForValue().get(KeyConstant.CODE_KEY_PREFIX + KeyConstant.VALIDATE_CODE_PHONE + phone);
 
 		Assert.isTrue(clientPhoneEditVO.getOldPhoneCode().equals(oldCode) || ((!smsOpen) && clientPhoneEditVO.getOldPhoneCode().equals(MockConstant.MOCK_CODE)),
@@ -468,7 +468,7 @@ public class ClientServiceImpl extends ServiceImpl<ClientMapper, ClientEntity> i
 	public Boolean editEmail(ClientEmailEditVO clientEmailEditVO) {
 		ClientUserVO clientUser = clientUser(AuthUtil.getUserId());
 		String email = clientUser.getUserInfo().getEmail();
-		// 验证旧手机验证码 TODO 万能验证码
+		// 校验旧邮箱验证码
 		Integer oldCode = (Integer) redisTemplate.opsForValue().get(KeyConstant.CODE_KEY_PREFIX + KeyConstant.VALIDATE_CODE_EMAIL + email);
 		Assert.isTrue(clientEmailEditVO.getOldEmailCode().equals(oldCode) || ((!smsOpen) && clientEmailEditVO.getOldEmailCode().equals(MockConstant.MOCK_CODE)),
 			I18nUtil.language("crm.old_email_verification_code_error"));

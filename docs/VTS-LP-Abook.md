@@ -73,7 +73,6 @@ ExecutionReport (8) 回报 → ILpResultListener → LpResultListenerImpl
 | **OneZero** | `ONEZERO` | `OnezeroMarketServiceImpl` | FIX 4.4 | 行情 + 交易双通道 |
 | **PrimexM** | `PRIMEXM` | `PrimexmMarketServiceImpl` | FIX 4.4 | `MassQuote` + `MarketDataSnapshot` |
 | **MT5** | `MT5` | `Mt5MarketServiceImpl` | MT5 API | `MT5API.Subscribe()` 接收 tick |
-| Binance | `BINANCE` | `BinanceMarketServiceImpl` | WebSocket | 加密货币现货行情 |
 
 激活的行情源由 **Nacos** 中 `trade-market` 服务配置决定。
 
@@ -100,14 +99,13 @@ default List<String> querySymbols(String quoteSourceCode); // 来自 SecurityLis
 ### 行情链路
 
 ```
-LP（OZ / PXM / MT5 / Binance）
+LP（OZ / PXM / MT5）
    │ FIX / WS / API
    ▼
 trade-market（QuoteSourceServiceImpl 工厂路由）
    ├── OnezeroMarketServiceImpl  — FIX 行情
    ├── PrimexmMarketServiceImpl  — FIX MassQuote 解析
    ├── Mt5MarketServiceImpl      — MT5 tick 接收
-   └── BinanceMarketServiceImpl  — WS 行情
    │
    ▼
 MarketServiceImpl（过滤 + 加点差 + 加权合并）
@@ -141,7 +139,7 @@ OneZero 使用两条独立的 FIX 4.4 会话：
 **OZ FIX 协议规定：同一个 `SenderCompID → TargetCompID` pair 在同一时刻只允许一个并发连接。**
 
 - 若已有客户端以 `Decode_UAT_Q → Onezero_UAT_Q` 登录，再发起第二个相同 CompID 的 Logon，LP 会**立即关闭新连接（END_OF_STREAM），不返回任何 Logout 消息**。
-- 例如：decode-projects 的 Go 服务（pushgw VTS Java 服务使用的是**同一套 UAT CompID**，两者不能同时运行。
+- 例如：其他 FIX 客户端或服务使用的是**同一套 UAT CompID**，两个客户端不能同时运行。
 
 **排查命令**（通过跳板机查看 LP 侧活跃连接）：
 
@@ -155,7 +153,7 @@ ssh -i ~/.ssh/id_ed25519_vts ec2-user@13.215.120.134 \
 **解决方案**：
 
 1. 停止已连接的其他服务，再启动本服务。
-2. 向 OneZero 申请第二套 UAT CompID（如 `Decode_UAT_Q2 / Onezero_UAT_Q2`），VTS 与 bifu 各用一套。
+2. 向 OneZero 申请第二套 UAT CompID（如 `Decode_UAT_Q2 / Onezero_UAT_Q2`），两个独立客户端各使用一套。
 3. 统一由单一服务接入 LP，其他服务通过内部接口消费行情。
 
 ### OZ FIX 4.4 Taker API 能力

@@ -87,7 +87,7 @@ public class ClientUserApiController extends BladeController {
 	public R<Boolean> editPasswordEmail(@Valid @RequestBody ClientPasswordEditVO clientPasswordEditVO) {
 		ClientUserVO clientUser = clientService.clientUser(AuthUtil.getUserId());
 		String email = clientUser.getUserInfo().getEmail();
-		// 验证验证码 TODO 万能验证码
+		// 校验邮箱验证码
 		Integer validateCode = (Integer) redisTemplate.opsForValue().get(KeyConstant.CODE_KEY_PREFIX + KeyConstant.VALIDATE_CODE_EMAIL + email);
 
 		userService.checkEmailValidateCode(clientPasswordEditVO.getValidateCode(),validateCode);

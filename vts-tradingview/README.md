@@ -143,7 +143,7 @@ yarn cz
 
 调试k线的参数地址
 
-> http://localhost:3000/?quoteSourceSymbol=BTCUSDT&quoteSourceCode=binance&symbolName=BTC&accountGroupId=1826099646664065026&token=
+> http://localhost:3000/?quoteSourceSymbol=BTCUSDT&quoteSourceCode=mt5&symbolName=BTC&accountGroupId=1826099646664065026&token=
 
 - accountGroupId 账户组id
 - symbolName 管理后台自定义品种名称

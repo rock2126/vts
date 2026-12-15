@@ -725,7 +725,7 @@ export default {
             lastName: '三',
             firstName: '张',
             identificationCode: '123456789987654321',
-            authImgsUrl: 'https://developers.binance.com/docs/zh-CN/img/logo.svg',
+            authImgsUrl: '/img/id.png',
             remark: '审核通过',
             createdTime: '2024-06-11 20:30:44',
             auditUserId: '1123598821738675201',
@@ -742,7 +742,7 @@ export default {
             bankCardCode: '2342342342',
             createBank: '珠海支行',
             holder: '张三',
-            authImgsUrl: 'https://developers.binance.com/docs/zh-CN/img/logo.svg',
+            authImgsUrl: '/img/id.png',
             status: 'SUCCESS',
             remark: '通过',
             createdTime: '2024-06-11 20:29:46',
@@ -816,38 +816,38 @@ export default {
         {
           id: '1806228806628356098',
           symbol: 'BTC',
-          quoteSourceCode: 'binance',
-          quoteSourceSymbol: 'BTCUSDT'
+          quoteSourceCode: 'mt5',
+          quoteSourceSymbol: 'EURUSD'
         },
         {
           id: '1806229837382758401',
           symbol: 'LTC',
-          quoteSourceCode: 'binance',
-          quoteSourceSymbol: 'LTCUSDT'
+          quoteSourceCode: 'mt5',
+          quoteSourceSymbol: 'EURUSD'
         },
         {
           id: '1806231775646134274',
           symbol: 'ETH',
-          quoteSourceCode: 'binance',
-          quoteSourceSymbol: 'ETHUSDT'
+          quoteSourceCode: 'mt5',
+          quoteSourceSymbol: 'EURUSD'
         },
         {
           id: '1807709029528096770',
           symbol: 'BTCUSDT',
-          quoteSourceCode: 'binance',
-          quoteSourceSymbol: 'BTCUSDT'
+          quoteSourceCode: 'mt5',
+          quoteSourceSymbol: 'EURUSD'
         },
         {
           id: '1807710393574477826',
           symbol: 'ETHUSDT',
-          quoteSourceCode: 'binance',
-          quoteSourceSymbol: 'ETHUSDT'
+          quoteSourceCode: 'mt5',
+          quoteSourceSymbol: 'EURUSD'
         },
         {
           id: '1808329258267357185',
           symbol: 'EOS',
-          quoteSourceCode: 'binance',
-          quoteSourceSymbol: 'ETHUSDT'
+          quoteSourceCode: 'mt5',
+          quoteSourceSymbol: 'EURUSD'
         },
         {
           id: '1808444845169618946',
@@ -858,8 +858,8 @@ export default {
         {
           id: '1815575838636175362',
           symbol: 'ADA',
-          quoteSourceCode: 'binance',
-          quoteSourceSymbol: 'ADAUSDT'
+          quoteSourceCode: 'mt5',
+          quoteSourceSymbol: 'EURUSD'
         },
         {
           id: '1819261278334541826',

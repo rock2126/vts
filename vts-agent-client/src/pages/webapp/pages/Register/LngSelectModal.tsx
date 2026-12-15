@@ -1,6 +1,6 @@
-import { LanuageTransformMap } from '@/constants/enum'
 import SheetModal, { ModalRef, SheetRef } from '@/pages/webapp/components/Base/SheetModal'
 import { useI18n } from '@/pages/webapp/hooks/useI18n'
+import { getAllLocales } from '@umijs/max'
 import type { ForwardedRef } from 'react'
 import { forwardRef, useImperativeHandle, useRef } from 'react'
 import { LngList } from '../UserCenter/Language'
@@ -26,9 +26,9 @@ function LngSelectModal({ title }: IProps, ref: ForwardedRef<ModalRef>) {
     }
   }))
 
-  // TODO: LanuageTransformMap 改成 languages = getAllLocales()
+  // 语言列表统一从全局语言映射生成
 
-  const currentList = Object.keys(LanuageTransformMap).map((item) => {
+  const currentList = getAllLocales().map((item) => {
     return {
       title: i18n.t(`common.language.${item}`),
       value: item

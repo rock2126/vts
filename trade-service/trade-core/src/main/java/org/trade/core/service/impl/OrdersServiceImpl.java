@@ -529,7 +529,6 @@ public class OrdersServiceImpl extends ServiceImpl<OrdersMapper, OrdersEntity> i
 				// 其他操作
 				takeProfit = order.getTakeProfit();
 				stopLoss = order.getStopLoss();
-				// TODO 发送站内信
 				sendMessageService.msgOrderTrade(bagOrder.getTradeAccountId(),account.getClientId(), order.getId(), tradeVolume, order.getSymbol(), order.getType(), order.getBuySell(),order.getTradePrice());
 				// 异步同步 websocket 账户和订单变更信息
 				accountService.accountWsSync(bagOrder.getTradeAccountId());

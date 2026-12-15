@@ -617,7 +617,6 @@ services:
       SPRING_REDIS_HOST: "vts-redis"
       SPRING_REDIS_PORT: "6379"
       SPRING_REDIS_PASSWORD: "blade"
-      # 代理配置（用于访问 Binance 等外部 WebSocket）
     depends_on:
       vts-rabbitmq:
         condition: service_healthy
@@ -998,41 +997,7 @@ services:
 #      vts_dev_net:
 #        ipv4_address: 172.36.0.203
 
-#  trade-quote-binance:
-#    image: "vts/trade-snapshot/trade-quote-binance:4.7.0.RELEASE"
-#    container_name: "trade-quote-binance"
-#    hostname: "trade-quote-binance"
-#    environment:
-#      - TZ=Asia/Shanghai
-#      - SPRING_PROFILES_ACTIVE=dev
-#      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=vts-nacos:8848
-#      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=vts-dev
-#      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=vts-nacos:8848
-#      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=vts-dev
-#    privileged: true
-#    restart: always
-#    # entrypoint: [
-#    #   "java","-Dblade.log.elk.destination=192.122.133.26:9000",
-#    #   "-Dspring.zipkin.base-url=http://192.122.133.26:9411",
-#    #   "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
-#    command:
-#      -Xms256M -Xmx512M
-#      --spring.cloud.nacos.config.server-addr=vts-nacos:8848
-#      --spring.cloud.nacos.discovery.server-addr=vts-nacos:8848
-#      --spring.cloud.nacos.discovery.namespace=vts-dev
-#      --spring.cloud.nacos.config.namespace=vts-dev
-#      --spring.profiles.active=test
-#    volumes:
-#      - ./logs/trade-quote-binance:/logs
-#    expose:
-#      - "8204"
-#    ports:
-#      - 8204:8204
-#    networks:
-#      vts_dev_net:
-#        ipv4_address: 172.36.0.204
 
-# trade-quote-mt5 是纯库，已内嵌于 trade-market，无独立启动类，注释掉避免restart loop
 #  trade-quote-mt5:
 #    image: "vts/trade-quote-mt5:4.7.0.RELEASE"
 #    container_name: "trade-quote-mt5"

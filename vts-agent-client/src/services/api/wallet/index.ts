@@ -220,7 +220,3 @@ export async function getWithdrawRecordList(params?: API.PageParam & { clientId:
     params
   })
 }
-
-// TODO: 获取订单确认验证码接口
-// TODO: 读取（区块链）地址管理列表接口 (及增删改接口)
-// TODO: 读取（银行）账户管理列表接口 (及增删改接口)

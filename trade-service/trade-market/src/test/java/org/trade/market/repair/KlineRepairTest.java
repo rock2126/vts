@@ -100,7 +100,7 @@ class KlineRepairTest {
 
     @Test void brokerOnlyArchiveIgnoresFallbackTicksInTheSameMinute() throws IOException {
         Path file = root.resolve("mixed.json");
-        Files.writeString(file, tick(60001, "100", "NORMAL").replace("source", "binance3") + ","
+        Files.writeString(file, tick(60001, "100", "NORMAL").replace("source", "onezero1") + ","
             + tick(60002, "10", "NORMAL").replace("source", "mt51"));
         var bars = new PriceArchiveReader().read(file, 0, 120000, 4096, "mt51").bars();
         assertEquals(1, bars.size());

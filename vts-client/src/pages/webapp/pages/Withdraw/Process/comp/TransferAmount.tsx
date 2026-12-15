@@ -40,8 +40,7 @@ function TransferAmount({ form, currentUser, methodInfo, totalProfit }: IProps) 
   const amount = Form.useWatch('amount', form)
 
   useEffect(() => {
-    // TODO: 计算手续费 和 实际到账金额
-    // const handlingFee = countHandingFee(amount, methodInfo)
+    // 根据当前支付方式计算手续费和实际到账金额
     form.setFieldValue('handlingFee', transferHandlingFee(amount, methodInfo))
     form.setFieldValue('actualAmount', withdrawCountTransferCurr(amount, methodInfo))
   }, [amount, methodInfo])

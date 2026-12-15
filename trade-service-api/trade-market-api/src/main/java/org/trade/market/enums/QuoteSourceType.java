@@ -12,7 +12,6 @@ import lombok.Getter;
 public enum QuoteSourceType {
 	PRIMEXM("primexm", "PrimeXM"),
 	MT5("mt5", "MT5"),
-	BINANCE("binance", "币安"),
 	ONEZERO("onezero", "OneZero");
 
 	/** 编码 */

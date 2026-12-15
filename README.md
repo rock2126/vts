@@ -47,7 +47,7 @@ vts-projects/
 │   ├── trade-listener       # 事件监听（9009）
 │   └── trade-activity       # 活动服务（9010）
 ├── trade-service-api/       # 交易服务 API 定义
-├── trade-quote-adapter/    # 行情源适配器（Binance/MT5/PrimeXM）
+├── trade-quote-adapter/    # 行情源适配器（MT5/PrimeXM/OneZero）
 ├── vts-agent-client/        # 代理商前端
 ├── vts-crm-manager/         # 管理后台前端
 └── vts-client/              # 用户客户端前端

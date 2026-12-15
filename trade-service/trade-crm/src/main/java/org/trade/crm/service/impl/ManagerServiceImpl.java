@@ -106,7 +106,7 @@ public class ManagerServiceImpl extends ServiceImpl<ManagerMapper, ManagerEntity
 		R<UserInfo> userInfoR = userClient.userInfo("000000", managerSaveVO.getAccount());
 		Assert.isTrue(userInfoR.isSuccess() && userInfoR.getData() == null, I18nUtil.language("crm.account_already_exists"));
 
-		// TODO 生成客户UID，管理账户Account前端填写，验证重复
+		// 管理账户由运营端填写，并已完成唯一性校验
 
 		// 保存经理
 		ManagerEntity managerEntity = new ManagerEntity();
@@ -120,7 +120,7 @@ public class ManagerServiceImpl extends ServiceImpl<ManagerMapper, ManagerEntity
 			user.setPhoneAreaCode(managerSaveVO.getPhoneAreaCode());
 			user.setId(managerEntity.getId());
 			user.setUserType(UserEnum.WEB.getCategory());
-			// TODO 默认部门ID、岗位ID、角色ID
+			// 使用经理默认部门和岗位
 			user.setDeptId("1123598813738675202");
 			user.setPostId("1792045761471467521");
 			user.setCreateTime(new Date());

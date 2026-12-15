@@ -95,7 +95,7 @@ public class BladeUserDetailsServiceImpl implements UserDetailsService {
 	@Override
 	@SneakyThrows
 	public BladeUserDetails loadUserByUsername(String username) {
-		// TODO 匹配用户账号、邮箱号、手机号。有匹配的用户则取账号进行登录，没有匹配的用户则抛出异常。
+		// 账号、邮箱和手机号统一解析为登录账号
 		// 获取用户类型
 		HttpServletRequest request = WebUtil.getRequest();
 		String userType = Func.toStr(request.getHeader(TokenUtil.USER_TYPE_HEADER_KEY), TokenUtil.DEFAULT_USER_TYPE);
@@ -225,7 +225,7 @@ public class BladeUserDetailsServiceImpl implements UserDetailsService {
 				}
 				user.setRoleId(headerRole);
 			}
-			// TODO 记录登录日志
+			// 记录登录日志
 			bladeLogger.info("login", username + "登录成功！");
 
 			// 成功更新最后登录时间

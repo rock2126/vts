@@ -47,10 +47,7 @@ export default observer((props, ref) => {
     label: isClosed ? <FormattedMessage id="mt.pingcangshoushu" /> : <FormattedMessage id="mt.kaicangshoushu" />,
     value: `${orderVolume} ${(<FormattedMessage id="mt.lot" />)}`
   }
-  const getPrice = () => {
-    // @TODO 从接口读取价格
-    return data.tradePrice
-  }
+  const getPrice = () => data.tradePrice
   const price = {
     label: isClosed ? (
       <FormattedMessage id="mt.pingcangjiage" />
@@ -64,9 +61,7 @@ export default observer((props, ref) => {
   const tp = { label: <FormattedMessage id="mt.zhiying" />, value: `${toFixed(data.takeProfit, d)} ${userUnit}` }
   const sl = { label: <FormattedMessage id="mt.zhisun" />, value: `${toFixed(data.stopLoss, d)} ${userUnit}` }
   const commission = { label: <FormattedMessage id="mt.shouxufei" />, value: `${data.handlingFees || '0.00'} ${userUnit}` }
-  // @TODO 没有字段
-  // @ts-ignore
-  const storage = { label: <FormattedMessage id="mt.geyelixi" />, value: `${toFixed(data.handlingFees, d)} ${userUnit}` }
+  const storage = { label: <FormattedMessage id="mt.geyelixi" />, value: `${toFixed(data.profit, d)} ${userUnit}` }
   const orderNo = { label: <FormattedMessage id="mt.chicangdanhao" />, value: `#${data.id}` }
   const margin = { label: <FormattedMessage id="mt.baozhengjin" />, value: toFixed(data.orderMargin, d) }
   const last = isClosed ? storage : margin
@@ -110,10 +105,7 @@ export default observer((props, ref) => {
                 </div>
               </div>
               <div className="flex flex-col items-end">
-                {/* @TODO 没有字段 */}
-                {/* @ts-ignore */}
                 <span className={cn('font-bol pb-2 text-lg', data?.profit > 0 ? 'text-green' : 'text-red')}>
-                  {/* @ts-ignore */}
                   {toFixed(data?.profit)} {userUnit}
                 </span>
                 <span className="text-xs text-secondary">

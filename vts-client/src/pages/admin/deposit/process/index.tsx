@@ -329,8 +329,6 @@ function LegacyDepositProcess() {
                 size="large"
                 className="mt-2"
                 onClick={() => {
-                  // step.current = 1
-                  // TODO: 下载二维码并把 step 设置为 2
                   setStep(2)
                   handleDownload()
                 }}

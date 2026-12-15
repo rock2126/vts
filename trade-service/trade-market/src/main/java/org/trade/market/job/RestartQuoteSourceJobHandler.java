@@ -6,7 +6,6 @@ import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
 import org.springblade.core.tool.utils.SpringUtil;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 import org.trade.market.entity.QuoteSourceEntity;
 import org.trade.market.enums.QuoteSourceType;
@@ -26,10 +25,6 @@ public class RestartQuoteSourceJobHandler {
 	@Autowired
 	private IQuoteSourceService quoteSourceService;
 
-	@Autowired
-	@Qualifier("BinanceMarketServiceImpl")
-	private IQuoteSourceMarketService quoteSourceMarketService;
-
 	/**
 	 * 重新启动行情源
 	 */
@@ -45,8 +40,7 @@ public class RestartQuoteSourceJobHandler {
 					if (quoteSourceCode.equals(quoteSource.getCode())) {
 						if (quoteSource.getStatus() == UsableStatus.ENABLE) {
 							String quoteSourceBean = null;
-							if (quoteSource.getQuoteSourceType() == QuoteSourceType.BINANCE) quoteSourceBean = "BinanceMarketServiceImpl";
-							else if (quoteSource.getQuoteSourceType() == QuoteSourceType.MT5) quoteSourceBean = "Mt5MarketServiceImpl";
+							if (quoteSource.getQuoteSourceType() == QuoteSourceType.MT5) quoteSourceBean = "Mt5MarketServiceImpl";
 							else if (quoteSource.getQuoteSourceType() == QuoteSourceType.PRIMEXM) quoteSourceBean = "PrimexmMarketServiceImpl";
 							else if (quoteSource.getQuoteSourceType() == QuoteSourceType.ONEZERO) quoteSourceBean = "OnezeroMarketServiceImpl";
 

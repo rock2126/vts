@@ -7,7 +7,7 @@ declare namespace QuoteSource {
   /**
    * 行情源类型
    */
-  type DsType = 'PRIMEXM' | 'MT5' | 'BINANCE'
+  type DsType = 'PRIMEXM' | 'MT5' | 'ONEZERO'
 
   // k线类型
   type KlineType = '1min' | '5min' | '15min' | '30min' | '60min' | '4hour' | '1day' | '1week' | '1mon'
