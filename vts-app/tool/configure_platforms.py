@@ -4,6 +4,12 @@ import xml.etree.ElementTree as ET
 
 root = Path(__file__).resolve().parents[1]
 
+# The resolved Android lifecycle plugin requires API 35 even with Flutter 3.24.
+android_build = root / 'android/app/build.gradle'
+if android_build.exists():
+    android_build.write_text(android_build.read_text().replace(
+        'compileSdk = flutter.compileSdkVersion', 'compileSdk = 35'))
+
 android = root / 'android/app/src/main/AndroidManifest.xml'
 if android.exists():
     ns = 'http://schemas.android.com/apk/res/android'
