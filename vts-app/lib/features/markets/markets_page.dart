@@ -89,8 +89,8 @@ class _MarketsPageState extends State<MarketsPage> {
       }
     }, onError: (Object _) => retry(), onDone: retry);
     final topics = symbols
-        .map(
-            (row) => '/${VtsApiClient.tenantId}/symbol/${row['symbol']}/${row['accountGroupId']}')
+        .map((row) =>
+            '/${VtsApiClient.tenantId}/symbol/${row['symbol']}/${row['accountGroupId']}')
         .join(',');
     try {
       await stream.connect(topics);

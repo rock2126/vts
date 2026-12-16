@@ -52,19 +52,22 @@ class _ChartPageState extends State<ChartPage> with WidgetsBindingObserver {
       if (!mounted ||
           tick.symbol != _name ||
           tick.group != '${widget.symbol['accountGroupId']}') return;
-      if (tick.timestamp == null || !tick.buy.isFinite || !tick.sell.isFinite)
+      if (tick.timestamp == null || !tick.buy.isFinite || !tick.sell.isFinite) {
         return;
+      }
       if (_ready) _run('window.chartTick?.(${tick.timestamp},${tick.buy})');
-      if ((_last?.timestamp ?? 0) <= tick.timestamp!)
+      if ((_last?.timestamp ?? 0) <= tick.timestamp!) {
         setState(() => _last = tick);
+      }
     });
     _open();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && _ready)
+    if (state == AppLifecycleState.resumed && _ready) {
       _run('window.reloadBars?.()');
+    }
   }
 
   @override
@@ -149,8 +152,9 @@ class _ChartPageState extends State<ChartPage> with WidgetsBindingObserver {
           try {
             data = await _history.load(msg['params'] as Map);
           } catch (_) {/* A null page rejects this request in the datafeed. */}
-          if (mounted && version == _generation)
+          if (mounted && version == _generation) {
             await _run('window.receivePage($id,${jsonEncode(data)})');
+          }
         case 'loading':
           if (periods.containsKey(msg['resolution'])) {
             setState(() {
@@ -186,26 +190,24 @@ class _ChartPageState extends State<ChartPage> with WidgetsBindingObserver {
             child: Column(children: [
           SizedBox(
               height: 44,
-              child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  children: [
-                    for (final entry in const {
-                      '1': '1分',
-                      '5': '5分',
-                      '15': '15分',
-                      '30': '30分',
-                      '60': '1时',
-                      '240': '4时',
-                      '1D': '日',
-                      '1W': '周',
-                      '1M': '月'
-                    }.entries)
-                      TextButton(
+              child: Row(children: [
+                for (final entry in const {
+                  '1': '1分',
+                  '5': '5分',
+                  '15': '15分',
+                  '30': '30分',
+                  '60': '1时',
+                  '240': '4时',
+                  '1D': '日',
+                  '1W': '周',
+                  '1M': '月'
+                }.entries)
+                  Expanded(
+                      flex: entry.value.length == 1 ? 4 : 5,
+                      child: TextButton(
                           style: TextButton.styleFrom(
-                              minimumSize: const Size(42, 32),
                               padding:
-                                  const EdgeInsets.symmetric(horizontal: 8),
+                                  const EdgeInsets.symmetric(horizontal: 3),
                               backgroundColor: _interval == entry.key
                                   ? Theme.of(context)
                                       .colorScheme
@@ -214,8 +216,9 @@ class _ChartPageState extends State<ChartPage> with WidgetsBindingObserver {
                           onPressed: !_ready
                               ? null
                               : () => _run("window.setPeriod('${entry.key}')"),
-                          child: Text(entry.value))
-                  ])),
+                          child: FittedBox(
+                              fit: BoxFit.scaleDown, child: Text(entry.value))))
+              ])),
           Expanded(
               child: Stack(children: [
             if (_web != null)

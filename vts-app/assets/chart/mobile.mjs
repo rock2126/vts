@@ -64,13 +64,12 @@ window.startChart = ({ symbol, precision, interval }) => {
     }
   })
   const widget = new TradingView.widget({
-    container: 'chart', library_path: './library/', datafeed: feed,
+    container: 'chart', library_path: new URL('./library/', location.href).href, datafeed: feed,
     symbol, interval, autosize: true, locale: 'zh', timezone: 'Asia/Shanghai',
-    disabled_features: ['header_symbol_search', 'symbol_search_hot_key', 'header_compare',
+    disabled_features: ['header_symbol_search', 'header_resolutions', 'symbol_search_hot_key', 'header_compare',
       'header_saveload', 'header_screenshot', 'header_fullscreen_button', 'use_localstorage_for_settings',
       'create_volume_indicator_by_default', 'timeframes_toolbar'],
     enabled_features: ['iframe_loading_same_origin', 'hide_left_toolbar_by_default'],
-    favorites: { intervals: ['1', '5', '15', '60', '1D'] }
   })
   widget.onChartReady(() => {
     window.setPeriod = period => widget.activeChart().setResolution(period)
