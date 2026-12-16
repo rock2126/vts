@@ -22,6 +22,7 @@ import org.springframework.cloud.gateway.route.RouteDefinitionWriter;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.ApplicationEventPublisherAware;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
@@ -66,9 +67,11 @@ public class DynamicRouteService implements ApplicationEventPublisherAware {
 	 */
 	public String update(RouteDefinition definition) {
 		try {
-			this.routeDefinitionWriter.delete(Mono.just(definition.getId()));
-			this.routeDefinitionWriter.save(Mono.just(definition)).subscribe();
-			this.publisher.publishEvent(new RefreshRoutesEvent(this));
+			this.routeDefinitionWriter.delete(Mono.just(definition.getId()))
+				.onErrorResume(e -> Mono.empty())
+				.then(this.routeDefinitionWriter.save(Mono.just(definition)))
+				.doOnSuccess(ignored -> publishRefreshEvent())
+				.subscribe();
 			return "update success";
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -80,8 +83,23 @@ public class DynamicRouteService implements ApplicationEventPublisherAware {
 	 * 更新路由
 	 */
 	public String updateList(List<RouteDefinition> routeDefinitions) {
-		routeDefinitions.forEach(this::update);
+		if (routeDefinitions == null || routeDefinitions.isEmpty()) {
+			return "update skipped";
+		}
+		Flux.fromIterable(routeDefinitions)
+			.concatMap(definition -> this.routeDefinitionWriter.delete(Mono.just(definition.getId()))
+				.onErrorResume(e -> Mono.empty())
+				.then(this.routeDefinitionWriter.save(Mono.just(definition))))
+			.then()
+			.doOnSuccess(ignored -> publishRefreshEvent())
+			.subscribe();
 		return "update done";
+	}
+
+	private void publishRefreshEvent() {
+		if (this.publisher != null) {
+			this.publisher.publishEvent(new RefreshRoutesEvent(this));
+		}
 	}
 
 	/**

@@ -13,3 +13,5 @@ spring:
     loadbalancer:
       retry:
         enabled: true
+      cache:
+        ttl: 5s

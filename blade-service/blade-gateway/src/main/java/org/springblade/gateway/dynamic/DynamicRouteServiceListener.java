@@ -27,8 +27,9 @@ import com.alibaba.nacos.api.exception.NacosException;
 import lombok.extern.slf4j.Slf4j;
 import org.springblade.core.launch.constant.NacosConstant;
 import org.springblade.core.launch.props.BladeProperties;
-import org.springframework.cloud.context.config.annotation.RefreshScope;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.cloud.gateway.route.RouteDefinition;
+import org.springframework.context.event.EventListener;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
@@ -44,7 +45,6 @@ import java.util.concurrent.Executor;
 @Order
 @Slf4j
 @Component
-@RefreshScope
 public class DynamicRouteServiceListener {
 
 	private final DynamicRouteService dynamicRouteService;
@@ -57,28 +57,35 @@ public class DynamicRouteServiceListener {
 		this.nacosDiscoveryProperties = nacosDiscoveryProperties;
 		this.nacosConfigProperties = nacosConfigProperties;
 		this.bladeProperties = bladeProperties;
-		dynamicRouteServiceListener();
 	}
 
 	/**
 	 * 监听Nacos下发的动态路由配置
 	 */
-	private void dynamicRouteServiceListener() {
+	@EventListener(ApplicationReadyEvent.class)
+	public void dynamicRouteServiceListener() {
 		try {
 			// Use plain dataId (no optional:nacos: prefix) for raw Nacos ConfigService API
 			String dataId = bladeProperties.getName() + "-" + bladeProperties.getEnv() + "." + NacosConstant.NACOS_CONFIG_JSON_FORMAT;
 			String group = nacosConfigProperties.getGroup();
 			Properties properties = new Properties();
-			properties.setProperty(PropertyKeyConst.SERVER_ADDR, nacosDiscoveryProperties.getServerAddr());
-			properties.setProperty(PropertyKeyConst.NAMESPACE, nacosDiscoveryProperties.getNamespace());
-			properties.setProperty(PropertyKeyConst.USERNAME, nacosDiscoveryProperties.getUsername());
-			properties.setProperty(PropertyKeyConst.PASSWORD, nacosDiscoveryProperties.getPassword());
+			if (nacosDiscoveryProperties.getServerAddr() != null) {
+				properties.setProperty(PropertyKeyConst.SERVER_ADDR, nacosDiscoveryProperties.getServerAddr());
+			}
+			if (nacosDiscoveryProperties.getNamespace() != null) {
+				properties.setProperty(PropertyKeyConst.NAMESPACE, nacosDiscoveryProperties.getNamespace());
+			}
+			if (nacosDiscoveryProperties.getUsername() != null) {
+				properties.setProperty(PropertyKeyConst.USERNAME, nacosDiscoveryProperties.getUsername());
+			}
+			if (nacosDiscoveryProperties.getPassword() != null) {
+				properties.setProperty(PropertyKeyConst.PASSWORD, nacosDiscoveryProperties.getPassword());
+			}
 			ConfigService configService = NacosFactory.createConfigService(properties);
 			configService.addListener(dataId, group, new Listener() {
 				@Override
 				public void receiveConfigInfo(String configInfo) {
-					List<RouteDefinition> routeDefinitions = JSON.parseArray(configInfo, RouteDefinition.class);
-					dynamicRouteService.updateList(routeDefinitions);
+					applyRoutes(dataId, configInfo);
 				}
 
 				@Override
@@ -87,13 +94,22 @@ public class DynamicRouteServiceListener {
 				}
 			});
 			String configInfo = configService.getConfig(dataId, group, 5000);
-			if (configInfo != null) {
-				List<RouteDefinition> routeDefinitions = JSON.parseArray(configInfo, RouteDefinition.class);
-				dynamicRouteService.updateList(routeDefinitions);
-			}
-		} catch (NacosException ignored) {
-			ignored.printStackTrace();
+			applyRoutes(dataId, configInfo);
+		} catch (NacosException e) {
+			log.warn("Failed to initialize Nacos dynamic route listener", e);
 		}
+	}
+
+	private void applyRoutes(String dataId, String configInfo) {
+		if (configInfo == null || configInfo.isBlank()) {
+			return;
+		}
+		List<RouteDefinition> routeDefinitions = JSON.parseArray(configInfo, RouteDefinition.class);
+		if (routeDefinitions == null || routeDefinitions.isEmpty()) {
+			return;
+		}
+		dynamicRouteService.updateList(routeDefinitions);
+		log.info("Loaded {} dynamic gateway routes from Nacos dataId={}", routeDefinitions.size(), dataId);
 	}
 
 }
