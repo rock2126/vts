@@ -9,7 +9,7 @@ export const mobileDarkTheme = {
   // 品牌色
   brand: {
     ...brand,
-    DEFAULT: '#000000'
+    DEFAULT: '#D4AF37'
   },
   // 默认全局绿
   green: {

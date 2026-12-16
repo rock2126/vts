@@ -101,9 +101,22 @@ export const black = {
   box: '#191C20'
 }
 
-// 品牌色
-export const colorBrandPrimary = blue['700']
-// export const colorBrandSecondary = blue['500']
+// BayGold 品牌色
+export const gold = {
+  50: '#FFF8E1',
+  100: '#FFECB3',
+  200: '#FFE082',
+  300: '#FFD54F',
+  400: '#FFCA28',
+  500: '#D4AF37',
+  600: '#B8860B',
+  700: '#8B6914',
+  800: '#6B4F0A',
+  900: '#3F2E05'
+} as const
+
+export const colorBrandPrimary = gold['600']
+export const colorBrandPrimaryDark = gold['500']
 
 // 文字
 export const colorTextPrimary = gray['900']
@@ -131,8 +144,8 @@ const getColors = (colors: any, name: any) => {
 
 export const ThemeVarsConst = {
   // brand
-  '--color-brand-primary': colorBrandPrimary, // 品牌主色
-  '--color-brand-text-primary': colorBrandPrimary, // 品牌主色-文字颜色
+  '--color-brand-primary': colorBrandPrimary, // BayGold 品牌主色
+  '--color-brand-text-primary': colorBrandPrimary, // BayGold 品牌色文字
   // '---color-brand-secondary': colorBrandSecondary, // 品牌主色-第二色-衍生色1
   // '---color-brand-weak': colorBrandWeak, // 品牌主色-衍生色2
   // '---color-brand-light': colorBrandLight // 品牌主色-衍生色3
@@ -190,13 +203,13 @@ export const ThemeVarsConst = {
   '--crm-surface-subtle': '#f8fafc',
   '--crm-workspace-bar-bg': '#ffffff',
   '--crm-tab-hover': '#f1f5f9',
-  '--crm-tab-active-bg': '#eff6ff',
-  '--crm-tab-active-border': '#bfdbfe',
-  '--crm-action-color': '#2563eb',
-  '--crm-action-bg': 'rgba(37, 99, 235, 0.07)',
-  '--crm-action-border': 'rgba(37, 99, 235, 0.24)',
-  '--crm-action-hover-color': '#1d4ed8',
-  '--crm-action-hover-bg': 'rgba(37, 99, 235, 0.14)',
+  '--crm-tab-active-bg': '#fff8e1',
+  '--crm-tab-active-border': '#e8c66a',
+  '--crm-action-color': '#b8860b',
+  '--crm-action-bg': 'rgba(184, 134, 11, 0.07)',
+  '--crm-action-border': 'rgba(184, 134, 11, 0.24)',
+  '--crm-action-hover-color': '#8b6914',
+  '--crm-action-hover-bg': 'rgba(184, 134, 11, 0.14)',
   '--crm-danger-color': '#dc2626',
   '--crm-danger-bg': 'rgba(220, 38, 38, 0.07)',
   '--crm-danger-border': 'rgba(220, 38, 38, 0.24)',
@@ -234,6 +247,7 @@ export const ThemeVarsConst = {
   '--color-red': red['600'], // 默认全局红
   '--color-blue': blue['700'], // 默认全局蓝
   '--color-yellow': yellow['600'], // 默认全局黄
+  '--color-gold': gold['600'], // BayGold 默认品牌色
   '--color-white': colorWhite, // 默认全局白
 
   // 灰色系
@@ -249,7 +263,10 @@ export const ThemeVarsConst = {
   ...getColors(green, 'green'),
 
   // 蓝色系
-  ...getColors(blue, 'blue')
+  ...getColors(blue, 'blue'),
+
+  // BayGold 金色系
+  ...getColors(gold, 'gold')
 }
 
 // 黑色主色变量
@@ -257,8 +274,8 @@ const ThemeDarkVarsConst = {
   ...ThemeVarsConst, // 继承
 
   // brand
-  '--color-brand-primary': blue['400'], // 品牌主色（深色模式下高对比亮蓝）
-  '--color-brand-text-primary': blue['400'], // 品牌主色-文字颜色
+  '--color-brand-primary': colorBrandPrimaryDark, // BayGold 深色模式品牌主色
+  '--color-brand-text-primary': gold['400'], // BayGold 深色模式品牌色文字
   // '--color-brand-secondary': colorBrandSecondary, // 品牌主色-第二色-衍生色1
   // '--color-brand-weak': colorBrandWeak, // 品牌主色-衍生色2
   // '--color-brand-light': colorBrandLight // 品牌主色-衍生色3
@@ -316,13 +333,13 @@ const ThemeDarkVarsConst = {
   '--crm-surface-subtle': '#162032',
   '--crm-workspace-bar-bg': '#0f172a',
   '--crm-tab-hover': '#1e293b',
-  '--crm-tab-active-bg': 'rgba(59, 130, 246, 0.2)',
-  '--crm-tab-active-border': 'rgba(96, 165, 250, 0.45)',
-  '--crm-action-color': '#93c5fd',
-  '--crm-action-bg': 'rgba(59, 130, 246, 0.16)',
-  '--crm-action-border': 'rgba(96, 165, 250, 0.36)',
-  '--crm-action-hover-color': '#bfdbfe',
-  '--crm-action-hover-bg': 'rgba(59, 130, 246, 0.28)',
+  '--crm-tab-active-bg': 'rgba(212, 175, 55, 0.2)',
+  '--crm-tab-active-border': 'rgba(255, 202, 40, 0.45)',
+  '--crm-action-color': '#ffca28',
+  '--crm-action-bg': 'rgba(212, 175, 55, 0.16)',
+  '--crm-action-border': 'rgba(255, 202, 40, 0.36)',
+  '--crm-action-hover-color': '#ffe082',
+  '--crm-action-hover-bg': 'rgba(212, 175, 55, 0.28)',
   '--crm-danger-color': '#fca5a5',
   '--crm-danger-bg': 'rgba(239, 68, 68, 0.16)',
   '--crm-danger-border': 'rgba(248, 113, 113, 0.38)',

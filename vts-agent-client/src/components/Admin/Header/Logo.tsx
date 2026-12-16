@@ -2,8 +2,8 @@ import { useTheme } from '@/context/themeProvider'
 
 export default function Logo({
   textColor = '#231916',
-  iconColor1 = '#00A29A',
-  iconColor2 = '#183EFC'
+  iconColor1 = '#B8860B',
+  iconColor2 = '#D4AF37'
 }: {
   textColor?: string
   iconColor1?: string

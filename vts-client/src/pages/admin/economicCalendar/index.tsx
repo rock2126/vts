@@ -5,6 +5,7 @@ import { Empty, Spin } from 'antd'
 import dayjs, { Dayjs } from 'dayjs'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
+import BubbleSpinner from '@/components/Base/BubbleSpinner'
 import PageContainer from '@/components/Admin/PageContainer'
 import { getEconomicCalendarEvents } from '@/services/api/market/economicCalendar'
 
@@ -305,7 +306,7 @@ export default function EconomicCalendarPage() {
           <div className="ec-table-body">
             {loading ? (
               <div className="ec-loading-state">
-                <Spin />
+                <Spin indicator={<BubbleSpinner size={28} />} />
               </div>
             ) : groupedEvents.length === 0 ? (
               <div className="ec-empty-state">

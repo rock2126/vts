@@ -1,23 +1,21 @@
 import { shadeColor } from '@/utils/color'
 
-import { bgColorBase, blue, colorTextPrimary, fontFamily, gray } from './theme.config'
+import { bgColorBase, blue, colorBrandPrimary, colorTextPrimary, fontFamily, gold, gray } from './theme.config'
 
 const gray150 = gray['150']
 const gray500 = gray['500']
 const gray600 = gray['600']
 const gray900 = gray['900']
 
-const bluePrimary = blue['700']
-
-// antd的主题色
-const colorPrimary = gray['900'] //  antd的主题色设置为黑色，页面中大部分组件使用到黑色，避免修改太多
+// antd 的 BayGold 主题色
+const colorPrimary = colorBrandPrimary
 
 // antd5 token主题配置
 export default {
   // 全局token
   colorPrimary, // 主要颜色，影响最大，同步修改config/defaultSettings中的配置
-  colorPrimaryHover: gray['500'], // 主色梯度下的悬浮态
-  colorPrimaryBorderHover: gray['500'],
+  colorPrimaryHover: gold['500'], // BayGold 主色悬浮态
+  colorPrimaryBorderHover: gold['500'],
   colorPrimaryBgHover: 'rgba(0, 0, 0, 0.04)',
   colorPrimaryBg: bgColorBase,
   fontSize: 14, // 默认14
@@ -37,10 +35,10 @@ export default {
     titleFontSize: 16
   },
   Button: {
-    colorPrimary: bluePrimary,
-    colorPrimaryHover: shadeColor(bluePrimary, 60), // 主色梯度下的悬浮态
-    colorPrimaryBorderHover: shadeColor(bluePrimary, 60), // 主色梯度下的悬浮态
-    colorPrimaryActive: bluePrimary, // 主色梯度下的深色激活态。
+    colorPrimary: colorBrandPrimary,
+    colorPrimaryHover: shadeColor(colorBrandPrimary, 60), // BayGold 主色悬浮态
+    colorPrimaryBorderHover: shadeColor(colorBrandPrimary, 60), // BayGold 主色边框悬浮态
+    colorPrimaryActive: colorBrandPrimary, // BayGold 主色激活态
     defaultBorderColor: gray150
     // borderColorDisabled // 禁用状态边框颜色
     // https://ant-design.antgroup.com/components/button-cn#%E4%B8%BB%E9%A2%98%E5%8F%98%E9%87%8Fdesign-token

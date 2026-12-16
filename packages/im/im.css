@@ -29,8 +29,8 @@ html.dark .im-floating-card {
   height: 52px;
   border-radius: 50%;
   border: none;
-  background: #baf640;
-  color: #11161b;
+  background: var(--color-brand-primary, #3253f6);
+  color: var(--color-white, #ffffff);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -45,7 +45,7 @@ html.dark .im-fab {
 }
 
 .im-fab:hover {
-  background: #cbfa66;
+  background: var(--color-brand-text-primary, var(--color-brand-primary, #4775ee));
   transform: translateY(-1px);
 }
 
@@ -89,8 +89,9 @@ html.dark .im-fab {
   --im-error-ink: #b91c1c;
   --im-error-btn-border: #fca5a5;
   --im-radio-border: #94a3b8;
-  --im-accent: #baf640;
-  --im-accent-ink: #11161b;
+  --im-accent: var(--color-brand-primary, #3253f6);
+  --im-accent-ink: var(--color-white, #ffffff);
+  --im-brand-soft: color-mix(in srgb, var(--im-accent) 14%, transparent);
   width: 100%;
   height: 100%;
   display: flex;
@@ -378,7 +379,7 @@ html.dark .im-page .im-shell {
 
 .im-quick-questions button:hover:not(:disabled) {
   background: var(--im-surface-hover);
-  border-color: rgba(186, 246, 64, 0.75);
+  border-color: var(--color-brand-primary, #3253f6);
 }
 
 /* Composer in adaptive widget */
@@ -445,11 +446,11 @@ html.dark .im-page .im-shell {
 }
 
 .im-shell .im-compose textarea:focus {
-  border-color: #84cc16;
+  border-color: var(--color-brand-primary, #3253f6);
 }
 
 html.dark .im-shell .im-compose textarea:focus {
-  border-color: rgba(186, 246, 64, 0.6);
+  border-color: color-mix(in srgb, var(--color-brand-primary, #3253f6) 70%, transparent);
 }
 
 .im-shell .im-compose textarea::placeholder {
@@ -540,12 +541,12 @@ html.dark .im-shell .im-compose textarea:focus {
 
 .im-btn-primary {
   border: none;
-  background: #baf640;
-  color: #11161b;
+  background: var(--im-accent);
+  color: var(--im-accent-ink);
 }
 
 .im-btn-primary:hover:not(:disabled) {
-  background: #cbfa66;
+  background: var(--color-brand-text-primary, var(--color-brand-primary, #4775ee));
 }
 
 .im-btn-secondary {
@@ -601,7 +602,7 @@ html.dark .im-shell .im-compose textarea:focus {
 
 .im-face-btn.active {
   transform: scale(1.14);
-  filter: drop-shadow(0 0 10px rgba(186, 246, 64, 0.45));
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--color-brand-primary, #3253f6) 35%, transparent));
 }
 
 .im-rate-next {
@@ -657,12 +658,12 @@ html.dark .im-shell .im-compose textarea:focus {
 
 .im-radio-row.active .im-radio-dot,
 .im-radio-row:hover .im-radio-dot {
-  border-color: #84cc16;
+  border-color: var(--color-brand-primary, #3253f6);
 }
 
 html.dark .im-radio-row.active .im-radio-dot,
 html.dark .im-radio-row:hover .im-radio-dot {
-  border-color: #baf640;
+  border-color: var(--color-brand-primary, #4775ee);
 }
 
 .im-radio-row.active .im-radio-dot::after {
@@ -670,11 +671,11 @@ html.dark .im-radio-row:hover .im-radio-dot {
   position: absolute;
   inset: 4px;
   border-radius: 50%;
-  background: #84cc16;
+  background: var(--color-brand-primary, #3253f6);
 }
 
 html.dark .im-radio-row.active .im-radio-dot::after {
-  background: #baf640;
+  background: var(--color-brand-primary, #4775ee);
 }
 
 /* History View inside adaptive widget */

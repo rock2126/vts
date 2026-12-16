@@ -7,7 +7,7 @@ type View = 'chat' | 'confirm-end' | 'rate-score' | 'rate-solved' | 'rate-thanks
 type SolvedAnswer = 'yes' | 'no' | 'soon'
 
 function RatingFace({ level, active }: { level: 1 | 2 | 3 | 4 | 5; active: boolean }) {
-  const fill = active ? '#baf640' : '#d5dce2'
+  const fill = active ? 'var(--color-brand-primary, #3253f6)' : '#d5dce2'
   const stroke = active ? '#1b222a' : '#2c3640'
   return (
     <svg viewBox="0 0 44 44" width="42" height="42" aria-hidden="true">
@@ -192,10 +192,10 @@ export function Support({ locale, scope, onClose }: { locale: string; scope: 'us
   }
 
   return (
-    <section className="im-shell" aria-label={w.assistantTitle}>
+    <section className="im-shell" aria-label={t.title}>
       {view === 'chat' && (
         <header className="im-title">
-          <h2>{w.assistantTitle}</h2>
+          <h2>{t.title}</h2>
           <div className="im-title-actions">
             <button type="button" className="im-icon-btn" title={t.history} aria-label={t.history} onClick={() => loadHistory()}>
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">

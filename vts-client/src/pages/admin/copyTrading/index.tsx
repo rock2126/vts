@@ -1,9 +1,7 @@
 import './style.less'
 
 import { FormattedMessage, history } from '@umijs/max'
-import classNames from 'classnames'
-import _ from 'lodash'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import PageContainer from '@/components/Admin/PageContainer'
 import Hidden from '@/components/Base/Hidden'
@@ -54,35 +52,8 @@ export default function copyTrading() {
     }
   ]
 
-  const [scrollY, setScrollY] = useState(0)
-  const fadeHeight = 72 // 当滚动条向下移动 fadeHeight 的时候 banner 收起
-
-  const hideBanner = useMemo(() => scrollY >= fadeHeight, [scrollY])
-
-  const handleScroll = _.debounce(
-    () => {
-      // 获取滚动条距离视口顶部的高度
-      const scrollTop = window.scrollY || document.documentElement.scrollTop
-      setScrollY(scrollTop)
-    },
-    50,
-    {
-      leading: true,
-      trailing: true
-    }
-  )
-
   useEffect(() => {
-    // 绑定滚动事件
-    window.addEventListener('scroll', handleScroll)
-
-    // 更新賬號的跟單狀態
     updateFollowStatus()
-
-    // 清除滚动事件监听器
-    return () => {
-      window.removeEventListener('scroll', handleScroll)
-    }
   }, [])
 
   return (
@@ -93,10 +64,7 @@ export default function copyTrading() {
       tabPersistence={true}
       renderHeader={() => (
         <div
-          className={classNames([
-            'copy-trading-banner w-full mb-5.5 cursor-pointer min-h-[84px] px-5 md:px-7 py-4 flex items-center justify-between gap-4',
-            hideBanner && 'animate-fade-out-up'
-          ])}
+          className="copy-trading-banner w-full mb-5.5 cursor-pointer min-h-[84px] px-5 md:px-7 py-4 flex items-center justify-between gap-4"
           onClick={() => push('/copy-trading/apply')}
         >
           <div className="copy-trading-banner-glow" />
@@ -108,7 +76,7 @@ export default function copyTrading() {
           >
             <path
               d="M20 84L96 52L162 64L244 26L302 38L372 8"
-              stroke="#baf640"
+              stroke="var(--color-brand-primary, #3253f6)"
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -116,14 +84,14 @@ export default function copyTrading() {
             <path d="M20 84L96 52L162 64L244 26L302 38L372 8V96H20V84Z" fill="url(#copyBannerArea)" />
             <defs>
               <linearGradient id="copyBannerArea" x1="196" y1="8" x2="196" y2="96" gradientUnits="userSpaceOnUse">
-                <stop stopColor="#baf640" stopOpacity="0.45" />
-                <stop offset="1" stopColor="#baf640" stopOpacity="0" />
+                <stop stopColor="var(--color-brand-primary, #3253f6)" stopOpacity="0.45" />
+                <stop offset="1" stopColor="var(--color-brand-primary, #3253f6)" stopOpacity="0" />
               </linearGradient>
             </defs>
           </svg>
 
           <div className="relative z-10 flex items-center gap-4 min-w-0">
-            <div className="w-12 h-12 rounded-2xl bg-[#baf640] text-[#111618] flex items-center justify-center shrink-0 shadow-[0_0_24px_rgba(186,246,64,0.35)]">
+            <div className="w-12 h-12 rounded-2xl copy-trading-banner-icon flex items-center justify-center shrink-0 shadow-[0_0_24px_rgba(186,246,64,0.35)]">
               <svg
                 width="24"
                 height="24"
@@ -142,15 +110,12 @@ export default function copyTrading() {
 
             <div className="flex flex-col gap-1 min-w-0">
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[rgba(186,246,64,0.14)] border border-[rgba(186,246,64,0.32)] text-[#baf640] text-[11px] font-semibold tracking-wide">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-md copy-trading-program-badge text-[11px] font-semibold tracking-wide">
                   <FormattedMessage id="copy.program" />
                 </span>
               </div>
-              <div className="text-white text-[15px] md:text-[18px] font-bold leading-snug tracking-tight truncate">
-                <FormattedMessage
-                  id="copy.reward"
-                  values={{ amount: <span className="text-[#baf640] font-extrabold">20,000 USDT</span> }}
-                />
+              <div className="text-primary text-[15px] md:text-[18px] font-bold leading-snug tracking-tight truncate copy-trading-banner-title">
+                <FormattedMessage id="copy.reward" values={{ amount: <span className="copy-trading-banner-amount">20,000 USDT</span> }} />
               </div>
             </div>
           </div>
@@ -183,7 +148,7 @@ export default function copyTrading() {
           </button>
         </div>
       )}
-      headerWrapperStyle={{ height: hideBanner ? 50 : 160, transition: 'height 0.25s linear' }}
+      headerWrapperStyle={{ height: 160 }}
       onChangeTab={(activeKey) => {
         setTabKey(activeKey)
       }}

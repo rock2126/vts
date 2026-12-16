@@ -1,18 +1,18 @@
 import type { ThemeConfig } from 'antd'
 
-import { fontFamily } from './theme.config'
+import { colorBrandPrimaryDark, fontFamily, gold } from './theme.config'
 
 /** Clean modern Fintech CRM Dark Theme tokens (Slate / Obsidian palette) */
 const darkTheme: ThemeConfig = {
   token: {
-    colorPrimary: '#3b82f6',
-    colorInfo: '#3b82f6',
-    colorLink: '#60a5fa',
-    colorLinkHover: '#93c5fd',
-    colorPrimaryText: '#60a5fa',
-    colorPrimaryTextHover: '#93c5fd',
-    colorPrimaryBg: 'rgba(59, 130, 246, 0.16)',
-    colorPrimaryBorder: 'rgba(96, 165, 250, 0.36)',
+    colorPrimary: colorBrandPrimaryDark,
+    colorInfo: colorBrandPrimaryDark,
+    colorLink: gold['400'],
+    colorLinkHover: gold['300'],
+    colorPrimaryText: gold['400'],
+    colorPrimaryTextHover: gold['300'],
+    colorPrimaryBg: 'rgba(212, 175, 55, 0.16)',
+    colorPrimaryBorder: 'rgba(255, 202, 40, 0.36)',
     fontFamily,
     fontSize: 14,
     borderRadius: 8,
@@ -45,7 +45,7 @@ const darkTheme: ThemeConfig = {
       headerBorderRadius: 10
     },
     Tree: {
-      nodeSelectedBg: 'rgba(59, 130, 246, 0.2)',
+      nodeSelectedBg: 'rgba(212, 175, 55, 0.2)',
       nodeHoverBg: '#162032'
     },
     Tag: {

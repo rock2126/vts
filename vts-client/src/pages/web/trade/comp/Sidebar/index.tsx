@@ -321,9 +321,13 @@ const Sidebar = forwardRef(({ style, showFixSidebar = true }: IProps, ref) => {
       {/* 展开侧边栏视图 */}
       {(openTradeSidebar || !showFixSidebar) && (
         <div
-          className={cn('w-[364px] flex-shrink-0 relative bg-primary', !showFixSidebar ? 'max-h-[600px]' : 'h-[700px]', {
-            [borderClassName]: showFixSidebar
-          })}
+          className={cn(
+            'trade-terminal__watchlist-panel w-[364px] flex-shrink-0 relative bg-primary',
+            !showFixSidebar ? 'max-h-[600px]' : 'h-[700px]',
+            {
+              [borderClassName]: showFixSidebar
+            }
+          )}
           style={style}
         >
           {renderTabs}
@@ -334,7 +338,12 @@ const Sidebar = forwardRef(({ style, showFixSidebar = true }: IProps, ref) => {
       )}
       {/* 收起侧边栏视图 */}
       {!openTradeSidebar && showFixSidebar && (
-        <div className={cn('h-[700px] w-[60px] bg-primary flex flex-col items-center relative', borderClassName)}>
+        <div
+          className={cn(
+            'trade-terminal__watchlist-panel trade-terminal__watchlist-panel--collapsed h-[700px] w-[60px] bg-primary flex flex-col items-center relative',
+            borderClassName
+          )}
+        >
           <div
             className="border-b border-gray-60 dark:border-[var(--border-primary-color)] pb-[2px] pt-[11px] text-center w-full cursor-pointer"
             onClick={openSidebar}

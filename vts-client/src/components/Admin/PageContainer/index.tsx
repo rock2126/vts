@@ -103,7 +103,7 @@ export default function PageContainer({
   }
 
   return (
-    <div style={{ ...style }}>
+    <div className="vts-account-page" style={{ ...style }}>
       {/* 头部区域 */}
       {renderHeader && (
         <div
@@ -115,7 +115,7 @@ export default function PageContainer({
             ...headerStyle
             // paddingInline: '9.5%'
           }}
-          className={cn('flex items-center justify-center', {
+          className={cn('vts-account-page__header flex items-center justify-center', {
             'sticky top-[66px] z-[99]': fixedHeader
           })}
         >
@@ -174,8 +174,8 @@ export default function PageContainer({
       )}
 
       {/* 内容区域 */}
-      <div style={contentStyle} className={cn('py-7 flex items-center justify-center', 'px-6')}>
-        <div className="w-1120 xl:w-1300 ">{children}</div>
+      <div style={contentStyle} className={cn('vts-account-page__content py-7 flex items-center justify-center', 'px-6')}>
+        <div className="vts-account-page__content-inner w-1120 xl:w-1300 ">{children}</div>
       </div>
     </div>
   )

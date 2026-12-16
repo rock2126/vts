@@ -5,8 +5,8 @@ import { STORAGE_GET_REGISTER_CODE } from '@/utils/storage'
 // 配置文件地址
 export const CONFIG_URL = '/platform/config.js'
 
-export const PLATFORM_LOGO = '/platform/img/pc-logo.svg?v=615de84d'
-export const PLATFORM_LOGO_DARK = '/platform/img/pc-logo-dark.png?v=dccb32a5'
+export const PLATFORM_LOGO = '/platform/img/pc-logo.svg?v=baygold-1'
+export const PLATFORM_LOGO_DARK = '/platform/img/pc-logo-dark.svg?v=baygold-2'
 
 export const getAppRegisterCode = () => {
   const code = STORAGE_GET_REGISTER_CODE()

@@ -1,6 +1,6 @@
 import { ProLayoutProps } from '@ant-design/pro-components'
 import { ICONFONT_URL } from '../src/constants'
-import { gray } from '../src/theme/theme.config'
+import { colorBrandPrimary } from '../src/theme/theme.config'
 
 /**
  * @name
@@ -10,8 +10,7 @@ const Settings: ProLayoutProps & {
   logo?: string
 } = {
   navTheme: 'light',
-  // 拂晓蓝
-  colorPrimary: gray['900'], // antd的主题色设置为黑色，页面中大部分组件使用到黑色，避免修改太多
+  colorPrimary: colorBrandPrimary,
   layout: 'mix',
   contentWidth: 'Fluid',
   fixedHeader: false,

@@ -176,11 +176,11 @@ export default function Record() {
 
   return (
     <PageContainer pageBgColorMode="white" fluidWidth>
-      <div className="text-[24px] font-bold text-primary mb-6">
+      <div className="vts-record-page__title text-[24px] font-bold text-primary mb-6">
         <FormattedMessage id="mt.churujinjilu" />
       </div>
 
-      <div className="flex items-center justify-between mb-5 flex-wrap gap-3">
+      <div className="vts-record-page__toolbar flex items-center justify-between mb-5 flex-wrap gap-3">
         <div className="record-tab-bar" role="tablist">
           {tabOptions.map((option) => (
             <button

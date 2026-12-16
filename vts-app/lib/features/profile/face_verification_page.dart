@@ -97,7 +97,7 @@ class _FaceVerificationPageState extends State<FaceVerificationPage> {
           const Card(
               child: Padding(
                   padding: EdgeInsets.all(16),
-                  child: Text('请在光线充足环境中完成核身。核身服务会跳转到安全的第三方页面，完成后返回 VTS。'))),
+                  child: Text('请在光线充足环境中完成核身。核身服务会跳转到安全的第三方页面，完成后返回 BayGold。'))),
           if (_message != null)
             Padding(
                 padding: const EdgeInsets.only(top: 16),

@@ -18,6 +18,7 @@ dependencies:
   http: ^1.2.2
   intl: ^0.19.0
   url_launcher: ^6.3.1
+  webview_flutter: 4.8.0
   web_socket_channel: ^3.0.1
 
 dev_dependencies:
@@ -27,3 +28,8 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/chart/
+    - assets/chart/library/charting_library.standalone.js
+    - assets/chart/library/sameorigin.html
+    - assets/chart/library/bundles/

@@ -2,7 +2,7 @@ import { useStores } from '@/context/mobxProvider'
 import usePageVisibility from '@/hooks/usePageVisibility'
 import { checkPageShowTime } from '@/utils/business'
 import { STORAGE_SET_TRADE_PAGE_SHOW_TIME } from '@/utils/storage'
-import { PageLoading } from '@ant-design/pro-components'
+import BubbleSpinner from '@/components/Base/BubbleSpinner'
 import { useNetwork } from 'ahooks'
 import { observer } from 'mobx-react'
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
@@ -112,7 +112,7 @@ const TradingviewWrapper = ({ style }: IProps) => {
         <Suspense
           fallback={
             <div className="h-screen flex items-center justify-center">
-              <PageLoading />
+              <BubbleSpinner size={30} />
             </div>
           }
         >

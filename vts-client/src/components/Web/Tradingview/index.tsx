@@ -10,7 +10,7 @@ import { useTheme } from '@/context/themeProvider'
 import klineStore from '@/mobx/kline'
 import { cn } from '@/utils/cn'
 import { STORAGE_SET_TRADINGVIEW_RESOLUTION } from '@/utils/storage'
-import { LoadingOutlined } from '@ant-design/icons'
+import BubbleSpinner from '@/components/Base/BubbleSpinner'
 import { useEmotionCss } from '@ant-design/use-emotion-css'
 import { useIntl } from '@umijs/max'
 import { usePrevious } from 'ahooks'
@@ -52,8 +52,8 @@ const Tradingview = (props: any, ref: any) => {
     }
   }, [symbolName, themeMode, isPc])
 
-  const bgGradientStartColor = '#161A1E' // 背景渐变色
-  const bgGradientEndColor = '#161A1E'
+  const bgGradientStartColor = isDark ? '#161A1E' : '#FFFFFF'
+  const bgGradientEndColor = bgGradientStartColor
 
   const loadingTimer = useRef<any>(null)
   const paramsRef = useRef(params)
@@ -309,7 +309,7 @@ const Tradingview = (props: any, ref: any) => {
       <div id="tradingview" ref={chartContainerRef} className="relative flex flex-1 h-full" style={{ opacity: loading ? 0 : 1 }} />
       {isChartLoading && (
         <div className="absolute top-0 left-0 right-0 bottom-0 flex justify-center items-center w-full h-full z-40">
-          <LoadingOutlined style={{ color: 'var(--color-brand-primary)', fontSize: 30 }} />
+          <BubbleSpinner size={30} />
         </div>
       )}
     </div>

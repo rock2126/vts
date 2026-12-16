@@ -7,6 +7,7 @@ import type { MenuInfo } from 'rc-menu/lib/interface'
 import React, { useCallback } from 'react'
 import { flushSync } from 'react-dom'
 
+import BubbleSpinner from '@/components/Base/BubbleSpinner'
 import SelectSuffixIcon from '@/components/Base/SelectSuffixIcon'
 import { outLogin } from '@/services/demo/ant-design-pro/api'
 
@@ -79,6 +80,7 @@ export const AvatarDropdown: React.FC<GlobalHeaderRightProps> = ({ menu, childre
     <span className={actionClassName}>
       <Spin
         size="small"
+        indicator={<BubbleSpinner size={18} />}
         style={{
           marginLeft: 8,
           marginRight: 8

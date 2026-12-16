@@ -126,7 +126,7 @@ export default observer(
 
     return (
       <Form form={form}>
-        <div className="mx-[10px] mt-3 flex flex-col justify-between h-[630px]">
+        <div className="trade-terminal__order-form mx-[10px] mt-3 flex flex-col justify-between h-[630px]">
           <div>
             {/* 全仓、逐仓、杠杆选择 */}
             {renderSelectMarginTypeOrLevelAge}

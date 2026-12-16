@@ -59,7 +59,7 @@ class _VtsAppState extends State<VtsApp> {
   @override
   Widget build(BuildContext context) => MaterialApp(
         scaffoldMessengerKey: _messenger,
-        title: 'VTS',
+        title: 'BayGold',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         home: _loading

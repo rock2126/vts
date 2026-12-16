@@ -48,8 +48,10 @@ export default function Setting() {
       }}
       tabActiveKey={tabKey}
     >
-      {tabKey === 'security' && <Security />}
-      {tabKey === 'address' && <Address />}
+      <div className="vts-settings-page">
+        {tabKey === 'security' && <Security />}
+        {tabKey === 'address' && <Address />}
+      </div>
     </PageContainer>
   )
 }

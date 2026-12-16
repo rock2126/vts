@@ -13,7 +13,7 @@ export default () => {
       theme={{
         algorithm: isDark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
         token: {
-          colorPrimary: isDark ? '#3b82f6' : '#2563eb'
+          colorPrimary: isDark ? '#ffca28' : '#b8860b'
         }
       }}
     >

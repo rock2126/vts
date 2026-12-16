@@ -1,17 +1,17 @@
 \
 \
 \
-Terms of Use (Lynfoo)\
+Terms of Use (BayGold)\
 \
 These Terms of Use (\"Terms\") govern your access to and use of the
-website (\"Site\") and mobile application (\"App\") provided by Lynfoo
+website (\"Site\") and mobile application (\"App\") provided by BayGold
 (\"we,\" \"us,\" or \"our\"). By accessing the Site, App, or using any
 services (\"Services\"), you agree to these Terms. If you do not agree,
 you must stop using the Services immediately.
 
 1. Definitions\
    1.1. Account : A registered account on the Platform.\
-   1.2. Platform : The environment created by Lynfoo, including the Site
+   1.2. Platform : The environment created by BayGold, including the Site
    and App.\
    1.3. User : Any person or entity using the Services and holding an
    Account.\
@@ -39,17 +39,17 @@ you must stop using the Services immediately.
    4.3. Users warrant that all activities conducted through their Account
    are lawful and comply with these Terms.\
 
-5. Lynfoo\'s Rights and Responsibilities\
-   5.1. Lynfoo may suspend or terminate Accounts for violations of these
+5. BayGold\'s Rights and Responsibilities\
+   5.1. BayGold may suspend or terminate Accounts for violations of these
    Terms.\
-   5.2. Lynfoo will provide the Services with reasonable care but is not
+   5.2. BayGold will provide the Services with reasonable care but is not
    liable for any disruptions, losses, or damages arising from the use of
    the Platform.\
-   5.3. Lynfoo may report suspicious or illegal activities to relevant
+   5.3. BayGold may report suspicious or illegal activities to relevant
    authorities.\
 
 6. Intellectual Property Rights\
-   6.1. All content on the Platform is owned by Lynfoo and protected by
+   6.1. All content on the Platform is owned by BayGold and protected by
    copyright, trademark, and other applicable laws.\
    6.2. Users may not copy, modify, or distribute any content from the
    Platform without prior written consent.\
@@ -57,29 +57,29 @@ you must stop using the Services immediately.
 7. Account Security\
    7.1. Users are responsible for maintaining the confidentiality of their
    Account credentials.\
-   7.2. Users must notify Lynfoo immediately of any unauthorized access or
+   7.2. Users must notify BayGold immediately of any unauthorized access or
    security breaches.\
-   7.3. Lynfoo recommends enabling two-factor authentication for added
+   7.3. BayGold recommends enabling two-factor authentication for added
    security.\
 
 8. Termination\
    8.1. Users may terminate their Account at any time by following the
    procedures outlined on the Platform.\
-   8.2. Lynfoo may terminate Accounts for violations of these Terms or for
+   8.2. BayGold may terminate Accounts for violations of these Terms or for
    any other reason at its sole discretion.\
 
 9. Limitation of Liability\
-   9.1. Lynfoo is not liable for any indirect, incidental, or consequential
+   9.1. BayGold is not liable for any indirect, incidental, or consequential
    damages arising from the use of the Platform or Services.\
-   9.2. Lynfoo\'s total liability shall not exceed the amount paid by the
+   9.2. BayGold\'s total liability shall not exceed the amount paid by the
    User for the Services.\
 
 10. Indemnity\
-    10.1. Users agree to indemnify Lynfoo for any claims, damages, or losses
+    10.1. Users agree to indemnify BayGold for any claims, damages, or losses
     arising from their use of the Platform or violation of these Terms.\
 
 11. Modifications\
-    11.1. Lynfoo reserves the right to modify these Terms at any time.
+    11.1. BayGold reserves the right to modify these Terms at any time.
     Changes will be effective upon posting on the Platform.\
     11.2. Continued use of the Services after changes constitutes acceptance
     of the revised Terms.\

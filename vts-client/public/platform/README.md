@@ -2,7 +2,7 @@
 config.json 用例：
 ```json
 {
-  "name": "VTS", // 平台名稱
+  "name": "BayGold", // 平台名稱
   "platform": "sux", // 平台代碼
   "websiteUrl": "www.vts.io", // 網站域名
   "CLIENT_ID": "trade-pc-client", // 客戶端ID

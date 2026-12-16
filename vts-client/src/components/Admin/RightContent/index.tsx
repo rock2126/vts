@@ -96,7 +96,7 @@ export const HeaderRightContent = observer(({ isAdmin, isTrade, theme = 'black' 
   const realAccountList = accountList.filter((item) => !item.isSimulate)
 
   return (
-    <div className="flex items-center leading-normal">
+    <div className="vts-topbar-actions flex items-center leading-normal">
       <div className="flex items-center md:gap-x-[26px] sm:gap-x-3 gap-x-2">
         {/* 添加资金快捷按钮 */}
         <button

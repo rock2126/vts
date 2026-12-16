@@ -1,6 +1,7 @@
 import { ProCard, ProCardProps } from '@ant-design/pro-components'
 import { Skeleton, SkeletonProps, Spin } from 'antd'
 
+import BubbleSpinner from '../BubbleSpinner'
 import Empty from '../Empty'
 
 interface IProps {
@@ -30,7 +31,7 @@ export default function Loading({ className, loading, children, isEmpty, style, 
     return <>{children}</>
   }
   return (
-    <Spin spinning={loading} className={className}>
+    <Spin spinning={loading} className={className} indicator={<BubbleSpinner size={24} />}>
       {children}
     </Spin>
   )

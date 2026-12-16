@@ -4,6 +4,7 @@ import { useIntl } from '@umijs/max'
 import { Empty, Spin } from 'antd'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
+import BubbleSpinner from '@/components/Base/BubbleSpinner'
 import PageContainer from '@/components/Admin/PageContainer'
 import { useTheme } from '@/context/themeProvider'
 import { getTradingSignalsList } from '@/services/api/market/tradingSignals'
@@ -138,7 +139,7 @@ export default function TradingSignalsPage() {
 
         {loading ? (
           <div className="ts-state">
-            <Spin />
+            <Spin indicator={<BubbleSpinner size={28} />} />
           </div>
         ) : items.length === 0 ? (
           <div className="ts-state">

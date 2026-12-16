@@ -10,7 +10,7 @@ export const mobileLightTheme = {
 
   // ==== button =====
   Button: {
-    /** 按钮主色 #183EFC */
+    /** BayGold 按钮主色 */
     primary: brand.DEFAULT,
     /** 默认按钮边框 #DADADA */
     defaultBorder: gray[100],

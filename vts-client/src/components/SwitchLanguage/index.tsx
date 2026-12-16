@@ -44,8 +44,12 @@ export default function SwitchLanguage({ isAdmin = true, isTrade = false, theme 
       const localeObj = LanguageMap[key]
       return {
         key,
-        style: { minWidth: '140px', padding: '2px 12px', color: 'var(--color-text-primary)' },
-        label: <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>{localeObj?.name || localeObj?.label || key}</span>
+        label: (
+          <span className="vts-language-option">
+            <span>{localeObj?.name || localeObj?.label || key}</span>
+            {lng === key && <span className="vts-language-option__check">✓</span>}
+          </span>
+        )
       }
     })
   }
@@ -69,7 +73,7 @@ export default function SwitchLanguage({ isAdmin = true, isTrade = false, theme 
   return (
     <>
       <div className="flex justify-center rounded-lg h-9">
-        <Dropdown menu={langMenu} placement="bottomRight">
+        <Dropdown menu={langMenu} placement="bottomRight" overlayClassName="vts-language-dropdown">
           <span className={cn(className, isTrade ? 'dark:bg-gray-700 bg-gray-120' : '')}>
             <Iconfont name="lng" width={36} height={36} color={theme} className="cursor-pointer rounded-lg" />
           </span>

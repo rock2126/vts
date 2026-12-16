@@ -1,5 +1,5 @@
 {
-  "NAMESPACE": "vts",
+  "NAMESPACE": "baygold",
   "tradingViewUrl": "",
   "baseURL": "https://client.vts.io",
   "ws": "wss://websocket.vts.io/websocketServer",

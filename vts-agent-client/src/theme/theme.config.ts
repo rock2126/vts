@@ -118,9 +118,22 @@ export const blue = {
   700: '#183EFC'
 } as const
 
-// 品牌色
-export const colorBrandPrimary = gray['950']
-// export const colorBrandSecondary = blue['500']
+// BayGold 品牌色
+export const gold = {
+  50: '#FFF8E1',
+  100: '#FFECB3',
+  200: '#FFE082',
+  300: '#FFD54F',
+  400: '#FFCA28',
+  500: '#D4AF37',
+  600: '#B8860B',
+  700: '#8B6914',
+  800: '#6B4F0A',
+  900: '#3F2E05'
+} as const
+
+export const colorBrandPrimary = gold['600']
+export const colorBrandPrimaryDark = gold['500']
 
 // 文字
 export const colorTextPrimary = gray['900']
@@ -160,8 +173,8 @@ export const getTailwindCssVarColor = <T = any>(colors: any, name: any) => {
 // 自定义组件使用的css变量，antd组件请在theme.antd.ts中定义
 export const lightTheme = {
   // brand
-  '--color-brand-primary': colorBrandPrimary, // 品牌主色
-  '--color-brand-text-primary': colorBrandPrimary, // 品牌主色-文字颜色
+  '--color-brand-primary': colorBrandPrimary, // BayGold 品牌主色
+  '--color-brand-text-primary': colorBrandPrimary, // BayGold 品牌色文字
   // '---color-brand-secondary': colorBrandSecondary, // 品牌主色-第二色-衍生色1
   // '---color-brand-weak': colorBrandWeak, // 品牌主色-衍生色2
   // '---color-brand-light': colorBrandLight // 品牌主色-衍生色3
@@ -249,6 +262,7 @@ export const lightTheme = {
   '--color-red': red['600'], // 默认全局红
   '--color-blue': blue['700'], // 默认全局蓝
   '--color-yellow': yellow['600'], // 默认全局黄
+  '--color-gold': gold['600'], // BayGold 默认品牌色
   '--color-white': colorWhite, // 默认全局白
 
   // 灰色系
@@ -264,7 +278,13 @@ export const lightTheme = {
   ...getColors(green, 'green'),
 
   // 蓝色系
-  ...getColors(blue, 'blue')
+  ...getColors(blue, 'blue'),
+
+  // BayGold 金色系
+  ...getColors(gold, 'gold'),
+
+  // BayGold 金色系
+  ...getColors(gold, 'gold')
 }
 
 // 黑色主色变量
@@ -272,8 +292,8 @@ export const lightTheme = {
 export const darkTheme = {
   ...lightTheme,
   // brand
-  '--color-brand-primary': blue['500'], // 品牌主色
-  '--color-brand-text-primary': blue['400'], // 品牌主色-文字颜色
+  '--color-brand-primary': colorBrandPrimaryDark, // BayGold 深色模式品牌主色
+  '--color-brand-text-primary': gold['400'], // BayGold 深色模式品牌色文字
   // '--color-brand-secondary': colorBrandSecondary, // 品牌主色-第二色-衍生色1
   // '--color-brand-weak': colorBrandWeak, // 品牌主色-衍生色2
   // '--color-brand-light': colorBrandLight // 品牌主色-衍生色3

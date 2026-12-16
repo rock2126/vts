@@ -70,7 +70,7 @@ class _LoginPageState extends State<LoginPage> {
                     Icon(Icons.candlestick_chart,
                         size: 72, color: Theme.of(context).colorScheme.primary),
                     const SizedBox(height: 16),
-                    Text('VTS',
+                    Text('BayGold',
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.displaySmall),
                     const SizedBox(height: 32),

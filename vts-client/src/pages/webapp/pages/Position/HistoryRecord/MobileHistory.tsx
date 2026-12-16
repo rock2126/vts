@@ -7,6 +7,8 @@ import GetMore from '@/pages/webapp/components/Base/List/GetMore'
 import { getOrderPage, getTradeRecordsPage, getBgaOrderPage } from '@/services/api/tradeCore/order'
 import { useInfiniteScroll } from 'ahooks'
 import { Spin } from 'antd'
+
+import BubbleSpinner from '@/components/Base/BubbleSpinner'
 import { observer } from 'mobx-react'
 import { ComponentType } from 'react'
 import HistoryPending from './comp/HistoryPending'
@@ -34,14 +36,14 @@ function HistoryList<T extends { id?: number | string }>({
         await reloadAsync()
       }}
     >
-      {loading && <Spin className="block p-4" />}
+      {loading && <Spin indicator={<BubbleSpinner size={22} />} className="block p-4" />}
       {data?.list.map((item) => (
         <Card key={item.id} item={item} />
       ))}
       {error && <div role="alert">{error.message}</div>}
       {!loading && !error && !data?.list.length && <Empty />}
       {loadingMore ? (
-        <Spin className="block p-4" />
+        <Spin indicator={<BubbleSpinner size={22} />} className="block p-4" />
       ) : (
         data && data.list.length > 0 && (data.list.length < data.total ? <GetMore onClick={loadMore} /> : <End />)
       )}

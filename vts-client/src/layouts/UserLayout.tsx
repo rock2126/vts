@@ -57,7 +57,7 @@ export default function UserLayout() {
             <FormattedMessage id="ui.risk" />
             <br />
             <span>
-              {ENV.name === 'VTS' ? 'CV' : ENV.name} © {new Date().getFullYear()} <FormattedMessage id="ui.cookies" />
+              {ENV.name === 'VTS' ? 'BayGold' : ENV.name} © {new Date().getFullYear()} <FormattedMessage id="ui.cookies" />
             </span>
           </div>
         </div>

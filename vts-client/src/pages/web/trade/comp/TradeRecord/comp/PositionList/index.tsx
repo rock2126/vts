@@ -2,6 +2,8 @@ import { ProColumns, useIntl } from '@ant-design/pro-components'
 import { useEmotionCss } from '@ant-design/use-emotion-css'
 import { FormattedMessage } from '@umijs/max'
 import { Spin } from 'antd'
+
+import BubbleSpinner from '@/components/Base/BubbleSpinner'
 import { toJS } from 'mobx'
 import { observer } from 'mobx-react'
 import { useEffect, useRef, useState } from 'react'
@@ -593,7 +595,7 @@ function Position({ style, parentPopup }: IProps) {
   return (
     <>
       {/* 加上loading避免右侧闪动问题 */}
-      <Spin spinning={loading} style={{ background: 'var(--bg-primary)' }}>
+      <Spin spinning={loading} indicator={<BubbleSpinner size={24} />} style={{ background: 'var(--bg-primary)' }}>
         <div onScrollCapture={handleScrollTable} key={forceUpdateKey}>
           <StandardTable
             columns={getColumns('oneLevel')}

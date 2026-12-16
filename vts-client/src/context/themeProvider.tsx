@@ -7,6 +7,7 @@ import { mobileLightTheme } from '@/pages/webapp/theme/theme.config'
 import { mobileDarkTheme } from '@/pages/webapp/theme/theme.config.dark'
 import themeColor from '@/theme/theme.antd'
 import themeDarkColor from '@/theme/theme.antd.dark'
+import BubbleSpinner from '@/components/Base/BubbleSpinner'
 import { showInsetEffect } from '@/utils/antdWave'
 import { cn } from '@/utils/cn'
 import { STORAGE_GET_THEME, STORAGE_GET_TRADE_THEME, STORAGE_SET_THEME, STORAGE_SET_TRADE_THEME } from '@/utils/storage'
@@ -178,6 +179,9 @@ export const ThemeProvider = ({ children }: IProps): JSX.Element => {
         }}
         button={{
           autoInsertSpace: false
+        }}
+        spin={{
+          indicator: <BubbleSpinner size={24} />
         }}
       >
         {children}

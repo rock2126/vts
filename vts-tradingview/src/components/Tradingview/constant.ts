@@ -12,7 +12,7 @@ export const STORAGE_REMOVE_CHART_PROPS = storageRemove(KEY_TRADINGVIEW_CHART_PR
 
 // 主题色配置
 export const ThemeConst = {
-  primary: '#183EFC',
+  primary: '#B8860B',
   textPrimary: '#222',
   white: '#fff',
   black: '#1C192F', // 黑色主题背景色

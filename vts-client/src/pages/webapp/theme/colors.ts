@@ -75,14 +75,14 @@ export const black = {
 
 /** 品牌色 */
 export const brand = {
-  DEFAULT: '#183EFC'
+  DEFAULT: '#B8860B'
 } as const
 
 export const extendColors = {
   // ======== 使用css变量，方便切换主题，使用方法：text-primary ==============
   // 主题文字变量
   textColor: {
-    brand: 'var(--color-brand-primary)', // #183EFC
+    brand: 'var(--color-brand-primary)', // BayGold
     primary: 'var(--color-text-primary)', // 文字主色  #222222
     secondary: 'var(--color-text-secondary)', // 文字-描述文本  #3E4042
     weak: 'var(--color-text-weak)', // 文字-次描述文本  #7B7E80

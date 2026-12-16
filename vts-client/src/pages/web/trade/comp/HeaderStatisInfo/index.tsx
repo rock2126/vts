@@ -76,7 +76,7 @@ function HeaderStatisInfo({ sidebarRef }: IProps) {
 
   return (
     <>
-      <div className="flex items-center justify-between px-[10px] py-2 border-b border-[var(--divider-line-color)]">
+      <div className="trade-terminal__symbol-summary flex items-center justify-between px-[16px] py-3 border-b border-[var(--divider-line-color)]">
         <div className="flex items-center w-full gap-x-10">
           <div className="flex items-end xxl:flex-row xl:items-start xl:flex-col">
             <div
@@ -135,7 +135,7 @@ function HeaderStatisInfo({ sidebarRef }: IProps) {
               )}
             </div>
           </div>
-          <div className="flex items-center gap-x-4 xxl:gap-x-10 flex-1">
+          <div className="trade-terminal__stat-grid flex items-center gap-x-4 xxl:gap-x-10 flex-1">
             <div className="flex flex-col">
               <span className="text-xs text-weak">
                 <FormattedMessage id="mt.kaipanjiage" />
@@ -162,7 +162,7 @@ function HeaderStatisInfo({ sidebarRef }: IProps) {
             </div>
           </div>
         </div>
-        {renderFavorite}
+        <div className="trade-terminal__favorite">{renderFavorite}</div>
       </div>
     </>
   )

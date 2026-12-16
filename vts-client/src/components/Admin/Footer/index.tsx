@@ -11,7 +11,7 @@ import Logo from '../Header/Logo'
 const Footer: React.FC = () => {
   const ENV = getEnv()
   const intl = useIntl()
-  const brand = !ENV.name || ENV.name === 'VTS' ? 'CV' : ENV.name
+  const brand = !ENV.name || ENV.name === 'VTS' ? 'BayGold' : ENV.name
   const list = [
     {
       title: intl.formatMessage({ id: 'mt.guanyucdex' }, { name: brand }),

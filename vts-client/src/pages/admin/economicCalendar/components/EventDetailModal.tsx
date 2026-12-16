@@ -3,6 +3,7 @@ import { Spin } from 'antd'
 import ReactECharts from 'echarts-for-react'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 
+import BubbleSpinner from '@/components/Base/BubbleSpinner'
 import { useTheme } from '@/context/themeProvider'
 import { getEconomicCalendarEventDetail } from '@/services/api/market/economicCalendar'
 
@@ -446,7 +447,7 @@ export default function EventDetailModal({ open, event, offsetMinutes, onClose }
         <div className="ec-detail-chart-box">
           {loading ? (
             <div className="ec-detail-state">
-              <Spin />
+              <Spin indicator={<BubbleSpinner size={28} />} />
             </div>
           ) : chartOption ? (
             <>

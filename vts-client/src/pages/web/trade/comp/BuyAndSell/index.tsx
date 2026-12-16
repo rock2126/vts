@@ -71,7 +71,7 @@ export default observer(
       return (
         <div
           className={cn({
-            'h-[700px] w-[300px] relative bg-primary flex-shrink-0': isPc,
+            'trade-terminal__order-panel h-[700px] w-[300px] relative bg-primary flex-shrink-0': isPc,
             [className]: isPc
           })}
         >

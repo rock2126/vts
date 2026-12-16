@@ -127,7 +127,7 @@ function TradeRecord({ trigger }: IProps) {
 
   const renderTabContent = () => {
     return (
-      <div className="pb-[50px] h-[479px]">
+      <div className="trade-terminal__record-content pb-[50px] h-[479px]">
         {tabKey === 'POSITION' && <PositionList parentPopup={popupRef.current} />}
         {tabKey === 'PENDING' && <PendingList parentPopup={popupRef.current} />}
         {tabKey === 'HISTORY' && (
@@ -163,7 +163,7 @@ function TradeRecord({ trigger }: IProps) {
     <>
       <SwitchPcOrWapLayout
         pcComponent={
-          <div className={cn('pt-1 mb-3 bg-primary relative z-[1]', borderClassName)}>
+          <div className={cn('trade-terminal__record-panel-inner pt-1 mb-3 bg-primary relative z-[1]', borderClassName)}>
             {renderTabs()}
             {renderTabContent()}
           </div>

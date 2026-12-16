@@ -2,19 +2,24 @@
   position: relative;
   overflow: hidden;
   border-radius: 16px;
-  border: 1px solid rgba(186, 246, 64, 0.28);
-  background: linear-gradient(102deg, #101417 0%, #141c17 58%, #1a2914 100%);
+  border: 1px solid color-mix(in srgb, var(--color-brand-primary) 35%, var(--trade-border-color));
+  background: linear-gradient(
+    102deg,
+    var(--trade-header-color) 0%,
+    var(--trade-surface-color) 58%,
+    color-mix(in srgb, var(--color-brand-primary) 12%, var(--trade-surface-color)) 100%
+  );
   box-shadow: 0 10px 26px -14px rgba(15, 23, 42, 0.35);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 
   &:hover {
-    border-color: rgba(186, 246, 64, 0.55);
+    border-color: var(--color-brand-primary);
     box-shadow: 0 14px 30px -14px rgba(15, 23, 42, 0.45);
 
     .copy-trading-banner-cta {
-      background: #cbfa66;
+      background: var(--color-brand-text-primary, var(--color-brand-primary));
       transform: translateY(-1px);
-      box-shadow: 0 8px 20px -6px rgba(186, 246, 64, 0.5);
+      box-shadow: 0 8px 20px -6px color-mix(in srgb, var(--color-brand-primary) 50%, transparent);
     }
 
     .copy-trading-banner-cta-arrow {
@@ -27,9 +32,8 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background:
-    radial-gradient(360px 140px at 8% 50%, rgba(186, 246, 64, 0.22), transparent 70%),
-    radial-gradient(340px 160px at 92% 50%, rgba(186, 246, 64, 0.16), transparent 72%);
+  background: radial-gradient(360px 140px at 8% 50%, color-mix(in srgb, var(--color-brand-primary) 22%, transparent), transparent 70%),
+    radial-gradient(340px 160px at 92% 50%, color-mix(in srgb, var(--color-brand-primary) 16%, transparent), transparent 72%);
 }
 
 .copy-trading-banner-cta {
@@ -42,15 +46,36 @@
   height: 42px;
   padding: 0 22px;
   border-radius: 11px;
-  background: #baf640;
-  color: #111618;
+  background: var(--color-brand-primary);
+  color: var(--color-white);
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
-  box-shadow: 0 6px 16px -6px rgba(186, 246, 64, 0.45);
+  box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--color-brand-primary) 45%, transparent);
   transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.copy-trading-banner-icon {
+  background: var(--color-brand-primary);
+  color: var(--color-white);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--color-brand-primary) 35%, transparent);
+}
+
+.copy-trading-program-badge {
+  background: color-mix(in srgb, var(--color-brand-primary) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-brand-primary) 32%, transparent);
+  color: var(--color-brand-primary);
+}
+
+.copy-trading-banner-title {
+  color: var(--color-text-primary) !important;
+}
+
+.copy-trading-banner-amount {
+  color: var(--color-brand-primary);
+  font-weight: 800;
 }
 
 .copy-trading-banner-cta-arrow {

@@ -1,12 +1,12 @@
 import { ProLayoutProps } from '@ant-design/pro-components'
 
 import { ICONFONT_URL } from '../src/constants'
-import { blue } from '../src/theme/theme.config'
+import { colorBrandPrimary } from '../src/theme/theme.config'
 import { workspace } from '../src/theme/workspace'
 
 const Settings: ProLayoutProps & { pwa?: boolean; logo?: string } = {
   navTheme: 'light',
-  colorPrimary: blue['700'],
+  colorPrimary: colorBrandPrimary,
   layout: 'mix',
   splitMenus: true,
   contentWidth: 'Fluid',

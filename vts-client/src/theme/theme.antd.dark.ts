@@ -1,13 +1,13 @@
-import { blue, colorWhite, darkTheme, gray } from './theme.config'
+import { colorWhite, darkTheme, gold, gray } from './theme.config'
 
 const gray500 = gray['500']
 const gray600 = gray['600']
 const gray900 = gray['900']
 
-const bluePrimary = blue['700']
+const goldPrimary = gold['500']
 
-// antd的主题色
-const colorPrimary = gray['95'] //  antd的主题色设置为黑色，页面中大部分组件使用到黑色，避免修改太多
+// antd 的 BayGold 深色主题色
+const colorPrimary = goldPrimary
 
 // antd5 token主题配置 ==== 黑色主题配置
 export default {
@@ -46,10 +46,10 @@ export default {
     footerBg: darkTheme['--modal-bg']
   },
   Button: {
-    colorPrimary: bluePrimary,
-    colorPrimaryHover: bluePrimary, // 主色梯度下的悬浮态
-    colorPrimaryBorderHover: bluePrimary,
-    colorPrimaryActive: bluePrimary, // 主色梯度下的深色激活态。
+    colorPrimary: goldPrimary,
+    colorPrimaryHover: goldPrimary, // BayGold 主色悬浮态
+    colorPrimaryBorderHover: goldPrimary,
+    colorPrimaryActive: goldPrimary, // BayGold 主色激活态
     primaryShadow: 'none' // 主要按钮默认阴影
   },
   Select: {

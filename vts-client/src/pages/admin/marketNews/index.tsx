@@ -4,6 +4,7 @@ import { useIntl } from '@umijs/max'
 import { Empty, Spin } from 'antd'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
+import BubbleSpinner from '@/components/Base/BubbleSpinner'
 import PageContainer from '@/components/Admin/PageContainer'
 import { getMarketNewsList } from '@/services/api/market/news'
 
@@ -345,7 +346,7 @@ export default function MarketNewsPage() {
         <div className="mn-feed">
           {loading ? (
             <div className="mn-state">
-              <Spin />
+              <Spin indicator={<BubbleSpinner size={28} />} />
             </div>
           ) : items.length === 0 ? (
             <div className="mn-state">

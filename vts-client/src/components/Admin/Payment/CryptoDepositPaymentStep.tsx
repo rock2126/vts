@@ -3,6 +3,7 @@ import { FormattedMessage, useIntl } from '@umijs/max'
 import { RefObject } from 'react'
 import { QRCodeCanvas } from 'qrcode.react'
 import Button from '@/components/Base/Button'
+import BubbleSpinner from '@/components/Base/BubbleSpinner'
 import { copyToClipboard, formatNum } from '@/utils'
 import { acceptsDepositAmount, paymentMethodId, paymentNetworkName } from '@/utils/paymentFlow'
 
@@ -97,7 +98,7 @@ export default function CryptoDepositPaymentStep({
         ))}
       {loading && (
         <div className="text-center py-16">
-          <Spin />
+          <Spin indicator={<BubbleSpinner size={24} />} />
         </div>
       )}
       {order && active && (

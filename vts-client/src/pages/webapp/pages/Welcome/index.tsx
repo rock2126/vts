@@ -304,7 +304,7 @@ export default function WelcomeScreen() {
           }
           <View className={cn('w-full items-center mb-1 text-center flex justify-center')}>
             <Text color="weak" size="sm">
-              {ENV.name === 'VTS' ? 'CV' : capitalizeFirstLetter(ENV.name)} © {new Date().getFullYear()} {t('ui.cookies')}
+              {ENV.name === 'VTS' ? 'BayGold' : capitalizeFirstLetter(ENV.name)} © {new Date().getFullYear()} {t('ui.cookies')}
             </Text>
           </View>
         </>

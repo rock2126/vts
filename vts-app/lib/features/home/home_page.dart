@@ -74,7 +74,7 @@ class _HomePageState extends State<HomePage> {
                 push: widget.push),
           ];
           return Scaffold(
-            appBar: AppBar(title: const Text('VTS')),
+            appBar: AppBar(title: const Text('BayGold')),
             body: IndexedStack(index: _index, children: pages),
             bottomNavigationBar: NavigationBar(
               selectedIndex: _index,

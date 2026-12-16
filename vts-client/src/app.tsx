@@ -109,7 +109,8 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
       },
       header: {
         ...baseToken?.header,
-        colorBgHeader: theme.isDark ? '#161a1e' : '#fff'
+        colorBgHeader: theme.isDark ? 'var(--trade-header-color)' : 'var(--trade-header-color)',
+        colorHeaderTitle: theme.isDark ? 'var(--color-text-primary)' : 'var(--color-text-primary)'
       }
     },
     // title: '测试',// layout 的左上角 的 title
@@ -150,6 +151,7 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
     // headerRender: () => <p>123</p>, // 自定义顶部头
     // footerRender: () => <Footer />, // 自定义页脚的 render 方法
     siderWidth: 286, // 侧边菜单宽度默认	208
+    headerHeight: 72,
     collapsed,
     // 自定义展开收起按钮的渲染
     collapsedButtonRender: false,

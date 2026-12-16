@@ -1,0 +1,302 @@
+/* Desktop trading terminal surfaces and responsive layout. Business components keep their existing data and actions. */
+.trade-terminal {
+  --trade-gap: 1px;
+  --trade-panel-radius: 12px;
+  min-width: 0;
+  padding: 12px 12px 38px;
+  background: var(--bg-base-gray);
+  color: var(--color-text-primary);
+
+  &__workspace {
+    display: grid !important;
+    grid-template-columns: minmax(292px, 364px) minmax(520px, 1fr) minmax(300px, 320px);
+    gap: var(--trade-gap);
+    min-height: min(700px, calc(100vh - 154px));
+    height: 700px;
+    align-items: stretch;
+    overflow: hidden;
+    border: 1px solid var(--trade-border-color);
+    border-radius: var(--trade-panel-radius);
+    background: var(--trade-border-color);
+    box-shadow: var(--trade-panel-shadow);
+  }
+
+  &__watchlist-panel,
+  &__chart-panel,
+  &__order-panel {
+    min-width: 0;
+    width: 100% !important;
+    min-height: 680px;
+    height: 100% !important;
+    background: var(--trade-surface-color) !important;
+  }
+
+  &__watchlist-panel {
+    overflow: hidden;
+
+    .ant-tabs-tab-btn {
+      font-size: 13px;
+      letter-spacing: 0.01em;
+    }
+
+    .ant-row {
+      color: var(--color-text-weak);
+    }
+
+    .ant-input-affix-wrapper:focus-within {
+      border-color: var(--color-brand-primary);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-brand-primary) 12%, transparent);
+    }
+
+    .ant-tabs-nav {
+      padding-top: 8px;
+    }
+
+    .ant-input-affix-wrapper {
+      border-radius: 8px;
+    }
+  }
+
+  &__watchlist-panel--collapsed {
+    min-width: 60px;
+  }
+
+  &__chart-panel {
+    display: flex;
+
+    .ant-tabs-tab {
+      padding-top: 12px !important;
+      padding-bottom: 10px !important;
+    }
+
+    .ant-tabs-tab-btn {
+      font-size: 13px;
+    }
+    flex-direction: column;
+
+    .ant-tabs-nav {
+      min-height: 42px;
+      padding-left: 16px !important;
+    }
+
+    #tradingview {
+      min-height: 0;
+      border-top: 1px solid var(--trade-border-color);
+    }
+  }
+
+  &__order-panel {
+    overflow: auto;
+
+    .ant-tabs-tab {
+      padding-top: 12px !important;
+      padding-bottom: 10px !important;
+    }
+
+    .ant-tabs-tab-btn {
+      font-size: 13px;
+    }
+
+    .ant-input-number,
+    .ant-input-affix-wrapper,
+    .ant-select-selector {
+      min-height: 42px;
+      border-radius: 8px !important;
+      background: var(--input-bg) !important;
+      border-color: var(--input-border) !important;
+    }
+
+    .ant-input-number-focused,
+    .ant-input-affix-wrapper-focused,
+    .ant-select-focused .ant-select-selector {
+      border-color: var(--color-brand-primary) !important;
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-brand-primary) 12%, transparent) !important;
+    }
+    border-left: 1px solid var(--trade-border-color);
+
+    .ant-tabs-nav {
+      padding: 0 10px;
+    }
+
+    .ant-btn-primary {
+      box-shadow: 0 6px 16px var(--trade-action-shadow);
+    }
+  }
+
+  &__records {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 320px);
+    grid-auto-rows: minmax(340px, 1fr);
+    align-items: stretch;
+    min-height: 340px;
+    gap: var(--trade-gap);
+    margin-top: 12px;
+    overflow: hidden;
+    border: 1px solid var(--trade-border-color);
+    border-radius: var(--trade-panel-radius);
+    background: var(--trade-border-color) !important;
+    box-shadow: var(--trade-panel-shadow);
+  }
+
+  &__record-panel,
+  &__record-panel-inner,
+  &__risk-panel {
+    min-width: 0;
+    min-height: 340px;
+    height: 100%;
+    background: var(--trade-surface-color) !important;
+  }
+
+  &__record-panel-inner {
+    margin-bottom: 0 !important;
+    height: 100%;
+
+    .ant-tabs-tab-btn {
+      font-size: 13px;
+    }
+
+    .ant-tabs-nav {
+      padding-top: 5px;
+    }
+  }
+
+  &__record-content {
+    height: 340px !important;
+    overflow: auto;
+    padding-bottom: 18px !important;
+  }
+
+  &__risk-panel {
+    border-left: 1px solid var(--trade-border-color);
+  }
+
+  &__risk-content {
+    height: 100%;
+    min-height: 340px;
+    padding-top: 4px;
+
+    .ant-select-selector {
+      border-radius: 8px !important;
+      background: var(--input-bg) !important;
+    }
+  }
+
+  &__symbol-summary {
+    min-height: 78px;
+
+    .text-xl {
+      letter-spacing: 0.02em;
+    }
+  }
+
+  &__stat-grid {
+    min-width: 0;
+
+    > div {
+      min-width: 64px;
+    }
+  }
+
+  &__favorite {
+    flex: 0 0 auto;
+  }
+
+  &__status-bar {
+    background: var(--trade-header-color) !important;
+    border-top-color: var(--trade-border-color) !important;
+    backdrop-filter: blur(12px);
+  }
+}
+
+.trade-terminal-header {
+  height: 72px !important;
+  background: var(--trade-header-color) !important;
+  border-bottom-color: var(--trade-border-color) !important;
+  backdrop-filter: blur(14px);
+
+  > div {
+    height: 72px !important;
+  }
+}
+
+@media (max-width: 1399px) {
+  .trade-terminal {
+    &__workspace {
+      grid-template-columns: minmax(270px, 300px) minmax(460px, 1fr) minmax(286px, 300px);
+    }
+
+    &__watchlist-panel {
+      width: 100% !important;
+    }
+
+    &__order-panel {
+      width: 100% !important;
+    }
+  }
+}
+
+@media (max-width: 1199px) {
+  .trade-terminal {
+    padding: 0 0 54px;
+
+    &__workspace,
+    &__records {
+      display: block !important;
+      width: 100% !important;
+      height: auto;
+      min-height: 0;
+      margin-top: 0;
+      overflow: visible;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      background: var(--bg-primary) !important;
+    }
+
+    &__watchlist-panel,
+    &__chart-panel,
+    &__order-panel,
+    &__record-panel,
+    &__record-panel-inner,
+    &__risk-panel,
+    &__risk-content {
+      display: block;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      min-height: 0;
+      height: auto !important;
+      background: var(--trade-surface-color) !important;
+    }
+
+    &__risk-panel {
+      border-left: 0;
+      background: var(--trade-surface-color) !important;
+    }
+
+    &__record-panel-inner {
+      margin-bottom: 0 !important;
+    }
+  }
+
+  .trade-terminal {
+    &__symbol-summary {
+      padding-right: 12px;
+      padding-left: 12px;
+    }
+
+    &__stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 16px;
+    }
+  }
+
+  .trade-terminal-header {
+    height: 60px !important;
+
+    > div {
+      height: 60px !important;
+    }
+  }
+}

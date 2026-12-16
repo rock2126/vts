@@ -623,6 +623,180 @@ input:focus {
 
 // Global dark mode overrides live in src/global.less (overrides.less prepends `body` to every selector)
 
+.vts-topbar-actions {
+  gap: 8px;
+
+  > div,
+  > button {
+    border-radius: 10px;
+  }
+
+  > button,
+  .anticon,
+  .ant-badge {
+    transition: background-color 0.18s ease, color 0.18s ease;
+  }
+}
+
+.vts-admin-topbar,
+.trade-terminal-header {
+  background: var(--trade-header-color) !important;
+  border-bottom: 1px solid var(--trade-border-color) !important;
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--trade-border-color) 60%, transparent);
+  backdrop-filter: blur(14px);
+}
+
+.vts-admin-topbar .vts-topbar-actions {
+  min-height: 72px;
+}
+
+.vts-language-dropdown {
+  .ant-dropdown-menu {
+    width: 188px;
+    max-height: min(430px, calc(100vh - 96px));
+    overflow-y: auto;
+    padding: 8px;
+    border: 1px solid var(--dropdown-border-color) !important;
+    border-radius: 14px;
+    background: var(--dropdown-bg) !important;
+    box-shadow: var(--trade-panel-shadow);
+  }
+
+  .ant-dropdown-menu-item {
+    min-height: 38px;
+    padding: 8px 10px !important;
+    border-radius: 8px;
+    color: var(--color-text-primary) !important;
+  }
+
+  .ant-dropdown-menu-item:hover,
+  .ant-dropdown-menu-item-selected {
+    background: var(--list-hover-light-bg) !important;
+  }
+}
+
+.vts-language-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 12px;
+}
+
+.vts-language-option__check {
+  color: var(--color-brand-primary);
+  font-weight: 700;
+}
+
+.vts-account-page {
+  min-height: 100%;
+  background: var(--bg-base-gray);
+
+  &__header {
+    background: var(--trade-header-color) !important;
+    border-bottom-color: var(--trade-border-color) !important;
+  }
+
+  &__content {
+    background: var(--bg-base-gray);
+  }
+
+  &__content-inner {
+    min-width: 0;
+  }
+}
+
+.vts-account-toolbar,
+.vts-record-page__toolbar {
+  padding: 4px;
+  border-radius: 14px;
+}
+
+.vts-account-card,
+.vts-funding-banner,
+.vts-settings-page .ant-card,
+.vts-settings-page .ant-pro-card,
+.vts-settings-page .ant-list,
+.vts-record-page {
+  border-color: var(--trade-border-color) !important;
+  background: var(--trade-surface-color) !important;
+  box-shadow: var(--trade-panel-shadow);
+}
+
+.vts-funding-page {
+  color: var(--color-text-primary);
+
+  .vts-funding-banner {
+    max-width: none;
+    background: var(--trade-surface-color) !important;
+  }
+
+  .ant-card,
+  .ant-pro-card {
+    border-color: var(--trade-border-color) !important;
+    background: var(--trade-surface-color) !important;
+  }
+}
+
+.ant-pro-layout,
+.ant-pro-layout-bg-list,
+.ant-pro-layout .ant-pro-layout-content,
+.ant-layout-content {
+  background: var(--bg-base-gray) !important;
+}
+
+.ant-pro-layout-header,
+.ant-pro-layout .ant-pro-layout-header,
+.ant-layout-header {
+  background: var(--trade-header-color) !important;
+  border-bottom: 1px solid var(--trade-border-color) !important;
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--trade-border-color) 60%, transparent);
+  backdrop-filter: blur(14px);
+}
+
+.ant-pro-sider,
+.ant-pro-sider .ant-layout-sider-children,
+.ant-pro-sider .ant-menu,
+.ant-layout-sider {
+  background: var(--trade-header-color) !important;
+  border-color: var(--trade-border-color) !important;
+}
+
+.ant-pro-sider .ant-menu-item,
+.ant-pro-sider .ant-menu-submenu-title,
+.ant-pro-base-menu-inline-item-text,
+.ant-pro-base-menu-inline-item-icon {
+  color: var(--color-text-secondary) !important;
+}
+
+.ant-pro-sider .ant-menu-item:hover,
+.ant-pro-sider .ant-menu-submenu-title:hover {
+  color: var(--color-text-primary) !important;
+  background: var(--list-hover-light-bg) !important;
+}
+
+.ant-pro-sider .ant-menu-item-selected {
+  color: var(--color-text-primary) !important;
+  background: var(--list-hover-primary-bg) !important;
+  box-shadow: inset 3px 0 0 var(--color-brand-primary);
+
+  .ant-pro-base-menu-inline-item-text,
+  .ant-pro-base-menu-inline-item-icon {
+    color: var(--color-text-primary) !important;
+  }
+}
+
+.vts-account-page .ant-tabs-nav::before,
+.vts-record-page__toolbar .ant-tabs-nav::before {
+  border-bottom-color: var(--trade-border-color) !important;
+}
+
+.vts-account-page .ant-btn,
+.vts-funding-page .ant-btn,
+.vts-settings-page .ant-btn {
+  border-radius: 10px;
+}
+
 // Clean 2x2 four-dot clockwise pulsing loader (no spinning ring)
 .vts-bubble-loader {
   --vts-loader-size: 26px;

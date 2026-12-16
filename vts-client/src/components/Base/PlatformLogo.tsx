@@ -8,26 +8,16 @@ type Props = {
 
 export default function PlatformLogo({ placement, dark }: Props) {
   const { name } = getEnv()
-  const isCv = !name || name === 'VTS' || name === 'CV'
-
-  // Match the visible size of the icon in the horizontal logo, including its transparent padding.
-  if (isCv) {
-    const sizes = {
-      header: '!h-[48px] w-[42px]',
-      auth: 'h-[68px] w-[60px]',
-      welcome: 'h-[54px] w-[48px]'
-    }
-    return <img src="/platform/img/logo-small.png" alt="CV" className={`object-contain ${sizes[placement]}`} />
-  }
+  const brandName = name && name !== 'VTS' ? name : 'BayGold'
 
   if (placement === 'welcome') {
-    return <img src="/platform/img/logo-text.png" alt={name} style={{ width: 192, height: 54, left: -12 }} />
+    return <img src="/platform/img/logo-text.png" alt={brandName} style={{ width: 192, height: 54, left: -12 }} />
   }
 
   return (
     <img
       src={dark ? PLATFORM_LOGO_DARK : PLATFORM_LOGO}
-      alt={name}
+      alt={brandName}
       className={placement === 'header' ? '!h-[48px] w-[171px]' : 'h-[68px] w-[242px]'}
     />
   )

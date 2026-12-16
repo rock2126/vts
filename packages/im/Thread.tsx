@@ -9,11 +9,11 @@ function BotAvatar() {
   return (
     <span className="im-avatar" aria-hidden="true">
       <svg viewBox="0 0 40 40" width="36" height="36">
-        <circle cx="20" cy="20" r="19" fill="#baf640" />
+        <circle cx="20" cy="20" r="19" fill="var(--color-brand-primary, #3253f6)" />
         <circle cx="20" cy="21" r="14.5" fill="#f3f5f7" />
         <rect x="10" y="13.5" width="20" height="12.5" rx="6.2" fill="#14191e" />
-        <path d="M13.8 19.8c1-1.6 3-1.6 4 0" fill="none" stroke="#baf640" strokeWidth="1.9" strokeLinecap="round" />
-        <path d="M22.2 19.8c1-1.6 3-1.6 4 0" fill="none" stroke="#baf640" strokeWidth="1.9" strokeLinecap="round" />
+        <path d="M13.8 19.8c1-1.6 3-1.6 4 0" fill="none" stroke="var(--color-white, #ffffff)" strokeWidth="1.9" strokeLinecap="round" />
+        <path d="M22.2 19.8c1-1.6 3-1.6 4 0" fill="none" stroke="var(--color-white, #ffffff)" strokeWidth="1.9" strokeLinecap="round" />
         <path d="M16.5 28.5c2 1.2 5 1.2 7 0" fill="none" stroke="#9aa7b2" strokeWidth="1.5" strokeLinecap="round" />
       </svg>
     </span>
@@ -227,19 +227,7 @@ export function ThreadPane({
             </button>
           )}
         </header>
-      ) : (
-        session.state !== 'CLOSED' && (
-          <header className="im-bar im-bar-compact">
-            <span className="im-status-dot" data-state={session.state} />
-            <strong>{statusLabel(session.state, t)}</strong>
-            {session.state === 'AI' && (
-              <button type="button" className="im-pill-btn" disabled={busy} onClick={() => action('handoff')}>
-                {t.human}
-              </button>
-            )}
-          </header>
-        )
-      )}
+      ) : null}
       {isDesk && session.state === 'HUMAN' && (ownDesk || supervisor) && (
         <div className="im-tools">
           <button disabled={busy} onClick={() => action('queue')}>
@@ -281,9 +269,7 @@ export function ThreadPane({
             <BotAvatar />
             <article>
               <div>{w.welcome}</div>
-              <small>
-                {w.botName} · {formatTime(startTimeMs)}
-              </small>
+              <small>{formatTime(startTimeMs)}</small>
             </article>
           </div>
         )}
@@ -302,7 +288,7 @@ export function ThreadPane({
             : m.kind === 'AI'
             ? isDesk
               ? t.AI
-              : w.botName
+              : ''
             : m.kind === 'AGENT'
             ? t.HUMAN
             : m.author.startsWith('g:')
@@ -331,7 +317,7 @@ export function ThreadPane({
               </div>
               {!isDesk ? (
                 <small className="im-meta">
-                  {sender} · {msgTime}
+                  {sender ? `${sender} · ` : ''}{msgTime}
                   {mine ? ` · ${seen >= Number(m.seq) ? t.read : t.saved}` : ''}
                 </small>
               ) : (

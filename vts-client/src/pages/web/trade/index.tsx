@@ -23,6 +23,7 @@ import BalanceEmptyModal from './comp/Modal/BalanceEmptyModal'
 import Sidebar from './comp/Sidebar'
 import TradeRecord from './comp/TradeRecord'
 import Liquidation from './comp/Widget/Liquidation'
+import './styles.less'
 
 export default observer(() => {
   const sidebarRef = useRef()
@@ -137,21 +138,21 @@ export default observer(() => {
 
   return (
     <>
-      <div className="mb-8">
+      <div className="trade-terminal mb-8">
         {/* 交易 */}
-        <div className="flex">
+        <div className="trade-terminal__workspace flex">
           <Sidebar />
           {/* 中间区域 */}
           <Center />
           {/* 买卖交易区 */}
           <BuyAndSell />
         </div>
-        <div className={cn('flex items-start justify-between relative bg-primary', borderTopClassName)}>
+        <div className={cn('trade-terminal__records flex items-start justify-between relative bg-primary', borderTopClassName)}>
           {/* 交易记录 */}
-          <div style={{ width: 'calc(100vw - 303px)' }} className={cn('flex-1')}>
+          <div className={cn('trade-terminal__record-panel flex-1')}>
             <TradeRecord />
           </div>
-          <div className={cn('w-[300px] min-h-[270px] relative')}>
+          <div className={cn('trade-terminal__risk-panel relative')}>
             <Liquidation />
           </div>
         </div>

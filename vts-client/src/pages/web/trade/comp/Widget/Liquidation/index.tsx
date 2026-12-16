@@ -176,7 +176,7 @@ function Liquidation() {
   }, [isolatedMarginList.length, options, trade.currentLiquidationSelectBgaId])
 
   return (
-    <div>
+    <div className="trade-terminal__risk-content">
       <div className="px-4">
         <div className="flex items-center pb-2 pt-2">
           <div className="pt-2 flex items-center">
