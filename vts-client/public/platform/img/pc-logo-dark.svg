@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="171" height="48" viewBox="0 0 278 86" role="img" aria-labelledby="title">
+  <title id="title">BayGold</title>
+  <defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7D774"/><stop offset="0.5" stop-color="#D4AF37"/><stop offset="1" stop-color="#B8860B"/></linearGradient></defs>
+  <rect x="3" y="3" width="80" height="80" rx="22" fill="#111827" stroke="url(#gold)" stroke-width="3"/>
+  <text x="43" y="58" text-anchor="middle" fill="url(#gold)" font-family="Arial, Helvetica, sans-serif" font-size="37" font-weight="800" letter-spacing="-2">BG</text>
+  <text x="105" y="55" fill="#F8FAFC" font-family="Arial, Helvetica, sans-serif" font-size="35" font-weight="700" letter-spacing="0.5">BayGold</text>
+</svg>

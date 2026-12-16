@@ -1,10 +1,14 @@
 /* Desktop trading terminal surfaces and responsive layout. Business components keep their existing data and actions. */
 .trade-terminal {
-  --trade-gap: 1px;
+  --trade-gap: 0;
   --trade-panel-radius: 12px;
+  --trade-fill-color: var(--trade-surface-color);
   min-width: 0;
-  padding: 12px 12px 38px;
-  background: var(--bg-base-gray);
+  padding: 0 0 38px;
+  overflow: hidden;
+  border: 1px solid var(--trade-border-color);
+  border-radius: var(--trade-panel-radius);
+  background: var(--trade-fill-color) !important;
   color: var(--color-text-primary);
 
   &__workspace {
@@ -15,10 +19,10 @@
     height: 700px;
     align-items: stretch;
     overflow: hidden;
-    border: 1px solid var(--trade-border-color);
-    border-radius: var(--trade-panel-radius);
-    background: var(--trade-border-color);
-    box-shadow: var(--trade-panel-shadow);
+    border: 0;
+    border-radius: 0;
+    background: var(--trade-surface-color);
+    box-shadow: none;
   }
 
   &__watchlist-panel,
@@ -130,12 +134,12 @@
     align-items: stretch;
     min-height: 340px;
     gap: var(--trade-gap);
-    margin-top: 12px;
+    margin-top: 0;
     overflow: hidden;
-    border: 1px solid var(--trade-border-color);
-    border-radius: var(--trade-panel-radius);
-    background: var(--trade-border-color) !important;
-    box-shadow: var(--trade-panel-shadow);
+    border: 0;
+    border-radius: 0;
+    background: var(--trade-surface-color) !important;
+    box-shadow: none;
   }
 
   &__record-panel,
