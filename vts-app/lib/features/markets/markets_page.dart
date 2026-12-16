@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'chart_page.dart';
 
 import '../../core/network/vts_api_client.dart';
 import 'instrument_page.dart';
@@ -26,44 +28,79 @@ class _MarketsPageState extends State<MarketsPage> {
   late Future<List<Map<String, dynamic>>> _future = _loadSymbols();
 
   Future<List<Map<String, dynamic>>> _loadSymbols() async {
-    final symbols = await widget.repository.symbols(widget.accountId);
-    await _connect(symbols);
+    final account = widget.accountId;
+    if (account.isEmpty) return [];
+    final symbols = await widget.repository.symbols(account);
+    if (!mounted || widget.accountId != account) return [];
+    if (mounted && symbols.isNotEmpty) unawaited(_connect(symbols));
     return symbols;
   }
 
   String _query = '';
   final Map<String, QuoteTick> _quotes = {};
   QuoteStream? _stream;
+  final _ticks = StreamController<QuoteTick>.broadcast();
+  Timer? _retry;
+
+  @override
+  void didUpdateWidget(MarketsPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.accountId != oldWidget.accountId) {
+      _retry?.cancel();
+      _stream?.dispose();
+      _stream = null;
+      _quotes.clear();
+      _future = _loadSymbols();
+    }
+  }
+
+  String _key(Map row) => "${row['accountGroupId']}/${row['symbol']}";
+  Stream<QuoteTick> _quotesFor(Map row) =>
+      _ticks.stream.where((q) => "${q.group}/${q.symbol}" == _key(row));
 
   @override
   void dispose() {
+    _retry?.cancel();
     _stream?.dispose();
+    _ticks.close();
     super.dispose();
   }
 
   Future<void> _connect(List<Map<String, dynamic>> symbols) async {
     final websocketUrl = widget.api.websocketUrl;
     final token = widget.api.accessToken;
-    if (websocketUrl == null ||
-        token == null ||
-        widget.api.accessToken == null) {
+    if (websocketUrl == null || websocketUrl.isEmpty || token == null) {
       return;
     }
+    _retry?.cancel();
+    _stream?.dispose();
     final stream = QuoteStream(
         websocketUrl: websocketUrl, userId: widget.userId, token: token);
     _stream = stream;
+    void retry() {
+      if (!mounted || _stream != stream || (_retry?.isActive ?? false)) return;
+      _retry = Timer(const Duration(seconds: 5), () => _connect(symbols));
+    }
+
     stream.ticks.listen((tick) {
-      if (mounted) setState(() => _quotes[tick.symbol] = tick);
-    });
+      if (mounted && _stream == stream) {
+        _ticks.add(tick);
+        setState(() => _quotes['${tick.group}/${tick.symbol}'] = tick);
+      }
+    }, onError: (Object _) => retry(), onDone: retry);
     final topics = symbols
         .map(
-            (row) => '/000000/symbol/${row['symbol']}/${row['accountGroupId']}')
+            (row) => '/${VtsApiClient.tenantId}/symbol/${row['symbol']}/${row['accountGroupId']}')
         .join(',');
-    await stream.connect(topics);
+    try {
+      await stream.connect(topics);
+    } catch (_) {
+      retry();
+    }
   }
 
   String _quoteLabel(Map<String, dynamic> row) {
-    final quote = _quotes['${row['symbol'] ?? ''}'];
+    final quote = _quotes[_key(row)];
     if (quote != null) return '买 ${quote.buy} · 卖 ${quote.sell}';
     return '等待实时行情 · 最小手数 ${row['symbolConf']?['minTrade'] ?? row['minTrade'] ?? '—'}';
   }
@@ -89,8 +126,7 @@ class _MarketsPageState extends State<MarketsPage> {
                 if (snapshot.hasError) {
                   return _ErrorCard(
                       error: snapshot.error!,
-                      retry: () => setState(() => _future =
-                          widget.repository.symbols(widget.accountId)));
+                      retry: () => setState(() => _future = _loadSymbols()));
                 }
                 final symbols = (snapshot.data ?? const [])
                     .where((row) =>
@@ -109,10 +145,22 @@ class _MarketsPageState extends State<MarketsPage> {
                                 leading: const Icon(Icons.show_chart),
                                 title: Text('${row['symbol'] ?? '—'}'),
                                 subtitle: Text(_quoteLabel(row)),
-                                trailing: const Icon(Icons.chevron_right),
+                                trailing: IconButton(
+                                  tooltip: 'TradingView K 线',
+                                  icon: const Icon(Icons.candlestick_chart),
+                                  onPressed: () => Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                          builder: (_) => ChartPage(
+                                              api: widget.api,
+                                              symbol: row,
+                                              ticks: _quotesFor(row),
+                                              repository: widget.repository,
+                                              accountId: widget.accountId))),
+                                ),
                                 onTap: () => Navigator.of(context).push(
                                     MaterialPageRoute(
                                         builder: (_) => InstrumentPage(
+                                            ticks: _quotesFor(row),
                                             api: widget.api,
                                             repository: widget.repository,
                                             symbol: row,

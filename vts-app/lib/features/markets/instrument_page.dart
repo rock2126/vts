@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/network/vts_api_client.dart';
 import 'chart_page.dart';
+import 'quote_stream.dart';
 import 'market_repository.dart';
 import 'markets_page.dart';
 
@@ -9,11 +10,13 @@ class InstrumentPage extends StatelessWidget {
   const InstrumentPage(
       {required this.api,
       required this.repository,
+      required this.ticks,
       required this.symbol,
       required this.accountId,
       super.key});
 
   final VtsApiClient api;
+  final Stream<QuoteTick> ticks;
   final MarketRepository repository;
   final Map<String, dynamic> symbol;
   final String accountId;
@@ -33,9 +36,14 @@ class InstrumentPage extends StatelessWidget {
         const SizedBox(height: 12),
         FilledButton.icon(
             onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => ChartPage(api: api, symbol: name))),
+                builder: (_) => ChartPage(
+                    api: api,
+                    symbol: symbol,
+                    ticks: ticks,
+                    repository: repository,
+                    accountId: accountId))),
             icon: const Icon(Icons.candlestick_chart),
-            label: const Text('查看 K 线')),
+            label: const Text('TradingView K 线')),
         OutlinedButton.icon(
             onPressed: () => Navigator.of(context).push(MaterialPageRoute(
                 builder: (_) => TradePage(

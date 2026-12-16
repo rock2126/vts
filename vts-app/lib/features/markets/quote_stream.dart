@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:web_socket_channel/web_socket_channel.dart';
+import '../../core/network/vts_api_client.dart';
 
 class QuoteTick {
   const QuoteTick(
@@ -9,6 +10,7 @@ class QuoteTick {
       required this.group,
       required this.buy,
       required this.sell,
+      this.timestamp,
       this.source});
 
   final String symbol;
@@ -16,6 +18,7 @@ class QuoteTick {
   final double buy;
   final double sell;
   final String? source;
+  final int? timestamp;
 
   factory QuoteTick.fromMessage(dynamic message) {
     final body = message is Map ? message['body'] : null;
@@ -26,6 +29,7 @@ class QuoteTick {
           group: '${body['accountGroupId'] ?? ''}',
           buy: double.parse('${data['buy']}'),
           sell: double.parse('${data['sell']}'),
+          timestamp: int.tryParse('${data['id']}'),
           source: data['source']?.toString());
     }
     final raw = body?.toString() ?? '';
@@ -36,6 +40,7 @@ class QuoteTick {
         group: parts[7],
         buy: double.parse(parts[1]),
         sell: double.parse(parts[3]),
+        timestamp: int.tryParse(parts[0]),
         source: parts[5]);
   }
 }
@@ -68,26 +73,34 @@ class QuoteStream {
     final channel =
         WebSocketChannel.connect(uri, protocols: ['WebSocket', _token]);
     _channel = channel;
-    await channel.ready;
+    await channel.ready.timeout(const Duration(seconds: 10));
+    if (_channel != channel) return;
     _send('subscribe', {'topic': topic, 'cancel': false});
     _heartbeat = Timer.periodic(
         const Duration(seconds: 15), (_) => _send('heartbeat', {}));
-    _subscription = channel.stream.listen((message) {
-      try {
-        final decoded = jsonDecode('$message');
-        if (decoded is Map && decoded['header']?['msgId'] == 'tick') {
-          _ticks.add(QuoteTick.fromMessage(decoded));
-        }
-      } catch (_) {
-        // Invalid upstream frames are ignored so one frame cannot terminate the stream.
-      }
-    }, onError: _ticks.addError);
+    _subscription = channel.stream.listen(
+        (message) {
+          try {
+            final decoded = jsonDecode('$message');
+            if (decoded is Map &&
+                const {'symbol', 'tick'}
+                    .contains(decoded['header']?['msgId'])) {
+              _ticks.add(QuoteTick.fromMessage(decoded));
+            }
+          } catch (_) {
+            // Invalid upstream frames are ignored so one frame cannot terminate the stream.
+          }
+        },
+        onError: _ticks.addError,
+        onDone: () {
+          if (_channel == channel && !_ticks.isClosed) _ticks.close();
+        });
   }
 
   void _send(String msgId, Map<String, dynamic> body) {
     _channel?.sink.add(jsonEncode({
       'header': {
-        'tenantId': '000000',
+        'tenantId': VtsApiClient.tenantId,
         'userId': _userId,
         'msgId': msgId,
         'flowId': ++_flow
@@ -99,10 +112,12 @@ class QuoteStream {
   Future<void> close() async {
     _heartbeat?.cancel();
     _heartbeat = null;
-    await _subscription?.cancel();
+    final subscription = _subscription;
+    final channel = _channel;
     _subscription = null;
-    await _channel?.sink.close();
     _channel = null;
+    await subscription?.cancel();
+    await channel?.sink.close();
   }
 
   Future<void> dispose() async {

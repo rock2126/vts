@@ -22,6 +22,19 @@ if android.exists():
     application = manifest.find('application')
     if application is None:
         raise SystemExit('Android application element is missing')
+    # Embedded TradingView serves bundled assets from an ephemeral loopback port.
+    application.set(f'{{{ns}}}networkSecurityConfig', '@xml/vts_network_security')
+    network = android.parent / 'res/xml/vts_network_security.xml'
+    network.parent.mkdir(parents=True, exist_ok=True)
+    network.write_text("""<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain>127.0.0.1</domain>
+        <domain>localhost</domain>
+    </domain-config>
+</network-security-config>
+""")
     activity = None
     for candidate in application.findall('activity'):
         if candidate.get(f'{{{ns}}}name') == '.MainActivity':
