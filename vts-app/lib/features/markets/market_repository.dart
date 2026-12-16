@@ -18,14 +18,19 @@ class MarketRepository {
         query: {'symbols': symbol},
       );
 
-  Future<dynamic> estimateMargin(Map<String, dynamic> order) async {
+  Future<String> estimateMargin(Map<String, dynamic> order) async {
     final data = await _api.postJson(
         '/api/trade-core/coreApi/orders/newOrderMargin', order);
-    return data['value'] ?? data;
+    final margin = data['value'];
+    if (margin == null || double.tryParse('$margin')?.isFinite != true) {
+      throw StateError('Missing margin');
+    }
+    return '$margin';
   }
 
-  Future<void> createMarketOrder(Map<String, dynamic> order) async {
-    await _api.postJson('/api/trade-core/coreApi/orders/createOrder', order);
+  Future<Map<String, dynamic>> createMarketOrder(
+      Map<String, dynamic> order) async {
+    return _api.postJson('/api/trade-core/coreApi/orders/createOrder', order);
   }
 
   static List<Map<String, dynamic>> _list(dynamic value) => value is List

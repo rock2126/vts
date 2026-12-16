@@ -4,18 +4,20 @@ import '../../core/network/vts_api_client.dart';
 import 'chart_page.dart';
 import 'quote_stream.dart';
 import 'market_repository.dart';
-import 'markets_page.dart';
+import 'trade_page.dart';
 
 class InstrumentPage extends StatelessWidget {
   const InstrumentPage(
       {required this.api,
       required this.repository,
       required this.ticks,
+      this.initialQuote,
       required this.symbol,
       required this.accountId,
       super.key});
 
   final VtsApiClient api;
+  final QuoteTick? initialQuote;
   final Stream<QuoteTick> ticks;
   final MarketRepository repository;
   final Map<String, dynamic> symbol;
@@ -40,6 +42,7 @@ class InstrumentPage extends StatelessWidget {
                     api: api,
                     symbol: symbol,
                     ticks: ticks,
+                    initialQuote: initialQuote,
                     repository: repository,
                     accountId: accountId))),
             icon: const Icon(Icons.candlestick_chart),
@@ -47,6 +50,8 @@ class InstrumentPage extends StatelessWidget {
         OutlinedButton.icon(
             onPressed: () => Navigator.of(context).push(MaterialPageRoute(
                 builder: (_) => TradePage(
+                    ticks: ticks,
+                    initialQuote: initialQuote,
                     repository: repository,
                     symbol: symbol,
                     accountId: accountId))),

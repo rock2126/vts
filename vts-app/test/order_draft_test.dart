@@ -1,0 +1,203 @@
+import 'dart:async';
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:vts_app/core/network/vts_api_client.dart';
+import 'package:vts_app/features/markets/market_repository.dart';
+import 'package:vts_app/features/markets/order_draft.dart';
+import 'package:vts_app/features/markets/quote_stream.dart';
+import 'package:vts_app/features/markets/quote_view.dart';
+import 'package:vts_app/features/markets/markets_page.dart';
+import 'package:vts_app/features/markets/trade_page.dart';
+
+const row = <String, dynamic>{
+  'symbol': 'EURUSD',
+  'accountGroupId': 'g1',
+  'symbolDecimal': 5,
+  'symbolConf': {'minTrade': '0.01', 'tradeStep': '0.01', 'maxTrade': '10'}
+};
+QuoteTick tick({String group = 'g1', int age = 0}) => QuoteTick(
+    symbol: 'EURUSD',
+    group: group,
+    buy: 1.10,
+    sell: 1.10025,
+    timestamp: DateTime.now().millisecondsSinceEpoch - age);
+OrderDraft draft(
+        {bool buy = true,
+        EntryKind kind = EntryKind.market,
+        String lots = '0.03',
+        String entry = '',
+        String stop = '',
+        String target = ''}) =>
+    OrderDraft(
+        account: '1234567890123456789',
+        instrument: row,
+        kind: kind,
+        buy: buy,
+        lots: lots,
+        entry: entry,
+        stop: stop,
+        target: target);
+void main() {
+  test('quotes map dealer buy to customer bid and preserve the ask spread', () {
+    final q = tick();
+    expect(q.bid, 1.1);
+    expect(q.ask, 1.10025);
+    expect(q.spread(5), '0.00025');
+    expect(q.fresh(q.timestamp! + 15001), isFalse);
+    expect(q.fresh(q.timestamp! - 5001), isFalse);
+  });
+  test('reject stale, mismatched and invalid volumes, preserve IDs as strings',
+      () {
+    for (final q in [null, tick(group: 'other'), tick(age: 16000)]) {
+      expect(() => draft().validate(q), throwsFormatException);
+    }
+    for (final lots in [
+      '0',
+      '0.009',
+      '0.011',
+      'NaN',
+      'Infinity',
+      '11',
+      '1e1'
+    ]) {
+      expect(() => draft(lots: lots).validate(tick()), throwsFormatException);
+    }
+    final d = draft(entry: '123');
+    d.validate(tick());
+    expect(d.payload['tradeAccountId'], '1234567890123456789');
+    expect(d.payload.containsKey('limitPrice'), isFalse);
+    expect(d.payload['marginType'], 'CROSS_MARGIN');
+  });
+  test('limit, stop and protection prices use the side and price precision',
+      () {
+    draft(
+            buy: false,
+            kind: EntryKind.limit,
+            entry: '1.11',
+            stop: '1.12',
+            target: '1.10')
+        .validate(tick());
+    draft(kind: EntryKind.stop, entry: '1.12').validate(tick());
+    expect(draft(kind: EntryKind.stop, buy: false).type,
+        'STOP_LOSS_MARKET_SELL_ORDER');
+    for (final invalid in [
+      draft(kind: EntryKind.limit, entry: '1.11'),
+      draft(buy: false, kind: EntryKind.stop, entry: '1.11'),
+      draft(stop: '1.1001'),
+      draft(target: '1.100251')
+    ]) {
+      expect(() => invalid.validate(tick()), throwsFormatException);
+    }
+  });
+  testWidgets(
+      'preview uses the back end, cancel sends no order, stale tick disables preview',
+      (tester) async {
+    final requests = <String>[];
+    final api = VtsApiClient(client: MockClient((r) async {
+      requests.add(r.url.path);
+      return http.Response('{"success":true,"data":"1.83"}', 200);
+    }));
+    final stream = StreamController<QuoteTick>.broadcast();
+    await tester.pumpWidget(MaterialApp(
+        home: TradePage(
+            repository: MarketRepository(api),
+            symbol: row,
+            accountId: '12345',
+            initialQuote: tick(),
+            ticks: stream.stream)));
+    await tester.tap(find.text('预览市价买入单'));
+    await tester.pumpAndSettle();
+    expect(find.text('1.83'), findsOneWidget);
+    expect(find.text('1.10025'), findsWidgets);
+    await tester.tap(find.text('返回修改'));
+    await tester.pumpAndSettle();
+    expect(requests, ['/api/trade-core/coreApi/orders/newOrderMargin']);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(MaterialApp(
+        home: TradePage(
+            repository: MarketRepository(api),
+            symbol: row,
+            accountId: '12345',
+            initialQuote: tick(age: 16000),
+            ticks: stream.stream)));
+    expect(
+        tester
+            .widget<FilledButton>(find.widgetWithText(FilledButton, '预览市价买入单'))
+            .onPressed,
+        isNull);
+    await tester.pumpWidget(const SizedBox());
+    await stream.close();
+    api.close();
+  });
+  testWidgets('ambiguous submission locks the ticket and never retries',
+      (tester) async {
+    final requests = <String>[];
+    final api = VtsApiClient(client: MockClient((r) async {
+      requests.add(r.url.path.split('/').last);
+      if (requests.last == 'createOrder') throw TimeoutException('no response');
+      return http.Response('{"success":true,"data":"1.83"}', 200);
+    }));
+    await tester.pumpWidget(MaterialApp(
+        home: TradePage(
+            repository: MarketRepository(api),
+            symbol: row,
+            accountId: '123456789',
+            initialQuote: tick(),
+            ticks: const Stream.empty())));
+    await tester.tap(find.text('预览市价买入单'));
+    await tester.pumpAndSettle();
+    expect(find.text('•••• 6789'), findsOneWidget);
+    await tester.tap(find.text('确认提交市价买入单'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('提交结果未确认'), findsOneWidget);
+    expect(
+        tester
+            .widget<FilledButton>(find.widgetWithText(FilledButton, '预览市价买入单'))
+            .onPressed,
+        isNull);
+    await tester.pump(const Duration(seconds: 30));
+    expect(requests, ['newOrderMargin', 'createOrder']);
+    await tester.pumpWidget(const SizedBox());
+    api.close();
+  });
+
+  testWidgets('rapid favorites persist separately per account', (tester) async {
+    FlutterSecureStorage.setMockInitialValues({});
+    final api = VtsApiClient(
+        client: MockClient((r) async => http.Response(
+            jsonEncode({
+              'success': true,
+              'data': [
+                row,
+                {...row, 'symbol': 'GBPUSD'}
+              ]
+            }),
+            200)));
+    Future<void> open(String account) async {
+      await tester.pumpWidget(MaterialApp(
+          home: Scaffold(
+              body: MarketsPage(
+                  repository: MarketRepository(api),
+                  api: api,
+                  accountId: account,
+                  userId: 'u'))));
+      await tester.pumpAndSettle();
+    }
+
+    await open('A');
+    await tester.tap(find.byTooltip('加入自选').first);
+    await tester.tap(find.byTooltip('加入自选').last);
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('移出自选'), findsNWidgets(2));
+    await open('B');
+    expect(find.byTooltip('移出自选'), findsNothing);
+    await open('A');
+    expect(find.byTooltip('移出自选'), findsNWidgets(2));
+    await tester.pumpWidget(const SizedBox());
+    api.close();
+  });
+}

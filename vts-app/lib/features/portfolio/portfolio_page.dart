@@ -18,13 +18,14 @@ class _PortfolioPageState extends State<PortfolioPage> {
   late Future<List<Map<String, dynamic>>> _future = _load();
 
   Future<List<Map<String, dynamic>>> _load() async {
+    if (widget.accountId.isEmpty) return [];
     final path = _kind == '资金流水'
         ? '/api/trade-core/coreApi/account/moneyRecords'
         : '/api/trade-core/coreApi/orders/${_kind == '持仓' ? 'bgaOrderPage' : 'orderPage'}';
     final status = _kind == '持仓'
         ? 'BAG'
         : _kind == '挂单'
-            ? 'WAIT'
+            ? 'ENTRUST'
             : 'FINISH';
     final data = await widget.api.getJson(path, query: {
       'accountId': widget.accountId,
@@ -39,6 +40,12 @@ class _PortfolioPageState extends State<PortfolioPage> {
             .map((row) => Map<String, dynamic>.from(row))
             .toList()
         : const [];
+  }
+
+  @override
+  void didUpdateWidget(PortfolioPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.accountId != oldWidget.accountId) _future = _load();
   }
 
   @override
@@ -74,10 +81,10 @@ class _PortfolioPageState extends State<PortfolioPage> {
               }
               final rows = snapshot.data ?? const [];
               if (rows.isEmpty) {
-                return const Card(
+                return Card(
                     child: Padding(
-                        padding: EdgeInsets.all(24),
-                        child: Center(child: Text('暂无持仓'))));
+                        padding: const EdgeInsets.all(24),
+                        child: Center(child: Text('暂无$_kind记录'))));
               }
               return Column(
                   children: rows

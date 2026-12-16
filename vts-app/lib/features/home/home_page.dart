@@ -61,8 +61,13 @@ class _HomePageState extends State<HomePage> {
                     accountId: accountId,
                     userId: widget.userId ?? ''),
             InsightsPage(repository: widget.insights),
-            TradeHomePage(
-                repository: MarketRepository(widget.api), accountId: accountId),
+            if (_index == 2)
+              TradeHomePage(
+                  api: widget.api,
+                  accountId: accountId,
+                  onNew: () => setState(() => _index = 0))
+            else
+              const SizedBox.shrink(),
             AssetsPage(api: widget.api, accountId: accountId),
             ProfilePage(
                 api: widget.api,
@@ -74,8 +79,11 @@ class _HomePageState extends State<HomePage> {
                 push: widget.push),
           ];
           return Scaffold(
-            appBar: AppBar(title: const Text('BayGold')),
-            body: IndexedStack(index: _index, children: pages),
+            appBar: _index == 0 ? null : AppBar(title: const Text('BayGold')),
+            body: SafeArea(
+                top: _index == 0,
+                bottom: false,
+                child: IndexedStack(index: _index, children: pages)),
             bottomNavigationBar: NavigationBar(
               selectedIndex: _index,
               onDestinationSelected: (value) => setState(() => _index = value),

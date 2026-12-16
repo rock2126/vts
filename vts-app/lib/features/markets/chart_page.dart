@@ -7,7 +7,8 @@ import '../../core/network/vts_api_client.dart';
 import 'chart_assets.dart';
 import 'chart_history.dart';
 import 'market_repository.dart';
-import 'markets_page.dart';
+import 'trade_page.dart';
+import 'quote_view.dart';
 import 'quote_stream.dart';
 
 class ChartPage extends StatefulWidget {
@@ -15,12 +16,14 @@ class ChartPage extends StatefulWidget {
       {required this.api,
       required this.symbol,
       required this.ticks,
+      this.initialQuote,
       required this.repository,
       required this.accountId,
       super.key});
 
   final VtsApiClient api;
   final Map<String, dynamic> symbol;
+  final QuoteTick? initialQuote;
   final Stream<QuoteTick> ticks;
   final MarketRepository repository;
   final String accountId;
@@ -42,16 +45,34 @@ class _ChartPageState extends State<ChartPage> with WidgetsBindingObserver {
   String? _status = '加载图表中…';
   Timer? _timer;
   int _generation = 0;
-  QuoteTick? _last;
+  late QuoteTick? _last = widget.initialQuote;
+  late final Timer _clock;
+  bool _expanded = false;
+  void _order(String direction) {
+    if (_last?.live != true) return;
+    Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => TradePage(
+            repository: widget.repository,
+            symbol: widget.symbol,
+            accountId: widget.accountId,
+            initialQuote: _last,
+            ticks: widget.ticks,
+            side: direction)));
+  }
 
   @override
   void initState() {
     super.initState();
+    _clock = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted && _last != null && !_last!.live) setState(() {});
+    });
     WidgetsBinding.instance.addObserver(this);
     _subscription = widget.ticks.listen((tick) {
       if (!mounted ||
           tick.symbol != _name ||
-          tick.group != '${widget.symbol['accountGroupId']}') return;
+          tick.group != '${widget.symbol['accountGroupId']}') {
+        return;
+      }
       if (tick.timestamp == null || !tick.buy.isFinite || !tick.sell.isFinite) {
         return;
       }
@@ -75,6 +96,7 @@ class _ChartPageState extends State<ChartPage> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     _generation++;
     _timer?.cancel();
+    _clock.cancel();
     _subscription.cancel();
     _assets?.close();
     super.dispose();
@@ -177,17 +199,77 @@ class _ChartPageState extends State<ChartPage> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final quote = _last;
+    final ticker = widget.symbol['symbolNewTicker'];
+    final open = double.tryParse('${ticker?['open']}') ?? 0;
+    final change =
+        quote?.live == true && open > 0 ? (quote!.bid / open - 1) * 100 : null;
+    final color = change == null
+        ? ink
+        : change >= 0
+            ? upColor
+            : downColor;
     return Scaffold(
-        appBar: AppBar(title: Text('$_name · K 线'), actions: [
-          IconButton(
-              tooltip: '刷新图表',
-              onPressed: () => setState(() {
-                    _open();
-                  }),
-              icon: const Icon(Icons.refresh)),
-        ]),
+        backgroundColor: Colors.white,
+        appBar: AppBar(
+            backgroundColor: Colors.white,
+            title: Text(_name, style: prices.copyWith(fontSize: 19)),
+            actions: [
+              IconButton(
+                  onPressed: () => setState(() => _expanded = !_expanded),
+                  tooltip: _expanded ? '退出大图' : '放大图表',
+                  icon: Icon(
+                      _expanded ? Icons.fullscreen_exit : Icons.fullscreen)),
+              IconButton(
+                  tooltip: '刷新图表',
+                  onPressed: () => setState(() {
+                        _open();
+                      }),
+                  icon: const Icon(Icons.refresh)),
+            ]),
         body: SafeArea(
             child: Column(children: [
+          if (!_expanded && MediaQuery.sizeOf(context).height > 540)
+            Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Row(children: [
+                  Expanded(
+                      child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                        FittedBox(
+                            child: Text(
+                                quote?.live == true
+                                    ? quote!.bid.toStringAsFixed(_digits)
+                                    : '—',
+                                style: prices.copyWith(
+                                    fontSize: 26, color: color))),
+                        Text(
+                            change == null
+                                ? '等待有效报价'
+                                : '较开盘  ${change >= 0 ? '+' : ''}${change.toStringAsFixed(2)}%',
+                            style: prices.copyWith(fontSize: 12, color: color))
+                      ])),
+                  for (final item in const {
+                    'open': '开盘',
+                    'high': '最高',
+                    'low': '最低'
+                  }.entries)
+                    Expanded(
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                          Text(item.value,
+                              style:
+                                  const TextStyle(color: muted, fontSize: 12)),
+                          FittedBox(
+                              child: Text(
+                                  double.tryParse('${ticker?[item.key]}')
+                                          ?.toStringAsFixed(_digits) ??
+                                      '—',
+                                  style: prices.copyWith(
+                                      fontSize: 13, color: ink)))
+                        ]))
+                ])),
           SizedBox(
               height: 44,
               child: Row(children: [
@@ -247,25 +329,11 @@ class _ChartPageState extends State<ChartPage> with WidgetsBindingObserver {
                                   child: const Text('重试')),
                           ]))))
           ])),
-          Padding(
-              padding: const EdgeInsets.all(12),
-              child: Row(children: [
-                Expanded(
-                    child: Text(
-                        quote == null
-                            ? '等待实时行情'
-                            : '买 ${quote.buy.toStringAsFixed(_digits)}   卖 ${quote.sell.toStringAsFixed(_digits)}',
-                        style: Theme.of(context).textTheme.titleSmall)),
-                FilledButton.icon(
-                    icon: const Icon(Icons.swap_horiz),
-                    label: const Text('交易'),
-                    onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                            builder: (_) => TradePage(
-                                repository: widget.repository,
-                                symbol: widget.symbol,
-                                accountId: widget.accountId))))
-              ]))
+          if (!_expanded && MediaQuery.sizeOf(context).height > 420)
+            Padding(
+                padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
+                child:
+                    TwoWayPrice(quote: quote, digits: _digits, select: _order))
         ])));
   }
 }

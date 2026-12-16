@@ -19,8 +19,9 @@ Before release, the remaining slices must add demo suitability questionnaire, ju
 
 ## Market charts
 
-Open the candlestick button on a market row or choose TradingView from the
-instrument page. Only the chart uses a WebView. Its files are bundled from
+Tap a market row to open TradingView or long-press for instrument details.
+Starred symbols persist in device secure storage per tenant, user and account.
+Only the chart uses a WebView in this flow. Its files are bundled from
 `vts-client/public/tradingview/charting_library` and the shared adapters in
 `packages/` through relative symlinks. Build from the complete repository.
 A temporary loopback server serves static chart assets. Flutter retains the
@@ -31,7 +32,11 @@ The history endpoint uses `chart=true`, `klineType` and millisecond
 `klineTime`. Use the raw timestamp for pagination and the broker calendar
 display time for candles. The native selector offers 1, 5, 15 and 30 minutes,
 1 and 4 hours, day, week and month. Chart drawings and indicators are scoped
-to the open chart. The trade button opens the native order form.
+to the open chart. Bid and Ask open the native sell and buy forms respectively.
+The ticket checks quote freshness, validates size and protection prices, then
+requests a margin estimate before separate confirmation. An unconfirmed
+submission locks that ticket. Check the trade tab before attempting another
+order. See the [mobile trading review](../docs/mobile-trading-review.md).
 
 Run `node --test test/mobile_chart.test.mjs ../tests/chart-datafeed.test.mjs ../tests/kline-chart.test.mjs`
 and `flutter test` from this directory.
