@@ -212,7 +212,13 @@ class _ChartPageState extends State<ChartPage> with WidgetsBindingObserver {
         backgroundColor: Colors.white,
         appBar: AppBar(
             backgroundColor: Colors.white,
-            title: Text(_name, style: prices.copyWith(fontSize: 19)),
+            title:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(_name, style: prices.copyWith(fontSize: 19)),
+              if (widget.repository.account != null)
+                Text(widget.repository.account!.badge,
+                    style: const TextStyle(color: muted, fontSize: 11))
+            ]),
             actions: [
               IconButton(
                   onPressed: () => setState(() => _expanded = !_expanded),

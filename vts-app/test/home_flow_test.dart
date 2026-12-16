@@ -1,0 +1,105 @@
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:vts_app/core/network/vts_api_client.dart';
+import 'package:vts_app/core/notifications/push_notification_service.dart';
+import 'package:vts_app/core/theme/app_theme.dart';
+import 'package:vts_app/features/home/home_page.dart';
+import 'package:vts_app/features/home/assets_page.dart';
+import 'package:vts_app/features/insights/insights_repository.dart';
+
+void main() {
+  test('unknown account type never authorizes funding or trading', () {
+    final a = TradingAccount(
+        {'id': '100', 'status': 'ENABLE', 'money': '2000000000000000.20'});
+    expect(a.live, isFalse);
+    expect(a.tradingAllowed, isFalse);
+    expect(a.amount('money'), '2000000000000000.20');
+    expect(a.amount('margin'), '—');
+  });
+  testWidgets(
+      'four menus, account isolation, position queries and balance privacy',
+      (tester) async {
+    FlutterSecureStorage.setMockInitialValues({});
+    tester.view.physicalSize = const Size(360, 740);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final requests = <Uri>[];
+    final api = VtsApiClient(client: MockClient((request) async {
+      requests.add(request.url);
+      final data = switch (request.url.path.split('/').last) {
+        'detail' => {
+            'accountList': [
+              for (final demo in [false, true])
+                {
+                  'id': demo ? '1000002222' : '1000001111',
+                  'money': demo ? '500' : '12',
+                  'currencyUnit': 'USD',
+                  'status': 'ENABLE',
+                  'isSimulate': demo
+                }
+            ]
+          },
+        'tradeSymbolList' => [
+            {'accountGroupId': 'g', 'symbol': 'EURUSD', 'classify': '30'}
+          ],
+        'klineList' => {'bars': [], 'buckets': []},
+        _ => {'records': [], 'items': []}
+      };
+      return http.Response(jsonEncode({'success': true, 'data': data}), 200);
+    }));
+    final push = PushNotificationService(api);
+    Future<void> tap(String name) async {
+      await tester.tap(find.text(name).last);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
+
+    Widget app() => MaterialApp(
+        theme: AppTheme.light,
+        home: HomePage(
+            api: api,
+            userId: 'u',
+            insights: InsightsRepository(api),
+            push: push,
+            onSignedOut: () async {}));
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    expect(find.text('精选行情'), findsOneWidget);
+    expect(find.text('策略'), findsOneWidget);
+    await tap('交易');
+    expect(find.text('EURUSD'), findsOneWidget);
+    await tap('仓位');
+    expect(find.text('12.00'), findsOneWidget);
+    await tap('挂单');
+    expect(requests.last.queryParameters['status'], 'ENTRUST');
+    await tap('已平仓');
+    expect(requests.last.queryParameters['status'], 'FINISH');
+    await tester.tap(find.byTooltip('隐藏金额'));
+    await tester.pumpAndSettle();
+    await tap('我的');
+    expect(find.text('12.00'), findsNothing);
+    expect(find.text('入金'), findsOneWidget);
+    await tap('真实账户  ·  1111');
+    await tap('模拟账户  ·  2222');
+    expect(find.text('入金'), findsNothing);
+    await tap('仓位');
+    expect(
+        requests.any((r) =>
+            r.path.endsWith('bgaOrderPage') &&
+            r.queryParameters['accountId'] == '1000002222'),
+        isTrue);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    await tap('交易');
+    expect(find.text('模拟账户  ·  2222'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    push.dispose();
+    api.close();
+  });
+}

@@ -109,6 +109,7 @@ void main() {
             accountId: '12345',
             initialQuote: tick(),
             ticks: stream.stream)));
+    await tester.ensureVisible(find.text('预览市价买入单'));
     await tester.tap(find.text('预览市价买入单'));
     await tester.pumpAndSettle();
     expect(find.text('1.83'), findsOneWidget);
@@ -148,6 +149,7 @@ void main() {
             accountId: '123456789',
             initialQuote: tick(),
             ticks: const Stream.empty())));
+    await tester.ensureVisible(find.text('预览市价买入单'));
     await tester.tap(find.text('预览市价买入单'));
     await tester.pumpAndSettle();
     expect(find.text('•••• 6789'), findsOneWidget);

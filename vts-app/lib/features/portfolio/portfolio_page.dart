@@ -4,10 +4,19 @@ import '../../core/network/vts_api_client.dart';
 import 'order_action_page.dart';
 
 class PortfolioPage extends StatefulWidget {
-  const PortfolioPage({required this.api, required this.accountId, super.key});
+  const PortfolioPage(
+      {required this.api,
+      required this.accountId,
+      required this.summary,
+      required this.refresh,
+      required this.onNew,
+      super.key});
 
   final VtsApiClient api;
   final String accountId;
+  final Widget summary;
+  final Future<void> Function() refresh;
+  final VoidCallback onNew;
 
   @override
   State<PortfolioPage> createState() => _PortfolioPageState();
@@ -19,9 +28,8 @@ class _PortfolioPageState extends State<PortfolioPage> {
 
   Future<List<Map<String, dynamic>>> _load() async {
     if (widget.accountId.isEmpty) return [];
-    final path = _kind == '资金流水'
-        ? '/api/trade-core/coreApi/account/moneyRecords'
-        : '/api/trade-core/coreApi/orders/${_kind == '持仓' ? 'bgaOrderPage' : 'orderPage'}';
+    final path =
+        '/api/trade-core/coreApi/orders/${_kind == '持仓' ? 'bgaOrderPage' : 'orderPage'}';
     final status = _kind == '持仓'
         ? 'BAG'
         : _kind == '挂单'
@@ -50,69 +58,98 @@ class _PortfolioPageState extends State<PortfolioPage> {
 
   @override
   Widget build(BuildContext context) => RefreshIndicator(
-        onRefresh: () async => setState(() => _future = _load()),
-        child: ListView(padding: const EdgeInsets.all(16), children: [
-          SegmentedButton<String>(
-              segments: const [
-                ButtonSegment(value: '持仓', label: Text('持仓')),
-                ButtonSegment(value: '挂单', label: Text('挂单')),
-                ButtonSegment(value: '历史', label: Text('历史')),
-                ButtonSegment(value: '资金流水', label: Text('资金'))
-              ],
-              selected: {
-                _kind
-              },
-              onSelectionChanged: (value) => setState(() {
-                    _kind = value.first;
-                    _future = _load();
-                  })),
-          const SizedBox(height: 16),
-          FutureBuilder<List<Map<String, dynamic>>>(
-            future: _future,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              if (snapshot.hasError) {
-                return Card(
-                    child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Text('加载失败：${snapshot.error}')));
-              }
-              final rows = snapshot.data ?? const [];
-              if (rows.isEmpty) {
-                return Card(
-                    child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Center(child: Text('暂无$_kind记录'))));
-              }
-              return Column(
-                  children: rows
-                      .map((row) => Card(
-                          margin: const EdgeInsets.only(bottom: 12),
-                          child: ListTile(
-                              title: Text('${row['symbol'] ?? '—'}'),
-                              subtitle: Text(
-                                  '方向 ${row['buySell'] ?? '—'} · 手数 ${row['orderVolume'] ?? '—'}'),
-                              trailing: Text('${row['profit'] ?? '—'}'),
-                              onTap: _kind == '持仓' || _kind == '挂单'
-                                  ? () async {
-                                      final changed = await Navigator.of(
-                                              context)
-                                          .push<bool>(MaterialPageRoute(
-                                              builder: (_) => OrderActionPage(
-                                                  api: widget.api,
-                                                  accountId: widget.accountId,
-                                                  order: row,
-                                                  kind: _kind)));
-                                      if (changed == true && mounted) {
-                                        setState(() => _future = _load());
-                                      }
-                                    }
-                                  : null)))
-                      .toList());
-            },
-          ),
-        ]),
+        onRefresh: () async {
+          setState(() => _future = _load());
+          try {
+            await Future.wait([widget.refresh(), _future]);
+          } catch (_) {}
+        },
+        child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(14),
+            children: [
+              widget.summary,
+              const SizedBox(height: 12),
+              DefaultTabController(
+                  length: 3,
+                  initialIndex: ['持仓', '挂单', '已平仓'].indexOf(_kind),
+                  child: TabBar(
+                      isScrollable: true,
+                      tabAlignment: TabAlignment.start,
+                      onTap: (i) => setState(() {
+                            _kind = ['持仓', '挂单', '已平仓'][i];
+                            _future = _load();
+                          }),
+                      tabs: const [
+                        Tab(text: '持仓'),
+                        Tab(text: '挂单'),
+                        Tab(text: '已平仓')
+                      ])),
+              const SizedBox(height: 12),
+              FutureBuilder<List<Map<String, dynamic>>>(
+                future: _future,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  if (snapshot.hasError) {
+                    return Card(
+                        child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: TextButton(
+                                onPressed: () =>
+                                    setState(() => _future = _load()),
+                                child: Text('$_kind加载失败，点击重试'))));
+                  }
+                  final rows = snapshot.data ?? const [];
+                  if (rows.isEmpty) {
+                    return Card(
+                        child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Column(children: [
+                              const SizedBox(height: 24),
+                              const Icon(Icons.bar_chart_rounded,
+                                  size: 46, color: Color(0xffbac9dc)),
+                              const SizedBox(height: 12),
+                              Text('暂无$_kind记录'),
+                              const SizedBox(height: 16),
+                              FilledButton(
+                                  onPressed: widget.onNew,
+                                  child: const Text('前往交易')),
+                              const SizedBox(height: 24)
+                            ])));
+                  }
+                  return Column(
+                      children: rows
+                          .map((row) => Card(
+                              margin: const EdgeInsets.only(bottom: 12),
+                              child: ListTile(
+                                  title: Text('${row['symbol'] ?? '—'}'),
+                                  subtitle: Text(
+                                      '${row['buySell'] == 'BUY' ? '买入' : row['buySell'] == 'SELL' ? '卖出' : '—'} · ${row['orderVolume'] ?? '—'} 手'),
+                                  trailing: Text(_kind == '挂单'
+                                      ? '@ ${row['limitPrice'] ?? '—'}'
+                                      : '${row['profit'] ?? '—'}'),
+                                  onTap: _kind == '持仓' || _kind == '挂单'
+                                      ? () async {
+                                          final changed =
+                                              await Navigator.of(context)
+                                                  .push<bool>(MaterialPageRoute(
+                                                      builder: (_) =>
+                                                          OrderActionPage(
+                                                              api: widget.api,
+                                                              accountId: widget
+                                                                  .accountId,
+                                                              order: row,
+                                                              kind: _kind)));
+                                          if (changed == true && mounted) {
+                                            setState(() => _future = _load());
+                                          }
+                                        }
+                                      : null)))
+                          .toList());
+                },
+              ),
+            ]),
       );
 }

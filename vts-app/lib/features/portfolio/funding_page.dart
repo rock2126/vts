@@ -4,9 +4,16 @@ import '../../core/network/vts_api_client.dart';
 import 'funding_repository.dart';
 
 class FundingPage extends StatefulWidget {
-  const FundingPage({required this.api, required this.accountId, super.key});
+  const FundingPage(
+      {required this.api,
+      required this.accountId,
+      this.withdraw = false,
+      this.initialPane = "渠道",
+      super.key});
 
   final VtsApiClient api;
+  final bool withdraw;
+  final String initialPane;
   final String accountId;
 
   @override
@@ -15,8 +22,8 @@ class FundingPage extends StatefulWidget {
 
 class _FundingPageState extends State<FundingPage> {
   late final _repository = FundingRepository(widget.api);
-  var _mode = '入金';
-  var _pane = '渠道';
+  late String _mode = widget.withdraw ? '出金' : '入金';
+  late String _pane = widget.initialPane;
   late Future<List<Map<String, dynamic>>> _future = _load();
 
   Future<List<Map<String, dynamic>>> _load() {

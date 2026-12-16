@@ -1,3 +1,5 @@
+import '../home/dashboard.dart';
+import '../insights/insights_repository.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -16,12 +18,19 @@ class MarketsPage extends StatefulWidget {
       required this.api,
       required this.accountId,
       required this.userId,
+      this.dashboard = false,
+      this.insights,
+      this.onTrade,
+      this.onAccount,
       super.key});
 
   final MarketRepository repository;
   final VtsApiClient api;
   final String accountId;
   final String userId;
+  final bool dashboard;
+  final InsightsRepository? insights;
+  final VoidCallback? onTrade, onAccount;
 
   @override
   State<MarketsPage> createState() => _MarketsPageState();
@@ -231,6 +240,23 @@ class _MarketsPageState extends State<MarketsPage> {
                   retry: () => setState(() => _future = _loadSymbols()));
             }
             final rows = snapshot.data ?? [];
+            if (widget.dashboard) {
+              return Dashboard(
+                  api: widget.api,
+                  insights: widget.insights!,
+                  rows: rows,
+                  accountId: widget.accountId,
+                  quote: (r) => _quotes[_key(r)],
+                  open: _show,
+                  trade: widget.onTrade!,
+                  switchAccount: widget.onAccount!,
+                  refresh: () async {
+                    setState(() => _future = _loadSymbols());
+                    try {
+                      await _future;
+                    } catch (_) {}
+                  });
+            }
             final labels = [
               '全部',
               '自选',
@@ -243,7 +269,9 @@ class _MarketsPageState extends State<MarketsPage> {
               if (_filter == '自选' && !_watch.contains(name)) return false;
               if (_filter != '全部' &&
                   _filter != '自选' &&
-                  _names['${row['classify']}'] != _filter) return false;
+                  _names['${row['classify']}'] != _filter) {
+                return false;
+              }
               return '$name ${row['remark'] ?? ''} ${row['alias'] ?? ''}'
                   .toUpperCase()
                   .contains(_query);
@@ -253,9 +281,9 @@ class _MarketsPageState extends State<MarketsPage> {
               Padding(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                   child: Row(children: [
-                    const Text('行情',
+                    const Text('交易行情',
                         style: TextStyle(
-                            fontSize: 24,
+                            fontSize: 19,
                             fontWeight: FontWeight.w700,
                             color: ink)),
                     const Spacer(),

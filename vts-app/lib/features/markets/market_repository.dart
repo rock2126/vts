@@ -1,7 +1,9 @@
+import '../home/assets_page.dart';
 import '../../core/network/vts_api_client.dart';
 
 class MarketRepository {
-  const MarketRepository(this._api);
+  const MarketRepository(this._api, {this.account});
+  final TradingAccount? account;
 
   final VtsApiClient _api;
 

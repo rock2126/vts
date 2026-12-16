@@ -36,6 +36,12 @@ class _VtsAppState extends State<VtsApp> {
   }
 
   Future<void> _restoreSession() async {
+    if (!_loading) {
+      setState(() {
+        _loading = true;
+        _startupError = null;
+      });
+    }
     try {
       final session = await _auth.restore();
       if (mounted) {
@@ -63,9 +69,17 @@ class _VtsAppState extends State<VtsApp> {
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         home: _loading
-            ? const Scaffold(body: Center(child: CircularProgressIndicator()))
+            ? const Scaffold(
+                backgroundColor: Colors.white,
+                body: Center(
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Brand(),
+                  SizedBox(height: 30),
+                  SizedBox(
+                      width: 130, child: LinearProgressIndicator(minHeight: 2))
+                ])))
             : _startupError != null
-                ? _StartupError(error: _startupError!, retry: _restoreSession)
+                ? _StartupError(retry: _restoreSession)
                 : _session == null
                     ? LoginPage(
                         repository: _auth,
@@ -97,9 +111,8 @@ class _VtsAppState extends State<VtsApp> {
 }
 
 class _StartupError extends StatelessWidget {
-  const _StartupError({required this.error, required this.retry});
+  const _StartupError({required this.retry});
 
-  final Object error;
   final VoidCallback retry;
 
   @override
@@ -108,7 +121,9 @@ class _StartupError extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text('初始化失败：$error', textAlign: TextAlign.center),
+              const Brand(),
+              const SizedBox(height: 24),
+              const Text('暂时无法连接平台，请检查网络后重试', textAlign: TextAlign.center),
               const SizedBox(height: 16),
               FilledButton(onPressed: retry, child: const Text('重试')),
             ]),

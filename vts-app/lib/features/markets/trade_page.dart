@@ -38,6 +38,29 @@ class _TradePageState extends State<TradePage> {
   String? _error;
   bool _busy = false;
   bool _unknown = false;
+  bool _useStop = false, _useTarget = false;
+  void _adjust(int direction) {
+    try {
+      final conf = widget.symbol['symbolConf'];
+      final step = OrderDraft.units('${conf?['tradeStep']}');
+      final min = OrderDraft.units('${conf?['minTrade']}');
+      final next =
+          OrderDraft.units(_volume.text.trim()) + step * BigInt.from(direction);
+      if (next < min ||
+          (conf?['maxTrade'] != null &&
+              next > OrderDraft.units('${conf?['maxTrade']}'))) {
+        throw const FormatException('已达到该品种的交易手数限制');
+      }
+      final text = next.toString().padLeft(11, '0');
+      final integer = text.substring(0, text.length - 10);
+      final fraction =
+          text.substring(text.length - 10).replaceFirst(RegExp(r'0+$'), '');
+      _volume.text = fraction.isEmpty ? integer : '$integer.$fraction';
+      setState(() => _error = null);
+    } on FormatException catch (e) {
+      setState(() => _error = e.message);
+    }
+  }
 
   @override
   void initState() {
@@ -65,8 +88,14 @@ class _TradePageState extends State<TradePage> {
     super.dispose();
   }
 
+  bool get _canTrade {
+    final account = widget.repository.account;
+    return account == null ||
+        (account.id == widget.accountId && account.tradingAllowed);
+  }
+
   Future<void> _review() async {
-    if (_busy || _unknown) return;
+    if (_busy || _unknown || !_canTrade) return;
     FocusScope.of(context).unfocus();
     final draft = OrderDraft(
         account: widget.accountId,
@@ -83,6 +112,10 @@ class _TradePageState extends State<TradePage> {
     });
     bool sending = false;
     try {
+      if ((_useStop && draft.stop.isEmpty) ||
+          (_useTarget && draft.target.isEmpty)) {
+        throw const FormatException('请填写已启用的止盈或止损价格');
+      }
       draft.validate(_quote);
       final payload = draft.payload;
       final margin = await widget.repository.estimateMargin(payload);
@@ -107,6 +140,8 @@ class _TradePageState extends State<TradePage> {
                             style: Theme.of(context).textTheme.titleLarge),
                         const SizedBox(height: 16),
                         for (final item in {
+                          if (widget.repository.account != null)
+                            '账户类型': widget.repository.account!.label,
                           '交易账户': widget.accountId.length > 4
                               ? '•••• ${widget.accountId.substring(widget.accountId.length - 4)}'
                               : widget.accountId,
@@ -116,7 +151,9 @@ class _TradePageState extends State<TradePage> {
                           '止损': draft.stop.isEmpty ? '未设置' : draft.stop,
                           '止盈': draft.target.isEmpty ? '未设置' : draft.target,
                           '保证金模式': '全仓',
-                          '预估保证金变化': margin,
+                          '预估保证金变化':
+                              '$margin ${widget.repository.account?.currency ?? ''}'
+                                  .trim(),
                         }.entries)
                           Padding(
                               padding: const EdgeInsets.symmetric(vertical: 7),
@@ -180,15 +217,28 @@ class _TradePageState extends State<TradePage> {
     }
   }
 
-  Widget _field(TextEditingController c, String label,
-          {String? helper}) =>
+  Widget _field(TextEditingController c, String label, {String? helper}) =>
       Padding(
           padding: const EdgeInsets.only(bottom: 16),
           child: TextField(
               controller: c,
               style: prices,
               decoration: InputDecoration(
-                  labelText: label, helperText: helper, helperMaxLines: 2),
+                  suffixIcon: c == _volume
+                      ? Row(mainAxisSize: MainAxisSize.min, children: [
+                          IconButton(
+                              tooltip: '减少手数',
+                              onPressed: () => _adjust(-1),
+                              icon: const Icon(Icons.remove)),
+                          IconButton(
+                              tooltip: '增加手数',
+                              onPressed: () => _adjust(1),
+                              icon: const Icon(Icons.add))
+                        ])
+                      : null,
+                  labelText: label,
+                  helperText: helper,
+                  helperMaxLines: 2),
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true)));
   @override
@@ -206,6 +256,15 @@ class _TradePageState extends State<TradePage> {
                     absorbing: _busy || _unknown,
                     child:
                         ListView(padding: const EdgeInsets.all(16), children: [
+                      if (widget.repository.account != null)
+                        Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: Text(widget.repository.account!.badge,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w600))),
+                      if (!_canTrade)
+                        const Text('当前账户暂不可交易',
+                            style: TextStyle(color: downColor)),
                       TwoWayPrice(
                           quote: _quote,
                           digits: digitsOf(widget.symbol),
@@ -231,11 +290,26 @@ class _TradePageState extends State<TradePage> {
                           helper:
                               '最小 ${conf?['minTrade'] ?? '—'}  ·  步长 ${conf?['tradeStep'] ?? '—'}  ·  最大 ${conf?['maxTrade'] ?? '—'}'),
                       if (_kind != EntryKind.market) _field(_entry, '挂单价'),
-                      Row(children: [
-                        Expanded(child: _field(_stop, '止损（可选）')),
-                        const SizedBox(width: 12),
-                        Expanded(child: _field(_target, '止盈（可选）'))
-                      ]),
+                      SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text('止盈'),
+                          value: _useTarget,
+                          onChanged: (v) => setState(() {
+                                _useTarget = v;
+                                if (!v) _target.clear();
+                              })),
+                      if (_useTarget) _field(_target, '止盈价'),
+                      const Divider(),
+                      SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text('止损'),
+                          value: _useStop,
+                          onChanged: (v) => setState(() {
+                                _useStop = v;
+                                if (!v) _stop.clear();
+                              })),
+                      if (_useStop) _field(_stop, '止损价'),
+                      const SizedBox(height: 10),
                       const Text('全仓保证金 · 预览时将查询保证金变化',
                           style: TextStyle(color: muted)),
                       const SizedBox(height: 16),
@@ -249,7 +323,10 @@ class _TradePageState extends State<TradePage> {
                               backgroundColor:
                                   _side == 'BUY' ? upColor : downColor,
                               minimumSize: const Size.fromHeight(50)),
-                          onPressed: _busy || _unknown || _quote?.live != true
+                          onPressed: !_canTrade ||
+                                  _busy ||
+                                  _unknown ||
+                                  _quote?.live != true
                               ? null
                               : _review,
                           child: Text(_busy
