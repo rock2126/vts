@@ -568,7 +568,10 @@ export default {
 								limit,
 							});
 							const isFresh = Date.now() - stored.latestUpdatedAt < D1_FRESHNESS_MS;
-							if (stored.items.length > 0 && (isFresh || hasHistoryFilter)) {
+							if (
+								(stored.items.length > 0 && (isFresh || hasHistoryFilter)) ||
+								(stored.items.length === 0 && hasHistoryFilter && !liveTier)
+							) {
 								return {
 									adapter: "d1-snapshot",
 									fallbackUsed: false,

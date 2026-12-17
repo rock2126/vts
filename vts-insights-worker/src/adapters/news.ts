@@ -223,19 +223,67 @@ export function mapTvLang(lang: string): string {
 	return "en";
 }
 
-function detectCoverVariant(title: string, tagCodes: string[]): string {
-	const hay = `${title} ${tagCodes.join(" ")}`.toLowerCase();
-	if (/gold|xau|silver|xag|黄金|白银|贵金属/.test(hay)) return "gold";
-	if (/btc|eth|crypto|bitcoin|比特币|以太|加密/.test(hay)) return "crypto";
+export function detectCoverVariant(title: string, tagCodes: string[], summary = ""): string {
+	const hay = `${title} ${summary} ${tagCodes.join(" ")}`.toLowerCase();
+	if (/\b(xau|xag|xauusd|xagusd|gold|silver)\b|黄金|白银|贵金属|金价|银价/.test(hay)) {
+		return "gold";
+	}
 	if (
-		/fed|federal reserve|ecb|boj|boe|bis|bea|sec|cpi|gdp|rate|inflation|央行|美联储|通胀|利率/.test(
+		/\b(btc|eth|sol|xrp|usdt|usdc|btcusd|ethusd|crypto|bitcoin|ethereum|web3|defi|nft)\b|比特币|以太坊|以太币|加密|币圈|区块链|质押|链上|巨鲸/.test(
+			hay,
+		)
+	) {
+		return "crypto";
+	}
+	if (
+		/\b(fed|fomc|ecb|boj|boe|bis|bea|cpi|ppi|gdp|pce|rate cut|rate hike|treasury|bond|yield|inflation|monetary policy)\b|美联储|欧央行|欧洲央行|日央行|日本央行|英央行|央行|降息|加息|利率|通胀|国债|新债|美债|债市|收益率|货币政策/.test(
 			hay,
 		)
 	) {
 		return "rates";
 	}
-	if (/oil|wti|brent|opec|原油|石油/.test(hay)) return "macro";
-	if (/eur|gbp|jpy|aud|cad|usd|dxy|forex|汇率|美元|欧元|英镑|日元/.test(hay)) return "forex";
+	if (
+		/\b(speech|speaks|remarks|testifies|press conference|interview|powell|lagarde|ueda|bailey)\b|发表讲话|讲话|演讲|专访|新闻发布会|发布会|主席表示|行长表示/.test(
+			hay,
+		)
+	) {
+		return "speaker";
+	}
+	if (
+		/\b(oil|wti|brent|opec|usoil|ukoil|crude|natural gas|copper|commodity|commodities|lng|energy)\b|原油|石油|天然气|欧佩克|大宗商品|铜价|铁矿|煤炭|能源|航运/.test(
+			hay,
+		)
+	) {
+		return "macro";
+	}
+	if (
+		/\b(nvda|aapl|msft|tsla|amd|meta|googl|amzn|hstech|gpu|cpu|ai|llm|chip|semiconductor|cloud|nvidia|openai|deepseek)\b|芯片|半导体|算力|人工智能|大模型|科技股|科网股|软件|云服务|机器人|英伟达|黄仁勋|苹果|特斯拉|微软/.test(
+			hay,
+		)
+	) {
+		return "tech";
+	}
+	if (
+		/\b(sec|tariff|tariffs|sanction|sanctions|antitrust|lawsuit|regulat|geopolit|trade war|export control)\b|关税|制裁|贸易战|监管|起诉|索赔|诉讼|罚款|反垄断|地缘|峰会|法案|禁令/.test(
+			hay,
+		)
+	) {
+		return "policy";
+	}
+	if (
+		/\b(eurusd|gbpusd|usdjpy|audusd|usdcad|usdcnh|usdcny|usdchf|nzdusd|dxy|forex|fx|dollar index|exchange rate)\b|汇市|汇率|外汇|交叉盘|美元指数|美元\/|欧元\/|英镑\/|人民币汇率|离岸人民币|日圆|日元走/.test(
+			hay,
+		)
+	) {
+		return "forex";
+	}
+	if (
+		/\b(pharma|biotech|boeing|airbus|airline|auto|ev|shipbuilding|manufacturing|property|real estate|ba)\b|制药|医药|生物|航空|波音|空客|造船|汽车|新能源车|制造|地产|房地产/.test(
+			hay,
+		)
+	) {
+		return "industry";
+	}
 	return "equities";
 }
 
@@ -378,13 +426,13 @@ async function fetchFromWallstreetCn(lang: string, timeoutMs: number): Promise<N
 			content: summary,
 			author: raw.author?.display_name?.trim() || raw.source_name?.trim() || "华尔街见闻",
 			sourceAdapter: "wallstreetcn",
-			sourceTier: "wire",
+			sourceTier: "market",
 			sentiment: nlp.sentiment,
 			sentimentScore: nlp.sentimentScore,
 			publishedAtUtc: new Date(tsMs).toISOString(),
 			publishedTimestamp: tsMs,
 			imageUrl: raw.image?.uri?.trim() || null,
-			coverVariant: detectCoverVariant(title, nlp.tagCodes),
+			coverVariant: detectCoverVariant(title, nlp.tagCodes, summary),
 			tags: nlp.tags,
 			tagCodes: nlp.tagCodes,
 			breaking: idx < 2,
@@ -431,7 +479,7 @@ async function fetchFromWallstreetCnLives(
 			publishedAtUtc: new Date(tsMs).toISOString(),
 			publishedTimestamp: tsMs,
 			imageUrl: null,
-			coverVariant: detectCoverVariant(title, nlp.tagCodes),
+			coverVariant: detectCoverVariant(title, nlp.tagCodes, bodyText),
 			tags: nlp.tags,
 			tagCodes: nlp.tagCodes,
 			breaking: (raw.score ?? 1) >= 2,
@@ -553,7 +601,7 @@ function parseRssSpecItems(spec: RssFeedSpec, xml: string, lang: string): NewsAr
 			publishedAtUtc: new Date(safeTs).toISOString(),
 			publishedTimestamp: safeTs,
 			imageUrl,
-			coverVariant: detectCoverVariant(title, nlp.tagCodes),
+			coverVariant: detectCoverVariant(title, nlp.tagCodes, desc),
 			tags: nlp.tags,
 			tagCodes: nlp.tagCodes,
 			breaking: Boolean(spec.breakingByDefault),
@@ -627,8 +675,10 @@ export async function aggregateNewsList(
 	};
 
 	if (zh) {
+		if (!tier || tier === "market") {
+			addTask("wallstreetcn", "market", 92, () => fetchFromWallstreetCn(lang, timeoutMs));
+		}
 		if (!tier || tier === "wire") {
-			addTask("wallstreetcn", "wire", 92, () => fetchFromWallstreetCn(lang, timeoutMs));
 			addTask("wallstreetcn-lives", "wire", 88, () =>
 				fetchFromWallstreetCnLives(lang, timeoutMs),
 			);
@@ -787,13 +837,13 @@ export async function aggregateNewsDetail(
 				content,
 				author: raw.author?.display_name?.trim() || raw.source_name?.trim() || "华尔街见闻",
 				sourceAdapter: "wallstreetcn",
-				sourceTier: "wire",
+				sourceTier: "market",
 				sentiment: nlp.sentiment,
 				sentimentScore: nlp.sentimentScore,
 				publishedAtUtc: new Date(tsMs).toISOString(),
 				publishedTimestamp: tsMs,
 				imageUrl: raw.image?.uri?.trim() || null,
-				coverVariant: detectCoverVariant(title, nlp.tagCodes),
+				coverVariant: detectCoverVariant(title, nlp.tagCodes, summary),
 				tags: nlp.tags,
 				tagCodes: nlp.tagCodes,
 				breaking: false,
@@ -848,7 +898,7 @@ export async function aggregateNewsDetail(
 				publishedAtUtc: new Date(tsMs).toISOString(),
 				publishedTimestamp: tsMs,
 				imageUrl: null,
-				coverVariant: detectCoverVariant(title, nlp.tagCodes),
+				coverVariant: detectCoverVariant(title, nlp.tagCodes, summary),
 				tags: nlp.tags,
 				tagCodes: nlp.tagCodes,
 				breaking: (story.urgency ?? 1) >= 2,

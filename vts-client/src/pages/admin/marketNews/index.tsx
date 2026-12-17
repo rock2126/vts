@@ -8,6 +8,8 @@ import BubbleSpinner from '@/components/Base/BubbleSpinner'
 import PageContainer from '@/components/Admin/PageContainer'
 import { getMarketNewsList } from '@/services/api/market/news'
 
+import NewsCoverThumb from './NewsCoverThumb'
+
 const PRESET_TAGS = [
   { code: 'EURUSD', labelId: 'marketNews.tag.EURUSD' },
   { code: 'GBPUSD', labelId: 'marketNews.tag.GBPUSD' },
@@ -46,77 +48,6 @@ function formatSentimentScore(score?: number | null): string {
   }
   const sign = score > 0 ? '+' : ''
   return `${sign}${score.toFixed(2)}`
-}
-
-/**
- * Editorial collage-style fallback thumbnail matching the prototype aesthetics
- * when upstream articles don't supply an external image URL.
- */
-function NewsCoverThumb({ imageUrl, variant, title }: { imageUrl?: string | null; variant?: string | null; title: string }) {
-  if (imageUrl) {
-    return (
-      <div className="mn-thumb">
-        <img src={imageUrl} alt={title} loading="lazy" />
-      </div>
-    )
-  }
-
-  const renderArtwork = () => {
-    switch (variant) {
-      case 'speaker':
-        return (
-          <svg viewBox="0 0 64 64" width="60" height="60">
-            <rect width="64" height="64" fill="#eceae4" />
-            <circle cx="52" cy="14" r="14" fill="#e86a33" opacity="0.88" />
-            <rect x="0" y="42" width="64" height="22" fill="#23272c" />
-            <circle cx="24" cy="24" r="10" fill="#464d56" />
-            <path d="M10 56c0-9 6.5-15 14-15s14 6 14 15" fill="#181b1f" />
-            <rect x="40" y="34" width="16" height="22" rx="2" fill="#d97745" opacity="0.9" />
-            <path d="M44 41h8M44 46h8M44 51h5" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />
-          </svg>
-        )
-      case 'bank':
-        return (
-          <svg viewBox="0 0 64 64" width="60" height="60">
-            <rect width="64" height="64" fill="#ebe8e2" />
-            <circle cx="16" cy="14" r="15" fill="#e86a33" opacity="0.9" />
-            <polygon points="34,14 58,26 10,26" fill="#2e343b" />
-            <rect x="14" y="26" width="40" height="4" fill="#1b1f24" />
-            <rect x="18" y="30" width="5" height="20" fill="#4c5560" />
-            <rect x="28" y="30" width="5" height="20" fill="#4c5560" />
-            <rect x="38" y="30" width="5" height="20" fill="#4c5560" />
-            <rect x="47" y="30" width="5" height="20" fill="#4c5560" />
-            <rect x="10" y="50" width="48" height="14" fill="#23272c" />
-          </svg>
-        )
-      case 'commodity':
-        return (
-          <svg viewBox="0 0 64 64" width="60" height="60">
-            <rect width="64" height="64" fill="#f3efe6" />
-            <circle cx="32" cy="22" r="11" fill="#ec9468" opacity="0.82" />
-            <ellipse cx="18" cy="48" rx="11" ry="9" fill="#6f757c" />
-            <ellipse cx="34" cy="49" rx="13" ry="10" fill="#899098" />
-            <ellipse cx="50" cy="47" rx="10" ry="8" fill="#5e646b" />
-            <path d="M8 58h48" stroke="#c8c2b6" strokeWidth="1.5" />
-          </svg>
-        )
-      case 'coins':
-      default:
-        return (
-          <svg viewBox="0 0 64 64" width="60" height="60">
-            <rect width="64" height="64" fill="#f0ede7" />
-            <circle cx="8" cy="10" r="16" fill="#e86a33" />
-            <circle cx="58" cy="54" r="14" fill="#e86a33" opacity="0.88" />
-            <circle cx="28" cy="24" r="12" fill="#6c737b" stroke="#2c3138" strokeWidth="1.6" />
-            <circle cx="43" cy="36" r="11" fill="#8c949c" stroke="#2c3138" strokeWidth="1.6" />
-            <circle cx="24" cy="44" r="12" fill="#555c63" stroke="#2c3138" strokeWidth="1.6" />
-            <circle cx="24" cy="44" r="7" fill="none" stroke="#cfd5dc" strokeWidth="1.2" />
-          </svg>
-        )
-    }
-  }
-
-  return <div className="mn-thumb">{renderArtwork()}</div>
 }
 
 export default function MarketNewsPage() {
@@ -371,7 +302,16 @@ export default function MarketNewsPage() {
                     isOfficial ? 'is-official-card' : ''
                   }`}
                 >
-                  <NewsCoverThumb imageUrl={item.imageUrl} variant={item.coverVariant} title={item.title} />
+                  <NewsCoverThumb
+                    imageUrl={item.imageUrl}
+                    variant={item.coverVariant}
+                    title={item.title}
+                    summary={item.summary}
+                    tags={item.tags}
+                    tagCodes={item.tagCodes}
+                    sentiment={sentiment}
+                    sourceTier={item.sourceTier}
+                  />
 
                   <div className="mn-card-body">
                     <h2 className="mn-card-title" onClick={() => toggleExpand(item.id)}>

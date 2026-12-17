@@ -165,7 +165,9 @@ export async function upsertNewsArticles(
 			title = excluded.title,
 			summary = CASE WHEN length(excluded.summary) > length(news_articles.summary) THEN excluded.summary ELSE news_articles.summary END,
 			content = CASE WHEN length(excluded.content) > length(news_articles.content) THEN excluded.content ELSE news_articles.content END,
+			source_tier = excluded.source_tier,
 			image_url = COALESCE(excluded.image_url, news_articles.image_url),
+			cover_variant = CASE WHEN news_articles.ai_enriched = 1 THEN news_articles.cover_variant ELSE excluded.cover_variant END,
 			tags_json = excluded.tags_json,
 			tag_codes_json = excluded.tag_codes_json,
 			sentiment = excluded.sentiment,
@@ -324,6 +326,7 @@ export async function applyAiEnrichmentsToD1(
 		sentimentScore: number;
 		tagCodes: string[];
 		aiImpact: string;
+		coverVariant?: string;
 	}>,
 	existingById: Map<string, NewsArticleItem>,
 	lang: string,
@@ -332,7 +335,8 @@ export async function applyAiEnrichmentsToD1(
 	const now = Date.now();
 	const stmt = db.prepare(
 		`UPDATE news_articles
-		 SET sentiment = ?, sentiment_score = ?, tag_codes_json = ?, ai_impact = ?, ai_enriched = 1, updated_at = ?
+		 SET sentiment = ?, sentiment_score = ?, tag_codes_json = ?, ai_impact = ?,
+		     cover_variant = COALESCE(?, cover_variant), ai_enriched = 1, updated_at = ?
 		 WHERE lang = ? AND id IN (?, ?)`,
 	);
 	const stmts: D1PreparedStatement[] = [];
@@ -347,6 +351,7 @@ export async function applyAiEnrichmentsToD1(
 				item.sentimentScore,
 				JSON.stringify(mergedCodes),
 				item.aiImpact || null,
+				item.coverVariant ?? null,
 				now,
 				normalizeLangKey(lang),
 				item.id,

@@ -1,12 +1,26 @@
 import { logError } from "./http.ts";
 import type { NewsArticleItem, SentimentLabel } from "../types.ts";
 
+export const VALID_COVER_VARIANTS = new Set([
+	"gold",
+	"crypto",
+	"rates",
+	"macro",
+	"forex",
+	"tech",
+	"equities",
+	"speaker",
+	"policy",
+	"industry",
+]);
+
 export interface AiNewsEnrichment {
 	id: string;
 	sentiment: SentimentLabel;
 	sentimentScore: number;
 	tagCodes: string[];
 	aiImpact: string;
+	coverVariant?: string;
 }
 
 interface RawAiItem {
@@ -17,6 +31,7 @@ interface RawAiItem {
 	impactNote?: string;
 	impact?: string;
 	summary?: string;
+	coverVariant?: string;
 }
 
 export function extractTextFromAiOutput(output: unknown): string {
@@ -82,12 +97,16 @@ export function parseAiEnrichmentJson(rawText: string): AiNewsEnrichment[] {
 			: [];
 		const rawImpact = entry.impactNote ?? entry.impact ?? entry.summary ?? "";
 		const aiImpact = typeof rawImpact === "string" ? rawImpact.trim().slice(0, 180) : "";
+		const rawCover =
+			typeof entry.coverVariant === "string" ? entry.coverVariant.trim().toLowerCase() : "";
+		const coverVariant = VALID_COVER_VARIANTS.has(rawCover) ? rawCover : undefined;
 		results.push({
 			id: entry.id.trim(),
 			sentiment,
 			sentimentScore,
 			tagCodes,
 			aiImpact,
+			...(coverVariant ? { coverVariant } : {}),
 		});
 	}
 	return results;
@@ -152,6 +171,7 @@ export async function enrichNewsBatchWithWorkersAi(
 		"You are an institutional financial markets NLP classifier. " +
 		"For each news item, return a JSON array (ONLY valid JSON, no markdown, no extra text) where each object has: " +
 		'{"id":"<same id>","sentiment":"bullish|bearish|neutral","score":<number -1.0 to 1.0>,' +
+		'"coverVariant":"gold|crypto|rates|macro|forex|tech|equities|speaker|policy|industry",' +
 		'"tagCodes":["<upper tickers like EURUSD,GBPUSD,USDJPY,DXY,XAUUSD,USOIL,BTCUSD,ETHUSD,US500,USTEC,NVDA,AAPL,TSLA,FED,ECB,BOE,BOJ,SEC,BEA>"],' +
 		`"impactNote":"<one concise ${zh ? "Simplified Chinese" : "English"} sentence explaining market impact, <= 45 chars>"}.`;
 

@@ -5,6 +5,7 @@ import { normalizeLangKey, signalCopy } from "../src/lib/locale.ts";
 import {
 	aggregateNewsList,
 	deduplicateRankedArticles,
+	detectCoverVariant,
 	mapTvLang,
 	OFFICIAL_FEEDS,
 	prefetchOfficialFeeds,
@@ -788,5 +789,56 @@ describe("vts-insights-worker", () => {
 		expect(body.cfRay).toBe("9999abcdef012345-SIN");
 		expect(typeof body.timestamp).toBe("string");
 		expect(Number.isFinite(Date.parse(body.timestamp ?? ""))).toBe(true);
+	});
+
+	it("classifies news coverVariant by content and serves zh-CN market tier without 502", async () => {
+		expect(detectCoverVariant("黄仁勋损失1000亿美元", ["NVDA"])).toBe("tech");
+		expect(detectCoverVariant("日本2027财年料发行约40万亿日圆新债--彭博", [])).toBe("rates");
+		expect(
+			detectCoverVariant("《汇市短评》美元/日圆相对持坚，日圆交叉盘进一步走低", ["USDJPY"]),
+		).toBe("forex");
+		expect(detectCoverVariant("一巨鲸将4,235枚ETH转移至新钱包并质押", ["ETHUSD"])).toBe(
+			"crypto",
+		);
+		expect(detectCoverVariant("波音737 MAX空难家属促董事会重安全", ["BA"])).toBe("industry");
+		expect(detectCoverVariant("A股异动丨三联虹普跌超7%，遭南京金羚起诉索赔8亿元", [])).toBe(
+			"policy",
+		);
+		expect(detectCoverVariant("美联储主席鲍威尔发表讲话称将谨慎观察通胀", ["FED"])).toBe(
+			"rates",
+		);
+		expect(detectCoverVariant("某央企董事长接受专访谈行业趋势", [])).toBe("speaker");
+		expect(detectCoverVariant("现货黄金突破历史新高", ["XAUUSD"])).toBe("gold");
+		expect(detectCoverVariant("OPEC+讨论原油减产协议", ["USOIL"])).toBe("macro");
+
+		const aiParsed = parseAiEnrichmentJson(
+			'[{"id":"n-2","sentiment":"neutral","score":0,"coverVariant":"tech","tagCodes":["NVDA"],"impactNote":"国产GPU交付提速"}]',
+		);
+		expect(aiParsed[0]?.coverVariant).toBe("tech");
+
+		vi.spyOn(globalThis, "fetch").mockImplementationOnce(
+			async () =>
+				new Response(
+					JSON.stringify({
+						data: {
+							items: [
+								{
+									id: "888",
+									title: "港股午评：半导体股、软件类股活跃",
+									content_short: "科技板块领涨",
+									display_time: 1797472800,
+								},
+							],
+						},
+					}),
+					{ status: 200, headers: { "Content-Type": "application/json" } },
+				),
+		);
+
+		const marketRes = await aggregateNewsList("zh-CN", 5000, "market");
+		expect(marketRes.adapter).toBe("wallstreetcn");
+		expect(marketRes.data).toHaveLength(1);
+		expect(marketRes.data[0].sourceTier).toBe("market");
+		expect(marketRes.data[0].coverVariant).toBe("tech");
 	});
 });
