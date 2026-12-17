@@ -17,6 +17,26 @@ export function parsePositiveInt(
 	return Math.max(min, Math.min(max, parsed));
 }
 
+async function constantTimeEquals(expected: string, candidate: string): Promise<boolean> {
+	const encoder = new TextEncoder();
+	const [expectedDigest, candidateDigest] = await Promise.all([
+		crypto.subtle.digest("SHA-256", encoder.encode(expected)),
+		crypto.subtle.digest("SHA-256", encoder.encode(candidate)),
+	]);
+	const a = new Uint8Array(expectedDigest);
+	const b = new Uint8Array(candidateDigest);
+	if (a.length !== b.length) return false;
+	let diff = 0;
+	for (let i = 0; i < a.length; i += 1) {
+		diff |= a[i] ^ b[i];
+	}
+	return diff === 0;
+}
+
+export function extractCfRay(request: Request): string | null {
+	return request.headers.get("cf-ray")?.trim() || null;
+}
+
 export async function verifyBearerOrHeaderToken(
 	request: Request,
 	expectedToken: string,
@@ -33,20 +53,20 @@ export async function verifyBearerOrHeaderToken(
 			: undefined;
 	const candidate = headerToken || bearerToken || "";
 	if (!candidate) return false;
+	return constantTimeEquals(trimmedExpected, candidate);
+}
 
-	const encoder = new TextEncoder();
-	const [expectedDigest, candidateDigest] = await Promise.all([
-		crypto.subtle.digest("SHA-256", encoder.encode(trimmedExpected)),
-		crypto.subtle.digest("SHA-256", encoder.encode(candidate)),
-	]);
-	const a = new Uint8Array(expectedDigest);
-	const b = new Uint8Array(candidateDigest);
-	if (a.length !== b.length) return false;
-	let diff = 0;
-	for (let i = 0; i < a.length; i += 1) {
-		diff |= a[i] ^ b[i];
+export async function verifyAdminToken(
+	request: Request,
+	expectedAdminToken: string | undefined,
+): Promise<boolean> {
+	const trimmedExpected = (expectedAdminToken ?? "").trim();
+	if (!trimmedExpected) {
+		return true;
 	}
-	return diff === 0;
+	const candidate = request.headers.get("X-Insights-Admin-Token")?.trim() || "";
+	if (!candidate) return false;
+	return constantTimeEquals(trimmedExpected, candidate);
 }
 
 export async function fetchBoundedText(
@@ -149,21 +169,29 @@ export function jsonError(
 	errorCode: string,
 	msg: string,
 	requestId: string,
+	cfRay?: string | null,
 ): Response {
+	const timestamp = new Date().toISOString();
 	const body: ApiErrorEnvelope = {
 		code: status,
 		errorCode,
 		msg,
 		requestId,
+		timestamp,
+		...(cfRay ? { cfRay } : {}),
 	};
+	const headers: Record<string, string> = {
+		"Content-Type": "application/json; charset=utf-8",
+		"Cache-Control": "no-store",
+		"X-Request-Id": requestId,
+		"Access-Control-Allow-Origin": "*",
+	};
+	if (cfRay) {
+		headers["X-CF-Ray"] = cfRay;
+	}
 	return new Response(JSON.stringify(body), {
 		status,
-		headers: {
-			"Content-Type": "application/json; charset=utf-8",
-			"Cache-Control": "no-store",
-			"X-Request-Id": requestId,
-			"Access-Control-Allow-Origin": "*",
-		},
+		headers,
 	});
 }
 

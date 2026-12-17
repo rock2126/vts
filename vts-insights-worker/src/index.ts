@@ -28,11 +28,13 @@ import {
 	upsertNewsArticles,
 } from "./lib/d1Store.ts";
 import {
+	extractCfRay,
 	jsonError,
 	jsonSuccess,
 	logError,
 	logInfo,
 	parsePositiveInt,
+	verifyAdminToken,
 	verifyBearerOrHeaderToken,
 } from "./lib/http.ts";
 import type { AdapterResult, SourceProvenance, SourceTier } from "./types.ts";
@@ -285,8 +287,10 @@ export default {
 
 	async fetch(request: Request, _env: unknown, ctx: ExecutionContext): Promise<Response> {
 		const requestId = request.headers.get("X-Request-Id")?.trim() || crypto.randomUUID();
+		const cfRay = extractCfRay(request);
 		const url = new URL(request.url);
 		const pathname = url.pathname.replace(/\/+$/, "") || "/";
+		const adminTokenSecret = (env as unknown as { ADMIN_TOKEN?: string }).ADMIN_TOKEN;
 
 		if (request.method === "OPTIONS") {
 			return new Response(null, {
@@ -295,7 +299,7 @@ export default {
 					"Access-Control-Allow-Origin": "*",
 					"Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 					"Access-Control-Allow-Headers":
-						"Content-Type, Authorization, X-Aggregator-Token, X-Request-Id",
+						"Content-Type, Authorization, X-Aggregator-Token, X-Insights-Admin-Token, X-Request-Id",
 				},
 			});
 		}
@@ -343,11 +347,39 @@ export default {
 
 		const authorized = await verifyBearerOrHeaderToken(request, env.API_TOKEN ?? "");
 		if (!authorized) {
-			return jsonError(401, "UNAUTHORIZED", "Invalid or missing aggregator token", requestId);
+			logError("unauthorized_request", {
+				requestId,
+				cfRay,
+				path: pathname,
+				method: request.method,
+			});
+			return jsonError(
+				401,
+				"UNAUTHORIZED",
+				"Invalid or missing aggregator token",
+				requestId,
+				cfRay,
+			);
 		}
 
-		// Optional manual ingest trigger (POST /api/v1/ingest/run)
+		// Optional manual ingest trigger (POST /api/v1/ingest/run) — protected by WAF + ADMIN_TOKEN
 		if (request.method === "POST" && pathname === "/api/v1/ingest/run") {
+			const adminOk = await verifyAdminToken(request, adminTokenSecret);
+			if (!adminOk) {
+				logError("admin_unauthorized_request", {
+					requestId,
+					cfRay,
+					path: pathname,
+					method: request.method,
+				});
+				return jsonError(
+					401,
+					"UNAUTHORIZED",
+					"Invalid or missing admin token",
+					requestId,
+					cfRay,
+				);
+			}
 			try {
 				const summary = await runScheduledIngest("on_demand");
 				return jsonSuccess(
@@ -363,23 +395,45 @@ export default {
 				);
 			} catch (err) {
 				const message = err instanceof Error ? err.message : String(err);
-				logError("manual_ingest_failed", { requestId, error: message });
-				return jsonError(500, "INGEST_FAILED", message, requestId);
+				logError("manual_ingest_failed", { requestId, cfRay, error: message });
+				return jsonError(500, "INGEST_FAILED", message, requestId, cfRay);
 			}
 		}
 
 		if (request.method !== "GET") {
-			return jsonError(405, "METHOD_NOT_ALLOWED", "Only GET is supported", requestId);
+			logError("method_not_allowed", {
+				requestId,
+				cfRay,
+				path: pathname,
+				method: request.method,
+			});
+			return jsonError(405, "METHOD_NOT_ALLOWED", "Only GET is supported", requestId, cfRay);
 		}
 
 		const timeoutMs = parsePositiveInt(env.UPSTREAM_TIMEOUT_MS, 12000, 2000, 28000);
 		const lang = url.searchParams.get("lang")?.trim() || "zh-CN";
 		const flagContext = buildRequestFlagContext(request, pathname, lang);
-		logInfo("incoming_request", { requestId, path: pathname, lang });
+		logInfo("incoming_request", { requestId, cfRay, path: pathname, lang });
 
 		try {
-			// 0. D1 ingestion status, storage metrics, and live Flagship feature flag states
+			// 0. D1 ingestion status, storage metrics, and live Flagship feature flag states (WAF + ADMIN_TOKEN)
 			if (pathname === "/api/v1/status") {
+				const adminOk = await verifyAdminToken(request, adminTokenSecret);
+				if (!adminOk) {
+					logError("admin_unauthorized_request", {
+						requestId,
+						cfRay,
+						path: pathname,
+						method: request.method,
+					});
+					return jsonError(
+						401,
+						"UNAUTHORIZED",
+						"Invalid or missing admin token",
+						requestId,
+						cfRay,
+					);
+				}
 				const [summary, flags] = await Promise.all([
 					getD1StatusSummary(env.DB),
 					evaluateFlagsSnapshot(env.FLAGS, env.AI_MODEL, flagContext),
@@ -586,11 +640,11 @@ export default {
 				);
 			}
 
-			return jsonError(404, "NOT_FOUND", `Route not found: ${pathname}`, requestId);
+			return jsonError(404, "NOT_FOUND", `Route not found: ${pathname}`, requestId, cfRay);
 		} catch (err) {
 			const message = err instanceof Error ? err.message : String(err);
-			logError("request_failed", { requestId, path: pathname, error: message });
-			return jsonError(502, "UPSTREAM_UNAVAILABLE", message, requestId);
+			logError("request_failed", { requestId, cfRay, path: pathname, error: message });
+			return jsonError(502, "UPSTREAM_UNAVAILABLE", message, requestId, cfRay);
 		}
 	},
 } satisfies ExportedHandler;

@@ -27,7 +27,7 @@ import {
 	type FlagshipLike,
 	resolveIngestFlags,
 } from "../src/lib/flags.ts";
-import { fromBase64Url, stripHtml, toBase64Url } from "../src/lib/http.ts";
+import { fromBase64Url, stripHtml, toBase64Url, verifyAdminToken } from "../src/lib/http.ts";
 import { analyzeFinancialText } from "../src/lib/nlp.ts";
 
 describe("vts-insights-worker", () => {
@@ -759,5 +759,34 @@ describe("vts-insights-worker", () => {
 			],
 		});
 		expect(parseAiEnrichmentJson(extractedResponsesApi)).toHaveLength(1);
+	});
+
+	it("verifies X-Insights-Admin-Token and preserves CF-Ray and timestamp on error responses", async () => {
+		const missingReq = new Request("https://insights.vtstrade.com/api/v1/status");
+		const wrongReq = new Request("https://insights.vtstrade.com/api/v1/status", {
+			headers: { "X-Insights-Admin-Token": "wrong-token" },
+		});
+		const validReq = new Request("https://insights.vtstrade.com/api/v1/status", {
+			headers: { "X-Insights-Admin-Token": "expected-admin-token" },
+		});
+
+		expect(await verifyAdminToken(missingReq, "expected-admin-token")).toBe(false);
+		expect(await verifyAdminToken(wrongReq, "expected-admin-token")).toBe(false);
+		expect(await verifyAdminToken(validReq, "expected-admin-token")).toBe(true);
+		expect(await verifyAdminToken(missingReq, "")).toBe(true);
+
+		const response = await exports.default.fetch("https://example.com/api/v1/unknown", {
+			headers: { "cf-ray": "9999abcdef012345-SIN" },
+		});
+		expect(response.status).toBe(404);
+		expect(response.headers.get("X-CF-Ray")).toBe("9999abcdef012345-SIN");
+		const body = (await response.json()) as {
+			code: number;
+			cfRay?: string;
+			timestamp?: string;
+		};
+		expect(body.cfRay).toBe("9999abcdef012345-SIN");
+		expect(typeof body.timestamp).toBe("string");
+		expect(Number.isFinite(Date.parse(body.timestamp ?? ""))).toBe(true);
 	});
 });

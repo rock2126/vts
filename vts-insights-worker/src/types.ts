@@ -136,6 +136,8 @@ export interface ApiErrorEnvelope {
 	errorCode: string;
 	msg: string;
 	requestId: string;
+	timestamp?: string;
+	cfRay?: string;
 }
 
 export interface AdapterResult<T> {
