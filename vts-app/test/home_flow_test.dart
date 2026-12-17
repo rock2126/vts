@@ -8,10 +8,56 @@ import 'package:vts_app/core/network/vts_api_client.dart';
 import 'package:vts_app/core/notifications/push_notification_service.dart';
 import 'package:vts_app/core/theme/app_theme.dart';
 import 'package:vts_app/features/home/home_page.dart';
+import 'package:vts_app/features/home/strategies.dart';
 import 'package:vts_app/features/home/assets_page.dart';
 import 'package:vts_app/features/insights/insights_repository.dart';
 
 void main() {
+  testWidgets(
+      'Chinese strategy filters route a signal to its matching chart and period',
+      (tester) async {
+    final api = VtsApiClient(
+        client: MockClient((r) async => http.Response(
+            jsonEncode({
+              'success': true,
+              'data': {
+                'items': [
+                  {
+                    'symbol': 'EUR/USD',
+                    'timeframe': '30 MIN',
+                    'direction': 'neutral'
+                  }
+                ]
+              }
+            }),
+            200)));
+    String? selected, period;
+    await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+            body: Strategies(
+                insights: InsightsRepository(api),
+                instruments: const [
+                  {'symbol': 'EURUSD'}
+                ],
+                open: (row, {interval}) {
+                  selected = row['symbol'];
+                  period = interval;
+                }))));
+    await tester.pumpAndSettle();
+    for (final label in ['外汇', '股票', '商品', '指数', '加密']) {
+      expect(find.text(label), findsOneWidget);
+    }
+    expect(find.text('forex'), findsNothing);
+    await tester.tap(find.text('EUR/USD'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('查看 EURUSD 图表'));
+    await tester.pumpAndSettle();
+    expect(selected, 'EURUSD');
+    expect(period, '30');
+    expect(signalInterval('4 HOUR'), '240');
+    expect(signalInterval('unknown'), isNull);
+    api.close();
+  });
   test('unknown account type never authorizes funding or trading', () {
     final a = TradingAccount(
         {'id': '100', 'status': 'ENABLE', 'money': '2000000000000000.20'});
@@ -79,6 +125,7 @@ void main() {
     expect(requests.last.queryParameters['status'], 'ENTRUST');
     await tap('已平仓');
     expect(requests.last.queryParameters['status'], 'FINISH');
+    expect(requests.last.path.endsWith('/bgaOrderPage'), isTrue);
     await tester.tap(find.byTooltip('隐藏金额'));
     await tester.pumpAndSettle();
     await tap('我的');

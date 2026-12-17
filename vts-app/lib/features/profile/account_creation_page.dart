@@ -77,7 +77,9 @@ class _AccountCreationPageState extends State<AccountCreationPage> {
                 }
                 if (snapshot.hasError) return Text('加载账户组失败：${snapshot.error}');
                 return DropdownButtonFormField<String>(
-                    initialValue: _group,
+                    // Flutter 3.24 CI predates the initialValue parameter.
+                    // ignore: deprecated_member_use
+                    value: _group,
                     decoration: const InputDecoration(labelText: '账户组'),
                     items: (snapshot.data ?? const [])
                         .map((row) => DropdownMenuItem(

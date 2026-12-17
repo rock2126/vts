@@ -29,6 +29,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/baygold.png
     - assets/chart/
     - assets/chart/library/charting_library.standalone.js
     - assets/chart/library/sameorigin.html

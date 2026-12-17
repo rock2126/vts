@@ -79,7 +79,9 @@ class _TransferPageState extends State<TransferPage> {
             final accounts = snapshot.data ?? const [];
             return ListView(padding: const EdgeInsets.all(16), children: [
               DropdownButtonFormField<String>(
-                  initialValue: _from,
+                  // Flutter 3.24 CI predates the initialValue parameter.
+                  // ignore: deprecated_member_use
+                  value: _from,
                   decoration: const InputDecoration(labelText: '转出账户'),
                   items: accounts
                       .map((account) => DropdownMenuItem(
@@ -89,7 +91,9 @@ class _TransferPageState extends State<TransferPage> {
                   onChanged: (value) => setState(() => _from = value)),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
-                  initialValue: _to,
+                  // Flutter 3.24 CI predates the initialValue parameter.
+                  // ignore: deprecated_member_use
+                  value: _to,
                   decoration: const InputDecoration(labelText: '转入账户'),
                   items: accounts
                       .map((account) => DropdownMenuItem(

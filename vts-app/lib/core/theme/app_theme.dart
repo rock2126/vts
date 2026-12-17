@@ -60,13 +60,8 @@ class Brand extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       Row(mainAxisSize: MainAxisSize.min, children: [
-        Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-                color: AppTheme.blue, borderRadius: BorderRadius.circular(13)),
-            child: const Icon(Icons.candlestick_chart_rounded,
-                color: Colors.white, size: 28)),
+        Image.asset('assets/baygold.png',
+            width: 38, height: 38, excludeFromSemantics: true),
         const SizedBox(width: 10),
         const Text('BayGold',
             style: TextStyle(

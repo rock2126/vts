@@ -4,6 +4,20 @@ import '../../core/theme/app_theme.dart';
 import '../markets/quote_view.dart';
 import '../insights/insights_repository.dart';
 
+String? signalInterval(String raw) =>
+    switch (raw.toUpperCase().replaceAll(' ', '')) {
+      '1MIN' || '1M' => '1',
+      '5MIN' || '5M' => '5',
+      '15MIN' || '15M' => '15',
+      '30MIN' || '30M' => '30',
+      '1H' || '1HOUR' || '60MIN' => '60',
+      '4H' || '4HOUR' || '240MIN' => '240',
+      '1D' || '1DAY' || 'DAILY' => '1D',
+      '1W' || '1WEEK' || 'WEEKLY' => '1W',
+      '1MONTH' || 'MONTHLY' => '1M',
+      _ => null
+    };
+
 class Strategies extends StatefulWidget {
   const Strategies(
       {required this.insights,
@@ -12,7 +26,7 @@ class Strategies extends StatefulWidget {
       super.key});
   final InsightsRepository insights;
   final List<Map<String, dynamic>> instruments;
-  final ValueChanged<Map<String, dynamic>> open;
+  final void Function(Map<String, dynamic>, {String? interval}) open;
   @override
   State<Strategies> createState() => _StrategiesState();
 }
@@ -92,7 +106,9 @@ class _StrategiesState extends State<Strategies> {
                         const Text('当前账户未匹配到该品种',
                             style: TextStyle(color: muted))
                     ]))));
-    if (mounted && go == true && target != null) widget.open(target);
+    if (mounted && go == true && target != null) {
+      widget.open(target, interval: signalInterval(s.timeframe));
+    }
   }
 
   @override

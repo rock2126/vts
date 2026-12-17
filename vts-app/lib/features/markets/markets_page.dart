@@ -200,11 +200,15 @@ class _MarketsPageState extends State<MarketsPage> {
     super.initState();
     _readWatch();
     _clock = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() {});
+      if (mounted) {
+        widget.repository.account?.revalue(_quotes);
+        setState(() {});
+      }
     });
   }
 
-  void _show(Map<String, dynamic> row, {bool details = false}) {
+  void _show(Map<String, dynamic> row,
+      {bool details = false, String? interval}) {
     final ticks = _quotesFor(row);
     final quote = _quotes[_key(row)];
     Navigator.of(context).push(MaterialPageRoute(
@@ -217,6 +221,7 @@ class _MarketsPageState extends State<MarketsPage> {
                 ticks: ticks,
                 initialQuote: quote)
             : ChartPage(
+                initialInterval: interval,
                 api: widget.api,
                 repository: widget.repository,
                 symbol: row,

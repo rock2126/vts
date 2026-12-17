@@ -22,6 +22,13 @@ if android.exists():
     application = manifest.find('application')
     if application is None:
         raise SystemExit('Android application element is missing')
+    # Reuse the same product mark as the web client and Flutter sign-in.
+    logo = root / 'assets/baygold.png'
+    icon = android.parent / 'res/drawable-nodpi/baygold.png'
+    icon.parent.mkdir(parents=True, exist_ok=True)
+    icon.write_bytes(logo.read_bytes())
+    application.set(f'{{{ns}}}label', 'BayGold')
+    application.set(f'{{{ns}}}icon', '@drawable/baygold')
     # Embedded TradingView serves bundled assets from an ephemeral loopback port.
     application.set(f'{{{ns}}}networkSecurityConfig', '@xml/vts_network_security')
     network = android.parent / 'res/xml/vts_network_security.xml'
@@ -55,8 +62,9 @@ ios_info = root / 'ios/Runner/Info.plist'
 if ios_info.exists():
     with ios_info.open('rb') as handle:
         info = plistlib.load(handle)
+    info['CFBundleDisplayName'] = 'BayGold'
     entries = info.setdefault('CFBundleURLTypes', [])
     if not any('vtsapp' in item.get('CFBundleURLSchemes', []) for item in entries):
         entries.append({'CFBundleTypeRole': 'Editor', 'CFBundleURLName': 'com.vts.vts_app', 'CFBundleURLSchemes': ['vtsapp']})
-        with ios_info.open('wb') as handle:
-            plistlib.dump(info, handle, sort_keys=False)
+    with ios_info.open('wb') as handle:
+        plistlib.dump(info, handle, sort_keys=False)

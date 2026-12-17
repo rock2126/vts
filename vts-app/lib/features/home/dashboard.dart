@@ -31,7 +31,7 @@ class Dashboard extends StatelessWidget {
   final InsightsRepository insights;
   final List<Instrument> rows;
   final QuoteTick? Function(Instrument) quote;
-  final ValueChanged<Instrument> open;
+  final void Function(Instrument, {String? interval}) open;
   final VoidCallback trade, switchAccount;
   final Future<void> Function() refresh;
   double? _change(Instrument r) {

@@ -109,7 +109,9 @@ class _KycPageState extends State<KycPage> {
               decoration: const InputDecoration(labelText: '姓')),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
-              initialValue: _country,
+              // Flutter 3.24 CI predates the initialValue parameter.
+              // ignore: deprecated_member_use
+              value: _country,
               decoration: const InputDecoration(labelText: '国家或地区'),
               items: const [
                 DropdownMenuItem(value: 'CN', child: Text('中国')),
@@ -121,7 +123,9 @@ class _KycPageState extends State<KycPage> {
               }),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
-              initialValue: _type,
+              // Flutter 3.24 CI predates the initialValue parameter.
+              // ignore: deprecated_member_use
+              value: _type,
               decoration: const InputDecoration(labelText: '证件类型'),
               items: const [
                 DropdownMenuItem(value: 'ID_CARD', child: Text('身份证')),

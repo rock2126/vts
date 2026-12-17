@@ -20,7 +20,8 @@ class TradeHomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PortfolioPage(
       api: api,
-      accountId: account.id,
+      account: account,
+      hidden: hidden,
       summary: BalancePanel(account: account, hidden: hidden, toggle: toggle),
       onNew: onNew,
       refresh: refresh);

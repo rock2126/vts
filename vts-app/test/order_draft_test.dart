@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:vts_app/core/network/vts_api_client.dart';
 import 'package:vts_app/features/markets/market_repository.dart';
+import 'package:vts_app/features/home/assets_page.dart';
 import 'package:vts_app/features/markets/order_draft.dart';
 import 'package:vts_app/features/markets/quote_stream.dart';
 import 'package:vts_app/features/markets/quote_view.dart';
@@ -167,6 +168,51 @@ void main() {
     api.close();
   });
 
+  testWidgets(
+      'one-lot cost is independent of the ticket size and does not submit',
+      (tester) async {
+    final requests = <String>[];
+    final api = VtsApiClient(client: MockClient((r) async {
+      expect(r.url.path.endsWith('newOrderMargin'), isTrue);
+      final lots = jsonDecode(r.body)['orderVolume'] as String;
+      requests.add(lots);
+      return http.Response(
+          jsonEncode(
+              {'success': true, 'data': lots == '1' ? '100.99' : '1.0099'}),
+          200);
+    }));
+    final a = TradingAccount({
+      'id': '42',
+      'status': 'ENABLE',
+      'currencyUnit': 'USD',
+      'isSimulate': true,
+      'money': '500',
+      'margin': '0',
+      'isolatedMargin': '0'
+    });
+    a.positions(Future.value([]));
+    await tester.pumpWidget(MaterialApp(
+        home: TradePage(
+            repository: MarketRepository(api, account: a),
+            symbol: row,
+            accountId: '42',
+            initialQuote: tick(),
+            ticks: const Stream.empty())));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(requests, ['0.01', '1']);
+    expect(find.text('500.00 USD'), findsOneWidget);
+    expect(find.text('1.00 USD'), findsOneWidget);
+    expect(find.text('4.95 手'), findsOneWidget);
+    await tester.tap(find.byTooltip('增加手数'));
+    await tester.pump();
+    expect(find.text('4.95 手'), findsNothing);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(requests, ['0.01', '1', '0.02', '1']);
+    await tester.pumpWidget(const SizedBox());
+    api.close();
+  });
   testWidgets('rapid favorites persist separately per account', (tester) async {
     FlutterSecureStorage.setMockInitialValues({});
     final api = VtsApiClient(

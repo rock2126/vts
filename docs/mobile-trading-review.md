@@ -8,11 +8,34 @@
 
 | 视频与定位 | 画面和操作 | 对 VTS 设计的影响 |
 | --- | --- | --- |
-| OANDA 官方 [01:18 行情与图表](https://www.youtube.com/watch?v=9l4uxA0isKg&t=78s) · [03:24 合约信息](https://www.youtube.com/watch?v=9l4uxA0isKg&t=204s) | 上方保留账户环境、分类和双边报价，下方显示所选品种的图表、MACD 或融资信息。切换内容时还能对照价差。 | 手机窄屏把主图留给 K 线，底部固定卖价、点差、买价。点价格沿用方向，进入订单页再核对。仍需让模拟或实盘标识始终可见。 |
+| OANDA 官方 [01:18 行情与图表](https://www.youtube.com/watch?v=9l4uxA0isKg&t=78s) · [03:24 合约信息](https://www.youtube.com/watch?v=9l4uxA0isKg&t=204s) | 上方保留账户环境、分类和双边报价，下方显示所选品种的图表、MACD 或融资信息。切换内容时还能对照价差。 | 手机窄屏把主图留给 K 线，底部固定卖价、点差、买价。点价格沿用方向，进入订单页再核对。交易入口、图表和订单会标明账户类型。 |
 | Tiger Brokers Singapore 官方 [00:11 搜索](https://www.youtube.com/watch?v=43j1HhzET7o&t=11s) · [01:14 候选品种](https://www.youtube.com/watch?v=43j1HhzET7o&t=74s) · [02:02 自选分组](https://www.youtube.com/watch?v=43j1HhzET7o&t=122s) | 搜索名称或代码，在候选卡片查看走势并决定是否收藏，再按分组切换关注范围。 | 先让用户能从全部品种迅速缩小到日常关注项。连续点星要逐次保存，切换交易账户要隔离列表。自定义分组、排序与跨端同步仍待开发。 |
-| SAKA invest 的 MiTRADE 教学 [02:07 图表](https://www.youtube.com/watch?v=h3QLqpczjSg&t=127s) · [03:18 手数](https://www.youtube.com/watch?v=h3QLqpczjSg&t=198s) · [04:12 持仓](https://www.youtube.com/watch?v=h3QLqpczjSg&t=252s) | EUR/USD 图表同时呈现周期、价格、布林带、MACD 和交易入口。选方向、填手数后转到持仓，账户保证金信息位于订单列表上方。 | 订单页承接图表中的品种与方向，提交前核对保证金。交易页优先展示已有持仓、挂单和历史。账户风险概览和成交后自动定位还需补齐。 |
+| SAKA invest 的 MiTRADE 教学 [02:07 图表](https://www.youtube.com/watch?v=h3QLqpczjSg&t=127s) · [03:18 手数](https://www.youtube.com/watch?v=h3QLqpczjSg&t=198s) · [04:12 持仓](https://www.youtube.com/watch?v=h3QLqpczjSg&t=252s) | EUR/USD 图表同时呈现周期、价格、布林带、MACD 和交易入口。选方向、填手数后转到持仓，账户保证金信息位于订单列表上方。 | 订单页承接图表中的品种与方向，提交前核对保证金。仓位页显示资产概览、持仓、挂单和已平仓记录。成交后自动定位还需补齐。 |
 
 可对照 [OANDA 移动端指南](https://help.oanda.com/eu/en/faqs/oanda-mobile-user-guide-eu.htm)、[老虎版本记录](https://www.itiger.com/about/app/update)和 [MiTRADE 应用教学](https://www.mitrade.com/en/articulo/beginner/mitrade-guide/trade-on-Mitrade-app)核查版本差异。
+
+## 四个主菜单
+
+依据 MiTRADE 官方[首页画面](https://tw.mitrade.com/cms_uploads/uedimg/20240314/17103811209761.png)、[账户与下单示例](https://www.mitrade.com/zh/insights/shares/us-stock-investment/demo-stock-app)、[仓位示例](https://www.mitrade.com/zh/insights/others/futures/mit-order)和[交易记录说明](https://www.mitrade.com/cn/support/help-centre/platform/how-to-view-trading-history)调整层级。保留 BayGold 标识，快捷功能以本平台已有能力为准。
+
+- **首页**展示市场入口、涨跌排行、切换账户、跟单、风险披露和精选行情。迷你走势取最近 48 根 5 分钟历史 K 线收盘价。策略、新闻和日历在下方切换。策略按外汇、股票、商品、指数、加密筛选。精确匹配当前账户品种后，详情可直达对应周期图表。未识别周期回退到 15 分钟，匹配不到唯一品种时隐藏跳转。
+- **交易**提供搜索、自选、分类、双边报价、点差、图表和下单。
+- **仓位**共享同一份持仓快照计算账户指标与各持仓盈亏。持仓和已平仓分别请求 `bgaOrderPage` 的 `BAG`、`FINISH`，挂单请求 `orderPage` 的 `ENTRUST`。
+- **我的**展示当前账户、出入金、流水、跟单、身份认证、安全、通知与设置。模拟账户不提供真实入金或出金按钮。设备按用户与租户保留所选账户，再次进入前按当前可用账户核对。
+
+## 网页端资金计算对照
+
+仓库中客户交易网页为 `vts-client`。从实际 UI 追到 [WebSocket Worker](../vts-client/src/mobx/ws.worker.ts)、[可开手数](../vts-client/src/hooks/useMaxOpenVolume.tsx)、[预估保证金](../vts-client/src/hooks/useMargin.tsx) 和 [订单接口](../vts-client/src/services/api/tradeCore/order/index.ts)。Flutter 的[计算实现](../vts-app/lib/features/markets/account_metrics.dart)用整数分子和分母计算，按网页规定位置向零截断，避免中途将金额舍入到展示精度。
+
+| 页面指标 | 数据与计算 |
+| --- | --- |
+| 单笔浮动盈亏 | 多单按 Bid 减开仓价，空单按开仓价减 Ask，再乘手数和合约量。若盈利币种与账户币种不同，按交易方向选择同组兑换报价，正向相乘或反向相除。 |
+| 净值 | 逐笔将浮盈加手续费、减已付手续费、加库存费，按币种精度截断后求和，再加余额。持仓行展示未含费用的浮盈。 |
+| 可用保证金 | 余额减去全仓及逐仓占用。仅当账户组为 `PROFIT_LOSS` 时加上含费用的浮动盈亏。这里的可用金额用于交易估算。 |
+| 全仓净值与保证金率 | 账户净值减逐仓净值，逐仓净值按订单保证金加未含费用的逐仓浮盈。全仓净值除以全仓占用再乘 100。维持保证金为全仓占用乘强平比例再除以 100。全仓无持仓时不展示比例。 |
+| 预估保证金与可开 | `newOrderMargin` 分别估算所填手数及 1 手，取绝对值。可用保证金除以未截断的 1 手保证金后再截断。结果为资金估算，最大手数、步长及服务端校验仍生效。确认前重新请求当前手数的预估。 |
+
+移动端复用同一账户组报价，每秒重算。在仓位、账户及子页面期间约每 30 秒重取账户和持仓。持仓分页缺失、缺有效行情或汇率、账户不符时不输出错误估值。网页缺汇率时可能沿用原币金额，移动端在此处更保守。持仓快照未接入账户推送，仍需验证真实持仓变动、成交回报、极端波动及精度边界。
 
 ## 本轮实现与复验
 
@@ -24,7 +47,7 @@
 | 输入市价、限价或止损市价单 | 根据品种校验手数范围、步长、价格精度及保护方向。以全仓参数查询 `newOrderMargin`，回显脱敏账户、参考价与预估保证金变化。预览 15 秒失效，取消不提交。 |
 | 打开交易记录 | 挂单查询使用 `ENTRUST`，切换账户重新请求。提交超时时锁定当前订单页，提示先核实记录。退出重开后的防重仍依赖服务端。 |
 
-隔离环境采用仓库 CI 对应的 Flutter 3.24.5。Android 模拟器通过测试入口连接本地服务，检查了 56 个品种、连续自选、九档周期、MACD、趋势线、买卖方向和黄金 0.01 手保证金预览。超时场景使用模拟 HTTP 响应。常规入口另外构建 Android Debug APK，未完成该包全流程验收。
+隔离环境采用仓库 CI 对应的 Flutter 3.24.5。Android 模拟器通过测试入口连接本地服务，检查了 56 个品种、连续自选、九档周期、MACD、趋势线、买卖方向和黄金 0.01 手保证金预览。超时场景使用模拟 HTTP 响应。常规入口在本地服务上验证恢复会话、四个主菜单、实盘与模拟类型切换、中文策略筛选、30 分钟信号直达同周期 K 线、空仓账户指标及订单估算。非空持仓使用合成数据对照网页 Worker。未提交任何委托。
 
 ## 后续验收顺序
 

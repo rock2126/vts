@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../../core/network/vts_api_client.dart';
@@ -36,6 +37,14 @@ class _HomePageState extends State<HomePage> {
   List<TradingAccount> _accounts = [];
   String? _selected;
   int _revision = 0;
+  Timer? _poll;
+  bool _updating = false;
+  @override
+  void dispose() {
+    _poll?.cancel();
+    super.dispose();
+  }
+
   TradingAccount? get current =>
       _accounts.where((a) => a.id == _selected).firstOrNull;
   final _storage = const FlutterSecureStorage();
@@ -44,10 +53,19 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     _load();
+    _poll = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (!_updating &&
+          !_failed &&
+          current != null &&
+          (_index >= 2 || ModalRoute.of(context)?.isCurrent == false)) {
+        _load();
+      }
+    });
   }
 
   Future<void> _load() async {
     final generation = ++_revision;
+    _updating = true;
     try {
       if (widget.userId?.isNotEmpty != true) throw StateError('session');
       final data = await widget.api.getJson(
@@ -67,6 +85,20 @@ class _HomePageState extends State<HomePage> {
         } catch (_) {}
       }
       if (!mounted || generation != _revision) return;
+      final previous = current;
+      if (previous != null) {
+        final index = accounts.indexWhere((a) =>
+            a.id == previous.id &&
+            a.fields['accountGroupId'] == previous.fields['accountGroupId']);
+        if (index >= 0) {
+          previous.fields
+            ..clear()
+            ..addAll(accounts[index].fields);
+          accounts[index] = previous;
+        } else {
+          previous.invalidate();
+        }
+      }
       setState(() {
         _accounts = accounts;
         _selected = accounts
@@ -77,12 +109,19 @@ class _HomePageState extends State<HomePage> {
         _loading = false;
         _failed = false;
       });
+      final active = current;
+      if (active != null) {
+        active.positions(MarketRepository(widget.api).positions(active.id));
+      }
     } catch (_) {
       if (!mounted || generation != _revision) return;
+      current?.invalidate();
       setState(() {
         _loading = false;
         _failed = true;
       });
+    } finally {
+      if (generation == _revision) _updating = false;
     }
   }
 
@@ -124,6 +163,7 @@ class _HomePageState extends State<HomePage> {
             ])));
     if (!mounted || chosen == null || chosen == _selected) return;
     if (chosen.isEmpty) return _create();
+    current?.invalidate();
     setState(() => _selected = chosen);
     try {
       await _storage.write(key: _key, value: chosen);
@@ -185,7 +225,8 @@ class _HomePageState extends State<HomePage> {
         else
           MarketsPage(
               key: ValueKey('markets.$id'),
-              repository: MarketRepository(api, account: a),
+              repository:
+                  MarketRepository(api, account: a, refreshAccount: _load),
               api: api,
               accountId: id,
               userId: widget.userId!,

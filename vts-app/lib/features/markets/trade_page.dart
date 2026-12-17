@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'account_metrics.dart';
 import 'market_repository.dart';
 import 'order_draft.dart';
 import 'quote_stream.dart';
@@ -62,24 +63,87 @@ class _TradePageState extends State<TradePage> {
     }
   }
 
+  Timer? _estimateDelay;
+  int _estimateVersion = 0;
+  String? _cost, _perLot;
+  DateTime? _estimatedAt;
+  void _schedule() {
+    if (widget.repository.account == null || !mounted) return;
+    _estimateDelay?.cancel();
+    final version = ++_estimateVersion;
+    _cost = null;
+    _perLot = null;
+    _estimatedAt = null;
+    _estimateDelay =
+        Timer(const Duration(seconds: 1), () => _estimate(version));
+  }
+
+  Future<void> _estimate(int version) async {
+    if (!mounted || _busy || _unknown || !_canTrade || _quote?.live != true) {
+      return;
+    }
+    try {
+      final draft = OrderDraft(
+          account: widget.accountId,
+          instrument: widget.symbol,
+          buy: _side == 'BUY',
+          kind: _kind,
+          lots: _volume.text.trim(),
+          entry: _entry.text.trim());
+      draft.validate(_quote);
+      final payload = draft.payload;
+      final cost = widget.repository.estimateMargin(payload);
+      // The desktop order widget quotes one whole lot separately. Dividing
+      // by the displayed cost of the current (possibly tiny) size loses precision.
+      final perLot = OrderDraft.units(draft.lots) == OrderDraft.units('1')
+          ? cost
+          : widget.repository.estimateMargin({...payload, 'orderVolume': '1'});
+      final results = await Future.wait([cost, perLot.catchError((_) => '')]);
+      if (!mounted || version != _estimateVersion || _busy || _unknown) return;
+      draft.validate(_quote);
+      setState(() {
+        _estimatedAt = DateTime.now();
+        _cost = results.first;
+        _perLot = results.last;
+      });
+    } catch (_) {
+      // Preview will make a separate, mandatory estimate before submission.
+    }
+  }
+
+  void _edited() {
+    _schedule();
+    if (mounted) setState(() => _error = null);
+  }
+
   @override
   void initState() {
     super.initState();
+    _volume.addListener(_edited);
+    _entry.addListener(_edited);
+    widget.repository.refreshAccount?.call();
+    _schedule();
     _sub = widget.ticks.listen((tick) {
       if (mounted &&
           tick.symbol == widget.symbol['symbol'] &&
           tick.group == '${widget.symbol['accountGroupId']}' &&
           (tick.timestamp ?? 0) >= (_quote?.timestamp ?? 0)) {
+        if (_quote?.live != true) _schedule();
         setState(() => _quote = tick);
       }
     });
     _clock = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted && _quote?.live != true) setState(() {});
+      if (!mounted) return;
+      final expired = _estimatedAt != null &&
+          DateTime.now().difference(_estimatedAt!).inSeconds >= 15;
+      if (expired) _schedule();
+      if (expired || _quote?.live != true) setState(() {});
     });
   }
 
   @override
   void dispose() {
+    _estimateDelay?.cancel();
     _sub.cancel();
     _clock.cancel();
     for (final field in [_volume, _entry, _stop, _target]) {
@@ -151,6 +215,11 @@ class _TradePageState extends State<TradePage> {
                           '止损': draft.stop.isEmpty ? '未设置' : draft.stop,
                           '止盈': draft.target.isEmpty ? '未设置' : draft.target,
                           '保证金模式': '全仓',
+                          if (widget
+                                  .repository.account?.metrics.value?.available
+                              case final free?)
+                            '可用保证金':
+                                '$free ${widget.repository.account!.currency}',
                           '预估保证金变化':
                               '$margin ${widget.repository.account?.currency ?? ''}'
                                   .trim(),
@@ -188,6 +257,7 @@ class _TradePageState extends State<TradePage> {
         throw const FormatException('预览已过期，请重新核对报价和保证金');
       }
       draft.validate(_quote);
+      if (!_canTrade) throw const FormatException('账户状态已变化，请重新核对');
       sending = true;
       final result = await widget.repository.createMarketOrder(payload);
       if (!mounted) return;
@@ -213,7 +283,10 @@ class _TradePageState extends State<TradePage> {
         });
       }
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() => _busy = false);
+        if (!_unknown) _schedule();
+      }
     }
   }
 
@@ -271,6 +344,7 @@ class _TradePageState extends State<TradePage> {
                           side: _side,
                           select: (side) => setState(() {
                                 _side = side;
+                                _schedule();
                                 _error = null;
                               })),
                       const SizedBox(height: 20),
@@ -283,6 +357,7 @@ class _TradePageState extends State<TradePage> {
                           selected: {_kind},
                           onSelectionChanged: (v) => setState(() {
                                 _kind = v.single;
+                                _schedule();
                                 _error = null;
                               })),
                       const SizedBox(height: 22),
@@ -310,8 +385,51 @@ class _TradePageState extends State<TradePage> {
                               })),
                       if (_useStop) _field(_stop, '止损价'),
                       const SizedBox(height: 10),
-                      const Text('全仓保证金 · 预览时将查询保证金变化',
-                          style: TextStyle(color: muted)),
+                      if (widget.repository.account case final account?)
+                        ValueListenableBuilder<AccountMetrics?>(
+                            valueListenable: account.metrics,
+                            builder: (ctx, metrics, _) {
+                              final available = metrics?.available;
+                              final estimate = _quote?.live == true
+                                  ? AccountMetrics.estimated(
+                                      _cost, account.digits)
+                                  : null;
+                              final max = estimate == null
+                                  ? null
+                                  : AccountMetrics.capacity(
+                                      available, _perLot, account.digits);
+                              return Column(children: [
+                                for (final entry in {
+                                  '可用保证金': available,
+                                  '预估保证金': estimate,
+                                  '可开（估算）': max
+                                }.entries)
+                                  Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 4),
+                                      child: Row(children: [
+                                        Text(entry.key,
+                                            style:
+                                                const TextStyle(color: muted)),
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                            child: Text(
+                                                entry.value == null
+                                                    ? '—'
+                                                    : '${entry.value} ${entry.key.startsWith('可开') ? '手' : account.currency}',
+                                                textAlign: TextAlign.end,
+                                                style: prices))
+                                      ])),
+                                const Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: Text('全仓 · 可开按 1 手保证金估算，仍受交易规格限制',
+                                        style: TextStyle(
+                                            color: muted, fontSize: 11)))
+                              ]);
+                            })
+                      else
+                        const Text('全仓保证金 · 预览时将查询保证金变化',
+                            style: TextStyle(color: muted)),
                       const SizedBox(height: 16),
                       if (_error != null)
                         Padding(

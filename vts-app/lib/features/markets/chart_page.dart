@@ -17,6 +17,7 @@ class ChartPage extends StatefulWidget {
       required this.symbol,
       required this.ticks,
       this.initialQuote,
+      this.initialInterval,
       required this.repository,
       required this.accountId,
       super.key});
@@ -24,6 +25,7 @@ class ChartPage extends StatefulWidget {
   final VtsApiClient api;
   final Map<String, dynamic> symbol;
   final QuoteTick? initialQuote;
+  final String? initialInterval;
   final Stream<QuoteTick> ticks;
   final MarketRepository repository;
   final String accountId;
@@ -40,7 +42,9 @@ class _ChartPageState extends State<ChartPage> with WidgetsBindingObserver {
   late final StreamSubscription<QuoteTick> _subscription;
   WebViewController? _web;
   ChartAssets? _assets;
-  String _interval = '15';
+  late String _interval = periods.containsKey(widget.initialInterval)
+      ? widget.initialInterval!
+      : '15';
   bool _ready = false;
   String? _status = '加载图表中…';
   Timer? _timer;
