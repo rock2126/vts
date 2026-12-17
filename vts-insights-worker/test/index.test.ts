@@ -1,8 +1,32 @@
-import { exports } from "cloudflare:workers";
+import { env, exports } from "cloudflare:workers";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { aggregateCalendarEvents, mapFxsCulture } from "../src/adapters/calendar.ts";
 import { normalizeLangKey, signalCopy } from "../src/lib/locale.ts";
-import { deduplicateRankedArticles, mapTvLang } from "../src/adapters/news.ts";
-import { parseAiEnrichmentJson } from "../src/lib/aiEnricher.ts";
+import {
+	aggregateNewsList,
+	deduplicateRankedArticles,
+	mapTvLang,
+	OFFICIAL_FEEDS,
+	prefetchOfficialFeeds,
+} from "../src/adapters/news.ts";
+import { shouldFetchFxstreetRss } from "../src/index.ts";
+import {
+	buildAiEnrichmentRequest,
+	extractTextFromAiOutput,
+	parseAiEnrichmentJson,
+} from "../src/lib/aiEnricher.ts";
+import {
+	queryCalendarFromD1,
+	selectPrimaryCalendarAdapter,
+	upsertCalendarEventsWithRevisions,
+} from "../src/lib/d1Store.ts";
+import {
+	buildRequestFlagContext,
+	evaluateFlagsSnapshot,
+	FLAG_KEYS,
+	type FlagshipLike,
+	resolveIngestFlags,
+} from "../src/lib/flags.ts";
 import { fromBase64Url, stripHtml, toBase64Url } from "../src/lib/http.ts";
 import { analyzeFinancialText } from "../src/lib/nlp.ts";
 
@@ -274,5 +298,466 @@ describe("vts-insights-worker", () => {
 		expect(parsed[0].sentimentScore).toBe(0.85);
 		expect(parsed[0].tagCodes).toEqual(["XAUUSD", "FED"]);
 		expect(parsed[0].aiImpact).toBe("美联储偏鸽提振黄金走强");
+	});
+
+	it("maps fxsstatic cultures to fxstreet.com origin and avoids 403 zh-tw/fxstreet.cn", () => {
+		expect(mapFxsCulture("zh-CN")).toEqual({
+			culture: "zh-cn",
+			origin: "https://www.fxstreet.com",
+		});
+		expect(mapFxsCulture("zh-TW")).toEqual({
+			culture: "zh-cn",
+			origin: "https://www.fxstreet.com",
+		});
+		expect(mapFxsCulture("ja-JP")).toEqual({
+			culture: "ja",
+			origin: "https://www.fxstreet.com",
+		});
+		expect(mapFxsCulture("en-US")).toEqual({
+			culture: "en",
+			origin: "https://www.fxstreet.com",
+		});
+	});
+
+	it("throttles fxstreet-rss during cron to 15-minute intervals while keeping on_demand enabled", () => {
+		expect(shouldFetchFxstreetRss("on_demand", Date.parse("2026-12-17T02:05:00Z"))).toBe(true);
+		expect(shouldFetchFxstreetRss("cron", Date.parse("2026-12-17T02:00:00Z"))).toBe(true);
+		expect(shouldFetchFxstreetRss("cron", Date.parse("2026-12-17T02:05:00Z"))).toBe(false);
+		expect(shouldFetchFxstreetRss("cron", Date.parse("2026-12-17T02:10:00Z"))).toBe(false);
+		expect(shouldFetchFxstreetRss("cron", Date.parse("2026-12-17T02:15:00Z"))).toBe(true);
+	});
+
+	it("reuses prefetched official RSS feeds once across locales and honors excludeAdapters", async () => {
+		const sampleRss = `<?xml version="1.0"?><rss><channel><item><title>Fed holds rates steady</title><link>https://www.federalreserve.gov/newsevents/pressreleases/1.htm</link><pubDate>Thu, 17 Dec 2026 02:00:00 GMT</pubDate><description>Policy statement</description></item></channel></rss>`;
+		const requestedUrls: string[] = [];
+		vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+			const url =
+				typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+			requestedUrls.push(url);
+			if (url.includes("news-mediator.tradingview.com")) {
+				return new Response(
+					JSON.stringify({
+						items: [
+							{
+								id: "tv-1",
+								title: "Gold rises on rate outlook",
+								published: 1797472800,
+								provider: { name: "Reuters" },
+							},
+						],
+					}),
+					{ status: 200, headers: { "Content-Type": "application/json" } },
+				);
+			}
+			if (url.includes("api-one-wscn.awtmt.com")) {
+				return new Response(
+					JSON.stringify({
+						data: {
+							items: [
+								{
+									id: "1",
+									title: "美联储按兵不动",
+									content_short: "市场预期维持利率不变",
+									content_text: "市场预期维持利率不变",
+									display_time: 1797472800,
+								},
+							],
+						},
+					}),
+					{ status: 200, headers: { "Content-Type": "application/json" } },
+				);
+			}
+			return new Response(sampleRss, {
+				status: 200,
+				headers: { "Content-Type": "application/xml" },
+			});
+		});
+
+		const prefetched = prefetchOfficialFeeds(5000);
+		const [zhRes, enRes] = await Promise.all([
+			aggregateNewsList("zh-CN", 5000, undefined, { prefetchedOfficialFeeds: prefetched }),
+			aggregateNewsList("en-US", 5000, undefined, {
+				prefetchedOfficialFeeds: prefetched,
+				excludeAdapters: new Set(["fxstreet-rss"]),
+			}),
+		]);
+
+		expect(zhRes.data.length).toBeGreaterThan(0);
+		expect(enRes.data.length).toBeGreaterThan(0);
+		for (const feed of OFFICIAL_FEEDS) {
+			const hits = requestedUrls.filter((u) => u === feed.url);
+			expect(hits).toHaveLength(1);
+		}
+		expect(requestedUrls.some((u) => u.includes("fxstreet.com/rss/news"))).toBe(false);
+	});
+
+	it("selects a single fresh calendar adapter and prunes stale fallback/ghost rows in D1", async () => {
+		expect(
+			selectPrimaryCalendarAdapter([
+				{ source_adapter: "fxsstatic", latest_updated_at: 1_000 },
+				{ source_adapter: "tradingview-calendar", latest_updated_at: 10_000_000 },
+			]),
+		).toBe("tradingview-calendar");
+		expect(
+			selectPrimaryCalendarAdapter([
+				{ source_adapter: "fxsstatic", latest_updated_at: 10_000_000 },
+				{ source_adapter: "tradingview-calendar", latest_updated_at: 10_000_000 },
+			]),
+		).toBe("fxsstatic");
+
+		await env.DB.batch([
+			env.DB.prepare(
+				`CREATE TABLE IF NOT EXISTS calendar_events (
+					id TEXT NOT NULL,
+					lang TEXT NOT NULL,
+					event_id TEXT NOT NULL,
+					name TEXT NOT NULL,
+					period TEXT NOT NULL DEFAULT '',
+					country_code TEXT NOT NULL,
+					country_name TEXT NOT NULL,
+					currency_code TEXT NOT NULL DEFAULT '',
+					date_utc TEXT NOT NULL,
+					timestamp INTEGER NOT NULL,
+					impact INTEGER NOT NULL DEFAULT 1,
+					event_type TEXT NOT NULL DEFAULT 'economic',
+					actual TEXT,
+					forecast TEXT,
+					previous TEXT,
+					actual_num REAL,
+					forecast_num REAL,
+					previous_num REAL,
+					unit TEXT NOT NULL DEFAULT '',
+					description TEXT,
+					source TEXT,
+					has_history INTEGER NOT NULL DEFAULT 1,
+					source_adapter TEXT NOT NULL DEFAULT 'fxsstatic',
+					revision_count INTEGER NOT NULL DEFAULT 0,
+					first_seen_at INTEGER NOT NULL,
+					updated_at INTEGER NOT NULL,
+					PRIMARY KEY (id, lang)
+				)`,
+			),
+			env.DB.prepare(
+				`CREATE TABLE IF NOT EXISTS calendar_revisions (
+					revision_id INTEGER PRIMARY KEY AUTOINCREMENT,
+					event_date_id TEXT NOT NULL,
+					event_id TEXT NOT NULL,
+					lang TEXT NOT NULL,
+					event_name TEXT NOT NULL,
+					country_code TEXT NOT NULL,
+					field_name TEXT NOT NULL,
+					old_value TEXT,
+					new_value TEXT,
+					detected_at INTEGER NOT NULL
+				)`,
+			),
+		]);
+
+		const window = {
+			fromUtc: "2026-12-17T00:00:00Z",
+			toUtc: "2026-12-17T23:59:59Z",
+		};
+		const eventTs = Date.parse("2026-12-17T00:30:00Z");
+
+		// 1. Seed stale fxsstatic rows (including a ghost row that will later disappear)
+		await upsertCalendarEventsWithRevisions(
+			env.DB,
+			"zh-CN",
+			"fxsstatic",
+			[
+				{
+					id: "fxs-au-jobs",
+					eventId: "ev-au-jobs",
+					name: "澳大利亚就业人数变化（季调后）",
+					period: "11月",
+					countryCode: "AU",
+					countryName: "澳大利亚",
+					currencyCode: "AUD",
+					dateUtc: "2026-12-17T00:30:00Z",
+					timestamp: eventTs,
+					impact: 3,
+					eventType: "economic",
+					actual: null,
+					forecast: null,
+					previous: "-43.5K",
+					actualNum: null,
+					forecastNum: null,
+					previousNum: -43.5,
+					unit: "K",
+					description: null,
+					source: null,
+					hasHistory: true,
+				},
+				{
+					id: "fxs-ghost",
+					eventId: "ev-ghost",
+					name: "已改期幽灵事件",
+					period: "11月",
+					countryCode: "RU",
+					countryName: "俄罗斯",
+					currencyCode: "RUB",
+					dateUtc: "2026-12-17T00:30:00Z",
+					timestamp: eventTs,
+					impact: 1,
+					eventType: "economic",
+					actual: null,
+					forecast: null,
+					previous: null,
+					actualNum: null,
+					forecastNum: null,
+					previousNum: null,
+					unit: "",
+					description: null,
+					source: null,
+					hasHistory: false,
+				},
+			],
+			{ ...window, nowMs: 1_000_000 },
+		);
+
+		// 2. Simulate outage fallback to tradingview-calendar 1 hour later
+		await upsertCalendarEventsWithRevisions(
+			env.DB,
+			"zh-CN",
+			"tradingview-calendar",
+			[
+				{
+					id: "tv-au-jobs",
+					eventId: "tv-au-jobs",
+					name: "Employment Change",
+					period: "Nov",
+					countryCode: "AU",
+					countryName: "澳大利亚",
+					currencyCode: "AUD",
+					dateUtc: "2026-12-17T00:30:00Z",
+					timestamp: eventTs,
+					impact: 3,
+					eventType: "economic",
+					actual: "17.9K",
+					forecast: "25K",
+					previous: "-43.5K",
+					actualNum: 17.9,
+					forecastNum: 25,
+					previousNum: -43.5,
+					unit: "K",
+					description: null,
+					source: null,
+					hasHistory: false,
+				},
+			],
+			{ ...window, nowMs: 5_000_000 },
+		);
+
+		// Query during outage returns ONLY the fresh fallback adapter, never mixing stale fxsstatic rows
+		const duringOutage = await queryCalendarFromD1(
+			env.DB,
+			window.fromUtc,
+			window.toUtc,
+			"zh-CN",
+		);
+		expect(duringOutage.adapter).toBe("tradingview-calendar");
+		expect(duringOutage.items.map((i) => i.id)).toEqual(["tv-au-jobs"]);
+
+		// 3. Primary fxsstatic recovers with actual/forecast values; fallback + ghost rows are pruned
+		const recovery = await upsertCalendarEventsWithRevisions(
+			env.DB,
+			"zh-CN",
+			"fxsstatic",
+			[
+				{
+					id: "fxs-au-jobs",
+					eventId: "ev-au-jobs",
+					name: "澳大利亚就业人数变化（季调后）",
+					period: "11月",
+					countryCode: "AU",
+					countryName: "澳大利亚",
+					currencyCode: "AUD",
+					dateUtc: "2026-12-17T00:30:00Z",
+					timestamp: eventTs,
+					impact: 3,
+					eventType: "economic",
+					actual: "17.9K",
+					forecast: "25K",
+					previous: "-43.5K",
+					actualNum: 17.9,
+					forecastNum: 25,
+					previousNum: -43.5,
+					unit: "K",
+					description: null,
+					source: null,
+					hasHistory: true,
+				},
+			],
+			{ ...window, nowMs: 6_000_000 },
+		);
+		expect(recovery.pruned).toBe(2);
+		expect(recovery.revisions).toBe(2);
+
+		const afterRecovery = await queryCalendarFromD1(
+			env.DB,
+			window.fromUtc,
+			window.toUtc,
+			"zh-CN",
+		);
+		expect(afterRecovery.adapter).toBe("fxsstatic");
+		expect(afterRecovery.items).toHaveLength(1);
+		expect(afterRecovery.items[0].id).toBe("fxs-au-jobs");
+		expect(afterRecovery.items[0].actual).toBe("17.9K");
+		expect(afterRecovery.items[0].forecast).toBe("25K");
+	});
+
+	it("evaluates Flagship flags safely with defaults, overrides, and error fallback", async () => {
+		const ctx = buildRequestFlagContext(
+			new Request("https://insights.vtstrade.com/api/v1/status", {
+				headers: { "X-Tenant-Id": "tenant-a", Authorization: "Bearer secret" },
+			}),
+			"/api/v1/status",
+			"zh-CN",
+		);
+		expect(ctx).toEqual({
+			targetingKey: "tenant-a",
+			tenantId: "tenant-a",
+			lang: "zh-CN",
+			path: "/api/v1/status",
+			service: "vts-insights-worker",
+		});
+
+		// Empty local Flagship binding returns safe defaults matching existing behavior
+		const localSnapshot = await evaluateFlagsSnapshot(env.FLAGS, env.AI_MODEL, ctx);
+		expect(localSnapshot[FLAG_KEYS.AI_ENRICHMENT_ENABLED].value).toBe(true);
+		expect(localSnapshot[FLAG_KEYS.CALENDAR_PRIMARY_FXSSTATIC].value).toBe(true);
+		expect(localSnapshot[FLAG_KEYS.DISABLED_NEWS_ADAPTERS].value).toEqual([]);
+
+		// Mock Flagship overrides & kill switches
+		const mockFlags: FlagshipLike = {
+			async getBooleanDetails(flagKey) {
+				if (flagKey === FLAG_KEYS.AI_ENRICHMENT_ENABLED) {
+					return { flagKey, value: false, variant: "off", reason: "DISABLED" };
+				}
+				if (flagKey === FLAG_KEYS.CALENDAR_PRIMARY_FXSSTATIC) {
+					return { flagKey, value: false, variant: "fallback", reason: "DISABLED" };
+				}
+				throw new Error("simulated flagship failure");
+			},
+			async getStringDetails(flagKey) {
+				return {
+					flagKey,
+					value: "@cf/meta/llama-3.1-8b-instruct-fast",
+					variant: "llama8b",
+					reason: "STATIC",
+				};
+			},
+			async getNumberDetails(flagKey) {
+				return { flagKey, value: 99, variant: "oversized", reason: "STATIC" };
+			},
+			async getObjectDetails<T extends object>(flagKey: string) {
+				return {
+					flagKey,
+					value: { adapters: ["FXSTREET-RSS", " wallstreetcn ", ""] } as unknown as T,
+					variant: "custom",
+					reason: "TARGETING_MATCH",
+				};
+			},
+		};
+
+		const resolved = await resolveIngestFlags(mockFlags, env.AI_MODEL, ctx);
+		expect(resolved.aiEnrichmentEnabled).toBe(false);
+		expect(resolved.aiEnrichmentModel).toBe("@cf/meta/llama-3.1-8b-instruct-fast");
+		expect(resolved.aiEnrichmentBatchSize).toBe(20);
+		expect(resolved.calendarPrimaryFxsstatic).toBe(false);
+		expect(resolved.fxstreetRssCronEnabled).toBe(true);
+		expect(Array.from(resolved.disabledNewsAdapters)).toEqual(["fxstreet-rss", "wallstreetcn"]);
+	});
+
+	it("skips fxsstatic immediately when calendar-primary-fxsstatic flag is disabled", async () => {
+		const requestedUrls: string[] = [];
+		vi.spyOn(globalThis, "fetch").mockImplementationOnce(async (input) => {
+			const url =
+				typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+			requestedUrls.push(url);
+			return new Response(
+				JSON.stringify({
+					status: "ok",
+					result: [
+						{
+							id: "tv-101",
+							title: "US CPI YoY",
+							country: "US",
+							date: "2026-12-17T13:30:00Z",
+							importance: 1,
+							actual: 2.7,
+							forecast: 2.6,
+							previous: 2.5,
+							unit: "%",
+							currency: "USD",
+						},
+					],
+				}),
+				{ status: 200, headers: { "Content-Type": "application/json" } },
+			);
+		});
+
+		const res = await aggregateCalendarEvents(
+			"2026-12-17T00:00:00Z",
+			"2026-12-17T23:59:59Z",
+			"zh-CN",
+			5000,
+			{ usePrimaryFxsstatic: false },
+		);
+		expect(res.adapter).toBe("tradingview-calendar");
+		expect(res.fallbackUsed).toBe(false);
+		expect(res.data).toHaveLength(1);
+		expect(requestedUrls).toHaveLength(1);
+		expect(requestedUrls[0]).toContain("economic-calendar.tradingview.com");
+	});
+
+	it("adapts Workers AI request payloads and output extraction across Flagship model families", () => {
+		const deepseekReq = buildAiEnrichmentRequest(
+			"@cf/deepseek-ai/deepseek-v4.1-flash-1214",
+			"sys",
+			[{ id: "1" }],
+		);
+		expect(deepseekReq.reasoning_effort).toBe("none");
+		expect(deepseekReq.chat_template_kwargs).toBeUndefined();
+
+		const glmReq = buildAiEnrichmentRequest("@cf/zai-org/glm-4.7-flash", "sys", [{ id: "1" }]);
+		expect(glmReq.chat_template_kwargs).toEqual({ enable_thinking: false });
+		expect(glmReq.reasoning_effort).toBeUndefined();
+
+		const gemmaReq = buildAiEnrichmentRequest("@cf/google/gemma-4-26b-a4b-it", "sys", [
+			{ id: "1" },
+		]);
+		expect(gemmaReq.chat_template_kwargs).toEqual({ enable_thinking: false });
+
+		const gptOssReq = buildAiEnrichmentRequest("@cf/openai/gpt-oss-120b", "sys", [{ id: "1" }]);
+		expect(gptOssReq.reasoning).toEqual({ effort: "low" });
+		expect(gptOssReq.max_output_tokens).toBe(1600);
+		expect(Array.isArray(gptOssReq.input)).toBe(true);
+		expect(gptOssReq.messages).toBeUndefined();
+
+		const llamaReq = buildAiEnrichmentRequest(
+			"@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+			"sys",
+			[{ id: "1" }],
+		);
+		expect(llamaReq.reasoning_effort).toBeUndefined();
+		expect(llamaReq.chat_template_kwargs).toBeUndefined();
+
+		const extractedResponsesApi = extractTextFromAiOutput({
+			object: "response",
+			output: [
+				{ type: "reasoning", content: [{ type: "reasoning_text", text: "internal" }] },
+				{
+					type: "message",
+					content: [
+						{
+							type: "output_text",
+							text: '[{"id":"1","sentiment":"bullish","score":0.8,"tagCodes":["XAUUSD"],"impactNote":"黄金上涨"}]',
+						},
+					],
+				},
+			],
+		});
+		expect(parseAiEnrichmentJson(extractedResponsesApi)).toHaveLength(1);
 	});
 });

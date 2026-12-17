@@ -43,6 +43,23 @@ npx cf auth login
 pnpm run deploy
 ```
 
+## Feature Flags (Cloudflare Flagship)
+
+Bound via `env.FLAGS` (`cloudflare.config.ts`, app `vts-insights-worker`, ID `511ec62f-07eb-49a4-bee9-590bd3eb9a67`).
+
+- `ai-enrichment-enabled` (boolean kill switch): toggle Workers AI news enrichment without redeploying
+- `ai-enrichment-model` (string): switch Workers AI model dynamically
+- `ai-enrichment-batch-size` (number, 1–20): control per-locale AI batch size per Cron run
+- `calendar-primary-fxsstatic` (boolean kill switch): route calendar directly to fallback adapters when disabled
+- `fxstreet-rss-cron-enabled` (boolean kill switch): mute FXStreet RSS during Cron runs
+- `disabled-news-adapters` (object `{ "adapters": string[] }`): circuit-breaker list of news adapters to skip
+
+Inspect live evaluated values via `GET /api/v1/status` (`data.flags`). Seed local dev flags into `.cloudflare/state`:
+
+```bash
+npx wrangler flagship flags pull 511ec62f-07eb-49a4-bee9-590bd3eb9a67 --persist-to .cloudflare/state
+```
+
 Configure `trade-market` (default `base-url` is already `https://insights.vtstrade.com`):
 
 ```bash

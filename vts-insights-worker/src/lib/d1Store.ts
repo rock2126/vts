@@ -358,15 +358,51 @@ export async function applyAiEnrichmentsToD1(
 	return results.reduce((acc, r) => acc + (r.meta?.changes ?? 0), 0);
 }
 
+const PRIMARY_CALENDAR_ADAPTER = "fxsstatic";
+const ADAPTER_FRESHNESS_TOLERANCE_MS = 10 * 60 * 1000;
+
+export function selectPrimaryCalendarAdapter(
+	stats: ReadonlyArray<{ source_adapter: string; latest_updated_at: number }>,
+	freshnessToleranceMs = ADAPTER_FRESHNESS_TOLERANCE_MS,
+): string | null {
+	if (stats.length === 0) return null;
+	let overallMax = 0;
+	let primaryMax: number | null = null;
+	for (const row of stats) {
+		const ts = Number(row.latest_updated_at ?? 0);
+		if (ts > overallMax) overallMax = ts;
+		if (row.source_adapter === PRIMARY_CALENDAR_ADAPTER) {
+			primaryMax = primaryMax === null ? ts : Math.max(primaryMax, ts);
+		}
+	}
+	if (primaryMax !== null && overallMax - primaryMax <= freshnessToleranceMs) {
+		return PRIMARY_CALENDAR_ADAPTER;
+	}
+	let best = stats[0];
+	for (let i = 1; i < stats.length; i += 1) {
+		const candidate = stats[i];
+		const bestTs = Number(best.latest_updated_at ?? 0);
+		const candidateTs = Number(candidate.latest_updated_at ?? 0);
+		if (
+			candidateTs > bestTs ||
+			(candidateTs === bestTs && candidate.source_adapter === PRIMARY_CALENDAR_ADAPTER)
+		) {
+			best = candidate;
+		}
+	}
+	return best.source_adapter;
+}
+
 export async function upsertCalendarEventsWithRevisions(
 	db: D1Database,
 	lang: string,
 	adapter: string,
 	events: CalendarEventItem[],
-): Promise<{ upserted: number; revisions: number }> {
-	if (events.length === 0) return { upserted: 0, revisions: 0 };
+	options?: { fromUtc?: string; toUtc?: string; nowMs?: number },
+): Promise<{ upserted: number; revisions: number; pruned: number }> {
+	if (events.length === 0) return { upserted: 0, revisions: 0, pruned: 0 };
 	const langKey = normalizeLangKey(lang);
-	const now = Date.now();
+	const now = options?.nowMs ?? Date.now();
 
 	// Load existing rows in this time span to detect real actual/forecast/previous revisions
 	let minTs = Number.POSITIVE_INFINITY;
@@ -519,7 +555,32 @@ export async function upsertCalendarEventsWithRevisions(
 		await db.batch(allStmts.slice(i, i + 80));
 	}
 
-	return { upserted: events.length, revisions: revisionStmts.length };
+	let pruned = 0;
+	const windowFromMs = options?.fromUtc ? Date.parse(options.fromUtc) : Number.NaN;
+	const windowToMs = options?.toUtc ? Date.parse(options.toUtc) : Number.NaN;
+	if (Number.isFinite(windowFromMs) && Number.isFinite(windowToMs) && windowFromMs < windowToMs) {
+		const pruneResult =
+			adapter === PRIMARY_CALENDAR_ADAPTER
+				? await db
+						.prepare(
+							`DELETE FROM calendar_events
+							 WHERE lang = ? AND timestamp >= ? AND timestamp <= ?
+							   AND (source_adapter != ? OR updated_at < ?)`,
+						)
+						.bind(langKey, windowFromMs, windowToMs, adapter, now)
+						.run()
+				: await db
+						.prepare(
+							`DELETE FROM calendar_events
+							 WHERE lang = ? AND source_adapter = ? AND timestamp >= ? AND timestamp <= ?
+							   AND updated_at < ?`,
+						)
+						.bind(langKey, adapter, windowFromMs, windowToMs, now)
+						.run();
+		pruned = pruneResult.meta?.changes ?? 0;
+	}
+
+	return { upserted: events.length, revisions: revisionStmts.length, pruned };
 }
 
 export async function queryCalendarFromD1(
@@ -527,21 +588,37 @@ export async function queryCalendarFromD1(
 	fromUtc: string,
 	toUtc: string,
 	lang: string,
-): Promise<{ items: CalendarEventItem[]; latestUpdatedAt: number }> {
+): Promise<{ items: CalendarEventItem[]; latestUpdatedAt: number; adapter: string | null }> {
 	const langKey = normalizeLangKey(lang);
 	const fromMs = Date.parse(fromUtc);
 	const toMs = Date.parse(toUtc);
 	if (!Number.isFinite(fromMs) || !Number.isFinite(toMs)) {
-		return { items: [], latestUpdatedAt: 0 };
+		return { items: [], latestUpdatedAt: 0, adapter: null };
 	}
+
+	const { results: adapterStats } = await db
+		.prepare(
+			`SELECT source_adapter, MAX(updated_at) AS latest_updated_at
+			 FROM calendar_events
+			 WHERE lang = ? AND timestamp >= ? AND timestamp <= ?
+			 GROUP BY source_adapter`,
+		)
+		.bind(langKey, fromMs, toMs)
+		.all<{ source_adapter: string; latest_updated_at: number }>();
+
+	const selectedAdapter = selectPrimaryCalendarAdapter(adapterStats ?? []);
+	if (!selectedAdapter) {
+		return { items: [], latestUpdatedAt: 0, adapter: null };
+	}
+
 	const { results } = await db
 		.prepare(
 			`SELECT * FROM calendar_events
-			 WHERE lang = ? AND timestamp >= ? AND timestamp <= ?
+			 WHERE lang = ? AND source_adapter = ? AND timestamp >= ? AND timestamp <= ?
 			 ORDER BY timestamp ASC
 			 LIMIT 500`,
 		)
-		.bind(langKey, fromMs, toMs)
+		.bind(langKey, selectedAdapter, fromMs, toMs)
 		.all<CalendarRow>();
 
 	let latestUpdatedAt = 0;
@@ -549,7 +626,7 @@ export async function queryCalendarFromD1(
 		if (row.updated_at > latestUpdatedAt) latestUpdatedAt = row.updated_at;
 		return rowToCalendarEvent(row);
 	});
-	return { items, latestUpdatedAt };
+	return { items, latestUpdatedAt, adapter: selectedAdapter };
 }
 
 export async function queryCalendarRevisionsFromD1(

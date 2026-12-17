@@ -26,6 +26,9 @@ export default defineConfig({
 				name: "vts-insights-db",
 			}),
 			AI: bindings.ai(),
+			FLAGS: bindings.flagship({
+				id: "511ec62f-07eb-49a4-bee9-590bd3eb9a67",
+			}),
 			AI_MODEL: bindings.text("@cf/meta/llama-3.3-70b-instruct-fp8-fast"),
 			CACHE_TTL_CALENDAR_SECONDS: bindings.text("60"),
 			CACHE_TTL_CALENDAR_DETAIL_SECONDS: bindings.text("300"),

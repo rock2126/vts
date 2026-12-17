@@ -144,20 +144,17 @@ function isChineseLang(lang: string): boolean {
 	return lang.toLowerCase().startsWith("zh");
 }
 
-function mapFxsCulture(lang: string): { culture: string; origin: string } {
+export function mapFxsCulture(lang: string): { culture: string; origin: string } {
 	const lower = lang.trim().toLowerCase();
-	if (lower.startsWith("zh-tw") || lower.startsWith("zh-hk") || lower.startsWith("zh-hant")) {
-		return { culture: "zh-tw", origin: "https://www.fxstreet.hk" };
-	}
-	if (lower.startsWith("zh")) {
-		return { culture: "zh-cn", origin: "https://www.fxstreet.cn" };
-	}
-	if (lower.startsWith("ja")) return { culture: "ja", origin: "https://www.fxstreet.jp" };
-	if (lower.startsWith("es")) return { culture: "es", origin: "https://www.fxstreet.es" };
-	if (lower.startsWith("de")) return { culture: "de", origin: "https://www.fxstreet.de" };
-	if (lower.startsWith("fr")) return { culture: "fr", origin: "https://www.fxstreet.fr" };
-	if (lower.startsWith("vi")) return { culture: "vi", origin: "https://www.fxstreet.vn" };
-	return { culture: "en", origin: "https://www.fxstreet.com" };
+	const origin = "https://www.fxstreet.com";
+	// calendar-api.fxsstatic.com rejects Origin https://www.fxstreet.cn and culture zh-tw/zh-hk with HTTP 403.
+	if (lower.startsWith("zh")) return { culture: "zh-cn", origin };
+	if (lower.startsWith("ja")) return { culture: "ja", origin };
+	if (lower.startsWith("es")) return { culture: "es", origin };
+	if (lower.startsWith("de")) return { culture: "de", origin };
+	if (lower.startsWith("fr")) return { culture: "fr", origin };
+	if (lower.startsWith("vi")) return { culture: "vi", origin };
+	return { culture: "en", origin };
 }
 
 function normalizeCountryCode(raw: string | undefined | null): string {
@@ -418,32 +415,53 @@ export async function aggregateCalendarEvents(
 	toUtc: string,
 	lang: string,
 	timeoutMs: number,
+	options?: { usePrimaryFxsstatic?: boolean },
 ): Promise<AdapterResult<CalendarEventItem[]>> {
-	try {
-		const data = await fetchFromFxsStatic(fromUtc, toUtc, lang, timeoutMs);
-		return {
-			adapter: "fxsstatic",
-			fallbackUsed: false,
-			data,
-			sources: [{ adapter: "fxsstatic", tier: "market", count: data.length, ok: true }],
-		};
-	} catch (err) {
-		logError("calendar_primary_failed", {
-			adapter: "fxsstatic",
-			error: err instanceof Error ? err.message : String(err),
-		});
+	const usePrimaryFxsstatic = options?.usePrimaryFxsstatic ?? true;
+
+	if (usePrimaryFxsstatic) {
+		try {
+			const data = await fetchFromFxsStatic(fromUtc, toUtc, lang, timeoutMs);
+			return {
+				adapter: "fxsstatic",
+				fallbackUsed: false,
+				data,
+				sources: [{ adapter: "fxsstatic", tier: "market", count: data.length, ok: true }],
+			};
+		} catch (err) {
+			logError("calendar_primary_failed", {
+				adapter: "fxsstatic",
+				error: err instanceof Error ? err.message : String(err),
+			});
+		}
 	}
 
 	try {
 		const tvData = await fetchFromTradingViewCalendar(fromUtc, toUtc, lang, timeoutMs);
+		const sources: NonNullable<AdapterResult<CalendarEventItem[]>["sources"]> =
+			usePrimaryFxsstatic
+				? [
+						{ adapter: "fxsstatic", tier: "market", count: 0, ok: false },
+						{
+							adapter: "tradingview-calendar",
+							tier: "market",
+							count: tvData.length,
+							ok: true,
+						},
+					]
+				: [
+						{
+							adapter: "tradingview-calendar",
+							tier: "market",
+							count: tvData.length,
+							ok: true,
+						},
+					];
 		return {
 			adapter: "tradingview-calendar",
-			fallbackUsed: true,
+			fallbackUsed: usePrimaryFxsstatic,
 			data: tvData,
-			sources: [
-				{ adapter: "fxsstatic", tier: "market", count: 0, ok: false },
-				{ adapter: "tradingview-calendar", tier: "market", count: tvData.length, ok: true },
-			],
+			sources,
 		};
 	} catch (err) {
 		logError("calendar_secondary_failed", {
@@ -453,15 +471,22 @@ export async function aggregateCalendarEvents(
 	}
 
 	const ffData = await fetchFromForexFactory(fromUtc, toUtc, lang, timeoutMs);
+	const ffSources: NonNullable<AdapterResult<CalendarEventItem[]>["sources"]> =
+		usePrimaryFxsstatic
+			? [
+					{ adapter: "fxsstatic", tier: "market", count: 0, ok: false },
+					{ adapter: "tradingview-calendar", tier: "market", count: 0, ok: false },
+					{ adapter: "forexfactory", tier: "market", count: ffData.length, ok: true },
+				]
+			: [
+					{ adapter: "tradingview-calendar", tier: "market", count: 0, ok: false },
+					{ adapter: "forexfactory", tier: "market", count: ffData.length, ok: true },
+				];
 	return {
 		adapter: "forexfactory",
 		fallbackUsed: true,
 		data: ffData,
-		sources: [
-			{ adapter: "fxsstatic", tier: "market", count: 0, ok: false },
-			{ adapter: "tradingview-calendar", tier: "market", count: 0, ok: false },
-			{ adapter: "forexfactory", tier: "market", count: ffData.length, ok: true },
-		],
+		sources: ffSources,
 	};
 }
 

@@ -1,8 +1,20 @@
 import { env } from "cloudflare:workers";
 import { aggregateCalendarDetail, aggregateCalendarEvents } from "./adapters/calendar.ts";
-import { aggregateNewsDetail, aggregateNewsList, OFFICIAL_FEEDS } from "./adapters/news.ts";
+import {
+	aggregateNewsDetail,
+	aggregateNewsList,
+	OFFICIAL_FEEDS,
+	prefetchOfficialFeeds,
+} from "./adapters/news.ts";
 import { aggregateTradingSignals } from "./adapters/signals.ts";
 import { enrichNewsBatchWithWorkersAi } from "./lib/aiEnricher.ts";
+import {
+	buildRequestFlagContext,
+	evaluateFlagsSnapshot,
+	resolveCalendarPrimaryFlag,
+	resolveDisabledNewsAdaptersFlag,
+	resolveIngestFlags,
+} from "./lib/flags.ts";
 import {
 	applyAiEnrichmentsToD1,
 	getD1StatusSummary,
@@ -45,6 +57,15 @@ function cronCalendarWindow(): { fromUtc: string; toUtc: string } {
 	return { fromUtc: start.toISOString(), toUtc: end.toISOString() };
 }
 
+export function shouldFetchFxstreetRss(
+	triggerType: "cron" | "on_demand",
+	nowMs = Date.now(),
+): boolean {
+	if (triggerType !== "cron") return true;
+	// Poll FXStreet RSS every 15 minutes during Cron to avoid HTTP 429 rate limiting.
+	return new Date(nowMs).getUTCMinutes() % 15 < 5;
+}
+
 async function runScheduledIngest(triggerType: "cron" | "on_demand"): Promise<{
 	newsInserted: number;
 	aiEnriched: number;
@@ -63,11 +84,38 @@ async function runScheduledIngest(triggerType: "cron" | "on_demand"): Promise<{
 	let calendarRevisions = 0;
 	let failures = 0;
 
+	// Evaluate Flagship feature flags once per ingest run (safe defaults preserve existing behavior).
+	const ingestFlags = await resolveIngestFlags(env.FLAGS, env.AI_MODEL, {
+		targetingKey: `ingest:${triggerType}`,
+		triggerType,
+		service: "vts-insights-worker",
+	});
+
+	// Fetch official central-bank RSS feeds once per ingest cycle and reuse across zh-CN and en-US.
+	const prefetchedOfficialFeeds = prefetchOfficialFeeds(timeoutMs);
+	const zhExcludeAdapters =
+		ingestFlags.disabledNewsAdapters.size > 0 ? ingestFlags.disabledNewsAdapters : undefined;
+	const enExcludeSet = new Set<string>(ingestFlags.disabledNewsAdapters);
+	if (!ingestFlags.fxstreetRssCronEnabled || !shouldFetchFxstreetRss(triggerType, startedAt)) {
+		enExcludeSet.add("fxstreet-rss");
+	}
+	const enExcludeAdapters = enExcludeSet.size > 0 ? enExcludeSet : undefined;
+
 	const [newsZh, newsEn, calZh, calEn] = await Promise.allSettled([
-		aggregateNewsList("zh-CN", timeoutMs),
-		aggregateNewsList("en-US", timeoutMs),
-		aggregateCalendarEvents(calWindow.fromUtc, calWindow.toUtc, "zh-CN", timeoutMs),
-		aggregateCalendarEvents(calWindow.fromUtc, calWindow.toUtc, "en-US", timeoutMs),
+		aggregateNewsList("zh-CN", timeoutMs, undefined, {
+			prefetchedOfficialFeeds,
+			excludeAdapters: zhExcludeAdapters,
+		}),
+		aggregateNewsList("en-US", timeoutMs, undefined, {
+			prefetchedOfficialFeeds,
+			excludeAdapters: enExcludeAdapters,
+		}),
+		aggregateCalendarEvents(calWindow.fromUtc, calWindow.toUtc, "zh-CN", timeoutMs, {
+			usePrimaryFxsstatic: ingestFlags.calendarPrimaryFxsstatic,
+		}),
+		aggregateCalendarEvents(calWindow.fromUtc, calWindow.toUtc, "en-US", timeoutMs, {
+			usePrimaryFxsstatic: ingestFlags.calendarPrimaryFxsstatic,
+		}),
 	]);
 
 	if (newsZh.status === "fulfilled") {
@@ -94,6 +142,7 @@ async function runScheduledIngest(triggerType: "cron" | "on_demand"): Promise<{
 			"zh-CN",
 			calZh.value.adapter,
 			calZh.value.data,
+			calWindow,
 		);
 		calendarUpserted += res.upserted;
 		calendarRevisions += res.revisions;
@@ -108,6 +157,7 @@ async function runScheduledIngest(triggerType: "cron" | "on_demand"): Promise<{
 			"en-US",
 			calEn.value.adapter,
 			calEn.value.data,
+			calWindow,
 		);
 		calendarUpserted += res.upserted;
 		calendarRevisions += res.revisions;
@@ -116,25 +166,35 @@ async function runScheduledIngest(triggerType: "cron" | "on_demand"): Promise<{
 		logError("cron_cal_en_failed", { error: String(calEn.reason) });
 	}
 
-	// Enrich newest un-enriched zh-CN & en-US articles via Cloudflare Workers AI (non-blocking best-effort)
-	const aiModel = env.AI_MODEL?.trim() || "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
-	for (const targetLang of ["zh-CN", "en-US"]) {
-		try {
-			const pending = await selectUnenrichedNewsFromD1(env.DB, targetLang, 10);
-			if (pending.length > 0) {
-				const enriched = await enrichNewsBatchWithWorkersAi(
-					env.AI,
-					aiModel,
-					pending,
+	// Enrich newest un-enriched zh-CN & en-US articles via Cloudflare Workers AI (gated by Flagship)
+	if (ingestFlags.aiEnrichmentEnabled) {
+		for (const targetLang of ["zh-CN", "en-US"]) {
+			try {
+				const pending = await selectUnenrichedNewsFromD1(
+					env.DB,
 					targetLang,
+					ingestFlags.aiEnrichmentBatchSize,
 				);
-				if (enriched.length > 0) {
-					const byId = new Map(pending.map((item) => [item.id, item]));
-					aiEnriched += await applyAiEnrichmentsToD1(env.DB, enriched, byId, targetLang);
+				if (pending.length > 0) {
+					const enriched = await enrichNewsBatchWithWorkersAi(
+						env.AI,
+						ingestFlags.aiEnrichmentModel,
+						pending,
+						targetLang,
+					);
+					if (enriched.length > 0) {
+						const byId = new Map(pending.map((item) => [item.id, item]));
+						aiEnriched += await applyAiEnrichmentsToD1(
+							env.DB,
+							enriched,
+							byId,
+							targetLang,
+						);
+					}
 				}
+			} catch (err) {
+				logError("cron_ai_enrichment_failed", { lang: targetLang, error: String(err) });
 			}
-		} catch (err) {
-			logError("cron_ai_enrichment_failed", { lang: targetLang, error: String(err) });
 		}
 	}
 
@@ -158,6 +218,14 @@ async function runScheduledIngest(triggerType: "cron" | "on_demand"): Promise<{
 		calendarRevisions,
 		durationMs,
 		failures,
+		flags: {
+			aiEnrichmentEnabled: ingestFlags.aiEnrichmentEnabled,
+			aiEnrichmentModel: ingestFlags.aiEnrichmentModel,
+			aiEnrichmentBatchSize: ingestFlags.aiEnrichmentBatchSize,
+			calendarPrimaryFxsstatic: ingestFlags.calendarPrimaryFxsstatic,
+			fxstreetRssCronEnabled: ingestFlags.fxstreetRssCronEnabled,
+			disabledNewsAdapters: Array.from(ingestFlags.disabledNewsAdapters),
+		},
 	});
 
 	return {
@@ -306,14 +374,18 @@ export default {
 
 		const timeoutMs = parsePositiveInt(env.UPSTREAM_TIMEOUT_MS, 12000, 2000, 28000);
 		const lang = url.searchParams.get("lang")?.trim() || "zh-CN";
+		const flagContext = buildRequestFlagContext(request, pathname, lang);
 		logInfo("incoming_request", { requestId, path: pathname, lang });
 
 		try {
-			// 0. D1 ingestion status & storage metrics
+			// 0. D1 ingestion status, storage metrics, and live Flagship feature flag states
 			if (pathname === "/api/v1/status") {
-				const summary = await getD1StatusSummary(env.DB);
+				const [summary, flags] = await Promise.all([
+					getD1StatusSummary(env.DB),
+					evaluateFlagsSnapshot(env.FLAGS, env.AI_MODEL, flagContext),
+				]);
 				return jsonSuccess(
-					summary,
+					{ ...summary, flags },
 					{
 						selectedAdapter: "d1-status",
 						fallbackUsed: false,
@@ -352,14 +424,18 @@ export default {
 							logError("d1_calendar_read_failed", { error: String(err) });
 						}
 					}
-					const live = await aggregateCalendarEvents(fromUtc, toUtc, lang, timeoutMs);
+					const usePrimaryFxsstatic = await resolveCalendarPrimaryFlag(
+						env.FLAGS,
+						flagContext,
+					);
+					const live = await aggregateCalendarEvents(fromUtc, toUtc, lang, timeoutMs, {
+						usePrimaryFxsstatic,
+					});
 					ctx.waitUntil(
-						upsertCalendarEventsWithRevisions(
-							env.DB,
-							lang,
-							live.adapter,
-							live.data,
-						).catch((err) =>
+						upsertCalendarEventsWithRevisions(env.DB, lang, live.adapter, live.data, {
+							fromUtc,
+							toUtc,
+						}).catch((err) =>
 							logError("d1_calendar_write_failed", { error: String(err) }),
 						),
 					);
@@ -451,7 +527,13 @@ export default {
 						}
 					}
 
-					const live = await aggregateNewsList(lang, timeoutMs, liveTier);
+					const disabledAdapters = await resolveDisabledNewsAdaptersFlag(
+						env.FLAGS,
+						flagContext,
+					);
+					const live = await aggregateNewsList(lang, timeoutMs, liveTier, {
+						excludeAdapters: disabledAdapters.size > 0 ? disabledAdapters : undefined,
+					});
 					ctx.waitUntil(
 						upsertNewsArticles(env.DB, lang, live.data).catch((err) =>
 							logError("d1_news_write_failed", { error: String(err) }),

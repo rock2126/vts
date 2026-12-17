@@ -19,7 +19,7 @@ interface RawAiItem {
 	summary?: string;
 }
 
-function extractTextFromAiOutput(output: unknown): string {
+export function extractTextFromAiOutput(output: unknown): string {
 	if (typeof output === "string") return output;
 	if (output && typeof output === "object") {
 		const record = output as Record<string, unknown>;
@@ -27,6 +27,24 @@ function extractTextFromAiOutput(output: unknown): string {
 		if (Array.isArray(record.choices) && record.choices.length > 0) {
 			const first = record.choices[0] as { message?: { content?: string } };
 			if (typeof first?.message?.content === "string") return first.message.content;
+		}
+		// OpenAI Responses API shape (used by @cf/openai/gpt-oss-120b and gpt-oss-20b)
+		if (Array.isArray(record.output)) {
+			const parts: string[] = [];
+			for (const entry of record.output) {
+				if (!entry || typeof entry !== "object") continue;
+				const item = entry as {
+					type?: string;
+					content?: Array<{ type?: string; text?: string }>;
+				};
+				if (item.type !== "message" || !Array.isArray(item.content)) continue;
+				for (const part of item.content) {
+					if (typeof part?.text === "string") {
+						parts.push(part.text);
+					}
+				}
+			}
+			if (parts.length > 0) return parts.join("\n");
 		}
 	}
 	return "";
@@ -75,6 +93,46 @@ export function parseAiEnrichmentJson(rawText: string): AiNewsEnrichment[] {
 	return results;
 }
 
+export function buildAiEnrichmentRequest(
+	model: string,
+	systemPrompt: string,
+	compactInput: unknown[],
+): Record<string, unknown> {
+	const lower = model.trim().toLowerCase();
+	const messages = [
+		{ role: "system", content: systemPrompt },
+		{ role: "user", content: JSON.stringify(compactInput) },
+	];
+
+	// OpenAI gpt-oss models use the Responses API schema (`input` + `reasoning.effort`).
+	if (lower.includes("gpt-oss")) {
+		return {
+			input: messages,
+			reasoning: { effort: "low" },
+			max_output_tokens: 1600,
+		};
+	}
+
+	const payload: Record<string, unknown> = {
+		messages,
+		max_tokens: 1200,
+		temperature: 0.1,
+	};
+	// DeepSeek V4.1 Flash defaults to reasoning_effort="high", which exhausts max_tokens on thinking.
+	if (lower.includes("deepseek")) {
+		payload.reasoning_effort = "none";
+	} else if (
+		lower.includes("glm-4.7") ||
+		lower.includes("glm-5") ||
+		lower.includes("gemma-4") ||
+		lower.includes("qwen3")
+	) {
+		// GLM 4.7/5, Gemma 4, and Qwen 3 disable thinking via chat_template_kwargs.
+		payload.chat_template_kwargs = { enable_thinking: false };
+	}
+	return payload;
+}
+
 export async function enrichNewsBatchWithWorkersAi(
 	ai: Ai,
 	model: string,
@@ -98,14 +156,10 @@ export async function enrichNewsBatchWithWorkersAi(
 		`"impactNote":"<one concise ${zh ? "Simplified Chinese" : "English"} sentence explaining market impact, <= 45 chars>"}.`;
 
 	try {
-		const rawOutput = await ai.run(model as Parameters<Ai["run"]>[0], {
-			messages: [
-				{ role: "system", content: systemPrompt },
-				{ role: "user", content: JSON.stringify(compactInput) },
-			],
-			max_tokens: 1200,
-			temperature: 0.1,
-		});
+		const rawOutput = await ai.run(
+			model as Parameters<Ai["run"]>[0],
+			buildAiEnrichmentRequest(model, systemPrompt, compactInput),
+		);
 		const text = extractTextFromAiOutput(rawOutput);
 		return parseAiEnrichmentJson(text);
 	} catch (err) {

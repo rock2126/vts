@@ -352,7 +352,7 @@ async function fetchFromWallstreetCn(lang: string, timeoutMs: number): Promise<N
 		"https://api-one-wscn.awtmt.com/apiv1/content/articles?limit=20",
 		{
 			headers: { Origin: "https://wallstreetcn.com", Referer: "https://wallstreetcn.com/" },
-			timeoutMs: Math.min(timeoutMs, 6000),
+			timeoutMs,
 		},
 	);
 	const items = payload.data?.items ?? [];
@@ -401,7 +401,7 @@ async function fetchFromWallstreetCnLives(
 		"https://api-one-wscn.awtmt.com/apiv1/content/lives?channel=global-channel&limit=20",
 		{
 			headers: { Origin: "https://wallstreetcn.com", Referer: "https://wallstreetcn.com/" },
-			timeoutMs: Math.min(timeoutMs, 6000),
+			timeoutMs,
 		},
 	);
 	const items = payload.data?.items ?? [];
@@ -499,21 +499,19 @@ function extractXmlAttr(block: string, tagName: string, attrName: string): strin
 	return match ? match[1].trim() : null;
 }
 
-async function fetchFromRssSpec(
-	spec: RssFeedSpec,
-	lang: string,
-	timeoutMs: number,
-): Promise<NewsArticleItem[]> {
-	const headers: Record<string, string> = {
-		Accept: "application/rss+xml, application/rdf+xml, application/xml, text/xml",
-	};
-	if (spec.userAgent) {
-		headers["User-Agent"] = spec.userAgent;
-	}
-	const xml = await fetchBoundedText(spec.url, {
-		headers,
-		timeoutMs: Math.min(timeoutMs, 6500),
-	});
+export interface PrefetchedRssFeed {
+	spec: RssFeedSpec;
+	ok: boolean;
+	xml?: string;
+	error?: string;
+}
+
+export interface AggregateNewsOptions {
+	excludeAdapters?: ReadonlySet<string>;
+	prefetchedOfficialFeeds?: Promise<PrefetchedRssFeed[]> | readonly PrefetchedRssFeed[];
+}
+
+function parseRssSpecItems(spec: RssFeedSpec, xml: string, lang: string): NewsArticleItem[] {
 	// Supports both RSS 2.0 <item> and RDF/RSS 1.0 <item rdf:about="...">
 	const itemMatches = xml.match(/<item[\s>][\s\S]*?<\/item>/gi) ?? [];
 	if (itemMatches.length === 0) throw new Error(`${spec.adapter} RSS returned no items`);
@@ -564,12 +562,53 @@ async function fetchFromRssSpec(
 	});
 }
 
+async function fetchRssXml(spec: RssFeedSpec, timeoutMs: number): Promise<string> {
+	const headers: Record<string, string> = {
+		Accept: "application/rss+xml, application/rdf+xml, application/xml, text/xml",
+	};
+	if (spec.userAgent) {
+		headers["User-Agent"] = spec.userAgent;
+	}
+	return await fetchBoundedText(spec.url, {
+		headers,
+		timeoutMs: Math.min(timeoutMs, 10000),
+	});
+}
+
+async function fetchFromRssSpec(
+	spec: RssFeedSpec,
+	lang: string,
+	timeoutMs: number,
+): Promise<NewsArticleItem[]> {
+	const xml = await fetchRssXml(spec, timeoutMs);
+	return parseRssSpecItems(spec, xml, lang);
+}
+
+export async function prefetchOfficialFeeds(timeoutMs: number): Promise<PrefetchedRssFeed[]> {
+	const settled = await Promise.allSettled(
+		OFFICIAL_FEEDS.map((spec) => fetchRssXml(spec, timeoutMs)),
+	);
+	return OFFICIAL_FEEDS.map((spec, idx) => {
+		const outcome = settled[idx];
+		if (outcome.status === "fulfilled") {
+			return { spec, ok: true, xml: outcome.value };
+		}
+		const error =
+			outcome.reason instanceof Error ? outcome.reason.message : String(outcome.reason);
+		logError("news_source_failed", { adapter: spec.adapter, error });
+		return { spec, ok: false, error };
+	});
+}
+
 export async function aggregateNewsList(
 	lang: string,
 	timeoutMs: number,
 	tier?: SourceTier,
+	options?: AggregateNewsOptions,
 ): Promise<AdapterResult<NewsArticleItem[]>> {
 	const zh = isChineseLang(lang);
+	const excluded = options?.excludeAdapters;
+	const hasPrefetchedOfficial = Boolean(options?.prefetchedOfficialFeeds);
 	const tasks: Array<{
 		adapter: string;
 		tier: SourceTier;
@@ -577,60 +616,54 @@ export async function aggregateNewsList(
 		promise: Promise<NewsArticleItem[]>;
 	}> = [];
 
+	const addTask = (
+		adapter: string,
+		taskTier: SourceTier,
+		trustRank: number,
+		run: () => Promise<NewsArticleItem[]>,
+	): void => {
+		if (excluded?.has(adapter)) return;
+		tasks.push({ adapter, tier: taskTier, trustRank, promise: run() });
+	};
+
 	if (zh) {
 		if (!tier || tier === "wire") {
-			tasks.push(
-				{
-					adapter: "wallstreetcn",
-					tier: "wire",
-					trustRank: 92,
-					promise: fetchFromWallstreetCn(lang, timeoutMs),
-				},
-				{
-					adapter: "wallstreetcn-lives",
-					tier: "wire",
-					trustRank: 88,
-					promise: fetchFromWallstreetCnLives(lang, timeoutMs),
-				},
-				{
-					adapter: "tradingview-news",
-					tier: "wire",
-					trustRank: 90,
-					promise: fetchFromTradingViewNews(lang, timeoutMs),
-				},
+			addTask("wallstreetcn", "wire", 92, () => fetchFromWallstreetCn(lang, timeoutMs));
+			addTask("wallstreetcn-lives", "wire", 88, () =>
+				fetchFromWallstreetCnLives(lang, timeoutMs),
+			);
+			addTask("tradingview-news", "wire", 90, () =>
+				fetchFromTradingViewNews(lang, timeoutMs),
 			);
 		}
-		if (!tier || tier === "official") {
+		if ((!tier || tier === "official") && !hasPrefetchedOfficial) {
 			for (const spec of OFFICIAL_FEEDS) {
-				tasks.push({
-					adapter: spec.adapter,
-					tier: spec.tier,
-					trustRank: spec.trustRank,
-					promise: fetchFromRssSpec(spec, lang, timeoutMs),
-				});
+				addTask(spec.adapter, spec.tier, spec.trustRank, () =>
+					fetchFromRssSpec(spec, lang, timeoutMs),
+				);
 			}
 		}
 	} else {
 		if (!tier || tier === "wire") {
-			tasks.push({
-				adapter: "tradingview-news",
-				tier: "wire",
-				trustRank: 90,
-				promise: fetchFromTradingViewNews(lang, timeoutMs),
-			});
+			addTask("tradingview-news", "wire", 90, () =>
+				fetchFromTradingViewNews(lang, timeoutMs),
+			);
 		}
 		const feeds = tier ? ALL_RSS_SPECS.filter((spec) => spec.tier === tier) : ALL_RSS_SPECS;
 		for (const spec of feeds) {
-			tasks.push({
-				adapter: spec.adapter,
-				tier: spec.tier,
-				trustRank: spec.trustRank,
-				promise: fetchFromRssSpec(spec, lang, timeoutMs),
-			});
+			if (spec.tier === "official" && hasPrefetchedOfficial) continue;
+			addTask(spec.adapter, spec.tier, spec.trustRank, () =>
+				fetchFromRssSpec(spec, lang, timeoutMs),
+			);
 		}
 	}
 
-	const settled = await Promise.allSettled(tasks.map((t) => t.promise));
+	const [settled, prefetchedOfficial] = await Promise.all([
+		Promise.allSettled(tasks.map((t) => t.promise)),
+		options?.prefetchedOfficialFeeds && (!tier || tier === "official")
+			? Promise.resolve(options.prefetchedOfficialFeeds)
+			: Promise.resolve(null),
+	]);
 	const ranked: RankedArticle[] = [];
 	const sources: SourceProvenance[] = [];
 
@@ -659,15 +692,54 @@ export async function aggregateNewsList(
 		}
 	}
 
+	if (prefetchedOfficial) {
+		for (const feed of prefetchedOfficial) {
+			if (excluded?.has(feed.spec.adapter)) continue;
+			if (!feed.ok || !feed.xml) {
+				sources.push({
+					adapter: feed.spec.adapter,
+					tier: feed.spec.tier,
+					count: 0,
+					ok: false,
+				});
+				continue;
+			}
+			try {
+				const items = parseRssSpecItems(feed.spec, feed.xml, lang);
+				sources.push({
+					adapter: feed.spec.adapter,
+					tier: feed.spec.tier,
+					count: items.length,
+					ok: true,
+				});
+				for (const item of items) {
+					ranked.push({ item, trustRank: feed.spec.trustRank });
+				}
+			} catch (err) {
+				sources.push({
+					adapter: feed.spec.adapter,
+					tier: feed.spec.tier,
+					count: 0,
+					ok: false,
+				});
+				logError("news_source_failed", {
+					adapter: feed.spec.adapter,
+					error: err instanceof Error ? err.message : String(err),
+				});
+			}
+		}
+	}
+
 	if (ranked.length === 0) {
 		throw new Error("All credible news upstream sources failed");
 	}
 
 	const merged = deduplicateRankedArticles(ranked);
 	const okAdapters = sources.filter((s) => s.ok && s.count > 0).map((s) => s.adapter);
+	const totalExpected = sources.length;
 	return {
 		adapter: okAdapters.join("+"),
-		fallbackUsed: okAdapters.length < tasks.length,
+		fallbackUsed: okAdapters.length < totalExpected,
 		data: merged,
 		storage: "live",
 		sources,
