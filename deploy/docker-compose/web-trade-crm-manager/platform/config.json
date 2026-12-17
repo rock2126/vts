@@ -3,7 +3,7 @@
   "websiteUrl": "www.vts.io",
   "CLIENT_ID": "trade-pc-manager",
   "CLIENT_SECRET": "trade-pc-manager-secret",
-  "ws": "wss://websocket.vts.io/websocketServer",
+  "ws": "ws://localhost:8090/websocketServer",
   "imgDomain": "/trade/",
   "HIDE_SWITCH_LANGUAGE": false,
   "CLIENT_WEB_URL": "http://localhost:8080"

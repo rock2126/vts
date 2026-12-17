@@ -119,11 +119,9 @@ public class SubscribeService implements ISocketService {
 	private boolean canSubscribeMarket(Session session, String topic) {
 		String[] parts = topic.split("/", -1);
 		if ((!"symbol".equals(parts[2]) && !"depth".equals(parts[2])) || parts.length != 5) return true;
-		String symbol = parts[3];
-		String accountGroupId = parts[4];
-		Object symbolInfo = bladeRedis.get(RedisKey.SYMBOL_INFO + "::" + symbol);
-		Object symbolConfig = bladeRedis.getHashOps().get(RedisKey.TRADE_GROUP_SYMBOL_CONF, symbol + "-" + accountGroupId);
-		return symbolInfo != null && symbolConfig != null;
+		String key = parts[3] + "-" + parts[4];
+		return bladeRedis.getHashOps().get(RedisKey.TRADE_GROUP_SYMBOL_CONF, key) != null
+			|| bladeRedis.getHashOps().get(RedisKey.MARKET_QUOTE_SOURCE_SUBSCRIBE, key) != null;
 	}
 
 	private boolean canSubscribeAccount(Session session, String topic) {
