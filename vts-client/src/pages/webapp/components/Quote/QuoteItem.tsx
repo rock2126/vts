@@ -41,6 +41,7 @@ function QuoteItem({ item, onItem, tabKey }: IProps, ref: any) {
   const shownBid = closed ? res?.closingQuote?.bid : res?.bid
   const shownAsk = closed ? res?.closingQuote?.ask : res?.ask
   const time = closed ? res?.closingQuote?.time : res?.quoteTimeStamp
+  const lastQuote = closed && time ? dayjs(time) : null
   const percent = closed ? res?.closedMarket.percent : res?.percent
 
   const { quoteWrapperClassName, askColor, bidColor } = useQuoteColor({ item })
@@ -66,27 +67,34 @@ function QuoteItem({ item, onItem, tabKey }: IProps, ref: any) {
 
   return (
     <div
-      className={cn('mb-[10px] flex items-center flex-row justify-between py-2 px-2 rounded-xl bg-primary', quoteWrapperClassName)}
+      className={cn('mb-[10px] flex items-center flex-row justify-between py-2 px-1.5 rounded-xl bg-primary', quoteWrapperClassName)}
       onClick={handleJump}
       ref={itemRef}
       data-inviewport={inViewport}
     >
-      <View className={cn('flex flex-col')}>
-        <View className={cn('flex flex-row items-center pb-1')}>
-          {inViewport && <SymbolIcon src={item.imgUrl} />}
-          <Text color="primary" size="base" font="pf-bold" className={cn('ml-1')}>
+      <View className={cn('flex min-w-0 flex-1 flex-col pr-1')}>
+        <View className={cn('flex min-w-0 flex-row flex-wrap items-center pb-1')}>
+          {inViewport && <SymbolIcon src={item.imgUrl} width={20} height={20} />}
+          <Text color="primary" size="base" font="pf-bold" className={cn('ml-1 break-all')}>
             {item.alias || item.symbol}
           </Text>
           {/* 休市中状态 */}
-          {closed && <MarketClosedIcon size={14} className="ml-1.5 text-[#8c95a6] dark:text-[#8b949e]" />}
+          {closed && <MarketClosedIcon size={14} className="ml-1 text-[#8c95a6] dark:text-[#8b949e]" />}
+          {lastQuote && (
+            <time
+              className="ml-1 text-xs tabular-nums text-[#596472] dark:text-[#b2bfcc]"
+              dateTime={lastQuote.toISOString()}
+              title={lastQuote.format('YYYY-MM-DD HH:mm:ss')}
+            >
+              {lastQuote.format('MM/DD')}
+            </time>
+          )}
         </View>
-        <View className={cn('flex flex-row items-center')}>
-          <View className={cn('max-w-[54px]')}>
-            <Text color="primary" size="xs">
-              {time ? dayjs(time).format('HH:mm:ss') : '--'}
-            </Text>
-          </View>
-          <View className={cn('h-2 w-[1px] mx-[2px]', { backgroundColor: theme.colors.Divider.primary })} />
+        <View className={cn('flex flex-row flex-wrap items-center gap-y-0.5')}>
+          <Text color="primary" size="xs" className="whitespace-nowrap tabular-nums">
+            {lastQuote ? lastQuote.format('HH:mm') : time ? dayjs(time).format('HH:mm:ss') : '--'}
+          </Text>
+          <View className="mx-[2px] h-2 w-px" style={{ backgroundColor: theme.colors.Divider.primary }} />
           <View className={cn('flex items-center flex-row')}>
             <Iconfont name="hangqing-diancha" size={14} />
             {/* 点差 */}
@@ -94,20 +102,20 @@ function QuoteItem({ item, onItem, tabKey }: IProps, ref: any) {
               {(closed ? res?.closedMarket.spread : res?.spread) ?? '--'}
             </Text>
           </View>
-          <View className={cn('h-2 w-[1px] mx-[2px]', { backgroundColor: theme.colors.Divider.heavy })} />
+          <View className="mx-[2px] h-2 w-px" style={{ backgroundColor: theme.colors.Divider.heavy }} />
           <Text
             color={closed ? 'weak' : Number(percent) > 0 ? 'green' : Number(percent) < 0 ? 'red' : 'weak'}
             size="xs"
             className={cn('font-medium', {
-              'px-1.5 py-[1px] rounded bg-[#dfe3e8] dark:bg-[#2d333d] !text-[#596472] dark:!text-[#cbd5e1]': closed
+              'px-1 py-[1px] rounded bg-[#dfe3e8] dark:bg-[#2d333d] !text-[#596472] dark:!text-[#cbd5e1]': closed
             })}
           >
             {inViewport ? formatQuotePercent(percent) : '--'}
           </Text>
         </View>
       </View>
-      <View className={cn('flex items-center flex-row gap-x-[6px]')}>
-        <View className={cn('relative w-[84px] overflow-hidden rounded-md')}>
+      <View className={cn('flex shrink-0 items-center flex-row gap-x-[6px]')}>
+        <View className={cn('relative w-[clamp(62px,19.5vw,84px)] overflow-hidden rounded-md')}>
           {inViewport ? (
             <>
               <View
@@ -135,7 +143,7 @@ function QuoteItem({ item, onItem, tabKey }: IProps, ref: any) {
             <></>
           )}
         </View>
-        <View className={cn('relative w-[84px] overflow-hidden rounded-md')}>
+        <View className={cn('relative w-[clamp(62px,19.5vw,84px)] overflow-hidden rounded-md')}>
           {inViewport ? (
             <>
               <View
