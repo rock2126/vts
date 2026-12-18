@@ -13,6 +13,7 @@ import 'package:vts_app/features/markets/quote_stream.dart';
 import 'package:vts_app/features/markets/quote_view.dart';
 import 'package:vts_app/features/markets/markets_page.dart';
 import 'package:vts_app/features/markets/trade_page.dart';
+import 'package:vts_app/features/portfolio/portfolio_page.dart';
 
 const row = <String, dynamic>{
   'symbol': 'EURUSD',
@@ -43,6 +44,112 @@ OrderDraft draft(
         stop: stop,
         target: target);
 void main() {
+  testWidgets(
+      'market and limit tickets reconcile close and cancel via the portfolio',
+      (tester) async {
+    const id = '9007199254740993';
+    final account =
+        TradingAccount({'id': id, 'isSimulate': true, 'status': 'ENABLE'});
+    final writes = <String>[];
+    final positions = <Map<String, dynamic>>[];
+    final pending = <Map<String, dynamic>>[];
+    final api = VtsApiClient(client: MockClient((r) async {
+      final action = r.url.pathSegments.last;
+      http.Response ok(dynamic data) =>
+          http.Response(jsonEncode({'success': true, 'data': data}), 200);
+      if (action == 'newOrderMargin') return ok('1.83');
+      if (r.method == 'GET') {
+        expect(r.url.queryParameters['accountId'], id);
+        return ok({
+          'records':
+              r.url.queryParameters['status'] == 'BAG' ? positions : pending
+        });
+      }
+      final body = jsonDecode(r.body) as Map<String, dynamic>;
+      if (action == 'orderCancel') {
+        expect(r.url.queryParameters['id'], pending.single['id']);
+        pending.clear();
+        writes.add('cancel');
+        return ok(null);
+      }
+      expect(action, 'createOrder');
+      expect(body['tradeAccountId'], id);
+      expect(body['orderVolume'], '0.01');
+      if (body['executeOrderId'] != null) {
+        expect(body['executeOrderId'], positions.single['id']);
+        expect(body['buySell'], 'SELL');
+        positions.clear();
+        writes.add('close');
+        return ok({'id': '3', 'status': 'FINISH'});
+      }
+      final limit = body['type'] == 'LIMIT_BUY_ORDER';
+      final order = {...body, 'id': limit ? '2' : '1'};
+      (limit ? pending : positions).add(order);
+      writes.add(body['type'] as String);
+      return ok({'id': order['id'], 'status': limit ? 'ENTRUST' : 'FINISH'});
+    }));
+    addTearDown(api.close);
+    final repository = MarketRepository(api);
+    Future<void> refresh() async {
+      account.positions(repository.positions(id));
+    }
+
+    final nav = GlobalKey<NavigatorState>();
+    await refresh();
+    expect(await account.snapshot.value, isEmpty);
+    await tester.pumpWidget(MaterialApp(
+        navigatorKey: nav,
+        home: Scaffold(
+            body: PortfolioPage(
+                api: api,
+                account: account,
+                hidden: false,
+                summary: const SizedBox(),
+                refresh: refresh,
+                onNew: () async {
+                  await nav.currentState!.push(MaterialPageRoute<void>(
+                      builder: (_) => TradePage(
+                          repository: repository,
+                          symbol: row,
+                          accountId: id,
+                          initialQuote: tick(),
+                          ticks: const Stream.empty())));
+                  await refresh();
+                }))));
+    await tester.pumpAndSettle();
+    Future<void> tap(String label) async {
+      final button = find.text(label);
+      expect(button, findsOneWidget);
+      await tester.ensureVisible(button);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
+
+    await tap('前往交易');
+    await tap('预览市价买入单');
+    await tap('确认提交市价买入单');
+    expect(find.text('订单已完成'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    await tap('EURUSD');
+    await tap('确认平仓');
+    expect(find.text('暂无持仓记录'), findsOneWidget);
+    await tap('前往交易');
+    await tap('限价');
+    await tester.enterText(find.widgetWithText(TextField, '挂单价'), '1.09');
+    await tap('预览限价买入单');
+    await tap('确认提交限价买入单');
+    expect(find.text('已提交委托'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    await tap('挂单');
+    await tap('EURUSD');
+    await tap('确认撤单');
+    expect(find.text('暂无挂单记录'), findsOneWidget);
+    expect(writes, ['MARKET_ORDER', 'close', 'LIMIT_BUY_ORDER', 'cancel']);
+  });
+
   test('quotes map dealer buy to customer bid and preserve the ask spread', () {
     final q = tick();
     expect(q.bid, 1.1);

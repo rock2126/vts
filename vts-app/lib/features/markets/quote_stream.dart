@@ -61,12 +61,15 @@ class QuoteStream {
   StreamSubscription<dynamic>? _subscription;
   Timer? _heartbeat;
   int _flow = 0;
+  bool _disposed = false;
   final _ticks = StreamController<QuoteTick>.broadcast();
 
   Stream<QuoteTick> get ticks => _ticks.stream;
 
-  Future<void> connect(String topic) async {
+  Future<void> connect(String topic,
+      {String? accountId, void Function(String)? onTrade}) async {
     await close();
+    if (_disposed) return;
     final uri = Uri.parse(_url
         .replaceFirst('http://', 'ws://')
         .replaceFirst('https://', 'wss://'));
@@ -76,12 +79,34 @@ class QuoteStream {
     await channel.ready.timeout(const Duration(seconds: 10));
     if (_channel != channel) return;
     _send('subscribe', {'topic': topic, 'cancel': false});
+    // Separate subscription so an account permission failure cannot drop quotes.
+    if (accountId != null && RegExp(r'^[0-9]+$').hasMatch(accountId)) {
+      _send('subscribe', {
+        'topic': '/${VtsApiClient.tenantId}/trade/$accountId',
+        'cancel': false
+      });
+    }
     _heartbeat = Timer.periodic(
         const Duration(seconds: 15), (_) => _send('heartbeat', {}));
     _subscription = channel.stream.listen(
         (message) {
           try {
+            if (_channel != channel) return;
             final decoded = jsonDecode('$message');
+            if (decoded is Map && decoded['header']?['msgId'] == 'trade') {
+              final header = decoded['header'] as Map;
+              final body = decoded['body'];
+              if (accountId != null &&
+                  body is Map &&
+                  '${body['accountId']}' == accountId &&
+                  (header['tenantId'] == null ||
+                      header['tenantId'] == VtsApiClient.tenantId) &&
+                  const {'ACCOUNT', 'MARKET_ORDER', 'LIMIT_ORDER', 'TRADING'}
+                      .contains(body['type'])) {
+                onTrade?.call(body['type'] as String);
+              }
+              return;
+            }
             if (decoded is Map &&
                 const {'symbol', 'tick'}
                     .contains(decoded['header']?['msgId'])) {
@@ -121,6 +146,7 @@ class QuoteStream {
   }
 
   Future<void> dispose() async {
+    _disposed = true;
     await close();
     await _ticks.close();
   }

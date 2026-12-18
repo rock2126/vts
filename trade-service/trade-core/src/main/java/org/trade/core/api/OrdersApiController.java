@@ -188,6 +188,7 @@ public class OrdersApiController extends BladeController {
 	public R orderCancel(@Parameter(description = "订单id", required = true) @NotNull(message = "{param.not_null}") @RequestParam Long id) {
 		OrdersEntity order = ordersService.getById(id);
 		Assert.notNull(order, I18nUtil.language("validate.not_null", "order"));
+		Assert.isTrue(Boolean.TRUE.equals(commonService.operateAccountAuth(order.getTradeAccountId())), I18nUtil.language("validate.no_data_permission"));
 		return R.status(ordersService.orderCancelLock(id, order.getTradeAccountId(), OrderStatus.CANCEL, null, "手动取消"));
 	}
 

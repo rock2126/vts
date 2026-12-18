@@ -28,13 +28,41 @@ class PortfolioPage extends StatefulWidget {
 
 class _PortfolioPageState extends State<PortfolioPage> {
   var _kind = '持仓';
+  @override
+  void initState() {
+    super.initState();
+    widget.account.snapshot.addListener(_onSnapshot);
+  }
+
+  void _onSnapshot() {
+    if (_kind == '持仓') return;
+    setState(() {
+      _future = _load();
+    });
+  }
+
+  @override
+  void dispose() {
+    widget.account.snapshot.removeListener(_onSnapshot);
+    super.dispose();
+  }
+
   Future<List<Map<String, dynamic>>>? _future;
   void _reload() {
     if (_kind == '持仓') {
       widget.refresh();
     } else {
-      setState(() => _future = _load());
+      _onSnapshot();
     }
+  }
+
+  Future<void> _openAction(Map<String, dynamic> row) async {
+    final action = OrderActionPage(
+        api: widget.api, accountId: widget.accountId, order: row, kind: _kind);
+    await Navigator.of(context)
+        .push<bool>(MaterialPageRoute(builder: (_) => action));
+    // Reconcile even if the user left before a result arrived.
+    if (mounted) _reload();
   }
 
   Future<List<Map<String, dynamic>>> _load() async {
@@ -61,16 +89,18 @@ class _PortfolioPageState extends State<PortfolioPage> {
   @override
   void didUpdateWidget(PortfolioPage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (_kind != '持仓' && widget.accountId != oldWidget.accountId) {
-      _future = _load();
+    if (widget.account != oldWidget.account) {
+      oldWidget.account.snapshot.removeListener(_onSnapshot);
+      widget.account.snapshot.addListener(_onSnapshot);
+      if (_kind != '持仓') _future = _load();
     }
   }
 
   @override
   Widget build(BuildContext context) => RefreshIndicator(
         onRefresh: () async {
-          if (_kind != '持仓') setState(() => _future = _load());
           await widget.refresh();
+          if (!mounted) return;
           try {
             await (_kind == '持仓' ? widget.account.snapshot.value : _future);
           } catch (_) {}
@@ -159,24 +189,7 @@ class _PortfolioPageState extends State<PortfolioPage> {
                                                       ? '••••'
                                                       : '${row['profit'] ?? '—'}'),
                                           onTap: _kind == '持仓' || _kind == '挂单'
-                                              ? () async {
-                                                  final changed = await Navigator.of(
-                                                          context)
-                                                      .push<bool>(MaterialPageRoute(
-                                                          builder: (_) =>
-                                                              OrderActionPage(
-                                                                  api: widget
-                                                                      .api,
-                                                                  accountId: widget
-                                                                      .accountId,
-                                                                  order: row,
-                                                                  kind:
-                                                                      _kind)));
-                                                  if (changed == true &&
-                                                      mounted) {
-                                                    _reload();
-                                                  }
-                                                }
+                                              ? () => _openAction(row)
                                               : null)))
                                   .toList());
                         },

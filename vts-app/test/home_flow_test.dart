@@ -123,6 +123,16 @@ void main() {
     expect(find.text('12.00'), findsOneWidget);
     await tap('挂单');
     expect(requests.last.queryParameters['status'], 'ENTRUST');
+    final pendingBeforeResume =
+        requests.where((r) => r.queryParameters['status'] == 'ENTRUST').length;
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(
+        requests.where((r) => r.queryParameters['status'] == 'ENTRUST').length,
+        pendingBeforeResume + 1);
     await tap('已平仓');
     expect(requests.last.queryParameters['status'], 'FINISH');
     expect(requests.last.path.endsWith('/bgaOrderPage'), isTrue);

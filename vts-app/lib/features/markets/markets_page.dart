@@ -36,7 +36,7 @@ class MarketsPage extends StatefulWidget {
   State<MarketsPage> createState() => _MarketsPageState();
 }
 
-class _MarketsPageState extends State<MarketsPage> {
+class _MarketsPageState extends State<MarketsPage> with WidgetsBindingObserver {
   late Future<List<Map<String, dynamic>>> _future = _loadSymbols();
 
   Future<List<Map<String, dynamic>>> _loadSymbols() async {
@@ -56,12 +56,52 @@ class _MarketsPageState extends State<MarketsPage> {
     return symbols;
   }
 
+  void _reloadSymbols() {
+    setState(() {
+      _future = _loadSymbols();
+    });
+  }
+
   int _batch = 0;
   String _query = '';
   final Map<String, QuoteTick> _quotes = {};
   QuoteStream? _stream;
   final _ticks = StreamController<QuoteTick>.broadcast();
   Timer? _retry;
+  Timer? _reconcile;
+  bool _refreshing = false;
+  bool _dirty = false;
+
+  // Frames can arrive out of order and lists in them are capped. Re-read the
+  // authenticated snapshot instead of replacing a newer view with a partial one.
+  void _changed() {
+    if (!mounted) return;
+    _dirty = true;
+    if (_refreshing || _reconcile?.isActive == true) return;
+    _reconcile = Timer(const Duration(milliseconds: 180), () async {
+      if (!mounted) return;
+      _dirty = false;
+      _refreshing = true;
+      try {
+        await widget.repository.refreshAccount?.call();
+      } finally {
+        _refreshing = false;
+        if (_dirty) _changed();
+      }
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _changed();
+      _retry?.cancel();
+      _stream?.dispose();
+      _stream = null;
+      _quotes.clear();
+      _reloadSymbols();
+    }
+  }
 
   @override
   void didUpdateWidget(MarketsPage oldWidget) {
@@ -86,6 +126,8 @@ class _MarketsPageState extends State<MarketsPage> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _reconcile?.cancel();
     _retry?.cancel();
     _stream?.dispose();
     _clock.cancel();
@@ -100,6 +142,7 @@ class _MarketsPageState extends State<MarketsPage> {
     if (websocketUrl == null || websocketUrl.isEmpty || token == null) {
       return;
     }
+    final reconnecting = _stream != null;
     _retry?.cancel();
     _stream?.dispose();
     final stream = QuoteStream(
@@ -126,7 +169,10 @@ class _MarketsPageState extends State<MarketsPage> {
             '/${VtsApiClient.tenantId}/symbol/${row['symbol']}/${row['accountGroupId']}')
         .join(',');
     try {
-      await stream.connect(topics);
+      await stream.connect(topics, accountId: widget.accountId, onTrade: (_) {
+        if (mounted && _stream == stream) _changed();
+      });
+      if (reconnecting && mounted && _stream == stream) _changed();
     } catch (_) {
       retry();
     }
@@ -198,6 +244,7 @@ class _MarketsPageState extends State<MarketsPage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _readWatch();
     _clock = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) {
@@ -240,9 +287,7 @@ class _MarketsPageState extends State<MarketsPage> {
               return const Center(child: CircularProgressIndicator());
             }
             if (snapshot.hasError) {
-              return _ErrorCard(
-                  error: snapshot.error!,
-                  retry: () => setState(() => _future = _loadSymbols()));
+              return _ErrorCard(error: snapshot.error!, retry: _reloadSymbols);
             }
             final rows = snapshot.data ?? [];
             if (widget.dashboard) {
@@ -256,7 +301,7 @@ class _MarketsPageState extends State<MarketsPage> {
                   trade: widget.onTrade!,
                   switchAccount: widget.onAccount!,
                   refresh: () async {
-                    setState(() => _future = _loadSymbols());
+                    _reloadSymbols();
                     try {
                       await _future;
                     } catch (_) {}
@@ -380,10 +425,9 @@ class _MarketsPageState extends State<MarketsPage> {
               Expanded(
                   child: RefreshIndicator(
                       onRefresh: () async {
-                        final next = _loadSymbols();
-                        setState(() => _future = next);
+                        _reloadSymbols();
                         try {
-                          await next;
+                          await _future;
                         } catch (_) {/* FutureBuilder presents the error. */}
                       },
                       child: ListView.separated(
