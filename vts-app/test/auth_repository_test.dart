@@ -10,6 +10,14 @@ import 'package:vts_app/features/auth/auth_repository.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  test('signed-out launch reaches login without depending on the network',
+      () async {
+    FlutterSecureStorage.setMockInitialValues({});
+    final api = VtsApiClient(
+        client: MockClient((_) async => fail('unexpected network request')));
+    addTearDown(api.close);
+    expect(await AuthRepository(api, SessionStore()).restore(), isNull);
+  });
   test('login and refresh use a single tenant-scoped OAuth form', () async {
     FlutterSecureStorage.setMockInitialValues({});
     final requests = <http.Request>[];

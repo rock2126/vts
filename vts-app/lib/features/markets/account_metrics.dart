@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../../core/models/order_identity.dart';
 import 'quote_stream.dart';
 import 'quote_view.dart';
 
@@ -67,6 +68,23 @@ class AccountMetrics {
   final String? available, crossEquity, rate, maintenance;
   final Map<String, String> byPosition;
 
+  // Keep reported fee and profit precision, including scientific BigDecimal
+  // values, without passing order IDs or money through double.
+  static String? displayDecimal(Object? raw, {int minimumDigits = 0}) {
+    try {
+      final amount = _Amount.read(raw);
+      final digits = amount.d.toString().length - 1;
+      final text = amount.format(digits);
+      final significant = digits == 0
+          ? 0
+          : text.split('.').last.replaceFirst(RegExp(r'0+$'), '').length;
+      return amount
+          .format(significant > minimumDigits ? significant : minimumDigits);
+    } on FormatException {
+      return null;
+    }
+  }
+
   static String? estimated(Object? raw, int digits) {
     try {
       return _Amount.read(raw).absolute.format(digits);
@@ -113,8 +131,7 @@ class AccountMetrics {
         if (group == null ||
             currency == null ||
             p['symbol'] == null ||
-            (p['tradeAccountId'] != null &&
-                '${p['tradeAccountId']}' != '${account['id']}') ||
+            !orderBelongsTo(p, '${account['id'] ?? ''}') ||
             (p['accountGroupId'] != null &&
                 '${p['accountGroupId']}' != '$group')) {
           return null;

@@ -33,7 +33,8 @@ export class ChartDatafeed {
     const symbol = {
       ...info, name: info.symbol, ticker: info.symbol, precision, pricescale: 10 ** precision,
       description: this.localized ? info.remark || '' : info.symbol,
-      exchange: info.exchange || '', format: 'price', minmov: 1, data_status: 'streaming',
+      exchange: info.exchange || '', listed_exchange: info.listed_exchange || info.exchange || '',
+      format: 'price', minmov: 1, data_status: 'streaming',
       has_intraday: true, has_daily: true, has_weekly_and_monthly: true,
       supported_resolutions: [...supportedResolutions], intraday_multipliers: [...intraday],
       session: '0000-0000|0000-0000:1234567;1',

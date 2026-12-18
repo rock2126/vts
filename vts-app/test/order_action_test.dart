@@ -32,6 +32,56 @@ void main() {
     })));
   }
 
+  for (final kind in ['挂单', '持仓']) {
+    testWidgets('$kind protects a pending write from back and repeated taps',
+        (tester) async {
+      final response = Completer<http.Response>();
+      var submits = 0;
+      final api = VtsApiClient(client: MockClient((request) {
+        submits++;
+        return response.future;
+      }));
+      addTearDown(api.close);
+      final nav = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(MaterialApp(
+          navigatorKey: nav, home: const Scaffold(body: Text('交易页'))));
+      final popped = nav.currentState!.push(MaterialPageRoute<bool>(
+          builder: (_) => OrderActionPage(
+                  api: api,
+                  accountId: accountId,
+                  kind: kind,
+                  order: const {
+                    'id': orderId,
+                    'accountId': accountId,
+                    'symbol': 'XAUUSD',
+                    'orderVolume': '0.01',
+                    'buySell': 'BUY'
+                  })));
+      await tester.pumpAndSettle();
+      final confirm = find.byType(FilledButton);
+      await tester.tap(confirm);
+      await tester.tap(confirm);
+      await tester.pump();
+      expect(submits, 1);
+      expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+      if (kind == '持仓') {
+        expect(
+            tester.widget<TextField>(find.byType(TextField)).enabled, isFalse);
+      }
+      await tester.binding.handlePopRoute();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(OrderActionPage), findsOneWidget);
+      response.completeError(TimeoutException('no response'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('操作结果未确认'), findsOneWidget);
+      await tester.tap(find.text('返回交易页核对'));
+      await tester.pumpAndSettle();
+      expect(await popped, isFalse);
+      expect(submits, 1);
+      expect(find.text('交易页'), findsOneWidget);
+    });
+  }
+
   testWidgets('cancel sends the exact query id once and locks on timeout',
       (tester) async {
     await show(tester);
@@ -43,6 +93,17 @@ void main() {
     expect(request.url.queryParameters, {'id': orderId});
     expect(jsonDecode(request.body), isEmpty);
     expect(find.textContaining('操作结果未确认'), findsOneWidget);
+    expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+        isNull);
+  });
+
+  testWidgets('a successful HTTP status alone cannot confirm cancellation',
+      (tester) async {
+    await show(tester, response: '{}');
+    await tester.tap(find.text('确认撤单'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('操作结果未确认'), findsOneWidget);
+    expect(requests.length, 1);
     expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
         isNull);
   });

@@ -1,57 +1,90 @@
 import 'package:flutter/material.dart';
 
+extension TradingColors on BuildContext {
+  ColorScheme get palette => Theme.of(this).colorScheme;
+  bool get dark => palette.brightness == Brightness.dark;
+  Color get ink => palette.onSurface;
+  Color get muted => palette.onSurfaceVariant;
+  Color get gain => dark ? const Color(0xff58adff) : const Color(0xff1568c5);
+  Color get loss => dark ? const Color(0xffff737c) : const Color(0xffc32e3b);
+  Color get panel => palette.surface;
+  Color get strip => palette.surfaceContainerLow;
+  Color get line => palette.outlineVariant;
+}
+
 class AppTheme {
-  static const blue = Color(0xff096bee);
-  static const navy = Color(0xff14263d);
-  static const muted = Color(0xff637286);
-  static const canvas = Color(0xfff4f6f9);
-  static const line = Color(0xffe7ebf0);
+  static const blue = Color(0xff146ec9);
   static const figures = TextStyle(
       fontFeatures: [FontFeature.tabularFigures()],
       fontWeight: FontWeight.w600);
-  static ThemeData get light {
-    final theme = ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: navy).copyWith(
-            primary: blue,
-            onPrimary: Colors.white,
-            surface: Colors.white,
-            onSurface: navy,
+  static final light = _build(Brightness.light);
+  static final dark = _build(Brightness.dark);
+
+  static ThemeData _build(Brightness brightness) {
+    final night = brightness == Brightness.dark;
+    final primary = night ? const Color(0xff64b5ff) : blue;
+    final ink = night ? const Color(0xffedf2f8) : const Color(0xff141c26);
+    final muted = night ? const Color(0xffa4afbd) : const Color(0xff5d6977);
+    final panel = night ? const Color(0xff11161d) : Colors.white;
+    final strip = night ? const Color(0xff1b222b) : const Color(0xfff2f5f8);
+    final line = night ? const Color(0xff2a323c) : const Color(0xffe3e8ee);
+    final accent = night ? const Color(0xff193853) : const Color(0xffe1effe);
+    final scheme = ColorScheme.fromSeed(seedColor: blue, brightness: brightness)
+        .copyWith(
+            primary: primary,
+            onPrimary: night ? const Color(0xff061d32) : Colors.white,
+            surface: panel,
+            onSurface: ink,
             onSurfaceVariant: muted,
+            surfaceContainerLow: strip,
+            surfaceContainer: strip,
+            surfaceContainerHigh: strip,
+            surfaceContainerHighest: strip,
             outlineVariant: line,
-            secondaryContainer: const Color(0xffe9eff7),
-            onSecondaryContainer: navy));
+            primaryContainer: accent,
+            onPrimaryContainer: primary,
+            secondaryContainer: accent,
+            onSecondaryContainer: ink);
+    final theme = ThemeData(
+        useMaterial3: true, brightness: brightness, colorScheme: scheme);
+    final shape =
+        RoundedRectangleBorder(borderRadius: BorderRadius.circular(6));
     return theme.copyWith(
-        scaffoldBackgroundColor: canvas,
+        scaffoldBackgroundColor:
+            night ? const Color(0xff090d12) : const Color(0xfff4f6f9),
         appBarTheme: theme.appBarTheme.copyWith(
-            backgroundColor: Colors.white,
-            foregroundColor: navy,
+            backgroundColor: panel,
+            foregroundColor: ink,
             centerTitle: false,
             scrolledUnderElevation: 0,
-            titleTextStyle: const TextStyle(
-                fontSize: 20, fontWeight: FontWeight.w700, color: navy)),
+            surfaceTintColor: Colors.transparent,
+            titleTextStyle: TextStyle(
+                fontSize: 20, fontWeight: FontWeight.w600, color: ink)),
         filledButtonTheme: FilledButtonThemeData(
             style: FilledButton.styleFrom(
-                minimumSize: const Size(64, 46),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)))),
+                minimumSize: const Size(64, 46), shape: shape)),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+            style: OutlinedButton.styleFrom(
+                minimumSize: const Size(64, 46), shape: shape)),
+        bottomSheetTheme: theme.bottomSheetTheme.copyWith(
+            backgroundColor: panel, surfaceTintColor: Colors.transparent),
         inputDecorationTheme: theme.inputDecorationTheme.copyWith(
             filled: true,
-            fillColor: canvas,
+            fillColor: strip,
             border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(7),
                 borderSide: BorderSide.none),
             focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: navy))),
+                borderRadius: BorderRadius.circular(7),
+                borderSide: BorderSide(color: primary))),
         cardTheme: theme.cardTheme.copyWith(
-            margin: EdgeInsets.zero,
-            elevation: 0,
-            color: Colors.white,
-            shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16))),
-        dividerTheme:
-            const DividerThemeData(color: line, space: 1, thickness: 1));
+            margin: EdgeInsets.zero, elevation: 0, color: panel, shape: shape),
+        dividerTheme: DividerThemeData(color: line, space: 1, thickness: 1),
+        tabBarTheme: theme.tabBarTheme.copyWith(
+            labelColor: primary,
+            unselectedLabelColor: muted,
+            indicatorColor: primary,
+            dividerColor: line));
   }
 }
 
@@ -63,12 +96,12 @@ class Brand extends StatelessWidget {
         Image.asset('assets/baygold.png',
             width: 38, height: 38, excludeFromSemantics: true),
         const SizedBox(width: 10),
-        const Text('BayGold',
+        Text('BayGold',
             style: TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.8,
-                color: AppTheme.navy))
+                color: context.ink))
       ]);
 }
 
@@ -82,8 +115,8 @@ class MenuGroup extends StatelessWidget {
         Padding(
             padding: const EdgeInsets.fromLTRB(4, 20, 0, 9),
             child: Text(title,
-                style: const TextStyle(
-                    color: AppTheme.muted,
+                style: TextStyle(
+                    color: context.muted,
                     fontWeight: FontWeight.w600,
                     fontSize: 13))),
         Card(
@@ -111,8 +144,7 @@ class MenuLink extends StatelessWidget {
           style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
         if (detail != null)
-          Text(detail!,
-              style: const TextStyle(fontSize: 12, color: AppTheme.muted)),
+          Text(detail!, style: TextStyle(fontSize: 12, color: context.muted)),
         const Icon(Icons.chevron_right, size: 19)
       ]),
       onTap: onTap);

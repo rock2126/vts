@@ -14,12 +14,20 @@ import 'package:vts_app/features/markets/quote_view.dart';
 import 'package:vts_app/features/markets/markets_page.dart';
 import 'package:vts_app/features/markets/trade_page.dart';
 import 'package:vts_app/features/portfolio/portfolio_page.dart';
+import 'package:vts_app/features/portfolio/portfolio_tab.dart';
 
 const row = <String, dynamic>{
   'symbol': 'EURUSD',
   'accountGroupId': 'g1',
   'symbolDecimal': 5,
-  'symbolConf': {'minTrade': '0.01', 'tradeStep': '0.01', 'maxTrade': '10'}
+  'symbolConf': {
+    'minTrade': '0.01',
+    'tradeStep': '0.01',
+    'maxTrade': '10',
+    'tradeLicense': 'ENABLE',
+    'limitStopLevel': 1,
+    'orderType': '10,20,30,40,50,80,90'
+  }
 };
 QuoteTick tick({String group = 'g1', int age = 0}) => QuoteTick(
     symbol: 'EURUSD',
@@ -51,6 +59,7 @@ void main() {
     final account =
         TradingAccount({'id': id, 'isSimulate': true, 'status': 'ENABLE'});
     final writes = <String>[];
+    final reviews = <PortfolioTab>[];
     final positions = <Map<String, dynamic>>[];
     final pending = <Map<String, dynamic>>[];
     final api = VtsApiClient(client: MockClient((r) async {
@@ -110,6 +119,7 @@ void main() {
                   await nav.currentState!.push(MaterialPageRoute<void>(
                       builder: (_) => TradePage(
                           repository: repository,
+                          onReview: reviews.add,
                           symbol: row,
                           accountId: id,
                           initialQuote: tick(),
@@ -130,21 +140,44 @@ void main() {
     await tap('预览市价买入单');
     await tap('确认提交市价买入单');
     expect(find.text('订单已完成'), findsOneWidget);
+    await tap('查看持仓');
+    expect(reviews, [PortfolioTab.positions]);
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
     await tap('EURUSD');
+    await tap('平仓');
     await tap('确认平仓');
     expect(find.text('暂无持仓记录'), findsOneWidget);
     await tap('前往交易');
     await tap('限价');
-    await tester.enterText(find.widgetWithText(TextField, '挂单价'), '1.09');
+    final entry = find.widgetWithText(TextField, '挂单价');
+    final preview = find.widgetWithText(FilledButton, '预览限价买入单');
+    expect(tester.widget<FilledButton>(preview).onPressed, isNull);
+    await tester.enterText(entry, '1.2');
+    await tester.pumpAndSettle();
+    expect(find.text('挂单价须不高于 1.10024'), findsOneWidget);
+    expect(tester.widget<FilledButton>(preview).onPressed, isNull);
+    await tester.enterText(entry, '1.09');
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(preview).onPressed, isNotNull);
+    await tester.tap(find.byTooltip('增加挂单价'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(entry).controller!.text, '1.09001');
+    await tester.tap(find.byTooltip('减少挂单价'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(entry).controller!.text, '1.09000');
+    await tester.enterText(entry, '1.09');
+    await tester.pumpAndSettle();
     await tap('预览限价买入单');
     await tap('确认提交限价买入单');
     expect(find.text('已提交委托'), findsOneWidget);
+    await tap('查看挂单');
+    expect(reviews, [PortfolioTab.positions, PortfolioTab.pending]);
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
     await tap('挂单');
     await tap('EURUSD');
+    await tap('撤单');
     await tap('确认撤单');
     expect(find.text('暂无挂单记录'), findsOneWidget);
     expect(writes, ['MARKET_ORDER', 'close', 'LIMIT_BUY_ORDER', 'cancel']);
@@ -201,6 +234,71 @@ void main() {
       expect(() => invalid.validate(tick()), throwsFormatException);
     }
   });
+  test(
+      'permissions, order codes, protections and delayed quotes fail before submission',
+      () {
+    OrderDraft order(Map overrides,
+            {bool buy = true,
+            EntryKind kind = EntryKind.market,
+            String entry = '',
+            String stop = '',
+            String target = ''}) =>
+        OrderDraft(
+            account: 'a',
+            instrument: {
+              ...row,
+              'symbolConf': {...row['symbolConf'] as Map, ...overrides}
+            },
+            kind: kind,
+            buy: buy,
+            lots: '0.01',
+            entry: entry,
+            stop: stop,
+            target: target);
+    for (final access in ['ONLY_CLOSE', 'DISABLED', 'invalid', null]) {
+      expect(() => order({'tradeLicense': access}).validate(tick()),
+          throwsFormatException);
+    }
+    order({'tradeLicense': 'ONLY_BUY'}).validate(tick());
+    order({'tradeLicense': 'ONLY_SELL'}, buy: false).validate(tick());
+    for (final denied in [
+      order({'tradeLicense': 'ONLY_SELL'}),
+      order({'tradeLicense': 'ONLY_BUY'}, buy: false),
+      order({'orderType': '20,30'}),
+      order({'orderType': '10'}, stop: '1.09'),
+      order({'orderType': '10'}, target: '1.12'),
+      order({'orderType': '10,50'}, kind: EntryKind.limit, entry: '1.09'),
+      order({'limitStopLevel': null}),
+      order({'limitStopLevel': -1}),
+      order({'quotationDelay': 0}),
+    ]) {
+      expect(() => denied.validate(tick()), throwsFormatException);
+    }
+    expect(() => order({'quotationDelay': 2}).validate(tick(age: 2000)),
+        throwsFormatException);
+    expect(() => order({'quotationDelay': 60}).validate(tick(age: 15000)),
+        throwsFormatException);
+    const rules = {'limitStopLevel': 5};
+    order(rules, stop: '1.09995', target: '1.10005').validate(tick());
+    order(rules, buy: false, stop: '1.10030', target: '1.10020')
+        .validate(tick());
+    order(rules,
+            kind: EntryKind.limit,
+            entry: '1.10020',
+            target: '1.10025',
+            stop: '1.10015')
+        .validate(tick());
+    order(rules, kind: EntryKind.stop, entry: '1.10030').validate(tick());
+    for (final denied in [
+      order(rules, stop: '1.09996'),
+      order(rules, buy: false, target: '1.10021'),
+      order(rules, kind: EntryKind.limit, entry: '1.10021'),
+      order(rules, kind: EntryKind.stop, entry: '1.10029'),
+      order(rules, kind: EntryKind.limit, entry: '1.10020', stop: '1.10016'),
+    ]) {
+      expect(() => denied.validate(tick()), throwsFormatException);
+    }
+  });
   testWidgets(
       'preview uses the back end, cancel sends no order, stale tick disables preview',
       (tester) async {
@@ -242,6 +340,53 @@ void main() {
     await stream.close();
     api.close();
   });
+  testWidgets(
+      'unknown limit response offers a read-only link to pending orders',
+      (tester) async {
+    final requests = <String>[];
+    final reviews = <PortfolioTab>[];
+    final api = VtsApiClient(client: MockClient((r) async {
+      requests.add(r.url.pathSegments.last);
+      return http.Response(
+          jsonEncode({
+            'success': true,
+            'data': requests.last == 'createOrder'
+                ? {'id': '4', 'status': 'UNKNOWN'}
+                : '1.83'
+          }),
+          200);
+    }));
+    addTearDown(api.close);
+    final nav = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+        MaterialApp(navigatorKey: nav, home: const Scaffold(body: Text('列表'))));
+    unawaited(nav.currentState!.push(MaterialPageRoute<void>(
+        builder: (_) => TradePage(
+            repository: MarketRepository(api),
+            symbol: row,
+            accountId: '123456789',
+            initialQuote: tick(),
+            ticks: const Stream.empty(),
+            onReview: reviews.add))));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('限价'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, '挂单价'), '1.09');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('预览限价买入单'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('确认提交限价买入单'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('提交结果未确认'), findsOneWidget);
+    expect(find.text('预览限价买入单'), findsNothing);
+    await tester.pump(const Duration(seconds: 30));
+    await tester.tap(find.text('前往挂单核对'));
+    await tester.pumpAndSettle();
+    expect(reviews, [PortfolioTab.pending]);
+    expect(requests, ['newOrderMargin', 'createOrder']);
+    expect(find.text('列表'), findsOneWidget);
+  });
+
   testWidgets('ambiguous submission locks the ticket and never retries',
       (tester) async {
     final requests = <String>[];

@@ -1,5 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vts_app/features/home/assets_page.dart';
+import 'package:vts_app/core/models/order_identity.dart';
 import 'package:vts_app/features/markets/account_metrics.dart';
 import 'package:vts_app/features/markets/quote_stream.dart';
 import 'package:vts_app/features/markets/market_repository.dart';
@@ -36,6 +39,67 @@ QuoteTick quote(String symbol, double bid, double ask, {int age = 0}) =>
         sell: ask,
         timestamp: DateTime.now().millisecondsSinceEpoch - age);
 void main() {
+  test('accountId and tradeAccountId must agree before valuation and actions',
+      () {
+    const longId = '9007199254740993';
+    expect(orderBelongsTo({'accountId': longId}, longId), isTrue);
+    expect(orderBelongsTo({'accountId': '7', 'tradeAccountId': longId}, longId),
+        isFalse);
+    expect(orderBelongsTo({}, longId), isFalse);
+    expect(validOrderReceipt({'id': '1', 'accountId': '7'}, longId), isFalse);
+    expect(validOrderReceipt({'id': '0'}, longId), isFalse);
+    expect(validOrderReceipt({'id': longId}, longId), isTrue);
+    final q = {'g/GOLD': quote('GOLD', 100, 101)};
+    final dto = {...position, 'accountId': '42'}..remove('tradeAccountId');
+    expect(AccountMetrics.calculate(account, [dto], q), isNotNull);
+    expect(
+        AccountMetrics.calculate(
+            account,
+            [
+              {...dto, 'accountId': '7'}
+            ],
+            q),
+        isNull);
+  });
+
+  test(
+      'background polling keeps only the same fresh valuation and clears a failed or replaced snapshot',
+      () async {
+    final a = TradingAccount({...account, 'margin': 0});
+    a.positions(Future.value([]));
+    await a.snapshot.value;
+    expect(a.metrics.value?.equity, '1000.00');
+    expect(a.sameValuationInputs(TradingAccount({...a.fields})), isTrue);
+    for (final key in [
+      'accountGroupId',
+      'id',
+      'currencyUnit',
+      'money',
+      'margin',
+      'usableAdvanceCharge'
+    ]) {
+      expect(
+          a.sameValuationInputs(
+              TradingAccount({...a.fields, key: 'different'})),
+          isFalse);
+    }
+    final next = Completer<List<Map<String, dynamic>>>();
+    a.positions(next.future, background: true);
+    expect(a.metrics.value?.equity, '1000.00');
+    next.completeError(const FormatException());
+    await Future<void>.delayed(Duration.zero);
+    expect(a.metrics.value, isNull);
+    a.positions(Future.value([]));
+    await a.snapshot.value;
+    final obsolete = Completer<List<Map<String, dynamic>>>();
+    a.positions(obsolete.future);
+    expect(a.metrics.value, isNull);
+    a.invalidate();
+    obsolete.complete([]);
+    await Future<void>.delayed(Duration.zero);
+    expect(a.metrics.value, isNull);
+    expect(a.isCurrent, isFalse);
+  });
   test('BigDecimal fees and margins retain exact decimal scales', () {
     final m = AccountMetrics.calculate({
       ...account,
@@ -166,6 +230,12 @@ void main() {
       {
         'records': [
           {...position, 'tradeAccountId': '43'}
+        ],
+        'total': 1
+      },
+      {
+        'records': [
+          {...position, 'accountId': '43'}
         ],
         'total': 1
       }

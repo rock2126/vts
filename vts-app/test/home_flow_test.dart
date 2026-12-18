@@ -8,6 +8,8 @@ import 'package:vts_app/core/network/vts_api_client.dart';
 import 'package:vts_app/core/notifications/push_notification_service.dart';
 import 'package:vts_app/core/theme/app_theme.dart';
 import 'package:vts_app/features/home/home_page.dart';
+import 'package:vts_app/features/markets/markets_page.dart';
+import 'package:vts_app/features/portfolio/portfolio_tab.dart';
 import 'package:vts_app/features/home/strategies.dart';
 import 'package:vts_app/features/home/assets_page.dart';
 import 'package:vts_app/features/insights/insights_repository.dart';
@@ -67,7 +69,7 @@ void main() {
     expect(a.amount('margin'), '—');
   });
   testWidgets(
-      'four menus, account isolation, position queries and balance privacy',
+      'five menus, account isolation, position queries and balance privacy',
       (tester) async {
     FlutterSecureStorage.setMockInitialValues({});
     tester.view.physicalSize = const Size(360, 740);
@@ -116,10 +118,21 @@ void main() {
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
     expect(find.text('精选行情'), findsOneWidget);
+    expect(find.text('账户净值'), findsOneWidget);
+    expect(find.textContaining('全球市场'), findsNothing);
     expect(find.text('策略'), findsOneWidget);
-    await tap('交易');
+    expect(find.text('图表'), findsOneWidget);
+    await tap('行情');
     expect(find.text('EURUSD'), findsOneWidget);
-    await tap('仓位');
+    final review =
+        tester.widget<MarketsPage>(find.byType(MarketsPage)).onReview!;
+    review(PortfolioTab.cancelled);
+    await tester.pumpAndSettle();
+    expect(find.text('暂无已撤单记录'), findsOneWidget);
+    expect(requests.last.queryParameters['status'], 'CANCEL');
+    review(PortfolioTab.positions);
+    await tester.pumpAndSettle();
+    expect(find.text('暂无持仓记录'), findsOneWidget);
     expect(find.text('12.00'), findsOneWidget);
     await tap('挂单');
     expect(requests.last.queryParameters['status'], 'ENTRUST');
@@ -133,6 +146,8 @@ void main() {
     expect(
         requests.where((r) => r.queryParameters['status'] == 'ENTRUST').length,
         pendingBeforeResume + 1);
+    await tap('已撤单');
+    expect(requests.last.queryParameters['status'], 'CANCEL');
     await tap('已平仓');
     expect(requests.last.queryParameters['status'], 'FINISH');
     expect(requests.last.path.endsWith('/bgaOrderPage'), isTrue);
@@ -144,7 +159,12 @@ void main() {
     await tap('真实账户  ·  1111');
     await tap('模拟账户  ·  2222');
     expect(find.text('入金'), findsNothing);
-    await tap('仓位');
+    final beforeStaleReview = requests.length;
+    review(PortfolioTab.pending);
+    await tester.pumpAndSettle();
+    expect(requests.length, beforeStaleReview);
+    expect(find.text('暂无挂单记录'), findsNothing);
+    await tap('交易');
     expect(
         requests.any((r) =>
             r.path.endsWith('bgaOrderPage') &&
@@ -153,8 +173,10 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
-    await tap('交易');
+    expect(find.byTooltip('显示金额'), findsOneWidget);
+    await tap('持仓');
     expect(find.text('模拟账户  ·  2222'), findsOneWidget);
+    expect(find.byTooltip('显示金额'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     push.dispose();
     api.close();

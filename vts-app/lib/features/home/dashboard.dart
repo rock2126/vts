@@ -6,21 +6,25 @@ import '../../core/theme/app_theme.dart';
 import '../insights/insights_page.dart';
 import '../insights/insights_repository.dart';
 import '../markets/chart_history.dart';
-import '../markets/quote_stream.dart';
+import '../markets/instrument_icon.dart';
+import '../markets/market_book.dart';
+import '../markets/market_session.dart';
+import '../markets/symbol_list.dart';
 import '../markets/quote_view.dart';
 import '../profile/risk_disclosure_page.dart';
 import '../social/social_page.dart';
 import '../social/social_repository.dart';
 
-typedef Instrument = Map<String, dynamic>;
-
 class Dashboard extends StatelessWidget {
   const Dashboard(
       {required this.api,
+      required this.accountSummary,
+      required this.loading,
+      required this.failed,
       required this.insights,
       required this.rows,
       required this.accountId,
-      required this.quote,
+      required this.book,
       required this.open,
       required this.trade,
       required this.switchAccount,
@@ -28,25 +32,32 @@ class Dashboard extends StatelessWidget {
       super.key});
   final VtsApiClient api;
   final String accountId;
+  final Widget accountSummary;
+  final bool loading, failed;
   final InsightsRepository insights;
   final List<Instrument> rows;
-  final QuoteTick? Function(Instrument) quote;
+  final MarketBook book;
   final void Function(Instrument, {String? interval}) open;
   final VoidCallback trade, switchAccount;
   final Future<void> Function() refresh;
-  double? _change(Instrument r) {
-    final price = quote(r);
-    final start = double.tryParse('${r['symbolNewTicker']?['open']}') ?? 0;
-    if (price == null || !price.live || start <= 0 || !start.isFinite) {
-      return null;
+  double? _change(Instrument row) => book.price(row).change;
+
+  String _quoteCaption(MarketPrice price) {
+    final previous = price.reference;
+    if (previous != null) {
+      final stamp = DateTime.fromMillisecondsSinceEpoch(previous.time);
+      return '末笔 ${localStamp(stamp)}';
     }
-    return (price.bid / start - 1) * 100;
+    if (price.session.closed && price.change != null) {
+      return '收盘 ${percentText(price.change)}';
+    }
+    return price.executable ? percentText(price.change) : price.label;
   }
 
   void _rank(BuildContext context) {
     final changes = [
       for (final r in rows)
-        if (_change(r) != null) (r, _change(r)!)
+        if (_change(r) case final change?) (r, change)
     ];
     changes.sort((a, b) => b.$2.compareTo(a.$2));
     showModalBottomSheet<void>(
@@ -80,11 +91,15 @@ class Dashboard extends StatelessWidget {
                                   return ListTile(
                                       leading: Text('${i + 1}'),
                                       title: Text('${row['symbol']}'),
+                                      subtitle: book.status(row).closed
+                                          ? const Text('收盘')
+                                          : null,
                                       trailing: Text(
                                           '${move.toStringAsFixed(2)}%',
                                           style: AppTheme.figures.copyWith(
-                                              color:
-                                                  rise ? upColor : downColor)),
+                                              color: rise
+                                                  ? context.gain
+                                                  : context.loss)),
                                       onTap: () {
                                         Navigator.pop(ctx);
                                         open(row);
@@ -105,17 +120,16 @@ class Dashboard extends StatelessWidget {
     }.take(3);
     void push(Widget w) =>
         Navigator.push(context, MaterialPageRoute<void>(builder: (_) => w));
-    Widget quick(IconData icon, String name, Color color, VoidCallback tap) =>
-        Expanded(
-            child: InkWell(
-                onTap: tap,
-                child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: Column(children: [
-                      Icon(icon, color: color, size: 27),
-                      const SizedBox(height: 7),
-                      Text(name, style: const TextStyle(fontSize: 12))
-                    ]))));
+    Widget quick(IconData icon, String name, VoidCallback tap) => Expanded(
+        child: InkWell(
+            onTap: tap,
+            child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Column(children: [
+                  Icon(icon, color: context.palette.primary, size: 24),
+                  const SizedBox(height: 7),
+                  Text(name, style: const TextStyle(fontSize: 12))
+                ]))));
     return DefaultTabController(
         length: 3,
         child: NestedScrollView(
@@ -124,72 +138,21 @@ class Dashboard extends StatelessWidget {
                       child: Padding(
                           padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
                           child: Column(children: [
-                            Material(
-                                clipBehavior: Clip.antiAlias,
-                                borderRadius: BorderRadius.circular(12),
-                                child: Ink(
-                                    decoration: const BoxDecoration(
-                                        gradient: LinearGradient(colors: [
-                                      Color(0xff0659d4),
-                                      Color(0xff418cff)
-                                    ])),
-                                    child: InkWell(
-                                        onTap: trade,
-                                        child: Padding(
-                                            padding: const EdgeInsets.fromLTRB(
-                                                18, 15, 14, 15),
-                                            child: Row(children: [
-                                              Expanded(
-                                                  child: Column(
-                                                      crossAxisAlignment:
-                                                          CrossAxisAlignment
-                                                              .start,
-                                                      children: [
-                                                    const Text('全球市场',
-                                                        style: TextStyle(
-                                                            color: Colors.white,
-                                                            fontSize: 23,
-                                                            fontWeight:
-                                                                FontWeight
-                                                                    .bold)),
-                                                    const SizedBox(height: 7),
-                                                    Text(
-                                                        '查看 ${rows.length} 个交易品种  ›',
-                                                        style: const TextStyle(
-                                                            color: Colors.white,
-                                                            fontSize: 13))
-                                                  ])),
-                                              const Icon(
-                                                  Icons
-                                                      .candlestick_chart_rounded,
-                                                  size: 70,
-                                                  color: Color(0x65ffffff)),
-                                              const Icon(
-                                                  Icons.trending_up_rounded,
-                                                  size: 48,
-                                                  color: Colors.white)
-                                            ]))))),
-                            const SizedBox(height: 10),
+                            accountSummary,
+                            const SizedBox(height: 4),
                             Card(
                                 child: Row(children: [
-                              quick(
-                                  Icons.leaderboard_rounded,
-                                  '涨跌排行',
-                                  const Color(0xffef8058),
+                              quick(Icons.leaderboard_outlined, '涨跌排行',
                                   () => _rank(context)),
-                              quick(Icons.account_balance_wallet_rounded,
-                                  '切换账户', AppTheme.blue, switchAccount),
+                              quick(Icons.account_balance_wallet_outlined,
+                                  '切换账户', switchAccount),
                               quick(
-                                  Icons.groups_rounded,
+                                  Icons.groups_outlined,
                                   '跟单交易',
-                                  const Color(0xff08a994),
                                   () => push(SocialPage(
                                       repository: SocialRepository(api),
                                       accountId: accountId))),
-                              quick(
-                                  Icons.menu_book_rounded,
-                                  '风险披露',
-                                  const Color(0xffbc7831),
+                              quick(Icons.menu_book_outlined, '风险披露',
                                   () => push(const RiskDisclosurePage()))
                             ])),
                             Row(children: [
@@ -208,63 +171,58 @@ class Dashboard extends StatelessWidget {
                             Card(
                                 clipBehavior: Clip.antiAlias,
                                 child: Column(children: [
-                                  if (picks.isEmpty)
+                                  if (loading)
+                                    SizedBox(
+                                        height: 156,
+                                        child: Center(
+                                            child: Column(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                              const SizedBox(
+                                                  width: 112,
+                                                  child:
+                                                      LinearProgressIndicator(
+                                                          minHeight: 2)),
+                                              const SizedBox(height: 12),
+                                              Text(
+                                                  failed
+                                                      ? '行情连接中断，正在重试'
+                                                      : '正在同步行情',
+                                                  style: const TextStyle(
+                                                      fontSize: 13))
+                                            ])))
+                                  else if (failed)
+                                    TextButton.icon(
+                                        onPressed: refresh,
+                                        icon: const Icon(Icons.refresh),
+                                        label: const Text('行情暂不可用，点击重试'))
+                                  else if (picks.isEmpty)
                                     const Padding(
                                         padding: EdgeInsets.all(20),
                                         child: Text('当前账户暂无可交易品种')),
                                   for (final r in picks)
-                                    Builder(
-                                        key: ValueKey(r['symbol']),
-                                        builder: (_) {
+                                    QuoteFrame(
+                                        key: ValueKey(instrumentKey(r)),
+                                        listenable: book.frames,
+                                        builder: (context, _) {
                                           final symbol = '${r['symbol']}';
-                                          final label = {
-                                                'XAUUSD': '黄金',
-                                                'EURUSD': '欧元 / 美元',
-                                                'UKOIL': '布伦特原油',
-                                                'USOIL': '美原油',
-                                                'BTC': '比特币'
-                                              }[symbol] ??
-                                              symbol;
-                                          final q = quote(r);
-                                          final change = _change(r);
+                                          final p = book.price(r);
                                           final color =
-                                              change == null || change == 0
-                                                  ? muted
-                                                  : change > 0
-                                                      ? upColor
-                                                      : downColor;
+                                              changeColor(context, p.change);
+                                          final reference = p.reference;
+                                          final last = p.close ??
+                                              p.bid ??
+                                              reference?.bid;
                                           return InkWell(
                                               onTap: () => open(r),
                                               child: Padding(
                                                   padding: const EdgeInsets
                                                       .symmetric(
-                                                      horizontal: 13,
-                                                      vertical: 12),
+                                                      horizontal: 14,
+                                                      vertical: 11),
                                                   child: Row(children: [
-                                                    CircleAvatar(
-                                                        radius: 16,
-                                                        backgroundColor:
-                                                            symbol == 'XAUUSD'
-                                                                ? const Color(
-                                                                    0xffffedbf)
-                                                                : AppTheme
-                                                                    .canvas,
-                                                        child: Icon(
-                                                            symbol == 'XAUUSD'
-                                                                ? Icons
-                                                                    .layers_rounded
-                                                                : symbol.contains(
-                                                                        'OIL')
-                                                                    ? Icons
-                                                                        .water_drop
-                                                                    : Icons
-                                                                        .currency_exchange,
-                                                            color: symbol ==
-                                                                    'XAUUSD'
-                                                                ? const Color(
-                                                                    0xffc68818)
-                                                                : AppTheme.blue,
-                                                            size: 19)),
+                                                    InstrumentIcon(symbol,
+                                                        size: 30),
                                                     const SizedBox(width: 10),
                                                     Expanded(
                                                         child: Column(
@@ -272,7 +230,7 @@ class Dashboard extends StatelessWidget {
                                                                 CrossAxisAlignment
                                                                     .start,
                                                             children: [
-                                                          Text(label,
+                                                          Text(symbolLabel(r),
                                                               style: const TextStyle(
                                                                   fontWeight:
                                                                       FontWeight
@@ -282,43 +240,43 @@ class Dashboard extends StatelessWidget {
                                                                   TextOverflow
                                                                       .ellipsis),
                                                           Text(symbol,
-                                                              style:
-                                                                  const TextStyle(
-                                                                      color:
-                                                                          muted,
-                                                                      fontSize:
-                                                                          11))
+                                                              style: TextStyle(
+                                                                  color: context
+                                                                      .muted,
+                                                                  fontSize: 12))
                                                         ])),
                                                     _Trend(
                                                         api: api,
                                                         symbol: symbol,
                                                         color: color),
                                                     SizedBox(
-                                                        width: 88,
+                                                        width: 91,
                                                         child: Column(
                                                             crossAxisAlignment:
                                                                 CrossAxisAlignment
                                                                     .end,
                                                             children: [
-                                                              Text(
-                                                                  change == null
-                                                                      ? '—'
-                                                                      : '${change > 0 ? '+' : ''}${change.toStringAsFixed(2)}%',
-                                                                  style: AppTheme
-                                                                      .figures
-                                                                      .copyWith(
-                                                                          color:
-                                                                              color)),
                                                               FittedBox(
+                                                                  fit: BoxFit
+                                                                      .scaleDown,
                                                                   child: Text(
-                                                                      q?.live ==
-                                                                              true
-                                                                          ? q!.bid.toStringAsFixed(digitsOf(
-                                                                              r))
-                                                                          : '—',
-                                                                      style: const TextStyle(
+                                                                      last?.toStringAsFixed(digitsOf(
+                                                                              r)) ??
+                                                                          '—',
+                                                                      style:
+                                                                          prices)),
+                                                              FittedBox(
+                                                                  fit: BoxFit
+                                                                      .scaleDown,
+                                                                  child: Text(
+                                                                      _quoteCaption(
+                                                                          p),
+                                                                      style: prices.copyWith(
                                                                           fontSize:
-                                                                              13)))
+                                                                              12,
+                                                                          color: p.live == null
+                                                                              ? context.muted
+                                                                              : color)))
                                                             ]))
                                                   ])));
                                         })
@@ -338,9 +296,17 @@ class Dashboard extends StatelessWidget {
                           ])))
                 ],
             body: TabBarView(children: [
-              Strategies(insights: insights, instruments: rows, open: open),
-              NewsTab(repository: insights),
-              CalendarTab(repository: insights)
+              Strategies(
+                  key: ValueKey('signals.${api.locale}'),
+                  insights: insights,
+                  instruments: rows,
+                  open: open),
+              KeyedSubtree(
+                  key: ValueKey('news.${api.locale}'),
+                  child: NewsTab(repository: insights)),
+              KeyedSubtree(
+                  key: ValueKey('calendar.${api.locale}'),
+                  child: CalendarTab(repository: insights))
             ])));
   }
 }

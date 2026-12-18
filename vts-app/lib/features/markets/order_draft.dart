@@ -1,14 +1,8 @@
+import 'market_book.dart';
+import 'order_rules.dart';
 import 'quote_stream.dart';
-import 'quote_view.dart';
 
-enum EntryKind {
-  market('市价'),
-  limit('限价'),
-  stop('止损市价');
-
-  const EntryKind(this.label);
-  final String label;
-}
+export 'order_rules.dart' show EntryKind, OrderRules;
 
 class OrderDraft {
   const OrderDraft(
@@ -52,12 +46,22 @@ class OrderDraft {
   }
 
   void validate(QuoteTick? q) {
+    final rules = OrderRules.from(instrument);
     if (account.isEmpty ||
         q == null ||
-        !q.live ||
+        !q.fresh(DateTime.now().millisecondsSinceEpoch,
+            lifetime: rules.lifetime) ||
         q.symbol != instrument['symbol'] ||
         q.group != '${instrument['accountGroupId']}') {
       throw const FormatException('等待当前账户的有效报价');
+    }
+    final reason = rules.restriction(buy, kind);
+    if (reason != null) throw FormatException(reason);
+    if (stop.isNotEmpty && !rules.stopLoss) {
+      throw const FormatException('该合约不支持止损');
+    }
+    if (target.isNotEmpty && !rules.takeProfit) {
+      throw const FormatException('该合约不支持止盈');
     }
     final conf = instrument['symbolConf'];
     final volume = units(lots);
@@ -76,23 +80,32 @@ class OrderDraft {
     BigInt price(String value) => units(value, decimals: digits);
     final reference = price((buy ? q.ask : q.bid).toStringAsFixed(digits));
     final trigger = kind == EntryKind.market ? reference : price(entry);
-    if (kind != EntryKind.market) {
-      final below = (kind == EntryKind.limit) == buy;
-      if (below ? trigger >= reference : trigger <= reference) {
+    final distance = BigInt.from(rules.level!);
+    void check(String label, BigInt value, BigInt base, {required bool below}) {
+      final boundary = below ? base - distance : base + distance;
+      if (below ? value > boundary : value < boundary) {
         throw FormatException(
-            '挂单价须${below ? '低于' : '高于'}当前${buy ? '买入' : '卖出'}价');
+            '$label须${below ? "不高于" : "不低于"} ${priceText(boundary, digits)}');
       }
     }
+
+    if (kind != EntryKind.market) {
+      check('挂单价', trigger, reference, below: (kind == EntryKind.limit) == buy);
+    }
+    // Market protection is checked against the exit side. Pending orders
+    // use their trigger as the base for both stop loss and take profit.
     final exit = kind == EntryKind.market
         ? price((buy ? q.bid : q.ask).toStringAsFixed(digits))
         : trigger;
-    if (stop.isNotEmpty && (buy ? price(stop) >= exit : price(stop) <= exit)) {
-      throw const FormatException('请检查止损方向和价格');
-    }
-    if (target.isNotEmpty &&
-        (buy ? price(target) <= trigger : price(target) >= trigger)) {
-      throw const FormatException('请检查止盈方向和价格');
-    }
+    if (stop.isNotEmpty) check('止损价', price(stop), exit, below: buy);
+    if (target.isNotEmpty) check('止盈价', price(target), exit, below: !buy);
+  }
+
+  static String priceText(BigInt amount, int digits) {
+    if (digits == 0) return '$amount';
+    final text = amount.abs().toString().padLeft(digits + 1, '0');
+    final cut = text.length - digits;
+    return "${amount.isNegative ? '-' : ''}${text.substring(0, cut)}.${text.substring(cut)}";
   }
 
   Map<String, dynamic> get payload => {

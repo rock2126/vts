@@ -12,9 +12,9 @@ class AuthRepository {
   final SessionStore _sessions;
 
   Future<VtsSession?> restore() async {
-    await _loadConfig();
     final session = await _sessions.read();
     if (session == null) return null;
+    await _loadConfig();
     _api.accessToken = session.accessToken;
     _api.tokenType = session.tokenType;
     if (_isExpired(session)) return _refresh(session);
@@ -70,15 +70,9 @@ class AuthRepository {
 
   Future<VtsSession> signIn(
       {required String username, required String password}) async {
-    final config = await _api.getRawJson('/platform/config.json');
-    final clientId = '${config['CLIENT_ID_H5'] ?? ''}';
-    final clientSecret = '${config['CLIENT_SECRET_H5'] ?? ''}';
-    if (clientId.isEmpty || clientSecret.isEmpty) {
-      throw const VtsApiException('平台配置不完整');
-    }
-    _api.clientId = clientId;
-    _api.clientSecret = clientSecret;
-    _api.websocketUrl = config['ws']?.toString();
+    await _loadConfig();
+    final clientId = _api.clientId!;
+    final clientSecret = _api.clientSecret!;
     final uri = Uri.parse(_api.origin).resolve('/api/blade-auth/oauth/token');
     final fields = {
       'grant_type': 'password',

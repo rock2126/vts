@@ -5,10 +5,22 @@ import 'package:file_picker/file_picker.dart';
 import 'package:http/http.dart' as http;
 
 class VtsApiException implements Exception {
-  const VtsApiException(this.message, {this.statusCode});
+  const VtsApiException(this.message,
+      {this.statusCode, this.connectionFailure = false});
 
   final String message;
   final int? statusCode;
+  final bool connectionFailure;
+
+  // Only opt-in read paths may use this schedule. Authentication errors,
+  // invalid content and business rejections need a user or server action.
+  bool get temporary =>
+      connectionFailure || const {408, 500, 502, 503, 504}.contains(statusCode);
+  Duration? delayForRead(int attempt) {
+    const delays = [2, 5, 12];
+    if (!temporary || attempt < 0 || attempt >= delays.length) return null;
+    return Duration(seconds: delays[attempt]);
+  }
 
   @override
   String toString() => message;
@@ -77,7 +89,9 @@ class VtsApiClient {
   }
 
   Future<Map<String, dynamic>> postJson(String path, Map<String, dynamic> body,
-      {bool authorized = true, Map<String, dynamic>? query}) async {
+      {bool authorized = true,
+      Map<String, dynamic>? query,
+      bool requireSuccess = false}) async {
     final uri = Uri.parse(origin).resolve(path).replace(
         queryParameters: query?.map((key, value) => MapEntry(key, '$value')));
     final headers = <String, String>{
@@ -95,7 +109,7 @@ class VtsApiClient {
       final response = await _client
           .post(uri, headers: headers, body: jsonEncode(body))
           .timeout(timeout);
-      return _decode(response);
+      return _decode(response, requireSuccess: requireSuccess);
     } on TimeoutException {
       throw const VtsApiException('请求超时，请稍后重试');
     } on VtsApiException {
@@ -218,15 +232,16 @@ class VtsApiClient {
           await _client.get(uri, headers: headers).timeout(timeout);
       return _decode(response);
     } on TimeoutException {
-      throw const VtsApiException('请求超时，请稍后重试');
+      throw const VtsApiException('请求超时，请稍后重试', connectionFailure: true);
     } on VtsApiException {
       rethrow;
     } catch (_) {
-      throw const VtsApiException('网络连接失败，请检查网络后重试');
+      throw const VtsApiException('网络连接失败，请检查网络后重试', connectionFailure: true);
     }
   }
 
-  Map<String, dynamic> _decode(http.Response response) {
+  Map<String, dynamic> _decode(http.Response response,
+      {bool requireSuccess = false}) {
     dynamic decoded;
     try {
       decoded = response.body.isEmpty
@@ -246,6 +261,10 @@ class VtsApiClient {
     }
     if (decoded['success'] == false || decoded['error'] != null) {
       throw VtsApiException('${decoded['msg'] ?? decoded['error'] ?? '请求失败'}');
+    }
+    if (requireSuccess &&
+        (decoded['success'] != true || decoded['data'] == false)) {
+      throw const VtsApiException('操作结果未确认');
     }
     final data = decoded['data'];
     return data is Map<String, dynamic>

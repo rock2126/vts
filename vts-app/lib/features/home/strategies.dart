@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/models/insight_models.dart';
 import '../../core/theme/app_theme.dart';
-import '../markets/quote_view.dart';
 import '../insights/insights_repository.dart';
 
 String? signalInterval(String raw) =>
@@ -86,12 +85,13 @@ class _StrategiesState extends State<Strategies> {
                         Padding(
                             padding: const EdgeInsets.symmetric(vertical: 7),
                             child: Row(children: [
-                              Text(e.key, style: const TextStyle(color: muted)),
+                              Text(e.key,
+                                  style: TextStyle(color: context.muted)),
                               const SizedBox(width: 10),
                               Expanded(
                                   child: Text(e.value.isEmpty ? '—' : e.value,
                                       textAlign: TextAlign.right,
-                                      style: prices))
+                                      style: AppTheme.figures))
                             ])),
                       if (s.preferredScenario?.trim().isNotEmpty == true)
                         Padding(
@@ -103,8 +103,8 @@ class _StrategiesState extends State<Strategies> {
                             onPressed: () => Navigator.pop(ctx, true),
                             child: Text('查看 ${target['symbol']} 图表'))
                       else
-                        const Text('当前账户未匹配到该品种',
-                            style: TextStyle(color: muted))
+                        Text('当前账户未匹配到该品种',
+                            style: TextStyle(color: context.muted))
                     ]))));
     if (mounted && go == true && target != null) {
       widget.open(target, interval: signalInterval(s.timeframe));
@@ -130,8 +130,9 @@ class _StrategiesState extends State<Strategies> {
                             showCheckmark: false,
                             labelStyle: TextStyle(
                                 fontSize: 13,
-                                color:
-                                    category == e.key ? AppTheme.blue : muted),
+                                color: category == e.key
+                                    ? context.gain
+                                    : context.muted),
                             side: BorderSide.none,
                             onSelected: (v) {
                               if (v) {
@@ -175,9 +176,9 @@ class _StrategiesState extends State<Strategies> {
                                   style: TextStyle(
                                       fontWeight: FontWeight.w600,
                                       color: switch (_direction(s)) {
-                                        '看涨' => upColor,
-                                        '看跌' => downColor,
-                                        _ => muted
+                                        '看涨' => context.gain,
+                                        '看跌' => context.loss,
+                                        _ => context.muted
                                       }))))
                   ]);
                 })

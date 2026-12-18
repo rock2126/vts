@@ -50,7 +50,8 @@ while TradingView loads. Bundled symbol icons link to the MinIO seed assets.
 
 When the market is closed, the latest valid two-sided quote and its timestamp
 are for display only. Daily OHLC and change use the daily candle, which may
-have been backfilled independently. During trading hours Bid and Ask open the
+have been backfilled independently. While the feed is syncing or delayed,
+the watchlist can show a dated, non-tradable reference. Only live Bid and Ask open the
 native sell and buy forms respectively. Orders require a current quote for the
 selected account group and a confirmed trading session. Temporary failures
 reading accounts or symbols retry after 2, 5 and 12 seconds. Order submissions
@@ -58,8 +59,10 @@ are never retried automatically.
 
 The ticket checks quote freshness, validates size and protection prices, then
 requests a margin estimate before separate confirmation. An unconfirmed
-submission locks that ticket. Check the Trade tab before attempting another
-order. See the [mobile trading review](../docs/mobile-trading-review.md).
+submission locks that ticket. Follow the link to review positions or pending
+orders for the same account. Close and cancel actions block back navigation
+while awaiting a response. An ambiguous result never triggers a resubmission.
+See the [mobile trading review](../docs/mobile-trading-review.md).
 
 Run `node --test test/mobile_chart.test.mjs ../tests/chart-datafeed.test.mjs ../tests/kline-chart.test.mjs`
 and `flutter test` from this directory.

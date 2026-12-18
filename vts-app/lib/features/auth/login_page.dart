@@ -68,7 +68,7 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.panel,
       body: SafeArea(
           child: Center(
               child: SingleChildScrollView(
@@ -151,8 +151,8 @@ class _LoginPageState extends State<LoginPage> {
                             Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  const Text('还没有账户？',
-                                      style: TextStyle(color: AppTheme.muted)),
+                                  Text('还没有账户？',
+                                      style: TextStyle(color: context.muted)),
                                   TextButton(
                                       onPressed: _busy
                                           ? null
@@ -161,9 +161,9 @@ class _LoginPageState extends State<LoginPage> {
                                       child: const Text('立即注册'))
                                 ]),
                             const SizedBox(height: 46),
-                            const Text('杠杆交易涉及高风险，请在交易前了解相关风险。',
+                            Text('杠杆交易涉及高风险，请在交易前了解相关风险。',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                    color: AppTheme.muted, fontSize: 12))
+                                    color: context.muted, fontSize: 12))
                           ])))))));
 }

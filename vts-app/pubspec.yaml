@@ -9,6 +9,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_svg: ^2.0.10+1
   app_links: 6.3.2
   crypto: ^3.0.5
   file_picker: ^8.1.7
@@ -16,7 +19,8 @@ dependencies:
   firebase_messaging: ^15.1.5
   flutter_secure_storage: ^9.2.2
   http: ^1.2.2
-  intl: ^0.19.0
+  intl: '>=0.19.0 <0.21.0'
+  timezone: ^0.10.1
   url_launcher: ^6.3.1
   webview_flutter: 4.8.0
   web_socket_channel: ^3.0.1
@@ -30,6 +34,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/baygold.png
+    - assets/symbols/
     - assets/chart/
     - assets/chart/library/charting_library.standalone.js
     - assets/chart/library/sameorigin.html

@@ -41,6 +41,9 @@ class ChartAssets {
           _ => 'application/octet-stream',
         };
         response.headers.set('Content-Type', type);
+        response.headers
+            .set('Cache-Control', 'private, max-age=86400, immutable');
+        response.headers.set('X-Content-Type-Options', 'nosniff');
         response.headers.set('Referrer-Policy', 'no-referrer');
         response.headers.set('Content-Security-Policy',
             "default-src 'self' data: blob: 'unsafe-inline' 'unsafe-eval'; connect-src 'self'; object-src 'none'; base-uri 'self'");

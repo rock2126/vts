@@ -1,3 +1,4 @@
+import '../../core/models/order_identity.dart';
 import '../home/assets_page.dart';
 import '../../core/network/vts_api_client.dart';
 
@@ -20,9 +21,7 @@ class MarketRepository {
     if (rows.length != records.length ||
         (total != null && total != rows.length) ||
         (total == null && rows.length >= 999) ||
-        rows.any((r) =>
-            r['tradeAccountId'] != null &&
-            '${r['tradeAccountId']}' != accountId)) {
+        rows.any((r) => !orderBelongsTo(r, accountId))) {
       throw const FormatException('持仓快照不完整');
     }
     return rows;

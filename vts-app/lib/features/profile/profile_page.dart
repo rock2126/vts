@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../core/theme/display_preferences.dart';
 import '../../core/network/vts_api_client.dart';
 import '../../core/notifications/push_notification_service.dart';
 import '../../core/theme/app_theme.dart';
@@ -84,15 +86,23 @@ class ProfilePage extends StatelessWidget {
             children: [
               Card(
                   child: ListTile(
-                      leading: const CircleAvatar(
-                          backgroundColor: Color(0xffe4efff),
-                          child:
-                              Icon(Icons.person_rounded, color: AppTheme.blue)),
+                      leading: CircleAvatar(
+                          backgroundColor: context.palette.primaryContainer,
+                          child: Icon(Icons.person_rounded,
+                              color: context.palette.primary)),
                       title: Text(a?.badge ?? '开立交易账户',
                           style: const TextStyle(fontWeight: FontWeight.w600)),
                       subtitle:
                           Text(a?.tradingAllowed == true ? '交易已启用' : '暂不可交易'),
-                      trailing: const Icon(Icons.chevron_right),
+                      trailing: a == null
+                          ? const Icon(Icons.chevron_right)
+                          : Row(mainAxisSize: MainAxisSize.min, children: [
+                              Text("切换账户",
+                                  style: TextStyle(
+                                      color: context.palette.primary,
+                                      fontSize: 13)),
+                              const Icon(Icons.expand_more, size: 18)
+                            ]),
                       onTap: a == null ? createAccount : switchAccount)),
               if (a != null) ...[
                 const SizedBox(height: 12),
@@ -112,9 +122,7 @@ class ProfilePage extends StatelessWidget {
                                     onPressed: () => funding(),
                                     child: const Text('入金')))
                           ])
-                        : FilledButton(
-                            onPressed: switchAccount,
-                            child: const Text('切换交易账户'))),
+                        : null),
                 MenuGroup('账户与资金', [
                   if (a.live)
                     MenuLink(Icons.receipt_long_outlined, '出入金记录',
@@ -157,9 +165,6 @@ class ProfilePage extends StatelessWidget {
                     () => open(_Settings(api: api, push: push, userId: userId)))
               ]),
               const SizedBox(height: 18),
-              if (a != null)
-                OutlinedButton(
-                    onPressed: switchAccount, child: const Text('切换交易账户')),
               TextButton(
                   onPressed: () => _signOut(context),
                   child: const Text('退出登录',
@@ -183,6 +188,7 @@ class _SettingsState extends State<_Settings> {
   Widget build(BuildContext context) => Scaffold(
       appBar: AppBar(title: const Text('设置')),
       body: ListView(padding: const EdgeInsets.all(14), children: [
+        const MenuGroup('外观', [AppearanceSettings()]),
         MenuGroup('通知', [
           ValueListenableBuilder<PushState>(
               valueListenable: widget.push.state,
@@ -192,7 +198,7 @@ class _SettingsState extends State<_Settings> {
                   subtitle: Text(switch (state) {
                     PushState.registered => '设备已注册',
                     PushState.registering => '正在连接',
-                    PushState.denied => '未获得通知权限',
+                    PushState.denied => '请先在系统设置中允许 BayGold 通知，再点此重试',
                     PushState.failed => '连接失败，点击重试',
                     PushState.idle => '未连接，点击开启'
                   }),
@@ -202,18 +208,17 @@ class _SettingsState extends State<_Settings> {
                       : () => widget.push.start(widget.userId)))
         ]),
         MenuGroup('资讯语言', [
-          for (final item in const {
-            'zh-CN': '简体中文',
-            'zh-TW': '繁體中文',
-            'en-US': 'English',
-            'ja-JP': '日本語'
-          }.entries)
+          for (final item in informationLanguages.entries)
             ListTile(
                 title: Text(item.value),
                 trailing: widget.api.locale == item.key
                     ? const Icon(Icons.check, color: AppTheme.blue)
                     : null,
-                onTap: () => setState(() => widget.api.locale = item.key))
+                onTap: () {
+                  if (widget.api.locale == item.key) return;
+                  setState(() => widget.api.locale = item.key);
+                  DisplayScope.update(context, language: item.key);
+                })
         ])
       ]));
 }

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../core/models/order_identity.dart';
 import '../../core/network/vts_api_client.dart';
+import '../home/assets_page.dart';
 import '../markets/order_draft.dart';
 
 class OrderActionPage extends StatefulWidget {
@@ -8,11 +10,13 @@ class OrderActionPage extends StatefulWidget {
       {required this.api,
       required this.accountId,
       required this.order,
+      this.account,
       required this.kind,
       super.key});
 
   final VtsApiClient api;
   final String accountId;
+  final TradingAccount? account;
   final Map<String, dynamic> order;
   final String kind;
 
@@ -30,12 +34,11 @@ class _OrderActionPageState extends State<OrderActionPage> {
   Future<void> _submit() async {
     if (_busy || _unknown) return;
     final id = widget.order['id'];
-    final account = widget.order['tradeAccountId'] ?? widget.order['accountId'];
     if (!const ['持仓', '挂单'].contains(widget.kind) ||
         !RegExp(r'^[1-9][0-9]*$').hasMatch('$id') ||
-        widget.accountId.isEmpty ||
-        account == null ||
-        '$account' != widget.accountId) {
+        widget.account?.isCurrent == false ||
+        (widget.account != null && widget.account!.id != widget.accountId) ||
+        !orderBelongsTo(widget.order, widget.accountId)) {
       setState(() => _message = '账户或订单信息不匹配，请返回刷新');
       return;
     }
@@ -51,6 +54,7 @@ class _OrderActionPageState extends State<OrderActionPage> {
         return;
       }
     }
+    FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
       _busy = true;
       _message = null;
@@ -59,7 +63,7 @@ class _OrderActionPageState extends State<OrderActionPage> {
       if (widget.kind == '挂单') {
         await widget.api.postJson(
             '/api/trade-core/coreApi/orders/orderCancel', const {},
-            query: {'id': '$id'});
+            query: {'id': '$id'}, requireSuccess: true);
       } else {
         final result = await widget.api
             .postJson('/api/trade-core/coreApi/orders/createOrder', {
@@ -70,7 +74,8 @@ class _OrderActionPageState extends State<OrderActionPage> {
           'type': 'MARKET_ORDER',
           'orderVolume': _volume.text.trim()
         });
-        if (result['id'] == null || result['status'] != 'FINISH') {
+        if (!validOrderReceipt(result, widget.accountId) ||
+            result['status'] != 'FINISH') {
           throw StateError('unconfirmed');
         }
       }
@@ -79,7 +84,7 @@ class _OrderActionPageState extends State<OrderActionPage> {
       if (mounted) {
         setState(() {
           _unknown = true;
-          _message = '操作结果未确认，请先返回仓位核对记录，避免重复操作。';
+          _message = '操作结果未确认，请先返回交易页核对记录，避免重复操作。';
         });
       }
     } finally {
@@ -94,16 +99,27 @@ class _OrderActionPageState extends State<OrderActionPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => PopScope(
+      canPop: !_busy,
+      child: Scaffold(
         appBar: AppBar(title: Text(widget.kind == '挂单' ? '撤销挂单' : '平仓')),
         body: ListView(padding: const EdgeInsets.all(16), children: [
+          if (widget.account != null)
+            Text(widget.account!.badge,
+                style: Theme.of(context).textTheme.labelLarge),
+          const SizedBox(height: 8),
           Card(
               child: ListTile(
                   title: Text('${widget.order['symbol'] ?? '订单'}'),
                   subtitle: Text(
-                      '订单号 ${widget.order['id']}\n方向 ${widget.order['buySell'] ?? '—'}'))),
+                      '订单号 ${widget.order['id']}\n${switch (widget.order['buySell']) {
+                    'BUY' => '买入',
+                    'SELL' => '卖出',
+                    _ => '方向待确认'
+                  }}  ·  ${widget.order['orderVolume'] ?? '—'} 手'))),
           if (widget.kind != '挂单')
             TextField(
+                enabled: !_busy && !_unknown,
                 controller: _volume,
                 decoration: const InputDecoration(labelText: '平仓手数'),
                 keyboardType:
@@ -118,6 +134,10 @@ class _OrderActionPageState extends State<OrderActionPage> {
               child: _busy
                   ? const CircularProgressIndicator()
                   : Text(widget.kind == '挂单' ? '确认撤单' : '确认平仓')),
+          if (_unknown && Navigator.canPop(context))
+            TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('返回交易页核对'))
         ]),
-      );
+      ));
 }
