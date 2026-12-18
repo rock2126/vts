@@ -7,8 +7,8 @@ import InputNumber from '@/components/Base/InputNumber'
 import { useStores } from '@/context/mobxProvider'
 
 import Checkbox from '@/components/Base/Checkbox'
-import MarketClosedIcon from '@/components/Base/MarketClosedIcon'
-import { formatNextOpenTime, useMarketStatus } from '@/hooks/useMarketClosed'
+import { useOrderQuoteReady } from '@/hooks/useCurrentQuote'
+import { useMarketClosed } from '@/hooks/useMarketClosed'
 import useTrade from '@/hooks/useTrade'
 import { validateNonEmptyFields } from '@/utils/form'
 import { FormattedMessage, useIntl } from '@umijs/max'
@@ -27,15 +27,10 @@ type IProps = {
 
 const SubmitButton = observer(() => {
   const { trade } = useStores()
-  const intl = useIntl()
-  const { orderVolume, isBuy, loading, onSubmitOrder, hasQuote, disabledBtn, disabledTrade, symbol } = useTrade()
-  const recordModalItem = trade.recordModalItem
-
-  const { closed, nextOpenTime } = useMarketStatus(symbol)
-  const isMarketOpen = !closed && trade.isMarketOpen()
-  const nextOpenLabel = formatNextOpenTime(nextOpenTime)
-  // 禁用交易
-  const disabledSubmitBtn = recordModalItem.id ? false : disabledBtn || !isMarketOpen
+  const { orderVolume, isBuy, loading, onSubmitOrder, disabledBtn, disabledTrade, symbol } = useTrade()
+  const closed = useMarketClosed(symbol)
+  const ready = useOrderQuoteReady(symbol)
+  const disabledSubmitBtn = closed || !ready || !trade.isMarketOpen(symbol) || disabledTrade || (!trade.recordModalItem.id && disabledBtn)
 
   const BuySellButton = (
     <>
@@ -47,29 +42,20 @@ const SubmitButton = observer(() => {
   return (
     <Button
       type="primary"
-      style={!isMarketOpen && !disabledTrade ? undefined : { background: isBuy ? 'var(--color-green-700)' : 'var(--color-red-600)' }}
+      style={{
+        background: isBuy ? 'var(--color-green-700)' : 'var(--color-red-600)',
+        color: 'white',
+        opacity: disabledSubmitBtn ? 0.65 : 1
+      }}
       className="!h-[44px] !rounded-lg !text-[13px]"
       block
-      onClick={onSubmitOrder}
+      onClick={() => {
+        if (!disabledSubmitBtn && trade.isMarketOpen(symbol)) return onSubmitOrder()
+      }}
       loading={loading}
       disabled={disabledSubmitBtn}
     >
-      {disabledTrade ? (
-        <FormattedMessage id="mt.zhanghubeijinyong" />
-      ) : !isMarketOpen ? (
-        <div className="flex items-center justify-center gap-1.5">
-          <MarketClosedIcon size={14} />
-          <FormattedMessage id="mt.marketClosedShort" />
-          {nextOpenLabel && (
-            <>
-              <span className="opacity-50">|</span>
-              <span className="text-xs font-normal">{intl.formatMessage({ id: 'mt.marketOpenAt' }, { time: nextOpenLabel })}</span>
-            </>
-          )}
-        </div>
-      ) : (
-        BuySellButton
-      )}
+      {disabledTrade ? <FormattedMessage id="mt.zhanghubeijinyong" /> : BuySellButton}
     </Button>
   )
 })

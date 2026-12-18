@@ -30,8 +30,9 @@ function HeaderStatisInfo({ sidebarRef }: IProps) {
   const nextOpenLabel = formatNextOpenTime(nextOpenTime)
 
   const res = useCurrentQuote()
-  const displayPrice = closed ? res?.closingQuote?.bid || res?.bid || res?.close : res?.bid
-  const displayPercent = closed ? res?.closePercent ?? res?.percent : res?.percent
+  const { close, high, low } = (closed ? res?.closedMarket : res) ?? {}
+  const displayPrice = closed ? close || res?.closingQuote?.bid : res?.bid
+  const displayPercent = closed ? res?.closedMarket.percent : res?.percent
   const color = displayPercent && Number(displayPercent) > 0 ? 'text-green' : Number(displayPercent) < 0 ? 'text-red' : 'text-primary'
 
   const openSidebarRef = useRef<any>()
@@ -146,19 +147,19 @@ function HeaderStatisInfo({ sidebarRef }: IProps) {
               <span className="text-xs text-weak">
                 <FormattedMessage id="mt.shoupanjiage" />
               </span>
-              <span className="!font-dingpro-medium text-sm text-primary">{formatNum(res?.close)}</span>
+              <span className="!font-dingpro-medium text-sm text-primary">{close ? formatNum(close) : '--'}</span>
             </div>
             <div className="flex flex-col">
               <span className="text-xs text-weak">
                 <FormattedMessage id="mt.24xiaoshizuigao" />
               </span>
-              <span className="!font-dingpro-medium text-sm text-primary">{formatNum(res?.high)}</span>
+              <span className="!font-dingpro-medium text-sm text-primary">{high ? formatNum(high) : '--'}</span>
             </div>
             <div className="flex flex-col">
               <span className="text-xs text-weak">
                 <FormattedMessage id="mt.24xiaoshizuidi" />
               </span>
-              <span className="!font-dingpro-medium text-sm text-primary">{formatNum(res?.low)}</span>
+              <span className="!font-dingpro-medium text-sm text-primary">{low ? formatNum(low) : '--'}</span>
             </div>
           </div>
         </div>

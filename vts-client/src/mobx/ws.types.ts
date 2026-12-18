@@ -47,6 +47,7 @@ export type WorkerType =
 export enum MessageType {
   /**行情 */
   symbol = 'symbol',
+  tick = 'tick',
   /**深度报价 */
   depth = 'depth',
   /**行情 */
@@ -74,6 +75,8 @@ export type IQuotePriceItem = {
 
 // 行情
 export type IQuoteItem = {
+  /** Disconnected quotes remain visible but cannot authorize an order. */
+  disconnected?: boolean
   /**品种名称（后台创建品种，自定义填写的品种名称，唯一）通过账户组订阅的品种行情才会有symbol */
   symbol: string
   /**账户组id */

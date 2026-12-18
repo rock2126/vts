@@ -6,6 +6,7 @@ import { ForwardedRef, forwardRef, useImperativeHandle, useRef, useState } from 
 import { useStores } from '@/context/mobxProvider'
 import { useTheme } from '@/context/themeProvider'
 import { useCurrentQuote } from '@/hooks/useCurrentQuote'
+import { useMarketClosed } from '@/hooks/useMarketClosed'
 
 import useDisabled from '@/pages/webapp/hooks/trade/useDisabled'
 import useSubmitOrder from '@/pages/webapp/hooks/trade/useSubmitOrder'
@@ -32,9 +33,7 @@ const Content = observer(({ close }: { close: () => void }) => {
   const symbolInfo = trade.getActiveSymbolInfo(trade.activeSymbolName, trade.symbolListAll)
   const symbol = symbolInfo.symbol
   const quoteInfo = useCurrentQuote(symbol)
-  const bid = quoteInfo?.bid // 卖价
-  const ask = quoteInfo?.ask // 买价
-  const per: any = quoteInfo?.percent
+  const per = useMarketClosed() ? quoteInfo?.closedMarket.percent : quoteInfo?.percent
 
   return (
     <>
@@ -47,7 +46,7 @@ const Content = observer(({ close }: { close: () => void }) => {
                 <Text size="lg" color="primary" weight="medium">
                   {symbol}
                 </Text>
-                <Text size="base" color={per > 0 ? 'green' : 'red'} weight="medium">
+                <Text size="base" color={Number(per) > 0 ? 'green' : Number(per) < 0 ? 'red' : 'weak'} weight="medium">
                   {formatQuotePercent(per)}
                 </Text>
               </View>
@@ -84,7 +83,6 @@ const Footer = observer(({ close }: { close: () => void }) => {
     setSubmitLoading(true)
 
     // 关闭二次确认弹窗
-    orderConfirmModal.current?.close?.()
     orderConfirmModal.current?.close?.()
     await onSubmitOrder()
     setSubmitLoading(false)

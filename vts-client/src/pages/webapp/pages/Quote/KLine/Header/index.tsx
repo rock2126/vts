@@ -16,11 +16,12 @@ import { formatNum } from '@/utils'
 function Header() {
   const { cn, theme } = useTheme()
   const intl = useIntl()
-  const res: any = useCurrentQuote()
+  const res = useCurrentQuote()
   const { closed, nextOpenTime } = useMarketStatus()
   const nextOpenLabel = formatNextOpenTime(nextOpenTime)
-  const displayPrice = closed ? res?.closingQuote?.bid || res?.bid || res?.close : res?.bid
-  const displayPercent = closed ? res?.closePercent ?? res?.percent : res?.percent
+  const { close, high, low } = (closed ? res?.closedMarket : res) ?? {}
+  const displayPrice = closed ? close || res?.closingQuote?.bid : res?.bid
+  const displayPercent = closed ? res?.closedMarket.percent : res?.percent
   const priceColor = Number(displayPercent) > 0 ? 'green' : Number(displayPercent) < 0 ? 'red' : 'primary'
 
   return (
@@ -82,7 +83,7 @@ function Header() {
                 <Text color="weak" className={cn('text-[10px] leading-4')}>
                   {intl.formatMessage({ id: 'pages.trade.24 high price' })}
                 </Text>
-                <Text className={cn('text-[10px] leading-[14px]')}>{res?.high ? formatNum(res.high) : '--'}</Text>
+                <Text className={cn('text-[10px] leading-[14px]')}>{high ? formatNum(high) : '--'}</Text>
               </View>
             </View>
             <View className={cn('items-start flex-shrink flex flex-col')}>
@@ -90,13 +91,13 @@ function Header() {
                 <Text color="weak" className={cn('text-[10px] leading-4')}>
                   {intl.formatMessage({ id: 'pages.trade.Close Price' })}
                 </Text>
-                <Text className={cn('text-[10px] leading-[14px]')}>{res?.close ? formatNum(res.close) : '--'}</Text>
+                <Text className={cn('text-[10px] leading-[14px]')}>{close ? formatNum(close) : '--'}</Text>
               </View>
               <View className={cn('items-start flex-col mt-2 flex')}>
                 <Text color="weak" className={cn('text-[10px] leading-4')}>
                   {intl.formatMessage({ id: 'pages.trade.24 low price' })}
                 </Text>
-                <Text className={cn('text-[10px] leading-[14px]')}>{res?.low ? formatNum(res.low) : '--'}</Text>
+                <Text className={cn('text-[10px] leading-[14px]')}>{low ? formatNum(low) : '--'}</Text>
               </View>
             </View>
           </View>

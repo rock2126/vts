@@ -38,6 +38,7 @@ import {
 import { getEnv } from '@/env'
 import { getSymbolTicker } from '@/services/api/market/symbol'
 import { getSymbolIsHoliday } from '@/services/api/tradeCore/holiday'
+import { matchesAccountRows, sameAccount } from '@/utils/quoteFeed'
 import klineStore from './kline'
 import ws, { SymbolWSItem } from './ws'
 import { IPositionListSymbolCalcInfo, MarginReteInfo } from './ws.types'
@@ -241,13 +242,13 @@ class TradeStore {
   @action
   setSycCalcRes = (data: any) => {
     runInAction(() => {
-      if (data?.maxOpenVolume && data?.maxOpenVolume !== this.maxOpenVolume) {
+      if (data?.maxOpenVolume !== undefined && data.maxOpenVolume !== this.maxOpenVolume) {
         this.maxOpenVolume = data?.maxOpenVolume
       }
-      if (this.positionListTotalProfit && data?.positionListTotalProfit !== this.positionListTotalProfit) {
+      if (data?.positionListTotalProfit !== undefined && data.positionListTotalProfit !== this.positionListTotalProfit) {
         this.positionListTotalProfit = data?.positionListTotalProfit
       }
-      if (data?.expectedMargin && data?.expectedMargin !== this.expectedMargin) {
+      if (data?.expectedMargin !== undefined && data.expectedMargin !== this.expectedMargin) {
         this.expectedMargin = data?.expectedMargin
       }
       this.accountBalanceInfo = data?.accountBalanceInfo
@@ -480,6 +481,17 @@ class TradeStore {
   // 设置当前切换的账户信息
   @action
   setCurrentAccountInfo = (info: User.AccountItem) => {
+    if (this.currentAccountInfo?.id !== info?.id || this.currentAccountInfo?.accountGroupId !== info?.accountGroupId) {
+      this.positionList = []
+      this.pendingList = []
+      this.stopLossProfitList = []
+      this.positionListCalcCache = []
+      this.positionListSymbolCalcInfo.clear()
+      this.accountBalanceInfo = {} as AccountBalanceInfo
+      this.rightWidgetSelectMarginInfo = {} as MarginReteInfo
+      this.recordModalItem = {} as RecordModalItem
+      this.positionListTotalProfit = this.expectedMargin = this.maxOpenVolume = 0
+    }
     this.currentAccountInfo = info || {}
 
     // 缓存当前账号
@@ -828,16 +840,16 @@ class TradeStore {
 
   // 判断本地收藏的品种是否禁用被下架的
   @action
-  disabledSymbol = () => {
-    return !this.symbolListAll.some((item) => item.symbol === this.activeSymbolName)
+  disabledSymbol = (symbol = this.activeSymbolName) => {
+    return !this.symbolListAll.some((item) => item.symbol === symbol)
   }
 
   // 禁用交易
   @action
-  disabledTrade = () => {
+  disabledTrade = (symbol?: string) => {
     // enableConnect 启用禁用账户组
     // isTrade 启用禁用账户交易
-    return this.disabledSymbol() || !this.currentAccountInfo.enableTrade || !this.currentAccountInfo.isTrade
+    return this.disabledSymbol(symbol) || !this.currentAccountInfo.enableTrade || !this.currentAccountInfo.isTrade
   }
 
   // 禁用切换账户
@@ -858,7 +870,7 @@ class TradeStore {
 
   // 判断是否休市状态，根据当前时间判断是否在交易时间段内
   @action
-  isMarketOpen = (symbol?: string) => {
+  isMarketOpen = (symbol = this.activeSymbolName) => {
     const symbolInfo = this.getActiveSymbolInfo(symbol)
     const tradeTimeConf = symbolInfo?.symbolConf?.tradeTimeConf || []
 
@@ -1017,7 +1029,10 @@ class TradeStore {
     }
 
     // 查询进行中的订单
-    const res = await getBgaOrderPage({ current: 1, size: 999, status: 'BAG', accountId: this.currentAccountInfo?.id })
+    const accountId = this.currentAccountInfo?.id
+    if (!accountId) return
+    const res = await getBgaOrderPage({ current: 1, size: 999, status: 'BAG', accountId })
+    if (!sameAccount(this.currentAccountInfo?.id, accountId)) return
 
     runInAction(() => {
       const timer = setTimeout(() => {
@@ -1026,7 +1041,7 @@ class TradeStore {
       this.timeoutTimers.push(timer)
     })
 
-    if (res.success) {
+    if (res.success && matchesAccountRows(accountId, res.data?.records)) {
       const data = (res.data?.records || []) as Order.BgaOrderPageListItem[]
       runInAction(() => {
         this.positionList = data
@@ -1051,13 +1066,16 @@ class TradeStore {
   // 查询挂单列表
   @action
   getPendingList = async () => {
+    const accountId = this.currentAccountInfo?.id
+    if (!accountId) return
     const res = await getOrderPage({
       current: 1,
       size: 999,
       status: 'ENTRUST',
       type: 'LIMIT_BUY_ORDER,LIMIT_SELL_ORDER,STOP_LOSS_LIMIT_BUY_ORDER,STOP_LOSS_LIMIT_SELL_ORDER,STOP_LOSS_MARKET_BUY_ORDER,STOP_LOSS_MARKET_SELL_ORDER',
-      accountId: this.currentAccountInfo?.id
+      accountId
     })
+    if (!sameAccount(this.currentAccountInfo?.id, accountId)) return
 
     runInAction(() => {
       const timer = setTimeout(() => {
@@ -1066,7 +1084,7 @@ class TradeStore {
       this.timeoutTimers.push(timer)
     })
 
-    if (res.success) {
+    if (res.success && matchesAccountRows(accountId, res.data?.records)) {
       runInAction(() => {
         this.pendingList = (res.data?.records || []) as Order.OrderPageListItem[]
       })
@@ -1080,14 +1098,17 @@ class TradeStore {
   // 查询止盈止损列表
   @action
   getStopLossProfitList = async () => {
+    const accountId = this.currentAccountInfo?.id
+    if (!accountId) return
     const res = await getOrderPage({
       current: 1,
       size: 999,
       status: 'ENTRUST',
       type: 'STOP_LOSS_ORDER,TAKE_PROFIT_ORDER',
-      accountId: this.currentAccountInfo?.id
+      accountId
     })
-    if (res.success) {
+    if (!sameAccount(this.currentAccountInfo?.id, accountId)) return
+    if (res.success && matchesAccountRows(accountId, res.data?.records)) {
       runInAction(() => {
         this.stopLossProfitList = (res.data?.records || []) as Order.OrderPageListItem[]
       })

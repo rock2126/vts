@@ -1,7 +1,10 @@
+import { useRef } from 'react'
 import { useLoading } from '@/context/loadingProvider'
 import { useStores } from '@/context/mobxProvider'
 import { useI18n } from '@/pages/webapp/hooks/useI18n'
 import { message } from '@/utils/message'
+import { orderQuoteIssue } from '@/utils/quotePrices'
+import { getCurrentQuote } from '@/utils/wsUtil'
 import useOrderParams from './useOrderParams'
 import useQuote from './useQoute'
 import useSpSl from './useSpSl'
@@ -15,7 +18,7 @@ export default function useSubmitOrder() {
   const { showLoading, hideLoading } = useLoading()
   const { t } = useI18n()
 
-  const { vmin, isStopLossLimit, isLimit } = useQuote()
+  const { vmin, isStopLossLimit, isLimit, symbol } = useQuote()
   const { slFlag, spFlag, sl, sp } = useSpSl()
 
   const orderParams = useOrderParams()
@@ -26,6 +29,23 @@ export default function useSubmitOrder() {
 
   // 提交订单之前校验
   const onCheckSubmit = () => {
+    // A confirmation sheet can remain open after the session ends.
+    const quote = getCurrentQuote(symbol)
+    const issue = orderQuoteIssue(trade.isMarketOpen(symbol), quote.orderPriceData, Date.now(), quote.symbolConf?.quotationDelay)
+    if (
+      !orderParams.tradeAccountId ||
+      orderParams.tradeAccountId !== trade.currentAccountInfo?.id ||
+      orderParams.symbol !== (trade.recordModalItem.symbol || trade.activeSymbolName)
+    ) {
+      onSubmitEnd()
+      message.info(t('mt.caozuoshibai'))
+      return false
+    }
+    if (issue || trade.disabledTrade(symbol)) {
+      onSubmitEnd()
+      message.info(t(issue || 'mt.zhanghubeijinyong'))
+      return false
+    }
     const count = Number(orderVolume)
     if (!count) {
       message.info(t('pages.trade.Input Volume'))
@@ -60,12 +80,11 @@ export default function useSubmitOrder() {
   }
 
   // 提交订单
+  const submitting = useRef(false)
   const onSubmitOrder = async () => {
+    if (submitting.current || !onCheckSubmit()) return
+    submitting.current = true
     showLoading()
-
-    if (!onCheckSubmit()) {
-      return
-    }
 
     try {
       const res = await trade.createOrder(orderParams)
@@ -78,9 +97,10 @@ export default function useSubmitOrder() {
         // 更新账户余额信息
         // await user.fetchUserInfo(true)
       }
-    } catch (error) {
-      console.log('onSubmitOrder error', error)
+    } catch {
+      // The transport reports the failure. Do not log account or order data.
     } finally {
+      submitting.current = false
       onSubmitEnd()
     }
   }

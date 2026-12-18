@@ -6,6 +6,7 @@ import Iconfont from '@/components/Base/Iconfont'
 import { useStores } from '@/context/mobxProvider'
 import { useTheme } from '@/context/themeProvider'
 import { useCurrentQuote } from '@/hooks/useCurrentQuote'
+import { useMarketClosed } from '@/hooks/useMarketClosed'
 
 import { useRef } from 'react'
 import { Text } from '../Base/Text'
@@ -27,8 +28,7 @@ const TriggerDom = observer(({ showQuotePercent, onClick }: IProps) => {
   const symbolInfo = trade.symbolListAll.find((item) => item.symbol === trade.activeSymbolName)
   const { activeSymbolName, symbolListAll } = trade
   const quoteInfo = useCurrentQuote()
-  const bid = quoteInfo?.bid
-  const per: any = quoteInfo?.percent
+  const per = useMarketClosed() ? quoteInfo?.closedMarket.percent : quoteInfo?.percent
 
   return (
     <View className={cn('flex-row items-center')} onClick={onClick}>
@@ -42,7 +42,7 @@ const TriggerDom = observer(({ showQuotePercent, onClick }: IProps) => {
           </View>
           <Iconfont name="xialacaidan" size={22} color={theme.isDark ? '#fff' : theme.colors.textColor.weak} />
           {showQuotePercent && (
-            <Text size="sm" color={per < 0 ? 'red' : 'green'} weight="medium" className={cn('pl-1')}>
+            <Text size="sm" color={Number(per) < 0 ? 'red' : Number(per) > 0 ? 'green' : 'weak'} weight="medium" className={cn('pl-1')}>
               {formatQuotePercent(per)}
             </Text>
           )}

@@ -4,6 +4,7 @@ import { action, configure, makeObservable, observable, runInAction, toJS } from
 import { stores } from '@/context/mobxProvider'
 import { formaOrderList } from '@/services/api/tradeCore/order'
 import { STORAGE_GET_TOKEN, STORAGE_GET_USER_INFO } from '@/utils/storage'
+import { matchesTradeEvent, sameAccount } from '@/utils/quoteFeed'
 import { getCurrentQuoteV2 } from '@/utils/wsUtil'
 
 import { getEnv } from '@/env'
@@ -42,6 +43,8 @@ class WSStore {
   constructor() {
     makeObservable(this) // 使用 makeObservable mobx6.0 才会更新视图
   }
+  private session = 0
+  private readonly onReady = new Set<() => void>()
   initConnectTimer: any = null
   reconnectTimer: any = null
   worker: Worker | null = null
@@ -60,19 +63,24 @@ class WSStore {
   // ========== 连接相关 start ==========
   @action
   async connect(resolve?: () => void) {
+    const session = this.session
     const ENV = getEnv()
     const token = await STORAGE_GET_TOKEN()
     const userInfo = (await STORAGE_GET_USER_INFO()) as User.UserInfo
     const websocketUrl = ENV?.ws
-    if (!token) return
+    if (!token || session !== this.session) return
 
-    console.log('connect')
-
+    if (this.readyState === 1 && this.worker) {
+      resolve?.()
+      return
+    }
     this.initWorker(resolve)
-    if (this.readyState !== 1) {
+    if (this.readyState !== 1 && !this.initConnectTimer) {
       // 向worker线程发送连接指令
       this.initConnectTimer = setTimeout(
         () => {
+          this.initConnectTimer = null
+          if (session !== this.session || this.readyState === 1) return
           this.sendWorkerMessage({
             type: 'INIT_CONNECT',
             data: {
@@ -90,14 +98,19 @@ class WSStore {
 
   @action
   close = () => {
+    this.session++
     this.readyState = 0
+    this.onReady.clear()
     this.sendWorkerMessage({
       type: 'CLOSE'
     })
     this.closeWorker()
     if (this.initConnectTimer) clearTimeout(this.initConnectTimer)
+    this.initConnectTimer = null
     if (this.reconnectTimer) clearTimeout(this.reconnectTimer)
     this.resetData()
+    this.debounceBatchCloseSymbol.cancel()
+    this.toCloseSymbols.clear()
     stores.trade.closeTimer()
   }
 
@@ -131,9 +144,12 @@ class WSStore {
 
   // 初始化worker线程
   initWorker(resolve?: () => void) {
-    this.worker = this.worker || new Worker(new URL('./ws.worker.ts', import.meta.url))
-    this.worker.onmessage = (event: MessageEvent) => {
-      this.handleWorkerMessage(event, resolve)
+    if (resolve) this.onReady.add(resolve)
+    if (this.worker) return
+    const worker = new Worker(new URL('./ws.worker.ts', import.meta.url))
+    this.worker = worker
+    worker.onmessage = (event: MessageEvent) => {
+      if (this.worker === worker) this.handleWorkerMessage(event)
     }
   }
 
@@ -150,18 +166,19 @@ class WSStore {
 
   // 接收worker线程消息
   @action
-  handleWorkerMessage = (event: MessageEvent, resolve?: () => void) => {
+  handleWorkerMessage = (event: MessageEvent) => {
     const { data } = event.data
     const type = event.data?.type as WorkerType
 
     switch (type) {
-      case 'CONNECT_SUCCESS':
+      case 'CONNECT_SUCCESS': {
+        this.readyState = data?.readyState
         this.handleOpenCallback()
-        runInAction(() => {
-          this.readyState = data?.readyState
-        })
-        resolve?.()
+        const callbacks = Array.from(this.onReady)
+        this.onReady.clear()
+        callbacks.forEach((callback) => callback())
         break
+      }
       case 'SYMBOL_RES':
         // 增量更新行情
         runInAction(() => {
@@ -170,7 +187,7 @@ class WSStore {
               this.quotes.set(quoteKey, item)
             })
             // 更新k线数据
-            klineStore.updateKlineData(this.quotes)
+            klineStore.updateKlineData(data)
           }
         })
         break
@@ -198,12 +215,16 @@ class WSStore {
         break
       // 同步计算的结果返回
       case 'SYNC_CALCA_RES':
-        stores.trade.setSycCalcRes(data)
+        if (sameAccount(trade.currentAccountInfo?.id, data?.accountId)) stores.trade.setSycCalcRes(data)
         break
       case 'RESOLVE_MSG':
         this.resolveMsg(data)
         break
       case 'CLOSE':
+        this.readyState = 3
+        this.quotes.forEach((item) => {
+          item.disconnected = true
+        })
         break
     }
   }
@@ -233,6 +254,12 @@ class WSStore {
       this.subscribeSymbol(this.makeWsSymbolBySemi(toJS(trade.symbolListAll)), false)
 
       this.subscribeDepth()
+    } else if (this.sendingSymbols.size) {
+      const group = trade.currentAccountInfo?.accountGroupId
+      const list = Array.from(this.sendingSymbols.keys(), (key) => this.stringToSymbol(key)).filter(
+        (item): item is { symbol: string; accountGroupId: string } => !!item.symbol && sameAccount(group, item.accountGroupId)
+      )
+      if (list.length) this.subscribeSymbol(list, false)
     }
   }
 
@@ -264,16 +291,11 @@ class WSStore {
       })
     }
 
-    console.log('正在订阅的符号：', this.sendingSymbols)
-    console.log('即将关闭的符号：', this.toCloseSymbols)
-
     // 订阅操作立即执行，取消操作延迟执行
     !cancel && this.subscribeSymbol(symbolList, cancel)
 
     // 延迟取消订阅
     this.debounceBatchCloseSymbol()
-
-    console.log('--- end -----------------')
   }
 
   // 订阅或取消订阅行情
@@ -315,8 +337,6 @@ class WSStore {
 
     const symbolList = toJS(list)
 
-    console.log(' ')
-    console.log(`--- start: 批量${cancel ? '取消' : '订阅'}行情${cover ? '[并取消其他历史订阅]' : ''}:`, symbolList.length)
     // 先打标记
     this.setSendingSymbols({ symbolList, cancel, cover })
   }
@@ -429,7 +449,9 @@ class WSStore {
   }
 
   stringToSymbol = (str: string) => {
-    const [symbol, accountGroupId, quoteSourceCode] = str.split('-')
+    const separator = str.lastIndexOf('-')
+    const symbol = str.slice(0, separator)
+    const accountGroupId = str.slice(separator + 1)
     return {
       symbol: symbol === 'undefined' ? undefined : symbol,
       accountGroupId: accountGroupId === 'undefined' ? undefined : accountGroupId
@@ -505,7 +527,6 @@ class WSStore {
     } else if (toOpen?.size) {
       this.batchSubscribeSymbol({ list })
     } else {
-      console.log('==== 重复订阅，无需关闭订阅 ====》', toSend)
       toSend.forEach((value, key) => {
         // 已经订阅，如果【待停止订阅】列表中存在，则移除
         this.toCloseSymbols.delete(key)
@@ -520,12 +541,10 @@ class WSStore {
       // list?: Array<SymbolWSItem>
       source?: string
     } = {}) => {
-      console.log('取消订阅的符号：', JSON.stringify(this.toCloseSymbols))
       const list = Array.from(this.toCloseSymbols.keys()).map((key) => this.stringToSymbol(key)) as SymbolWSItem[]
       // 取消订阅
       this.subscribeSymbol(list, true)
 
-      console.log('正在订阅的符号：', this.sendingSymbols)
       this.toCloseSymbols.clear()
     },
     8000
@@ -535,7 +554,7 @@ class WSStore {
   // 处理交易消息
   @action
   receiveTradeMessage = (data: any) => {
-    // console.log('ws交易消息', data)
+    if (!matchesTradeEvent(trade.currentAccountInfo?.id, data)) return
     const type = data.type as ITradeType
     // 账户余额变动
     if (type === 'ACCOUNT') {
@@ -546,9 +565,6 @@ class WSStore {
           ...accountInfo
         }
       })
-      console.log('账户余额变动', trade.currentAccountInfo)
-      console.log('余额money', trade.currentAccountInfo.money)
-      console.log('占用保证金margin', trade.currentAccountInfo.margin)
     }
     // 持仓列表
     else if (type === 'MARKET_ORDER') {

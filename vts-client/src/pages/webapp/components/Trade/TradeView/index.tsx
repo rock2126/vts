@@ -21,7 +21,7 @@ export const BottomButton = observer(() => {
   const { trade } = useStores()
   const isBuy = trade.isBuy
   const { orderVolume } = trade
-  const { disabledTrade } = useDisabled()
+  const { disabledTrade, disabledBtn } = useDisabled()
   const { onSubmitOrder, onCheckSubmit } = useSubmitOrder()
 
   const orderConfirmModal = useRef<OrderConfirmModalRef>(null)
@@ -37,7 +37,7 @@ export const BottomButton = observer(() => {
   }
 
   const handleConfirm = async () => {
-    // if (!onCheckSubmit()) return
+    if (!onCheckSubmit()) return
     // 提醒弹窗
     if (trade.orderConfirmChecked) {
       // 弹窗再次确认下单
@@ -50,7 +50,7 @@ export const BottomButton = observer(() => {
   return (
     <>
       {/*  */}
-      <Button size="large" type={isBuy ? 'success' : 'danger'} onClick={handleConfirm} loading={submitLoading}>
+      <Button size="large" type={isBuy ? 'success' : 'danger'} disabled={disabledBtn} onClick={handleConfirm} loading={submitLoading}>
         <Text color="reverse" weight="medium" size="base">
           {disabledTrade
             ? intl.formatMessage({ id: 'pages.trade.Account Disabled' })

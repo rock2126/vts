@@ -12,14 +12,16 @@ import SwitchPcOrWapLayout from '@/layouts/SwitchPcOrWapLayout'
 import { ITradeTabsOrderType } from '@/mobx/trade'
 import { cn } from '@/utils/cn'
 
-import { useCurrentQuote } from '@/hooks/useCurrentQuote'
+import { useMarketClosed } from '@/hooks/useMarketClosed'
 import OrderItem from './comp/OrderItem'
 
 const DisabledTradeView = observer(() => {
   const { trade } = useStores()
-  const quote = useCurrentQuote()
+  const closed = useMarketClosed()
 
-  return <>{trade.disabledTradeAction() && <div className="absolute top-0 left-0 w-full h-full z-[30] cursor-not-allowed"></div>}</>
+  return (
+    <>{(closed || trade.disabledTradeAction()) && <div className="absolute top-0 left-0 w-full h-full z-[30] cursor-not-allowed"></div>}</>
+  )
 })
 
 export default observer(

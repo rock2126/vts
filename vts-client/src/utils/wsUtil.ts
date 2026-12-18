@@ -6,7 +6,8 @@ import { IPositionItem } from '@/pages/web/trade/comp/TradeRecord/comp/PositionL
 
 import { IQuoteItem } from '@/mobx/ws.types'
 import { toFixed } from '.'
-import { closingQuote, quotePrices } from './quotePrices'
+import { priceForOrder } from './quoteFeed'
+import { closedMarket, latestDaily, quotePrices } from './quotePrices'
 import { multiply, subtract } from './float'
 
 /**
@@ -483,7 +484,7 @@ export function getCurrentQuoteV2(
   const spreadConf = currentSymbol?.symbolConf?.spreadConf as Symbol.SpreadConf // 当前品种点差配置
   const tradeTimeConf = currentSymbol?.symbolConf?.tradeTimeConf as Symbol.TradeTimeConf // 当前品种交易时间配置
   const quotationConf = currentSymbol?.symbolConf?.quotationConf as Symbol.QuotationConf // 当前品种交易时间配置
-  const symbolNewTicker = stores.trade.tradeSymbolTickerMap[symbol] || currentSymbol.symbolNewTicker // 高开低收价格信息，只加载一次，不会实时跳动，需要使用ws的覆盖
+  const symbolNewTicker = latestDaily(stores.trade.tradeSymbolTickerMap[symbol], currentSymbol.symbolNewTicker) // 高开低收价格信息，只加载一次，不会实时跳动，需要使用ws的覆盖
   const symbolNewPrice = currentSymbol.symbolNewPrice // 第一口报价信息，只加载一次，不会实时跳动，需要使用ws的覆盖
   const quoteTimeStamp = currentQuote?.priceData?.id || symbolNewPrice?.id // 行情时间戳
 
@@ -495,12 +496,16 @@ export function getCurrentQuoteV2(
       ? Math.abs(multiply(Math.abs(Number(subtract(prices.bid, prices.ask))), Math.pow(10, digits)) as number)
       : undefined
 
+  let closed: ReturnType<typeof closedMarket> | undefined
   const result = {
     symbol, // 用于展示的symbol自定义名称
     quoteSourceSymbol, // 行情源品种
     quoteKey, // 获取行情源的key
     digits,
     currentQuote,
+    get orderPriceData() {
+      return priceForOrder(currentQuote, stores.trade.currentAccountInfo?.accountGroupId, symbol)
+    },
     quoteTimeStamp,
     currentSymbol, // 当前品种信息
     symbolConf, // 全部品种配置
@@ -513,7 +518,12 @@ export function getCurrentQuoteV2(
     symbolNewTicker, // 高开低收
     symbolNewPrice, // 第一口报价信息
     ...prices,
-    closingQuote: closingQuote(currentQuote?.priceData, symbolNewPrice, currentSymbol.symbolClosingQuote, symbolNewTicker?.time, digits),
+    get closedMarket() {
+      return (closed ??= closedMarket(currentQuote?.priceData, symbolNewPrice, currentSymbol.symbolClosingQuote, symbolNewTicker, digits))
+    },
+    get closingQuote(): ReturnType<typeof closedMarket>['pair'] {
+      return this.closedMarket.pair
+    },
     quotes,
     consize: Number(symbolConf?.contractSize || 0),
     spread, // 买卖点差

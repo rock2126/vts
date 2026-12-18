@@ -1,6 +1,6 @@
 import ReconnectingWebSocket from 'reconnecting-websocket'
 
-import { groupBy } from 'lodash'
+import { collectQuotes, matchesAccountRows, matchesTradeEvent, sameAccount } from '../utils/quoteFeed'
 import {
   IDepth,
   IExpectedMargin,
@@ -44,7 +44,8 @@ let tradeActions = {
 let socket: any = null
 let heartbeatInterval: any = null
 let heartbeatTimeout = 20000 // 心跳间隔，单位毫秒
-let quotesCache = [] as any[] // 行情缓存区
+let quotesCache: unknown[] = []
+let quoteTimer: ReturnType<typeof setTimeout> | undefined
 let depthCache = [] as any[] // 深度缓存区
 let quotes = new Map<string, IQuoteItem>() // 当前行情
 let depth = new Map<string, IDepth>() // 当前深度
@@ -68,6 +69,12 @@ self.addEventListener('message', (event) => {
   switch (type) {
     // 初始化连接
     case 'INIT_CONNECT':
+      // A reconnecting socket already owns its retry loop.
+      if (socket && userConf.token === data.token && userConf.websocketUrl === data.websocketUrl) {
+        if (socket.readyState === 1) handleOpenCallback()
+        break
+      }
+      if (socket) close()
       userInfo = data?.userInfo
       userConf = data
       connect()
@@ -99,12 +106,14 @@ self.addEventListener('message', (event) => {
       break
     // 当前选择的账户信息
     case 'SYNC_CURRENT_ACCOUNT_INFO':
+      if (!sameAccount(currentAccountInfo.id, data?.currentAccountInfo?.id)) positionList = []
       currentAccountInfo = data?.currentAccountInfo || {}
       syncCalcData()
       break
     // 持仓单列表
     case 'SYNC_POSITION_LIST':
-      positionList = data?.positionList || []
+      if (!sameAccount(currentAccountInfo.id, data?.accountId) || !matchesAccountRows(currentAccountInfo.id, data?.positionList)) break
+      positionList = data.positionList
       syncCalcData()
       break
     // 全部品种列表map，校验汇率品种用到
@@ -144,21 +153,30 @@ function sendMessage({ type, data }: ISendParam) {
 // 连接socket
 function connect() {
   const { websocketUrl, token } = userConf
-  socket = new ReconnectingWebSocket(websocketUrl, ['WebSocket', token ? token : 'visitor'], {
+  const connection = new ReconnectingWebSocket(websocketUrl, ['WebSocket', token ? token : 'visitor'], {
     minReconnectionDelay: 1,
     connectionTimeout: 5000, // 重连时间
     maxEnqueuedMessages: 0, // 不缓存发送失败的指令
     maxRetries: 10000000 // 最大重连次数
     // debug: process.env.NODE_ENV === 'development' // 测试环境打开调试
   })
-  socket.addEventListener('open', handleOpenCallback)
-  socket.addEventListener('message', handleMessageCallback)
-  socket.addEventListener('close', () => {
-    sendMessage({ type: 'CLOSE' })
+  socket = connection
+  connection.addEventListener('open', () => {
+    if (socket === connection) handleOpenCallback()
   })
-  socket.addEventListener('error', () => {
-    sendMessage({ type: 'CLOSE' })
+  connection.addEventListener('message', (event) => {
+    if (socket === connection) handleMessageCallback(event)
   })
+  const lost = () => {
+    if (socket !== connection) return
+    stopHeartbeat()
+    updateQuoteData()
+    depthCache = []
+    quoteCount = 0
+    sendMessage({ type: 'CLOSE' })
+  }
+  connection.addEventListener('close', lost)
+  connection.addEventListener('error', lost)
 }
 
 // 发送socket消息
@@ -183,9 +201,17 @@ function close() {
   stopHeartbeat()
   if (socket) {
     // 关闭socket指令
-    socket.close?.()
+    const previous = socket
     socket = null
+    previous.close?.()
   }
+  clearTimeout(quoteTimer)
+  quoteTimer = undefined
+  quotesCache = []
+  quoteCount = 0
+  quotes.clear()
+  depthCache = []
+  depth.clear()
   if (heartbeatInterval) clearInterval(heartbeatInterval)
   if (subscribeDepthTimer) clearTimeout(subscribeDepthTimer)
   heartbeatInterval = null
@@ -201,43 +227,6 @@ function handleOpenCallback() {
     }
   })
   startHeartbeat()
-}
-
-// 解析行情body数据
-function parseQuoteBodyData(body: string) {
-  // 原格式
-  // {"header":{"msgId":"symbol"},"body":{"quoteSource":"mt5-EURUSD","priceData":{"sellSize":"63.38200000","sell":206.61200000,"buy":"206.61000000","id":1735807731722,"buySize":"61.67900000"},"symbol":"SOL","accountGroupId":"3"}}
-  // 新格式
-  // 报价数据格式：id,buy,buySize,sell,sellSize,quoteSource,symbol,accountGroupId
-  // 使用账户组订阅数据格式
-  // { "header": { "msgId": "symbol" }, "body": "1735636763941,94044.6,0,94047.325,0,mt5-BTCUSD,BTC,1826081893542576129" }
-  // 没有使用账户组订阅数据格式，最后两个为0占位。比如管理端行情源列表不能使用账户组订阅
-  // { "header": { "msgId": "symbol" }, "body": "1735636763941,94044.6,0,94047.325,0,mt5-BTCUSD,0,0" }
-
-  const quoteItem = {} as IQuoteItem
-  if (body && typeof body === 'string') {
-    const [id, buy, buySize, sell, sellSize, quoteSource, symbol, accountGroupId] = body.split(',')
-    const [quoteSourceCode, quoteSourceSymbol] = String(quoteSource || '')
-      .split('-')
-      .filter((v: any) => v)
-    const sbl = symbol === '0' ? quoteSourceSymbol : symbol // 兼容没有使用账户组订阅情况
-    // 1.行情源 + 品种名称作为唯一标识 通过该方式订阅的没有账户组 const topicNoAccount = `/000000/symbol/${item.quoteSourceCode}/${item.symbol}`
-    // 2.账户组 + 品种名称作为唯一标识 通过该方式订阅的有账户组 const topicAccount = `/000000/symbol/${item.symbol}/${item.accountGroupId}`
-    const quoteKey = Number(accountGroupId) ? `${accountGroupId}/${sbl}` : `${quoteSourceCode}/${sbl}`
-
-    quoteItem.symbol = sbl
-    quoteItem.quoteSource = quoteSource
-    quoteItem.quoteKey = quoteKey
-    quoteItem.accountGroupId = accountGroupId
-    quoteItem.priceData = {
-      sellSize: Number(sellSize || 0),
-      buy: Number(buy || 0),
-      sell: Number(sell || 0),
-      id: Number(id || 0),
-      buySize: Number(buySize || 0)
-    }
-  }
-  return quoteItem
 }
 
 // 解析深度body数据
@@ -297,8 +286,7 @@ function handleMessageCallback(d: any) {
     switch (messageId) {
       // 行情
       case MessageType.symbol:
-        // const quoteBody = parseQuoteBodyData(data)
-        // 先收集起来再解析
+      case MessageType.tick:
         batchUpdateQuoteData(data)
         break
       // 深度报价
@@ -315,13 +303,12 @@ function handleMessageCallback(d: any) {
           type: 'TRADE_RES',
           data
         })
-        if (type === 'ACCOUNT') {
+        if (type === 'ACCOUNT' && matchesTradeEvent(currentAccountInfo.id, data)) {
           const accountInfo = data.account || {}
           currentAccountInfo = {
             ...currentAccountInfo,
             ...accountInfo
           }
-          console.log('worker 当前账户余额变动 TRADE_RES', currentAccountInfo)
           // 在同步账户余额变动时，需要同步计算数据
           syncCalcData()
         }
@@ -343,8 +330,9 @@ function handleMessageCallback(d: any) {
         })
         break
     }
-  } catch (e) {
-    console.error('Handle message error:', e)
+  } catch {
+    // Malformed frames may contain private account data.
+    console.error('Invalid WebSocket frame')
   }
 }
 
@@ -462,7 +450,6 @@ function subscribeMessage({ cancel }: { cancel?: boolean }) {
 function subscribeNotify({ cancel }: { cancel?: boolean }) {
   if (!userInfo?.user_id) return
 
-  console.log('=========订阅响应消息', `/000000/msg/${userInfo?.user_id}`, cancel)
   send({
     topic: `/000000/msg/${userInfo?.user_id}`,
     cancel
@@ -532,108 +519,28 @@ function batchUpdateDepthData(data: string) {
 
 // ================ 更新行情数据 开始 ================
 function updateQuoteData() {
-  if (quotesCache.length) {
-    // 存储有变化的行情数据
-    const changedQuotes = new Map<string, IQuoteItem>()
-    // 批量解析字符串数据
-    const quotesCacheItems = quotesCache.map((str) => parseQuoteBodyData(str))
-    // 按symbol分组
-    const symbolMap = groupBy(quotesCacheItems, 'symbol')
-    quotesCacheItems.forEach((item: IQuoteItem) => {
-      const quoteKey = item.quoteKey
-      if (!quoteKey) return
-      const quoteData = quotes.get(quoteKey)
-
-      // 价格数据去重
-      let klineList = uniqueObjectArray(
-        (symbolMap[item.symbol] || []).map((item) => {
-          return {
-            price: item.priceData?.buy,
-            id: item.priceData?.id
-          }
-        }),
-        'price'
-      )
-
-      // 如果之前的行情存在，则对比增量更新
-      if (quoteData) {
-        const prevSell = quoteData?.priceData?.sell || 0
-        const prevBuy = quoteData?.priceData?.buy || 0
-        const buy = item.priceData?.buy
-        const sell = item.priceData?.sell
-        const flag = buy && sell // 买卖都存在，才跳动
-        item.bidDiff = flag ? buy - prevBuy : 0 // bid使用买盘的
-        item.askDiff = flag ? sell - prevSell : 0 // ask使用卖盘的
-
-        if (item.priceData) {
-          // 如果没有最新报价，获取上一口报价
-          item.priceData.buy = item.priceData.buy || prevBuy
-          item.priceData.sell = item.priceData.sell || prevSell
-        }
-
-        // 增量更新有变化的数据
-        if (flag && (buy !== prevBuy || sell !== prevSell)) {
-          const changedQuoteItem = {
-            ...item,
-            // 储存原始数据 ，用于K线图播放走一遍全部报价，避免数据过滤丢失绘制的k线跟后台历史数据不一样
-            klineList
-          }
-          changedQuotes.set(quoteKey, changedQuoteItem)
-          quotes.set(quoteKey, item)
-        }
-      } else {
-        // 新增行情
-        const changedQuoteItem = {
-          ...item,
-          klineList
-        }
-        quotes.set(quoteKey, item)
-        changedQuotes.set(quoteKey, changedQuoteItem)
-      }
-    })
-
-    // 只有存在变化的行情才发送到主线程
-    if (changedQuotes.size > 0) {
-      // 发送变化的品种行情数据
-      sendMessage({
-        type: 'SYMBOL_RES',
-        data: changedQuotes
-      })
-
-      // 同步计算结果到主线程
-      syncCalcData()
-    }
-
-    quotesCache = []
-    changedQuotes.clear()
-    lastQuoteUpdateTime = performance.now()
+  clearTimeout(quoteTimer)
+  quoteTimer = undefined
+  if (!quotesCache.length) return
+  const changes = collectQuotes(quotes, quotesCache)
+  quotesCache = []
+  lastQuoteUpdateTime = performance.now()
+  if (changes.size) {
+    sendMessage({ type: 'SYMBOL_RES', data: changes })
+    syncCalcData()
   }
 }
 
-function batchUpdateQuoteData(data: string) {
-  if (data && typeof data === 'string') {
-    quotesCache.push(data)
-
-    // 加快首次渲染时间
-    if (quoteCount < 50) {
-      updateQuoteData()
-      quoteCount++
-      return
-    }
-
-    // 如果缓存太大，强制发送
-    if (quotesCache.length >= MAX_CACHE_SIZE) {
-      updateQuoteData()
-      return
-    }
-
-    const now = performance.now()
-    const interval = userConf.isMobile ? THROTTLE_QUOTE_MOBILE_INTERVAL : THROTTLE_QUOTE_INTERVAL
-    if (now - lastQuoteUpdateTime >= interval) {
-      if (quotesCache.length > 0) {
-        updateQuoteData()
-      }
-    }
+function batchUpdateQuoteData(data: unknown) {
+  quotesCache.push(data)
+  const interval = userConf.isMobile ? THROTTLE_QUOTE_MOBILE_INTERVAL : THROTTLE_QUOTE_INTERVAL
+  const remaining = interval - (performance.now() - lastQuoteUpdateTime)
+  if (quoteCount < 50 || quotesCache.length >= MAX_CACHE_SIZE || remaining <= 0) {
+    if (quoteCount < 50) quoteCount++
+    updateQuoteData()
+  } else if (quoteTimer === undefined) {
+    // The last tick before a session break must not depend on a later tick.
+    quoteTimer = setTimeout(updateQuoteData, remaining)
   }
 }
 
@@ -1105,6 +1012,7 @@ function syncCalcData() {
   sendMessage({
     type: 'SYNC_CALCA_RES',
     data: {
+      accountId: currentAccountInfo.id,
       accountBalanceInfo,
       positionListSymbolCalcInfo,
       positionListTotalProfit,
@@ -1210,24 +1118,5 @@ function truncateDecimal(number: any, digits?: number) {
   const truncatedStr = numStr.substring(0, decimalIndex + precision + 1)
   // 转换回数字
   return parseFloat(truncatedStr)
-}
-
-/**
- * 对象数组去重
- * @param arr 数组
- * @param key 对象的key唯一
- * @returns
- */
-function uniqueObjectArray(arr: any, key: string) {
-  if (!arr?.length) return []
-  for (let i = 0; i < arr.length; i++) {
-    for (let j = i + 1; j < arr.length; j++) {
-      if (arr[i][key] === arr[j][key]) {
-        arr.splice(j, 1)
-        j--
-      }
-    }
-  }
-  return arr
 }
 // =========  公共方法 end ============

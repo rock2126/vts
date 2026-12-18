@@ -60,9 +60,9 @@ export default function useSyncDataToWorker() {
   // 3、当前持仓列表
   useDebounceEffect(
     () => {
-      syncData('SYNC_POSITION_LIST', { positionList: positionsList })
+      syncData('SYNC_POSITION_LIST', { accountId: currentAccountInfo?.id, positionList: positionsList })
     },
-    [JSON.stringify(positionsList), tradePageActive, readyState, isOnline],
+    [currentAccountInfo?.id, JSON.stringify(positionsList), tradePageActive, readyState, isOnline],
     {
       wait: 300
     }

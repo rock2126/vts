@@ -9,7 +9,8 @@ import { ITradeTabsOrderType, RecordModalItem } from '@/mobx/trade'
 import { formatNum, getPrecisionByNumber, toFixed, toNegativeOrEmpty } from '@/utils'
 import { add } from '@/utils/float'
 import { message } from '@/utils/message'
-import { calcExchangeRate } from '@/utils/wsUtil'
+import { orderQuoteIssue } from '@/utils/quotePrices'
+import { calcExchangeRate, getCurrentQuote } from '@/utils/wsUtil'
 
 type IProps = {
   /** 市价订单 */
@@ -598,23 +599,10 @@ export default function useTrade(props?: IProps) {
 
   const disabledBtnByCondition = spFlag || slFlag
 
-  const disabledInfo = useMemo(() => {
-    const disabledBtn = trade.disabledTrade() || trade.disabledTradeAction()
-    const disabledTrade = trade.disabledTrade()
-    const disabledInput = trade.disabledTradeAction()
-    return {
-      disabledBtn,
-      disabledTrade,
-      disabledInput
-    }
-  }, [trade.currentAccountInfo, symbol, trade.symbolListAll.length])
-
-  // 禁用交易按钮
-  const disabledBtn = disabledInfo.disabledBtn || disabledBtnByCondition
-  // 禁用交易
-  const disabledTrade = disabledInfo.disabledTrade
-  // 禁用交易输入框
-  const disabledInput = disabledInfo.disabledInput
+  // Trading hours and account permissions can change while the ticket is open.
+  const disabledTrade = trade.disabledTrade(symbol)
+  const disabledInput = disabledTrade || !trade.isMarketOpen(symbol)
+  const disabledBtn = disabledInput || disabledBtnByCondition
 
   const stopLoss = useMemo(() => (Number.isNaN(slValuePrice) || Number(slValuePrice) === 0 ? undefined : slValuePrice), [slValuePrice])
   const takeProfit = useMemo(() => (Number.isNaN(spValuePrice) || Number(spValuePrice) === 0 ? undefined : spValuePrice), [spValuePrice])
@@ -647,6 +635,22 @@ export default function useTrade(props?: IProps) {
 
   // 提交订单之前校验
   const onCheckSubmit = () => {
+    const quote = getCurrentQuote(symbol)
+    const issue = orderQuoteIssue(trade.isMarketOpen(symbol), quote.orderPriceData, Date.now(), quote.symbolConf?.quotationDelay)
+    if (
+      !orderParams.tradeAccountId ||
+      orderParams.tradeAccountId !== trade.currentAccountInfo?.id ||
+      orderParams.symbol !== (trade.recordModalItem.symbol || trade.activeSymbolName)
+    ) {
+      onSubmitEnd()
+      message.info(intl.formatMessage({ id: 'mt.caozuoshibai' }))
+      return false
+    }
+    if (issue || trade.disabledTrade(symbol)) {
+      onSubmitEnd()
+      message.info(intl.formatMessage({ id: issue || 'mt.zhanghubeijinyong' }))
+      return false
+    }
     if (!count) {
       message.info(intl.formatMessage({ id: 'mt.qingshurushoushu' }))
       onSubmitEnd()
@@ -715,12 +719,12 @@ export default function useTrade(props?: IProps) {
   const expectedMargin = trade.expectedMargin
 
   // 提交订单
+  const submitting = useRef(false)
   const onSubmitOrder = async () => {
+    if (submitting.current) return
     setInputing(true)
-
-    if (!onCheckSubmit()) {
-      return
-    }
+    if (!onCheckSubmit()) return
+    submitting.current = true
 
     try {
       setLoading(true)
@@ -734,10 +738,10 @@ export default function useTrade(props?: IProps) {
         // 更新账户余额信息
         // await fetchUserInfo(true)
       }
-    } catch (error) {
-      console.log('onSubmitOrder error', error)
-      setLoading(false)
+    } catch {
+      // The transport reports the failure. Do not log account or order data.
     } finally {
+      submitting.current = false
       onSubmitEnd()
       setLoading(false)
     }
@@ -841,9 +845,9 @@ export default function useTrade(props?: IProps) {
     showPriceTipRedColor,
     showSpScopeRedColor: spFlag,
     showSlScopeRedColor: slFlag,
-    disabledBtn: hasQuote && disabledBtn,
-    disabledTrade: hasQuote && disabledTrade,
-    disabledInput: hasQuote && disabledInput,
+    disabledBtn,
+    disabledTrade,
+    disabledInput,
     disabledBtnByCondition,
     slFlag,
     spFlag,

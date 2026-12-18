@@ -4,6 +4,7 @@ import { useCurrentQuote } from '@/hooks/useCurrentQuote'
 import { gray } from '@/theme/theme.config'
 import { formatNum } from '@/utils'
 import { Col } from 'antd'
+import dayjs from 'dayjs'
 import { observer } from 'mobx-react'
 import { Fragment, useEffect, useRef } from 'react'
 
@@ -19,7 +20,8 @@ function OptimizedPricePercent({ symbol, closed }: IProps) {
 
   const bid = closed ? res?.closingQuote?.bid : res?.bid
   const ask = closed ? res?.closingQuote?.ask : res?.ask
-  const percent = closed ? res?.closePercent : res?.percent
+  const time = closed && res?.closingQuote ? dayjs(res.closingQuote.time).format('YYYY-MM-DD HH:mm:ss') : undefined
+  const percent = closed ? res?.closedMarket.percent : res?.percent
 
   // 使用ref来控制动画，而不是重创建DOM
   const bidRef = useRef<HTMLDivElement>(null)
@@ -71,7 +73,7 @@ function OptimizedPricePercent({ symbol, closed }: IProps) {
         return {
           ...baseStyle,
           backgroundColor: isDark ? '#252a32' : '#eef0f3',
-          color: isDark ? '#8b949e' : '#7b8491',
+          color: isDark ? '#b2bfcc' : '#596472',
           border: `1px solid ${isDark ? '#333a45' : '#e2e5ea'}`
         }
       case 'up':
@@ -99,12 +101,12 @@ function OptimizedPricePercent({ symbol, closed }: IProps) {
   return (
     <Fragment>
       <Col className="flex pl-2" span={6}>
-        <div ref={bidRef} style={getBoxStyle(bidColor)}>
+        <div ref={bidRef} title={time} style={getBoxStyle(bidColor)}>
           {bid ? formatNum(bid) : '--'}
         </div>
       </Col>
       <Col className="flex" span={6}>
-        <div ref={askRef} style={getBoxStyle(askColor)}>
+        <div ref={askRef} title={time} style={getBoxStyle(askColor)}>
           {ask ? formatNum(ask) : '--'}
         </div>
       </Col>
@@ -119,8 +121,8 @@ function OptimizedPricePercent({ symbol, closed }: IProps) {
                   lineHeight: '18px',
                   padding: '1px 6px',
                   borderRadius: '4px',
-                  backgroundColor: isDark ? '#2d333d' : '#d8dce2',
-                  color: isDark ? '#cbd5e1' : '#ffffff'
+                  backgroundColor: isDark ? '#2d333d' : '#eef0f3',
+                  color: isDark ? '#cbd5e1' : '#596472'
                 }
               : {
                   fontSize: '12px',
