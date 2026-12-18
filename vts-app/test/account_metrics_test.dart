@@ -36,6 +36,38 @@ QuoteTick quote(String symbol, double bid, double ask, {int age = 0}) =>
         sell: ask,
         timestamp: DateTime.now().millisecondsSinceEpoch - age);
 void main() {
+  test('BigDecimal fees and margins retain exact decimal scales', () {
+    final m = AccountMetrics.calculate({
+      ...account,
+      'money': '10000',
+      'margin': '1.840328',
+      'isolatedMargin': '0E-8'
+    }, [
+      {
+        ...position,
+        'startPrice': '3680.656',
+        'orderVolume': '0.01',
+        'symbolDecimal': 3,
+        'paidHandlingFees': '0E-8',
+        'handlingFees': '-1',
+        'interestFees': '1.25E-7'
+      }
+    ], {
+      'g/GOLD': quote('GOLD', 3680.676, 3680.692)
+    })!;
+    expect(m.byPosition['p1'], '0.02');
+    expect(m.equity, '9999.03');
+    expect(m.available, '9997.19');
+    expect(m.occupied, '1.84');
+    expect(m.maintenance, '0.92');
+    expect(m.rate, '543425.54');
+    expect(AccountMetrics.estimated('1.23e+3', 2), '1230.00');
+    expect(AccountMetrics.estimated('-1.25E-7', 10), '0.0000001250');
+    for (final invalid in ['0E-', '1e999999', '1E-49', 'NaN']) {
+      expect(AccountMetrics.estimated(invalid, 2), isNull);
+    }
+  });
+
   test('equity includes charges but gross position profit excludes them', () {
     final metrics = AccountMetrics.calculate(account, [
       {

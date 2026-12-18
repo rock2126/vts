@@ -11,13 +11,23 @@ class _Amount {
   static final hundred = _Amount(BigInt.from(100), BigInt.one);
   factory _Amount.read(Object? raw) {
     final s = '$raw';
-    if (s.length > 48 || !RegExp(r'^-?\d+(\.\d+)?$').hasMatch(s)) {
-      throw const FormatException('Missing amount');
-    }
-    final parts = s.split('.');
-    return _Amount(BigInt.parse(parts.join()),
-        BigInt.from(10).pow(parts.length == 1 ? 0 : parts.last.length));
+    // Java BigDecimal can serialize fees as 0E-8 or 1.23E-7.
+    // Bound the exponent before allocating powers of ten.
+    final match = s.length <= 48 ? _decimal.firstMatch(s) : null;
+    if (match == null) throw const FormatException('Missing amount');
+    final fraction = match[2] ?? '';
+    final exponent = int.parse(match[3] ?? '0');
+    if (exponent.abs() > 48) throw const FormatException('Invalid exponent');
+    final n = BigInt.parse('${match[1]}$fraction', radix: 10);
+    if (n == BigInt.zero) return zero;
+    final scale = fraction.length - exponent;
+    final power = BigInt.from(10).pow(scale.abs());
+    return scale < 0 ? _Amount(n * power, BigInt.one) : _Amount(n, power);
   }
+
+  static final _decimal =
+      RegExp(r'^(-?\d+)(?:\.(\d+))?(?:[eE]([+-]?\d{1,2}))?$');
+
   _Amount operator +(_Amount other) => d == other.d
       ? _Amount(n + other.n, d)
       : _Amount(n * other.d + other.n * d, d * other.d);
