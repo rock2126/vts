@@ -1,0 +1,19 @@
+VTS licensing notice
+
+The MIT + NO CLAUDE License (MITNC-1.0) in LICENSE applies only
+to original VTS code and documentation that rock2126 has the right
+to license under those terms. For files containing both original and
+third-party material, this grant covers only those original portions.
+
+Third-party materials remain subject to their respective terms.
+Examples include the following components.
+
+- BladeX components belong to 上海布雷德科技有限公司. Their original
+  copyright notices are retained in the source files.
+- Portexa notices are in trade-quote-adapter/trade-quote-mt5 under
+  native/mt5-worker/LICENSE and src/main/resources/META-INF/LICENSE-Portexa.
+- The wangEditor license is in vts-crm-manager/src/libs/wangeditorV3/LICENSE.
+- TradingView libraries, third-party SDKs, and market data remain
+  subject to their providers' terms.
+
+The VTS license grants no additional rights to these materials.

@@ -142,10 +142,12 @@ make help             # 查看完整命令列表
 | MySQL | 3306 |
 | Redis | 6379 |
 
-## 版权声明
+## 许可证与版权声明
 
-本项目基于 **BladeX** 商业框架开发，BladeX 系列产品知识产权归**上海布雷德科技有限公司**独立所有。使用须遵守 [BladeX 商业授权许可协议](https://license.bladex.cn)。
+VTS 采用 [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)，标识为 `LicenseRef-MITNC-1.0`。该许可仅适用于 rock2126 有权授权的原创代码和文档。
+
+BladeX、Portexa、wangEditor、TradingView 等第三方组件及行情数据沿用各自的授权条款，详见 [NOTICE](NOTICE)。
 
 ---
 
-最后更新: 2026年3月31日
+最后更新于 2026 年 12 月 22 日
