@@ -1,0 +1,60 @@
+# oneZero FIX 4.4 Conformance Bridge 配置示例
+# 复制为 configs/conformance.yaml 后填入实际值
+# 密码使用环境变量：${OZ_QUOTE_PASSWORD}
+
+quote_session:
+  enabled: true
+  host: "fix-uat.onezeromarkets.com"
+  port: 4197
+  use_tls: true
+  insecure_skip_verify: false
+  tls_server_name: ""
+  sender_comp_id: "DECODE_QUOTE_UAT"
+  target_comp_id: "ONEZERO_QUOTE"
+  sender_sub_id: ""
+  on_behalf_of_comp_id: ""
+  username: "decode_quote"
+  password: "${OZ_QUOTE_PASSWORD}"
+  heart_beat_int: 30
+  reconnect_wait: 5s
+  # nil = true（行情会话默认每次重置序号）
+  # reset_seq_num_on_logon: true
+  # 收到对端主动 Logout(35=5) 是否自动回 ACK（Part 1.f）；省略默认 true。
+  # auto_ack_server_logout: true
+  log_prefix: "[Conf-Quote]"
+
+trade_session:
+  enabled: true
+  host: "fix-uat.onezeromarkets.com"
+  port: 4198
+  use_tls: true
+  sender_comp_id: "DECODE_TRADE_UAT"
+  target_comp_id: "ONEZERO_TRADE"
+  username: "decode_trade"
+  password: "${OZ_TRADE_PASSWORD}"
+  heart_beat_int: 30
+  reconnect_wait: 5s
+  # 交易会话通常协商不重置序号
+  reset_seq_num_on_logon: false
+  log_prefix: "[Conf-Trade]"
+
+inquiry_session:
+  enabled: true
+  host: "fix-uat.onezeromarkets.com"
+  port: 4199
+  use_tls: true
+  sender_comp_id: "DECODE_INQ_UAT"
+  target_comp_id: "ONEZERO_INQ"
+  username: "decode_inquiry"
+  password: "${OZ_INQUIRY_PASSWORD}"
+  heart_beat_int: 30
+  reconnect_wait: 5s
+  log_prefix: "[Conf-Inquiry]"
+
+inquiry:
+  margin_account: "MARGIN_ACCT_001"
+  test_symbols: ["EURUSD", "GBPUSD", "XAUUSD"]
+  unsupported_symbol: "ZZZNOPE"
+
+logging:
+  dir: "logs/conformance"

@@ -47,3 +47,10 @@ deploy/docker-compose/data/minio/
 
 deploy/kline-tools/kline/
 __pycache__/
+
+# oneZero conformance secrets, logs & build output
+onezero-conformance/configs/conformance.yaml
+onezero-conformance/logs/
+logs/conformance/
+bin/onezero-conformance
+*.fixlog

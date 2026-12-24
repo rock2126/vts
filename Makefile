@@ -8,7 +8,8 @@
 	deploy-gateway deploy-auth deploy-system deploy-log deploy-admin deploy-email deploy-message deploy-resource deploy-swagger deploy-blade-services \
 	docker-trade-core docker-trade-crm docker-trade-market docker-trade-websocket docker-trade-social docker-trade-operation docker-trade-payment docker-trade-listener \
 	deploy-trade-core deploy-trade-crm deploy-trade-market deploy-trade-websocket deploy-trade-social deploy-trade-operation deploy-trade-payment deploy-trade-listener deploy-trade-services \
-	build-crm-manager docker-crm-manager deploy-crm-manager
+	build-crm-manager docker-crm-manager deploy-crm-manager \
+	conformance list-conformance conformance-report
 
 # 默认目标
 .DEFAULT_GOAL := help
@@ -533,6 +534,19 @@ trade-websocket: ## 编译 trade-websocket
 list-jars: ## 列出所有生成的 JAR 文件
 	@echo "$(YELLOW)>>> 查找生成的 JAR 文件...$(NC)"
 	@find . -name "*.jar" -path "*/target/*" -not -path "*/original-*" | grep -v "\.flattened" | sort
+
+# ==================== oneZero FIX 4.4 一致性测试 ====================
+CONF_CFG ?= onezero-conformance/configs/conformance.yaml
+
+conformance: ## 运行 oneZero FIX 4.4 一致性测试
+	go build -o bin/onezero-conformance ./onezero-conformance
+	./bin/onezero-conformance -config $(CONF_CFG)
+
+list-conformance: ## 列出 oneZero FIX 4.4 一致性测试用例
+	go run ./onezero-conformance -list -config $(CONF_CFG)
+
+conformance-report: ## 仅扫描 fixlog 并重新汇总 oneZero 一致性测试报告
+	go run ./onezero-conformance -config $(CONF_CFG) -mode verify
 
 # ==================== 版本信息 ====================
 version: ## 显示项目版本信息

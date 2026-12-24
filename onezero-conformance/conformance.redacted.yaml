@@ -1,0 +1,75 @@
+# oneZero FIX 4.4 Conformance Bridge 配置（UAT）
+# 参数来源：oneZero UAT 接入配置（Decode_UAT_Q / Decode_UAT_T）
+#
+# 行情通道：taker-conformance-uat.onezero.com:10319  Decode_UAT_Q / Onezero_UAT_Q
+# 交易通道：taker-conformance-uat.onezero.com:10320  Decode_UAT_T / Onezero_UAT_T
+# 查询通道：oneZero 未提供 — 默认 disabled，等开通后填 port + CompID
+#
+# 本地通过 SSH 隧道访问时：将 host 改为 127.0.0.1，并保留 tls_server_name
+# 指向真实域名以保证 SNI 与证书匹配。
+
+quote_session:
+  enabled: true
+  host: "127.0.0.1"   # IP: 147.160.254.6
+  port: 10319
+  use_tls: true
+  insecure_skip_verify: true                  # 本地 SSH 隧道绕过证书校验
+  tls_server_name: "taker-conformance-uat.onezero.com"
+  sender_comp_id: "Decode_UAT_Q"
+  target_comp_id: "Onezero_UAT_Q"
+  sender_sub_id: ""
+  on_behalf_of_comp_id: ""
+  username: "Decode_UAT_Q"
+  password: "<REDACTED>"
+  heart_beat_int: 30
+  reconnect_wait: 5s
+  # OZ Quote 端：生产行情会话发 141=Y（nil=true 默认），conformance 也改为 true 对齐
+  reset_seq_num_on_logon: true
+  log_prefix: "[Conf-Quote]"
+
+trade_session:
+  enabled: true
+  host: "127.0.0.1"
+  port: 10320
+  use_tls: true
+  insecure_skip_verify: true
+  tls_server_name: "taker-conformance-uat.onezero.com"
+  sender_comp_id: "Decode_UAT_T"
+  target_comp_id: "Onezero_UAT_T"
+  sender_sub_id: ""
+  on_behalf_of_comp_id: ""
+  username: "Decode_UAT_T"
+  password: "<REDACTED>"               # 与 Quote 通道相同
+  heart_beat_int: 30
+  reconnect_wait: 5s
+  # 交易会话通常协商不重置序号
+  reset_seq_num_on_logon: false
+  log_prefix: "[Conf-Trade]"
+
+inquiry_session:
+  # 查询通道（持仓 / 保证金 / 公司行动）未由 oneZero 开通；
+  # 拿到 port + CompID 后改为 enabled: true 并填入。
+  enabled: false
+  host: "127.0.0.1"
+  port: 0
+  use_tls: true
+  insecure_skip_verify: true
+  tls_server_name: "taker-conformance-uat.onezero.com"
+  sender_comp_id: ""
+  target_comp_id: ""
+  username: ""
+  password: "<REDACTED>"
+  heart_beat_int: 30
+  reconnect_wait: 5s
+  log_prefix: "[Conf-Inquiry]"
+
+trading:
+  account: "Decode_UAT_T"                      # Tag 1 Account，下单(35=D)必带
+
+inquiry:
+  margin_account: ""                          # Part 8 用，待 oneZero 开通后填
+  test_symbols: ["EURUSD", "GBPUSD", "XAUUSD"]
+  unsupported_symbol: "XXXYYY"
+
+logging:
+  dir: "logs/conformance"
