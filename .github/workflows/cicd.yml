@@ -196,7 +196,7 @@ jobs:
           bundle="database-$GITHUB_SHA"
           printf '\nVTS_DATABASE_BUNDLE=./%s\n' "$bundle" >> /tmp/vts.env.prod
           ssh "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p '$DEPLOY_DIR/$bundle'"
-          tar -czf - -C deploy/database init.sh check-schema.sql schema-check.sha256 baseline.id baseline.checksum SHA256SUMS baseline migrations |
+          tar -czf - -C deploy/database init.sh check-schema.sql schema-check.sha256 baseline.id baseline.checksum SHA256SUMS baseline |
             ssh "$DEPLOY_USER@$DEPLOY_HOST" "tar -xzf - -C '$DEPLOY_DIR/$bundle'"
           scp deploy/docker-compose/docker-compose_prod.yml "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_DIR/docker-compose.yml"
           scp /tmp/vts.env.prod "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_DIR/.env"
