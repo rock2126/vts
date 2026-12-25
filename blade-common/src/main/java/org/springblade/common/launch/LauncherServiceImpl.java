@@ -47,6 +47,10 @@ public class LauncherServiceImpl implements LauncherService {
 		PropsUtil.setProperty(props, "spring.cloud.nacos.discovery.namespace", "bladex-saber-331");
 		PropsUtil.setProperty(props, "spring.cloud.nacos.config.namespace", "bladex-saber-331");
 
+		if (StartupFailureExitListener.isEnabled()) {
+			builder.listeners(new StartupFailureExitListener(appName));
+		}
+
 //		PropsUtil.setProperty(props, "spring.cloud.nacos.discovery.ip", "10.8.0.2");
 //		PropsUtil.setProperty(props, "spring.cloud.nacos.discovery.port", "6001");
 
