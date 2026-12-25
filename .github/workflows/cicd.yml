@@ -82,16 +82,41 @@ jobs:
 
       - name: Build client frontend
         working-directory: vts-client
+        env:
+          SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
+          SENTRY_PROJECT: vts-client
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN_CLIENT }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ENVIRONMENT: ${{ github.ref == 'refs/heads/main' && 'production' || 'staging' }}
+          SENTRY_RELEASE: ${{ github.sha }}
+          SENTRY_TRACES_SAMPLE_RATE: '0.1'
+          VTS_SKIP_SENTRY_UPLOAD: ${{ secrets.SENTRY_AUTH_TOKEN == '' && '1' || '0' }}
         run: HUSKY=0 pnpm install --frozen-lockfile && pnpm run build:vts:prod
 
       - name: Build agent frontend
         working-directory: vts-agent-client
         env:
-          VTS_SKIP_SENTRY_UPLOAD: '1'
+          SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
+          SENTRY_PROJECT: vts-agent-client
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN_AGENT }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ENVIRONMENT: ${{ github.ref == 'refs/heads/main' && 'production' || 'staging' }}
+          SENTRY_RELEASE: ${{ github.sha }}
+          SENTRY_TRACES_SAMPLE_RATE: '0.1'
+          VTS_SKIP_SENTRY_UPLOAD: ${{ secrets.SENTRY_AUTH_TOKEN == '' && '1' || '0' }}
         run: HUSKY=0 pnpm install --frozen-lockfile && pnpm run build:vts:prod
 
       - name: Build CRM frontend
         working-directory: vts-crm-manager
+        env:
+          SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
+          SENTRY_PROJECT: vts-crm-manager
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN_CRM }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ENVIRONMENT: ${{ github.ref == 'refs/heads/main' && 'production' || 'staging' }}
+          SENTRY_RELEASE: ${{ github.sha }}
+          SENTRY_TRACES_SAMPLE_RATE: '0.1'
+          VTS_SKIP_SENTRY_UPLOAD: ${{ secrets.SENTRY_AUTH_TOKEN == '' && '1' || '0' }}
         run: HUSKY=0 pnpm install --frozen-lockfile && node --test tests/*.test.cjs && pnpm run build:vts:prod
 
       - name: Log in to GitHub Container Registry

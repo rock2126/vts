@@ -261,6 +261,9 @@ importers:
       '@sentry/tracing':
         specifier: ^7.120.3
         version: 7.120.4
+      '@sentry/webpack-plugin':
+        specifier: ^3.2.2
+        version: 3.6.1(encoding@0.1.14)(webpack@5.113.0(lightningcss@1.33.0)(postcss@8.5.33))
       '@testing-library/react':
         specifier: ^13.4.0
         version: 13.4.0(@types/react@18.3.32)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -3168,6 +3171,10 @@ packages:
     resolution: {integrity: sha512-+uy1qPkA5MSNgJ0L9ur/vNTydfdHwHnBX2RQ+0thsvkqf90fU788YjkkXwUiBBNuqNyI69JiOW6frixAWy7oUg==}
     engines: {node: '>= 14'}
 
+  '@sentry/babel-plugin-component-annotate@3.6.1':
+    resolution: {integrity: sha512-zmvUa4RpzDG3LQJFpGCE8lniz8Rk1Wa6ZvvK+yEH+snZeaHHRbSnAQBMR607GOClP+euGHNO2YtaY4UAdNTYbg==}
+    engines: {node: '>= 14'}
+
   '@sentry/browser@7.120.4':
     resolution: {integrity: sha512-ymlNtIPG6HAKzM/JXpWVGCzCNufZNADfy+O/olZuVJW5Be1DtOFyRnBvz0LeKbmxJbXb2lX/XMhuen6PXPdoQw==}
     engines: {node: '>=8'}
@@ -3178,6 +3185,10 @@ packages:
 
   '@sentry/bundler-plugin-core@2.16.0':
     resolution: {integrity: sha512-dhgIZsIR3L9KnE2OO5JJm6hPtStAjEPYKQsZzxRr69uVhd9xAvfXeXr0afKVNVEcIDksas6yMgHqwQ2wOXFIAg==}
+    engines: {node: '>= 14'}
+
+  '@sentry/bundler-plugin-core@3.6.1':
+    resolution: {integrity: sha512-/ubWjPwgLep84sUPzHfKL2Ns9mK9aQrEX4aBFztru7ygiJidKJTxYGtvjh4dL2M1aZ0WRQYp+7PF6+VKwdZXcQ==}
     engines: {node: '>= 14'}
 
   '@sentry/cli-darwin@2.58.6':
@@ -3274,6 +3285,12 @@ packages:
 
   '@sentry/webpack-plugin@2.16.0':
     resolution: {integrity: sha512-BeKLmtK4OD9V3j92fm/lm6yp+++s2U5Uf17HwNFGt39PEOq+wUDISsx0dhXA5Qls2Bg3WhguDK71blCaVefMeg==}
+    engines: {node: '>= 14'}
+    peerDependencies:
+      webpack: '>=4.40.0'
+
+  '@sentry/webpack-plugin@3.6.1':
+    resolution: {integrity: sha512-F2yqwbdxfCENMN5u4ih4WfOtGjW56/92DBC0bU6un7Ns/l2qd+wRONIvrF+58rl/VkCFfMlUtZTVoKGRyMRmHA==}
     engines: {node: '>= 14'}
     peerDependencies:
       webpack: '>=4.40.0'
@@ -8256,6 +8273,10 @@ packages:
 
   magic-string@0.30.21:
     resolution: {integrity: sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ==}
+
+  magic-string@0.30.8:
+    resolution: {integrity: sha512-ISQTe55T2ao7XtlAStud6qwYPZjE4GK1S/BeVPus4jrq6JuOnQ00YKQC581RWhR122W7msZV263KzVeLoqidyQ==}
+    engines: {node: '>=12'}
 
   magic-string@1.4.5:
     resolution: {integrity: sha512-oLLC2+YvQUfAa+vxoufE/yc1icb87M9iXIRqAoR/2EhE/8cb3SF/+Gi0c2By1B+5Vz2e2vQtUvHiu1+63Znh+w==}
@@ -16462,6 +16483,8 @@ snapshots:
 
   '@sentry/babel-plugin-component-annotate@2.16.0': {}
 
+  '@sentry/babel-plugin-component-annotate@3.6.1': {}
+
   '@sentry/browser@7.120.4':
     dependencies:
       '@sentry-internal/feedback': 7.120.4
@@ -16490,6 +16513,20 @@ snapshots:
       find-up: 5.0.0
       glob: 9.3.5
       magic-string: 0.27.0
+      unplugin: 1.0.1
+    transitivePeerDependencies:
+      - encoding
+      - supports-color
+
+  '@sentry/bundler-plugin-core@3.6.1(encoding@0.1.14)':
+    dependencies:
+      '@babel/core': 7.29.13
+      '@sentry/babel-plugin-component-annotate': 3.6.1
+      '@sentry/cli': 2.58.6(encoding@0.1.14)
+      dotenv: 16.6.1
+      find-up: 5.0.0
+      glob: 9.3.5
+      magic-string: 0.30.8
       unplugin: 1.0.1
     transitivePeerDependencies:
       - encoding
@@ -16589,6 +16626,16 @@ snapshots:
   '@sentry/webpack-plugin@2.16.0(encoding@0.1.14)(webpack@5.113.0(lightningcss@1.33.0)(postcss@8.5.33))':
     dependencies:
       '@sentry/bundler-plugin-core': 2.16.0(encoding@0.1.14)
+      unplugin: 1.0.1
+      uuid: 9.0.1
+      webpack: 5.113.0(lightningcss@1.33.0)(postcss@8.5.33)
+    transitivePeerDependencies:
+      - encoding
+      - supports-color
+
+  '@sentry/webpack-plugin@3.6.1(encoding@0.1.14)(webpack@5.113.0(lightningcss@1.33.0)(postcss@8.5.33))':
+    dependencies:
+      '@sentry/bundler-plugin-core': 3.6.1(encoding@0.1.14)
       unplugin: 1.0.1
       uuid: 9.0.1
       webpack: 5.113.0(lightningcss@1.33.0)(postcss@8.5.33)
@@ -23192,6 +23239,10 @@ snapshots:
       '@jridgewell/sourcemap-codec': 1.6.0
 
   magic-string@0.30.21:
+    dependencies:
+      '@jridgewell/sourcemap-codec': 1.6.0
+
+  magic-string@0.30.8:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
 

@@ -26,7 +26,7 @@ import { errorConfig } from './requestErrorConfig'
 import { checkVersion } from './utils/checkVersion'
 import { getMenuData } from './utils/menu'
 import { getBrowerLng, getPathname, getPathnameLng } from './utils/navigator'
-import { beforeCaptureSetUserInfo } from './utils/sentry'
+import { beforeCaptureSetUserInfo, initSentry, renderSentryFallback, Sentry } from './utils/sentry'
 import { STORAGE_GET_HOME_PAGE, STORAGE_GET_PENDING_2FA, STORAGE_GET_TOKEN } from './utils/storage'
 import { groupWorkspaceMenus } from './utils/workspaceMenu'
 
@@ -433,7 +433,11 @@ export const rootContainer = (container: JSX.Element) => {
           <meta name="msapplication-tap-highlight" content="no" />
           <meta name="viewport" content="width=device-width, initial-scale=1" />
         </Helmet>
-        <Provider>{container}</Provider>
+        <Provider>
+          <Sentry.ErrorBoundary fallback={renderSentryFallback} beforeCapture={(scope) => beforeCaptureSetUserInfo(scope)}>
+            {container}
+          </Sentry.ErrorBoundary>
+        </Provider>
         {/* 快速调试组件
           按住 option + 单击，就会直接打开它的对应的组件的源码。
           如果按住 option + 右键单击，可以看到它的所有父级组件，然后选择一个组件打
@@ -446,32 +450,4 @@ export const rootContainer = (container: JSX.Element) => {
   )
 }
 
-// sentry运行时配置 https://github.com/alitajs/umi-plugin-sentry
-// export const sentry = {
-//   showDialog: false,
-//   // @ts-ignore
-//   // fallback: ({ error, componentStack, resetError }) => (
-//   //   <div style={{ padding: 20 }}>
-//   //     <div>You have encountered an error</div>
-//   //     <div>{error.toString()}</div>
-//   //     <div>{componentStack}</div>
-//   //     <Button
-//   //       onClick={() => {
-//   //         resetError()
-//   //       }}
-//   //       type="primary"
-//   //       style={{ marginTop: 20 }}
-//   //     >
-//   //       Click here to reset!
-//   //     </Button>
-//   //   </div>
-//   // ),
-//   onError: (e: any) => {
-//     console.error('sentry onError', e)
-//   },
-//   beforeCapture: (scope: any) => {
-//     console.log('sentry beforeCapture', scope)
-
-//     beforeCaptureSetUserInfo()
-//   }
-// }
+initSentry()

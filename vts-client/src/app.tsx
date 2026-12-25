@@ -9,7 +9,7 @@ import React, { useEffect, useState } from 'react'
 import { Helmet } from 'react-helmet'
 
 import { CONFIG_URL } from '@/constants/config'
-import { beforeCaptureSetUserInfo } from '@/utils/sentry'
+import { beforeCaptureSetUserInfo, initSentry, renderSentryFallback, Sentry } from '@/utils/sentry'
 import defaultSettings from '../config/defaultSettings'
 import Logo from './components/Admin/Header/Logo'
 import MenuIcon, { hasCustomMenuIcon } from './components/Admin/MenuIcon'
@@ -406,10 +406,12 @@ export const rootContainer = (container: JSX.Element) => {
           <meta name="apple-mobile-web-app-title" content={ENV?.name} />
         </Helmet>
         <Provider>
-          <>
-            {container}
-            <SupportOverlay />
-          </>
+          <Sentry.ErrorBoundary fallback={renderSentryFallback} beforeCapture={(scope) => beforeCaptureSetUserInfo(scope)}>
+            <>
+              {container}
+              <SupportOverlay />
+            </>
+          </Sentry.ErrorBoundary>
         </Provider>
         {/* 快速调试组件
           按住 option + 单击，就会直接打开它的对应的组件的源码。
@@ -424,32 +426,4 @@ export const rootContainer = (container: JSX.Element) => {
   )
 }
 
-// sentry运行时配置 https://github.com/alitajs/umi-plugin-sentry
-// export const sentry = {
-//   showDialog: false,
-//   // @ts-ignore
-//   // fallback: ({ error, componentStack, resetError }) => (
-//   //   <div style={{ padding: 20 }}>
-//   //     <div>You have encountered an error</div>
-//   //     <div>{error.toString()}</div>
-//   //     <div>{componentStack}</div>
-//   //     <Button
-//   //       onClick={() => {
-//   //         resetError()
-//   //       }}
-//   //       type="primary"
-//   //       style={{ marginTop: 20 }}
-//   //     >
-//   //       Click here to reset!
-//   //     </Button>
-//   //   </div>
-//   // ),
-//   onError: (e: any) => {
-//     console.error('sentry onError', e)
-//   },
-//   beforeCapture: (scope: any) => {
-//     console.log('sentry beforeCapture', scope)
-
-//     beforeCaptureSetUserInfo()
-//   }
-// }
+initSentry()

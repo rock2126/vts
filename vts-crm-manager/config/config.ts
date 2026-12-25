@@ -1,4 +1,5 @@
 // https://umijs.org/config/
+import { sentryWebpackPlugin } from '@sentry/webpack-plugin'
 import { defineConfig } from '@umijs/max'
 import CompressionPlugin from 'compression-webpack-plugin'
 import { join } from 'path'
@@ -19,6 +20,18 @@ const gitRevisionPlugin = new GitRevisionPlugin({
   commithashCommand: 'rev-parse --short HEAD' // 获取commit SHA的命令
 })
 
+const sentryRelease = process.env.SENTRY_RELEASE || gitRevisionPlugin.commithash() || undefined
+const shouldUploadSentrySourceMaps =
+  process.env.NODE_ENV === 'production' && Boolean(process.env.SENTRY_AUTH_TOKEN) && process.env.VTS_SKIP_SENTRY_UPLOAD !== '1'
+const sentryEnvironment =
+  process.env.SENTRY_ENVIRONMENT ||
+  (process.env.NODE_ENV === 'production'
+    ? process.env.REACT_APP_ENV === 'dev'
+      ? 'production'
+      : process.env.REACT_APP_ENV || 'production'
+    : 'development')
+const sentryTracesSampleRate = process.env.SENTRY_TRACES_SAMPLE_RATE || (process.env.NODE_ENV === 'production' ? '0.1' : '0')
+
 export default defineConfig({
   base: '/',
   /**
@@ -29,36 +42,9 @@ export default defineConfig({
   hash: true,
   esbuildMinifyIIFE: true,
 
-  plugins: [require.resolve('./plugins/versions.ts'), '@alitajs/sentry'],
+  plugins: [require.resolve('./plugins/versions.ts')],
 
-  sentry: {
-    // 参数 https://github.com/getsentry/sentry-javascript/blob/0c4fdf60fe1394dd453093fc7ecf6d95ccee070f/packages/types/src/options.ts#L10
-    dsn: process.env.SENTRY_DSN,
-    // 控制上报的频率
-    tracesSampleRate: '1.0',
-    development: false, // 启用开发环境的 sentry 调试
-    sourceMap: {
-      disable: process.env.VTS_SKIP_SENTRY_UPLOAD === '1' || !process.env.SENTRY_AUTH_TOKEN,
-      org: process.env.SENTRY_ORG,
-      project: process.env.SENTRY_PROJECT,
-      authToken: process.env.SENTRY_AUTH_TOKEN,
-      release: {
-        // sourcemap版本号
-        name: dayjs().format('YYYY-MM-DD HH:mm:ss')
-      },
-      // https://docs.sentry.io/platforms/javascript/sourcemaps/uploading/webpack/
-      sourcemaps: {
-        // 上传后，删除dist下的.map文件
-        filesToDeleteAfterUpload: ['dist/**/*.map']
-      }
-    }
-  },
-  devtool:
-    process.env.NODE_ENV === 'development'
-      ? 'eval'
-      : process.env.SENTRY_AUTH_TOKEN && process.env.VTS_SKIP_SENTRY_UPLOAD !== '1'
-      ? 'hidden-source-map'
-      : false,
+  devtool: process.env.NODE_ENV === 'development' ? 'eval' : shouldUploadSentrySourceMaps ? 'hidden-source-map' : false,
   // 开发环境使用 eval 模式，生产环境不使用 sourcemap
   // devtool: process.env.NODE_ENV === 'development' ? 'eval' : 'source-map', // 启用sourcemap 结合 sentry 上传后会自动删除dist下的.map文件
 
@@ -262,6 +248,10 @@ export default defineConfig({
     'process.env.COMMITHASH': gitRevisionPlugin.commithash(),
     'process.env.BRANCH': gitRevisionPlugin.branch(),
     'process.env.LASTCOMMITDATETIME': dayjs(gitRevisionPlugin.lastcommitdatetime() as string).format('YYYY-MM-DD HH:mm:ss'),
+    'process.env.SENTRY_DSN': process.env.SENTRY_DSN || '',
+    'process.env.SENTRY_ENVIRONMENT': sentryEnvironment,
+    'process.env.SENTRY_RELEASE': sentryRelease,
+    'process.env.SENTRY_TRACES_SAMPLE_RATE': sentryTracesSampleRate,
     ...// 开发环境使用环境变量，生产环境使用配置文件
     (process.env.NODE_ENV === 'development'
       ? {
@@ -392,6 +382,22 @@ export default defineConfig({
           algorithm: 'gzip' // 使用gzip压缩
         })
       )
+      if (shouldUploadSentrySourceMaps) {
+        config.plugin('sentry-webpack-plugin').use(
+          sentryWebpackPlugin({
+            org: process.env.SENTRY_ORG,
+            project: process.env.SENTRY_PROJECT,
+            authToken: process.env.SENTRY_AUTH_TOKEN,
+            release: {
+              name: sentryRelease
+            },
+            sourcemaps: {
+              filesToDeleteAfterUpload: ['dist/**/*.map']
+            },
+            telemetry: false
+          })
+        )
+      }
     }
 
     config.plugin('git-version').use(GitRevisionPlugin, [])
