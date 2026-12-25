@@ -104,7 +104,7 @@
                <![CDATA[ AND u.create_time >= STR_TO_DATE(#{dto.regStartTime}, '%Y-%m-%d %H:%i:%s') ]]>
             </if>
             <if test="dto.regEndTime != null and dto.regEndTime != ''">
-               <![CDATA[ AND u.create_time <= STR_TO_DATE(CONCAT(#{dto.regEndTime}, '23:59:59'), '%Y-%m-%d %H:%i:%s') ]]>
+               <![CDATA[ AND u.create_time <= STR_TO_DATE(CONCAT(#{dto.regEndTime}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s') ]]>
             </if>
             <if test="dto.userName != null">
                 and u.user_name LIKE CONCAT('%', #{dto.userName}, '%')
@@ -280,7 +280,7 @@
         </choose>
         AND is_deleted = 0
         GROUP BY DATE(create_time)
-        ORDER BY create_time;
+        ORDER BY DATE(create_time);
     </select>
 
     <select id="getInvitesMultiLevelByTimeType" resultType="org.trade.agent.vo.InvitesVO">
@@ -401,14 +401,14 @@
                 <![CDATA[ AND bind_time >=  STR_TO_DATE(#{dto.startTime}, '%Y-%m-%d %H:%i:%s') ]]>
             </if>
             <if test="dto.endTime != null">
-                <![CDATA[ AND bind_time <=  STR_TO_DATE(CONCAT(#{dto.endTime}, '23:59:59'), '%Y-%m-%d %H:%i:%s')]]>
+                <![CDATA[ AND bind_time <=  STR_TO_DATE(CONCAT(#{dto.endTime}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s')]]>
             </if>
         </where>
     </select>
 
     <select id="getTotalCommissionByUserIds" resultType="org.trade.agent.count.AgentCommissionTotal">
     SELECT
-    user_id AS userId,
+    id AS userId,
     COALESCE(SUM(money), 0) AS money
     FROM agent_users
     <where>
@@ -417,7 +417,7 @@
             #{userId}
         </foreach>
     </where>
-    GROUP BY user_id
+    GROUP BY id
     </select>
 
     <!--查找钱包余额-->

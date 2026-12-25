@@ -92,3 +92,6 @@ fi
 for script in im-schema im-menu im-faq; do
   run_mysql bladex < "$HERE/migrations/im-manager/$script.sql"
 done
+
+# Apply trade-agent schema idempotently before services start.
+run_mysql bladex < "$HERE/migrations/trade-agent/agent-schema.sql"

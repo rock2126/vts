@@ -93,6 +93,12 @@ public class UsersEntity{
 	@Schema(description = "钱包余额")
 	private BigDecimal money;
 
+	/**
+	 * 提现审核冻结余额
+	 */
+	@Schema(description = "提现审核冻结余额")
+	private BigDecimal frozenMoney;
+
 	@Schema(description = "备注")
 	private String remark;
 

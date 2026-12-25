@@ -85,7 +85,8 @@ public class TradeSymbolGroupServiceImpl extends ServiceImpl<TradeSymbolGroupMap
 	// 获取账户组的通配符配置
 	private List<AgentAccountGroupSymbols> getAccountGroupSymbols(Long accountGroupId) {
 		QueryWrapper<AgentAccountGroupSymbols> symbolsQueryWrapper = new QueryWrapper<>();
-		if (accountGroupId.intValue() != -1) {
+		// accountGroupId 为空或 -1（通配 "*"）时查询全部账户组的品种配置
+		if (accountGroupId != null && accountGroupId.intValue() != -1) {
 			symbolsQueryWrapper.eq("account_group_id", accountGroupId);
 		}
 		symbolsQueryWrapper.eq("is_deleted", 0);

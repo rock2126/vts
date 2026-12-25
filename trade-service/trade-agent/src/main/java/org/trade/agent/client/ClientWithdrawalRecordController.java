@@ -60,6 +60,12 @@ public class ClientWithdrawalRecordController extends BladeController {
 
 	private final ISettingsService settingsService;
 
+	@GetMapping("/queryMoney")
+	@Operation(summary = "查询当前代理商钱包余额", description = "")
+	public R<UsersVO> queryMoney() {
+		return R.data(withdrawalRecordService.queryMoney());
+	}
+
 	@GetMapping("/page")
 	@Operation(summary = "钱包流水分页", description = "传入withdrawalRecord")
 	public R<IPage<WithdrawalRecordVO>> page(WithdrawalRecordDTO withdrawalRecordDTO, Query query) {

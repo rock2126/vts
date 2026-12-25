@@ -31,12 +31,12 @@ public class UserClientImpl implements IUserInfoClient {
 
 	@Override
 	public R<UserInfoVO> getUserInfo(UserInfoReqDTO userInfoReqDTO) {
-		UserInfoVO userInfoVO=new UserInfoVO();
-		UsersEntity usersEntity=usersMapper.getUserInfo(userInfoReqDTO.getUserName());
-		if(null == usersEntity){
-			return  R.data(userInfoVO);
+		UsersEntity usersEntity = usersMapper.getUserInfo(userInfoReqDTO.getUserName());
+		if (null == usersEntity) {
+			return R.data(null);
 		}
-		BeanUtils.copyProperties(usersEntity,userInfoVO);
+		UserInfoVO userInfoVO = new UserInfoVO();
+		BeanUtils.copyProperties(usersEntity, userInfoVO);
 		return R.data(userInfoVO);
 	}
 

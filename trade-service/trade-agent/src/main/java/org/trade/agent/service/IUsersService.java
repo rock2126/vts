@@ -103,4 +103,8 @@ public interface IUsersService extends IService<UsersEntity> {
 	String getRegType();
 
 	IPage<UsersVO> userPage(IPage<UsersVO> page, UserPageDTO userPageDTO);
+
+	boolean isInSubtree(Long ancestorId, Long targetUserId);
+
+	void assertInSubtree(Long targetUserId);
 }

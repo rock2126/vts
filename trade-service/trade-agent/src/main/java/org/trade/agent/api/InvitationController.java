@@ -4,7 +4,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
+import org.springblade.core.secure.annotation.PreAuth;
 import org.springblade.core.tool.api.R;
+import org.springblade.core.tool.constant.RoleConstant;
 import org.springframework.web.bind.annotation.*;
 import org.trade.agent.service.IInvitationService;
 import org.trade.agent.service.ISettingsService;
@@ -18,6 +20,7 @@ import java.util.List;
 
 @RestController
 @AllArgsConstructor
+@PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 @RequestMapping("agentApi/inviation")
 @Tag(name = "运营后台邀请链接")
 public class InvitationController extends BladeController {

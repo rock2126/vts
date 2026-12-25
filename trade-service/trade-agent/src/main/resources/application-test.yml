@@ -8,3 +8,7 @@ register:
   code: 123456
   #1为手机
   type: 1
+agent:
+  auth:
+    test-universal-code-enabled: true
+    test-universal-code: "123456"

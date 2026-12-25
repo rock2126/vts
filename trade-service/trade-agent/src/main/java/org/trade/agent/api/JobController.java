@@ -20,7 +20,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
+import org.springblade.core.secure.annotation.PreAuth;
 import org.springblade.core.tool.api.R;
+import org.springblade.core.tool.constant.RoleConstant;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -35,6 +37,7 @@ import org.trade.agent.job.RebateJobService;
  */
 @RestController
 @AllArgsConstructor
+@PreAuth(RoleConstant.HAS_ROLE_ADMINISTRATOR)
 @RequestMapping("agentApi/test")
 @Tag(name = "job测试返佣")
 public class JobController extends BladeController {
@@ -53,6 +56,13 @@ public class JobController extends BladeController {
 	@Operation(summary = "生成已结算数据")
 	public R test2(String param) {
 		rebateJobService.processRebateJob(param);
+		return R.status(true);
+	}
+
+	@GetMapping("/test3")
+	@Operation(summary = "实时(REAL_TIME)返佣即时结算")
+	public R test3() {
+		rebateJobService.instantSettlementJob();
 		return R.status(true);
 	}
 

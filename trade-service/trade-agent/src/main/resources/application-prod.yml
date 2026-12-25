@@ -8,3 +8,6 @@ register:
   code: 123456
   #2为邮箱
   type: 2
+agent:
+  auth:
+    test-universal-code-enabled: false

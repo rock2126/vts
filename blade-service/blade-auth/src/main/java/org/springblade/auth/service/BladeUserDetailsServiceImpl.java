@@ -159,24 +159,41 @@ public class BladeUserDetailsServiceImpl implements UserDetailsService {
 		} else if (userType.equals(UserEnum.APP.getName())) {
 			result = userClient.userInfo(tenantId, username, UserEnum.APP.getName());
 		} else if (userType.equals("agent")) {
-			//代理商登录，临时，后续独立后去除
+			// 代理商登录
 			UserInfoReqDTO userInfoReqDTO = new UserInfoReqDTO();
 			userInfoReqDTO.setTenantId(tenantId);
 			userInfoReqDTO.setUserName(username);
 			R<UserInfoVO> usersEntityR = userInfoClient.getUserInfo(userInfoReqDTO);
-			UserInfoVO userInfo = usersEntityR.getData();
+			UserInfoVO agentInfo = (usersEntityR != null && usersEntityR.isSuccess()) ? usersEntityR.getData() : null;
+			if (agentInfo == null || agentInfo.getId() == null) {
+				setFailCount(tenantId, username, count, userType);
+				throw new BadCredentialsException(I18nUtil.language("auth.account_or_password_error"));
+			}
+			if (Integer.valueOf(1).equals(agentInfo.getIsDeleted())) {
+				throw new UsernameNotFoundException(TokenUtil.USER_DISABLED);
+			}
+			String clientIdFromHeader = TokenUtil.getClientIdFromHeader();
+			if (clientIdFromHeader != null && clientIdFromHeader.endsWith("manager")) {
+				throw new UsernameNotFoundException(TokenUtil.USER_NOT_FOUND);
+			}
+			if (grantType != null && !grantType.equals(TokenUtil.REFRESH_TOKEN_KEY)
+				&& (agentInfo.getPassword() == null || !agentInfo.getPassword().equals(DigestUtil.hex(password)))) {
+				setFailCount(tenantId, username, count, userType);
+				throw new BadCredentialsException(I18nUtil.language("auth.account_or_password_error"));
+			}
 			UserInfo userInfoVO = new UserInfo();
-			BeanUtils.copyProperties(userInfo, userInfoVO);
+			BeanUtils.copyProperties(agentInfo, userInfoVO);
 			result = R.data(userInfoVO);
 		} else {
 			result = userClient.userInfo(tenantId, username, UserEnum.OTHER.getName());
 		}
 		if (userType.equals("agent")) {
 			UserInfo userInfo = result.getData();
-			if (null == userInfo) {
+			if (null == userInfo || userInfo.getId() == null) {
 				throw new BadCredentialsException(I18nUtil.language("auth.account_or_password_error"));
 			}
-			// 成功则清除登录错误次数
+			bladeLogger.info("login", username + "(agent)登录成功！");
+			// 密码校验通过后清除登录错误次数
 			delFailCount(tenantId, username, userType);
 			return new BladeUserDetails(userInfo.getId(),
 				tenantId, StringPool.EMPTY, userInfo.getUserName(), userInfo.getUserName(), null, null, null, Func.join(userInfo.getRoles()), Func.toStr(null, TokenUtil.DEFAULT_AVATAR),

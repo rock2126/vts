@@ -14,9 +14,19 @@ public class FixedAmountStrategy implements RebateStrategy {
 
 	@Override
 	public BigDecimal calculate(RebateConfigEntity currentConfig, RebateConfigEntity subConfig, BaseRecord record) {
-		BigDecimal currentValue = currentConfig != null ? currentConfig.getRebateValue() : BigDecimal.ZERO;
-		BigDecimal subValue = subConfig != null ? subConfig.getRebateValue() : BigDecimal.ZERO;
-		BigDecimal result = currentValue.subtract(subValue).multiply(record != null ? record.getTradeVolume() : BigDecimal.ZERO);
-		return result;
+		BigDecimal currentValue = currentConfig != null && currentConfig.getRebateValue() != null
+			? currentConfig.getRebateValue()
+			: BigDecimal.ZERO;
+		BigDecimal subValue = subConfig != null && subConfig.getRebateValue() != null
+			? subConfig.getRebateValue()
+			: BigDecimal.ZERO;
+		BigDecimal tradeVolume = record != null && record.getTradeVolume() != null
+			? record.getTradeVolume()
+			: BigDecimal.ZERO;
+		BigDecimal diff = currentValue.subtract(subValue);
+		if (diff.compareTo(BigDecimal.ZERO) <= 0 || tradeVolume.compareTo(BigDecimal.ZERO) <= 0) {
+			return BigDecimal.ZERO;
+		}
+		return diff.multiply(tradeVolume);
 	}
 }

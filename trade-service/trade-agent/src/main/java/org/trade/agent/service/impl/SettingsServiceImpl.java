@@ -342,54 +342,48 @@ public class SettingsServiceImpl extends ServiceImpl<SettingsMapper, SettingsEnt
 	}
 
 	private void handleLevelConfigs(SettingsDTO settingsDTO) {
-		try {
-			List<LevelConfigDTO> levelDTOs = settingsDTO.getLevelConfigDTOList();
-			// 查询现有等级配置（仅一次查询）
-			List<LevelConfigEntity> existingLevels = levelConfigService.list();
-			List<Long> existingLevelIds = existingLevels.stream()
-				.map(LevelConfigEntity::getId)
-				.collect(Collectors.toList());
+		List<LevelConfigDTO> levelDTOs = settingsDTO.getLevelConfigDTOList();
+		List<LevelConfigEntity> existingLevels = levelConfigService.list();
+		List<Long> existingLevelIds = existingLevels.stream()
+			.map(LevelConfigEntity::getId)
+			.collect(Collectors.toList());
 
-			if (CollectionUtils.isEmpty(levelDTOs)) {
+		if (CollectionUtils.isEmpty(levelDTOs)) {
+			if (!existingLevelIds.isEmpty()) {
 				checkIfLevelsInUse(existingLevelIds);
-				// 批量删除等级和返佣配置
-				levelConfigService.remove(Wrappers.emptyWrapper());
-				rebateConfigService.remove(Wrappers.emptyWrapper());
-				return;
 			}
-			// 校验无效等级ID（复用 existingLevelIds）
-			List<Long> invalidLevelIds = levelDTOs.stream()
-				.map(LevelConfigDTO::getId)
-				.filter(id -> id != null && !existingLevelIds.contains(id))
-				.collect(Collectors.toList());
-			if (!CollectionUtils.isEmpty(invalidLevelIds)) {
-				checkIfLevelsInUse(invalidLevelIds);
-			}
-			//转换并保存等级配置（批量操作）
-			List<LevelConfigEntity> levelEntities = convertToLevelEntities(levelDTOs);
-			levelConfigService.saveOrUpdateBatch(levelEntities);
-			//回填ID（避免后续操作依赖）
-			for (int i = 0; i < levelEntities.size(); i++) {
-				levelDTOs.get(i).setId(levelEntities.get(i).getId());
-			}
-			//删除废弃等级及相关返佣（批量操作）
-			Set<Long> newLevelIds = levelEntities.stream()
-				.map(LevelConfigEntity::getId)
-				.collect(Collectors.toSet());
-			Set<Long> deletedLevelIds = existingLevels.stream()
-				.map(LevelConfigEntity::getId)
-				.filter(id -> !newLevelIds.contains(id))
-				.collect(Collectors.toSet());
-			if (!deletedLevelIds.isEmpty()) {
-				levelConfigService.removeByIds(deletedLevelIds);
-				rebateConfigService.remove(Wrappers.<RebateConfigEntity>lambdaQuery()
-					.in(RebateConfigEntity::getLevelId, deletedLevelIds));
-			}
-			//批量处理返佣配置（优化关键点）
-			handleRebateConfigs(levelDTOs);
-		} catch (Exception e) {
-
+			levelConfigService.remove(Wrappers.emptyWrapper());
+			rebateConfigService.remove(Wrappers.emptyWrapper());
+			return;
 		}
+		List<Long> invalidLevelIds = levelDTOs.stream()
+			.map(LevelConfigDTO::getId)
+			.filter(id -> id != null && !existingLevelIds.contains(id))
+			.collect(Collectors.toList());
+		if (!CollectionUtils.isEmpty(invalidLevelIds)) {
+			checkIfLevelsInUse(invalidLevelIds);
+		}
+		// 转换并保存等级配置
+		List<LevelConfigEntity> levelEntities = convertToLevelEntities(levelDTOs);
+		levelConfigService.saveOrUpdateBatch(levelEntities);
+		for (int i = 0; i < levelEntities.size(); i++) {
+			levelDTOs.get(i).setId(levelEntities.get(i).getId());
+		}
+		// 删除废弃等级前强校验是否仍被代理商使用（E-12）
+		Set<Long> newLevelIds = levelEntities.stream()
+			.map(LevelConfigEntity::getId)
+			.collect(Collectors.toSet());
+		List<Long> deletedLevelIds = existingLevels.stream()
+			.map(LevelConfigEntity::getId)
+			.filter(id -> !newLevelIds.contains(id))
+			.collect(Collectors.toList());
+		if (!deletedLevelIds.isEmpty()) {
+			checkIfLevelsInUse(deletedLevelIds);
+			levelConfigService.removeByIds(deletedLevelIds);
+			rebateConfigService.remove(Wrappers.<RebateConfigEntity>lambdaQuery()
+				.in(RebateConfigEntity::getLevelId, deletedLevelIds));
+		}
+		handleRebateConfigs(levelDTOs);
 	}
 
 	private void handleRebateConfigs(List<LevelConfigDTO> levelDTOs) {
@@ -494,7 +488,11 @@ public class SettingsServiceImpl extends ServiceImpl<SettingsMapper, SettingsEnt
 		Map<Long, String> groupAccountNames = accountGroups.stream()
 			.collect(Collectors.toMap(AgentAccountGroupEntity::getId, AgentAccountGroupEntity::getGroupName));
 		entities.forEach(entity -> {
-			entity.setAccountGroupName(groupAccountNames.get(entity.getAccountGroupId()));
+			if (entity.getAccountGroupId() != null && entity.getAccountGroupId() == -1L) {
+				entity.setAccountGroupName("*");
+			} else {
+				entity.setAccountGroupName(groupAccountNames.getOrDefault(entity.getAccountGroupId(), "*"));
+			}
 		});
 		commonMultiLevelConfigService.saveBatch(entities);
 	}

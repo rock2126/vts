@@ -4,11 +4,10 @@ import com.baomidou.mybatisplus.annotation.EnumValue;
 
 public enum StrategyEnum {
 
-	FEEPERCENT("feePercentStrategy", "固定金额"),
-	FIXEDAMOUNT("fixedAmountStrategy", "手续费百分比"),
+	FEEPERCENT("feePercentStrategy", "手续费百分比"),
+	FIXEDAMOUNT("fixedAmountStrategy", "固定金额"),
 	PROFITLOSS("profitLossPercentageStrategy", "盈亏百分比"),
-	NETDEPOSIT("netDepositStrategy", "净入金百分比");
-
+	NETDEPOSIT("netDepositPercentageStrategy", "净入金百分比");
 
 	@EnumValue
 	private final String beanName;
@@ -22,8 +21,8 @@ public enum StrategyEnum {
 		return this.desc;
 	}
 
-	private StrategyEnum(final String baenName, final String desc) {
+	private StrategyEnum(final String beanName, final String desc) {
 		this.desc = desc;
-		this.beanName = baenName;
+		this.beanName = beanName;
 	}
 }

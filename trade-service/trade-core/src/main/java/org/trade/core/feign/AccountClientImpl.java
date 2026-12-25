@@ -17,8 +17,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springblade.common.constant.RedisKey;
 import org.trade.core.entity.AccountEntity;
+import org.trade.core.entity.MoneyRecordsEntity;
 import org.trade.core.enums.AccountStatus;
 import org.trade.core.service.IAccountService;
+import org.trade.core.service.IMoneyRecordsService;
 import org.trade.core.service.FirstDepositRewardPostingService;
 import org.trade.core.service.PaymentPostingService;
 import org.trade.core.serviceUtils.ICacheService;
@@ -41,6 +43,8 @@ public class AccountClientImpl implements IAccountClient {
 	private ICacheService cacheService;
 	@Autowired
 	private IAccountService accountService;
+	@Autowired
+	private IMoneyRecordsService moneyRecordsService;
 	@Autowired
 	private BladeRedis bladeRedis;
 	@Autowired
@@ -190,7 +194,23 @@ public class AccountClientImpl implements IAccountClient {
 
 	@Override
 	public R recharge(HandRechargeVO handRechargeVO) {
-		AccountEntity accountEntity = accountService.accountChangeLock(handRechargeVO.getAccountId(), handRechargeVO.getType(), handRechargeVO.getMoney(), handRechargeVO.getRemark(), AuthUtil.getUserAccount(),null);
+		if (handRechargeVO.getOrderNo() != null && !handRechargeVO.getOrderNo().isBlank()) {
+			long existing = moneyRecordsService.count(new QueryWrapper<MoneyRecordsEntity>()
+				.eq("account_id", handRechargeVO.getAccountId())
+				.eq("type", handRechargeVO.getType().getCode())
+				.eq("order_no", handRechargeVO.getOrderNo()));
+			if (existing > 0) {
+				return R.status(true);
+			}
+		}
+		AccountEntity accountEntity = accountService.accountChangeLock(
+			handRechargeVO.getAccountId(),
+			handRechargeVO.getType(),
+			handRechargeVO.getMoney(),
+			handRechargeVO.getRemark(),
+			AuthUtil.getUserAccount(),
+			handRechargeVO.getOrderNo()
+		);
 		boolean recharge = accountEntity != null;
 		return R.status(recharge);
 	}

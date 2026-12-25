@@ -46,16 +46,12 @@
     </select>
 
 
-    <!--查询所有祖先/子节点含自身-->
+    <!--查询指定祖先的所有后代（含自身 depth=0），不误拉上级祖先-->
     <select id="getDescendantsByAncestors" resultType="org.trade.agent.count.AgentClosureRelation">
         <if test="agentIds != null and agentIds.size() > 0">
             SELECT ancestor, descendant, depth
             FROM agent_users_closure
             WHERE ancestor IN
-            <foreach item="agentId" collection="agentIds" open="(" separator="," close=")">
-                #{agentId}
-            </foreach>
-            OR descendant IN
             <foreach item="agentId" collection="agentIds" open="(" separator="," close=")">
                 #{agentId}
             </foreach>
@@ -97,7 +93,7 @@
             <![CDATA[AND auc1.create_time >=  STR_TO_DATE(#{dto.startTime}, '%Y-%m-%d %H:%i:%s')]]>
         </if>
         <if test="dto.endTime != null and dto.endTime!=''">
-            <![CDATA[AND auc1.create_time <= STR_TO_DATE(CONCAT(#{dto.endTime}, '23:59:59'), '%Y-%m-%d %H:%i:%s')]]>
+            <![CDATA[AND auc1.create_time <= STR_TO_DATE(CONCAT(#{dto.endTime}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s')]]>
         </if>
         AND auc2.descendant != auc1.ancestor;  -- 排除自己
     </select>

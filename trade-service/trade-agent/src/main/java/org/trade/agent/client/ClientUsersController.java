@@ -24,6 +24,7 @@ import lombok.AllArgsConstructor;
 import org.springblade.core.boot.ctrl.BladeController;
 import org.springblade.core.mp.support.Condition;
 import org.springblade.core.mp.support.Query;
+import org.springblade.core.secure.utils.AuthUtil;
 import org.springblade.core.tool.api.R;
 import org.springframework.web.bind.annotation.*;
 import org.trade.agent.dto.*;
@@ -64,6 +65,9 @@ public class ClientUsersController extends BladeController {
 	@GetMapping("/rebateStandardsQuery")
 	@Operation(summary = "返佣标准查询", description = "传入users")
 	public R<RebateInfoVO> rebateStandardsQuery(SubUsersDTO subUsersDTO) {
+		if (subUsersDTO != null && subUsersDTO.getUserId() != null) {
+			usersService.assertInSubtree(subUsersDTO.getUserId());
+		}
 		RebateInfoVO rebateInfoVO = usersService.rebateStandardsQuery(subUsersDTO);
 		return R.data(rebateInfoVO);
 	}
@@ -72,6 +76,9 @@ public class ClientUsersController extends BladeController {
 	@GetMapping("/subUserList")
 	@Operation(summary = "子用户列表查询", description = "传入users")
 	public R<List<UsersVO>> subUserList(SubUsersDTO subUsersDTO) {
+		if (subUsersDTO != null && subUsersDTO.getUserId() != null) {
+			usersService.assertInSubtree(subUsersDTO.getUserId());
+		}
 		subUsersDTO.setPlatformType(UserTypeEnum.AGENT);
 		List<UsersVO> usersVOList = usersService.subUserListQuery(subUsersDTO);
 		return R.data(usersVOList);
@@ -88,7 +95,11 @@ public class ClientUsersController extends BladeController {
 	@PostMapping("/addRemark")
 	@Operation(summary = "新增备注", description = "传入usersDTO")
 	public R addRemark(@Valid @RequestBody UsersRemarkAddDTO usersRemarkAddDTO) {
+		usersService.assertInSubtree(usersRemarkAddDTO.getId());
 		UsersEntity usersEntity = usersService.getById(usersRemarkAddDTO.getId());
+		if (usersEntity == null) {
+			throw new IllegalArgumentException("目标用户不存在");
+		}
 		usersEntity.setRemark(usersRemarkAddDTO.getRemark());
 		return R.status(usersService.saveOrUpdate(usersEntity));
 	}
@@ -105,6 +116,9 @@ public class ClientUsersController extends BladeController {
 	@Operation(summary = "查询用户信息", description = "")
 	public R<UserInfoVO> getUserInfo(@Parameter(description = "id", required = false) @RequestParam(required = false) Long id) {
 		UserInfoVO userInfoVO = usersService.getUserInfo(id);
+		if (id != null && userInfoVO != null && userInfoVO.getId() != null) {
+			usersService.assertInSubtree(userInfoVO.getId());
+		}
 		return R.data(userInfoVO);
 	}
 
@@ -112,8 +126,12 @@ public class ClientUsersController extends BladeController {
 	@GetMapping("/getMyCountData")
 	@Operation(summary = "代理个人数据查看", description = "传入usersDTO")
 	public R<AgentCountVO> userCount(MyDataCountDTO myDataCountDTO) {
+		Long targetId = (myDataCountDTO != null && myDataCountDTO.getUserId() != null)
+			? myDataCountDTO.getUserId()
+			: AuthUtil.getUserId();
+		usersService.assertInSubtree(targetId);
 		UsersCountDTO usersDTO = new UsersCountDTO();
-		usersDTO.setUserId(myDataCountDTO.getUserId());
+		usersDTO.setUserId(targetId);
 		AgentCountVO agentCount = userStatisticsService.userCount(usersDTO);
 		return R.data(agentCount);
 	}

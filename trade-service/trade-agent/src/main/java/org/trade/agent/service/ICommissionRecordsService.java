@@ -70,4 +70,8 @@ public interface ICommissionRecordsService extends IService<CommissionRecordsEnt
 	InvitationCountVO invitationCount(Long agentId);
 
 	void instantSettlement();
+
+	void processRecords(List<CommissionRecordsEntity> records, org.trade.agent.enums.StatisticPeriodEnum periodType);
+
+	void handlerTradeOrder(org.trade.agent.entity.AgentTradeRecordsEntity record);
 }

@@ -76,7 +76,7 @@ export const getColumns = ({
     },
     {
       title: <FormattedMessage id="mt.shoujihao" />,
-      dataIndex: 'userType',
+      dataIndex: 'phone',
       hideInSearch: true, // 在 table的查询表单 中隐藏
       ellipsis: false,
       renderText: (text, record, index, action) => {
@@ -285,7 +285,7 @@ export const getColumns = ({
     },
     {
       title: <FormattedMessage id="a.jiaoyishouxufei" />,
-      dataIndex: 'account8',
+      dataIndex: 'handlingFee',
       hideInSearch: true, // 在 table的查询表单 中隐藏
       ellipsis: false,
       fieldProps: {
@@ -308,7 +308,7 @@ export const getColumns = ({
     },
     {
       title: <FormattedMessage id="a.fanyongqianbaoyue" />,
-      dataIndex: 'account8',
+      dataIndex: 'walletBalance',
       hideInSearch: true, // 在 table的查询表单 中隐藏
       ellipsis: false,
       fieldProps: {
@@ -330,7 +330,7 @@ export const getColumns = ({
     },
     {
       title: <FormattedMessage id="a.weijiesuanfanyongyue" />,
-      dataIndex: 'account8',
+      dataIndex: 'unsettledRebateBalance',
       hideInSearch: true, // 在 table的查询表单 中隐藏
       ellipsis: false,
       fieldProps: {

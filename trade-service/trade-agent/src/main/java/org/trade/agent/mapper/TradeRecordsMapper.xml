@@ -41,7 +41,7 @@
                     <![CDATA[ AND create_time >=  STR_TO_DATE(#{dto.startTime}, '%Y-%m-%d %H:%i:%s') ]]>
                 </if>
                 <if test="dto.endTime != null">
-                    <![CDATA[ AND create_time <= STR_TO_DATE(CONCAT(#{dto.endTime}, '23:59:59'), '%Y-%m-%d %H:%i:%s')]]>
+                    <![CDATA[ AND create_time <= STR_TO_DATE(CONCAT(#{dto.endTime}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s')]]>
                 </if>
 
             </where>
@@ -70,13 +70,13 @@
                     <![CDATA[ AND create_time >= STR_TO_DATE(#{dto.startTime}, '%Y-%m-%d %H:%i:%s') ]]>
                 </if>
                 <if test="dto.endTime != null">
-                    <![CDATA[ AND create_time <=STR_TO_DATE(CONCAT(#{dto.endTime}, '23:59:59'), '%Y-%m-%d %H:%i:%s') ]]>
+                    <![CDATA[ AND create_time <=STR_TO_DATE(CONCAT(#{dto.endTime}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s') ]]>
                 </if>
                 <if test="dto.userUid != null">
                     AND user_id =(select id from  agent_users where user_uid=#{dto.userUid})
                 </if>
                 <if test="dto.phone != null">
-                    AND user_id =(select phone from  agent_users where phone=#{dto.phone})
+                    AND user_id IN (select id from agent_users where phone=#{dto.phone})
                 </if>
                 <if test="dto.userName != null">
                     AND user_id in(select id from  agent_users where user_name LIKE CONCAT('%', #{dto.userName}, '%'))
@@ -93,7 +93,7 @@
 
     <!-- 批量查询未结算佣金 -->
     <select id="getUnsettledCommissionsByAgentIds" resultType="org.trade.agent.count.AgentCommissionTotal">
-        <if test="agentId != null and agentId.size() > 0">
+        <if test="agentIds != null and agentIds.size() > 0">
             SELECT
             agent_id AS userId,
             COALESCE(SUM(rebate_commission), 0) AS totalCommission
@@ -105,7 +105,7 @@
             AND settlement_status = 0
             GROUP BY agent_id
         </if>
-        <if test="agentId == null or agentId.size() == 0">
+        <if test="agentIds == null or agentIds.size() == 0">
             SELECT  NULL AS userId,NULL AS totalCommission
         </if>
     </select>
@@ -129,13 +129,21 @@
 
     </select>
 
-    <!--根据用户查询对应交易数据合计-->
+    <!--根据用户查询对应交易数据合计（净值取关联交易账户余额合计，而非已实现盈亏）-->
     <select id="selectTradeRecordsCount" resultType="org.trade.agent.context.BaseRecordVO">
         <if test="userIds != null and userIds.size() > 0">
             SELECT
             COUNT(DISTINCT user_id) AS tradeNumber,
-            SUM(trade_volume) AS tradeVolume,
-            SUM(realized_profit_loss) AS netValue
+            COALESCE(SUM(trade_volume), 0) AS tradeVolume,
+            COALESCE((
+                SELECT SUM(a.money)
+                FROM agent_trade_account a
+                WHERE a.is_deleted = 0
+                AND a.user_id IN
+                <foreach item="userId" collection="userIds" open="(" separator="," close=")">
+                    #{userId}
+                </foreach>
+            ), 0) AS netValue
             FROM
             agent_trade_records
             <where>
@@ -143,7 +151,7 @@
                     AND create_time &gt;= STR_TO_DATE(#{startTime}, '%Y-%m-%d %H:%i:%s')
                 </if>
                 <if test="endTime != null">
-                    AND create_time &lt;= STR_TO_DATE(CONCAT(#{endTime}, '23:59:59'), '%Y-%m-%d %H:%i:%s')
+                    AND create_time &lt;= STR_TO_DATE(CONCAT(#{endTime}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s')
                 </if>
                 AND user_id in
                 <foreach item="userId" collection="userIds" open="(" separator="," close=")">
@@ -169,7 +177,7 @@
                 <![CDATA[AND create_time >= STR_TO_DATE(#{dto.startTime}, '%Y-%m-%d %H:%i:%s')]]>
             </if>
             <if test="dto.endTime != null and dto.endTime!=''">
-                <![CDATA[ AND create_time <= STR_TO_DATE(CONCAT(#{dto.endTime}, '23:59:59'), '%Y-%m-%d %H:%i:%s')]]>
+                <![CDATA[ AND create_time <= STR_TO_DATE(CONCAT(#{dto.endTime}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s')]]>
             </if>
             <if test="dto.userUid != null and dto.userUid!=''">
                 AND user_id=(select id from agent_users where user_uid=#{dto.userUid})
@@ -208,7 +216,7 @@
                 <![CDATA[AND create_time >= STR_TO_DATE(#{dto.startTime}, '%Y-%m-%d %H:%i:%s')]]>
             </if>
             <if test="dto.endTime != null and dto.endTime!=''">
-                <![CDATA[ AND create_time <= STR_TO_DATE(CONCAT(#{dto.endTime}, '23:59:59'), '%Y-%m-%d %H:%i:%s')]]>
+                <![CDATA[ AND create_time <= STR_TO_DATE(CONCAT(#{dto.endTime}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s')]]>
             </if>
             <if test="dto.userUid != null and dto.userUid!=''">
                 AND user_id=(select id from agent_users where user_uid=#{dto.userUid})

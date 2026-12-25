@@ -264,5 +264,19 @@
     ],
     "filters": [],
     "uri": "lb://trade-websocket"
+  },
+  {
+    "id": "trade-agent-route",
+    "order": 0,
+    "predicates": [
+      {
+        "name": "Path",
+        "args": {
+          "pattern": "/trade-agent/**"
+        }
+      }
+    ],
+    "filters": [],
+    "uri": "lb://trade-agent"
   }
 ]

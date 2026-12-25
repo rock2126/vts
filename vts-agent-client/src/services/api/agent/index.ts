@@ -81,7 +81,8 @@ export async function getInvitesCount(params: Agent.CountParams) {
 // /trade-agent/agent/commissionRecords/commissionRecordsCount
 export async function getCommissionRecordsCount(params: API.PageParam & Agent.CommissionRecordsCountParams) {
   return request<API.Response<Agent.CommissionRecordsCount>>('/api/trade-agent/agent/commissionRecords/commissionRecordsCount', {
-    method: 'GET'
+    method: 'GET',
+    params
   })
 }
 

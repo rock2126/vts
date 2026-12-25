@@ -198,11 +198,19 @@ public class RebateConfigServiceImpl extends ServiceImpl<RebateConfigMapper, Reb
 	@RedisLock(value = KeyConstant.LOCK_CONFIG_MODIFY, param = "#agentRebateConfigUpdateDTO.userId")
 	public Boolean agentRebateConfigUpdate(AgentRebateConfigUpdateDTO agentRebateConfigUpdateDTO) {
 		log.info("后台返佣配置修改入参={}", JSON.toJSON(agentRebateConfigUpdateDTO));
-		if (agentRebateConfigUpdateDTO.getUserId().equals(AuthUtil.getUserId())) {
+		Long currentAgentId = AuthUtil.getUserId();
+		if (agentRebateConfigUpdateDTO.getUserId().equals(currentAgentId)) {
 			throw new IllegalArgumentException("不能修改自己的返佣配置");
 		}
-		checkConfigModify(agentRebateConfigUpdateDTO.getUserId());
 		UsersEntity usersEntity = usersService.getById(agentRebateConfigUpdateDTO.getUserId());
+		if (usersEntity == null) {
+			throw new IllegalArgumentException("目标代理商不存在");
+		}
+		// 严格校验目标必须是当前代理商的直属下级（depth = 1），防止越权修改非直属或他人下级配置
+		if (!currentAgentId.equals(usersEntity.getAgentId())) {
+			throw new SecurityException("无权修改非直属下级代理商的返佣配置");
+		}
+		checkConfigModify(agentRebateConfigUpdateDTO.getUserId());
 		//升级逻辑暂时无用
 		if (usersEntity.getUserType().equals(UserTypeEnum.USER)) {
 			// 处理普通用户升级为代理商
@@ -399,7 +407,24 @@ public class RebateConfigServiceImpl extends ServiceImpl<RebateConfigMapper, Reb
 				multiLevelConfigDTO.setId(null);
 			}
 		});
-		//代理商新增时，它下面的所有子级也跟着增加，然后初始化为0
+		// 校验非顶级下级不可增删行，且不得低于该下级已分配给其再下一级代理的标准（防倒挂）
+		List<MultiLevelConfigEntity> existingTargetConfigs = multiLevelConfigService.getBaseMapper().selectList(
+			Wrappers.<MultiLevelConfigEntity>lambdaQuery().eq(MultiLevelConfigEntity::getAgentId, userId));
+		if (!CollectionUtils.isEmpty(existingTargetConfigs) && multiLevelConfigDTOList.size() != existingTargetConfigs.size()) {
+			throw new IllegalArgumentException("非顶级代理不允许增删返佣条目");
+		}
+		List<Long> subChildAgentIds = getDirectChildAgentIds(userId);
+		Map<ConfigKey, List<BigDecimal>> subChildConfigMap = loadChildConfigs(subChildAgentIds);
+		multiLevelConfigDTOList.forEach(dto -> {
+			String grpName = dto.getAccountGroupId() == -1L ? "*" : dto.getAccountGroupName();
+			if (grpName == null) {
+				AgentAccountGroupEntity grp = accountGroupService.getById(dto.getAccountGroupId());
+				grpName = grp != null ? grp.getGroupName() : "*";
+			}
+			ConfigKey key = new ConfigKey(grpName, dto.getSymbol(), dto.getRebateType());
+			validateAgainstChildren(dto.getRebateValue(), key, subChildAgentIds, subChildConfigMap);
+		});
+		// 代理商新增时，它下面的所有子级也跟着增加，然后初始化为0
 		saveChildConfig(multiLevelConfigDTOList, userId);
 		multiLevelConfigService.saveOrUpdateBatch(entityList);
 	}

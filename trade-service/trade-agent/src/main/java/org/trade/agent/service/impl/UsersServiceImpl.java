@@ -103,6 +103,10 @@ public class UsersServiceImpl extends ServiceImpl<UsersMapper, UsersEntity> impl
 	private String registerCode;
 	@Value("${register.type}")
 	private Integer registerType;
+	@Value("${agent.auth.test-universal-code-enabled:false}")
+	private boolean testUniversalCodeEnabled;
+	@Value("${agent.auth.test-universal-code:123456}")
+	private String testUniversalCode;
 
 	@Override
 	public IPage<UsersVO> selectUsersPage(IPage<UsersVO> page, UsersDTO usersDTO) {
@@ -165,6 +169,9 @@ public class UsersServiceImpl extends ServiceImpl<UsersMapper, UsersEntity> impl
 		if (usersEntity.getUserType().equals(UserTypeEnum.AGENT)) {
 			throw new IllegalArgumentException("已经是代理商,不能重复操作");
 		}
+		if (usersEntity.getAgentId() != null) {
+			throw new IllegalArgumentException("该用户已绑定其他代理");
+		}
 		if (null != agentAddDTO.getLevelId()) {
 			LevelConfigEntity levelConfigEntity = levelConfigService.getById(agentAddDTO.getLevelId());
 			if (null != levelConfigEntity) {
@@ -179,13 +186,13 @@ public class UsersServiceImpl extends ServiceImpl<UsersMapper, UsersEntity> impl
 		usersEntity.setAgentId(0l);
 		usersEntity.setBindTime(new Date());
 		super.updateById(usersEntity);
-		//有变更记录，同步修改所有子级代理商记录
+		//清理当前新代理商自身旧配置（usersEntity.getId()），而非按 agentId=0L 误删
 		if (!CollectionUtils.isEmpty(agentAddDTO.getMultiLevelConfigDTOList())) {
 			agentAddDTO.getMultiLevelConfigDTOList().forEach(multiLevelConfigDTO -> {
 				multiLevelConfigDTO.setId(null);
 			});
 			LambdaQueryWrapper<MultiLevelConfigEntity> multiLevelConfigDeleteWrapper = Wrappers.lambdaQuery();
-			multiLevelConfigDeleteWrapper.in(MultiLevelConfigEntity::getAgentId, usersEntity.getAgentId());
+			multiLevelConfigDeleteWrapper.eq(MultiLevelConfigEntity::getAgentId, usersEntity.getId());
 			multiLevelConfigService.remove(multiLevelConfigDeleteWrapper);
 			List<MultiLevelConfigEntity> multiLevelConfigEntityList = agentAddDTO.getMultiLevelConfigDTOList().stream()
 				.map(dto -> {
@@ -247,6 +254,11 @@ public class UsersServiceImpl extends ServiceImpl<UsersMapper, UsersEntity> impl
 		if (usersEntity != null && usersEntity.getAgentId() != null) {
 			throw new IllegalArgumentException("當前用戶已經被其它代理商綁定");
 		}
+		//禁止自绑定及循环绑定
+		if (usersEntity.getId().equals(usersAgentEntity.getId())
+			|| isInSubtree(usersEntity.getId(), usersAgentEntity.getId())) {
+			throw new IllegalArgumentException("禁止循环绑定");
+		}
 		usersEntity.setRemark(agentBindDTO.getRemark());
 		usersEntity.setAgentId(usersAgentEntity.getId());
 		usersEntity.setAgentName(usersAgentEntity.getUserName());
@@ -273,17 +285,34 @@ public class UsersServiceImpl extends ServiceImpl<UsersMapper, UsersEntity> impl
 	@Override
 	public RebateInfoVO rebateStandardsQuery(SubUsersDTO subUsersDTO) {
 		log.info("运营后台返佣标准查询入参={}", JSON.toJSON(subUsersDTO));
-		UsersEntity usersEntity = this.lambdaQuery().eq(UsersEntity::getId, subUsersDTO.getUserId()).one();
+		if (subUsersDTO == null || subUsersDTO.getUserId() == null) {
+			return new RebateInfoVO();
+		}
+		UsersEntity usersEntity = this.getById(subUsersDTO.getUserId());
+		if (usersEntity == null || usersEntity.getUserType() == null) {
+			// 用户不存在：返回空返佣标准，而不是抛出 NPE（HTTP 500）
+			return new RebateInfoVO();
+		}
+		UsersEntity directAgent = (usersEntity.getUserType().equals(UserTypeEnum.USER) && usersEntity.getAgentId() != null)
+			? this.getById(usersEntity.getAgentId())
+			: null;
 		if (usersEntity.getUserType().equals(UserTypeEnum.USER)) {
-			UsersEntity usersQry = this.lambdaQuery().eq(UsersEntity::getId, usersEntity.getAgentId()).one();
-			usersEntity.setLevelName(usersQry.getLevelName());
-			usersEntity.setLevelId(usersQry.getLevelId());
+			if (directAgent == null) {
+				// 未绑定代理的普通客户没有返佣标准
+				RebateInfoVO empty = new RebateInfoVO();
+				empty.setUserType(usersEntity.getUserType());
+				return empty;
+			}
+			usersEntity.setLevelName(directAgent.getLevelName());
+			usersEntity.setLevelId(directAgent.getLevelId());
 		}
 		//判断是否有等级模式
 		RebateInfoVO rebateInfoVO = new RebateInfoVO();
 		if (usersEntity.getLevelId() != null) {
 			LevelConfigEntity levelConfigEntity = levelConfigService.getById(usersEntity.getLevelId());
-			BeanUtils.copyProperties(levelConfigEntity, rebateInfoVO);
+			if (levelConfigEntity != null) {
+				BeanUtils.copyProperties(levelConfigEntity, rebateInfoVO);
+			}
 			rebateInfoVO.setUserType(usersEntity.getUserType());
 			//设置等级名称
 			rebateInfoVO.setLevelName(usersEntity.getLevelName());
@@ -303,15 +332,14 @@ public class UsersServiceImpl extends ServiceImpl<UsersMapper, UsersEntity> impl
 		if (usersEntity.getUserType().equals(UserTypeEnum.USER)) {
 			//普通用户取上级的信息
 			subUsersDTO.setUserId(usersEntity.getAgentId());
-			UsersEntity usersAgentQry = this.lambdaQuery().eq(UsersEntity::getId, usersEntity.getAgentId()).one();
-			rebateInfoVO.setLevelMode(usersAgentQry.getLevelMode());
+			rebateInfoVO.setLevelMode(directAgent.getLevelMode());
 		}
 		rebateInfoVO.setUserType(usersEntity.getUserType());
 		//多层级模式
 		List<MultiLevelConfigEntity> multiLevelConfigEntityList = multiLevelConfigService.getBaseMapper().selectList(Wrappers.<MultiLevelConfigEntity>query().lambda().eq(MultiLevelConfigEntity::getAgentId, subUsersDTO.getUserId()));
 		if (CollectionUtils.isEmpty(multiLevelConfigEntityList)) {
 			//二级代理商以下没有被分配返佣配置，这里会为空
-			if (usersEntity.getUserType().equals(UserTypeEnum.AGENT) && usersEntity.getAgentId().intValue() != 0) {
+			if (usersEntity.getUserType().equals(UserTypeEnum.AGENT) && usersEntity.getAgentId() != null && usersEntity.getAgentId().intValue() != 0) {
 				//查它上级的代理商返佣配置
 				multiLevelConfigEntityList = multiLevelConfigService.getBaseMapper().selectList(Wrappers.<MultiLevelConfigEntity>query().lambda().eq(MultiLevelConfigEntity::getAgentId, usersEntity.getAgentId()));
 				//带过来后初始化为0
@@ -326,7 +354,8 @@ public class UsersServiceImpl extends ServiceImpl<UsersMapper, UsersEntity> impl
 				MultiLevelConfigVO multiLevelConfigVO = new MultiLevelConfigVO();
 				BeanUtils.copyProperties(multiLevelConfigEntity, multiLevelConfigVO);
                 //检查rebateValue是否大于零或用户ID是否不匹配(上级设置的返佣配置如果是0不显示，但是上级要能看到为0）
-				if (multiLevelConfigEntity.getRebateValue().compareTo(BigDecimal.ZERO) > 0 ||
+				BigDecimal rebateValue = multiLevelConfigEntity.getRebateValue() != null ? multiLevelConfigEntity.getRebateValue() : BigDecimal.ZERO;
+				if (rebateValue.compareTo(BigDecimal.ZERO) > 0 ||
 					!subUsersDTO.getUserId().equals(AuthUtil.getUserId())) {
 					multiLevelConfigVOList.add(multiLevelConfigVO);
 				}
@@ -402,9 +431,11 @@ public class UsersServiceImpl extends ServiceImpl<UsersMapper, UsersEntity> impl
 		AgentFundStats agentFundStats = agentFundRecordMapper.selectOneFundStatsByUserIdsAndTime(allUserIds, usersDTO);
 		AgentCountDataVO agentCountDataVO = new AgentCountDataVO();
 		if (agentFundStats != null) {
-			agentCountDataVO.setTotalDeposit(agentFundStats.getTotalDeposit());
-			agentCountDataVO.setTotalWithdrawal(agentFundStats.getTotalWithdrawal());
-			agentCountDataVO.setNetDeposit(agentFundStats.getTotalDeposit() != null ? agentFundStats.getTotalDeposit() : BigDecimal.ZERO.subtract(agentFundStats.getTotalWithdrawal() != null ? agentFundStats.getTotalWithdrawal() : BigDecimal.ZERO));
+			BigDecimal deposit = agentFundStats.getTotalDeposit() != null ? agentFundStats.getTotalDeposit() : BigDecimal.ZERO;
+			BigDecimal withdrawal = agentFundStats.getTotalWithdrawal() != null ? agentFundStats.getTotalWithdrawal().abs() : BigDecimal.ZERO;
+			agentCountDataVO.setTotalDeposit(deposit);
+			agentCountDataVO.setTotalWithdrawal(withdrawal);
+			agentCountDataVO.setNetDeposit(deposit.subtract(withdrawal));
 		}
 		//查已邀请客户数
 		AgentTradeStats agentTradeStats = tradeRecordsMapper.selectOneTradeStatsByUserIdsAndTime(allUserIds, usersDTO);
@@ -419,11 +450,8 @@ public class UsersServiceImpl extends ServiceImpl<UsersMapper, UsersEntity> impl
 		if (null != agentCommissionRecordsVO) {
 			agentCountDataVO.setAccumulatedCommission(agentCommissionRecordsVO.getRebateCommission() != null ? agentCommissionRecordsVO.getRebateCommission() : BigDecimal.ZERO);
 		}
+		// 严格保留当前登录代理商作用域，避免传入 endTime 时清空 userId 导致越权统计全平台人数
 		usersDTO.setUserId(AuthUtil.getUserId());
-		// 直接邀请客户数
-		if (!StringUtils.isEmpty(usersDTO.getUserUid()) || !StringUtils.isEmpty(usersDTO.getUserName()) || !StringUtils.isEmpty(usersDTO.getPhone()) || !StringUtils.isEmpty(usersDTO.getEndTime())) {
-			usersDTO.setUserId(null);
-		}
 		Integer numberOfInvited = baseMapper.getNextAgentCount(usersDTO);
 		agentCountDataVO.setNumberOfInvited(numberOfInvited != null ? numberOfInvited : 0);
 		//所有子级数
@@ -440,21 +468,35 @@ public class UsersServiceImpl extends ServiceImpl<UsersMapper, UsersEntity> impl
 
 	@Override
 	public Boolean upgradeAgent(UpgradeAgentDTO upgradeAgentDTO) {
-		return Boolean.TRUE;
+		if (upgradeAgentDTO == null || upgradeAgentDTO.getUserId() == null) {
+			throw new IllegalArgumentException("目标用户ID不能为空");
+		}
+		UsersEntity user = super.getById(upgradeAgentDTO.getUserId());
+		if (user == null) {
+			throw new IllegalArgumentException("目标用户不存在");
+		}
+		if (UserTypeEnum.AGENT.equals(user.getUserType())) {
+			throw new IllegalArgumentException("当前用户已是代理商");
+		}
+		user.setUserType(UserTypeEnum.AGENT);
+		user.setLevelMode(LevelTypeEnum.MULTIPLE);
+		return super.updateById(user);
 	}
 
 	/**
-	 * 操作余额上锁防并发，后续要DOU底锁观锁
-	 *
-	 * @param moneyChangeDTO
-	 * @return
+	 * 操作余额上锁防并发，正确处理初始余额为 null 的首笔入账
 	 */
 	@Override
 	@RedisLock(value = KeyConstant.LOCK_ACCOUNT_OPERATION, type = LockType.REENTRANT, param = "#moneyChangeDTO.id")
 	public Boolean moneyChange(MoneyChangeDTO moneyChangeDTO) {
 		log.info("更新代理商账户余额入参={}", JSON.toJSON(moneyChangeDTO));
 		UsersEntity usersEntity = this.getById(moneyChangeDTO.getId());
-		usersEntity.setMoney(null == usersEntity.getMoney() ? BigDecimal.ZERO : usersEntity.getMoney().add(moneyChangeDTO.getMoney()));
+		if (usersEntity == null) {
+			throw new IllegalArgumentException("代理商用户不存在");
+		}
+		BigDecimal current = usersEntity.getMoney() != null ? usersEntity.getMoney() : BigDecimal.ZERO;
+		BigDecimal delta = moneyChangeDTO.getMoney() != null ? moneyChangeDTO.getMoney() : BigDecimal.ZERO;
+		usersEntity.setMoney(current.add(delta));
 		log.info("更新代理商账户余额结果={}", JSON.toJSON(usersEntity));
 		return super.saveOrUpdate(usersEntity);
 	}
@@ -548,20 +590,14 @@ public class UsersServiceImpl extends ServiceImpl<UsersMapper, UsersEntity> impl
 		if (!PhoneNumberValidator.validatePhoneNumber(userRegsiterDTO.getPhone())) {
 			throw new IllegalArgumentException("手机号码格式不正确");
 		}
-		//校验验证码
+		//校验验证码（测试环境可开启万能验证码，生产环境严格校验 Redis 动态码并一次性消费）
 		String dataKey = null;
 		if (registerType.equals(RegTypeEnum.PHONE.getStatus())) {
 			dataKey = KeyConstant.CODE_KEY_PREFIX + KeyConstant.VALIDATE_CODE_PHONE + userRegsiterDTO.getPhone();
 		} else if (registerType.equals(RegTypeEnum.EMAIL.getStatus())) {
 			dataKey = KeyConstant.CODE_KEY_PREFIX + KeyConstant.VALIDATE_CODE_EMAIL + userRegsiterDTO.getEmail();
 		}
-		Integer code = (Integer) redisTemplate.opsForValue().get(dataKey);
-		if (null == code) {
-			throw new IllegalArgumentException("验证验过期");
-		}
-		if (!userRegsiterDTO.getCheckCode().equals("123456")) {
-			throw new IllegalArgumentException("验证码输入不正确");
-		}
+		verifyCheckCode(dataKey, userRegsiterDTO.getCheckCode());
 		//通过邀请码去邀请链接表找到邀请码对应的代理商id
 		InvitationEntity invitationEntity = invitationService.getOne(Wrappers.<InvitationEntity>query().lambda().eq(InvitationEntity::getInvitationCode, userRegsiterDTO.getInvitationCode()));
 		if (null == invitationEntity) {
@@ -599,7 +635,7 @@ public class UsersServiceImpl extends ServiceImpl<UsersMapper, UsersEntity> impl
 	}
 
 	@Transactional(rollbackFor = Exception.class)
-	private void saveRel(String uid, Long agentId, UsersEntity usersEntityUpdate, UserRegDTO userRegsiterDTO, UserTypeEnum userTypeEnum) {
+	public void saveRel(String uid, Long agentId, UsersEntity usersEntityUpdate, UserRegDTO userRegsiterDTO, UserTypeEnum userTypeEnum) {
 		log.info("代理商注册成功绑定入参={},{},{},{},{}", uid, agentId, JSON.toJSON(usersEntityUpdate), JSON.toJSON(userRegsiterDTO), userTypeEnum.getName());
 		//同步数据回来后查询
 		usersEntityUpdate.setAgentId(agentId);
@@ -628,6 +664,29 @@ public class UsersServiceImpl extends ServiceImpl<UsersMapper, UsersEntity> impl
 		if (!closureRecords.isEmpty()) {
 			usersClosureService.saveBatch(closureRecords);
 		}
+		// 注册成为下级代理时，同步初始化 0 值返佣模板与代理招募链接
+		if (UserTypeEnum.AGENT.equals(userTypeEnum) && agentId != null && agentId > 0L) {
+			List<MultiLevelConfigEntity> parentConfigs = multiLevelConfigService.list(
+				Wrappers.<MultiLevelConfigEntity>lambdaQuery().eq(MultiLevelConfigEntity::getAgentId, agentId));
+			if (!CollectionUtils.isEmpty(parentConfigs)) {
+				List<MultiLevelConfigEntity> childConfigs = parentConfigs.stream().map(parentCfg -> {
+					MultiLevelConfigEntity childCfg = new MultiLevelConfigEntity();
+					BeanUtils.copyProperties(parentCfg, childCfg);
+					childCfg.setId(null);
+					childCfg.setAgentId(usersEntityUpdate.getId());
+					childCfg.setRebateValue(BigDecimal.ZERO);
+					childCfg.setCreateTime(new Date());
+					childCfg.setUpdateTime(new Date());
+					childCfg.setIsDeleted(0);
+					return childCfg;
+				}).collect(Collectors.toList());
+				multiLevelConfigService.saveBatch(childConfigs);
+			}
+			InvitationAddVO invitationAddVO = new InvitationAddVO();
+			invitationAddVO.setUserType(UserTypeEnum.AGENT);
+			invitationAddVO.setAgentId(usersEntityUpdate.getId());
+			invitationService.saveInvitation(invitationAddVO);
+		}
 		log.info("代理商注册绑定成功", JSON.toJSON(closureRecords));
 	}
 
@@ -655,7 +714,7 @@ public class UsersServiceImpl extends ServiceImpl<UsersMapper, UsersEntity> impl
 		if (checkResult) {
 			throw new IllegalArgumentException("邮箱已存在");
 		}
-		Boolean checkUserRegPhone = checkUserRegPhone(userRegsiterDTO.getEmail());
+		Boolean checkUserRegPhone = checkUserRegPhone(userRegsiterDTO.getPhone());
 		if (checkUserRegPhone) {
 			throw new IllegalArgumentException("手机已存在");
 		}
@@ -672,13 +731,7 @@ public class UsersServiceImpl extends ServiceImpl<UsersMapper, UsersEntity> impl
 		} else if (registerType.equals(RegTypeEnum.EMAIL.getStatus())) {
 			dataKey = KeyConstant.CODE_KEY_PREFIX + KeyConstant.VALIDATE_CODE_EMAIL + userRegsiterDTO.getEmail();
 		}
-		Integer code = (Integer) redisTemplate.opsForValue().get(dataKey);
-		if (null == code) {
-			throw new IllegalArgumentException("验证验过期");
-		}
-		if (!userRegsiterDTO.getCheckCode().equals("123456")) {
-			throw new IllegalArgumentException("验证码输入不正确");
-		}
+		verifyCheckCode(dataKey, userRegsiterDTO.getCheckCode());
 		//通过邀请码去邀请链接表找到邀请码对应的代理商id
 		InvitationEntity invitationEntity = invitationService.getOne(Wrappers.<InvitationEntity>query().lambda().eq(InvitationEntity::getInvitationCode, userRegsiterDTO.getInvitationCode()));
 		if (null == invitationEntity) {
@@ -728,13 +781,7 @@ public class UsersServiceImpl extends ServiceImpl<UsersMapper, UsersEntity> impl
 		} else if (registerType.equals(RegTypeEnum.EMAIL.getStatus())) {
 			dataKey = KeyConstant.CODE_KEY_PREFIX + KeyConstant.VALIDATE_CODE_EMAIL + modifyPwdDTO.getEmailOrPhone();
 		}
-		Integer code = (Integer) redisTemplate.opsForValue().get(dataKey);
-		if (null == code) {
-			throw new IllegalArgumentException("验证验过期");
-		}
-		if (!modifyPwdDTO.getCheckCode().equals("123456")) {
-			throw new IllegalArgumentException("验证码输入不正确");
-		}
+		verifyCheckCode(dataKey, modifyPwdDTO.getCheckCode());
 		ClientSaveReqVO clientSaveReqVO = new ClientSaveReqVO();
 		clientSaveReqVO.setPassword(modifyPwdDTO.getPassword());
 		clientSaveReqVO.setPhone(modifyPwdDTO.getEmailOrPhone());
@@ -778,6 +825,51 @@ public class UsersServiceImpl extends ServiceImpl<UsersMapper, UsersEntity> impl
 		QueryWrapper<UsersEntity> queryWrapper = new QueryWrapper<>();
 		queryWrapper.eq("phone", phone);
 		return super.getBaseMapper().selectCount(queryWrapper) > 0;
+	}
+
+	/**
+	 * 校验动态验证码：
+	 * 1) 仅当非生产环境配置 agent.auth.test-universal-code-enabled=true 时允许使用测试万能验证码；
+	 * 2) 否则严格校验 Redis 中存储的 6 位动态码，并在校验成功后删除防重放。
+	 */
+	public void verifyCheckCode(String dataKey, String inputCode) {
+		if (StringUtils.isBlank(inputCode)) {
+			throw new IllegalArgumentException("验证码不能为空");
+		}
+		if (testUniversalCodeEnabled && StringUtils.isNotBlank(testUniversalCode) && testUniversalCode.equals(inputCode)) {
+			if (dataKey != null && redisTemplate != null) {
+				redisTemplate.delete(dataKey);
+			}
+			return;
+		}
+		Object storedCode = dataKey != null ? redisTemplate.opsForValue().get(dataKey) : null;
+		if (null == storedCode) {
+			throw new IllegalArgumentException("验证码已过期");
+		}
+		if (!String.valueOf(storedCode).equals(inputCode)) {
+			throw new IllegalArgumentException("验证码输入不正确");
+		}
+		redisTemplate.delete(dataKey);
+	}
+
+	@Override
+	public boolean isInSubtree(Long ancestorId, Long targetUserId) {
+		if (ancestorId == null || targetUserId == null) {
+			return false;
+		}
+		if (ancestorId.equals(targetUserId)) {
+			return true;
+		}
+		List<Long> subtree = usersClosureMapper.getChildOrMeByAncestors(ancestorId);
+		return subtree != null && subtree.contains(targetUserId);
+	}
+
+	@Override
+	public void assertInSubtree(Long targetUserId) {
+		Long currentUserId = AuthUtil.getUserId();
+		if (currentUserId == null || !isInSubtree(currentUserId, targetUserId)) {
+			throw new SecurityException("无权访问非本人名下客户数据");
+		}
 	}
 
 }

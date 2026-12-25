@@ -54,7 +54,7 @@
                 <![CDATA[ AND w.withdrawal_time >= STR_TO_DATE(#{dto.startTime}, '%Y-%m-%d %H:%i:%s') ]]>
             </if>
             <if test="dto.endTime != null and dto.endTime != ''">
-                <![CDATA[ AND w.withdrawal_time <= STR_TO_DATE(CONCAT(#{dto.endTime}, '23:59:59'), '%Y-%m-%d %H:%i:%s') ]]>
+                <![CDATA[ AND w.withdrawal_time <= STR_TO_DATE(CONCAT(#{dto.endTime}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s') ]]>
             </if>
 
             <!--管理后台只查提现类型-->
@@ -85,7 +85,7 @@
                 <![CDATA[ AND withdrawal_time >= STR_TO_DATE(#{dto.startTime}, '%Y-%m-%d %H:%i:%s') ]]>
             </if>
             <if test="dto.endTime != null and dto.endTime != ''">
-                <![CDATA[ AND withdrawal_time <= STR_TO_DATE(CONCAT(#{dto.endTime}, '23:59:59'), '%Y-%m-%d %H:%i:%s') ]]>
+                <![CDATA[ AND withdrawal_time <= STR_TO_DATE(CONCAT(#{dto.endTime}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s') ]]>
             </if>
             <if test="dto.userUid != null">
                AND user_uid =#{dto.userUid}
@@ -114,7 +114,7 @@
                 <![CDATA[ AND create_time >=STR_TO_DATE(#{dto.startTime}, '%Y-%m-%d %H:%i:%s') ]]>
             </if>
             <if test="dto.endTime != null">
-                <![CDATA[ AND create_time <=STR_TO_DATE(CONCAT(#{dto.endTime}, '23:59:59'), '%Y-%m-%d %H:%i:%s') ]]>
+                <![CDATA[ AND create_time <=STR_TO_DATE(CONCAT(#{dto.endTime}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s') ]]>
             </if>
             AND transaction_type=1 and status=1
         </where>

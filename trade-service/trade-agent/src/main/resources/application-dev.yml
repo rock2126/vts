@@ -7,3 +7,7 @@ spring:
 register:
   code: 123456
   type: 1
+agent:
+  auth:
+    test-universal-code-enabled: true
+    test-universal-code: "123456"

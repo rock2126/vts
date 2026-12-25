@@ -23,6 +23,7 @@ public class EvaluationPeriodCalculator {
 			case CUMULATIVE:
 				// 累计不需要计算
 				calculateCumlative(now, evaluationPeriodVO);
+				break;
 			default:
 				throw new IllegalArgumentException("无效的统计周期类型。");
 		}

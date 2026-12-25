@@ -28,8 +28,10 @@ import org.springblade.core.excel.util.ExcelUtil;
 import org.springblade.core.mp.support.Condition;
 import org.springblade.core.mp.support.Query;
 import org.springblade.core.secure.BladeUser;
+import org.springblade.core.secure.annotation.PreAuth;
 import org.springblade.core.tool.api.R;
 import org.springblade.core.tool.constant.BladeConstant;
+import org.springblade.core.tool.constant.RoleConstant;
 import org.springblade.core.tool.utils.DateUtil;
 import org.springblade.core.tool.utils.Func;
 import org.springframework.web.bind.annotation.*;
@@ -59,6 +61,7 @@ import java.util.Map;
  */
 @RestController
 @AllArgsConstructor
+@PreAuth(RoleConstant.HAS_ROLE_ADMIN)
 @RequestMapping("agentApi/commissionRecords")
 @Tag(name = "运营后台返佣记录")
 public class CommissionRecordsController extends BladeController {
@@ -82,8 +85,10 @@ public class CommissionRecordsController extends BladeController {
 		return R.data(commissionRecordsCountVO);
 	}
 
-
-
-
+	@GetMapping("/subUserList")
+	@Operation(summary = "代理商名下返佣记录列表", description = "传入subCommissionRecordsDTO")
+	public R<List<CommissionRecordsVO>> subUserList(SubCommissionRecordsDTO subCommissionRecordsDTO) {
+		return R.data(commissionRecordsService.subUserList(subCommissionRecordsDTO));
+	}
 
 }

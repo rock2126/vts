@@ -24,6 +24,7 @@ public enum MoneyRecordsType {
 	ZERO("999", "归零"),
 	BACK("80", "提现退回"),
 	DIVIDEND("110", "公司行动分红"),
+	AGENT_COMMISSION("120", "代理佣金转入"),
 	BALANCE("1000", "结余");
 
 	/** 编码 */

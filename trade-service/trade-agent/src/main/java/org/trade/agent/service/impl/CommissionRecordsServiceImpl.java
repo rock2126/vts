@@ -1,19 +1,3 @@
-/*
- *      Copyright (c) 2018-2028, Chill Zhuang All rights reserved.
- *
- *  Redistribution and use in source and binary forms, with or without
- *  modification, are permitted provided that the following conditions are met:
- *
- *  Redistributions of source code must retain the above copyright notice,
- *  this list of conditions and the following disclaimer.
- *  Redistributions in binary form must reproduce the above copyright
- *  notice, this list of conditions and the following disclaimer in the
- *  documentation and/or other materials provided with the distribution.
- *  Neither the name of the dreamlu.net developer nor the names of its
- *  contributors may be used to endorse or promote products derived from
- *  this software without specific prior written permission.
- *  Author: Chill 庄骞 (smallchill@163.com)
- */
 package org.trade.agent.service.impl;
 
 import com.alibaba.fastjson2.JSON;
@@ -23,12 +7,10 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang.StringUtils;
-import org.springblade.core.redis.lock.LockType;
 import org.springblade.core.redis.lock.RedisLock;
 import org.springblade.core.secure.utils.AuthUtil;
 import org.springblade.core.tool.utils.CollectionUtil;
-import org.springblade.core.tool.utils.StringUtil;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -37,7 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 import org.trade.agent.constant.KeyConstant;
 import org.trade.agent.context.VirtualRecord;
-import org.trade.agent.count.AgentClosureRelation;
 import org.trade.agent.dto.CommissionRecordsDTO;
 import org.trade.agent.dto.InvitesCountDTO;
 import org.trade.agent.dto.MoneyChangeDTO;
@@ -46,10 +27,7 @@ import org.trade.agent.entity.*;
 import org.trade.agent.enums.*;
 import org.trade.agent.excel.CommissionRecordsExcel;
 import org.trade.agent.mapper.*;
-import org.trade.agent.service.ICommissionRecordsService;
-import org.trade.agent.service.IMultiLevelConfigService;
-import org.trade.agent.service.IUsersService;
-import org.trade.agent.service.IWithdrawalRecordService;
+import org.trade.agent.service.*;
 import org.trade.agent.service.template.LevelRebateTemplate;
 import org.trade.agent.service.template.MultiLevelRebateTemplate;
 import org.trade.agent.util.DateTimeUtils;
@@ -59,12 +37,9 @@ import org.trade.agent.util.TimePeriodHelper;
 import org.trade.agent.vo.*;
 
 import jakarta.annotation.Resource;
-import java.time.DayOfWeek;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.time.temporal.TemporalAdjusters;
 import java.util.*;
-import java.util.concurrent.TimeUnit;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
@@ -101,6 +76,14 @@ public class CommissionRecordsServiceImpl extends ServiceImpl<CommissionRecordsM
 	private IMultiLevelConfigService multiLevelConfigService;
 
 	@Resource
+	@Lazy
+	private ISettingsService settingsService;
+
+	@Resource
+	@Lazy
+	private ICommissionRecordsService self;
+
+	@Resource
 	private UsersClosureMapper usersClosureMapper;
 
 	@Resource
@@ -110,17 +93,14 @@ public class CommissionRecordsServiceImpl extends ServiceImpl<CommissionRecordsM
 	public IPage<CommissionRecordsVO> selectCommissionRecordsPage(IPage<CommissionRecordsVO> page, CommissionRecordsDTO commissionRecordsDTO) {
 		log.info("返佣记录查询入参={}", JSON.toJSON(commissionRecordsDTO));
 		UsersEntity usersEntity = usersService.getById(commissionRecordsDTO.getAgentId());
-		// 处理用户类型和跳转类型
 		handleUserType(commissionRecordsDTO, usersEntity);
-		// 查询佣金记录
 		List<CommissionRecordsVO> commissionRecordsVOList = baseMapper.selectCommissionRecordsPage(page, commissionRecordsDTO);
-		// 设置预计结算时间
 		if (!CollectionUtils.isEmpty(commissionRecordsVOList)) {
 			commissionRecordsVOList.forEach(this::setEstimatedSettlementTime);
 		}
 		return page.setRecords(commissionRecordsVOList);
 	}
-	// 处理用户类型和跳转类型
+
 	private void handleUserType(CommissionRecordsDTO commissionRecordsDTO, UsersEntity usersEntity) {
 		Long agentId = commissionRecordsDTO.getAgentId();
 		Long currentUserId = AuthUtil.getUserId();
@@ -129,13 +109,12 @@ public class CommissionRecordsServiceImpl extends ServiceImpl<CommissionRecordsM
 		} else if (JumpEnum.GC.equals(commissionRecordsDTO.getJumpType())) {
 			handleJumpTypeGC(commissionRecordsDTO, agentId, currentUserId);
 		} else if (JumpEnum.CL.equals(commissionRecordsDTO.getJumpType())) {
-			commissionRecordsDTO.setAgentId(agentId); // 代理商后台查看自己的佣金数据
+			commissionRecordsDTO.setAgentId(agentId);
 		} else {
 			handleDefaultCase(commissionRecordsDTO, currentUserId);
 		}
 	}
 
-	// 处理普通用户的佣金查询逻辑
 	private void handleUserTypeForUser(CommissionRecordsDTO commissionRecordsDTO, Long agentId, Long currentUserId) {
 		if (SourceEnum.AGENT.equals(commissionRecordsDTO.getSourceType())) {
 			List<Long> userIds = usersClosureMapper.selectTopUserId(agentId, currentUserId);
@@ -151,25 +130,22 @@ public class CommissionRecordsServiceImpl extends ServiceImpl<CommissionRecordsM
 		}
 	}
 
-	// 处理跳转类型产生佣金的逻辑
 	private void handleJumpTypeGC(CommissionRecordsDTO commissionRecordsDTO, Long agentId, Long currentUserId) {
 		handleUserTypeForUser(commissionRecordsDTO, agentId, currentUserId);
 	}
 
-	// 处理默认情况
 	private void handleDefaultCase(CommissionRecordsDTO commissionRecordsDTO, Long currentUserId) {
-		//代理商或者返佣记录弹窗
 		if (SourceEnum.AGENT.equals(commissionRecordsDTO.getSourceType()) || JumpEnum.CR.equals(commissionRecordsDTO.getJumpType())) {
 			commissionRecordsDTO.setUserIds(Collections.singletonList(currentUserId));
 		}
 	}
 
-	// 设置预计结算时间
 	private void setEstimatedSettlementTime(CommissionRecordsVO commissionRecordsVO) {
 		Date orderTime = commissionRecordsVO.getOrderTime();
 		Date estimatedSettlementTime = DateTimeUtils.getEstimatedSettlementTime(commissionRecordsVO.getStatisticPeriod(), orderTime);
 		commissionRecordsVO.setEstimatedSettlementTime(estimatedSettlementTime);
 	}
+
 	@Override
 	public List<CommissionRecordsExcel> exportCommissionRecords(Wrapper<CommissionRecordsEntity> queryWrapper) {
 		return baseMapper.exportCommissionRecords(queryWrapper);
@@ -179,54 +155,50 @@ public class CommissionRecordsServiceImpl extends ServiceImpl<CommissionRecordsM
 	public CommissionRecordsCountVO commissionRecordsCount(CommissionRecordsDTO commissionRecordsDTO) {
 		log.info("佣金统计入参={}", JSON.toJSON(commissionRecordsDTO));
 		UsersEntity usersEntity = usersService.getById(commissionRecordsDTO.getAgentId());
-		/**
-		 * 普通用户查它的产生的返佣明细
-		 */
-		if (null != usersEntity && usersEntity.getUserType().equals(UserTypeEnum.USER)) {
-			commissionRecordsDTO.setUserUid(null != usersEntity ? usersEntity.getUserUid() : null);
+		if (null != usersEntity && UserTypeEnum.USER.equals(usersEntity.getUserType())) {
+			commissionRecordsDTO.setUserUid(usersEntity.getUserUid());
 			commissionRecordsDTO.setAgentId(null);
 		}
-		if (commissionRecordsDTO.getSourceType().equals(SourceEnum.AGENT)) {
-//			List<AgentClosureRelation> closureRelations = usersClosureMapper.getDescendantsByAncestors(Collections.singletonList(AuthUtil.getUserId()));
-//			List<Long> allUserIds = closureRelations.stream()
-//				.map(AgentClosureRelation::getDescendant)
-//				.collect(Collectors.toList());
+		if (SourceEnum.AGENT.equals(commissionRecordsDTO.getSourceType())) {
 			List<Long> allUserIds = new ArrayList<>();
 			Long currentUserId = AuthUtil.getUserId();
-//			if (CollectionUtil.isEmpty(allUserIds)) {
-//				allUserIds = new ArrayList<>();
-//			}
 			allUserIds.add(currentUserId);
 			commissionRecordsDTO.setUserIds(allUserIds);
 		}
 		CommissionRecordsCountVO commissionRecordsGroupCountVO = baseMapper.commissionRecordsGroupCount(commissionRecordsDTO);
 		CommissionRecordsCountVO commissionRecordsCountVO = baseMapper.commissionRecordsCount(commissionRecordsDTO);
-		if (null != commissionRecordsCountVO) {
-			if (commissionRecordsGroupCountVO != null) {
-				commissionRecordsCountVO.setTradingVolume(commissionRecordsGroupCountVO.getTradingVolume());
-				commissionRecordsCountVO.setProfitLossAmount(commissionRecordsGroupCountVO.getProfitLossAmount());
-			}
+		if (null != commissionRecordsCountVO && commissionRecordsGroupCountVO != null) {
+			commissionRecordsCountVO.setTradingVolume(commissionRecordsGroupCountVO.getTradingVolume());
+			commissionRecordsCountVO.setProfitLossAmount(commissionRecordsGroupCountVO.getProfitLossAmount());
 		}
 		return commissionRecordsCountVO;
 	}
 
 	@Override
 	public List<CommissionRecordsVO> subUserList(SubCommissionRecordsDTO subCommissionRecordsDTO) {
-		CommissionRecordsVO commissionRecordsVO = new CommissionRecordsVO();
-		List<CommissionRecordsVO> commissionRecordsVOList = new ArrayList<>();
-		commissionRecordsVOList.add(commissionRecordsVO);
-		return commissionRecordsVOList;
+		if (subCommissionRecordsDTO == null || subCommissionRecordsDTO.getUserId() == null) {
+			return Collections.emptyList();
+		}
+		List<CommissionRecordsEntity> entities = baseMapper.selectList(Wrappers.<CommissionRecordsEntity>lambdaQuery()
+			.eq(CommissionRecordsEntity::getAgentId, subCommissionRecordsDTO.getUserId())
+			.eq(CommissionRecordsEntity::getIsDeleted, 0)
+			.orderByDesc(CommissionRecordsEntity::getCloseTime));
+		if (CollectionUtils.isEmpty(entities)) {
+			return Collections.emptyList();
+		}
+		return entities.stream().map(e -> {
+			CommissionRecordsVO vo = new CommissionRecordsVO();
+			BeanUtils.copyProperties(e, vo);
+			setEstimatedSettlementTime(vo);
+			return vo;
+		}).collect(Collectors.toList());
 	}
 
 	@Override
+	@RedisLock(value = KeyConstant.PROCESS_RECORDS_LOCK)
 	public void processRebate() {
-		// 获取所有需要处理的时间周期
 		List<TimePeriod> periods = TimePeriodHelper.getActivePeriods();
-		// 批量处理每个周期
-		periods.forEach(period -> {
-			//处理交易记录
-			hadlerTradeData(period);
-		});
+		periods.forEach(this::hadlerTradeData);
 	}
 
 	private void hadlerTradeData(TimePeriod period) {
@@ -234,8 +206,8 @@ public class CommissionRecordsServiceImpl extends ServiceImpl<CommissionRecordsM
 		if (CollectionUtil.isEmpty(records)) {
 			return;
 		}
-		processRecords(records, period.getPeriodType());
-		//handlerNetDeposition(period);
+		ICommissionRecordsService target = self != null ? self : this;
+		target.processRecords(records, period.getPeriodType());
 	}
 
 	private List<CommissionRecordsEntity> getRecordsByPeriod(TimePeriod period) {
@@ -246,7 +218,6 @@ public class CommissionRecordsServiceImpl extends ServiceImpl<CommissionRecordsM
 	}
 
 	private List<CommissionRecordsEntity> getTodayRecordsByPeriod(TimePeriod period) {
-		//实时结算适用
 		LocalDateTime localDateTime = period.getEndTime().plusDays(1);
 		period.setEndTime(localDateTime);
 		return baseMapper.selectList(new QueryWrapper<CommissionRecordsEntity>()
@@ -255,24 +226,24 @@ public class CommissionRecordsServiceImpl extends ServiceImpl<CommissionRecordsM
 			.eq("settlement_status", SettlementStatusEnum.UNSETTLED));
 	}
 
-	private List<FundRecordsEntity> getFundRecordsByPeriod(TimePeriod period) {
-		return fundRecordsMapper.selectFundRecordsByPeriod(period.getStartTime(), period.getEndTime());
-	}
-
+	@Override
 	@Transactional(rollbackFor = Exception.class)
-	private void processRecords(List<CommissionRecordsEntity> records, StatisticPeriodEnum periodType) {
+	public void processRecords(List<CommissionRecordsEntity> records, StatisticPeriodEnum periodType) {
 		log.info("开始结算订单数据入参={}", JSON.toJSON(records));
-		// 批量预加载配置
 		List<CommissionRecordsEntity> toUpdate = new ArrayList<>();
 		List<WithdrawalRecordEntity> toInsert = new ArrayList<>();
-		//如果在返佣配置匹配到统计周期更新数据
+		// 维护同批次内每个代理商的逐笔累加余额，避免多笔佣金共用旧余额或 money=null 抛 NPE
+		Map<Long, BigDecimal> runningBalances = new HashMap<>();
+		Map<Long, UsersEntity> userCache = new HashMap<>();
 		records.forEach(record -> {
 			if (isConfigMatch(record, periodType)) {
 				toUpdate.add(record);
-				toInsert.add(buildWithdrawalRecord(record));
+				toInsert.add(buildWithdrawalRecord(record, runningBalances, userCache));
 			}
 		});
-		// 批量操作
+		if (toUpdate.isEmpty()) {
+			return;
+		}
 		batchUpdateRecords(toUpdate);
 		batchInsertRecords(toInsert);
 		updateUserMoney(toInsert);
@@ -288,9 +259,10 @@ public class CommissionRecordsServiceImpl extends ServiceImpl<CommissionRecordsM
 	}
 
 	private void batchUpdateRecords(List<CommissionRecordsEntity> records) {
+		Date now = new Date();
 		records.forEach(r -> {
 			r.setSettlementStatus(SettlementStatusEnum.SETTLED);
-			r.setSettlementTime(new Date());
+			r.setSettlementTime(now);
 		});
 		updateBatchById(records);
 	}
@@ -299,74 +271,77 @@ public class CommissionRecordsServiceImpl extends ServiceImpl<CommissionRecordsM
 		withdrawalRecordService.saveBatch(records);
 	}
 
-	private WithdrawalRecordEntity buildWithdrawalRecord(CommissionRecordsEntity record) {
-		UsersEntity user = usersService.getById(record.getAgentId());
+	private WithdrawalRecordEntity buildWithdrawalRecord(CommissionRecordsEntity record,
+														 Map<Long, BigDecimal> runningBalances,
+														 Map<Long, UsersEntity> userCache) {
+		Long agentId = record.getAgentId();
+		UsersEntity user = userCache.computeIfAbsent(agentId, id -> usersService.getById(id));
+		BigDecimal currentBalance = runningBalances.computeIfAbsent(agentId,
+			id -> (user != null && user.getMoney() != null) ? user.getMoney() : BigDecimal.ZERO);
+		BigDecimal commission = record.getRebateCommission() != null ? record.getRebateCommission() : BigDecimal.ZERO;
+		BigDecimal nextBalance = currentBalance.add(commission);
+		runningBalances.put(agentId, nextBalance);
+
+		Date now = new Date();
 		WithdrawalRecordEntity withdrawalRecordEntity = new WithdrawalRecordEntity();
-		withdrawalRecordEntity.setAgentId(record.getAgentId());
-		withdrawalRecordEntity.setRemainingBalance(user.getMoney().add(record.getRebateCommission()));
-		withdrawalRecordEntity.setAmount(record.getRebateCommission());
-		withdrawalRecordEntity.setUserUid(user.getUserUid());
+		withdrawalRecordEntity.setAgentId(agentId);
+		withdrawalRecordEntity.setRemainingBalance(nextBalance);
+		withdrawalRecordEntity.setAmount(commission);
+		withdrawalRecordEntity.setUserUid(user != null ? user.getUserUid() : null);
 		withdrawalRecordEntity.setTradeAccountId(record.getTradeAccountId());
-		withdrawalRecordEntity.setUserName(user.getUserName());
-		withdrawalRecordEntity.setCreateTime(new Date());
+		withdrawalRecordEntity.setUserName(user != null ? user.getUserName() : null);
+		withdrawalRecordEntity.setCreateTime(now);
 		withdrawalRecordEntity.setTransactionType(TransactionTypeEnum.IN);
 		withdrawalRecordEntity.setStatus(WithdrawalRecordSatusEnum.SUCCESS);
-		withdrawalRecordEntity.setWithdrawalTime(new Date());
+		withdrawalRecordEntity.setReviewMethod(ReviewMethodEnum.AUTO);
+		withdrawalRecordEntity.setWithdrawalTime(now);
+		withdrawalRecordEntity.setIsDeleted(0);
 		return withdrawalRecordEntity;
 	}
 
-	private boolean isSingleLevel(CommissionRecordsEntity record) {
-		return LevelTypeEnum.SINGLE.getType().equals(record.getLevelMode());
-	}
-
-	private boolean isConfigMatch(CommissionRecordsEntity record,
-								  StatisticPeriodEnum periodType) {
-		return record != null & record.getStatisticPeriod().equals(periodType);
-	}
-
-	private void handlerNetDeposition(TimePeriod periodType) {
-		// 原有净入金处理逻辑
-		processFundRecords(periodType);
-	}
-
-	private void processFundRecords(TimePeriod period) {
-		//处理净入金
-		List<FundRecordsEntity> funRecoreds = getFundRecordsByPeriod(period);
-		funRecoreds.forEach(fund -> {
-			VirtualRecord virtualRecord = convertToVirtualTrade(fund);
-			levelTemplate.process(virtualRecord);   // 等级模式处理
-			multiLevelTemplate.process(virtualRecord); // 多层级处理
-			fund.setStatus(1);
-		});
-		//fundRecordsMapper.batchUpdateStatus(funds);
-	}
-
-	private VirtualRecord convertToVirtualTrade(FundRecordsEntity fund) {
-		VirtualRecord virtual = new VirtualRecord();
-		virtual.setNetDeposit(fund.getNetDeposit());
-		virtual.setUserId(fund.getUserId());
-		virtual.setOrderNo(fund.getId().toString());
-		return virtual;
-	}
-
-
-	@RedisLock(value = KeyConstant.PROCESS_RECORDS_LOCK_A)
-	private void processTradeRecords() {
-		List<AgentTradeRecordsEntity> records = tradeRecordMapper.selectList(Wrappers.<AgentTradeRecordsEntity>query().lambda().eq(AgentTradeRecordsEntity::getStatus, 0));
-		records.forEach(record -> {
-			handlerTradeOrder(record);
-		});
-	}
-
-	@Transactional(rollbackFor = Exception.class)
-	private void handlerTradeOrder(AgentTradeRecordsEntity record) {
-		//levelTemplate.process(record);    // 等级模式处理
-		multiLevelTemplate.process(record); // 多层级处理
+	private boolean isConfigMatch(CommissionRecordsEntity record, StatisticPeriodEnum periodType) {
+		return record != null && record.getStatisticPeriod() != null && record.getStatisticPeriod().equals(periodType);
 	}
 
 	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public void handlerTradeOrder(AgentTradeRecordsEntity record) {
+		LevelTypeEnum globalMode = resolveGlobalLevelMode();
+		if (LevelTypeEnum.SINGLE.equals(globalMode)) {
+			levelTemplate.process(record);
+		} else if (LevelTypeEnum.SINGLE_MULTIPLE.equals(globalMode)) {
+			UsersEntity tradeUser = usersService != null ? usersService.getById(record.getUserId()) : null;
+			UsersEntity directAgent = (tradeUser != null && tradeUser.getAgentId() != null && tradeUser.getAgentId() > 0L)
+				? usersService.getById(tradeUser.getAgentId())
+				: null;
+			if (directAgent != null && LevelTypeEnum.SINGLE.equals(directAgent.getLevelMode())) {
+				levelTemplate.process(record);
+			} else {
+				multiLevelTemplate.process(record);
+			}
+		} else {
+			multiLevelTemplate.process(record);
+		}
+	}
+
+	private LevelTypeEnum resolveGlobalLevelMode() {
+		if (settingsService == null) {
+			return LevelTypeEnum.MULTIPLE;
+		}
+		List<SettingsEntity> settingsList = settingsService.list();
+		if (CollectionUtils.isEmpty(settingsList) || settingsList.get(0).getLevelMode() == null) {
+			return LevelTypeEnum.MULTIPLE;
+		}
+		return settingsList.get(0).getLevelMode();
+	}
+
+	@Override
+	@RedisLock(value = KeyConstant.PROCESS_RECORDS_LOCK_A)
 	public void processOrderJob() {
-		processTradeRecords();
+		List<AgentTradeRecordsEntity> records = tradeRecordMapper.selectList(
+			Wrappers.<AgentTradeRecordsEntity>query().lambda().eq(AgentTradeRecordsEntity::getStatus, 0));
+		ICommissionRecordsService target = self != null ? self : this;
+		records.forEach(target::handlerTradeOrder);
 	}
 
 	@Override
@@ -392,9 +367,7 @@ public class CommissionRecordsServiceImpl extends ServiceImpl<CommissionRecordsM
 	@Override
 	@RedisLock(value = KeyConstant.PROCESS_RECORDS_LOCK)
 	public void instantSettlement() {
-		// 获取所有需要处理的时间周期
 		TimePeriod period = InstantPeriodHelper.getActivePeriods().get(0);
-		//处理交易记录
 		hadlerTodayTradeData(period);
 	}
 
@@ -403,7 +376,8 @@ public class CommissionRecordsServiceImpl extends ServiceImpl<CommissionRecordsM
 		if (CollectionUtil.isEmpty(records)) {
 			return;
 		}
-		processRecords(records, period.getPeriodType());
+		ICommissionRecordsService target = self != null ? self : this;
+		target.processRecords(records, period.getPeriodType());
 	}
 
 }

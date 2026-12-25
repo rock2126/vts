@@ -62,11 +62,22 @@ public class AuthFilter implements GlobalFilter, Ordered {
 	private final BladeProperties bladeProperties;
 	private final AntPathMatcher antPathMatcher = new AntPathMatcher();
 
+	/**
+	 * 仅供服务间 Feign 调用的内部接口（如 blade-auth 登录前查询代理商账户），禁止经网关对外暴露
+	 */
+	static final java.util.List<String> INTERNAL_ONLY_URL = java.util.List.of(
+		"/agent/getUserInfo/**",
+		"/trade-agent/agent/getUserInfo/**"
+	);
+
 	@Override
 	public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
 		//校验 Token 放行
 		String originalRequestUrl = RequestProvider.getOriginalRequestUrl(exchange).split("\\?", 2)[0];
 		String path = exchange.getRequest().getURI().getPath();
+		if (isInternalOnly(path) || isInternalOnly(originalRequestUrl)) {
+			return forbidden(exchange.getResponse(), "内部接口禁止外部访问");
+		}
 		if (isSkip(path) || isSkip(originalRequestUrl)) {
 			return chain.filter(exchange);
 		}
@@ -119,6 +130,23 @@ public class AuthFilter implements GlobalFilter, Ordered {
 		return antPathMatcher.match("/**/crmApi/manager/checkGoogleCode", path)
 			|| antPathMatcher.match("/**/crmApi/manager/isBind", path)
 			|| antPathMatcher.match("/**/oauth/logout", path);
+	}
+
+	boolean isInternalOnly(String path) {
+		return StringUtils.isNotBlank(path) && INTERNAL_ONLY_URL.stream().anyMatch(pattern -> antPathMatcher.match(pattern, path));
+	}
+
+	private Mono<Void> forbidden(ServerHttpResponse resp, String msg) {
+		resp.setStatusCode(HttpStatus.FORBIDDEN);
+		resp.getHeaders().add("Content-Type", "application/json;charset=UTF-8");
+		String result = "";
+		try {
+			result = objectMapper.writeValueAsString(ResponseProvider.response(HttpStatus.FORBIDDEN.value(), msg));
+		} catch (JsonProcessingException e) {
+			log.error(e.getMessage(), e);
+		}
+		DataBuffer buffer = resp.bufferFactory().wrap(result.getBytes(StandardCharsets.UTF_8));
+		return resp.writeWith(Flux.just(buffer));
 	}
 
 	private boolean isSkip(String path) {

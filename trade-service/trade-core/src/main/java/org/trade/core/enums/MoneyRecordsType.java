@@ -23,6 +23,7 @@ public enum MoneyRecordsType {
 	FOLLOW_PROFIT("70", "跟单分润"),
 	BACK("80", "提现退回"),
 	DIVIDEND("110", "公司行动分红"),
+	AGENT_COMMISSION("120", "代理佣金转入"),
 	ZERO("999", "归零"),
 	BALANCE("1000", "结余");
 

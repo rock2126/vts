@@ -41,7 +41,7 @@
                     <![CDATA[ AND create_time >= STR_TO_DATE(#{dto.startTime}, '%Y-%m-%d %H:%i:%s') ]]>
                 </if>
                 <if test="dto.endTime != null">
-                    <![CDATA[ AND create_time <=STR_TO_DATE(CONCAT(#{dto.endTime}, '23:59:59'), '%Y-%m-%d %H:%i:%s') ]]>
+                    <![CDATA[ AND create_time <=STR_TO_DATE(CONCAT(#{dto.endTime}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s') ]]>
                 </if>
             </where>
             GROUP BY user_id
@@ -68,13 +68,13 @@
                 <![CDATA[ AND create_time >=STR_TO_DATE(#{dto.startTime}, '%Y-%m-%d %H:%i:%s') ]]>
             </if>
             <if test="dto.endTime != null">
-                <![CDATA[ AND create_time <= STR_TO_DATE(CONCAT(#{dto.endTime}, '23:59:59'), '%Y-%m-%d %H:%i:%s')]]>
+                <![CDATA[ AND create_time <= STR_TO_DATE(CONCAT(#{dto.endTime}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s')]]>
             </if>
             <if test="dto.userUid != null">
                  AND user_id =(select id from  agent_users where user_uid=#{dto.userUid})
             </if>
             <if test="dto.phone != null">
-                AND user_id =(select phone from  agent_users where phone=#{dto.phone})
+                AND user_id IN (select id from agent_users where phone=#{dto.phone})
             </if>
             <if test="dto.userName != null">
                 AND user_id in(select id from  agent_users where  user_name LIKE CONCAT('%', #{dto.userName}, '%'))
@@ -89,8 +89,12 @@
     </select>
 
     <select id="selectFundRecordsByPeriod" resultType="org.trade.agent.context.FundRecords">
-        SELECT r.*,a.name as accountGroupName from agent_fund_records r left join agent_trade_account a on r.trade_account_id=a.id
-        group by a.name
+        SELECT r.*, a.name AS accountGroupName
+        FROM agent_fund_records r
+        LEFT JOIN agent_trade_account a ON r.trade_account_id = a.id
+        WHERE r.is_deleted = 0
+        AND r.create_time &gt;= #{startTime}
+        AND r.create_time &lt;= #{endTime}
     </select>
 
 
@@ -104,7 +108,7 @@
                 <![CDATA[AND create_time >=STR_TO_DATE(#{dto.startTime}, '%Y-%m-%d %H:%i:%s')]]>
             </if>
             <if test="dto.endTime != null and dto.endTime!=''">
-                <![CDATA[AND create_time <= STR_TO_DATE(CONCAT(#{dto.endTime}, '23:59:59'), '%Y-%m-%d %H:%i:%s')]]>
+                <![CDATA[AND create_time <= STR_TO_DATE(CONCAT(#{dto.endTime}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s')]]>
             </if>
             <if test="dto.userUid != null and dto.userUid!=''">
                 AND user_id=(select id from agent_users where user_uid=#{dto.userUid})
@@ -142,7 +146,7 @@
                 <![CDATA[AND create_time >=STR_TO_DATE(#{dto.startTime}, '%Y-%m-%d %H:%i:%s')]]>
             </if>
             <if test="dto.endTime != null and dto.endTime!=''">
-                <![CDATA[AND create_time <= STR_TO_DATE(CONCAT(#{dto.endTime}, '23:59:59'), '%Y-%m-%d %H:%i:%s')]]>
+                <![CDATA[AND create_time <= STR_TO_DATE(CONCAT(#{dto.endTime}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s')]]>
             </if>
             <if test="dto.userUid != null and dto.userUid!=''">
                 AND user_id=(select id from agent_users where user_uid=#{dto.userUid})

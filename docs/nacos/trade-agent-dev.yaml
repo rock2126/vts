@@ -6,7 +6,15 @@ register:
   # 注册方式：1=手机，2=邮箱
   type: 2
 
+agent:
+  auth:
+    # 仅 dev/test 环境开启测试万能验证码，生产环境强制为 false
+    test-universal-code-enabled: true
+    test-universal-code: "123456"
+
 blade:
   secure:
     skip-url:
-      - /agentApi/**
+      - /agent/user/**
+      # blade-auth 登录前的服务间 Feign 调用（无用户令牌）；网关 AuthFilter 已禁止外部访问该前缀
+      - /agent/getUserInfo/**

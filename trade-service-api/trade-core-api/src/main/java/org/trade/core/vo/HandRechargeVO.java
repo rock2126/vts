@@ -63,4 +63,10 @@ public class HandRechargeVO implements Serializable {
 	@Schema(description = "备注")
 	private String remark;
 
+	/**
+	 * 外部幂等单号（如代理佣金提现工单号）
+	 */
+	@Schema(description = "外部幂等单号")
+	private String orderNo;
+
 }

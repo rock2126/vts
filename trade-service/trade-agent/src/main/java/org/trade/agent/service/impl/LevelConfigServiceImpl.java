@@ -130,14 +130,17 @@ public class LevelConfigServiceImpl extends ServiceImpl<LevelConfigMapper, Level
 		if (CollectionUtils.isEmpty(levelConfigEntityList)) {
 			return Boolean.FALSE;
 		}
-		//循环代理商每个等级根据自然统计周期统计代理商交易数据,升降级只能降一等级，最小的不能降，最大的不能升,等级模式只算自己还有直接下级的交易数据
+		Map<Integer, LevelConfigEntity> levelByIndex = levelConfigEntityList.stream()
+			.collect(Collectors.toMap(LevelConfigEntity::getLevelIndex, l -> l, (a, b) -> a));
+		int minIndex = levelConfigEntityList.get(0).getLevelIndex();
+		int maxIndex = levelConfigEntityList.get(levelConfigEntityList.size() - 1).getLevelIndex();
+
+		// 获取当前触发的评估周期列表（仅查询一次）
+		List<LevelPeriod> periods = LevelPeriodHelper.getActivePeriods();
 		levelConfigEntityList.forEach(levelConfigEntity -> {
-			// 获取所有需要处理的时间周期
-			List<LevelPeriod> periods = LevelPeriodHelper.getActivePeriods();
-			// 批量处理每个周期
 			periods.forEach(period -> {
-				if (levelConfigEntity.getEvaluationPeriod().equals(period)) {
-					//查询所有该等级的代理商
+				if (levelConfigEntity.getEvaluationPeriod() != null
+					&& levelConfigEntity.getEvaluationPeriod().equals(period.getPeriodType())) {
 					QueryWrapper<UsersEntity> userQueryWrapper = new QueryWrapper<>();
 					userQueryWrapper.eq("level_id", levelConfigEntity.getId());
 					userQueryWrapper.eq("user_type", UserTypeEnum.AGENT);
@@ -145,39 +148,57 @@ public class LevelConfigServiceImpl extends ServiceImpl<LevelConfigMapper, Level
 					if (CollectionUtils.isEmpty(usersEntityList)) {
 						return;
 					}
-					//遍历等级代理商
 					usersEntityList.forEach(usersEntity -> {
-						//拼装自己和下一级的代理商ID，去查找交易数据
 						QueryWrapper<UsersEntity> agentQueryWrapper = new QueryWrapper<>();
 						agentQueryWrapper.eq("agent_id", usersEntity.getId());
 						List<UsersEntity> usersEntities = usersService.getBaseMapper().selectList(agentQueryWrapper);
 						List<Long> userIds = usersEntities.stream().map(UsersEntity::getId).collect(Collectors.toList());
 						userIds.add(usersEntity.getId());
-						QueryWrapper<LevelConfigEntity> levelConfigEntityQueryWrapper = new QueryWrapper<>();
-						//根据自己和下级的用户ID查找交易数据
+
 						BaseRecordVO baseRecord = agentTradeRecordMapper.selectTradeRecordsCount(userIds, period.getStartTime(), period.getEndTime());
-						LevelConfigEntity levelConfigQry = super.getById(usersEntity.getLevelId());
-						if (baseRecord.getTradeVolume().compareTo(levelConfigEntity.getTradeVolume()) < 0) {
-							if (levelConfigQry.getLevelIndex() > 1) {
-								//降级
-								levelConfigEntityQueryWrapper.eq("level_index", levelConfigQry.getLevelIndex() - 1);
-								LevelConfigEntity levelConfigUpdate = super.getBaseMapper().selectOne(levelConfigEntityQueryWrapper);
-								super.updateById(levelConfigUpdate);
+						java.math.BigDecimal achievedVol = baseRecord != null && baseRecord.getTradeVolume() != null ? baseRecord.getTradeVolume() : java.math.BigDecimal.ZERO;
+						int achievedUsers = baseRecord != null && baseRecord.getTradeNumber() != null ? baseRecord.getTradeNumber() : 0;
+						java.math.BigDecimal achievedNetValue = baseRecord != null && baseRecord.getNetValue() != null ? baseRecord.getNetValue() : java.math.BigDecimal.ZERO;
+
+						boolean meetsCurrent = meetsLevelCriteria(levelConfigEntity, achievedVol, achievedUsers, achievedNetValue);
+						LevelConfigEntity nextLevel = levelByIndex.get(levelConfigEntity.getLevelIndex() + 1);
+						if (!meetsCurrent) {
+							// 不满足当前等级保级条件 -> 降一级（最低级不可再降）
+							if (levelConfigEntity.getLevelIndex() > minIndex) {
+								LevelConfigEntity prevLevel = levelByIndex.get(levelConfigEntity.getLevelIndex() - 1);
+								if (prevLevel != null) {
+									usersEntity.setLevelId(prevLevel.getId());
+									usersEntity.setLevelName(prevLevel.getLevelName());
+									usersService.updateById(usersEntity);
+								}
 							}
-						} else if (baseRecord.getTradeVolume().compareTo(levelConfigEntity.getTradeVolume()) > 0) {
-							//最大等级不能升
-							if (levelConfigQry.getLevelIndex() != levelConfigEntityList.size()) {
-								//升级
-								levelConfigEntityQueryWrapper.eq("level_index", levelConfigQry.getLevelIndex() + 1);
-								LevelConfigEntity levelConfigUpdate = super.getBaseMapper().selectOne(levelConfigEntityQueryWrapper);
-								super.updateById(levelConfigUpdate);
-							}
+						} else if (nextLevel != null && levelConfigEntity.getLevelIndex() < maxIndex
+							&& meetsLevelCriteria(nextLevel, achievedVol, achievedUsers, achievedNetValue)) {
+							// 满足下一等级全部达标条件 -> 升一级（最高级不可再升）
+							usersEntity.setLevelId(nextLevel.getId());
+							usersEntity.setLevelName(nextLevel.getLevelName());
+							usersService.updateById(usersEntity);
 						}
 					});
 				}
 			});
 		});
 		return Boolean.TRUE;
+	}
+
+	private boolean meetsLevelCriteria(LevelConfigEntity target, java.math.BigDecimal achievedVol, int achievedUsers, java.math.BigDecimal achievedNetValue) {
+		if (target.getTradeVolume() != null && target.getTradeVolume().compareTo(java.math.BigDecimal.ZERO) > 0
+			&& achievedVol.compareTo(target.getTradeVolume()) < 0) {
+			return false;
+		}
+		if (target.getUserCount() != null && target.getUserCount() > 0 && achievedUsers < target.getUserCount()) {
+			return false;
+		}
+		if (target.getNetValue() != null && target.getNetValue().compareTo(java.math.BigDecimal.ZERO) > 0
+			&& achievedNetValue.compareTo(target.getNetValue()) < 0) {
+			return false;
+		}
+		return true;
 	}
 
 }

@@ -251,13 +251,15 @@ public class UserStatisticsServiceImpl extends ServiceImpl<UserStatisticsMapper,
 			levelConfigCountVO.setAchievedUserCount(baseRecord.getTradeNumber());
 			levelConfigCountVO.setAchievedNetValue(baseRecord.getNetValue());
 		}
-		//净入金
+		// 净入金：统计本人及全部直属下级在评估周期内的净入金（原代码误只查了当前代理本人）
 		UsersDTO usersDto = new UsersDTO();
 		usersDto.setStartTime(DateTimeUtils.convertLocalDateTimeToString(evaluationPeriodVO.getCurrentStartTime()));
 		usersDto.setEndTime(DateTimeUtils.convertLocalDateTimeToString(evaluationPeriodVO.getCurrentEndTime()));
-		AgentFundStats agentFundStats = agentFundRecordMapper.selectOneFundStatsByUserIdsAndTime(Collections.singletonList(AuthUtil.getUserId()), usersDto);
+		AgentFundStats agentFundStats = agentFundRecordMapper.selectOneFundStatsByUserIdsAndTime(userIds, usersDto);
 		if (null != agentFundStats) {
-			levelConfigCountVO.setAchievedNetDeposit(agentFundStats.getTotalDeposit().subtract(agentFundStats.getTotalWithdrawal()));
+			BigDecimal deposit = agentFundStats.getTotalDeposit() != null ? agentFundStats.getTotalDeposit() : BigDecimal.ZERO;
+			BigDecimal withdrawal = agentFundStats.getTotalWithdrawal() != null ? agentFundStats.getTotalWithdrawal().abs() : BigDecimal.ZERO;
+			levelConfigCountVO.setAchievedNetDeposit(deposit.subtract(withdrawal));
 		}
 		userStatisticsVO.setLevelConfigCountVO(levelConfigCountVO);
 	}
