@@ -50,11 +50,6 @@ public class Mt5HistorySource {
         return conf;
     }
 
-    private static final BigDecimal SCALE_TEN = BigDecimal.TEN;
-    private static final BigDecimal SCALE_MIN_RATIO = new BigDecimal("8.0");
-    private static final BigDecimal SCALE_MAX_RATIO = new BigDecimal("12.5");
-    private static final long RECENT_SCALE_WINDOW_MS = 14L * 24 * 60 * 60 * 1000;
-
     public Result fetch(Mt5HistoryProperties.Route route, long from, long to, int timeoutMillis) throws Exception {
         if (from < 0 || from % 60_000 != 0 || to % 60_000 != 0 || to <= from || to - from > 500 * 60_000L
                 || to > System.currentTimeMillis() / 60_000 * 60_000)
@@ -64,13 +59,11 @@ public class Mt5HistorySource {
         ZoneId zone = BrokerZone.resolve(route.getTimestampZone());
         LocalDate first = Instant.ofEpochMilli(from).atZone(zone).toLocalDate();
         LocalDate last = Instant.ofEpochMilli(to - 1).atZone(zone).toLocalDate();
-        BigDecimal reference = StaticCacheInfo.filterLastSymbolBidMap.get(route.getSymbol());
-        long now = System.currentTimeMillis();
         TreeMap<Long, SaveKlineVO> result = new TreeMap<>();
         for (LocalDate date = first; !date.isAfter(last); date = date.plusDays(1)) {
             List<Bar> bars = readDay(conf.getLongValue("login"), conf.getString("password"), conf.getString("host"),
                 conf.getIntValue("port"), route.getSourceSymbol(), date, timeoutMillis);
-            for (SaveKlineVO bar : normalize(bars, date, zone, from, to, reference, now)) {
+            for (SaveKlineVO bar : normalize(bars, date, zone, from, to)) {
                 long time = bar.getTimestamp();
                 if (time >= from && time < to && result.putIfAbsent(time, bar) != null)
                     throw new IllegalArgumentException("DUPLICATE_HISTORY_MINUTE");
@@ -86,11 +79,10 @@ public class Mt5HistorySource {
     }
 
     static List<SaveKlineVO> normalize(List<Bar> bars, LocalDate date, ZoneId zone) {
-        return normalize(bars, date, zone, Long.MIN_VALUE, Long.MAX_VALUE, null, System.currentTimeMillis());
+        return normalize(bars, date, zone, Long.MIN_VALUE, Long.MAX_VALUE);
     }
 
-    static List<SaveKlineVO> normalize(List<Bar> bars, LocalDate date, ZoneId zone,
-                                       long from, long to, BigDecimal reference, long now) {
+    private static List<SaveKlineVO> normalize(List<Bar> bars, LocalDate date, ZoneId zone, long from, long to) {
         if (bars == null || bars.size() > 1500) throw new IllegalArgumentException("INVALID_HISTORY_DAY");
         List<SaveKlineVO> result = new ArrayList<>();
         Set<Long> seen = new HashSet<>();
@@ -110,41 +102,8 @@ public class Mt5HistorySource {
             SaveKlineVO value = new SaveKlineVO(time, BigDecimal.valueOf(bar.OpenPrice), BigDecimal.valueOf(bar.HighPrice),
                 BigDecimal.valueOf(bar.LowPrice), BigDecimal.valueOf(bar.ClosePrice));
             MinuteBars.validate(value);
-            value = normalizeTenXScale(value, reference, now);
-            MinuteBars.validate(value);
             result.add(value);
         }
         return result;
-    }
-
-    private static boolean isTenX(BigDecimal value, BigDecimal base) {
-        if (value == null || base == null || value.signum() <= 0 || base.signum() <= 0) return false;
-        return value.compareTo(base.multiply(SCALE_MIN_RATIO)) >= 0
-            && value.compareTo(base.multiply(SCALE_MAX_RATIO)) <= 0;
-    }
-
-    private static SaveKlineVO normalizeTenXScale(SaveKlineVO bar, BigDecimal reference, long now) {
-        BigDecimal open = bar.getOpen();
-        BigDecimal high = bar.getHigh();
-        BigDecimal low = bar.getLow();
-        BigDecimal close = bar.getClose();
-        // Intra-bar 10x glitch (e.g., MT5 DOGEUSD mixing 0.0504 and 0.5043 inside one M1 bar).
-        if (isTenX(high, low)) {
-            open = isTenX(open, low) ? open.divide(SCALE_TEN) : open;
-            high = isTenX(high, low) ? high.divide(SCALE_TEN) : high;
-            close = isTenX(close, low) ? close.divide(SCALE_TEN) : close;
-            BigDecimal fixedHigh = open.max(high).max(low).max(close);
-            BigDecimal fixedLow = open.min(high).min(low).min(close);
-            return new SaveKlineVO(bar.getTimestamp(), open, fixedHigh, fixedLow, close);
-        }
-        // Whole-bar 10x digits mismatch vs live tick reference within the recent window (e.g., 0.5034 vs 0.05034).
-        if (reference != null && reference.signum() > 0
-                && Math.abs(now - bar.getTimestamp()) <= RECENT_SCALE_WINDOW_MS
-                && isTenX(open, reference) && isTenX(high, reference)
-                && isTenX(low, reference) && isTenX(close, reference)) {
-            return new SaveKlineVO(bar.getTimestamp(), open.divide(SCALE_TEN), high.divide(SCALE_TEN),
-                low.divide(SCALE_TEN), close.divide(SCALE_TEN));
-        }
-        return bar;
     }
 }
