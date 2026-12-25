@@ -33,7 +33,6 @@ public interface TradingMapper {
 
 	/**
 	 * 查询 用户交易排行
-	 * TODO 慢接口，后期需要优化
 	 * @param map
 	 * @return
 	 */
@@ -140,11 +139,12 @@ public interface TradingMapper {
 	List<Map> findTotalDepositUserCount(@Param("map") Map map);
 
 	/**
-	 * 按日查询平台登录活跃 //TODO  暂时还不能实现查询
+	 * 按日查询平台登录活跃人数（基于 blade_user.last_login_time 聚合，与 findCrmMoney/StatUserMapper 口径一致；
+	 * 历史每日快照持久化在 operation_stat_user.active_user）
 	 * @param map
 	 * @return
 	 */
-//	List<Map> findTotalLoginUserCount(@Param("map") Map map);
+	List<Map> findTotalLoginUserCount(@Param("map") Map map);
 
 	/**
 	 * 查询渠道用户

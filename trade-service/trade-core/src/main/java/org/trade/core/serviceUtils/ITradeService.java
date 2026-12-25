@@ -56,7 +56,7 @@ public interface ITradeService {
 	/** -------------------------------------------------------- 处理持仓单 end -------------------------------------------------------- */
 
 	/**
-	 * 获取生成成交记录持仓单 TODO 开仓情况下成交记录为空
+	 * 获取生成成交记录持仓单（注意：开仓情况下成交记录为空）
 	 * @param tradeRecordsCreateDTO
 	 * @return
 	 */
@@ -74,6 +74,20 @@ public interface ITradeService {
 	BigDecimal profitOrLoss(TradeRecordsEntity tradeRecord, BagOrderEntity bagOrder, BigDecimal price, SymbolConfDTO symbolConf, String symbolProfitExchangeRate);
 
 	/**
+	 * 计算盈亏（支持指定账户结算货币）
+	 * @param tradeRecord
+	 * @param bagOrder
+	 * @param price
+	 * @param symbolConf
+	 * @param symbolProfitExchangeRate
+	 * @param accountCurrency 账户结算货币（空时默认 USD）
+	 * @return
+	 */
+	default BigDecimal profitOrLoss(TradeRecordsEntity tradeRecord, BagOrderEntity bagOrder, BigDecimal price, SymbolConfDTO symbolConf, String symbolProfitExchangeRate, String accountCurrency) {
+		return profitOrLoss(tradeRecord, bagOrder, price, symbolConf, symbolProfitExchangeRate);
+	}
+
+	/**
 	 * 获取汇率
 	 * @param exchangeRateJson
 	 * @param currency
@@ -81,6 +95,18 @@ public interface ITradeService {
 	 * @return
 	 */
 	String exchangeRate(JSONObject exchangeRateJson, String currency, String exchangeRateType);
+
+	/**
+	 * 获取汇率（支持指定账户结算货币）
+	 * @param exchangeRateJson
+	 * @param currency
+	 * @param exchangeRateType
+	 * @param accountCurrency 账户结算货币（空时默认 USD）
+	 * @return
+	 */
+	default String exchangeRate(JSONObject exchangeRateJson, String currency, String exchangeRateType, String accountCurrency) {
+		return exchangeRate(exchangeRateJson, currency, exchangeRateType);
+	}
 
 	/**
 	 * 计算交易额
@@ -91,6 +117,19 @@ public interface ITradeService {
 	 * @return
 	 */
 	BigDecimal tradeAmount(Integer contractSize, BigDecimal sellPrice, BigDecimal totalVolume, String profitCurrency);
+
+	/**
+	 * 计算交易额（支持指定账户结算货币）
+	 * @param contractSize
+	 * @param sellPrice
+	 * @param totalVolume
+	 * @param profitCurrency
+	 * @param accountCurrency 账户结算货币（空时默认 USD）
+	 * @return
+	 */
+	default BigDecimal tradeAmount(Integer contractSize, BigDecimal sellPrice, BigDecimal totalVolume, String profitCurrency, String accountCurrency) {
+		return tradeAmount(contractSize, sellPrice, totalVolume, profitCurrency);
+	}
 
 	/**
 	 * 保存持久化交易数据

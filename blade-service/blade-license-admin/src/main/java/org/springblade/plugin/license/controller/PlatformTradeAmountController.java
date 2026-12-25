@@ -240,7 +240,7 @@ public class PlatformTradeAmountController extends BladeController {
 
 						if (tradeAmountSplit.length == 5) {
 							if (lastSign != null) {
-								// TODO 将采集记录加密  交易次数 + 交易额 + 开始时间 + 结束时间 + 上次hash
+								// 将采集记录加密：交易次数 + 交易额 + 开始时间 + 结束时间 + 上次hash
 								String signStr = tradeAmountInfo.substring(0, tradeAmountInfo.lastIndexOf(",") + 1);
 								signStr = signStr + lastSign;
 								log.info("签名字符串：{}", signStr);

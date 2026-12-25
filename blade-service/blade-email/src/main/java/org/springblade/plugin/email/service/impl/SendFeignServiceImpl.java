@@ -2,7 +2,6 @@ package org.springblade.plugin.email.service.impl;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.TypeReference;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.springblade.common.enums.MessagePushEnum;
 import org.springblade.plugin.email.builder.MailBuilder;
 import org.springblade.plugin.email.entity.EmailConfig;
@@ -39,12 +38,8 @@ public class SendFeignServiceImpl implements ISendFeignService {
 	public Boolean sendTemplateEmail(TemplateEmailVO templateEmailVO) {
 		Map<String, Object> templateModel = JSON.parseObject(templateEmailVO.getTemplateParam(),
 			new TypeReference<Map<String, Object>>() {});
-		// 查询邮箱配置信息 TODO 邮箱配置加缓存
-		QueryWrapper<EmailConfig> queryWrapper = new QueryWrapper<>();
-		queryWrapper.eq("status", 2);
-		queryWrapper.eq("tenant_id", "000000");
-		queryWrapper.eq("is_deleted", 0);
-		EmailConfig emailConfig = emailConfigService.getOne(queryWrapper);
+		// 查询邮箱配置信息（走 EMAIL_CACHE 缓存）
+		EmailConfig emailConfig = emailConfigService.getEnabledConfig("000000");
 		if (emailConfig == null && !mailBuilder.isCloudflareConfigured()) {
 			throw new IllegalStateException("没有配置邮箱信息");
 		}

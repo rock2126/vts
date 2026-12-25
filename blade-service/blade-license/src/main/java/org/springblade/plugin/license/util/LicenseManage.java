@@ -15,11 +15,16 @@ import org.springblade.core.tool.jackson.JsonUtil;
 import org.springblade.core.tool.utils.*;
 import org.springblade.plugin.license.entity.CurrentAuthInfo;
 import org.springblade.plugin.license.service.ICurrentAuthInfoService;
+import org.springblade.plugin.license.service.ITradeAmountRecordsService;
+import org.springframework.context.ApplicationContext;
+import org.trade.core.vo.CollectTradeAmountVO;
 
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -47,11 +52,42 @@ public class LicenseManage extends BaseLicenseVO {
 
 	private static ICurrentAuthInfoService currentAuthInfoService;
 
+	private static volatile Boolean licenseEnabledOverride;
+
 	public static ICurrentAuthInfoService getCurrentAuthInfoService() {
 		if (currentAuthInfoService == null) {
 			currentAuthInfoService = SpringUtil.getBean(ICurrentAuthInfoService.class);
 		}
 		return currentAuthInfoService;
+	}
+
+	/**
+	 * 判断 License 授权校验开关是否开启（默认 false）
+	 */
+	public static boolean isLicenseEnabled() {
+		Boolean override = licenseEnabledOverride;
+		if (override != null) {
+			return override;
+		}
+		ApplicationContext context = SpringUtil.getContext();
+		if (context == null) {
+			return false;
+		}
+		return Boolean.parseBoolean(context.getEnvironment().getProperty("vts.license.enabled", "false"));
+	}
+
+	/**
+	 * 测试或运行时显式覆盖 License 开关，传入 null 恢复读取配置
+	 */
+	public static void setLicenseEnabledOverride(Boolean enabled) {
+		licenseEnabledOverride = enabled;
+	}
+
+	/**
+	 * 解密 lic 密文字符串（供同模块定时任务与校验复用）
+	 */
+	public static String decryptLicenseContent(String encryptLic, Integer secretType, String publicKey) throws Exception {
+		return decryptLicense(encryptLic, secretType, publicKey);
 	}
 
 	/**
@@ -332,60 +368,132 @@ public class LicenseManage extends BaseLicenseVO {
 	 * @throws Exception
 	 */
 	public static boolean remoteCheckLicense(String licenseId, String remoteUrl, Integer secretType, String serverPublicKey, String licStr) throws Exception {
+		CollectTradeAmountVO tradeStats = loadCurrentTradeStats();
+		BigDecimal tradeAmount = (tradeStats != null && tradeStats.getTradeAmount() != null)
+			? tradeStats.getTradeAmount() : BigDecimal.ZERO;
+		Integer tradeCount = (tradeStats != null && tradeStats.getTradeCount() != null)
+			? tradeStats.getTradeCount() : 0;
+		return remoteCheckLicense(licenseId, remoteUrl, secretType, serverPublicKey, licStr, tradeAmount, tradeCount);
+	}
+
+	/**
+	 * 客户请求远程鉴权（携带统计交易额与交易次数）
+	 */
+	public static boolean remoteCheckLicense(String licenseId, String remoteUrl, Integer secretType,
+			String serverPublicKey, String licStr, BigDecimal tradeAmount, Integer tradeCount) throws Exception {
+		if (!isLicenseEnabled()) {
+			log.debug("License remote check skipped because vts.license.enabled=false.");
+			return true;
+		}
 		String timestamp = String.valueOf(System.currentTimeMillis());
 		String nonce = Func.randomUUID();
-		BaseLicenseVO licenseVO = LicenseManage.getBaseLicenseVO();
+		RemoteCheckRequest checkRequest = buildRemoteCheckRequest(
+			licenseId, secretType, serverPublicKey, licStr, tradeAmount, tradeCount, timestamp, nonce);
 
+		// post服务器公钥加密报文信息，最后发送消息体， licenseID+非对称密文
+		Map<String, String> headers = new HashMap<>();
+		headers.put("nonce", nonce);
+		headers.put("timestamp", timestamp);
+		R result = JsonUtil.parse(HttpRequest.post(remoteUrl).addHeader(headers).multipartFormBuilder().addMap(checkRequest.requestParams).execute().asString(), R.class);
+		if (result == null || !result.isSuccess() || result.getData() == null) {
+			return false;
+		}
+		// 根据不同加密类型做解密
+		if (secretType != null && secretType == SecretType.SM2.getType()) {
+			return Func.toBoolean(SM4Utils.decryptFormBase64ToString(checkRequest.symmetryKey, checkRequest.symmetryKey, result.getData().toString()), false);
+		} else {
+			return Func.toBoolean(AesUtil.decryptFormBase64ToString(result.getData().toString(), checkRequest.symmetryKey), false);
+		}
+	}
+
+	/**
+	 * 构造包含交易额信息的远程校验加密报文
+	 */
+	public static RemoteCheckRequest buildRemoteCheckRequest(String licenseId, Integer secretType,
+			String serverPublicKey, String licStr, BigDecimal tradeAmount, Integer tradeCount,
+			String timestamp, String nonce) throws Exception {
 		// 生成自有的非对称密钥对（私钥签名、公钥验签）
 		Map<String, String> asymmetricKey = new HashMap<>();
-		if (secretType == SecretType.RSA.getType()) {
+		if (secretType != null && secretType == SecretType.RSA.getType()) {
 			asymmetricKey = RSAUtil.genKeyPair0();
-		} else if (secretType == SecretType.SM2.getType()) {
+		} else if (secretType != null && secretType == SecretType.SM2.getType()) {
 			asymmetricKey = SM2Utils.genKeyPair0();
 		} else {
 			asymmetricKey.put(PUBLIC_KEY, DEFAULT_RSA_PUBLIC_KEY);
 			asymmetricKey.put(PRIVATE_KEY, DEFAULT_RSA_PRIVATE_KEY);
 		}
 
+		String enrichedLicStr = enrichLicPayloadWithTradeAmount(licStr, tradeAmount, tradeCount);
+
 		Map<String, Object> requestParams = new HashMap<>();
 		requestParams.put("licenseId", licenseId);
 		// 设置客户端公钥（方便服务端验证签名）
 		requestParams.put("clientPublicKey", asymmetricKey.get(PUBLIC_KEY));
 
-//		// TODO 远程校验授权信息时，再licStr中加入交易量信息
-//		Map<String, String> licMap = JsonUtil.readMap(Func.toStr(licStr, "{}"), String.class, String.class);
-//		licMap.put("tradeAmount", "123456");
-//		licStr = JsonUtil.toJson(licMap);
-
 		String symmetryKey = StringUtil.randomUUID();
 		// 通过服务器公钥对参数做加密
-		if (secretType == SecretType.SM2.getType()) {
+		if (secretType != null && secretType == SecretType.SM2.getType()) {
 			// 对称加密，lic内容
-			String encryptLic = SM4Utils.encryptToBase64(symmetryKey, symmetryKey, licStr);
+			String encryptLic = SM4Utils.encryptToBase64(symmetryKey, symmetryKey, enrichedLicStr);
 			requestParams.put("encryptLic", encryptLic);
 			requestParams.put("sign", SignUtil.genSign(timestamp, nonce, symmetryKey, secretType, asymmetricKey.get(PRIVATE_KEY), encryptLic));
 			requestParams.put("encryptSymmetryKey", SM2Utils.encrypt(serverPublicKey, symmetryKey));
 		} else {
 			// 对称加密，lic内容
-			String encryptLic = AesUtil.encryptToBase64(licStr, symmetryKey);
+			String encryptLic = AesUtil.encryptToBase64(enrichedLicStr, symmetryKey);
 			requestParams.put("encryptLic", encryptLic);
 			requestParams.put("sign", SignUtil.genSign(timestamp, nonce, symmetryKey, secretType, asymmetricKey.get(PRIVATE_KEY), encryptLic));
 			requestParams.put("encryptSymmetryKey", RSAUtil.encrypt(serverPublicKey, symmetryKey));
 		}
+		return new RemoteCheckRequest(requestParams, symmetryKey);
+	}
 
-		// post服务器公钥加密报文信息，最后发送消息体， licenseID+非对称密文
-		Map<String, String> headers = new HashMap<>();
-		headers.put("nonce", nonce);
-		headers.put("timestamp", timestamp);
-		R result = JsonUtil.parse(HttpRequest.post(remoteUrl).addHeader(headers).multipartFormBuilder().addMap(requestParams).execute().asString(), R.class);
-		if (!result.isSuccess()) {
-			return false;
+	/**
+	 * 在 License 明文 JSON 中注入交易额与交易次数信息
+	 */
+	public static String enrichLicPayloadWithTradeAmount(String licStr, BigDecimal tradeAmount, Integer tradeCount) {
+		Map<String, Object> rawMap = JsonUtil.readMap(Func.toStr(licStr, "{}"), String.class, Object.class);
+		Map<String, Object> licMap = rawMap != null ? new LinkedHashMap<>(rawMap) : new LinkedHashMap<>();
+		BigDecimal normalizedAmount = tradeAmount != null ? tradeAmount : BigDecimal.ZERO;
+		licMap.put("tradeAmount", normalizedAmount.toPlainString());
+		if (tradeCount != null) {
+			licMap.put("tradeCount", String.valueOf(tradeCount));
 		}
-		// 根据不同加密类型做签名
-		if (secretType == SecretType.SM2.getType()) {
-			return Func.toBoolean(SM4Utils.decryptFormBase64ToString(symmetryKey, symmetryKey, result.getData().toString()), false);
-		} else {
-			return Func.toBoolean(AesUtil.decryptFormBase64ToString(result.getData().toString(), symmetryKey), false);
+		return JsonUtil.toJson(licMap);
+	}
+
+	private static CollectTradeAmountVO loadCurrentTradeStats() {
+		try {
+			ApplicationContext context = SpringUtil.getContext();
+			if (context == null) {
+				return null;
+			}
+			ITradeAmountRecordsService tradeAmountRecordsService = context.getBean(ITradeAmountRecordsService.class);
+			return tradeAmountRecordsService.countTradeCountOrAmount();
+		} catch (Exception e) {
+			log.debug("Unable to resolve current trade amount stats from Spring context: {}", e.getMessage());
+			return null;
+		}
+	}
+
+	/**
+	 * 远程校验请求封装
+	 */
+	public static final class RemoteCheckRequest {
+		private final Map<String, Object> requestParams;
+		private final String symmetryKey;
+
+		public RemoteCheckRequest(Map<String, Object> requestParams, String symmetryKey) {
+			this.requestParams = requestParams;
+			this.symmetryKey = symmetryKey;
+		}
+
+		public Map<String, Object> getRequestParams() {
+			return requestParams;
+		}
+
+		public String getSymmetryKey() {
+			return symmetryKey;
 		}
 	}
 

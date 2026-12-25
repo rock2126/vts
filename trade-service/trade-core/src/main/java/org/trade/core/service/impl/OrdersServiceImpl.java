@@ -65,6 +65,7 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.concurrent.locks.StampedLock;
 
 /**
@@ -79,6 +80,7 @@ import java.util.concurrent.locks.StampedLock;
 public class OrdersServiceImpl extends ServiceImpl<OrdersMapper, OrdersEntity> implements IOrdersService {
 
 	private static final ConcurrentHashMap<String, StampedLock> locks = new ConcurrentHashMap<>();
+	private static final ConcurrentHashMap<Long, ReentrantLock> bagOrderTpSlLocks = new ConcurrentHashMap<>();
 
 	@Autowired
 	private IRedisService redisService;
@@ -208,27 +210,12 @@ public class OrdersServiceImpl extends ServiceImpl<OrdersMapper, OrdersEntity> i
 		createOrderWatch.start();
 
 		createOrderWatch001.start();
-		// 获取基础信息 TODO 账户、账户组、品种、配置、价格统一获取
-		Long accountGroupId = StaticCache.accountGroupIdMap.get(orderCreate.getTradeAccountId());
-		if (accountGroupId == null) {
-			AccountEntity accountEntity = accountService.getAccount(orderCreate.getTradeAccountId());
-			accountGroupId = accountEntity.getAccountGroupId();
-		}
-		Object baseInfoStr = redisService.orderBaseInfo(orderCreate.getTradeAccountId(), accountGroupId, orderCreate.getSymbol());
-		JSONArray baseInfoJson = JSONArray.parseArray(baseInfoStr.toString());
-		AccountEntity account = baseInfoJson.getObject(0, AccountEntity.class);
-		if (account == null) account = accountService.getAccount(orderCreate.getTradeAccountId());
-		AccountGroupEntity accountGroup = baseInfoJson.getObject(1, AccountGroupEntity.class);
-		if (accountGroup == null) accountGroup = accountGroupService.getAccountGroup(account.getAccountGroupId());
-		SymbolsEntity symbol = baseInfoJson.getObject(2, SymbolsEntity.class);
-		if (symbol == null) symbol = symbolsService.getSymbol(orderCreate.getSymbol());
-		SymbolConfEntity symbolConf = baseInfoJson.getObject(3, SymbolConfEntity.class);
-		if (symbolConf == null) symbolConf = accountGroupService.getSymbolConf(account.getAccountGroupId(), orderCreate.getSymbol());
-		JSONObject priceInfo = baseInfoJson.getJSONObject(4);
-		JSONObject priceJson = null;
-		if (priceInfo != null && priceInfo.containsKey("priceData")) priceJson = priceInfo.getJSONObject("priceData");
-		// 基础信息验证
-		tradeValidateService.baseInfoValidate(account, accountGroup, symbol, symbolConf, priceJson);
+		OrderBaseContext baseCtx = loadAndValidateOrderContext(orderCreate.getTradeAccountId(), orderCreate.getSymbol());
+		AccountEntity account = baseCtx.account;
+		AccountGroupEntity accountGroup = baseCtx.accountGroup;
+		SymbolsEntity symbol = baseCtx.symbol;
+		SymbolConfEntity symbolConf = baseCtx.symbolConf;
+		JSONObject priceJson = baseCtx.priceJson;
 
 		TradeRecordsCreateDTO tradeRecordsCreateDTO = new TradeRecordsCreateDTO();
 		BeanUtils.copyProperties(orderCreate, tradeRecordsCreateDTO);
@@ -285,27 +272,12 @@ public class OrdersServiceImpl extends ServiceImpl<OrdersMapper, OrdersEntity> i
 		tradeOrderWatch.start();
 
 		tradeOrderWatch001.start();
-		// 获取基础信息 TODO 账户、账户组、品种、配置、价格统一获取
-		Long accountGroupId = StaticCache.accountGroupIdMap.get(orderCreate.getTradeAccountId());
-		if (accountGroupId == null) {
-			AccountEntity accountEntity = accountService.getAccount(orderCreate.getTradeAccountId());
-			accountGroupId = accountEntity.getAccountGroupId();
-		}
-		Object baseInfoStr = redisService.orderBaseInfo(orderCreate.getTradeAccountId(), accountGroupId, orderCreate.getSymbol());
-		JSONArray baseInfoJson = JSONArray.parseArray(baseInfoStr.toString());
-		AccountEntity account = baseInfoJson.getObject(0, AccountEntity.class);
-		if (account == null) account = accountService.getAccount(orderCreate.getTradeAccountId());
-		AccountGroupEntity accountGroup = baseInfoJson.getObject(1, AccountGroupEntity.class);
-		if (accountGroup == null) accountGroup = accountGroupService.getAccountGroup(account.getAccountGroupId());
-		SymbolsEntity symbol = baseInfoJson.getObject(2, SymbolsEntity.class);
-		if (symbol == null) symbol = symbolsService.getSymbol(orderCreate.getSymbol());
-		SymbolConfEntity symbolConf = baseInfoJson.getObject(3, SymbolConfEntity.class);
-		if (symbolConf == null) symbolConf = accountGroupService.getSymbolConf(account.getAccountGroupId(), orderCreate.getSymbol());
-		JSONObject priceInfo = baseInfoJson.getJSONObject(4);
-		JSONObject priceJson = null;
-		if (priceInfo != null && priceInfo.containsKey("priceData")) priceJson = priceInfo.getJSONObject("priceData");
-		// 基础信息验证
-		tradeValidateService.baseInfoValidate(account, accountGroup, symbol, symbolConf, priceJson);
+		OrderBaseContext baseCtx = loadAndValidateOrderContext(orderCreate.getTradeAccountId(), orderCreate.getSymbol());
+		AccountEntity account = baseCtx.account;
+		AccountGroupEntity accountGroup = baseCtx.accountGroup;
+		SymbolsEntity symbol = baseCtx.symbol;
+		SymbolConfEntity symbolConf = baseCtx.symbolConf;
+		JSONObject priceJson = baseCtx.priceJson;
 		tradeOrderWatch001.stop();
 
 		tradeOrderWatch002.start();
@@ -370,7 +342,7 @@ public class OrdersServiceImpl extends ServiceImpl<OrdersMapper, OrdersEntity> i
 			if (orderCreate.getType() != OrderType.STOP_LOSS_ORDER && orderCreate.getType() != OrderType.TAKE_PROFIT_ORDER)
 				Assert.isTrue(symbolConf.getTradeLicense() != TradeLicense.DISABLED, I18nUtil.language("core.symbol_prohibit_trade"));
 			else {
-				// 【止盈止损订单】判断是否重复下单，如果携带持仓订单号则查询同参数是否有一样的订单正在委托, 【优化】索引 idx_order_repeat_count TODO 修改查询需要调整索引
+				// 【止盈止损订单】判断是否重复下单，如果携带持仓订单号则查询同参数是否有一样的订单正在委托, 【优化】索引 idx_order_repeat_count（注意：修改查询需要调整索引）
 				QueryWrapper<OrdersEntity> repeatOrderQW = new QueryWrapper<>();
 				repeatOrderQW.eq("trade_account_id", orderCreate.getTradeAccountId());
 				repeatOrderQW.eq("execute_order_id", orderCreate.getExecuteOrderId());
@@ -548,8 +520,7 @@ public class OrdersServiceImpl extends ServiceImpl<OrdersMapper, OrdersEntity> i
 	}
 
 	/**
-	 * 创建修改止盈止损单 异步
-	 * TODO 异步修改止盈止损单存在幂等性问题
+	 * 创建修改止盈止损单（异步，按持仓单粒度串行保障幂等性）
 	 * @param tradeAccountId
 	 * @param accountGroupId
 	 * @param bagOrderId
@@ -567,7 +538,12 @@ public class OrdersServiceImpl extends ServiceImpl<OrdersMapper, OrdersEntity> i
 	public void takeProfitOrStopLoss(Long tradeAccountId, Long accountGroupId, Long bagOrderId, String symbol,
 										BigDecimal takeProfit, BigDecimal stopLoss, BigDecimal bagOrderVolume,
 										TradeDirection bagOrderDirection, BagOrderStatus bagOrderStatus, Boolean isEdit) {
-		if (bagOrderId != null) {
+		if (bagOrderId == null) {
+			return;
+		}
+		ReentrantLock bagLock = bagOrderTpSlLocks.computeIfAbsent(bagOrderId, k -> new ReentrantLock());
+		bagLock.lock();
+		try {
 			// 创建止盈单，有则更新，无则新建
 			QueryWrapper<OrdersEntity> queryWrapperTakeProfit = new QueryWrapper<>();
 			queryWrapperTakeProfit.eq("trade_account_id", tradeAccountId);
@@ -645,6 +621,11 @@ public class OrdersServiceImpl extends ServiceImpl<OrdersMapper, OrdersEntity> i
 					createStopLossOrder(tradeAccountId, bagOrderId, symbol, stopLoss, bagOrderVolume, bagOrderDirection);
 				}
 			}
+		} finally {
+			bagLock.unlock();
+			if (!bagLock.hasQueuedThreads()) {
+				bagOrderTpSlLocks.remove(bagOrderId, bagLock);
+			}
 		}
 	}
 
@@ -668,7 +649,7 @@ public class OrdersServiceImpl extends ServiceImpl<OrdersMapper, OrdersEntity> i
 		stopLossOrder.setLimitPrice(stopLoss);
 		stopLossOrder.setCreateReason(OrderCreateReason.STOP_LOSS);
 		log.warn("创建止损单：{}", JSON.toJSONString(stopLossOrder));
-		// TODO 采用消息队列
+		// NOTE(backlog): 后续可改为采用消息队列异步解耦
 		try {
 			OrdersServiceImpl ordersService = SpringUtil.getBean(OrdersServiceImpl.class);
 			ordersService.limitOrderLock(stopLossOrder);
@@ -697,7 +678,7 @@ public class OrdersServiceImpl extends ServiceImpl<OrdersMapper, OrdersEntity> i
 		takeProfitOrder.setLimitPrice(takeProfit);
 		takeProfitOrder.setCreateReason(OrderCreateReason.TAKE_PROFIT);
 		log.warn("创建止盈单：{}", JSON.toJSONString(takeProfitOrder));
-		// TODO 采用消息队列
+		// NOTE(backlog): 后续可改为采用消息队列异步解耦
 		try {
 			OrdersServiceImpl ordersService = SpringUtil.getBean(OrdersServiceImpl.class);
 			ordersService.limitOrderLock(takeProfitOrder);
@@ -903,7 +884,7 @@ public class OrdersServiceImpl extends ServiceImpl<OrdersMapper, OrdersEntity> i
 	}
 
 	/**
-	 * 更新Redis委托单数据
+	 * 更新Redis委托单数据（在账户锁内校验订单仍处于委托状态，避免启动初始化覆盖已成交或已撤单订单）
 	 * @param orderId
 	 * @param tradeAccountId
 	 */
@@ -911,7 +892,60 @@ public class OrdersServiceImpl extends ServiceImpl<OrdersMapper, OrdersEntity> i
 	@RedisLock(value = RedisLockConstant.LOCK_CORE_TRADE_ACCOUNT, type = LockType.FAIR, param = "#tradeAccountId")
 	public void updateRedisOrder(Long orderId, Long tradeAccountId) {
 		OrdersEntity orders = super.getById(orderId);
-		if (orders != null) redisService.addLimitOrder(orders, StaticCache.accountGroupIdMap.get(orders.getTradeAccountId()));
+		if (orders == null || orders.getStatus() != OrderStatus.ENTRUST) {
+			return;
+		}
+		Long accountGroupId = StaticCache.accountGroupIdMap.get(orders.getTradeAccountId());
+		if (accountGroupId == null) {
+			AccountEntity account = accountService.getAccount(orders.getTradeAccountId());
+			if (account != null && account.getAccountGroupId() != null) {
+				accountGroupId = account.getAccountGroupId();
+				StaticCache.accountGroupIdMap.put(orders.getTradeAccountId(), accountGroupId);
+			}
+		}
+		if (accountGroupId != null) {
+			redisService.addLimitOrder(orders, accountGroupId);
+		}
+	}
+
+	/**
+	 * 统一聚合加载并校验下单基础上下文（账户、账户组、品种、配置、行情）
+	 */
+	private OrderBaseContext loadAndValidateOrderContext(Long tradeAccountId, String symbolCode) {
+		AccountEntity fallbackAccount = null;
+		Long accountGroupId = StaticCache.accountGroupIdMap.get(tradeAccountId);
+		if (accountGroupId == null) {
+			fallbackAccount = accountService.getAccount(tradeAccountId);
+			if (fallbackAccount != null && fallbackAccount.getAccountGroupId() != null) {
+				accountGroupId = fallbackAccount.getAccountGroupId();
+				StaticCache.accountGroupIdMap.put(tradeAccountId, accountGroupId);
+			}
+		}
+		Object baseInfoStr = redisService.orderBaseInfo(tradeAccountId, accountGroupId, symbolCode);
+		JSONArray baseInfoJson = baseInfoStr != null ? JSONArray.parseArray(baseInfoStr.toString()) : new JSONArray();
+		AccountEntity account = baseInfoJson.size() > 0 ? baseInfoJson.getObject(0, AccountEntity.class) : null;
+		if (account == null) account = fallbackAccount != null ? fallbackAccount : accountService.getAccount(tradeAccountId);
+		if (account != null && account.getAccountGroupId() != null) {
+			StaticCache.accountGroupIdMap.putIfAbsent(tradeAccountId, account.getAccountGroupId());
+		}
+		AccountGroupEntity accountGroup = baseInfoJson.size() > 1 ? baseInfoJson.getObject(1, AccountGroupEntity.class) : null;
+		if (accountGroup == null && account != null) accountGroup = accountGroupService.getAccountGroup(account.getAccountGroupId());
+		SymbolsEntity symbol = baseInfoJson.size() > 2 ? baseInfoJson.getObject(2, SymbolsEntity.class) : null;
+		if (symbol == null) symbol = symbolsService.getSymbol(symbolCode);
+		SymbolConfEntity symbolConf = baseInfoJson.size() > 3 ? baseInfoJson.getObject(3, SymbolConfEntity.class) : null;
+		if (symbolConf == null && account != null) symbolConf = accountGroupService.getSymbolConf(account.getAccountGroupId(), symbolCode);
+		JSONObject priceInfo = baseInfoJson.size() > 4 ? baseInfoJson.getJSONObject(4) : null;
+		JSONObject priceJson = (priceInfo != null && priceInfo.containsKey("priceData")) ? priceInfo.getJSONObject("priceData") : null;
+		tradeValidateService.baseInfoValidate(account, accountGroup, symbol, symbolConf, priceJson);
+		return new OrderBaseContext(account, accountGroup, symbol, symbolConf, priceJson);
+	}
+
+	private record OrderBaseContext(
+		AccountEntity account,
+		AccountGroupEntity accountGroup,
+		SymbolsEntity symbol,
+		SymbolConfEntity symbolConf,
+		JSONObject priceJson) {
 	}
 
 }

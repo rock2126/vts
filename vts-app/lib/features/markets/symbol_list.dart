@@ -257,9 +257,8 @@ class _WatchEditorState extends State<WatchEditor> {
                 : ReorderableListView.builder(
                     buildDefaultDragHandles: false,
                     itemCount: rows.length,
-                    onReorder: (from, to) => setState(() {
-                          rows.insert(
-                              to > from ? to - 1 : to, rows.removeAt(from));
+                    onReorderItem: (from, to) => setState(() {
+                          rows.insert(to, rows.removeAt(from));
                         }),
                     itemBuilder: (_, i) {
                       final row = rows[i];

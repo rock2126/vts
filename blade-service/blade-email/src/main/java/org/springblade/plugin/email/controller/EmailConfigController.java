@@ -83,7 +83,11 @@ public class EmailConfigController extends BladeController {
 	@ApiOperationSupport(order = 4)
 	@Operation(summary = "新增", description = "传入emailConfig")
 	public R save(@Valid @RequestBody EmailConfig emailConfig) {
-		return R.status(emailConfigService.save(emailConfig));
+		boolean saved = emailConfigService.save(emailConfig);
+		if (saved) {
+			CacheUtil.clear(EMAIL_CACHE);
+		}
+		return R.status(saved);
 	}
 
 	/**

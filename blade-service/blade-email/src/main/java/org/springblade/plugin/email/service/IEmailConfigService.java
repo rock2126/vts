@@ -61,4 +61,12 @@ public interface IEmailConfigService extends BaseService<EmailConfig> {
 	 * @return
 	 */
 	boolean handleSync(Long id);
+
+	/**
+	 * 获取租户下已启用的邮箱配置（带缓存）
+	 *
+	 * @param tenantId 租户ID
+	 * @return 邮箱配置
+	 */
+	EmailConfig getEnabledConfig(String tenantId);
 }

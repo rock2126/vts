@@ -19,6 +19,7 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.trade.operation.enums.UserTradingOrderByField;
 import org.trade.operation.service.ITradeOrdersService;
 import org.trade.operation.service.ITradingService;
 import org.trade.operation.util.DateUtil;
@@ -208,13 +209,14 @@ public class TradeDataCountApiController {
 			Assert.isTrue(false, "日期格式化错误。");
 		}
 
-		// 增加排序字段
-		if (orderByField != null && !orderByField.trim().equals("")) {
-			String sqlField = OrderByUtil.verifyField(StatUserTradingVO.class, orderByField);
-			Assert.notNull(sqlField, I18nUtil.language("validate.not_null", "sqlField"));
+		// 增加排序字段（严格白名单映射）
+		if (StringUtils.isNotBlank(orderByField)) {
+			UserTradingOrderByField allowedField = UserTradingOrderByField.resolve(orderByField);
+			Assert.notNull(allowedField, "Invalid orderByField");
 
-			map.put("orderByField", orderByField);
-			map.put("orderBy", OrderByUtil.OrderBy.parse(orderBy));
+			OrderByUtil.OrderBy parsedOrderBy = OrderByUtil.OrderBy.parse(orderBy);
+			map.put("orderByField", allowedField.getColumnAlias());
+			map.put("orderBy", parsedOrderBy != null ? parsedOrderBy : OrderByUtil.OrderBy.DESC);
 		}
 
 		IPage<StatUserTradingVO> pages = tradingService.findUserTradingByPage(Condition.getPage(query), map);

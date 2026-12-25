@@ -75,37 +75,40 @@ public class StaticCache {
 
 	/** 获取全仓持仓订单盈亏 */
 	public static BigDecimal getBagOrderCrossProfit(String redisKey, String hashKey) {
-		if (accountCrossProfitMap.containsKey(redisKey)) {
-			ConcurrentHashMap<Object, Object> accountBagOrderMap = accountCrossProfitMap.get(redisKey);
-			if (accountBagOrderMap.containsKey(hashKey) && accountBagOrderMap.get(hashKey) instanceof BigDecimal)
-				return (BigDecimal) accountBagOrderMap.get(hashKey);
+		ConcurrentHashMap<Object, Object> accountBagOrderMap = accountCrossProfitMap.get(redisKey);
+		if (accountBagOrderMap == null) {
+			return null;
 		}
-		return null;
+		Object value = accountBagOrderMap.get(hashKey);
+		return value instanceof BigDecimal ? (BigDecimal) value : null;
 	}
 
 	/** 获取逐仓持仓订单盈亏 */
 	public static BigDecimal getBagOrderIsolatedProfit(String redisKey, String hashKey) {
-		if (accountIsolatedProfitMap.containsKey(redisKey)) {
-			ConcurrentHashMap<Object, Object> accountBagOrderMap = accountIsolatedProfitMap.get(redisKey);
-			if (accountBagOrderMap.containsKey(hashKey) && accountBagOrderMap.get(hashKey) instanceof BigDecimal)
-				return (BigDecimal) accountBagOrderMap.get(hashKey);
+		ConcurrentHashMap<Object, Object> accountBagOrderMap = accountIsolatedProfitMap.get(redisKey);
+		if (accountBagOrderMap == null) {
+			return null;
 		}
-		return null;
+		Object value = accountBagOrderMap.get(hashKey);
+		return value instanceof BigDecimal ? (BigDecimal) value : null;
 	}
 
 	/** 获取持仓订单 */
 	public static BagOrderEntity getBagOrder(String redisKey, String hashKey) {
-		if (bagOrderMap.containsKey(redisKey)) {
-			ConcurrentHashMap<Object, Object> symbolBagOrderMap = bagOrderMap.get(redisKey);
-			if (symbolBagOrderMap.containsKey(hashKey) && symbolBagOrderMap.get(hashKey) instanceof BagOrderEntity)
-				return (BagOrderEntity) symbolBagOrderMap.get(hashKey);
+		ConcurrentHashMap<Object, Object> symbolBagOrderMap = bagOrderMap.get(redisKey);
+		if (symbolBagOrderMap == null) {
+			return null;
 		}
-		return null;
+		Object value = symbolBagOrderMap.get(hashKey);
+		return value instanceof BagOrderEntity ? (BagOrderEntity) value : null;
 	}
 
-	/** 新增(更新)持仓订单 TODO 线程安全 */
+	/** 新增(更新)持仓订单 */
 	public static void updateBagOrder(String redisKey, String hashKey, String bagOrder) {
 		BagOrderEntity bagOrderEntity = JSONObject.parseObject(bagOrder, BagOrderEntity.class);
+		if (bagOrderEntity == null) {
+			return;
+		}
 		// 1、更新 bagOrderMap
 		bagOrderMap.compute(redisKey, (key, innerMap) -> {
 			if (innerMap == null) innerMap = new ConcurrentHashMap<>();
@@ -118,52 +121,58 @@ public class StaticCache {
 			String crossKey = RedisKey.BAG_ORDER_CROSS + ":" + bagOrderEntity.getTradeAccountId();
 			accountCrossProfitMap.compute(crossKey, (key, innerMap) -> {
 				if (innerMap == null) innerMap = new ConcurrentHashMap<>();
-				if (!innerMap.containsKey(bagOrderKey)) innerMap.put(bagOrderKey, BigDecimal.ZERO);
+				innerMap.putIfAbsent(bagOrderKey, BigDecimal.ZERO);
 				return innerMap; // 返回更新后的内层Map
 			});
 		} else if(bagOrderEntity.getMarginType() == MarginType.ISOLATED_MARGIN) {
 			String isolatedKey = RedisKey.BAG_ORDER_ISOLATED + ":" + bagOrderEntity.getTradeAccountId();
 			accountIsolatedProfitMap.compute(isolatedKey, (key, innerMap) -> {
 				if (innerMap == null) innerMap = new ConcurrentHashMap<>();
-				if (!innerMap.containsKey(bagOrderKey)) innerMap.put(bagOrderKey, BigDecimal.ZERO);
+				innerMap.putIfAbsent(bagOrderKey, BigDecimal.ZERO);
 				return innerMap; // 返回更新后的内层Map
 			});
 		}
 	}
 
-	/** 移除持仓订单 TODO 线程安全 */
+	/** 移除持仓订单 */
 	public static void removeBagOrder(String redisKey, String hashKey, MarginType marginType, Long tradeAccountId) {
+		if (redisKey == null || hashKey == null) {
+			return;
+		}
 		// 1、移除 bagOrderMap
 		bagOrderMap.computeIfPresent(redisKey, (key, innerMap) -> {
-			innerMap.computeIfPresent(hashKey, (keyInner, count) -> {
-				return null; // 存在则返回null进行删除
-			});
+			innerMap.remove(hashKey);
 			return innerMap.isEmpty() ? null : innerMap; // 返回更新后的内层Map
 		});
 		// 2、移除 accountCrossProfitMap 或 accountIsolatedProfitMap
 		String[] keySplit = redisKey.split(":");
+		if (keySplit.length < 2) {
+			return;
+		}
 		String profitKey = "";
-		String bagOrderKey = keySplit[keySplit.length-2] + ":" + keySplit[keySplit.length-1] + ":" + hashKey;
+		String bagOrderKey = keySplit[keySplit.length - 2] + ":" + keySplit[keySplit.length - 1] + ":" + hashKey;
 		if (marginType == MarginType.CROSS_MARGIN) {
 			profitKey = RedisKey.BAG_ORDER_CROSS + ":" + tradeAccountId;
 			accountCrossProfitMap.computeIfPresent(profitKey, (key, innerMap) -> {
-				innerMap.computeIfPresent(bagOrderKey, (keyInner, count) -> {
-					return null; // 存在则返回null进行删除
-				});
+				innerMap.remove(bagOrderKey);
 				return innerMap.isEmpty() ? null : innerMap; // 返回更新后的内层Map
 			});
-			// 3、移除逐仓高风险用户
-			accountCrossHighMap.remove(tradeAccountId);
+			// 3、移除全仓高风险用户
+			if (tradeAccountId != null) {
+				accountCrossHighMap.remove(tradeAccountId);
+			}
 		} else if(marginType == MarginType.ISOLATED_MARGIN) {
 			profitKey = RedisKey.BAG_ORDER_ISOLATED + ":" + tradeAccountId;
-			accountIsolatedProfitMap.compute(profitKey, (key, innerMap) -> {
-				innerMap.computeIfPresent(bagOrderKey, (keyInner, count) -> {
-					return null; // 存在则返回null进行删除
-				});
+			accountIsolatedProfitMap.computeIfPresent(profitKey, (key, innerMap) -> {
+				innerMap.remove(bagOrderKey);
 				return innerMap.isEmpty() ? null : innerMap; // 返回更新后的内层Map
 			});
 			// 3、移除逐仓高风险订单
-			accountIsolatedHighMap.remove(Long.valueOf(hashKey));
+			try {
+				accountIsolatedHighMap.remove(Long.valueOf(hashKey));
+			} catch (NumberFormatException e) {
+				log.warn("忽略非法逐仓订单号 hashKey={}", hashKey);
+			}
 		}
 		log.info("移除 bagOrderMap：{}, {}. accountProfitMap：{}, {}.", redisKey, hashKey, profitKey, bagOrderKey);
 	}

@@ -32,8 +32,8 @@ class QuoteFrame extends StatelessWidget {
   static final _idle = Listenable.merge(const []);
   @override
   Widget build(BuildContext context) {
-    final visible =
-        TickerMode.of(context) && ModalRoute.isCurrentOf(context) != false;
+    final visible = TickerMode.valuesOf(context).enabled &&
+        ModalRoute.isCurrentOf(context) != false;
     return ListenableBuilder(
         listenable: visible ? listenable : _idle, builder: builder);
   }

@@ -225,7 +225,7 @@ public class Mt5MarketServiceImpl implements IQuoteSourceMarketService {
 							else mt5API.Unsubscribe(symbol);	// 取消订阅交易品种
 							subscribeStr.append(symbol).append(", ");
 						}
-						// TODO 错误的产品订阅失败，抛出异常 Symbol not found: AAAA
+						// NOTE: 错误的品种订阅失败时会抛出 Symbol not found 异常，由下方 catch 隔离并记录日志
 					} catch (Exception e) {
 						log.error("{} 订阅交易品种异常 Exception: {}", subKey, e.getMessage());
 					}

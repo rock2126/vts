@@ -5,6 +5,8 @@ import com.xxl.job.core.biz.model.ReturnT;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
 import org.springblade.core.redis.cache.BladeRedis;
+import org.springblade.core.redis.lock.LockType;
+import org.springblade.core.redis.lock.RedisLock;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springblade.common.constant.RedisKey;
@@ -31,6 +33,8 @@ import java.util.List;
 @Component
 public class LimitOrderExpireJobHandler {
 
+	public static final String LOCK_KEY = "lock:core:job:limit-order-expire";
+
 	@Autowired
 	private IOrdersService ordersService;
 	@Autowired
@@ -46,6 +50,7 @@ public class LimitOrderExpireJobHandler {
 	 * 定时监听限价单过期 [每天12点]
 	 */
 	@XxlJob("limitOrderExpire")
+	@RedisLock(value = LOCK_KEY, waitTime = 0, leaseTime = -1, type = LockType.REENTRANT)
 	public ReturnT<String> limitOrderExpire(String param) throws Exception {
 		// 查询所有委托中的限价订单
 		QueryWrapper<OrdersEntity> qwOrder = new QueryWrapper<>();
@@ -57,6 +62,9 @@ public class LimitOrderExpireJobHandler {
 			try {
 				// 获取最新账户组与产品配置结合
 				AccountEntity account = accountService.getAccount(order.getTradeAccountId());
+				if (account == null) {
+					continue;
+				}
 				SymbolConfEntity symbolConf = accountGroupService.getSymbolConf(account.getAccountGroupId(), order.getSymbol());
 				if(symbolConf != null) {
 					SymbolGTC gtc = symbolConf.getGtc();

@@ -186,14 +186,14 @@ public class StreamInitiator extends MessageCracker implements Application {
 	 * 【302】 QuoteSetID MDReqID（标签262） MarketDataRequest）。使用此值来标识此特定数据所对应的符号QuoteSet指的是。
 	 * 【295】 NoQuoteEntries 报价条目数
 	 * 【299】 QuoteEntryID 唯一市场数据标识符（0<=x<深度）。当前的QuoteSet数据将替换之前的数据 在相同条件下收到的QuoteSet数据 QuoteEntryID
-	 *                      TODO 注：标签299只是表示单个流，用于替换该流中的最新信息。它不表示价格的位置书中的更新。
+	 *                      注：标签299只是表示单个流，用于替换该流中的最新信息。它不表示价格的位置书中的更新。
 	 * 【134】 BidSize 最大出价大小。未设置=无更改。-1=取消报价
 	 * 【135】 OfferSize 最大报价金额。未设置=无更改。-1=取消报价
 	 * 【188】 BidSpotRate 即期出价率。未设置=无更改
 	 * 【190】 OfferSpotRate 即期要价。未设置=无更改
 	 *
 	 * 【117】 QuoteID 如果设置了QuoteID，客户端必须响应立即与a MassQuote致谢反映了这一点标签117中的值
-	 * 【106】 QuoteSetID 安全发行人的名称/ID TODO 注意：此标签通常不会发送仅在定价/流媒体时填充连接器流设置上的模式已设置聚合。
+	 * 【106】 QuoteSetID 安全发行人的名称/ID（注意：此标签通常不会发送，仅在定价/流媒体连接器流设置聚合模式时填充）。
 	 */
     public void onMessage(MassQuote message, SessionID sessionID) {
 //		priceLog.info("增量【FIX】: {}", message);
@@ -302,7 +302,7 @@ public class StreamInitiator extends MessageCracker implements Application {
 	 * 【270】 MDEntryPx 市场数据输入价格
 	 * 【271】 MDEntrySize 市场数据输入的数量
 	 * 【299】 QuoteEntryID 如果是MarketDataRequest，则为必填项。MDUpdateType=增量刷新。唯一市场数据标识符（0<=x<深度）。
-	 *                      TODO 注：标签299只是表示个人的密钥流，用于替换最新的该流中的信息。它并不表示价格更新在书中的位置。
+	 *                      注：标签299只是表示个人的密钥流，用于替换最新的该流中的信息。它并不表示价格更新在书中的位置。
 	 */
     public void onMessage(MarketDataSnapshotFullRefresh message, SessionID sessionID) {
 //		priceLog.info("全量【FIX】: {}", message);

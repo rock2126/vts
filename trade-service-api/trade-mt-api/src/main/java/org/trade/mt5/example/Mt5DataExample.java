@@ -36,7 +36,7 @@ public class Mt5DataExample {
      */
     private void accountGroupSymbolTree(Mt5ConnectorUtil restClient) {
         try {
-            // TODO 获取交易账户组的交易品种配置
+            // 获取交易账户组的交易品种配置
             Map<String, Set<String>> accountGroupSymbolMap = new HashMap<>();
             // 获取组数 https://support.metaquotes.net/zh/docs/mt5/api/webapi_main/webapi_config/webapi_groups/webapi_group_total
             String groupTotal = "/api/group/total";
@@ -74,7 +74,7 @@ public class Mt5DataExample {
                 } else System.err.println(groupTotalStr);
             }
 
-            // TODO 获取所有交易品种详情
+            // 获取所有交易品种详情
             Set<String> symbolPathSet = new HashSet<>();
             String getSymbolUrl = "/api/symbol/get?mask=*";
             // 获取交易品种详情 https://support.metaquotes.net/zh/docs/mt5/api/webapi_main/webapi_config/webapi_symbols/webapi_symbol_get
@@ -90,12 +90,12 @@ public class Mt5DataExample {
                 }
             }
 
-            // TODO 交易账户组树结构
+            // 交易账户组树结构
             TreeNode treeNode = convertPathsToTree("Group", accountGroupSymbolMap.keySet());
             System.out.println(JSONObject.toJSONString(treeNode));
 //            printTree(treeNode, 0);
 
-            // TODO 交易账户组下交易品种树结构
+            // 交易账户组下交易品种树结构
             for (String key : accountGroupSymbolMap.keySet()) {
                 System.out.println("交易账户组：" + key);
                 Set<String> symbols = accountGroupSymbolMap.get(key);

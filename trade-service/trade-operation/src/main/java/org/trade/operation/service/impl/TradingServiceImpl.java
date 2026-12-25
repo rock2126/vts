@@ -77,7 +77,20 @@ public class TradingServiceImpl implements ITradingService {
 
 	@Override
 	public IPage<Map> findUserRetentionByPage(IPage<Map> page, Map map) {
-		return page.setRecords(tradingMapper.findUserRetentionByPage(page, map));
+		Map queryMap = map;
+		if (map != null && map.get("listDays") instanceof Collection<?> days) {
+			List<Integer> sanitizedDays = new ArrayList<>(days.size());
+			for (Object item : days) {
+				int day = Integer.parseInt(String.valueOf(item).trim());
+				if (day < 1 || day > 366) {
+					throw new IllegalArgumentException("Invalid retention day: " + day);
+				}
+				sanitizedDays.add(day);
+			}
+			queryMap = new HashMap<>(map);
+			queryMap.put("listDays", sanitizedDays);
+		}
+		return page.setRecords(tradingMapper.findUserRetentionByPage(page, queryMap));
 	}
 
 	public IPage<Map> findUserRetentionByPageMonth(IPage<Map> page, Map map) {

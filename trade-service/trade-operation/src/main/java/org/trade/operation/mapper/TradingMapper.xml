@@ -135,7 +135,20 @@
                         ),0) AS close_gvm
             FROM  trade_symbols t1 LEFT JOIN `trade_symbol_conf` tsc ON t1.symbol_conf_id=tsc.id
         ) r
-        ORDER BY ${sort}
+        ORDER BY
+        <choose>
+            <when test="sort == '(close_volume + open_volume) desc'">(close_volume + open_volume) DESC</when>
+            <when test="sort == 'open_volume desc'">open_volume DESC</when>
+            <when test="sort == 'close_volume desc'">close_volume DESC</when>
+            <when test="sort == 'open_gvm desc'">open_gvm DESC</when>
+            <when test="sort == 'close_gvm desc'">close_gvm DESC</when>
+            <when test="sort == '(close_volume + open_volume) asc'">(close_volume + open_volume) ASC</when>
+            <when test="sort == 'open_volume asc'">open_volume ASC</when>
+            <when test="sort == 'close_volume asc'">close_volume ASC</when>
+            <when test="sort == 'open_gvm asc'">open_gvm ASC</when>
+            <when test="sort == 'close_gvm asc'">close_gvm ASC</when>
+            <otherwise>(close_volume + open_volume) DESC</otherwise>
+        </choose>
 
     </select>
 
@@ -249,68 +262,114 @@
     <select id="findUserTradingByPage" resultType="org.trade.operation.vo.StatUserTradingVO">
 
         SELECT * FROM (
-            SELECT td.*, (SELECT SUM(t2.money) FROM `trade_money_records` t2
-                LEFT JOIN `trade_account` t3 ON t2.account_id = t3.id
-                LEFT JOIN `trade_account_group` t4 ON t3.account_group_id = t4.id
-                WHERE t4.is_simulate = 0  AND t2.type = '10' AND DATE_FORMAT(t2.`create_time`, '%Y-%m-%d') = DATE_FORMAT(td.fastATime, '%Y-%m-%d') AND td.client_id = t3.client_id
-                ) fast_a_money,
-            @rank := @rank + 1 AS `rank` FROM (
-
-                SELECT t1.id AS client_id, t1.account AS account, ocr1.channel_id,t1.create_time,t1.real_name,
-
-                COALESCE(( SELECT SUM(t3.money) FROM `trade_money_records` t3, `trade_account` t2 ,`trade_account_group` t4
-                WHERE t3.account_id = t2.id AND t2.account_group_id = t4.id  AND t4.is_simulate = 0 AND t3.`type` = 10 AND t2.client_id = t1.id ), 0) AS deposit,
-            <![CDATA[
-                COALESCE(( SELECT SUM(ABS(t3.money)) FROM `trade_money_records` t3, `trade_account` t2 ,`trade_account_group` t4
-                WHERE t3.account_id = t2.id AND t2.account_group_id = t4.id  AND t4.is_simulate = 0 AND t3.`type` = 20 AND t2.client_id = t1.id ), 0) AS withdrawal,
-          ]]>
-
-        <![CDATA[
-                COALESCE(( SELECT SUM(t3.money) FROM `trade_money_records` t3, `trade_account` t2 ,`trade_account_group` t4
-                WHERE t3.account_id = t2.id AND t2.account_group_id = t4.id  AND t4.is_simulate = 0 AND t3.`type` = 80 AND t2.client_id = t1.id ), 0) AS withdrawalBack,
-          ]]>
-
-            <![CDATA[
-                COALESCE(( SELECT SUM(t3.money) FROM `trade_money_records` t3, `trade_account` t2 ,`trade_account_group` t4
-                WHERE t3.account_id = t2.id AND t2.account_group_id = t4.id  AND t4.is_simulate = 0 AND t3.`type` = 10 AND t2.client_id = t1.id ), 0) +
-                COALESCE(( SELECT SUM(t3.money) FROM `trade_money_records` t3, `trade_account` t2 ,`trade_account_group` t4
-                WHERE t3.account_id = t2.id AND t2.account_group_id = t4.id  AND t4.is_simulate = 0 AND t3.`type` = 20 AND t2.client_id = t1.id ), 0) AS netIncome ,
-            ]]>
-
-                COALESCE(( SELECT SUM(t2.money) FROM `trade_account` t2
-                LEFT JOIN `trade_account_group` t3 ON t2.account_group_id = t3.id
-                WHERE t3.is_simulate = 0 AND t2.client_id = t1.id ), 0) AS availableBalance ,
-
-                COALESCE(( SELECT SUM(profit) FROM trade_records t2
-                LEFT JOIN `trade_account` t3 ON t2.trade_account_id = t3.id
-                LEFT JOIN `trade_account_group` t4 ON t3.account_group_id = t4.id
-                WHERE t4.is_simulate = 0 AND t3.client_id = t1.id ), 0) AS profit ,
-
-                COALESCE(( SELECT SUM(t2.trading_volume) FROM trade_records t2
-                LEFT JOIN `trade_account` t3 ON t2.trade_account_id = t3.id
-                LEFT JOIN `trade_account_group` t4 ON t3.account_group_id = t4.id
-                WHERE t4.is_simulate = 0 AND t2.trade_account_id = t3.id AND t3.client_id = t1.id ), 0) AS volume,
-
-                (SELECT MIN(t2.create_time) FROM `trade_money_records` t2
-                LEFT JOIN `trade_account` t3 ON t2.account_id = t3.id
-                LEFT JOIN `trade_account_group` t4 ON t3.account_group_id = t4.id
-                WHERE t2.type='10' AND  t4.is_simulate = 0 AND t3.client_id=t1.id) fastATime,
-
-                (SELECT MAX(t2.create_time)  -- 获取最后成交时间
-                FROM trade_records t2
-                WHERE t2.user_id = t1.id) AS last_trade_time  -- 用户最后成交时间
-
-            FROM `crm_client` cc1
-            LEFT JOIN `blade_user` t1 ON cc1.id=t1.id
-            LEFT JOIN `operation_channel_relayion` ocr1 ON t1.id=ocr1.client_id
-            WHERE  t1.is_deleted = '0'
-            <choose>
-                <when test="map.orderByField != null and map.orderByField != '' and map.orderBy != null">ORDER BY ${map.orderByField}
-                    <choose><when test="map.orderBy.name() == 'ASC'">ASC</when><otherwise>DESC</otherwise></choose></when>
-                <otherwise><![CDATA[  ORDER BY deposit DESC  ]]></otherwise>
-            </choose>
-        ) td,( SELECT @rank := 0 ) r ) rtd
-        WHERE  (rtd.deposit != 0 OR rtd.volume != 0)
+            SELECT
+                td.*,
+                COALESCE(fa.fast_a_money, 0) AS fast_a_money,
+                ROW_NUMBER() OVER (
+                    <choose>
+                        <when test="map != null and map.orderByField != null and map.orderByField != ''">
+                            ORDER BY
+                            <choose>
+                                <when test="map.orderByField == 'client_id'">td.client_id</when>
+                                <when test="map.orderByField == 'account'">td.account</when>
+                                <when test="map.orderByField == 'channel_id'">td.channel_id</when>
+                                <when test="map.orderByField == 'create_time'">td.create_time</when>
+                                <when test="map.orderByField == 'real_name'">td.real_name</when>
+                                <when test="map.orderByField == 'deposit'">td.deposit</when>
+                                <when test="map.orderByField == 'withdrawal'">td.withdrawal</when>
+                                <when test="map.orderByField == 'withdrawalBack'">td.withdrawalBack</when>
+                                <when test="map.orderByField == 'netIncome'">td.netIncome</when>
+                                <when test="map.orderByField == 'availableBalance'">td.availableBalance</when>
+                                <when test="map.orderByField == 'profit'">td.profit</when>
+                                <when test="map.orderByField == 'volume'">td.volume</when>
+                                <when test="map.orderByField == 'fastATime'">td.fastATime</when>
+                                <when test="map.orderByField == 'fast_a_money'">COALESCE(fa.fast_a_money, 0)</when>
+                                <when test="map.orderByField == 'last_trade_time'">td.last_trade_time</when>
+                                <otherwise>td.deposit</otherwise>
+                            </choose>
+                            <choose>
+                                <when test="map.orderBy != null and map.orderBy.toString() == 'ASC'">ASC</when>
+                                <otherwise>DESC</otherwise>
+                            </choose>
+                        </when>
+                        <otherwise>ORDER BY td.deposit DESC</otherwise>
+                    </choose>
+                ) AS `rank`
+            FROM (
+                SELECT
+                    t1.id AS client_id,
+                    t1.account AS account,
+                    ocr1.channel_id,
+                    t1.create_time,
+                    t1.real_name,
+                    COALESCE(m.deposit, 0) AS deposit,
+                    COALESCE(m.withdrawal, 0) AS withdrawal,
+                    COALESCE(m.withdrawalBack, 0) AS withdrawalBack,
+                    COALESCE(m.netIncome, 0) AS netIncome,
+                    COALESCE(b.availableBalance, 0) AS availableBalance,
+                    COALESCE(tr.profit, 0) AS profit,
+                    COALESCE(tr.volume, 0) AS volume,
+                    m.fastATime,
+                    lt.last_trade_time
+                FROM `crm_client` cc1
+                LEFT JOIN `blade_user` t1 ON cc1.id = t1.id
+                LEFT JOIN `operation_channel_relayion` ocr1 ON t1.id = ocr1.client_id
+                LEFT JOIN (
+                    SELECT
+                        ta.client_id,
+                        SUM(CASE WHEN tmr.type = 10 THEN tmr.money ELSE 0 END) AS deposit,
+                        SUM(CASE WHEN tmr.type = 20 THEN ABS(tmr.money) ELSE 0 END) AS withdrawal,
+                        SUM(CASE WHEN tmr.type = 80 THEN tmr.money ELSE 0 END) AS withdrawalBack,
+                        SUM(CASE WHEN tmr.type IN (10, 20) THEN tmr.money ELSE 0 END) AS netIncome,
+                        MIN(CASE WHEN tmr.type = 10 THEN tmr.create_time END) AS fastATime
+                    FROM `trade_money_records` tmr
+                    INNER JOIN `trade_account` ta ON tmr.account_id = ta.id
+                    INNER JOIN `trade_account_group` tag ON ta.account_group_id = tag.id
+                    WHERE tag.is_simulate = 0 AND tmr.type IN (10, 20, 80)
+                    GROUP BY ta.client_id
+                ) m ON m.client_id = t1.id
+                LEFT JOIN (
+                    SELECT
+                        ta.client_id,
+                        SUM(ta.money) AS availableBalance
+                    FROM `trade_account` ta
+                    INNER JOIN `trade_account_group` tag ON ta.account_group_id = tag.id
+                    WHERE tag.is_simulate = 0
+                    GROUP BY ta.client_id
+                ) b ON b.client_id = t1.id
+                LEFT JOIN (
+                    SELECT
+                        ta.client_id,
+                        SUM(trd.profit) AS profit,
+                        SUM(trd.trading_volume) AS volume
+                    FROM `trade_records` trd
+                    INNER JOIN `trade_account` ta ON trd.trade_account_id = ta.id
+                    INNER JOIN `trade_account_group` tag ON ta.account_group_id = tag.id
+                    WHERE tag.is_simulate = 0
+                    GROUP BY ta.client_id
+                ) tr ON tr.client_id = t1.id
+                LEFT JOIN (
+                    SELECT
+                        user_id,
+                        MAX(create_time) AS last_trade_time
+                    FROM `trade_records`
+                    GROUP BY user_id
+                ) lt ON lt.user_id = t1.id
+                WHERE t1.is_deleted = '0'
+            ) td
+            LEFT JOIN (
+                SELECT
+                    ta.client_id,
+                    DATE(tmr.create_time) AS deposit_date,
+                    SUM(tmr.money) AS fast_a_money
+                FROM `trade_money_records` tmr
+                INNER JOIN `trade_account` ta ON tmr.account_id = ta.id
+                INNER JOIN `trade_account_group` tag ON ta.account_group_id = tag.id
+                WHERE tag.is_simulate = 0 AND tmr.type = 10
+                GROUP BY ta.client_id, DATE(tmr.create_time)
+            ) fa ON fa.client_id = td.client_id AND fa.deposit_date = DATE(td.fastATime)
+        ) rtd
+        WHERE (rtd.deposit != 0 OR rtd.volume != 0)
             <if test="map.channelId != null"> and rtd.channel_id = #{map.channelId}</if>
             <if test="map.clientId != null"> and rtd.client_id = #{map.clientId}</if>
             <if test="map.userUid != null"> <![CDATA[  and rtd.account LIKE CONCAT('%', #{map.userUid}, '%')  ]]></if>
@@ -332,6 +391,7 @@
             <if test="map.lastTradeEndTime != null">
                 <![CDATA[ AND rtd.last_trade_time <= #{map.lastTradeEndTime} ]]>
             </if>
+        ORDER BY rtd.`rank` ASC
     </select>
 
 
@@ -1098,6 +1158,22 @@ ORDER BY tdd.datestr DESC
             </if>
               GROUP BY t2.client_id,show_date_str
           )dd GROUP BY show_date_str
+    </select>
+
+    <select id="findTotalLoginUserCount" parameterType="map" resultType="map">
+        SELECT DATE_FORMAT(t2.last_login_time, '%Y-%m-%d') AS show_date_str, COUNT(DISTINCT t1.id) AS row_count
+        FROM `crm_client` t1
+        INNER JOIN `blade_user` t2 ON t1.id = t2.id
+        WHERE t2.last_login_time IS NOT NULL
+          AND t2.is_deleted = 0
+        <if test="map != null and map.startDate != null">
+            <![CDATA[ AND t2.last_login_time >= #{map.startDate} ]]>
+        </if>
+        <if test="map != null and map.endDate != null">
+            <![CDATA[ AND t2.last_login_time <= #{map.endDate} ]]>
+        </if>
+        GROUP BY DATE_FORMAT(t2.last_login_time, '%Y-%m-%d')
+        ORDER BY show_date_str ASC
     </select>
 
     <select id="findChannelUser" resultType="org.trade.operation.vo.ChannelUserVO">

@@ -30,6 +30,8 @@ import org.trade.core.feign.ISymbolsClient;
 import org.trade.listener.service.IExchangeSettlementService;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.Locale;
 
 /**
  * 结汇记录表 服务实现类
@@ -39,6 +41,8 @@ import java.math.BigDecimal;
  */
 @Service
 public class ExchangeSettlementServiceImpl implements IExchangeSettlementService {
+
+	private static final String DEFAULT_CURRENCY = "USD";
 
 	@Autowired
 	private BladeRedis bladeRedis;
@@ -54,34 +58,46 @@ public class ExchangeSettlementServiceImpl implements IExchangeSettlementService
 	 */
 	@Override
 	public BigDecimal exchangeSettlement(String exchangeCurrency, BigDecimal exchangeMoney, String settlementCurrency) {
-		if (exchangeCurrency.equalsIgnoreCase(settlementCurrency)) return exchangeMoney;
+		String sourceCurrency = normalizeCurrency(exchangeCurrency);
+		String targetCurrency = normalizeCurrency(settlementCurrency);
+		if (sourceCurrency.equalsIgnoreCase(targetCurrency)) return exchangeMoney;
 		BigDecimal exchangeRate = BigDecimal.ZERO;
 
 		// 查询结汇产品
 		SymbolsEntity symbol = null;
-		R<SymbolsEntity> symbolR1 = symbolsClient.getSymbol(exchangeCurrency + settlementCurrency);
+		R<SymbolsEntity> symbolR1 = symbolsClient.getSymbol(sourceCurrency + targetCurrency);
 		if (symbolR1 != null && symbolR1.isSuccess() && symbolR1.getData() != null && symbolR1.getData().getSymbol() != null) symbol = symbolR1.getData();
 		if (symbol == null) {
-			R<SymbolsEntity> symbolR2 = symbolsClient.getSymbol(settlementCurrency + exchangeCurrency);
+			R<SymbolsEntity> symbolR2 = symbolsClient.getSymbol(targetCurrency + sourceCurrency);
 			if (symbolR2 != null && symbolR2.isSuccess() && symbolR2.getData() != null && symbolR2.getData().getSymbol() != null) symbol = symbolR2.getData();
 		}
 		if (symbol == null) throw new IllegalArgumentException(I18nUtil.language("validate.not_null", "exchangeSymbols"));
 
-		// 获取产品行情 TODO 汇率查询交易品种的
+		// 获取产品行情（按对应汇率交易品种查询）
 		Object priceObj = bladeRedis.getHashOps().get(RedisKey.MARKET_LATEST_PRICE, symbol.getSymbol());
 		if (priceObj == null) throw new IllegalArgumentException(I18nUtil.language("validate.not_market_price_null"));
 		JSONObject priceJson = JSON.parseObject(priceObj.toString());
 		JSONObject priceData = priceJson.getJSONObject("priceData");
 		exchangeRate = priceData.getBigDecimal("sell");
+		if (exchangeRate == null || exchangeRate.compareTo(BigDecimal.ZERO) <= 0) {
+			throw new IllegalArgumentException(I18nUtil.language("validate.not_null", "exchangeRate"));
+		}
 
 		// 计算结汇金额
 		BigDecimal settlementMoney = BigDecimal.ZERO;
-		if ((exchangeCurrency+settlementCurrency).equalsIgnoreCase(symbol.getSymbol()))
+		if ((sourceCurrency + targetCurrency).equalsIgnoreCase(symbol.getSymbol()))
 			settlementMoney = exchangeMoney.multiply(exchangeRate);
 		else
-			settlementMoney = exchangeMoney.divide(exchangeRate, 8, BigDecimal.ROUND_DOWN);
+			settlementMoney = exchangeMoney.divide(exchangeRate, 8, RoundingMode.DOWN);
 
 		return settlementMoney;
+	}
+
+	private static String normalizeCurrency(String currency) {
+		if (currency == null || currency.trim().isEmpty()) {
+			return DEFAULT_CURRENCY;
+		}
+		return currency.trim().toUpperCase(Locale.ROOT);
 	}
 
 }

@@ -205,7 +205,7 @@ public class StreamInitiator extends MessageCracker implements Application {
                         log.warn("OneZero [{}] symbol {} blacklisted — OZ denied permissions, skipping this session", quoteSourceCode, sym);
                     }
                 }
-                // Also parse text: "Insufficient permissions for symbol: XXX"
+                // Also parse text: "Insufficient permissions for symbol: <SYMBOL>"
                 if (text.contains("symbol:")) {
                     String sym = text.substring(text.indexOf("symbol:") + 7).trim();
                     if (!sym.isEmpty() && denied.add(sym)) {

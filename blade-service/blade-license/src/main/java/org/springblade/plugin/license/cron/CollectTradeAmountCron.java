@@ -20,6 +20,7 @@ import org.springblade.plugin.license.entity.TradeAmountRecordsEntity;
 import org.springblade.plugin.license.service.ICurrentAuthInfoService;
 import org.springblade.plugin.license.service.ITradeAmountRecordsService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.trade.core.feign.IOrdersClient;
@@ -47,12 +48,18 @@ public class CollectTradeAmountCron {
 	@Autowired
 	private ICurrentAuthInfoService currentAuthInfoService;
 
+	@Value("${vts.license.enabled:false}")
+	private boolean licenseEnabled;
+
 	/**
 	 * 采集前一天交易额
 	 */
 	@Scheduled(cron = "0 0 0 * * ? ")	// 每天晚上0点
 //	@Scheduled(cron = "0 * * * * ? ")
 	public void checkLicense(){
+		if (!licenseEnabled) {
+			return;
+		}
 		// 查询授权信息
 		List<CurrentAuthInfo> list = currentAuthInfoService.list(Wrappers.<CurrentAuthInfo>lambdaQuery().eq(CurrentAuthInfo::getStatus, 1));
 		// 未配置License信息。请用超管用户（管理租户）登录管理后台更新授权。

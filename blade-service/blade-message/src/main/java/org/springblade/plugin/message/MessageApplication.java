@@ -15,7 +15,7 @@ import org.springframework.context.annotation.ComponentScan;
  */
 @EnableBladeFeign
 @BladeCloudApplication
-//@EnableAutoConfiguration(exclude = RabbitAutoConfiguration.class) // TODO RabbitTemplate 自动注入
+//@EnableAutoConfiguration(exclude = RabbitAutoConfiguration.class) // NOTE: 保留 RabbitTemplate 自动注入
 public class MessageApplication {
 
 	public static void main(String[] args) {

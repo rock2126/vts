@@ -29,6 +29,8 @@ import org.trade.core.serviceUtils.IExchangeSettlementService;
 import org.trade.core.service.ISymbolsService;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.Locale;
 
 /**
  * 结汇记录表 服务实现类
@@ -39,13 +41,15 @@ import java.math.BigDecimal;
 @Service
 public class ExchangeSettlementServiceImpl implements IExchangeSettlementService {
 
+	public static final String DEFAULT_CURRENCY = "USD";
+
 	@Autowired
 	private BladeRedis bladeRedis;
 	@Autowired
 	private ISymbolsService symbolsService;
 
 	/**
-	 * 结汇 其他币种 > USD
+	 * 结汇 其他币种 > 账户结算币种（默认 USD）
 	 * @param exchangeCurrency
 	 * @param exchangeMoney
 	 * @param settlementCurrency
@@ -54,29 +58,32 @@ public class ExchangeSettlementServiceImpl implements IExchangeSettlementService
 	 */
 	@Override
 	public BigDecimal exchangeSettlementUsd(String exchangeCurrency, BigDecimal exchangeMoney, String settlementCurrency, String symbolExchangeRate) {
+		String sourceCurrency = trimCurrency(exchangeCurrency);
+		String targetCurrency = normalizeCurrency(settlementCurrency);
+		if (sourceCurrency != null && sourceCurrency.equalsIgnoreCase(targetCurrency)) {
+			return exchangeMoney;
+		}
 		// 结汇
-		BigDecimal exchangeRate = null;
-		if (symbolExchangeRate == null) {
-			SymbolsEntity symbol = getSymbol(exchangeCurrency, settlementCurrency);
-			exchangeCurrency = symbol.getSymbol().substring(0, 3);
-			settlementCurrency = symbol.getSymbol().substring(3, 6);
-			exchangeRate = getExchangeRate(symbol.getSymbol());
+		BigDecimal exchangeRate;
+		String symbolExchange;
+		if (symbolExchangeRate == null || symbolExchangeRate.trim().isEmpty()) {
+			SymbolsEntity symbol = getSymbol(sourceCurrency != null ? sourceCurrency : DEFAULT_CURRENCY, targetCurrency);
+			symbolExchange = symbol.getSymbol();
+			exchangeRate = getExchangeRate(symbolExchange);
 			Assert.notNull(exchangeRate, I18nUtil.language("validate.not_null", "exchangeRate"));
 		} else {
 			String[] split = symbolExchangeRate.split(",");
-			String symbolExchange = split[0];
-			exchangeRate = new BigDecimal(split[1]);
-			exchangeCurrency = symbolExchange.substring(0, 3);
-			settlementCurrency = symbolExchange.substring(3, 6);
+			Assert.isTrue(split.length >= 2, I18nUtil.language("validate.not_null", "exchangeRate"));
+			symbolExchange = split[0].trim();
+			exchangeRate = new BigDecimal(split[1].trim());
 			Assert.notNull(exchangeRate, I18nUtil.language("validate.not_null", "exchangeRate"));
 		}
-		// TODO 账户货币默认USD
-		BigDecimal settlementMoney = settlementMoney(exchangeMoney, exchangeRate, settlementCurrency.equalsIgnoreCase("USD"));
-		return settlementMoney;
+		boolean isMultiply = isDirectQuoteForTarget(symbolExchange, sourceCurrency, targetCurrency);
+		return settlementMoney(exchangeMoney, exchangeRate, isMultiply);
 	}
 
 	/**
-	 * 结汇 USD > 其他币种
+	 * 结汇 账户结算币种（默认 USD） > 其他币种
 	 * @param exchangeCurrency
 	 * @param exchangeMoney
 	 * @param settlementCurrency
@@ -84,25 +91,65 @@ public class ExchangeSettlementServiceImpl implements IExchangeSettlementService
 	 */
 	@Override
 	public BigDecimal usdExchangeSettlement(String exchangeCurrency, BigDecimal exchangeMoney, String settlementCurrency, String symbolExchangeRate) {
+		String sourceCurrency = normalizeCurrency(exchangeCurrency);
+		String targetCurrency = trimCurrency(settlementCurrency);
+		if (targetCurrency != null && sourceCurrency.equalsIgnoreCase(targetCurrency)) {
+			return exchangeMoney;
+		}
 		// 结汇
-		BigDecimal exchangeRate = null;
-		if (symbolExchangeRate == null) {
-			SymbolsEntity symbol = getSymbol(exchangeCurrency, settlementCurrency);
-			exchangeCurrency = symbol.getSymbol().substring(0, 3);
-			settlementCurrency = symbol.getSymbol().substring(3, 6);
-			exchangeRate = getExchangeRate(symbol.getSymbol());
+		BigDecimal exchangeRate;
+		String symbolExchange;
+		if (symbolExchangeRate == null || symbolExchangeRate.trim().isEmpty()) {
+			SymbolsEntity symbol = getSymbol(sourceCurrency, targetCurrency != null ? targetCurrency : DEFAULT_CURRENCY);
+			symbolExchange = symbol.getSymbol();
+			exchangeRate = getExchangeRate(symbolExchange);
 			Assert.notNull(exchangeRate, I18nUtil.language("validate.not_null", "exchangeRate"));
 		} else {
 			String[] split = symbolExchangeRate.split(",");
-			String symbolExchange = split[0];
-			exchangeRate = new BigDecimal(split[1]);
-			exchangeCurrency = symbolExchange.substring(0, 3);
-			settlementCurrency = symbolExchange.substring(3, 6);
+			Assert.isTrue(split.length >= 2, I18nUtil.language("validate.not_null", "exchangeRate"));
+			symbolExchange = split[0].trim();
+			exchangeRate = new BigDecimal(split[1].trim());
 			Assert.notNull(exchangeRate, I18nUtil.language("validate.not_null", "exchangeRate"));
 		}
-		// TODO 账户货币默认USD
-		BigDecimal settlementMoney = settlementMoney(exchangeMoney, exchangeRate, exchangeCurrency.equalsIgnoreCase("USD"));
-		return settlementMoney;
+		boolean isMultiply = isDirectQuoteForSource(symbolExchange, sourceCurrency, targetCurrency);
+		return settlementMoney(exchangeMoney, exchangeRate, isMultiply);
+	}
+
+	private static String normalizeCurrency(String currency) {
+		String trimmed = trimCurrency(currency);
+		return trimmed != null ? trimmed : DEFAULT_CURRENCY;
+	}
+
+	private static String trimCurrency(String currency) {
+		if (currency == null) {
+			return null;
+		}
+		String trimmed = currency.trim();
+		return trimmed.isEmpty() ? null : trimmed.toUpperCase(Locale.ROOT);
+	}
+
+	private static boolean isDirectQuoteForTarget(String symbolExchange, String sourceCurrency, String targetCurrency) {
+		if (sourceCurrency != null) {
+			if (symbolExchange.equalsIgnoreCase(sourceCurrency + targetCurrency)) {
+				return true;
+			}
+			if (symbolExchange.equalsIgnoreCase(targetCurrency + sourceCurrency)) {
+				return false;
+			}
+		}
+		return symbolExchange.length() >= 6 && symbolExchange.substring(3, 6).equalsIgnoreCase(targetCurrency);
+	}
+
+	private static boolean isDirectQuoteForSource(String symbolExchange, String sourceCurrency, String targetCurrency) {
+		if (targetCurrency != null) {
+			if (symbolExchange.equalsIgnoreCase(sourceCurrency + targetCurrency)) {
+				return true;
+			}
+			if (symbolExchange.equalsIgnoreCase(targetCurrency + sourceCurrency)) {
+				return false;
+			}
+		}
+		return symbolExchange.length() >= 3 && symbolExchange.substring(0, 3).equalsIgnoreCase(sourceCurrency);
 	}
 
 	/**
@@ -142,12 +189,13 @@ public class ExchangeSettlementServiceImpl implements IExchangeSettlementService
 	 * @return
 	 */
 	private BigDecimal settlementMoney(BigDecimal exchangeMoney, BigDecimal exchangeRate, Boolean isMultiply) {
-		// 计算结汇金额, 【USD > 其他币种】 品种USD在后，用除法, 品种USD在前，用乘法。 【其他币种 > USD】 品种USD在前，用除法, 品种USD在后，用乘法
+		Assert.isTrue(exchangeRate != null && exchangeRate.compareTo(BigDecimal.ZERO) > 0, I18nUtil.language("validate.not_null", "exchangeRate"));
+		// 计算结汇金额: 基准货币 -> 报价货币用乘法，报价货币 -> 基准货币用除法
 		BigDecimal settlementMoney = BigDecimal.ZERO;
 		if (isMultiply) {
 			settlementMoney = exchangeMoney.multiply(exchangeRate);
 		} else {
-			settlementMoney = exchangeMoney.divide(exchangeRate, 8, BigDecimal.ROUND_DOWN);
+			settlementMoney = exchangeMoney.divide(exchangeRate, 8, RoundingMode.DOWN);
 		}
 
 		return settlementMoney;

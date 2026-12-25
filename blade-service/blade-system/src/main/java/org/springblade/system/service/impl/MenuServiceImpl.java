@@ -89,7 +89,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
 		List<Menu> allMenus = baseMapper.allMenu();
 		List<Menu> roleMenus;
 		// 超级管理员并且不是顶部菜单请求则返回全部菜单
-		// TODO 注释 20240604
+		// NOTE: 20240604 超级管理员也按角色权限菜单过滤
 //		if (AuthUtil.isAdministrator() && Func.isEmpty(topMenuId)) {
 //			roleMenus = allMenus;
 //		}

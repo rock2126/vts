@@ -31,6 +31,7 @@ import org.trade.core.vo.HolidayVO;
 import org.trade.core.vo.SymbolHolidayVO;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.*;
 
 /**
@@ -43,6 +44,8 @@ import java.util.*;
 @Service
 public class HolidayServiceImpl extends ServiceImpl<HolidayMapper, HolidayEntity> implements IHolidayService {
 
+	private static final ZoneId HOLIDAY_ZONE = ZoneId.of("GMT+8");
+
 	@Autowired
 	private BladeRedis bladeRedis;
 
@@ -53,28 +56,39 @@ public class HolidayServiceImpl extends ServiceImpl<HolidayMapper, HolidayEntity
 
 	@Override
 	public Boolean symbolIsHoliday(String symbol) {
-		return symbolIsHoliday(symbol, LocalDateTime.now());
+		return symbolIsHoliday(symbol, LocalDateTime.now(HOLIDAY_ZONE));
 	}
 
 	@Override
 	public Boolean symbolIsHoliday(String symbol, LocalDateTime dateTime) {
-		// 假期（查询假期缓存信息，判断是否在假期内）
+		// 假期（查询假期缓存信息，判断是否在假期内；HolidayEntity 时间统一按 GMT+8 配置）
 		Boolean holidayValidate = true;
-		LocalDateTime nowTime = dateTime;
-		if (nowTime == null ) nowTime = LocalDateTime.now();
+		LocalDateTime nowTime = dateTime != null ? dateTime : LocalDateTime.now(HOLIDAY_ZONE);
 		Map<Object, Object> holidayMap = bladeRedis.getHashOps().entries(RedisKey.TRADE_SYMBOL_HOLIDAY + ":" + symbol);
 		for (Object holidayId : holidayMap.keySet()) {
-			// 判断假期是否在指定范围 TODO 注意时区问题
 			String holidayStr = (String) holidayMap.get(holidayId);
 			HolidayEntity holiday = JSON.parseObject(holidayStr, HolidayEntity.class);
+			if (holiday == null || holiday.getStartTime() == null || holiday.getEndTime() == null) {
+				continue;
+			}
 			LocalDateTime startTime = holiday.getStartTime();
 			LocalDateTime endTime = holiday.getEndTime();
-			if (holiday.getRepeatYear()) {
+			if (Boolean.TRUE.equals(holiday.getRepeatYear())) {
 				startTime = startTime.withYear(nowTime.getYear());
 				endTime = endTime.withYear(nowTime.getYear());
+				if (endTime.isBefore(startTime)) {
+					if (!nowTime.isBefore(startTime)) {
+						endTime = endTime.plusYears(1);
+					} else {
+						startTime = startTime.minusYears(1);
+					}
+				}
 			}
-			boolean isWithinRange = nowTime.isAfter(startTime) && nowTime.isBefore(endTime); // 判断当前时间是否在时间段内
-			holidayValidate = !isWithinRange;
+			boolean isWithinRange = !nowTime.isBefore(startTime) && nowTime.isBefore(endTime); // 判断当前时间是否在假期区间 [startTime, endTime)
+			if (isWithinRange) {
+				holidayValidate = false;
+				break;
+			}
 		}
 		// 判断时间是否是假期
 		return holidayValidate;

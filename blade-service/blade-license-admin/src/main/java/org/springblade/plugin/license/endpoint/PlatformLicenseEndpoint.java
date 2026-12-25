@@ -217,7 +217,7 @@ public class PlatformLicenseEndpoint extends BladeController {
 	 * @param auditComment
 	 * @return
 	 */
-//	@ApiLog(value = "License平台授权管理-审核") // TODO 加上 @ApiLog 报错 java.io.IOException: UT010029: Stream is closed
+	@ApiLog(value = "License平台授权管理-审核")
 	@PostMapping("/audit")
 	@ApiOperationSupport(order = 11)
 	@Operation(summary = "审核", description = "传入审核状态和审核意见")
@@ -250,7 +250,7 @@ public class PlatformLicenseEndpoint extends BladeController {
 			log.error("License管理，远程授权，校验失败，重复请求！");
 			return R.fail("授权校验失败！");
 		}
-		bladeRedis.setEx(nonceCacheKey, 1, Duration.ofMillis(2));
+		bladeRedis.setEx(nonceCacheKey, 1, Duration.ofMinutes(2));
 
 		// 校验timestamp，防止过期访问,5分钟有效
 		Long currentTime = System.currentTimeMillis();

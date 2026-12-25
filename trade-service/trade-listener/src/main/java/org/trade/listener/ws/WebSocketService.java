@@ -4,8 +4,9 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import lombok.extern.slf4j.Slf4j;
-import org.aspectj.weaver.ast.Or;
 import org.jetbrains.annotations.NotNull;
+import org.springblade.common.constant.RedisKey;
+import org.springblade.core.redis.cache.BladeRedis;
 import org.springblade.core.tool.utils.DateUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -17,6 +18,7 @@ import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.client.WebSocketConnectionManager;
 import org.springframework.web.socket.client.standard.StandardWebSocketClient;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
+import org.trade.listener.job.SubscribeMarketCron;
 import org.trade.listener.service.IOrderLimitListener;
 import org.trade.listener.service.IOrderMarginListener;
 import org.trade.listener.service.impl.OrderMarginListenerImpl;
@@ -32,6 +34,8 @@ import java.util.concurrent.ConcurrentHashMap;
 @Service
 public class WebSocketService extends TextWebSocketHandler {
 
+	@Autowired(required = false)
+	private BladeRedis bladeRedis;
 	@Autowired
 	private WebSocketConfig webSocketConfig;
 	@Autowired
@@ -39,10 +43,15 @@ public class WebSocketService extends TextWebSocketHandler {
 	@Autowired
 	private IOrderMarginListener orderMarginListener;
 
+	private static final long QUOTE_STALE_MS = 60_000L;
+	private static final long RESUBSCRIBE_COOLDOWN_MS = 60_000L;
+
 	private WebSocketSession session;
 	public static Long syncTime = 0L;
 	public static ConcurrentHashMap<String, BigDecimal> historyBuyMap = new ConcurrentHashMap<>();
 	public static ConcurrentHashMap<String, BigDecimal> historySellMap = new ConcurrentHashMap<>();
+	public static ConcurrentHashMap<String, Long> topicLastQuoteTimeMap = new ConcurrentHashMap<>();
+	private static final ConcurrentHashMap<String, Long> topicResubscribeTimeMap = new ConcurrentHashMap<>();
 
 	/**
 	 * 连接 websocket
@@ -90,6 +99,14 @@ public class WebSocketService extends TextWebSocketHandler {
 
 				log.info("发送订阅：{}", JSON.toJSONString(messageJson));
 				session.sendMessage(new TextMessage(JSON.toJSONString(messageJson)));
+				if (Boolean.TRUE.equals(cancel)) {
+					topicLastQuoteTimeMap.remove(topic);
+					topicResubscribeTimeMap.remove(topic);
+				} else {
+					long now = System.currentTimeMillis();
+					topicLastQuoteTimeMap.putIfAbsent(topic, now);
+					topicResubscribeTimeMap.put(topic, now);
+				}
 			} catch (IOException e) {
 				log.error("异常 IOException: ", e);
 			}
@@ -110,7 +127,7 @@ public class WebSocketService extends TextWebSocketHandler {
 				JSONObject bodyJson = new JSONObject();
 				messageJson.put("body", bodyJson);
 
-				// TODO 有订单交易品种，但是没有行情，需要重新订阅（除去交易品种没有行情）
+				resubscribeStaleTopicsIfMarketActive(System.currentTimeMillis());
 				log.info("行情更新时间：{}, 发送心跳连接!", DateUtil.format(new Date(WebSocketService.syncTime), "yyyy-MM-dd HH:mm:ss"));
 				WebSocketMessage message = new TextMessage(JSON.toJSONString(messageJson));
 				session.sendMessage(message);
@@ -200,11 +217,13 @@ public class WebSocketService extends TextWebSocketHandler {
 							// 判断是深度成交还是一口价成交，并返回组装的数据
 							Boolean isDepth = headerJson.getString("msgId").equals("depth");
 
-							// TODO JSON解析
+							// JSON解析
 							JSONObject priceInfo = analysis(payloadJson, isDepth);
 							if (priceInfo.containsKey("symbol") && priceInfo.containsKey("accountGroupId")) {
 								String symbol = priceInfo.getString("symbol");
 								String accountGroupId = priceInfo.getString("accountGroupId");
+								String topicKey = (Boolean.TRUE.equals(isDepth) ? "/000000/depth/" : "/000000/symbol/") + symbol + "/" + accountGroupId;
+								topicLastQuoteTimeMap.put(topicKey, System.currentTimeMillis());
 								BigDecimal historyBuy = historyBuyMap.get(symbol + "-" + accountGroupId + "-buy");
 								BigDecimal historySell = historySellMap.get(symbol + "-" + accountGroupId + "-sell");
 
@@ -214,14 +233,15 @@ public class WebSocketService extends TextWebSocketHandler {
 								if (isDepth && priceInfo.containsKey("bids") && priceInfo.containsKey("asks")) {
 									JSONArray bidsData = priceInfo.getJSONArray("bids");
 									JSONArray asksData = priceInfo.getJSONArray("asks");
-									// TODO深度第一口价
-									priceJson = new JSONObject();
-									priceJson.put("buy", bidsData);
-									priceJson.put("sell", asksData);
-									priceJson.put("id", null);
+									if (bidsData != null && !bidsData.isEmpty() && asksData != null && !asksData.isEmpty()) {
+										priceJson = new JSONObject();
+										priceJson.put("buy", bidsData);
+										priceJson.put("sell", asksData);
+										priceJson.put("id", null);
 
-									buyPrice = bidsData.getJSONObject(0).getBigDecimal("price");
-									sellPrice = asksData.getJSONObject(0).getBigDecimal("price");
+										buyPrice = bidsData.getJSONObject(0).getBigDecimal("price");
+										sellPrice = asksData.getJSONObject(0).getBigDecimal("price");
+									}
 								} else if (priceInfo.containsKey("priceData")) {
 									JSONObject priceData = priceInfo.getJSONObject("priceData");
 									priceJson = new JSONObject();
@@ -249,8 +269,12 @@ public class WebSocketService extends TextWebSocketHandler {
 											OrderMarginListenerImpl.orderProfitThreadPool.getActiveCount(), OrderMarginListenerImpl.orderProfitThreadPool.getPoolSize(), OrderMarginListenerImpl.orderProfitThreadPool.getLargestPoolSize(),
 											OrderMarginListenerImpl.orderProfitThreadPool.getQueue().size());
 								}
-								historyBuyMap.put(symbol + "-" + accountGroupId + "-buy", buyPrice);
-								historySellMap.put(symbol + "-" + accountGroupId + "-sell", sellPrice);
+								if (buyPrice != null) {
+									historyBuyMap.put(symbol + "-" + accountGroupId + "-buy", buyPrice);
+								}
+								if (sellPrice != null) {
+									historySellMap.put(symbol + "-" + accountGroupId + "-sell", sellPrice);
+								}
 							}
 						}
 					}
@@ -325,6 +349,66 @@ public class WebSocketService extends TextWebSocketHandler {
 		}
 
 		return priceInfo;
+	}
+
+	/**
+	 * 检查已订阅但长时间未收到推送的品种，若行情缓存表明该品种当前有活跃行情，则自动补发订阅
+	 */
+	void resubscribeStaleTopicsIfMarketActive(long nowMs) {
+		if (bladeRedis == null || SubscribeMarketCron.symbolOldSet.isEmpty()) {
+			return;
+		}
+		for (String topic : SubscribeMarketCron.symbolOldSet) {
+			if (topic == null) {
+				continue;
+			}
+			long lastQuote = topicLastQuoteTimeMap.getOrDefault(topic, 0L);
+			if (nowMs - lastQuote < QUOTE_STALE_MS) {
+				continue;
+			}
+			long lastResub = topicResubscribeTimeMap.getOrDefault(topic, 0L);
+			if (nowMs - lastResub < RESUBSCRIBE_COOLDOWN_MS) {
+				continue;
+			}
+			if (hasActiveMarketQuote(topic, nowMs)) {
+				log.warn("订阅主题 {} 超过 {}ms 未收到行情推送且 Redis 存在活跃行情，自动重新订阅", topic, QUOTE_STALE_MS);
+				sendSubscribe(topic, false);
+			}
+		}
+	}
+
+	private boolean hasActiveMarketQuote(String topic, long nowMs) {
+		String[] parts = topic.split("/");
+		// 期望格式: /000000/{symbol|depth}/{symbol}/{accountGroupId}
+		if (parts.length < 5) {
+			return false;
+		}
+		String channel = parts[2];
+		String fieldKey = parts[3] + "-" + parts[4];
+		String redisHashKey = "depth".equals(channel) ? RedisKey.MARKET_SPREAD_DEPTH : RedisKey.MARKET_SPREAD_PRICE;
+		try {
+			Object cached = bladeRedis.getHashOps().get(redisHashKey, fieldKey);
+			if (cached == null) {
+				return false;
+			}
+			String raw = cached.toString();
+			if (!JSONObject.isValidObject(raw)) {
+				return true;
+			}
+			JSONObject json = JSONObject.parseObject(raw);
+			Long ts = json.getLong("ts");
+			if (ts == null && json.containsKey("priceData")) {
+				JSONObject pd = json.getJSONObject("priceData");
+				if (pd != null) {
+					ts = pd.getLong("ts");
+				}
+			}
+			// 若能解析出时间戳，仅在行情 5 分钟内活跃时补订阅，排除休市/停更品种
+			return ts == null || (nowMs - ts) <= 300_000L;
+		} catch (Exception e) {
+			log.debug("检查主题 {} 活跃行情失败: {}", topic, e.getMessage());
+			return false;
+		}
 	}
 
 }

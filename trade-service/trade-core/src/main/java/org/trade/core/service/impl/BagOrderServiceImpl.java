@@ -331,7 +331,9 @@ public class BagOrderServiceImpl extends ServiceImpl<BagOrderMapper, BagOrderEnt
 	@RedisLock(value = RedisLockConstant.LOCK_CORE_TRADE_ACCOUNT, type = LockType.FAIR, param = "#tradeAccountId")
 	public void updateRedisBagOrder(Long bagOrderId, Long tradeAccountId) {
 		BagOrderEntity bagOrder = super.getById(bagOrderId);
-		if (bagOrder != null) redisService.updateBagOrder(bagOrder);
+		if (bagOrder != null && bagOrder.getStatus() == BagOrderStatus.BAG) {
+			redisService.updateBagOrder(bagOrder);
+		}
 	}
 
 }

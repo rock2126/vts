@@ -88,7 +88,7 @@ public class UserApiController extends BladeController {
 	@PreAuth("hasPermission('crm:user:setLanguage')")
 	@Operation(summary = "用户-设置语言", description = "传入")
 	public R setLanguage(@Parameter(description = "语言", required = true) @NotNull @RequestParam String language) {
-		// TODO 仅在此处更新语言有效
+		// 注意：仅在此处更新语言有效
 		User user = new User();
 		user.setId(AuthUtil.getUserId());
 		user.setLanguage(language);

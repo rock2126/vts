@@ -144,11 +144,11 @@ public class AccountApiController extends BladeController {
 	@Operation(summary = "交易账户-修改", description = "传入account")
 	public R update(@Valid @RequestBody AccountUpdateVO accountUpdate) {
 		AccountEntity accountVerify = accountService.getById(accountUpdate.getId());
-		Assert.isTrue(commonService.operateClientAuth(accountVerify.getClientId()), I18nUtil.language("validate.no_data_permission"));
 		Assert.notNull(accountVerify, I18nUtil.language("validate.not_null", "account"));
+		Assert.isTrue(commonService.operateClientAuth(accountVerify.getClientId()), I18nUtil.language("validate.no_data_permission"));
 		boolean update = accountService.accountUpdateLock(accountUpdate);
 
-		// 账号状态变更发送消息 TODO 可删除
+		// 账号状态变更发送消息
 		if (accountUpdate.getStatus() != accountVerify.getStatus()) {
 			sendMessageService.msgAccountStatus(accountUpdate.getId(), accountVerify.getClientId(), accountUpdate.getStatus());
 		}

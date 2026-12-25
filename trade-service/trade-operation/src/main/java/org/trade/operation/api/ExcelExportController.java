@@ -30,6 +30,7 @@ import org.trade.operation.enums.RecordsType;
 import org.trade.operation.enums.RetentionDeal;
 import org.trade.operation.enums.RetentionType;
 import org.trade.operation.enums.StatSymbolOrderBy;
+import org.trade.operation.enums.UserTradingOrderByField;
 import org.trade.operation.service.*;
 import org.trade.operation.util.DateUtil;
 import org.trade.operation.vo.*;
@@ -165,13 +166,14 @@ public class ExcelExportController {
 			Assert.isTrue(false,"日期格式化错误。");
 		}
 
-		// 增加排序字段
-		if(orderByField != null && !orderByField.trim().equals("")){
-			String sqlField = OrderByUtil.verifyField(StatUserTradingVO.class,orderByField);
-			Assert.notNull(sqlField, I18nUtil.language("validate.not_null","sqlField"));
+		// 增加排序字段（严格白名单映射）
+		if (StringUtils.isNotBlank(orderByField)) {
+			UserTradingOrderByField allowedField = UserTradingOrderByField.resolve(orderByField);
+			Assert.notNull(allowedField, "Invalid orderByField");
 
-			map.put("orderByField",orderByField);
-			map.put("orderBy", OrderByUtil.OrderBy.parse(orderBy));
+			OrderByUtil.OrderBy parsedOrderBy = OrderByUtil.OrderBy.parse(orderBy);
+			map.put("orderByField", allowedField.getColumnAlias());
+			map.put("orderBy", parsedOrderBy != null ? parsedOrderBy : OrderByUtil.OrderBy.DESC);
 		}
 
 		List<StatUserTradingVO> list = tradingService.findAllUserTrading(map);

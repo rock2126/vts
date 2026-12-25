@@ -8,12 +8,14 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springblade.common.constant.RedisKey;
 import org.trade.core.entity.SymbolConfEntity;
+import org.trade.listener.conf.ListenerLeaderElector;
 import org.trade.listener.service.IRedisService;
 import org.trade.listener.ws.WebSocketService;
 
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 订阅行情
@@ -22,13 +24,15 @@ import java.util.Set;
 @Component
 public class SubscribeMarketCron {
 
-	public static Set<String> symbolOldSet = new HashSet<>();
+	public static Set<String> symbolOldSet = ConcurrentHashMap.newKeySet();
 	@Autowired
 	private BladeRedis bladeRedis;
 	@Autowired
 	private IRedisService redisService;
 	@Autowired
 	private WebSocketService webSocketService;
+	@Autowired(required = false)
+	private ListenerLeaderElector leaderElector;
 
 	/**
 	 * 订阅行情
@@ -36,6 +40,12 @@ public class SubscribeMarketCron {
 	@Scheduled(cron = "0/5 * * * * ? ")	// 从0秒开始，每隔5秒运行一次
 	public void syncMarketOnOff(){
 		try {
+			if (!isLeaderActive()) {
+				if (!symbolOldSet.isEmpty()) {
+					symbolOldSet.clear();
+				}
+				return;
+			}
 			if (webSocketService.isConnected()) {
 				Set<String> symbolNewSet = new HashSet<>();
 				// 获取限价单、止盈止损单、停损单的品种合集
@@ -102,15 +112,19 @@ public class SubscribeMarketCron {
 					}
 				}
 
-				// 赋值新的品种
+				// 赋值新的品种（原地更新线程安全集合，避免替换引用导致并发读丢失）
 				if (subscribeSet.size() > 0 || cancelSet.size() > 0) {
-					symbolOldSet.clear();
-					symbolOldSet = new HashSet<>(symbolNewSet);
+					symbolOldSet.removeAll(cancelSet);
+					symbolOldSet.addAll(subscribeSet);
 				}
 			}
 		} catch (Exception e) {
 			log.error("异常 Exception: ", e);
 		}
+	}
+
+	private boolean isLeaderActive() {
+		return leaderElector == null || leaderElector.tryAcquireOrRenew();
 	}
 
 }

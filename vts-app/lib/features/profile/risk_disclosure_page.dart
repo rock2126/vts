@@ -26,25 +26,22 @@ class _RiskDisclosurePageState extends State<RiskDisclosurePage> {
                       'CFD 属于高风险杠杆产品，可能损失全部保证金。市场快速波动时，止损可能无法按指定价格成交。请确认你已阅读产品说明、费用、投诉流程和适用地区的风险披露。'))),
           const SizedBox(height: 16),
           ..._questions.asMap().entries.map((entry) => Card(
+              child: RadioGroup<int>(
+                  groupValue: _answers[entry.key],
+                  onChanged: (value) {
+                    if (value != null) {
+                      setState(() => _answers[entry.key] = value);
+                    }
+                  },
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                    Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Text(entry.value)),
-                    RadioListTile<int>(
-                        value: 1,
-                        groupValue: _answers[entry.key],
-                        onChanged: (value) =>
-                            setState(() => _answers[entry.key] = value!),
-                        title: const Text('是')),
-                    RadioListTile<int>(
-                        value: 0,
-                        groupValue: _answers[entry.key],
-                        onChanged: (value) =>
-                            setState(() => _answers[entry.key] = value!),
-                        title: const Text('否'))
-                  ]))),
+                        Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Text(entry.value)),
+                        const RadioListTile<int>(value: 1, title: Text('是')),
+                        const RadioListTile<int>(value: 0, title: Text('否')),
+                      ])))),
           const SizedBox(height: 16),
           FilledButton(
               onPressed: _answers.length == _questions.length &&

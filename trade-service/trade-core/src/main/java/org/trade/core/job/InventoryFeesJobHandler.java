@@ -5,6 +5,8 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.xxl.job.core.biz.model.ReturnT;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
+import org.springblade.core.redis.lock.LockType;
+import org.springblade.core.redis.lock.RedisLock;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.trade.core.entity.BagOrderEntity;
@@ -20,6 +22,8 @@ import java.util.List;
 @Component
 public class InventoryFeesJobHandler {
 
+	public static final String LOCK_KEY = "lock:core:job:inventory-fees";
+
 	@Autowired
 	private IBagOrderService bagOrderService;
 
@@ -27,6 +31,7 @@ public class InventoryFeesJobHandler {
 	 * 定时计算库存费 [每天凌晨1点]
 	 */
 	@XxlJob("computeInventoryFees")
+	@RedisLock(value = LOCK_KEY, waitTime = 0, leaseTime = -1, type = LockType.REENTRANT)
 	public ReturnT<String> computeInventoryFees(String param) throws Exception {
 		// 查询所有持仓中订单
 		QueryWrapper<BagOrderEntity> qwBagOrder = new QueryWrapper<>();

@@ -2,6 +2,16 @@
   // Java 配置
   "java.configuration.updateBuildConfiguration": "automatic",
   "java.import.maven.enabled": true,
+  "java.import.gradle.enabled": false,
+  "java.import.exclusions": [
+    "**/node_modules/**",
+    "**/.metadata/**",
+    "**/archetype-resources/**",
+    "**/META-INF/maven/**",
+    "**/vts-app/**"
+  ],
+  "gradle.autoDetect": "off",
+  "gradle.nestedProjects": false,
   "java.compile.nullAnalysis.mode": "disabled",
   "java.settings.url": "/Users/a1/vts/.vscode/java-compiler.prefs",
   "typescript.tsdk": "${workspaceFolder}/vts-client/node_modules/typescript/lib",

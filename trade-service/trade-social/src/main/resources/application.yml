@@ -2,6 +2,10 @@
 server:
   port: 6006
 
+vts:
+  follow:
+    enabled: ${VTS_FOLLOW_ENABLED:false}
+
 spring:
   jackson:
     date-format: yyyy-MM-dd HH:mm:ss

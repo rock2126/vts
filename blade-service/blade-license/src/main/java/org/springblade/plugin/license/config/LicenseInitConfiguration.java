@@ -6,6 +6,7 @@ import org.springblade.core.tool.utils.Func;
 import org.springblade.plugin.license.entity.CurrentAuthInfo;
 import org.springblade.plugin.license.service.ICurrentAuthInfoService;
 import org.springblade.plugin.license.util.LicenseManage;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Configuration;
@@ -24,9 +25,16 @@ public class LicenseInitConfiguration implements ApplicationRunner {
 	@Resource
 	private ICurrentAuthInfoService currentAuthInfoService;
 
+	@Value("${vts.license.enabled:false}")
+	private boolean licenseEnabled;
+
 	// 在程序启动完成之后执行
 	@Override
 	public void run(ApplicationArguments args) throws Exception {
+		if (!licenseEnabled) {
+			log.info("License startup verification is disabled (vts.license.enabled=false).");
+			return;
+		}
 		List<CurrentAuthInfo> list = currentAuthInfoService.list(Wrappers.<CurrentAuthInfo>lambdaQuery().eq(CurrentAuthInfo::getStatus, 1));
 
 		// 未配置License信息。请用超管用户（管理租户）登录管理后台更新授权。

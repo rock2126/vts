@@ -43,7 +43,9 @@ public class CreateOrderQueueHandler {
 			OrderCreateVO orderCreate = JSON.parseObject(messageParams, OrderCreateVO.class);
 			try {
 				OrdersEntity order = orderCreate.getType() == OrderType.MARKET_ORDER ? ordersService.marketOrderLock(orderCreate) : ordersService.limitOrderLock(orderCreate);
-				// TODO 通知创建订单成功
+				if (order != null) {
+					log.info("创建订单队列执行成功，orderId={}, tradeAccountId={}, symbol={}", order.getId(), order.getTradeAccountId(), order.getSymbol());
+				}
 			} catch (Exception e) {
 				// 抛出异常打印创建失败；
 				log.error("创建订单队列异常 Exception: ", e);

@@ -32,8 +32,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.annotation.Resource;
+import java.math.BigDecimal;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -63,8 +65,14 @@ public class PlatformLicenseServiceImpl extends BaseServiceImpl<PlatformLicenseM
 	/**
 	 * 远程检查开启后URL
 	 */
-	@Value("${blade.plugin.license.admin.remote-check-url}")
+	@Value("${blade.plugin.license.admin.remote-check-url:}")
 	public String remoteCheckUrl;
+
+	/**
+	 * License 授权校验与交易额上报开关（默认关闭）
+	 */
+	@Value("${vts.license.enabled:false}")
+	public boolean licenseEnabled;
 
 	@Override
 	public IPage<PlatformLicenseVO> selectLicensePage(IPage<PlatformLicenseVO> page, PlatformLicenseVO license) {
@@ -134,9 +142,13 @@ public class PlatformLicenseServiceImpl extends BaseServiceImpl<PlatformLicenseM
 		license.setLicenseParams(null);
 
 		BladeUser user = AuthUtil.getUser();
-		bladeLogger.info("license", String.format("用户[%s-%s]操作[%s]资源授权[LicenseId:%s-%s]，审核意见[{}]",
-				user.getUserId(), user.getUserName(), AuditStatusType.get(auditStatus).getName(),
-				license.getLicenseId(), license.getProjectName(), auditComment));
+		String userId = user != null && user.getUserId() != null ? String.valueOf(user.getUserId()) : "system";
+		String userName = user != null && user.getUserName() != null ? user.getUserName() : "system";
+		AuditStatusType statusType = AuditStatusType.get(auditStatus);
+		String statusName = statusType != null ? statusType.getName() : String.valueOf(auditStatus);
+		bladeLogger.info("license", String.format("用户[%s-%s]操作[%s]资源授权[LicenseId:%s-%s]，审核意见[%s]",
+				userId, userName, statusName,
+				license.getLicenseId(), license.getProjectName(), Func.toStr(auditComment, "")));
 		return updateById(license);
 	}
 
@@ -214,7 +226,7 @@ public class PlatformLicenseServiceImpl extends BaseServiceImpl<PlatformLicenseM
 
 		// 密钥对处理
 		Map<String, String> keyInfo = null;
-		// TODO 首次构建生成公钥私钥
+		// 首次构建生成公钥私钥
 		if (license.getPrivateKey() == null || license.getPublicKey() == null) {
 			if (license.getSecretType() == SecretType.SM2.getType()) {
 				keyInfo = SM2Utils.genKeyPair0();
@@ -285,9 +297,14 @@ public class PlatformLicenseServiceImpl extends BaseServiceImpl<PlatformLicenseM
 		PlatformLicense license = this.getOne(Wrappers.<PlatformLicense>lambdaQuery().eq(PlatformLicense::getLicenseId, licenseId)
 				.eq(PlatformLicense::getAuditStatus, AuditStatusType.PASS.getStatus())
 				.eq(PlatformLicense::getIsDeleted, BladeConstant.DB_NOT_DELETED));
+		if (license == null || Func.isEmpty(license.getPrivateKey())) {
+			log.warn("License，远程授权，授权校验失败，未找到有效授权[licenseId={}]", licenseId);
+			throw new ServiceException("授权校验失败！");
+		}
 
 		// 根据私钥，解密对称秘钥
-		String symmetryKey = license.getSecretType() == SecretType.SM2.getType() ?
+		boolean isSm2 = license.getSecretType() != null && license.getSecretType() == SecretType.SM2.getType();
+		String symmetryKey = isSm2 ?
 				SM2Utils.decrypt(license.getPrivateKey(), encryptSymmetryKey) : RSAUtil.decrypt(license.getPrivateKey(), encryptSymmetryKey);
 		if (Func.isEmpty(symmetryKey)) {
 			log.warn("License，远程授权，授权校验失败，非对称数据解密失败！");
@@ -301,28 +318,136 @@ public class PlatformLicenseServiceImpl extends BaseServiceImpl<PlatformLicenseM
 		}
 
 		// 根据对称密文解密License信息
-		String licStr = license.getSecretType() == SecretType.SM2.getType()
+		String licStr = isSm2
 				? SM4Utils.decryptFormBase64ToString(symmetryKey, symmetryKey, encryptLic) : AesUtil.decryptFormBase64ToString(encryptLic, symmetryKey);
-		Map<String, String> licMap = JsonUtil.readMap(Func.toStr(licStr, "{}"), String.class, String.class);
-		if (Func.isEmpty(licMap) || licMap.size() == 0) {
+		Map<String, Object> licMap = JsonUtil.readMap(Func.toStr(licStr, "{}"), String.class, Object.class);
+		if (Func.isEmpty(licMap) || licMap.isEmpty()) {
 			log.warn("License，远程授权，授权校验失败，License密文解密失败");
 			throw new ServiceException("授权校验失败！");
 		}
-
-//		// TODO 解密License信息在licMap中获取交易量信息
-//		log.info("交易额：{}", licMap.get("tradeAmount"));
 
 		if (!"2".equals(license.getRemoteCheckEnable())) {
 			log.warn("License，远程授权，授权校验失败，不支持远程授权");
 			throw new ServiceException("授权校验失败！");
 		}
-		// 验证license参数内容，机器码、宽限天数、业务参数之类
 
+		if (!licenseEnabled) {
+			log.debug("License开关已关闭 (vts.license.enabled=false)，跳过远程交易额记录与授权参数强校验[licenseId={}]", licenseId);
+			return encryptRemoteCheckResult(isSm2, symmetryKey, true);
+		}
 
-		if (license.getSecretType() == SecretType.SM2.getType()) {
-			return SM4Utils.encryptToBase64(symmetryKey, symmetryKey, String.valueOf(true));
-		} else {
-			return AesUtil.encryptToBase64(String.valueOf(true), symmetryKey);
+		// 验证有效期与宽限天数
+		if (license.getValidateDate() != null) {
+			int gracePeriod = license.getGracePeriod() == null ? 0 : license.getGracePeriod();
+			if (DateUtil.plusDays(license.getValidateDate(), gracePeriod).getTime() < System.currentTimeMillis()) {
+				log.warn("License，远程授权，授权已过期[licenseId={}]", licenseId);
+				return encryptRemoteCheckResult(isSm2, symmetryKey, false);
+			}
+		}
+
+		// 验证机器码
+		if (Func.isNotEmpty(license.getMachineSn())) {
+			String clientMachineSn = Func.toStr(licMap.get("machineSn"), "");
+			List<String> allowedSns = Func.toStrList(license.getMachineSn());
+			boolean snMatched = Func.isNotEmpty(clientMachineSn)
+					&& Func.toStrList(clientMachineSn).stream().anyMatch(allowedSns::contains);
+			if (!snMatched) {
+				log.warn("License，远程授权，机器码缺失或不匹配[licenseId={}]", licenseId);
+				return encryptRemoteCheckResult(isSm2, symmetryKey, false);
+			}
+		}
+
+		// 解密 License 信息后从 licMap 中获取并记录交易量信息
+		BigDecimal reportedTradeAmount = parseTradeAmount(licMap.get("tradeAmount"), licenseId);
+		int reportedTradeCount = parseTradeCount(licMap.get("tradeCount"), licenseId);
+		if (reportedTradeAmount != null) {
+			log.info("License，远程授权，licenseId={} 上报交易额：{}，交易次数：{}",
+					licenseId, reportedTradeAmount.toPlainString(), reportedTradeCount);
+			if (platformTradeAmountService != null) {
+				Date now = new Date();
+				PlatformTradeAmountEntity record = new PlatformTradeAmountEntity();
+				record.setLicenseId(licenseId);
+				record.setTradeAmount(reportedTradeAmount);
+				record.setTradeCount(reportedTradeCount);
+				record.setStartTime(now);
+				record.setEndTime(now);
+				record.setCreateTime(now);
+				record.setSign(DigestUtil.sha256Hex(
+						licenseId + "," + reportedTradeAmount.toPlainString() + "," + reportedTradeCount + "," + timestamp + "," + nonce));
+				platformTradeAmountService.save(record);
+			}
+
+			BigDecimal tradeAmountLimit = extractTradeAmountLimit(license);
+			if (tradeAmountLimit != null && reportedTradeAmount.compareTo(tradeAmountLimit) > 0) {
+				log.warn("License，远程授权，上报交易额超出授权上限[licenseId={}, amount={}, limit={}]",
+						licenseId, reportedTradeAmount.toPlainString(), tradeAmountLimit.toPlainString());
+				return encryptRemoteCheckResult(isSm2, symmetryKey, false);
+			}
+		}
+
+		return encryptRemoteCheckResult(isSm2, symmetryKey, true);
+	}
+
+	private String encryptRemoteCheckResult(boolean isSm2, String symmetryKey, boolean valid) {
+		if (isSm2) {
+			return SM4Utils.encryptToBase64(symmetryKey, symmetryKey, String.valueOf(valid));
+		}
+		return AesUtil.encryptToBase64(String.valueOf(valid), symmetryKey);
+	}
+
+	private BigDecimal parseTradeAmount(Object rawTradeAmount, String licenseId) {
+		if (rawTradeAmount == null || StringUtil.isBlank(String.valueOf(rawTradeAmount))) {
+			return null;
+		}
+		try {
+			BigDecimal amount = new BigDecimal(String.valueOf(rawTradeAmount).trim());
+			if (amount.compareTo(BigDecimal.ZERO) < 0) {
+				log.warn("License，远程授权，交易额不能为负数[licenseId={}]", licenseId);
+				throw new ServiceException("授权校验失败！");
+			}
+			return amount;
+		} catch (NumberFormatException e) {
+			log.warn("License，远程授权，交易额格式非法[licenseId={}]", licenseId);
+			throw new ServiceException("授权校验失败！");
+		}
+	}
+
+	private int parseTradeCount(Object rawTradeCount, String licenseId) {
+		if (rawTradeCount == null || StringUtil.isBlank(String.valueOf(rawTradeCount))) {
+			return 0;
+		}
+		try {
+			int count = Integer.parseInt(String.valueOf(rawTradeCount).trim());
+			if (count < 0) {
+				log.warn("License，远程授权，交易次数不能为负数[licenseId={}]", licenseId);
+				throw new ServiceException("授权校验失败！");
+			}
+			return count;
+		} catch (NumberFormatException e) {
+			log.warn("License，远程授权，交易次数格式非法[licenseId={}]", licenseId);
+			throw new ServiceException("授权校验失败！");
+		}
+	}
+
+	private BigDecimal extractTradeAmountLimit(PlatformLicense license) {
+		if (license.getLicenseParams() == null) {
+			return null;
+		}
+		try {
+			Map<?, ?> params = license.getLicenseParams() instanceof Map<?, ?>
+					? (Map<?, ?>) license.getLicenseParams()
+					: JSON.parseObject(Func.toStr(license.getLicenseParams()), Map.class);
+			if (params == null || params.get("tradeAmountLimit") == null) {
+				return null;
+			}
+			String limitStr = String.valueOf(params.get("tradeAmountLimit")).trim();
+			if (StringUtil.isBlank(limitStr)) {
+				return null;
+			}
+			return new BigDecimal(limitStr);
+		} catch (Exception e) {
+			log.warn("License，远程授权，解析tradeAmountLimit失败[licenseId={}]", license.getLicenseId(), e);
+			return null;
 		}
 	}
 }

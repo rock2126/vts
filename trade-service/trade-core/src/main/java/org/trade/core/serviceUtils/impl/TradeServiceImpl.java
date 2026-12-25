@@ -18,6 +18,7 @@ import org.springblade.system.feign.ISysClient;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -52,7 +53,12 @@ import java.util.*;
 @Service
 public class TradeServiceImpl implements ITradeService {
 
+	private static final String DEFAULT_CURRENCY = "USD";
+
 	private Boolean logInput = false;
+
+	@Value("${vts.follow.enabled:false}")
+	private boolean followEnabled;
 
 	@Autowired
 	private IAccountService accountService;
@@ -265,12 +271,17 @@ public class TradeServiceImpl implements ITradeService {
 		}
 		// 交易额
 		SymbolConfEntity symbolConf = JSON.parseObject(tradeRecordsCreateDTO.getConf(), SymbolConfEntity.class);
+		AccountEntity account = (accountService != null && tradeRecordsCreateDTO.getTradeAccountId() != null)
+			? accountService.getAccount(tradeRecordsCreateDTO.getTradeAccountId()) : null;
+		String accountCurrency = resolveAccountCurrency(account, tradeRecordsCreateDTO.getTradeAccountGroupId());
 		BigDecimal price = startPrice != null ? startPrice : tradePrice;
 		// 总交易额 = 成交价格 * 手数 * 合约大小
 		BigDecimal tradeAmountTotal = price.multiply(tradeRecordsCreateDTO.getOrderVolume()).multiply(new BigDecimal(symbolConf.getContractSize()));
-		// 交易额:tradeAmount 盈利货币 转换汇率 账户货币【美元】 TODO 账户货币默认USD
-		if (!symbolConf.getProfitCurrency().equals("USD") && tradeAmountTotal.compareTo(BigDecimal.ZERO) != 0){
-			tradeAmountTotal = exchangeSettlementService.exchangeSettlementUsd(symbolConf.getProfitCurrency(), tradeAmountTotal, "USD", symbolProfitExchangeRate);
+		// 交易额:tradeAmount 盈利货币 转换汇率 账户结算货币（默认 USD）
+		if (symbolConf.getProfitCurrency() != null
+			&& !symbolConf.getProfitCurrency().equalsIgnoreCase(accountCurrency)
+			&& tradeAmountTotal.compareTo(BigDecimal.ZERO) != 0) {
+			tradeAmountTotal = exchangeSettlementService.exchangeSettlementUsd(symbolConf.getProfitCurrency(), tradeAmountTotal, accountCurrency, symbolProfitExchangeRate);
 		}
 		// 单条成交记录交易额 = （成交手数 / 委托手数）* 总交易额
 		BigDecimal tradeAmount = volume.divide(tradeRecordsCreateDTO.getOrderVolume(), 8, BigDecimal.ROUND_DOWN).multiply(tradeAmountTotal);
@@ -284,7 +295,7 @@ public class TradeServiceImpl implements ITradeService {
 			// 成交手续费 = （成交手数 / 委托手数）* 委托单手续费
 			handlingFees = volume.divide(tradeRecordsCreateDTO.getOrderVolume(), 8, BigDecimal.ROUND_DOWN).multiply(orderHandlingFees);
 		}
-		Long userId = accountService.getAccount(tradeRecordsCreateDTO.getTradeAccountId()).getClientId();
+		Long userId = account != null ? account.getClientId() : null;
 		TradeRecordsEntity tradeRecord = new TradeRecordsEntity(
 			null,
 			tradeRecordsCreateDTO.getTradeAccountId(),
@@ -487,10 +498,13 @@ public class TradeServiceImpl implements ITradeService {
 
 		// 逐仓模式加新订单保证金
 		if (bagOrderCreateDTO.getMarginType() == MarginType.ISOLATED_MARGIN) {
-			BigDecimal orderMargin = marginService.computeOrderBaseMargin(tradeRecord.getTradingVolume(), tradeRecord.getLeverageMultiple(), tradeRecord.getRemark(), tradeRecord.getStartPrice(), symbolMarginExchangeRate);
+			String accountCurrency = resolveAccountCurrency(
+				bagOrder.getTradeAccountId() != null ? bagOrder.getTradeAccountId() : tradeRecord.getTradeAccountId(),
+				bagOrder.getAccountGroupId() != null ? bagOrder.getAccountGroupId() : bagOrderCreateDTO.getAccountGroupId());
+			BigDecimal orderMargin = marginService.computeOrderBaseMargin(tradeRecord.getTradingVolume(), tradeRecord.getLeverageMultiple(), tradeRecord.getRemark(), tradeRecord.getStartPrice(), symbolMarginExchangeRate, accountCurrency);
 			bagOrder.setOrderMargin(bagOrder.getOrderMargin().add(orderMargin));
 			// 基础保证金
-			BigDecimal orderBaseMargin = marginService.computeOrderBaseMargin(bagOrder.getOrderVolume(), bagOrder.getLeverageMultiple(), tradeRecord.getRemark(), bagOrder.getStartPrice(), symbolMarginExchangeRate);
+			BigDecimal orderBaseMargin = marginService.computeOrderBaseMargin(bagOrder.getOrderVolume(), bagOrder.getLeverageMultiple(), tradeRecord.getRemark(), bagOrder.getStartPrice(), symbolMarginExchangeRate, accountCurrency);
 			bagOrder.setOrderBaseMargin(orderBaseMargin);
 		}
 
@@ -537,6 +551,9 @@ public class TradeServiceImpl implements ITradeService {
 
 		// 逐仓模式减新订单保证金
 		if (bagOrderCreateDTO.getMarginType() == MarginType.ISOLATED_MARGIN) {
+			String accountCurrency = resolveAccountCurrency(
+				bagOrder.getTradeAccountId() != null ? bagOrder.getTradeAccountId() : tradeRecord.getTradeAccountId(),
+				bagOrder.getAccountGroupId() != null ? bagOrder.getAccountGroupId() : bagOrderCreateDTO.getAccountGroupId());
 			// 追加保证金后1手的平均保证金
 			BigDecimal oneMargin = bagOrder.getOrderMargin().divide(bagOrder.getOrderVolume(), 8, BigDecimal.ROUND_DOWN);
 			// 订单保证金 = 原订单保证金 -（平仓手数 * 追加保证金后1手的平均保证金）
@@ -544,7 +561,7 @@ public class TradeServiceImpl implements ITradeService {
 			bagOrder.setOrderMargin(subtract);
 			// 基础保证金
 			BigDecimal orderBaseMargin = marginService.computeOrderBaseMargin(bagOrder.getOrderVolume().subtract(tradeRecord.getTradingVolume()),
-				bagOrder.getLeverageMultiple(), tradeRecord.getRemark(), bagOrder.getStartPrice(), symbolMarginExchangeRate);
+				bagOrder.getLeverageMultiple(), tradeRecord.getRemark(), bagOrder.getStartPrice(), symbolMarginExchangeRate, accountCurrency);
 			bagOrder.setOrderBaseMargin(orderBaseMargin);
 		}
 
@@ -631,7 +648,7 @@ public class TradeServiceImpl implements ITradeService {
 	/** -------------------------------------------------------- 处理持仓单 end -------------------------------------------------------- */
 
 	/**
-	 * 获取生成成交记录持仓单 TODO 开仓情况下成交记录为空
+	 * 获取生成成交记录持仓单（注意：开仓情况下成交记录为空）
 	 * @param tradeRecordsCreateDTO
 	 * @return
 	 */
@@ -685,6 +702,16 @@ public class TradeServiceImpl implements ITradeService {
 	 */
 	@Override
 	public BigDecimal profitOrLoss(TradeRecordsEntity tradeRecord, BagOrderEntity bagOrder, BigDecimal price, SymbolConfDTO symbolConf, String symbolProfitExchangeRate) {
+		Long accountId = bagOrder != null && bagOrder.getTradeAccountId() != null
+			? bagOrder.getTradeAccountId()
+			: (tradeRecord != null ? tradeRecord.getTradeAccountId() : null);
+		Long accountGroupId = bagOrder != null ? bagOrder.getAccountGroupId() : null;
+		String accountCurrency = resolveAccountCurrency(accountId, accountGroupId);
+		return profitOrLoss(tradeRecord, bagOrder, price, symbolConf, symbolProfitExchangeRate, accountCurrency);
+	}
+
+	@Override
+	public BigDecimal profitOrLoss(TradeRecordsEntity tradeRecord, BagOrderEntity bagOrder, BigDecimal price, SymbolConfDTO symbolConf, String symbolProfitExchangeRate, String accountCurrency) {
 		BigDecimal profitOrLoss = null;
 		if (bagOrder.getBuySell() == TradeDirection.BUY){
 			// 盈亏 = (平仓卖价格 - 建仓买价格) * 手数 * 合约单位
@@ -696,9 +723,13 @@ public class TradeServiceImpl implements ITradeService {
 			log.warn("===【SELL】盈亏: {} = ({} - {}) * {} * {}", profitOrLoss, bagOrder.getStartPrice(), price, tradeRecord.getTradingVolume(), symbolConf.getContractSize());
 		}
 
-		// profitOrLoss 盈利货币 转换汇率 账户货币【美元】 TODO 账户货币默认USD
-		if (!symbolConf.getProfitCurrency().equals("USD") && profitOrLoss.compareTo(BigDecimal.ZERO) != 0){
-			profitOrLoss = exchangeSettlementService.exchangeSettlementUsd(symbolConf.getProfitCurrency(), profitOrLoss, "USD", symbolProfitExchangeRate);
+		// profitOrLoss 盈利货币 转换汇率 账户结算货币（默认 USD）
+		String settlementCurrency = normalizeCurrency(accountCurrency);
+		if (symbolConf.getProfitCurrency() != null
+			&& !symbolConf.getProfitCurrency().equalsIgnoreCase(settlementCurrency)
+			&& profitOrLoss != null
+			&& profitOrLoss.compareTo(BigDecimal.ZERO) != 0) {
+			profitOrLoss = exchangeSettlementService.exchangeSettlementUsd(symbolConf.getProfitCurrency(), profitOrLoss, settlementCurrency, symbolProfitExchangeRate);
 		}
 		return profitOrLoss;
 	}
@@ -712,12 +743,19 @@ public class TradeServiceImpl implements ITradeService {
 	 */
 	@Override
 	public String exchangeRate(JSONObject exchangeRateJson, String currency, String exchangeRateType) {
+		return exchangeRate(exchangeRateJson, currency, exchangeRateType, DEFAULT_CURRENCY);
+	}
+
+	@Override
+	public String exchangeRate(JSONObject exchangeRateJson, String currency, String exchangeRateType, String accountCurrency) {
+		String settlementCurrency = normalizeCurrency(accountCurrency);
+		String sourceCurrency = hasText(currency) ? currency.trim().toUpperCase(Locale.ROOT) : null;
 		BigDecimal marginExchangeRate = null;
 		String marginExchangeSymbol = null;
 		String symbolMarginExchangeRate = null;
-		if (!currency.equals("USD")){ // TODO 账户货币默认USD
-			SymbolsEntity symbol = symbolsService.getSymbol(currency + "USD");
-			if (symbol == null) symbol = symbolsService.getSymbol("USD" + currency);
+		if (sourceCurrency != null && !sourceCurrency.equalsIgnoreCase(settlementCurrency)) {
+			SymbolsEntity symbol = symbolsService.getSymbol(sourceCurrency + settlementCurrency);
+			if (symbol == null) symbol = symbolsService.getSymbol(settlementCurrency + sourceCurrency);
 			Assert.notNull(symbol, I18nUtil.language("validate.not_null", "symbol"));
 			// 获取汇率产品行情
 			Object priceObj = bladeRedis.getHashOps().get(RedisKey.MARKET_LATEST_PRICE, symbol.getSymbol());
@@ -725,7 +763,7 @@ public class TradeServiceImpl implements ITradeService {
 			JSONObject priceJson = JSON.parseObject(priceObj.toString());
 			JSONObject priceDataObj = priceJson.getJSONObject("priceData");
 			marginExchangeRate = priceDataObj.getBigDecimal("sell");
-			marginExchangeSymbol = symbol.getSymbol();;
+			marginExchangeSymbol = symbol.getSymbol();
 			Assert.notNull(marginExchangeRate, I18nUtil.language("validate.not_null", "exchangeRate"));
 		}
 		if (marginExchangeSymbol != null && marginExchangeRate != null) {
@@ -745,11 +783,19 @@ public class TradeServiceImpl implements ITradeService {
 	 */
 	@Override
 	public BigDecimal tradeAmount(Integer contractSize, BigDecimal sellPrice, BigDecimal totalVolume, String profitCurrency) {
+		return tradeAmount(contractSize, sellPrice, totalVolume, profitCurrency, DEFAULT_CURRENCY);
+	}
+
+	@Override
+	public BigDecimal tradeAmount(Integer contractSize, BigDecimal sellPrice, BigDecimal totalVolume, String profitCurrency, String accountCurrency) {
+		String settlementCurrency = normalizeCurrency(accountCurrency);
 		// 名义价值 = 当前卖价 * 手数 * 合约大小
 		BigDecimal totalNominal = sellPrice.multiply(totalVolume).multiply(new BigDecimal(contractSize));
-		// 名义价值:totalNominal 盈利货币 转换汇率 账户货币【美元】 TODO 账户货币默认USD
-		if (!profitCurrency.equals("USD") && totalNominal.compareTo(BigDecimal.ZERO) != 0){
-			totalNominal = exchangeSettlementService.exchangeSettlementUsd(profitCurrency, totalNominal, "USD", null);
+		// 名义价值:totalNominal 盈利货币 转换汇率 账户结算货币（默认 USD）
+		if (profitCurrency != null
+			&& !profitCurrency.equalsIgnoreCase(settlementCurrency)
+			&& totalNominal.compareTo(BigDecimal.ZERO) != 0) {
+			totalNominal = exchangeSettlementService.exchangeSettlementUsd(profitCurrency, totalNominal, settlementCurrency, null);
 		}
 		return totalNominal;
 	}
@@ -908,14 +954,15 @@ public class TradeServiceImpl implements ITradeService {
 		} else {
 			// 更新基础保证金
 			if (bagOrder.getMarginType() == MarginType.CROSS_MARGIN) {
+				String accountCurrency = resolveAccountCurrency(account, accountGroup);
 				// 基础保证金
 				BigDecimal orderBaseMargin = marginService.computeOrderBaseMargin(bagOrder.getOrderVolume(),
-					bagOrder.getLeverageMultiple(), bagOrder.getConf(), bagOrder.getStartPrice(), symbolMarginExchangeRate);
+					bagOrder.getLeverageMultiple(), bagOrder.getConf(), bagOrder.getStartPrice(), symbolMarginExchangeRate, accountCurrency);
 				bagOrder.setOrderBaseMargin(orderBaseMargin);
 			}
 		}
 
-		// TODO 统一存储 加事务
+		// 统一存储并加事务
 		ITradeService tradeService = SpringUtil.getBean(ITradeService.class);
 		try (var timer = new SlowTradeStep("trade.saveTradeDataTr", order.getSymbol())) {
 			tradeService.saveTradeDataTr(order, bagOrder, tradeRecordsUpdateList, account, moneyRecordsList);
@@ -924,9 +971,14 @@ public class TradeServiceImpl implements ITradeService {
 		// 7、其他操作
 		tradeService.orderFinishUpdate(order, symbolMarginExchangeRate);
 		tradeService.bagOrderFinishUpdate(bagOrder, symbolMarginExchangeRate);
-		// 发送消息队列(跟单-成交记录信息)
-		// TODO 注释跟单FOLLOW
-//		rabbitTemplate.convertAndSend(RabbitMqConstant.FOLLOW_TRADE_RECORDS_QUEUE, JSON.toJSONString(tradeRecordsFollow));
+		// 发送消息队列(跟单-成交记录信息)，受配置开关 vts.follow.enabled 控制（默认关闭）
+		if (followEnabled && rabbitTemplate != null && !tradeRecordsFollow.isEmpty()) {
+			try {
+				rabbitTemplate.convertAndSend(RabbitMqConstant.FOLLOW_TRADE_RECORDS_QUEUE, JSON.toJSONString(tradeRecordsFollow));
+			} catch (Exception e) {
+				log.error("发送跟单成交记录队列失败 orderId={}", order.getId(), e);
+			}
+		}
 
 		return tradeVolume;
 	}
@@ -999,8 +1051,9 @@ public class TradeServiceImpl implements ITradeService {
 				else if (order.getInOut() == TradeType.IN_OUT)
 					order.setTradePrice(tradeRecordCountVO.getTradePrice().add(tradeRecordCountVO.getStartPrice())
 						.divide(new BigDecimal(2), 8, BigDecimal.ROUND_DOWN));
+				String accountCurrency = resolveAccountCurrency(order.getTradeAccountId(), null);
 				order.setOrderMargin(marginService.computeOrderBaseMargin(order.getOrderVolume(),
-					order.getLeverageMultiple(), order.getConf(), order.getTradePrice(), symbolMarginExchangeRate));
+					order.getLeverageMultiple(), order.getConf(), order.getTradePrice(), symbolMarginExchangeRate, accountCurrency));
 			}
 			String orderConf = order.getConf();
 			order.setConf("");
@@ -1033,8 +1086,9 @@ public class TradeServiceImpl implements ITradeService {
 				TradeRecordCountVO allFees = tradeRecordsService.tradeRecordCount(null, bagOrder.getId(), null);
 				bagOrder.setHandlingFees(allFees.getHandlingFees());
 				bagOrder.setClosePrice(tradeRecordCountVO.getTradePrice());
+				String accountCurrency = resolveAccountCurrency(bagOrder.getTradeAccountId(), bagOrder.getAccountGroupId());
 				bagOrder.setOrderBaseMargin(marginService.computeOrderBaseMargin(bagOrder.getOrderVolume(),
-					bagOrder.getLeverageMultiple(), bagOrder.getConf(), bagOrder.getStartPrice(), symbolMarginExchangeRate));
+					bagOrder.getLeverageMultiple(), bagOrder.getConf(), bagOrder.getStartPrice(), symbolMarginExchangeRate, accountCurrency));
 			}
 			bagOrder.setConf("");
 			bagOrderService.updateById(bagOrder);
@@ -1120,6 +1174,53 @@ public class TradeServiceImpl implements ITradeService {
 			IPage<BagOrderPageVO> bagOrderPages = bagOrderService.selectBagOrderPage(snapshotPage, bagOrderSearch);
 			wsOrderSyncVO.setBagOrderList(bagOrderPages.getRecords());
 		}
+	}
+
+	private String resolveAccountCurrency(AccountEntity account, AccountGroupEntity accountGroup) {
+		if (account != null && hasText(account.getCurrencyUnit())) {
+			return normalizeCurrency(account.getCurrencyUnit());
+		}
+		if (accountGroup != null && hasText(accountGroup.getCurrencyUnit())) {
+			return normalizeCurrency(accountGroup.getCurrencyUnit());
+		}
+		if (account != null && account.getAccountGroupId() != null) {
+			return resolveAccountGroupCurrency(account.getAccountGroupId());
+		}
+		return DEFAULT_CURRENCY;
+	}
+
+	private String resolveAccountCurrency(AccountEntity account, Long accountGroupId) {
+		if (account != null && hasText(account.getCurrencyUnit())) {
+			return normalizeCurrency(account.getCurrencyUnit());
+		}
+		Long resolvedGroupId = accountGroupId != null ? accountGroupId : (account != null ? account.getAccountGroupId() : null);
+		return resolveAccountGroupCurrency(resolvedGroupId);
+	}
+
+	private String resolveAccountCurrency(Long accountId, Long accountGroupId) {
+		AccountEntity account = (accountId != null && accountService != null) ? accountService.getAccount(accountId) : null;
+		return resolveAccountCurrency(account, accountGroupId);
+	}
+
+	private String resolveAccountGroupCurrency(Long accountGroupId) {
+		if (accountGroupId != null && hedgeGroupService != null) {
+			AccountGroupEntity accountGroup = hedgeGroupService.getAccountGroup(accountGroupId);
+			if (accountGroup != null && hasText(accountGroup.getCurrencyUnit())) {
+				return normalizeCurrency(accountGroup.getCurrencyUnit());
+			}
+		}
+		return DEFAULT_CURRENCY;
+	}
+
+	private static String normalizeCurrency(String currency) {
+		if (!hasText(currency)) {
+			return DEFAULT_CURRENCY;
+		}
+		return currency.trim().toUpperCase(Locale.ROOT);
+	}
+
+	private static boolean hasText(String value) {
+		return value != null && !value.trim().isEmpty();
 	}
 
 }

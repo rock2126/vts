@@ -13,6 +13,7 @@ import org.trade.core.utils.TradeValidateUtils;
 import org.trade.market.conf.StaticCacheInfo;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -93,21 +94,30 @@ public class SyncInfoCron {
 					JSONObject tradeTimeConf = symbolConfJson.getJSONObject("tradeTimeConf");
 					Boolean tradingTimeValidate = TradeValidateUtils.sessionOpen(tradeTimeConf, true, java.time.Instant.now());
 
-					// 假期（查询假期缓存信息，判断是否在假期内）
+					// 假期（查询假期缓存信息，判断是否在假期内；HolidayEntity 时间统一按 GMT+8 配置）
 					Boolean holidayValidate = true;
+					LocalDateTime nowTime = LocalDateTime.now(ZoneId.of("GMT+8"));
 					Map<Object, Object> holidayMap = bladeRedis.getHashOps().entries(RedisKey.TRADE_SYMBOL_HOLIDAY + ":" + symbol);
 					for (Object holidayId : holidayMap.keySet()) {
-						// 判断假期是否在指定范围 TODO 注意时区问题
 						String holidayStr = (String) holidayMap.get(holidayId);
 						HolidayEntity holiday = JSON.parseObject(holidayStr, HolidayEntity.class);
-						LocalDateTime nowTime = LocalDateTime.now();
+						if (holiday == null || holiday.getStartTime() == null || holiday.getEndTime() == null) {
+							continue;
+						}
 						LocalDateTime startTime = holiday.getStartTime();
 						LocalDateTime endTime = holiday.getEndTime();
-						if (holiday.getRepeatYear()) {
+						if (Boolean.TRUE.equals(holiday.getRepeatYear())) {
 							startTime = startTime.withYear(nowTime.getYear());
 							endTime = endTime.withYear(nowTime.getYear());
+							if (endTime.isBefore(startTime)) {
+								if (!nowTime.isBefore(startTime)) {
+									endTime = endTime.plusYears(1);
+								} else {
+									startTime = startTime.minusYears(1);
+								}
+							}
 						}
-						boolean isWithinRange = nowTime.isAfter(startTime) && nowTime.isBefore(endTime); // 判断当前时间是否在时间段内
+						boolean isWithinRange = !nowTime.isBefore(startTime) && nowTime.isBefore(endTime); // 判断当前时间是否在假期区间 [startTime, endTime)
 						if (isWithinRange) { holidayValidate = false; break; }
 					}
 					priceTimeOnOffNew.put(symbol, tradingTimeValidate && holidayValidate);

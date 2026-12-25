@@ -8,12 +8,15 @@ import lombok.extern.slf4j.Slf4j;
 import org.springblade.common.utils.I18nUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.trade.core.entity.AccountEntity;
+import org.trade.core.entity.AccountGroupEntity;
 import org.trade.core.entity.BagOrderEntity;
 import org.trade.core.entity.SymbolConfEntity;
 import org.trade.core.entity.TradeRecordsEntity;
 import org.trade.core.enums.*;
 import org.trade.core.mapper.BagOrderMapper;
 import org.trade.core.service.IAccountGroupService;
+import org.trade.core.serviceUtils.ICacheService;
 import org.trade.core.serviceUtils.IExchangeSettlementService;
 import org.trade.core.serviceUtils.IMarginService;
 import org.trade.core.service.ISymbolsService;
@@ -24,6 +27,7 @@ import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * 保证金 服务实现类
@@ -32,8 +36,12 @@ import java.util.List;
 @Service
 public class MarginServiceImpl implements IMarginService {
 
+	private static final String DEFAULT_CURRENCY = "USD";
+
 	@Autowired
 	private IRedisService redisService;
+	@Autowired
+	private ICacheService cacheService;
 	@Autowired
 	private BagOrderMapper bagOrderMapper;
 	@Autowired
@@ -72,12 +80,22 @@ public class MarginServiceImpl implements IMarginService {
 	 */
 	@Override
 	public BigDecimal computeOrderBaseMargin(BigDecimal volume, Integer leverageMultiple, String symbolConfStr, BigDecimal startAvgPrice, String symbolMarginExchangeRate) {
+		return computeOrderBaseMargin(volume, leverageMultiple, symbolConfStr, startAvgPrice, symbolMarginExchangeRate, DEFAULT_CURRENCY);
+	}
+
+	@Override
+	public BigDecimal computeOrderBaseMargin(BigDecimal volume, Integer leverageMultiple, String symbolConfStr, BigDecimal startAvgPrice, String symbolMarginExchangeRate, String accountCurrency) {
 		SymbolConfEntity symbolConf = JSON.parseObject(symbolConfStr, SymbolConfEntity.class);
-		return computeOrderBaseMargin(volume, leverageMultiple, symbolConf, startAvgPrice, symbolMarginExchangeRate);
+		return computeOrderBaseMargin(volume, leverageMultiple, symbolConf, startAvgPrice, symbolMarginExchangeRate, accountCurrency);
 	}
 
 	@Override
 	public BigDecimal computeOrderBaseMargin(BigDecimal volume, Integer leverageMultiple, SymbolConfEntity symbolConf, BigDecimal startAvgPrice, String symbolMarginExchangeRate) {
+		return computeOrderBaseMargin(volume, leverageMultiple, symbolConf, startAvgPrice, symbolMarginExchangeRate, DEFAULT_CURRENCY);
+	}
+
+	@Override
+	public BigDecimal computeOrderBaseMargin(BigDecimal volume, Integer leverageMultiple, SymbolConfEntity symbolConf, BigDecimal startAvgPrice, String symbolMarginExchangeRate, String accountCurrency) {
 		JSONObject marginConfJson = JSON.parseObject(symbolConf.getPrepaymentConf());
 		BigDecimal baseMargin = BigDecimal.ZERO;
 		JSONObject marginMode = marginConfJson.getJSONObject(marginConfJson.getString("mode"));
@@ -91,9 +109,10 @@ public class MarginServiceImpl implements IMarginService {
 			// 固定杠杆和浮动杠杆计算方式一致
 			baseMargin = fixedLeverageMargin(symbolConf.getContractSize(), symbolConf.getCalculationType(), volume, new BigDecimal(leverageMultiple), startAvgPrice);
 		}
-		// baseMargin 预付款货币 转换汇率 账户货币【美元】 TODO 账户货币默认USD
-		if (!symbolConf.getPrepaymentCurrency().equals("USD")){
-			baseMargin = exchangeSettlementService.exchangeSettlementUsd(symbolConf.getPrepaymentCurrency(), baseMargin, "USD", symbolMarginExchangeRate);
+		// baseMargin 预付款货币 转换汇率 账户结算货币（默认 USD）
+		String settlementCurrency = normalizeCurrency(accountCurrency);
+		if (symbolConf.getPrepaymentCurrency() != null && !symbolConf.getPrepaymentCurrency().equalsIgnoreCase(settlementCurrency)) {
+			baseMargin = exchangeSettlementService.exchangeSettlementUsd(symbolConf.getPrepaymentCurrency(), baseMargin, settlementCurrency, symbolMarginExchangeRate);
 		}
 		return baseMargin;
 	}
@@ -109,7 +128,7 @@ public class MarginServiceImpl implements IMarginService {
 	 */
 	@Override
 	public BigDecimal baseMarginComputeVolume(BigDecimal baseMargin, Integer leverageMultiple, String symbolConfStr, BigDecimal startAvgPrice) {
-		return baseMarginComputeVolume(baseMargin, leverageMultiple, symbolConfStr, startAvgPrice, null);
+		return baseMarginComputeVolume(baseMargin, leverageMultiple, symbolConfStr, startAvgPrice, null, DEFAULT_CURRENCY);
 	}
 
 	/**
@@ -123,12 +142,18 @@ public class MarginServiceImpl implements IMarginService {
 	 */
 	@Override
 	public BigDecimal baseMarginComputeVolume(BigDecimal baseMargin, Integer leverageMultiple, String symbolConfStr, BigDecimal startAvgPrice, String symbolMarginExchangeRate) {
+		return baseMarginComputeVolume(baseMargin, leverageMultiple, symbolConfStr, startAvgPrice, symbolMarginExchangeRate, DEFAULT_CURRENCY);
+	}
+
+	@Override
+	public BigDecimal baseMarginComputeVolume(BigDecimal baseMargin, Integer leverageMultiple, String symbolConfStr, BigDecimal startAvgPrice, String symbolMarginExchangeRate, String accountCurrency) {
 		BigDecimal computeVolume = BigDecimal.ZERO;
 		SymbolConfEntity symbolConf = JSON.parseObject(symbolConfStr, SymbolConfEntity.class);
 
-		// baseMargin 账户货币【美元】 转换汇率 预付款货币 TODO 账户货币默认USD
-		if (!symbolConf.getPrepaymentCurrency().equals("USD")){
-			baseMargin = exchangeSettlementService.usdExchangeSettlement("USD", baseMargin, symbolConf.getPrepaymentCurrency(), symbolMarginExchangeRate);
+		// baseMargin 账户结算货币（默认 USD）转换汇率 预付款货币
+		String settlementCurrency = normalizeCurrency(accountCurrency);
+		if (symbolConf.getPrepaymentCurrency() != null && !symbolConf.getPrepaymentCurrency().equalsIgnoreCase(settlementCurrency)) {
+			baseMargin = exchangeSettlementService.usdExchangeSettlement(settlementCurrency, baseMargin, symbolConf.getPrepaymentCurrency(), symbolMarginExchangeRate);
 		}
 
 		JSONObject marginConfJson = JSON.parseObject(symbolConf.getPrepaymentConf());
@@ -201,6 +226,7 @@ public class MarginServiceImpl implements IMarginService {
 	 */
 	@Override
 	public BigDecimal accountIsolatedMargin(Long accountId, List<TradeRecordsEntity> tradeRecordList, String symbolMarginExchangeRate) {
+		String accountCurrency = resolveAccountCurrency(accountId);
 		List<TradeRecordsEntity> marginTradeRecordList = new ArrayList<>(tradeRecordList);
 		// 查询账户所有逐仓持仓订单
 		List<Object> bagOrders = redisService.getBagOrderIsolated(accountId);
@@ -242,7 +268,7 @@ public class MarginServiceImpl implements IMarginService {
 			isolatedMarginAll = isolatedMarginAll.add(bagOrder.getOrderMargin());
 			if (inVolume.compareTo(BigDecimal.ZERO) > 0) {
 				BigDecimal orderMargin = computeOrderBaseMargin(inVolume, bagOrder.getLeverageMultiple(),
-					bagOrder.getConf(), bagOrder.getStartPrice(), symbolMarginExchangeRate);
+					bagOrder.getConf(), bagOrder.getStartPrice(), symbolMarginExchangeRate, accountCurrency);
 				isolatedMarginAll = isolatedMarginAll.add(orderMargin);
 			}
 			if (outVolume.compareTo(BigDecimal.ZERO) > 0) {
@@ -257,7 +283,7 @@ public class MarginServiceImpl implements IMarginService {
 		for (TradeRecordsEntity tradeRecord : marginTradeRecordList) {
 			// 追加新订单保证金
 			BigDecimal orderMargin = computeOrderBaseMargin(tradeRecord.getTradingVolume(),
-				tradeRecord.getLeverageMultiple(), tradeRecord.getRemark(), tradeRecord.getStartPrice(), symbolMarginExchangeRate);
+				tradeRecord.getLeverageMultiple(), tradeRecord.getRemark(), tradeRecord.getStartPrice(), symbolMarginExchangeRate, accountCurrency);
 			isolatedMarginAll = isolatedMarginAll.add(orderMargin);
 		}
 		return isolatedMarginAll;
@@ -293,6 +319,7 @@ public class MarginServiceImpl implements IMarginService {
 	 */
 	@Override
 	public BigDecimal accountCrossMargin(Long accountId, List<TradeRecordsEntity> tradeRecordList, String symbolMarginExchangeRate) {
+		String accountCurrency = resolveAccountCurrency(accountId);
 		List<TradeRecordsEntity> marginTradeRecordList = new ArrayList<>(tradeRecordList);
 		// 查询账户所有全仓持仓订单
 		List<Object> bagOrders = redisService.getBagOrderCross(accountId);
@@ -346,7 +373,7 @@ public class MarginServiceImpl implements IMarginService {
 			if (bagOrderVolumeOld.compareTo(bagOrder.getOrderVolume()) != 0 || leverageMultipleOld != bagOrder.getLeverageMultiple()
 			 || tradeDirectionOld != bagOrder.getBuySell()) {
 				BigDecimal baseMargin = computeOrderBaseMargin(bagOrder.getOrderVolume(),
-					bagOrder.getLeverageMultiple(), bagOrder.getConf(), bagOrder.getStartPrice(), symbolMarginExchangeRate);
+					bagOrder.getLeverageMultiple(), bagOrder.getConf(), bagOrder.getStartPrice(), symbolMarginExchangeRate, accountCurrency);
 				bagOrder.setOrderBaseMargin(baseMargin);
 			}
 			// 获取订单预付款类型
@@ -364,7 +391,7 @@ public class MarginServiceImpl implements IMarginService {
 		for (TradeRecordsEntity tradeRecord : marginTradeRecordList) {
 			// 获取成交记录预付款类型
 			BigDecimal baseMargin = computeOrderBaseMargin(tradeRecord.getTradingVolume(),
-				tradeRecord.getLeverageMultiple(), tradeRecord.getRemark(), tradeRecord.getStartPrice(), symbolMarginExchangeRate);
+				tradeRecord.getLeverageMultiple(), tradeRecord.getRemark(), tradeRecord.getStartPrice(), symbolMarginExchangeRate, accountCurrency);
 			if (tradeRecord.getMode() == OrderMode.NETTING) {
 				// 净额模式，统计基础保证金
 				margin = margin.add(baseMargin);
@@ -384,9 +411,9 @@ public class MarginServiceImpl implements IMarginService {
 				// 净额模式统计基础保证金，锁仓模式重新统计
 				BigDecimal fixedMargin = fixedMargin(symbolJson.getBigDecimal("buyVolume"),
 					symbolJson.getBigDecimal("sellVolume"), marginConf.getJSONObject(marginConf.getString("mode")));
-				// fixedMargin 预付款货币 转换汇率 账户货币【美元】 TODO 账户货币默认USD
-				if (!symbolConf.getPrepaymentCurrency().equals("USD")){
-					fixedMargin = exchangeSettlementService.exchangeSettlementUsd(symbolConf.getPrepaymentCurrency(), fixedMargin, "USD", symbolJson.getString("symbolMarginExchangeRate"));
+				// fixedMargin 预付款货币 转换汇率 账户结算货币（默认 USD）
+				if (symbolConf.getPrepaymentCurrency() != null && !symbolConf.getPrepaymentCurrency().equalsIgnoreCase(accountCurrency)) {
+					fixedMargin = exchangeSettlementService.exchangeSettlementUsd(symbolConf.getPrepaymentCurrency(), fixedMargin, accountCurrency, symbolJson.getString("symbolMarginExchangeRate"));
 				}
 				margin = margin.add(fixedMargin);
 			} else if (marginConf.getString("mode").equals("fixed_leverage") || marginConf.getString("mode").equals("float_leverage")){	// 固定杠杆、浮动杠杆
@@ -533,5 +560,41 @@ public class MarginServiceImpl implements IMarginService {
 		}
 		if (symbolMarginExchangeRate != null) symbolInfo.put("symbolMarginExchangeRate", symbolMarginExchangeRate);
 		jsonSymbols.put(symbolKey, symbolInfo);
+	}
+
+	private String resolveAccountCurrency(Long accountId) {
+		if (accountId == null) {
+			return DEFAULT_CURRENCY;
+		}
+		AccountEntity account = null;
+		if (cacheService != null) {
+			String accountStr = cacheService.cacheAccount(accountId);
+			if (hasText(accountStr)) {
+				account = JSON.parseObject(accountStr, AccountEntity.class);
+			}
+		}
+		if (account != null) {
+			if (hasText(account.getCurrencyUnit())) {
+				return normalizeCurrency(account.getCurrencyUnit());
+			}
+			if (account.getAccountGroupId() != null && accountGroupService != null) {
+				AccountGroupEntity accountGroup = accountGroupService.getAccountGroup(account.getAccountGroupId());
+				if (accountGroup != null && hasText(accountGroup.getCurrencyUnit())) {
+					return normalizeCurrency(accountGroup.getCurrencyUnit());
+				}
+			}
+		}
+		return DEFAULT_CURRENCY;
+	}
+
+	private static String normalizeCurrency(String currency) {
+		if (!hasText(currency)) {
+			return DEFAULT_CURRENCY;
+		}
+		return currency.trim().toUpperCase(Locale.ROOT);
+	}
+
+	private static boolean hasText(String value) {
+		return value != null && !value.trim().isEmpty();
 	}
 }

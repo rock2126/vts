@@ -215,25 +215,23 @@ public class PrimexmMarketServiceImpl implements IQuoteSourceMarketService {
 			Stream stream = PrimexmConnectStart.marketMap.get(quoteSource);
 			if (stream != null) {
 				StringBuilder subscribeStr = new StringBuilder();
-				Set<String> subSymbol = new HashSet<>();
+				String prefix = quoteSource + "-";
 				// 循环遍历所有品种
 				Enumeration<String> subKeys = StaticCacheInfo.subscribeSymbolMap.keys();
 				while (subKeys.hasMoreElements()) {
 					String subKey = subKeys.nextElement();
 					try {
-						String[] split = subKey.split("-");
-						if (split.length == 2 && split[0].equals(quoteSource)) {
-							String symbol = split[1];
+						if (subKey.startsWith(prefix)) {
+							String symbol = subKey.substring(prefix.length());
 							if (isSubscribe) stream.initiator.subscribe(symbol);	// 订阅交易品种
 							else stream.initiator.unsubscribe(symbol);	// 取消订阅交易品种
 							subscribeStr.append(symbol).append(", ");
 						}
-						// TODO 错误的产品订阅失败，无提示返回
+						// NOTE: PrimexM 无效品种订阅失败时无错误提示返回，单品种异常已隔离
 					} catch (Exception e) {
 						log.error("{} 订阅交易品种异常 Exception: {}", subKey, e.getMessage());
 					}
 				}
-				stream.initiator.subscribe("ABC");
 				log.info("{} 订阅交易品种：{}", quoteSource, subscribeStr.toString());
 			}
 		} catch (Exception e) {

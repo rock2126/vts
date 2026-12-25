@@ -45,6 +45,7 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
@@ -118,9 +119,10 @@ public class OrderServiceImpl implements IOrderService {
 			profitOrLoss = startPrice.subtract(price).multiply(orderVolume).multiply(new BigDecimal(contractSize));
 //			log.info("{}, {}, 【订单】： {}, ({} - {}) * {} * {} = {}", buyPrice, sellPrice, id, startPrice, price, orderVolume, contractSize, profitOrLoss);
 		}
-		// profitOrLoss 盈利货币 转换汇率 账户货币【美元】
-		if (!profitCurrency.equals("USD")){
-			profitOrLoss = exchangeSettlementService.exchangeSettlement(profitCurrency, profitOrLoss, "USD");
+		// profitOrLoss 盈利货币 转换汇率 账户结算货币（默认 USD）
+		String accountCurrency = resolveAccountCurrency(tradeAccountId, accountGroupId);
+		if (profitCurrency != null && !profitCurrency.equalsIgnoreCase(accountCurrency) && profitOrLoss.compareTo(BigDecimal.ZERO) != 0) {
+			profitOrLoss = exchangeSettlementService.exchangeSettlement(profitCurrency, profitOrLoss, accountCurrency);
 		}
 		// 订单盈亏 = 盈亏 + 手续费 + 库存费
 		profitOrLoss = profitOrLoss.add(handlingFees).add(interestFees);
@@ -255,7 +257,7 @@ public class OrderServiceImpl implements IOrderService {
 					}
 				}
 			} else if (marginRatio.compareTo(new BigDecimal(accountGroup.getAddAdvanceCharge())) < 0) {
-				// TODO 发短信或信息，提醒用户追加预付款
+				// 发送消息提醒用户追加预付款
 				sendMessageService.msgMarginPush(marginRatio, account.getClientId(),accountId);
 				// 保证金比例低于追加预付款比例，存储高危
 				StaticCache.accountCrossHighMap.put(accountId, marginRatio);
@@ -325,7 +327,7 @@ public class OrderServiceImpl implements IOrderService {
 						StaticCache.removeBagOrder(RedisKey.BAG_ORDER_ORDERS + ":" + bagOrderSplit[0] + ":" + bagOrderSplit[1],
 							bagOrderSplit[2], isolatedBagOrder.getMarginType(), isolatedBagOrder.getTradeAccountId());
 					} else if (marginRatio.compareTo(new BigDecimal(accountGroup.getAddAdvanceCharge())) < 0) {
-						// TODO 发短信或信息，提醒用户追加预付款
+						// 发送消息提醒用户追加预付款
 						sendMessageService.msgMarginOrderPush(marginRatio,accountId, isolatedBagOrder.getTradeAccountId(), isolatedBagOrder.getId());
 						// 保证金比例低于追加预付款比例，存储高危
 						StaticCache.accountIsolatedHighMap.put(isolatedBagOrder.getId(), marginRatio);
@@ -373,11 +375,14 @@ public class OrderServiceImpl implements IOrderService {
 	 * @return
 	 */
 	private AccountEntity getAccount(Long accountId) {
+		if (accountId == null) {
+			return null;
+		}
 		AccountEntity account = null;
 		if (StaticCache.accountMap.containsKey(accountId)) account = StaticCache.accountMap.get(accountId);
-		else {
+		else if (accountClient != null) {
 			R<AccountEntity> accountR = accountClient.getAccount(accountId);
-			account = accountR.getData();
+			account = accountR != null ? accountR.getData() : null;
 			if (account != null) StaticCache.accountMap.put(accountId, account);
 		}
 		return account;
@@ -389,15 +394,35 @@ public class OrderServiceImpl implements IOrderService {
 	 * @return
 	 */
 	private AccountGroupEntity getAccountGroup(Long accountGroupId) {
+		if (accountGroupId == null) {
+			return null;
+		}
 		AccountGroupEntity accountGroup = null;
 		if (StaticCache.accountGroupMap.containsKey(accountGroupId))
 			accountGroup = StaticCache.accountGroupMap.get(accountGroupId);
-		else {
+		else if (accountGroupClient != null) {
 			R<String> accountGroupR = accountGroupClient.getAccountGroup(accountGroupId);
-			accountGroup = JSON.parseObject(accountGroupR.getData(), AccountGroupEntity.class);
-			StaticCache.accountGroupMap.put(accountGroupId, accountGroup);
+			accountGroup = accountGroupR != null ? JSON.parseObject(accountGroupR.getData(), AccountGroupEntity.class) : null;
+			if (accountGroup != null) StaticCache.accountGroupMap.put(accountGroupId, accountGroup);
 		}
 		return accountGroup;
+	}
+
+	private String resolveAccountCurrency(Long tradeAccountId, Long accountGroupId) {
+		AccountEntity account = getAccount(tradeAccountId);
+		if (account != null && hasText(account.getCurrencyUnit())) {
+			return account.getCurrencyUnit().trim().toUpperCase(Locale.ROOT);
+		}
+		Long resolvedGroupId = accountGroupId != null ? accountGroupId : (account != null ? account.getAccountGroupId() : null);
+		AccountGroupEntity accountGroup = getAccountGroup(resolvedGroupId);
+		if (accountGroup != null && hasText(accountGroup.getCurrencyUnit())) {
+			return accountGroup.getCurrencyUnit().trim().toUpperCase(Locale.ROOT);
+		}
+		return "USD";
+	}
+
+	private static boolean hasText(String value) {
+		return value != null && !value.trim().isEmpty();
 	}
 
 

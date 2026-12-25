@@ -40,7 +40,6 @@ import org.trade.market.service.IMarketService;
 import org.trade.market.utils.KlineUtil;
 import org.trade.market.mq.MarketQuotePublisher;
 import org.trade.market.util.QuoteDiscardRecovery;
-import org.trade.websocket.feign.IPriceSendClient;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -77,8 +76,6 @@ public class MarketServiceImpl implements IMarketService {
 	private BladeRedis bladeRedis;
 	@Autowired
 	private MarketQuotePublisher marketQuotePublisher;
-	@Autowired
-	private IPriceSendClient priceSendClient;
 	@Autowired
 	private IQuoteSourceService quoteSourceService;
 
@@ -399,61 +396,6 @@ public class MarketServiceImpl implements IMarketService {
 		} catch (Exception e) {
 			log.error("价格薄加点差异常：", e);
 		}
-	}
-
-	/**
-	 * 发送价格 Feign
-	 * @param ts
-	 * @param quoteSource
-	 * @param bid
-	 * @param bidSize
-	 * @param ask
-	 * @param askSize
-	 * @param lastVary
-	 * @param tradeSymbol
-	 * @param accountGroupId
-	 */
-	private void sendPriceFeign(Long ts, String quoteSource, BigDecimal bid, BigDecimal bidSize, BigDecimal ask, BigDecimal askSize, Boolean lastVary, String tradeSymbol, Long accountGroupId) {
-		// TODO trade-weboskcet 部署多个时，需要发送到所有实例
-
-		SymbolPriceDTO symbolPriceDTO = new SymbolPriceDTO(quoteSource, tradeSymbol, accountGroupId, new PriceDataDTO(ts, ask, askSize, bid, bidSize));
-		// 加点差后的价格加入交易品种和交易账户组，并保存Redis
-		if (tradeSymbol != null && accountGroupId != null) {
-			// Redis 保存加点后报价数据
-			bladeRedis.getHashOps().put(RedisKey.MARKET_SPREAD_PRICE, tradeSymbol + "-" + accountGroupId, JSON.toJSONString(symbolPriceDTO));
-		}
-
-		// 推送行情到 WS
-		if (lastVary) { // 价格发生改变推送数据
-			sendMarketThreadPool.execute(() -> {
-				priceSendClient.sendPrice(symbolPriceDTO);
-			});
-		}
-	}
-
-	/**
-	 * 发送深度 Feign
-	 * @param ts
-	 * @param quoteSource
-	 * @param bids
-	 * @param asks
-	 * @param tradeSymbol
-	 * @param accountGroupId
-	 */
-	private void sendDepthFeign(Long ts, String quoteSource, List<DepthDataDTO> bids, List<DepthDataDTO> asks, String tradeSymbol, Long accountGroupId) {
-		// TODO trade-weboskcet 部署多个时，需要发送到所有实例
-
-		SymbolDepthDTO symbolDepthDTO = new SymbolDepthDTO(ts, quoteSource, tradeSymbol, accountGroupId, asks, bids);
-		// 加点差后的深度加入交易品种和交易账户组，并保存Redis
-		if (tradeSymbol != null && accountGroupId != null) {
-			// Redis 保存加点后深度数据
-			bladeRedis.getHashOps().put(RedisKey.MARKET_SPREAD_DEPTH, tradeSymbol + "-" + accountGroupId, JSON.toJSONString(symbolDepthDTO));
-		}
-
-		// 推送深度到 WS
-		sendMarketThreadPool.execute(() -> {
-			priceSendClient.sendDepth(symbolDepthDTO);
-		});
 	}
 
 	/**

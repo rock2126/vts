@@ -3,6 +3,8 @@ package org.trade.payment.job;
 import com.xxl.job.core.biz.model.ReturnT;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
+import org.springblade.core.redis.lock.LockType;
+import org.springblade.core.redis.lock.RedisLock;
 import org.springframework.stereotype.Component;
 import org.trade.payment.dto.ReceiveResouceDTO;
 import org.trade.payment.enums.ReceiveEnum;
@@ -19,6 +21,10 @@ import java.math.BigDecimal;
 @Component
 public class DepositOrderJobHandler {
 
+	public static final String LOCK_UPDATE_ORDER_STATUS = "lock:payment:job:update-order-status";
+	public static final String LOCK_UPDATE_OTC_ORDER_STATUS = "lock:payment:job:update-otc-order-status";
+	public static final String LOCK_UPDATE_RESOURCE_STATUS = "lock:payment:job:update-resource-status";
+
 	@Resource
 	private IDepositOrderService depositOrderService;
 
@@ -30,6 +36,7 @@ public class DepositOrderJobHandler {
 	 * @throws Exception
 	 */
 	@XxlJob("updateOrdertatus")
+	@RedisLock(value = LOCK_UPDATE_ORDER_STATUS, waitTime = 0, leaseTime = -1, type = LockType.REENTRANT)
 	public ReturnT<String> updateOrdertatus(String param) throws Exception {
 		depositOrderService.updateOrdertatus(param);
 		return ReturnT.SUCCESS;
@@ -42,6 +49,7 @@ public class DepositOrderJobHandler {
 	 * @throws Exception
 	 */
 	@XxlJob("updateOtcOrdertatus")
+	@RedisLock(value = LOCK_UPDATE_OTC_ORDER_STATUS, waitTime = 0, leaseTime = -1, type = LockType.REENTRANT)
 	public ReturnT<String> updateOtcOrdertatus(String param) throws Exception {
 		depositOrderService.updateOtcOrdertatus(param);
 		return ReturnT.SUCCESS;
@@ -49,6 +57,7 @@ public class DepositOrderJobHandler {
 
 
 	@XxlJob("updateResourceStatus")
+	@RedisLock(value = LOCK_UPDATE_RESOURCE_STATUS, waitTime = 0, leaseTime = -1, type = LockType.REENTRANT)
 	public ReturnT<String> updateResourceStatus(String param) throws Exception {
 		depositOrderService.updateResourceStatus(param);
 		return ReturnT.SUCCESS;

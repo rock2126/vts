@@ -23,7 +23,7 @@ import io.jsonwebtoken.lang.Assert;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springblade.common.utils.I18nUtil;
 import org.springblade.common.utils.OrderByUtil;
 import org.springblade.core.boot.ctrl.BladeController;
@@ -33,9 +33,11 @@ import org.springblade.core.mp.support.Query;
 import org.springblade.core.secure.annotation.PreAuth;
 import org.springblade.core.tool.api.R;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 import org.trade.core.entity.*;
 import org.trade.core.enums.*;
+import org.trade.core.job.CollectMonthTradeAmountCron;
 import org.trade.core.service.*;
 import org.trade.core.serviceUtils.ICommonService;
 import org.trade.core.serviceUtils.IProfitService;
@@ -62,7 +64,7 @@ import java.util.List;
  * @since 2024-04-24
  */
 @RestController
-@AllArgsConstructor
+@RequiredArgsConstructor
 @RequestMapping("coreApi/orders")
 @Tag(name = "订单接口")
 public class OrdersApiController extends BladeController {
@@ -74,6 +76,18 @@ public class OrdersApiController extends BladeController {
 	private final IAccountService accountService;
 	private final ISymbolsService symbolsService;
 	private final IProfitService profitService;
+
+	@Value("${vts.license.enabled:false}")
+	private boolean licenseEnabled;
+
+	@Value("${vts.license.trade-time-limit:}")
+	private String licenseTradeTimeLimit;
+
+	@Value("${vts.license.trade-amount-limit:}")
+	private String licenseTradeAmountLimit;
+
+	@Value("${vts.follow.enabled:false}")
+	private boolean followEnabled;
 
 	/**
 	 * 委托订单 详情
@@ -139,16 +153,19 @@ public class OrdersApiController extends BladeController {
 	@PreAuth("hasPermission('core:orders:createOrder')")
 	@Operation(summary = "委托订单-下单", description = "传入orders")
 	public R<OrdersEntity> createOrder(@Valid @RequestBody OrderCreateVO orderCreate) {
-		// TODO 注释关闭License授权
-//		if (orderCreate.getExecuteOrderId() == null) PlatformTradeAmountAop.tradeLicense();
+		if (licenseEnabled && orderCreate.getExecuteOrderId() == null) {
+			CollectMonthTradeAmountCron.verifyTradeLicense(licenseTradeTimeLimit, licenseTradeAmountLimit);
+		}
 
 		if (orderCreate.getStopLoss()!=null && BigDecimal.ZERO.compareTo(orderCreate.getStopLoss()) == 0) orderCreate.setStopLoss(null);
 		if (orderCreate.getTakeProfit()!=null && BigDecimal.ZERO.compareTo(orderCreate.getTakeProfit()) == 0) orderCreate.setTakeProfit(null);
 
-		// 跟单状态下，用户不可以进行下单操作
+		// 跟单状态下，用户不可以进行下单操作（受 vts.follow.enabled 开关控制，默认关闭）
 		AccountEntity account = accountService.getAccount(orderCreate.getTradeAccountId());
-		// TODO 注释跟单FOLLOW
-//		Assert.isTrue(account.getStatus() != AccountStatus.FOLLOW, I18nUtil.language("core.follow_account_not_create_order"));
+		if (followEnabled) {
+			Assert.isTrue(account != null && account.getStatus() != AccountStatus.FOLLOW,
+				I18nUtil.language("core.follow_account_not_create_order"));
+		}
 
 		Assert.isTrue(commonService.operateAccountAuth(account), I18nUtil.language("validate.no_data_permission"));
 		OrdersEntity order = orderCreate.getType() == OrderType.MARKET_ORDER ? ordersService.marketOrderLock(orderCreate) : ordersService.limitOrderLock(orderCreate);
@@ -335,6 +352,22 @@ public class OrdersApiController extends BladeController {
 		return R.data(pages);
 	}
 
+
+	void setLicenseEnabled(boolean licenseEnabled) {
+		this.licenseEnabled = licenseEnabled;
+	}
+
+	void setLicenseTradeTimeLimit(String licenseTradeTimeLimit) {
+		this.licenseTradeTimeLimit = licenseTradeTimeLimit;
+	}
+
+	void setLicenseTradeAmountLimit(String licenseTradeAmountLimit) {
+		this.licenseTradeAmountLimit = licenseTradeAmountLimit;
+	}
+
+	void setFollowEnabled(boolean followEnabled) {
+		this.followEnabled = followEnabled;
+	}
 
 	/**
 	 * 验证提交

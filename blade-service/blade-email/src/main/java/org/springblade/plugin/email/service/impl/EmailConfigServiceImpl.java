@@ -16,8 +16,10 @@
  */
 package org.springblade.plugin.email.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import org.springblade.core.cache.utils.CacheUtil;
 import org.springblade.core.log.exception.ServiceException;
 import org.springblade.core.mp.base.BaseServiceImpl;
 import org.springblade.core.secure.utils.AuthUtil;
@@ -31,6 +33,8 @@ import org.springblade.plugin.email.vo.EmailConfigVO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import static org.springblade.plugin.email.constant.EmailConstant.EMAIL_CACHE;
+
 /**
  * 我的邮箱配置 服务实现类
  *
@@ -39,6 +43,8 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class EmailConfigServiceImpl extends BaseServiceImpl<EmailConfigMapper, EmailConfig> implements IEmailConfigService {
+
+	private static final String MAIL_TENANT_ENABLED_CONFIG = "config:tenant:enabled:";
 
 	@Override
 	public IPage<EmailConfigVO> selectEmailConfigPage(IPage<EmailConfigVO> page, EmailConfigVO emailConfig) {
@@ -82,6 +88,19 @@ public class EmailConfigServiceImpl extends BaseServiceImpl<EmailConfigMapper, E
 			Wrappers.<EmailConfig>update().lambda().set(EmailConfig::getInitStatus, InitStatusEnum.HANDING.getNum())
 				.eq(EmailConfig::getId, id));
 		return temp1;
+	}
+
+	@Override
+	public EmailConfig getEnabledConfig(String tenantId) {
+		return CacheUtil.get(EMAIL_CACHE, MAIL_TENANT_ENABLED_CONFIG, tenantId, () -> {
+			QueryWrapper<EmailConfig> queryWrapper = new QueryWrapper<>();
+			queryWrapper.eq("status", EnableStatusEnum.ENABLE.getNum());
+			queryWrapper.eq("tenant_id", tenantId);
+			queryWrapper.eq("is_deleted", 0);
+			queryWrapper.orderByDesc("id");
+			queryWrapper.last("LIMIT 1");
+			return this.getOne(queryWrapper, false);
+		}, tenantId);
 	}
 
 }

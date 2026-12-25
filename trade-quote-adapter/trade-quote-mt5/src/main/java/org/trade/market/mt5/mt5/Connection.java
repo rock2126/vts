@@ -54,7 +54,7 @@ class Connection extends SecureSocket
 	}
 
 	public final void SendCompress(byte type, OutBuf buf) throws IOException {
-		//for (int i = 303; i < 353; i++) //TODO
+		//for (int i = 303; i < 353; i++)
 		//    buf.List[i] = 254;
 		//var compr = new Compr().Deflate(buf.ToArray());
 		byte[] compr = Compressor.compress(buf.ToArray());
