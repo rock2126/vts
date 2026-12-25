@@ -21,11 +21,11 @@ class GoogleAuthenticatorUtilsTest {
 	}
 
 	@Test
-	void qrBarcodeUrlIncludesCvIssuerAndEncodedAccount() {
-		String url = GoogleAuthenticatorUtils.getQRBarcodeURL(GoogleAuthenticatorUtils.MANGE_FORMAT, "admin@cv.com", "JBSWY3DPEHPK3PXP");
-		assertTrue(url.startsWith("otpauth://totp/CV:"));
+	void qrBarcodeUrlIncludesBayGoldIssuerAndEncodedAccount() {
+		String url = GoogleAuthenticatorUtils.getQRBarcodeURL(GoogleAuthenticatorUtils.MANGE_FORMAT, "admin@baygold.com", "JBSWY3DPEHPK3PXP");
+		assertTrue(url.startsWith("otpauth://totp/BayGold:"));
 		assertTrue(url.contains("secret=JBSWY3DPEHPK3PXP"));
-		assertTrue(url.contains("issuer=CV"));
+		assertTrue(url.contains("issuer=BayGold"));
 	}
 
 	@Test

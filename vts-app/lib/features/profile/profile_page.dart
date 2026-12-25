@@ -212,7 +212,7 @@ class _SettingsState extends State<_Settings> {
             ListTile(
                 title: Text(item.value),
                 trailing: widget.api.locale == item.key
-                    ? const Icon(Icons.check, color: AppTheme.blue)
+                    ? Icon(Icons.check, color: context.palette.primary)
                     : null,
                 onTap: () {
                   if (widget.api.locale == item.key) return;

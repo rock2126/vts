@@ -21,7 +21,7 @@ public class GoogleAuthenticatorUtils {
 
 	public static final int SECRET_SIZE = 10;
 
-	public static final String ISSUER = "CV";
+	public static final String ISSUER = "BayGold";
 
 	public static final String MANGE_FORMAT = "otpauth://totp/" + ISSUER + ":%s?secret=%s&issuer=" + ISSUER;
 

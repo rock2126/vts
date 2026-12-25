@@ -14,6 +14,8 @@ extension TradingColors on BuildContext {
 
 class AppTheme {
   static const blue = Color(0xff146ec9);
+  static const gold = Color(0xffb8860b);
+  static const goldDark = Color(0xffd4af37);
   static const figures = TextStyle(
       fontFeatures: [FontFeature.tabularFigures()],
       fontWeight: FontWeight.w600);
@@ -22,17 +24,17 @@ class AppTheme {
 
   static ThemeData _build(Brightness brightness) {
     final night = brightness == Brightness.dark;
-    final primary = night ? const Color(0xff64b5ff) : blue;
+    final primary = night ? goldDark : gold;
     final ink = night ? const Color(0xffedf2f8) : const Color(0xff141c26);
     final muted = night ? const Color(0xffa4afbd) : const Color(0xff5d6977);
     final panel = night ? const Color(0xff11161d) : Colors.white;
     final strip = night ? const Color(0xff1b222b) : const Color(0xfff2f5f8);
     final line = night ? const Color(0xff2a323c) : const Color(0xffe3e8ee);
-    final accent = night ? const Color(0xff193853) : const Color(0xffe1effe);
-    final scheme = ColorScheme.fromSeed(seedColor: blue, brightness: brightness)
+    final accent = night ? const Color(0xff3b2f10) : const Color(0xfffff4d1);
+    final scheme = ColorScheme.fromSeed(seedColor: gold, brightness: brightness)
         .copyWith(
             primary: primary,
-            onPrimary: night ? const Color(0xff061d32) : Colors.white,
+            onPrimary: night ? const Color(0xff231802) : Colors.white,
             surface: panel,
             onSurface: ink,
             onSurfaceVariant: muted,

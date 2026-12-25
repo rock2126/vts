@@ -205,7 +205,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                     title: Text(account.badge),
                     subtitle: Text(account.currency),
                     trailing: account.id == _selected
-                        ? const Icon(Icons.check_circle, color: AppTheme.blue)
+                        ? Icon(Icons.check_circle,
+                            color: context.palette.primary)
                         : null,
                     onTap: () => Navigator.pop(ctx, account.id)),
               MenuLink(Icons.add_circle_outline, '开立交易账户',
