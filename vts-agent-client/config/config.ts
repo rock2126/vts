@@ -37,11 +37,10 @@ export default defineConfig({
     tracesSampleRate: '1.0',
     development: false, // 启用开发环境的 sentry 调试
     sourceMap: {
-      disable: process.env.VTS_SKIP_SENTRY_UPLOAD === '1',
+      disable: process.env.VTS_SKIP_SENTRY_UPLOAD === '1' || !process.env.SENTRY_AUTH_TOKEN,
       org: process.env.SENTRY_ORG,
       project: process.env.SENTRY_PROJECT,
       authToken: process.env.SENTRY_AUTH_TOKEN,
-      // 版本将上传到 https://poetry-m4.sentry.io/settings/projects/sux-client/source-maps/
       release: {
         // sourcemap版本号
         name: dayjs().format('YYYY-MM-DD HH:mm:ss')
@@ -51,7 +50,7 @@ export default defineConfig({
       sourcemaps: {
         // assets: `${distDir}/**/*`,
         // 上传后，删除dist下的.map文件
-        filesToDeleteAfterUpload: ['dist//*.map']
+        filesToDeleteAfterUpload: ['dist/**/*.map']
       }
     }
   },

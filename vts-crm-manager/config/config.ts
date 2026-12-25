@@ -29,35 +29,36 @@ export default defineConfig({
   hash: true,
   esbuildMinifyIIFE: true,
 
-  plugins: [
-    require.resolve('./plugins/versions.ts')
-    // '@alitajs/sentry'
-  ],
+  plugins: [require.resolve('./plugins/versions.ts'), '@alitajs/sentry'],
 
-  // sentry: {
-  //   // 参数 https://github.com/getsentry/sentry-javascript/blob/0c4fdf60fe1394dd453093fc7ecf6d95ccee070f/packages/types/src/options.ts#L10
-  //   dsn: process.env.SENTRY_DSN,
-  //   // 控制上报的频率
-  //   tracesSampleRate: '1.0',
-  //   development: false, // 启用开发环境的 sentry 调试
-  //   sourceMap: {
-  //     org: process.env.SENTRY_ORG,
-  //     project: process.env.SENTRY_PROJECT,
-  //     authToken: process.env.SENTRY_AUTH_TOKEN,
-  //     // 版本将上传到 https://poetry-m4.sentry.io/settings/projects/sux-manager/source-maps/
-  //     release: {
-  //       // sourcemap版本号
-  //       name: dayjs().format('YYYY-MM-DD HH:mm:ss')
-  //     },
-  //     // https://docs.sentry.io/platforms/javascript/sourcemaps/uploading/webpack/
-  //     sourcemaps: {
-  //       // assets: `${distDir}/**/*`,
-  //       // 上传后，删除dist下的.map文件
-  //       filesToDeleteAfterUpload: ['dist//*.map']
-  //     }
-  //   }
-  // },
-  devtool: process.env.NODE_ENV === 'development' ? 'eval' : false,
+  sentry: {
+    // 参数 https://github.com/getsentry/sentry-javascript/blob/0c4fdf60fe1394dd453093fc7ecf6d95ccee070f/packages/types/src/options.ts#L10
+    dsn: process.env.SENTRY_DSN,
+    // 控制上报的频率
+    tracesSampleRate: '1.0',
+    development: false, // 启用开发环境的 sentry 调试
+    sourceMap: {
+      disable: process.env.VTS_SKIP_SENTRY_UPLOAD === '1' || !process.env.SENTRY_AUTH_TOKEN,
+      org: process.env.SENTRY_ORG,
+      project: process.env.SENTRY_PROJECT,
+      authToken: process.env.SENTRY_AUTH_TOKEN,
+      release: {
+        // sourcemap版本号
+        name: dayjs().format('YYYY-MM-DD HH:mm:ss')
+      },
+      // https://docs.sentry.io/platforms/javascript/sourcemaps/uploading/webpack/
+      sourcemaps: {
+        // 上传后，删除dist下的.map文件
+        filesToDeleteAfterUpload: ['dist/**/*.map']
+      }
+    }
+  },
+  devtool:
+    process.env.NODE_ENV === 'development'
+      ? 'eval'
+      : process.env.SENTRY_AUTH_TOKEN && process.env.VTS_SKIP_SENTRY_UPLOAD !== '1'
+      ? 'hidden-source-map'
+      : false,
   // 开发环境使用 eval 模式，生产环境不使用 sourcemap
   // devtool: process.env.NODE_ENV === 'development' ? 'eval' : 'source-map', // 启用sourcemap 结合 sentry 上传后会自动删除dist下的.map文件
 
