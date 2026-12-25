@@ -99,6 +99,46 @@ class Mt5HistorySourceTest {
         LocalDate fall=LocalDate.of(2026,10,25);
         assertThrows(IllegalArgumentException.class,()->Mt5HistorySource.normalize(List.of(bar(fall.atTime(3,30))),fall,ZoneId.of("Europe/Helsinki")));
     }
+    @Test void normalizesRecentTenXDigitsMismatchAndIntraBarMixedPrices() {
+        LocalDate date = LocalDate.of(2026, 12, 25);
+        long now = Instant.parse("2026-12-25T10:55:00Z").toEpochMilli();
+        java.math.BigDecimal ref = new java.math.BigDecimal("0.05036");
+
+        Bar whole = new Bar();
+        whole.Time = date.atTime(10, 50);
+        whole.OpenPrice = 0.5034; whole.HighPrice = 0.5039; whole.LowPrice = 0.5033; whole.ClosePrice = 0.5037;
+        var fixedWhole = Mt5HistorySource.normalize(List.of(whole), date, ZoneOffset.UTC, Long.MIN_VALUE, Long.MAX_VALUE, ref, now).get(0);
+        assertEquals(0, fixedWhole.getOpen().compareTo(new java.math.BigDecimal("0.05034")));
+        assertEquals(0, fixedWhole.getHigh().compareTo(new java.math.BigDecimal("0.05039")));
+        assertEquals(0, fixedWhole.getLow().compareTo(new java.math.BigDecimal("0.05033")));
+        assertEquals(0, fixedWhole.getClose().compareTo(new java.math.BigDecimal("0.05037")));
+
+        // Mixed intra-bar (e.g., 2026-12-20 11:11 where open=0.0484, high=0.4835, close=0.4833)
+        Bar mixed = new Bar();
+        mixed.Time = date.atTime(10, 51);
+        mixed.OpenPrice = 0.0484; mixed.HighPrice = 0.4835; mixed.LowPrice = 0.0484; mixed.ClosePrice = 0.4833;
+        var fixedMixed = Mt5HistorySource.normalize(List.of(mixed), date, ZoneOffset.UTC, Long.MIN_VALUE, Long.MAX_VALUE, null, now).get(0);
+        assertEquals(0, fixedMixed.getOpen().compareTo(new java.math.BigDecimal("0.0484")));
+        assertEquals(0, fixedMixed.getHigh().compareTo(new java.math.BigDecimal("0.0484")));
+        assertEquals(0, fixedMixed.getLow().compareTo(new java.math.BigDecimal("0.04833")));
+        assertEquals(0, fixedMixed.getClose().compareTo(new java.math.BigDecimal("0.04833")));
+
+        // Normal bar stays untouched
+        Bar normal = new Bar();
+        normal.Time = date.atTime(10, 52);
+        normal.OpenPrice = 0.0503; normal.HighPrice = 0.0505; normal.LowPrice = 0.0502; normal.ClosePrice = 0.0504;
+        var untouched = Mt5HistorySource.normalize(List.of(normal), date, ZoneOffset.UTC, Long.MIN_VALUE, Long.MAX_VALUE, ref, now).get(0);
+        assertEquals(0, untouched.getClose().compareTo(new java.math.BigDecimal("0.0504")));
+
+        // Old bar (>14 days) is not blindly scaled against today's live price
+        LocalDate oldDate = LocalDate.of(2026, 1, 1);
+        Bar oldBar = new Bar();
+        oldBar.Time = oldDate.atTime(10, 0);
+        oldBar.OpenPrice = 0.50; oldBar.HighPrice = 0.51; oldBar.LowPrice = 0.49; oldBar.ClosePrice = 0.505;
+        var oldUntouched = Mt5HistorySource.normalize(List.of(oldBar), oldDate, ZoneOffset.UTC, Long.MIN_VALUE, Long.MAX_VALUE, ref, now).get(0);
+        assertEquals(0, oldUntouched.getClose().compareTo(new java.math.BigDecimal("0.505")));
+    }
+
     @Test void calendarUsesVenueDaysWeeksMonthsAndDst() {
         long time=Instant.parse("2026-01-04T23:00:00Z").toEpochMilli();
         assertEquals(Instant.parse("2026-01-03T22:00:00Z").toEpochMilli(),HistoryCalendar.bucket(time,"1week","Europe/Helsinki").start());
