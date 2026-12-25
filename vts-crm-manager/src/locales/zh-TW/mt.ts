@@ -2082,5 +2082,12 @@ export default {
   'mt.mianshouxufei': '免手續費',
   'mt.anfeilvshoufei': '按費率收費',
   'mt.feilvdaipeizhi': '費率待配置',
-  'mt.pingcangshikoufei': '平倉時扣費'
+  'mt.pingcangshikoufei': '平倉時扣費',
+  'mt.holiday.groupWildcards': '分組萬用字元（非加密，推薦）',
+  'mt.holiday.symbolPaths': '具體品種路徑（非加密）',
+  'mt.holiday.cryptoGroup': '加密貨幣（7×24 交易，謹慎選擇）',
+  'mt.holiday.symbolPathPlaceholder': '請選擇分組萬用字元或品種路徑，也支援輸入逗號分隔的歷史值',
+  'mt.holiday.symbolPathTip':
+    '推薦使用 Commodities/*、Forex/*、Indices/*、Stocks/* 或具體 group/symbol 路徑；支援貼上逗號分隔清單，儲存時自動去重並以逗號拼接。',
+  'mt.holiday.cryptoWarning': '已包含加密貨幣品種（Crypto）。加密貨幣通常 7×24 小時交易，請確認是否確實需要設定休市。'
 }

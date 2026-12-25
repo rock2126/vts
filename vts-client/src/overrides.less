@@ -188,12 +188,31 @@
   }
 }
 
-// Structured trade execution notification card (bottomLeft, above status bar)
+// Structured trade execution notification card (bottomRight, tucked neatly above 26px status bar)
 .ant-notification {
   z-index: 1050;
 
+  &.ant-notification-bottomRight {
+    right: 10px !important;
+    inset-inline-end: 10px !important;
+    margin-right: 0 !important;
+  }
+
+  .ant-notification-notice-wrapper {
+    width: auto !important;
+    margin-bottom: 8px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border-radius: 12px !important;
+
+    &:last-child {
+      margin-bottom: 0 !important;
+    }
+  }
+
   .vts-trade-notice {
-    width: 320px !important;
+    width: 300px !important;
+    margin-bottom: 0 !important;
     padding: 0 !important;
     overflow: hidden;
     color: var(--color-text-primary) !important;
@@ -219,7 +238,7 @@
     }
 
     .ant-notification-notice-close {
-      top: 10px !important;
+      top: 11px !important;
       right: 10px !important;
       width: 22px !important;
       height: 22px !important;
@@ -279,7 +298,7 @@
 
 .vts-trade-notice__card {
   position: relative;
-  padding: 12px 14px 12px 16px;
+  padding: 10px 14px 10px 16px;
 
   &::before {
     content: '';
@@ -310,7 +329,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding-right: 24px;
+  padding-right: 28px;
 }
 
 .vts-trade-notice__identity {
@@ -367,9 +386,9 @@
 .vts-trade-notice__metrics {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 10px;
-  padding-top: 9px;
+  gap: 8px;
+  margin-top: 7px;
+  padding-top: 7px;
   border-top: 1px dashed var(--divider-line-color);
 }
 
@@ -421,8 +440,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-top: 9px;
-  padding-top: 7px;
+  margin-top: 7px;
+  padding-top: 6px;
   border-top: 1px solid var(--divider-line-color);
 }
 

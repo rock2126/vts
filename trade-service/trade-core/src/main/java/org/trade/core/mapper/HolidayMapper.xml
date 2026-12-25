@@ -22,28 +22,41 @@
     <!-- 交易品种是否假期 -->
     <select id="symbolIsHoliday" resultMap="holidayResultMap">
         select h.* from (
-            SELECT th.*, substring_index(substring_index(th.symbols, ',', b.help_topic_id + 1), ',', -1) AS symbol_path_str
+            SELECT th.*, TRIM(substring_index(substring_index(th.symbols, ',', b.help_topic_id + 1), ',', -1)) AS symbol_path_str
             FROM trade_holiday th
             JOIN mysql.help_topic b ON b.help_topic_id &lt; length(th.symbols) - length(REPLACE(th.symbols, ',', '')) + 1
             where th.is_deleted = 0 and th.status = "1"
         ) h
-        cross join view_symbol_path vsp on vsp.symbol_path like REPLACE(h.symbol_path_str, '*', '%') or vsp.symbol = h.symbols
-        where vsp.is_deleted = 0 and vsp.symbol = #{symbol}
-        and #{dateTime}
-        BETWEEN IF(h.repeat_year=1, STR_TO_DATE(CONCAT(#{dateTime.year}, DATE_FORMAT(h.start_time, '-%m-%d %H:%i:%s'), ' %H:%i:%s'), '%Y-%m-%d %H:%i:%s'), h.start_time)
-        AND IF(h.repeat_year=1, STR_TO_DATE(CONCAT(#{dateTime.year}, DATE_FORMAT(h.end_time, '-%m-%d %H:%i:%s'), ' %H:%i:%s'), '%Y-%m-%d %H:%i:%s'), h.end_time);
+        cross join view_symbol_path vsp on (vsp.symbol_path like REPLACE(h.symbol_path_str, '*', '%') or vsp.symbol = h.symbol_path_str)
+        where h.symbol_path_str &lt;&gt; '' and vsp.is_deleted = 0 and vsp.symbol = #{symbol}
+        and (
+            (h.repeat_year = 0 and #{dateTime} &gt;= h.start_time and #{dateTime} &lt; h.end_time)
+            or (
+                h.repeat_year = 1
+                and (
+                    (DATE_FORMAT(h.end_time, '%m-%d %H:%i:%s') &gt;= DATE_FORMAT(h.start_time, '%m-%d %H:%i:%s')
+                        and #{dateTime} &gt;= STR_TO_DATE(CONCAT(#{dateTime.year}, DATE_FORMAT(h.start_time, '-%m-%d %H:%i:%s')), '%Y-%m-%d %H:%i:%s')
+                        and #{dateTime} &lt; STR_TO_DATE(CONCAT(#{dateTime.year}, DATE_FORMAT(h.end_time, '-%m-%d %H:%i:%s')), '%Y-%m-%d %H:%i:%s'))
+                    or (DATE_FORMAT(h.end_time, '%m-%d %H:%i:%s') &lt; DATE_FORMAT(h.start_time, '%m-%d %H:%i:%s')
+                        and (
+                            #{dateTime} &gt;= STR_TO_DATE(CONCAT(#{dateTime.year}, DATE_FORMAT(h.start_time, '-%m-%d %H:%i:%s')), '%Y-%m-%d %H:%i:%s')
+                            or #{dateTime} &lt; STR_TO_DATE(CONCAT(#{dateTime.year}, DATE_FORMAT(h.end_time, '-%m-%d %H:%i:%s')), '%Y-%m-%d %H:%i:%s')
+                        ))
+                )
+            )
+        );
     </select>
 
     <!-- 交易品种假期 -->
     <select id="symbolHoliday" resultType="org.trade.core.vo.SymbolHolidayVO">
         select h.*, vsp.symbol, vsp.symbol_path
         from (
-            SELECT th.*, substring_index(substring_index(th.symbols, ',', b.help_topic_id + 1), ',', -1) AS symbol_path_str
+            SELECT th.*, TRIM(substring_index(substring_index(th.symbols, ',', b.help_topic_id + 1), ',', -1)) AS symbol_path_str
             FROM trade_holiday th
             JOIN mysql.help_topic b ON b.help_topic_id &lt; length(th.symbols) - length(REPLACE(th.symbols, ',', '')) + 1
             where th.is_deleted = 0 and th.status = "1"
         ) h
-        cross join view_symbol_path vsp on vsp.symbol_path like REPLACE(h.symbol_path_str, '*', '%') or vsp.symbol = h.symbols
-        where vsp.is_deleted = 0 and vsp.status = 1
+        cross join view_symbol_path vsp on (vsp.symbol_path like REPLACE(h.symbol_path_str, '*', '%') or vsp.symbol = h.symbol_path_str)
+        where h.symbol_path_str &lt;&gt; '' and vsp.is_deleted = 0 and vsp.status = 1
     </select>
 </mapper>

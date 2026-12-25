@@ -59,11 +59,6 @@
             <resource>
                 <directory>src/main/resources</directory>
             </resource>
-            <resource>
-                <directory>${project.basedir}/../../deploy/database/migrations/im-manager</directory>
-                <targetPath>db</targetPath>
-                <includes><include>*.sql</include></includes>
-            </resource>
         </resources>
         <plugins>
             <plugin>

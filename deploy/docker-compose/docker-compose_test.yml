@@ -44,7 +44,6 @@ services:
     environment:
       - MYSQL_ROOT_PASSWORD=root
       - MYSQL_DATABASE=bladex
-      - VTS_APPLY_SMS_PROVIDER_MIGRATION=1
       - VTS_SEED_SECRETS_JSON=${VTS_SEED_SECRETS_JSON:-}
       - TZ=Asia/Shanghai
     privileged: true

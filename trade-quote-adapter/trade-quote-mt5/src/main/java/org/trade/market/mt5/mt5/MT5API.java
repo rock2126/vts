@@ -1245,7 +1245,7 @@ public class MT5API {
 		if (Connection.TradeBuild <= 1349 || Connection.ProtectKey != null) {
 			return true;
 		}
-		return !IsInvestor() && PfxFile != null;
+		return !IsInvestor() && PfxFile != null && PfxFilePassword != null;
 	}
 
 	public boolean PingPong() {

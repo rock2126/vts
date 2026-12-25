@@ -99,7 +99,7 @@ CI 从 Maven Central 下载第三方依赖，本地开发默认使用阿里云�
 
 ### 验证码发送渠道
 
-新建 Compose 环境会自动注册短信渠道。已有开发数据库可执行 [短信渠道字典迁移](../deploy/database/migrations/20261203-sms-providers.sql)，再在租户短信配置中启用一个验证码渠道。历史类别 4、5 的凭据不能用于新渠道。
+新建 Compose 环境会自动注册短信渠道（阿里云类别 `3`、Twilio 类别 `6`），再在租户短信配置中启用一个验证码渠道。历史类别 4、5 的凭据不能用于新渠道。
 
 | 短信渠道 | 类别 | accessKey / secretKey | signName | templateId |
 | --- | --- | --- | --- | --- |

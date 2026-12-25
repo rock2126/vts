@@ -228,21 +228,21 @@
     "table": "bladex.market_quote_source",
     "row_key": "1",
     "column": "conf_info",
-    "position": 1
+    "position": 0
   },
   {
     "slot": "s0034",
     "table": "bladex.market_quote_source",
     "row_key": "4",
     "column": "conf_info",
-    "position": 2
+    "position": 1
   },
   {
     "slot": "s0035",
     "table": "bladex.market_quote_source",
     "row_key": "2",
     "column": "conf_info",
-    "position": 3
+    "position": 2
   },
   {
     "slot": "s0038",

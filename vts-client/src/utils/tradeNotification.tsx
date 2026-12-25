@@ -434,7 +434,7 @@ export const notifyTradeExecution = (payload: TradeNoticePayload) => {
       key,
       message: null,
       description: <TradeNoticeCard payload={payload} />,
-      placement: 'bottomLeft',
+      placement: 'bottomRight',
       duration,
       showProgress: true,
       pauseOnHover: true,
@@ -555,7 +555,7 @@ export const notifyWsOrderMessage = (info: { title?: string; content?: string })
     return
   }
 
-  // Non-trade system notice: clean theme-aware card at bottomLeft (never blocks right order panel)
+  // Non-trade system notice: clean theme-aware card at bottomRight
   const content = removeOrderMessageFieldNames(rawContent)
   notifyTradeExecution({
     event: 'SYSTEM',

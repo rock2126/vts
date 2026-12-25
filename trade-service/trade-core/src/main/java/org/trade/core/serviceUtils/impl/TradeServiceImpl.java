@@ -33,6 +33,7 @@ import org.trade.core.enums.*;
 import org.trade.core.mapper.OrdersMapper;
 import org.trade.core.service.*;
 import org.trade.core.serviceUtils.*;
+import org.trade.core.utils.QuoteFreshnessValidator;
 import org.trade.core.utils.SlowTradeStep;
 import org.trade.core.vo.TradeRecordCountVO;
 import org.trade.core.vo.page.BagOrderPageVO;
@@ -95,6 +96,9 @@ public class TradeServiceImpl implements ITradeService {
 	@Autowired
 	private RabbitTemplate rabbitTemplate;
 
+	@Value("${vts.trade.max-quote-age-ms:" + QuoteFreshnessValidator.DEFAULT_MAX_QUOTE_AGE_MS + "}")
+	private long maxQuoteAgeMs = QuoteFreshnessValidator.DEFAULT_MAX_QUOTE_AGE_MS;
+
 	/** -------------------------------------------------------- 成交记录 start -------------------------------------------------------- */
 
 	/**
@@ -125,8 +129,12 @@ public class TradeServiceImpl implements ITradeService {
 				BigDecimal depthVolume = BigDecimal.ZERO;
 				JSONObject depthJson = redisService.getDepthJson(tradeRecordsCreateDTO.getSymbol() + "-" + tradeRecordsCreateDTO.getTradeAccountGroupId());
 				Assert.notNull(depthJson, I18nUtil.language("validate.not_market_depth_null"));
+				Long ts = QuoteFreshnessValidator.extractTimestamp(depthJson, "ts", "id");
+				long allowedAgeMs = QuoteFreshnessValidator.effectiveMaxAgeMs(symbolConf, maxQuoteAgeMs);
+				if (!QuoteFreshnessValidator.isTimestampFresh(ts, System.currentTimeMillis(), allowedAgeMs)) {
+					throw new IllegalArgumentException(I18nUtil.language("core.market_delay_pause_trade"));
+				}
 				marketPriceList = new ArrayList<>();
-				Long ts = depthJson.getLong("ts");
 				JSONArray depthPriceList = tradeRecordsCreateDTO.getBuySell() == TradeDirection.BUY ? depthJson.getJSONArray("asks") : depthJson.getJSONArray("bids");
 
 				// 将深度价格转换成list
@@ -154,8 +162,15 @@ public class TradeServiceImpl implements ITradeService {
 				marketPriceList = JSONObject.parseArray(priceList, MarketPriceDTO.class);
 			} else {
 				JSONObject priceJson = redisService.getPriceJson(tradeRecordsCreateDTO.getSymbol() + "-" + tradeRecordsCreateDTO.getTradeAccountGroupId());
+				Long priceTime = QuoteFreshnessValidator.extractTimestamp(priceJson, "id", "ts");
+				long allowedAgeMs = QuoteFreshnessValidator.effectiveMaxAgeMs(symbolConf, maxQuoteAgeMs);
+				if (!QuoteFreshnessValidator.isTimestampFresh(priceTime, System.currentTimeMillis(), allowedAgeMs)) {
+					throw new IllegalArgumentException(I18nUtil.language("core.market_delay_pause_trade"));
+				}
 				BigDecimal price = tradeRecordsCreateDTO.getBuySell() == TradeDirection.BUY ? priceJson.getBigDecimal("sell") : priceJson.getBigDecimal("buy");
-				String priceId = priceJson.getString("id");
+				if (price == null || price.compareTo(BigDecimal.ZERO) <= 0) {
+					throw new IllegalArgumentException(I18nUtil.language("validate.not_market_price_null"));
+				}
 				marketPriceList = new ArrayList<>();
 				marketPriceList.add(new MarketPriceDTO(price, new BigDecimal(999999)));
 			}

@@ -16,6 +16,7 @@ import 'instrument_page.dart';
 import 'market_board.dart';
 import 'market_book.dart';
 import 'market_repository.dart';
+import 'market_session.dart';
 import 'quote_stream.dart';
 import 'trade_page.dart';
 
@@ -268,13 +269,18 @@ class MarketsPageState extends State<MarketsPage> with WidgetsBindingObserver {
     _checked = DateTime.now();
     final names = _book.rows.map((row) => '${row['symbol']}').toSet().toList();
     final allowed = <String, bool>{};
+    final statuses = <String, SymbolHolidayStatus>{};
     try {
       for (int i = 0; i < names.length; i += 64) {
         final slice = names.skip(i).take(64);
         final data = await widget.repository.holiday(slice.join(','));
         if (!mounted || batch != _batch) return;
         for (final name in slice) {
-          if (data[name] is bool) allowed[name] = data[name];
+          final parsed = SymbolHolidayStatus.tryParse(data[name]);
+          if (parsed != null) {
+            allowed[name] = parsed.tradingAllowed;
+            statuses[name] = parsed;
+          }
         }
       }
     } catch (_) {
@@ -283,7 +289,7 @@ class MarketsPageState extends State<MarketsPage> with WidgetsBindingObserver {
       if (_checking == batch) _checking = null;
     }
     if (!mounted || batch != _batch) return;
-    _book.calendar(allowed);
+    _book.calendar(allowed, holidayStatuses: statuses);
     if (allowed.length != names.length) {
       _checked = DateTime.now().subtract(const Duration(seconds: 45));
     }

@@ -73,6 +73,7 @@ export default forwardRef(({ style, onFieldsChange, onValuesChange, initialValue
             required
             label={intl.formatMessage({ id: 'common.type' })}
             options={getEnum().enumToOptions('OrderMode')}
+            initialValue="LOCKED_POSITION"
           />
 
           <ProFormSelect

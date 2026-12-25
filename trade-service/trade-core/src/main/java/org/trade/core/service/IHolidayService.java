@@ -20,6 +20,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.IService;
 import org.trade.core.entity.HolidayEntity;
 import org.trade.core.vo.HolidayVO;
+import org.trade.core.vo.SymbolHolidayStatusVO;
 import org.trade.core.vo.SymbolHolidayVO;
 
 import java.time.LocalDate;
@@ -57,6 +58,21 @@ public interface IHolidayService extends IService<HolidayEntity> {
 	 * @return
 	 */
 	Boolean symbolIsHoliday(String symbol, LocalDateTime dateTime);
+
+	/**
+	 * 获取交易品种当前假期状态与未来 35 天合并假期窗口
+	 * @param symbol
+	 * @return
+	 */
+	SymbolHolidayStatusVO symbolHolidayStatus(String symbol);
+
+	/**
+	 * 获取交易品种指定时刻的假期状态与未来 35 天合并假期窗口
+	 * @param symbol
+	 * @param dateTime
+	 * @return
+	 */
+	SymbolHolidayStatusVO symbolHolidayStatus(String symbol, LocalDateTime dateTime);
 
 	/**
 	 * 交易品种假期

@@ -40,7 +40,7 @@
 
 ## 配置和发布
 
-1. 数据库部署入口在基线检查后依次加载 `im-schema.sql`、`im-menu.sql` 和 `im-faq.sql`。可重复执行。默认品牌为每个已有租户初始化三类操作说明、八种语言的 FAQ；重启不会覆盖运营编辑。生产 Compose 使用数据库部署账号运行脚本。开发和测试单独启动服务时，默认也会执行同一组随 JAR 打包的脚本。[数据库增量](../deploy/database/migrations/im-manager)
+1. 数据库基线（`20261225-orbstack-full-v14` 及以上）已包含 `im_*` 表、`msg:im-desk` 菜单和默认品牌三类操作说明、八种语言的 24 条 FAQ。开发和测试单独启动服务时，默认也会执行随 JAR 打包的同一组幂等脚本，不会覆盖运营编辑。
 2. 启动 `im-manager` 并注册到目标环境的 Nacos。动态路由添加 `/im-manager/** → lb://im-manager`，保留 `PreserveHostHeader`。网关全局过滤器剥离服务名前缀。需要同时发布带访客白名单的 `blade-gateway` 及标注客户／代理身份的 `blade-auth`。[路由示例](nacos/routes/blade-gateway-test.json)
 3. 发布客户端、代理端和 CRM。给接待角色授予 `msg:im-desk` 菜单。默认品牌向持有菜单权限的坐席开放，其他品牌需由主管把坐席加入对应队列。CRM 中可按品牌添加或发布业务问答。
 4. 使用 OpenAI 兼容模型时设置 `IM_OPENAI_BASE_URL` 与 `IM_MODEL`，给 IM 容器只读挂载密钥文件，并用 `IM_MODEL_KEY_FILE` 指向容器内路径。文本问答和语音转写共用这组配置。默认本地知识匹配即可接待。需要模型辅助检索时，在服务环境配置 `IM_MODEL_URL` 为内网 Ollama 的完整 `/api/chat` 地址，`IM_MODEL` 为已安装模型。模型收到候选知识问题、当前提问和本会话最近八条文字。提问及上下文会替换常见邮箱、长数字和链接。模型返回知识条目 ID 或直接答复。[Ollama Chat 接口](https://docs.ollama.com/api/chat)

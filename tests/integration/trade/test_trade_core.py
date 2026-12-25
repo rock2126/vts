@@ -272,10 +272,18 @@ class TestHoliday:
     def test_holiday_symbol_is_holiday_with_token(self, auth_headers):
         resp = requests.get(
             f"{CORE}/holiday/symbolIsHoliday",
-            params={"symbols": "XAUUSD"},
+            params={"symbols": "XAUUSD,BTC"},
             headers=auth_headers, timeout=HTTP_TIMEOUT,
         )
         _not_500(resp, "holiday/symbolIsHoliday")
+        if resp.status_code == 200:
+            body = resp.json()
+            if body.get("success") and isinstance(body.get("data"), dict):
+                for sym, entry in body["data"].items():
+                    assert isinstance(entry, dict), f"{sym} expected object, got {type(entry)}"
+                    assert isinstance(entry.get("isHoliday"), bool), f"{sym}.isHoliday must be bool"
+                    assert entry.get("endTime") is None or isinstance(entry.get("endTime"), int)
+                    assert isinstance(entry.get("windows"), list)
 
     def test_holiday_submit_no_token(self):
         _no_token_401(f"{CORE}/holiday/submit", method="post", json={})

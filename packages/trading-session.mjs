@@ -44,19 +44,46 @@ export function inContractSession(schedule, kind, date = new Date()) {
   return false
 }
 
-// 查找休市后的下一次开盘时间（UTC Date），覆盖周末与夏令时切换。开盘中或无有效时段时返回 null。
-export function nextContractSessionOpen(schedule, kind = 'trade', date = new Date()) {
+function findHolidayEnd(ms, holidayRanges) {
+  let end = null
+  for (const range of holidayRanges) {
+    if (ms >= range.startTime && ms < range.endTime) {
+      if (end === null || range.endTime > end) end = range.endTime
+    }
+  }
+  return end
+}
+
+// 查找休市后的下一次开盘时间（UTC Date），覆盖周末、夏令时切换与连续假期。开盘中或无有效时段时返回 null。
+export function nextContractSessionOpen(schedule, kind = 'trade', date = new Date(), options = undefined) {
   if (!Array.isArray(schedule) || !schedule.length) return null
-  if (inContractSession(schedule, kind, date)) return null
+  const holidayRanges = Array.isArray(options?.holidayRanges)
+    ? options.holidayRanges
+        .map(r => ({ startTime: Number(r?.startTime), endTime: Number(r?.endTime) }))
+        .filter(r => Number.isFinite(r.startTime) && Number.isFinite(r.endTime) && r.endTime > r.startTime)
+        .sort((a, b) => a.startTime - b.startTime)
+    : []
+
+  const nowMs = date.getTime()
+  const activeHolidayEnd = holidayRanges.length ? findHolidayEnd(nowMs, holidayRanges) : null
+  if (activeHolidayEnd === null && inContractSession(schedule, kind, date)) return null
 
   const byDay = new Map(schedule.map(day => [day.weekDay, day]))
   const zone = byDay.get('MONDAY')?.timeZone
   const effectiveZone = zone || 'Asia/Shanghai'
 
-  let cursorMs = (Math.floor(date.getTime() / minuteMs) + 1) * minuteMs
-  const limitMs = cursorMs + 8 * dayMinutes * minuteMs
+  let cursorMs = activeHolidayEnd !== null
+    ? Math.ceil(activeHolidayEnd / minuteMs) * minuteMs
+    : (Math.floor(nowMs / minuteMs) + 1) * minuteMs
+  const limitMs = nowMs + (holidayRanges.length ? 45 : 8) * dayMinutes * minuteMs
 
   while (cursorMs < limitMs) {
+    const holidayEnd = holidayRanges.length ? findHolidayEnd(cursorMs, holidayRanges) : null
+    if (holidayEnd !== null) {
+      cursorMs = Math.max(cursorMs + minuteMs, Math.ceil(holidayEnd / minuteMs) * minuteMs)
+      continue
+    }
+
     const start = sessionClock(new Date(cursorMs), effectiveZone)
     const remaining = Math.min(dayMinutes - start.minute, Math.ceil((limitMs - cursorMs) / minuteMs))
     let length = Math.max(1, remaining)
@@ -76,7 +103,13 @@ export function nextContractSessionOpen(schedule, kind = 'trade', date = new Dat
       }
     }
     if (earliest !== null) {
-      return new Date(cursorMs + (earliest - start.minute) * minuteMs)
+      const candidateMs = cursorMs + (earliest - start.minute) * minuteMs
+      const candidateHolidayEnd = holidayRanges.length ? findHolidayEnd(candidateMs, holidayRanges) : null
+      if (candidateHolidayEnd !== null) {
+        cursorMs = Math.max(candidateMs + minuteMs, Math.ceil(candidateHolidayEnd / minuteMs) * minuteMs)
+        continue
+      }
+      return new Date(candidateMs)
     }
     cursorMs += length * minuteMs
   }

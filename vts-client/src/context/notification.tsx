@@ -16,8 +16,8 @@ const Context = createContext<ProviderType>({} as ProviderType)
 
 export const NotificationProvider = ({ children }: IProps) => {
   const [notificationApi, notificationContextHolder] = notification.useNotification({
-    placement: 'bottomLeft',
-    bottom: 44,
+    placement: 'bottomRight',
+    bottom: 28,
     maxCount: 3,
     stack: { threshold: 3 }
   })

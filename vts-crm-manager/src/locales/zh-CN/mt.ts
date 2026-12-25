@@ -2086,5 +2086,12 @@ export default {
   'mt.mianshouxufei': '免手续费',
   'mt.anfeilvshoufei': '按费率收费',
   'mt.feilvdaipeizhi': '费率待配置',
-  'mt.pingcangshikoufei': '平仓时扣费'
+  'mt.pingcangshikoufei': '平仓时扣费',
+  'mt.holiday.groupWildcards': '分组通配符（非加密，推荐）',
+  'mt.holiday.symbolPaths': '具体品种路径（非加密）',
+  'mt.holiday.cryptoGroup': '加密货币（7×24 交易，谨慎选择）',
+  'mt.holiday.symbolPathPlaceholder': '请选择分组通配符或品种路径，也支持输入逗号分隔的历史值',
+  'mt.holiday.symbolPathTip':
+    '推荐使用 Commodities/*、Forex/*、Indices/*、Stocks/* 或具体 group/symbol 路径；支持粘贴逗号分隔列表，保存时自动去重并用逗号拼接。',
+  'mt.holiday.cryptoWarning': '已包含加密货币品种（Crypto）。加密货币通常 7×24 小时交易，请确认是否确实需要配置休市。'
 }

@@ -1,15 +1,14 @@
 import { FormattedMessage, useIntl } from '@umijs/max'
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 
 import Modal from '@/components/Admin/Modal'
 import Hidden from '@/components/Base/Hidden'
 import useCheckTabsForm from '@/hooks/useCheckTabsForm'
 import { submitHoliday } from '@/services/api/tradeCore/holiday'
-import { getUid } from '@/utils'
 import { message } from '@/utils/message'
 
 import Regular from './form/Regular'
-import Symbol from './form/Symbol'
+import Symbol, { parseSymbolPaths } from './form/Symbol'
 
 type IProps = {
   trigger: JSX.Element
@@ -46,13 +45,19 @@ export default function ModalForm({ trigger, info, reload }: IProps) {
     setActiveKey
   })
 
-  const initialValues = info
-    ? {
-        ...info,
-        status: info?.status === 'ENABLE',
-        symbolTable: info?.symbols?.split(',')?.map((item: string) => ({ symbol: item, id: getUid() }))
-      }
-    : undefined
+  const initialValues = useMemo(
+    () =>
+      info
+        ? {
+            ...info,
+            status: info?.status === 'ENABLE',
+            symbolPaths: parseSymbolPaths(info?.symbols)
+          }
+        : {
+            symbolPaths: []
+          },
+    [info]
+  )
 
   return (
     <Modal
@@ -67,12 +72,8 @@ export default function ModalForm({ trigger, info, reload }: IProps) {
         if (formData) {
           console.log('formData', formData)
           // @ts-ignore
-          const { endTime, symbolTable = [], status, repeatYear, ...params } = formData
-          // @ts-ignore
-          const symbols = symbolTable
-            ?.map((item: any) => item?.symbol)
-            .filter((v: any) => v)
-            ?.join(',')
+          const { endTime, symbolPaths = [], status, repeatYear, ...params } = formData
+          const symbols = parseSymbolPaths(symbolPaths).join(',')
 
           const values = {
             id: info?.id,

@@ -36,6 +36,7 @@ import org.trade.core.entity.HolidayEntity;
 import org.trade.core.enums.UsableStatus;
 import org.trade.core.service.IHolidayService;
 import org.trade.core.vo.HolidayVO;
+import org.trade.core.vo.SymbolHolidayStatusVO;
 import org.trade.core.wrapper.HolidayWrapper;
 import springfox.documentation.annotations.ApiIgnore;
 
@@ -117,18 +118,18 @@ public class HolidayApiController extends BladeController {
 	}
 
 	/**
-	 * 假期日历 判断品种当前是否在假期
+	 * 假期日历 判断品种当前是否在假期及未来 35 天合并假期窗口
 	 */
 	@GetMapping("/symbolIsHoliday")
 	@ApiOperationSupport(order = 50)
 	@Operation(summary = "假期日历-判断品种当前是否在假期", description = "传入symbols")
-	public R<Map<String, Boolean>> symbolIsHoliday(
+	public R<Map<String, SymbolHolidayStatusVO>> symbolIsHoliday(
 		@Parameter(description = "品种集合", required = true)
 		@NotBlank(message = "{param.not_null}") @RequestParam String symbols) {
-		Map<String, Boolean> symbolHoliday = new HashMap<>();
+		Map<String, SymbolHolidayStatusVO> symbolHoliday = new HashMap<>();
 		List<String> symbolList = Func.toStrList(symbols);
 		for (String symbol : symbolList) {
-			symbolHoliday.put(symbol, holidayService.symbolIsHoliday(symbol));
+			symbolHoliday.put(symbol, holidayService.symbolHolidayStatus(symbol));
 		}
 		return R.data(symbolHoliday);
 	}

@@ -232,8 +232,8 @@ public class Mt5ReconnectCron {
 			AtomicInteger consecutive = consecutiveReconnectCountMap.get(quoteSource);
 			int prevConsecutive = consecutive != null ? consecutive.getAndSet(0) : 0;
 			int consecutivePingFailures = getCounter(consecutivePingFailureCountMap, quoteSource);
-			// Do not falsely clear unhealthySinceMap / log HEALTHY recovery while ping/connection checks remain failing.
-			if (consecutivePingFailures >= Math.max(1, unhealthyReconnectThreshold)) {
+			// Do not falsely clear unhealthySinceMap / log HEALTHY recovery while ping/connection checks remain failing or degraded.
+			if (consecutivePingFailures > 0) {
 				return;
 			}
 			Long prevUnhealthySince = unhealthySinceMap.remove(quoteSource);

@@ -2097,5 +2097,13 @@ export default {
   'mt.mianshouxufei': 'No commission',
   'mt.anfeilvshoufei': 'Configured rates',
   'mt.feilvdaipeizhi': 'Rate not configured',
-  'mt.pingcangshikoufei': 'Charged at close'
+  'mt.pingcangshikoufei': 'Charged at close',
+  'mt.holiday.groupWildcards': 'Group Wildcards (Non-Crypto, Recommended)',
+  'mt.holiday.symbolPaths': 'Symbol Paths (Non-Crypto)',
+  'mt.holiday.cryptoGroup': 'Crypto (24/7 Trading — Select with Caution)',
+  'mt.holiday.symbolPathPlaceholder': 'Select group wildcards or symbol paths, or enter comma-separated legacy values',
+  'mt.holiday.symbolPathTip':
+    'Prefer Commodities/*, Forex/*, Indices/*, Stocks/* or group/symbol paths. Comma-separated values can be pasted and are deduplicated on save.',
+  'mt.holiday.cryptoWarning':
+    'Crypto symbol(s) selected. Crypto markets normally trade 24/7 — please confirm this holiday rule is intentional.'
 }

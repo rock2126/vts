@@ -495,11 +495,17 @@ public class AccountServiceImpl extends ServiceImpl<AccountMapper, AccountEntity
 		}
 		List<SymbolsPageVO> tradeSymbolList = baseMapper.accountTradeSymbolList(accountGroupId, symbol, symbolPath, classify);
 		for (SymbolsPageVO symbolPage : tradeSymbolList) {
-			SymbolConfEntity symbolConf = symbolConfService.getById(symbolPage.getSymbolConfId());
+			SymbolConfEntity defaultConf = symbolPage.getSymbolConfId() != null ? symbolConfService.getById(symbolPage.getSymbolConfId()) : null;
 			if (symbolPage.getSymbolConf() != null) {
-				BeanUtil.copyNonNull(symbolPage.getSymbolConf(), symbolConf);
+				if (defaultConf != null) {
+					BeanUtil.copyNonNull(symbolPage.getSymbolConf(), defaultConf);
+					symbolPage.setSymbolConf(defaultConf);
+				} else {
+					symbolPage.setSymbolConf(symbolPage.getSymbolConf());
+				}
+			} else {
+				symbolPage.setSymbolConf(defaultConf);
 			}
-			symbolPage.setSymbolConf(symbolConf);
 		}
 		return tradeSymbolList;
 	}

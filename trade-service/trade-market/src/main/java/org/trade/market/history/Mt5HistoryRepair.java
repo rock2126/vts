@@ -14,8 +14,10 @@ public class Mt5HistoryRepair {
     private final Mt5HistorySource source;
     private final KlineHistoryMapper mapper;
     private final KlineWriter writer;
+    private static final long AMBIGUOUS_RETRY_DELAY_MS = 1_800_000L;
+    private static final long SERVER_STATUS_RETRY_DELAY_MS = 300_000L;
     private record BlockedWindow(long cursor, String identity, long retryAfter) {}
-    private final java.util.concurrent.ConcurrentMap<String, BlockedWindow> ambiguousWindows =
+    private final java.util.concurrent.ConcurrentMap<String, BlockedWindow> blockedWindows =
         new java.util.concurrent.ConcurrentHashMap<>();
     private int recentRoute;
     private int pastRoute;
@@ -66,18 +68,20 @@ public class Mt5HistoryRepair {
     void runDirection(Mt5HistoryProperties.Route route, String identity, boolean forward, long end) {
         String key = route.getSymbol() + (forward ? "/forward" : "/backward");
         long cursor = -1;
+        long from = -1;
+        long to = -1;
         try {
             HistoryProgress progress = mapper.progress(route.getSymbol());
             if (progress == null || !identity.equals(progress.getSourceIdentity()) || progress.getStartTime() != route.start())
                 throw new IllegalStateException("HISTORY_SOURCE_CHANGED_REQUIRES_NEW_PLAN");
             cursor = forward ? progress.getForwardCursor() : progress.getBackwardCursor();
-            BlockedWindow blocked = ambiguousWindows.get(key);
+            BlockedWindow blocked = blockedWindows.get(key);
             if (blocked != null && blocked.cursor() == cursor && blocked.identity().equals(identity)
                     && System.currentTimeMillis() < blocked.retryAfter()) return;
-            ambiguousWindows.remove(key);
+            blockedWindows.remove(key);
             long window = properties.getWindowMinutes() * 60_000L;
-            long from = forward ? cursor : Math.max(progress.getStartTime(), cursor - window);
-            long to = forward ? Math.min(end, cursor + window) : cursor;
+            from = forward ? cursor : Math.max(progress.getStartTime(), cursor - window);
+            to = forward ? Math.min(end, cursor + window) : cursor;
             if (from >= to) return;
             // 单次请求限定一个券商交易日，较早日期读取失败也不会阻止最近日期先完成校准。
             var day = HistoryCalendar.bucket(forward ? from : to - 1, "1day", route.getTimestampZone());
@@ -92,15 +96,25 @@ public class Mt5HistoryRepair {
         } catch (Exception failure) {
             if (failure instanceof InterruptedException) Thread.currentThread().interrupt();
             String code = errorCode(failure);
+            long backoffMs = 0L;
             if ("AMBIGUOUS_HISTORY_TIMESTAMP".equals(code)) {
-                ambiguousWindows.put(key, new BlockedWindow(cursor, identity, System.currentTimeMillis() + 1_800_000));
+                backoffMs = AMBIGUOUS_RETRY_DELAY_MS;
+                blockedWindows.put(key, new BlockedWindow(cursor, identity, System.currentTimeMillis() + backoffMs));
+            } else if (code.startsWith("HISTORY_SERVER_STATUS_")) {
+                backoffMs = SERVER_STATUS_RETRY_DELAY_MS;
+                blockedWindows.put(key, new BlockedWindow(cursor, identity, System.currentTimeMillis() + backoffMs));
             } else if ("KLINE_WRITE_BUSY".equals(code)) {
                 log.warn("K线写锁被占用，下轮从原游标重试 symbol={} direction={} cursor={}", route.getSymbol(),
                     forward ? "FORWARD" : "BACKWARD", cursor);
                 return;
             }
-            log.error("MT5历史窗口失败，保留进度 symbol={} direction={} cursor={} error={}", route.getSymbol(),
-                forward ? "FORWARD" : "BACKWARD", cursor, code);
+            if (backoffMs > 0L) {
+                log.error("MT5历史窗口失败，保留进度并退避 symbol={} direction={} cursor={} from={} to={} error={} backoffMs={}",
+                    route.getSymbol(), forward ? "FORWARD" : "BACKWARD", cursor, from, to, code, backoffMs);
+            } else {
+                log.error("MT5历史窗口失败，保留进度 symbol={} direction={} cursor={} error={}", route.getSymbol(),
+                    forward ? "FORWARD" : "BACKWARD", cursor, code);
+            }
         }
     }
 }

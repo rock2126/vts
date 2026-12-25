@@ -134,8 +134,13 @@ class DatabaseBootstrapTest(unittest.TestCase):
             WHERE s.is_deleted=0 GROUP BY s.symbol
         """)
         self.assertEqual(56, len(values))
-        symbols = {symbol for symbol, count, matched in values if count == matched == 5}
+        symbols = {symbol for symbol, count, matched in values if count == matched == 6}
         self.assertEqual(56, len(symbols))
+        self.assertEqual([[0]], DB.query(self.container,
+            "SELECT JSON_ARRAY(COUNT(*)) FROM bladex.trade_symbols s "
+            "LEFT JOIN bladex.trade_symbol_conf c ON c.id=s.symbol_conf_id WHERE c.id IS NULL"))
+        self.assertEqual([[10]], DB.query(self.container,
+            "SELECT JSON_ARRAY(COUNT(*)) FROM information_schema.triggers WHERE TRIGGER_SCHEMA='bladex'"))
         self.assertTrue({'USDHKD', 'GER40', 'AAPL'} <= symbols)
         self.assertNotIn('GER30', symbols)
         icons = DB.query(self.container,
@@ -268,7 +273,7 @@ class DatabaseBootstrapTest(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stderr)
         services = json.loads(result.stdout)["services"]
         applications = [service for name, service in services.items() if name != "database-init"]
-        self.assertEqual(19, len(applications))
+        self.assertEqual(20, len(applications))
         self.assertTrue(all(s["depends_on"]["database-init"]["condition"] == "service_completed_successfully" for s in applications))
         self.assertEqual("host", services["database-init"]["network_mode"])
         self.assertNotIn("vts-mysql", services)

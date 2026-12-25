@@ -33,9 +33,9 @@ export async function getHolidayDetail(params: API.IdParam) {
   })
 }
 
-// 假期日历-判断品种当前是否在假期
+// 假期日历-判断品种当前是否在假期及未来假期窗口
 export async function getSymbolIsHoliday(params: { symbols: string }) {
-  return request<API.Response<any>>(`/api/trade-core/coreApi/holiday/symbolIsHoliday`, {
+  return request<API.Response<Record<string, Holiday.SymbolHolidayStatus>>>(`/api/trade-core/coreApi/holiday/symbolIsHoliday`, {
     method: 'GET',
     skipErrorHandler: true,
     params

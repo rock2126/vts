@@ -58,7 +58,8 @@ def metadata(container):
     objects = query(container, f"SELECT JSON_ARRAY(TABLE_SCHEMA,TABLE_NAME,TABLE_TYPE,ENGINE,TABLE_COLLATION) FROM information_schema.tables WHERE TABLE_SCHEMA IN ({schemas}) AND TABLE_NAME NOT LIKE 'vts_deploy_%' ORDER BY TABLE_SCHEMA,TABLE_NAME")
     foreign_keys = query(container, f"SELECT JSON_ARRAY(CONSTRAINT_SCHEMA,TABLE_NAME,CONSTRAINT_NAME,COLUMN_NAME,ORDINAL_POSITION,REFERENCED_TABLE_SCHEMA,REFERENCED_TABLE_NAME,REFERENCED_COLUMN_NAME) FROM information_schema.key_column_usage WHERE CONSTRAINT_SCHEMA IN ({schemas}) AND REFERENCED_TABLE_NAME IS NOT NULL ORDER BY CONSTRAINT_SCHEMA,TABLE_NAME,CONSTRAINT_NAME,ORDINAL_POSITION")
     views = query(container, f"SELECT JSON_ARRAY(TABLE_SCHEMA,TABLE_NAME,VIEW_DEFINITION,CHECK_OPTION,IS_UPDATABLE) FROM information_schema.views WHERE TABLE_SCHEMA IN ({schemas}) ORDER BY TABLE_SCHEMA,TABLE_NAME")
-    return {"objects": objects, "columns": columns, "indexes": indexes, "foreign_keys": foreign_keys, "views": views}
+    triggers = query(container, f"SELECT JSON_ARRAY(TRIGGER_SCHEMA,TRIGGER_NAME,EVENT_MANIPULATION,EVENT_OBJECT_SCHEMA,EVENT_OBJECT_TABLE,ACTION_TIMING,ACTION_STATEMENT) FROM information_schema.triggers WHERE TRIGGER_SCHEMA IN ({schemas}) ORDER BY TRIGGER_SCHEMA,TRIGGER_NAME")
+    return {"objects": objects, "columns": columns, "indexes": indexes, "foreign_keys": foreign_keys, "views": views, "triggers": triggers}
 
 
 def private(table, column, row):
@@ -115,6 +116,8 @@ def schema_check_sql(schema):
          ["VARCHAR(64)"] * 4 + ["INT"] + ["VARCHAR(64)"] * 3, 5),
         ("views", "views", ["TABLE_SCHEMA", "TABLE_NAME", "VIEW_DEFINITION", "CHECK_OPTION", "IS_UPDATABLE"],
          ["VARCHAR(64)", "VARCHAR(64)", "LONGTEXT", "VARCHAR(32)", "VARCHAR(3)"], 2),
+        ("triggers", "triggers", ["TRIGGER_SCHEMA", "TRIGGER_NAME", "EVENT_MANIPULATION", "EVENT_OBJECT_SCHEMA", "EVENT_OBJECT_TABLE", "ACTION_TIMING", "ACTION_STATEMENT"],
+         ["VARCHAR(64)", "VARCHAR(64)", "VARCHAR(16)", "VARCHAR(64)", "VARCHAR(64)", "VARCHAR(16)", "LONGTEXT"], 2),
     ]
     parts = []
     for name, catalog, columns, types, identity in specs:
@@ -140,7 +143,7 @@ def snapshot(container, version):
         raise RuntimeError("Baseline version already exists; choose a new snapshot version")
     schema = metadata(container)
     schemas = ",".join(literal(x) for x in DATABASES)
-    for catalog, schema_column in [("routines", "ROUTINE_SCHEMA"), ("triggers", "TRIGGER_SCHEMA"), ("events", "EVENT_SCHEMA")]:
+    for catalog, schema_column in [("routines", "ROUTINE_SCHEMA"), ("events", "EVENT_SCHEMA")]:
         if query(container, f"SELECT JSON_ARRAY(COUNT(*)) FROM information_schema.{catalog} WHERE {schema_column} IN ({schemas})")[0][0]:
             raise RuntimeError("Stored " + catalog + " require an explicit export policy before snapshotting")
     known = {(db, table) for group in [POLICY["seed_tables"], POLICY["runtime_tables"]]
@@ -177,6 +180,15 @@ def snapshot(container, version):
             charset, collation = view_charsets[view_name]
             ddl.append("SET NAMES " + literal(charset) + " COLLATE " + literal(collation) + ";")
             ddl.append("CREATE OR REPLACE SQL SECURITY INVOKER VIEW " + view + ";")
+        db_triggers = [t for t in schema["triggers"] if t[0] == database]
+        if db_triggers:
+            ddl.append("SET NAMES utf8mb4;")
+            for _, trig_name, *_ in db_triggers:
+                show = mysql(container, "USE " + ident(database) + "; SHOW CREATE TRIGGER " + ident(trig_name) + ";")
+                head_parts = show.rstrip("\n").split("\t", 2)
+                create_sql = re.sub(r"DEFINER=`[^`]*`@`[^`]*`\s*", "", head_parts[2].rsplit("\t", 4)[0])
+                ddl.append("DROP TRIGGER IF EXISTS " + ident(trig_name) + ";")
+                ddl.append("DELIMITER $$\n" + create_sql + "$$\nDELIMITER ;")
     ddl.append("SET FOREIGN_KEY_CHECKS=1;\n")
     (baseline / "00-databases.sql").write_text("\n".join(databases)+"\n")
     (baseline / "10-schema.sql").write_text("\n\n".join(ddl))
@@ -209,7 +221,7 @@ def snapshot(container, version):
                     raise RuntimeError("New private-looking column requires a policy: " + key + "." + col)
                 if not private(key, col, source) and isinstance(row[col], str) and re.search(r"-----BEGIN .*PRIVATE KEY|gh[pousr]_[A-Za-z0-9_]{30,}|AKIA[A-Z0-9]{16}|://[^/\s]+:[^/@\s]+@", row[col]):
                     raise RuntimeError("Private-looking seed value requires a policy: " + key + "." + col)
-                if private(key, col, source) and source[col] not in (None, ""):
+                if private(key, col, source) and col not in resets and source[col] not in (None, ""):
                     slot = slots.get((key, row_key, col))
                     if slot is None:
                         slot = f"s{next_slot:04}"

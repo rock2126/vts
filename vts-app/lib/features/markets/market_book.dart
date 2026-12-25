@@ -164,6 +164,7 @@ class MarketBook extends ChangeNotifier {
   final Map<String, ContractHours?> _hours = {};
   final Map<String, SessionStatus> _statuses = {};
   Map<String, bool> _allowed = {};
+  Map<String, SymbolHolidayStatus> _holidayStatuses = {};
   List<Instrument> rows = const [];
   int _minute = -1, _notifiedMinute = -1;
   bool reconnecting = false;
@@ -177,6 +178,7 @@ class MarketBook extends ChangeNotifier {
     _byKey.clear();
     _rules.clear();
     _allowed = {};
+    _holidayStatuses = {};
     for (final row in rows) {
       _byKey[instrumentKey(row)] = row;
       _rules[instrumentKey(row)] = OrderRules.from(row);
@@ -189,8 +191,12 @@ class MarketBook extends ChangeNotifier {
     _invalidate();
   }
 
-  void calendar(Map<String, bool> holidayAllowed) {
+  void calendar(
+    Map<String, bool> holidayAllowed, {
+    Map<String, SymbolHolidayStatus> holidayStatuses = const {},
+  }) {
     _allowed = holidayAllowed;
+    _holidayStatuses = holidayStatuses;
     _invalidate();
   }
 
@@ -230,9 +236,25 @@ class MarketBook extends ChangeNotifier {
       _statuses.clear();
     }
     return _statuses.putIfAbsent(key, () {
-      final allowed = _allowed[row['symbol']];
-      if (allowed == false) return const SessionStatus(SessionState.holiday);
-      return hours(row)?.status(now, holidayAllowed: allowed) ??
+      final symbol = row['symbol'];
+      final allowed = _allowed[symbol];
+      final detail = _holidayStatuses[symbol];
+      final contract = hours(row);
+      if (allowed == false) {
+        return contract?.status(
+              now,
+              holidayAllowed: false,
+              holidayEndTime: detail?.endTime,
+              holidayRanges: detail?.windows ?? const [],
+            ) ??
+            const SessionStatus(SessionState.holiday);
+      }
+      return contract?.status(
+            now,
+            holidayAllowed: allowed,
+            holidayEndTime: detail?.endTime,
+            holidayRanges: detail?.windows ?? const [],
+          ) ??
           const SessionStatus(SessionState.unknown);
     });
   }

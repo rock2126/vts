@@ -43,11 +43,24 @@ export function useMarketStatus(symbol?: string) {
   const name = symbol || trade.activeSymbolName
   const schedule = trade.symbolMapAll[name]?.symbolConf?.tradeTimeConf
 
+  const now = new Date(minute * 60000)
+  const holidayWindows = trade.holidayWindowsMap?.[name]
+  const holidayEndTime = trade.holidayEndTimeMap?.[name]
+  const mergedHolidayRanges = [
+    ...(Array.isArray(holidayWindows) ? holidayWindows : []),
+    ...(typeof holidayEndTime === 'number' && holidayEndTime > now.getTime() ? [{ startTime: now.getTime(), endTime: holidayEndTime }] : [])
+  ]
+  const options = mergedHolidayRanges.length ? { holidayRanges: mergedHolidayRanges } : undefined
+
   if (trade.holidaySymbolMap[name] === false) {
-    return { closed: true, isHoliday: true, nextOpenTime: null as Date | null }
+    return {
+      closed: true,
+      isHoliday: true,
+      nextOpenTime:
+        Array.isArray(schedule) && schedule.length > 0 ? (nextContractSessionOpen(schedule, 'trade', now, options) as Date | null) : null
+    }
   }
 
-  const now = new Date(minute * 60000)
   const closed = Array.isArray(schedule) && schedule.length > 0 && !inContractSession(schedule, 'trade', now)
   if (!closed) {
     return { closed: false, isHoliday: false, nextOpenTime: null as Date | null }
@@ -56,7 +69,7 @@ export function useMarketStatus(symbol?: string) {
   return {
     closed: true,
     isHoliday: false,
-    nextOpenTime: nextContractSessionOpen(schedule, 'trade', now) as Date | null
+    nextOpenTime: nextContractSessionOpen(schedule, 'trade', now, options) as Date | null
   }
 }
 

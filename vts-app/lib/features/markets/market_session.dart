@@ -44,6 +44,68 @@ class SessionStatus {
       nextOpen == null ? label : '$label · 预计 ${localStamp(nextOpen!)} 开市（本地）';
 }
 
+class HolidayWindow {
+  const HolidayWindow(this.startTime, this.endTime);
+  final int startTime;
+  final int endTime;
+
+  static HolidayWindow? tryParse(Object? raw) {
+    if (raw is! Map) return null;
+    final start = _epochMs(raw['startTime']);
+    final end = _epochMs(raw['endTime']);
+    if (start == null || end == null || end <= start) return null;
+    return HolidayWindow(start, end);
+  }
+}
+
+class SymbolHolidayStatus {
+  const SymbolHolidayStatus({
+    required this.isHoliday,
+    this.endTime,
+    this.windows = const [],
+  });
+
+  final bool isHoliday;
+  final int? endTime;
+  final List<HolidayWindow> windows;
+
+  bool get tradingAllowed => !isHoliday;
+
+  static SymbolHolidayStatus? tryParse(Object? raw) {
+    if (raw is! Map) return null;
+    final isHoliday = raw['isHoliday'];
+    if (isHoliday is! bool) return null;
+    final endTime = _epochMs(raw['endTime']);
+    final windows = <HolidayWindow>[];
+    final rawWindows = raw['windows'];
+    if (rawWindows is List) {
+      for (final item in rawWindows) {
+        final w = HolidayWindow.tryParse(item);
+        if (w != null) windows.add(w);
+      }
+    }
+    return SymbolHolidayStatus(
+      isHoliday: isHoliday,
+      endTime: endTime,
+      windows: windows,
+    );
+  }
+}
+
+int? _epochMs(Object? value) {
+  if (value is int) return value > 0 ? value : null;
+  if (value is num) {
+    if (!value.isFinite) return null;
+    final i = value.toInt();
+    return i > 0 && value == i ? i : null;
+  }
+  if (value is String) {
+    final i = int.tryParse(value.trim());
+    return i != null && i > 0 ? i : null;
+  }
+  return null;
+}
+
 /// VTS sends the raw weekday map as JSON. The web client also normalizes
 /// it to a weekday array. Both represent minutes on the contract's clock.
 class ContractHours {
@@ -115,11 +177,24 @@ class ContractHours {
 
   /// Walk constant-offset pieces of local days. DST may skip or repeat a
   /// session, so adding 24 hours to a local date would be incorrect.
-  DateTime? nextOpen(DateTime now) {
-    if (isOpen(now)) return null;
-    var cursor = (now.millisecondsSinceEpoch ~/ _minute + 1) * _minute;
-    final stop = cursor + 8 * Duration.millisecondsPerDay;
+  /// When [holidayRanges] are provided, candidate instants inside any
+  /// `[startTime, endTime)` holiday window advance past `endTime`.
+  DateTime? nextOpen(DateTime now,
+      {List<HolidayWindow> holidayRanges = const []}) {
+    final nowMs = now.millisecondsSinceEpoch;
+    final activeHoliday = _containingHoliday(nowMs, holidayRanges);
+    if (activeHoliday == null && isOpen(now)) return null;
+    var cursor = activeHoliday != null
+        ? math.max(nowMs + 1, activeHoliday.endTime)
+        : (nowMs ~/ _minute + 1) * _minute;
+    final horizonDays = holidayRanges.isEmpty ? 8 : 45;
+    final stop = nowMs + horizonDays * Duration.millisecondsPerDay;
     while (cursor < stop) {
+      final hit = _containingHoliday(cursor, holidayRanges);
+      if (hit != null) {
+        cursor = math.max(cursor + 1, hit.endTime);
+        continue;
+      }
       final info = zone.lookupTimeZone(cursor);
       final local = DateTime.fromMillisecondsSinceEpoch(
           cursor + info.timeZone.offset,
@@ -130,21 +205,52 @@ class ContractHours {
         if (r.$2 <= minute) continue;
         final candidate = cursor + math.max(0, r.$1 - minute) * _minute;
         if (candidate < until) {
+          final blocked = _containingHoliday(candidate, holidayRanges);
+          if (blocked != null) {
+            cursor = math.max(candidate + 1, blocked.endTime);
+            break;
+          }
           return DateTime.fromMillisecondsSinceEpoch(candidate, isUtc: true);
         }
       }
-      cursor = until;
+      if (cursor < until) cursor = until;
     }
     return null;
   }
 
-  SessionStatus status(DateTime now, {required bool? holidayAllowed}) {
-    // symbolIsHoliday returns *false* on a holiday.
+  static HolidayWindow? _containingHoliday(
+      int ms, List<HolidayWindow> windows) {
+    for (final w in windows) {
+      if (ms >= w.startTime && ms < w.endTime) return w;
+    }
+    return null;
+  }
+
+  SessionStatus status(
+    DateTime now, {
+    required bool? holidayAllowed,
+    int? holidayEndTime,
+    List<HolidayWindow> holidayRanges = const [],
+  }) {
+    // Callers invert the new API's isHoliday boolean into holidayAllowed.
     if (holidayAllowed == false) {
-      return const SessionStatus(SessionState.holiday);
+      final effectiveWindows = <HolidayWindow>[
+        ...holidayRanges,
+        if (holidayEndTime != null && holidayEndTime > now.millisecondsSinceEpoch)
+          HolidayWindow(now.millisecondsSinceEpoch, holidayEndTime),
+      ];
+      return SessionStatus(
+        SessionState.holiday,
+        nextOpen: effectiveWindows.isEmpty
+            ? null
+            : nextOpen(now, holidayRanges: effectiveWindows),
+      );
     }
     if (!isOpen(now)) {
-      return SessionStatus(SessionState.closed, nextOpen: nextOpen(now));
+      return SessionStatus(
+        SessionState.closed,
+        nextOpen: nextOpen(now, holidayRanges: holidayRanges),
+      );
     }
     return SessionStatus(
         holidayAllowed == true ? SessionState.open : SessionState.unknown);

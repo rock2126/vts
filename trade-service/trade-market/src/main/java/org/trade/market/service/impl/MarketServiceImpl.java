@@ -40,6 +40,7 @@ import org.trade.market.service.IMarketService;
 import org.trade.market.utils.KlineUtil;
 import org.trade.market.mq.MarketQuotePublisher;
 import org.trade.market.util.QuoteDiscardRecovery;
+import org.trade.market.util.SpreadQuoteCalculator;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -364,19 +365,20 @@ public class MarketServiceImpl implements IMarketService {
 
 				List<DepthDataDTO> askList = symbolDepth.getAsks();
 				List<DepthDataDTO> bidList = symbolDepth.getBids();
-				if (spreadType.equals("fixed")) {
+				BigDecimal[] topPrices = SpreadQuoteCalculator.applyTopOfBookSpread(
+					spreadConfStr, bidList.get(0).getPrice(), askList.get(0).getPrice(), symbolDecimal);
+				if (topPrices != null && spreadType.equals("fixed")) {
 					// 固定点差
 					// 循环加点差买价深度薄 新卖盘价（买价） = 买盘价（卖一价） + 买价固定点差 + (卖盘当前深度层级卖盘价（买价） - 买一价)
 					BigDecimal askFirst = askList.get(0).getPrice(); // 卖盘（买价）第一个价格
-					BigDecimal bidFirst = bidList.get(0).getPrice(); // 买盘（卖价）第一个价格
+					BigDecimal adjustedAskFirst = topPrices[1];
 					for (int i = 0; i < askList.size(); i++) {
 						DepthDataDTO ask = askList.get(i);
-						ask.setPrice(bidFirst.add(buySpread.multiply(symbolDecimal))
-							.add(ask.getPrice().subtract(askFirst)));
+						ask.setPrice(adjustedAskFirst.add(ask.getPrice().subtract(askFirst)));
 						askList.set(i, ask);
 					}
 					// 循环加点差卖价深度薄 新买盘价（卖价） = 买盘价（卖价）【无需操作】
-				} else if (spreadType.equals("float")) {
+				} else if (topPrices != null && spreadType.equals("float")) {
 					// 浮动点差
 					// 循环加点差买价深度薄 新卖盘价（买价） = 卖盘价（买价） + 买价浮动点差
 					for (int i = 0; i < askList.size(); i++) {
@@ -385,6 +387,8 @@ public class MarketServiceImpl implements IMarketService {
 						askList.set(i, ask);
 					}
 					// 循环加点差卖价深度薄 新买盘价（卖价） = 买盘价（卖价） 【无需操作】
+				} else if (topPrices == null) {
+					return;
 				}
 
 				// 发送加点后报价至RabbitMQ

@@ -155,17 +155,24 @@ class Mt5ReconnectCronTest {
 		// No ProtectKey and no PfxFile -> cannot sign trade ping
 		assertFalse(api.isTradePingSupported());
 
-		// Investor mode with PfxFile -> still cannot send trade ping
+		// Investor mode with PfxFile + password -> still cannot send trade ping
 		api.Account.TradeFlags = 8;
 		api.PfxFile = new byte[]{1};
+		api.PfxFilePassword = "test-only";
 		assertFalse(api.isTradePingSupported());
 
-		// Non-investor with PfxFile -> supported
+		// Non-investor with PfxFile but null password -> cannot sign trade ping
 		api.Account.TradeFlags = 0;
+		api.PfxFilePassword = null;
+		assertFalse(api.isTradePingSupported());
+
+		// Non-investor with PfxFile + password -> supported
+		api.PfxFilePassword = "test-only";
 		assertTrue(api.isTradePingSupported());
 
 		// Legacy TradeBuild <= 1349 -> supported
 		api.PfxFile = null;
+		api.PfxFilePassword = null;
 		setTradeBuild(api, 1300);
 		assertTrue(api.isTradePingSupported());
 	}
@@ -217,6 +224,49 @@ class Mt5ReconnectCronTest {
 		assertEquals(Mt5ReconnectCron.HealthStatus.UNHEALTHY, stillUnhealthy.getStatus());
 		assertEquals(4, stillUnhealthy.getConsecutivePingFailures());
 		assertEquals(unhealthySince, stillUnhealthy.getUnhealthySinceMs());
+	}
+
+	@Test
+	void degradedPingFailureAlsoKeepsUnhealthySinceOnFreshQuote() throws Exception {
+		RecordingQuoteService stubService = new RecordingQuoteService();
+		Mt5ReconnectCron cron = new Mt5ReconnectCron();
+		inject(cron, "quoteSourceMarketService", stubService);
+		cron.configureForTest(3, 2, 60_000L);
+
+		Mt5ConnectInfo info = new Mt5ConnectInfo();
+		info.setQuoteSourceCode("MT5_DEGRADED");
+		info.setTimeout(180_000L);
+		Mt5ConnectStart.infoMap.put("MT5_DEGRADED", info);
+
+		MT5API degradedApi = new MT5API(1L, "test", "localhost", 443) {
+			@Override
+			public boolean isTradePingSupported() {
+				return true;
+			}
+
+			@Override
+			public boolean PingPong() {
+				return false;
+			}
+		};
+		Mt5ConnectStart.marketMap.put("MT5_DEGRADED", degradedApi);
+
+		long t0 = 1_700_000_000_000L;
+		Mt5ReconnectCron.syncTimeMap.put("MT5_DEGRADED", t0);
+		// Trigger 1 ping failure -> DEGRADED (1 < threshold=3), simulate unhealthySinceMap previously set
+		cron.connectMonitor(t0 + 1_000L);
+		Field unhealthyField = Mt5ReconnectCron.class.getDeclaredField("unhealthySinceMap");
+		unhealthyField.setAccessible(true);
+		@SuppressWarnings("unchecked")
+		Map<String, Long> unhealthyMap = (Map<String, Long>) unhealthyField.get(null);
+		unhealthyMap.put("MT5_DEGRADED", t0);
+
+		Mt5ReconnectCron.syncTimeMap.put("MT5_DEGRADED", t0 + 20_000L);
+		cron.connectMonitor(t0 + 21_000L);
+		Mt5ReconnectCron.QuoteHealthSnapshot snap = cron.getHealthSnapshot(t0 + 21_000L).get("MT5_DEGRADED");
+		assertEquals(Mt5ReconnectCron.HealthStatus.DEGRADED, snap.getStatus());
+		assertEquals(2, snap.getConsecutivePingFailures());
+		assertEquals(t0, snap.getUnhealthySinceMs());
 	}
 
 	@Test

@@ -116,6 +116,9 @@ public class AccountGroupApiController extends BladeController {
 
 		AccountGroupEntity accountGroup = new AccountGroupEntity();
 		BeanUtils.copyProperties(accountGroupSave, accountGroup);
+		if (accountGroup.getOrderMode() == null) {
+			accountGroup.setOrderMode(OrderMode.LOCKED_POSITION);
+		}
 		accountGroup.setStatus(UsableStatus.ENABLE);
 		return R.status(accountGroupService.saveOrUpdate(accountGroup));
 	}

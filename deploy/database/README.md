@@ -1,34 +1,32 @@
 # 数据库部署入口
 
-当前版本为 `20261212-copy-trading-columns-v13`。新库只加载 `baseline/` 中的建库、结构和种子 SQL。两个数据库共有 205 张表和 1 个视图，66 张配置表初始化 6,176 条记录，139 张运行时表初始化为空。
+当前版本为 `20261225-orbstack-full-v14`。新库只加载 `baseline/` 中的建库、结构和种子 SQL。两个数据库共有 241 个对象（240 张表和 1 个视图）、3,007 个字段和 10 个 `trade-agent` 同步触发器；70 张配置表初始化 6,350 条记录，170 张运行时表初始化为空。
 
-v12 既有库升级到 v13 时，在 `bladex` 中执行 [跟单字段扩容迁移](migrations/copy-trading/20261211-copy-trading-columns.sql)（扩展 `follow_follower`、`follow_follower_record` 比例字段精度及 `follow_lead.contract_proof` 长度），再按下文 `check`、`adopt` 流程验证并登记新基线。
+v14 基于本地 OrbStack `vts-mysql` 对齐并清理了以下内容：
 
-v12 将 15 个 XXL-JOB 初始任务（ID 2–16）的作者统一为 `VTS`。v11 既有库使用下文的 `check` 和 `adopt` 登记 v12，原有任务配置和 v11 回执保留。
-
-v10 既有库升级到 v11 时，在 `bladex` 中执行 [LP 回报投递表 DDL](../../trade-service/trade-market/src/main/resources/db/lp-report-delivery.sql)，再按下文 `check`、`adopt` 流程验证并登记新基线。该表记录 LP 回报及其投递状态。
-
-带单评级表 `bladex.follow_lead_rating` 已纳入结构基线，供 `trade-social` 的评级接口和定时任务使用。它是相对 v9 和本次核对的 OrbStack 库新增的唯一表。首充联调配置默认关闭。
+- 纳入 19 张 `agent_*` 表及 10 个同步触发器、14 张 `im_*` 表和 2 张 `trade_corporate_action_*` 表，以及 `xxl_job_log.I_alarm_status_handle` 索引；`follow_follower`、`follow_follower_record` 的 `stop_loss_ratio` 注释与 OrbStack 对齐。
+- 合并原 `migrations/` 中的全部一次性增量 SQL（短信渠道 `Twilio`、`msg:im-desk` 与 `corporate-action` 菜单权限、24 条已发布默认 `im_faq`、下线 `binance` 行情源、5 个活跃账户组默认锁仓 `order_mode='20'` 且移除 `usc_mt4_real`、假期规则与 `holidayUpdate` 定时任务、`GER40` 图标路径），并移除 `deploy/` 下已不再使用的 SQL 文件。
+- 清理基线中的脏/敏感状态：`admin` 的 `google_status` 重置为 `0`、`google_secret_key` 置空（不新增私密槽位，私密槽位保持 47 个）；排除 `im_faq` 未发布测试草稿；补回 `admin` 的 `blade_user_dept` 关联；移除 `agent_account_group` 中已软删的 `usc_mt4_real`；恢复此前清理 `usc_mt4_real` 时误删的 36 条非美股品种默认 `trade_symbol_conf`（`trade_symbols.symbol_conf_id` 悬空引用归零，合计 336 条）。
 
 ## 目录与执行顺序
 
 | 文件 | 用途 |
 |---|---|
 | `baseline/00-databases.sql` | 两个数据库及字符集 |
-| `baseline/10-schema.sql` | 全部表、字段、索引、外键及视图；不带业务记录 |
+| `baseline/10-schema.sql` | 全部表、字段、索引、外键、视图及触发器；不带业务记录 |
 | `baseline/20-seed.sql` | 当前基础配置数据，显式列名；由入口在事务中加载 |
 | `baseline/manifest.json` | 每个对象、配置表记录数、校验值和版本清单 |
 | `reports/orbstack-replay-20261202.json` | v4 空库恢复与 OrbStack 逐表核对结果，包含私密参数核对数量和空表清单 |
 | `baseline/private-slots.json` | 运行时私密字段与表、记录的映射，不含字段值 |
 | `baseline/secrets.example.json` | 私密参数格式示例，只有占位符 |
 | `policy.json` | 哪些表是基础配置，哪些是运行数据；字段脱敏及重置规则 |
-| `check-schema.sql` / `schema-check.sha256` | 生产启动前检查必需表、字段约束、索引、外键与视图；仅查询元数据，允许额外生产字段 |
+| `check-schema.sql` / `schema-check.sha256` | 生产启动前检查必需表、字段约束、索引、外键、视图与触发器；仅查询元数据，允许额外生产字段 |
 | `init.sh` / `docker-init.sh` | MySQL 容器首次启动的唯一入口 |
 | `manage.py` / `bootstrap.sh` | 主机侧初始化、只读审计、既有库登记工具，仅依赖 Python 标准库与 Docker |
 
-开发、测试和生产 Compose 已接入同一入口。`docs/sql/mysql/20-vts-seed.sh` 与原 `mysql-init/20-vts-seed.sh` 仅作兼容转发。生产使用外部 MySQL 8.0，由一次性 `database-init` 客户端任务先完成 SQL；19 个应用依赖该任务成功完成后才启动，不新增生产 MySQL 服务。
+开发、测试和生产 Compose 已接入同一入口。`docs/sql/mysql/20-vts-seed.sh` 与原 `mysql-init/20-vts-seed.sh` 仅作兼容转发。生产使用外部 MySQL 8.0，由一次性 `database-init` 客户端任务先完成 SQL；20 个应用依赖该任务成功完成后才启动，不新增生产 MySQL 服务。
 
-IM 的表、客服工作台菜单和默认知识条目由部署入口在基线检查通过后幂等加载。SQL 位于 [IM 增量目录](migrations/im-manager)，同一组脚本也随服务 JAR 打包。
+IM 表、客服工作台菜单、默认知识条目、`trade-agent` 表与同步触发器已直接包含在基线中。
 
 ## 生产 Compose
 

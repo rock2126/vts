@@ -171,7 +171,9 @@ class TradeStore {
   @observable positionListTotalProfit = 0 // 持仓单总浮动盈亏
 
   @observable historySearchList = [] as string[] // APP历史搜索记录
-  @observable holidaySymbolMap = {} as any // 假期品种map true是正常交易 false是假期内暂停交易
+  @observable holidaySymbolMap = {} as Record<string, boolean> // 假期品种map true是正常交易 false是假期内暂停交易
+  @observable holidayEndTimeMap = {} as Record<string, number | null> // 当前假期合并后的结束时间（UTC epoch ms）
+  @observable holidayWindowsMap = {} as Record<string, Holiday.HolidayWindow[]> // 未来生效假期区间（UTC epoch ms）
 
   @observable tradeSymbolTickerMap = {} as Record<string, MarketSymbol.SymbolNewTicker> // 品种列表页面侧边栏 当前品种的ticker 高开低收
 
@@ -987,10 +989,20 @@ class TradeStore {
   @action
   getSymbolIsHoliday = async () => {
     const res = await getSymbolIsHoliday({ symbols: this.symbolListAll.map((item) => item.symbol).join(',') })
-    const data = res?.data || ({} as any)
+    const data = res?.data || ({} as Record<string, Holiday.SymbolHolidayStatus>)
     runInAction(() => {
       if (res.success) {
-        this.holidaySymbolMap = data
+        const nextSymbolMap: Record<string, boolean> = {}
+        const nextEndTimeMap: Record<string, number | null> = {}
+        const nextWindowsMap: Record<string, Holiday.HolidayWindow[]> = {}
+        Object.entries(data).forEach(([symbol, status]) => {
+          nextSymbolMap[symbol] = !status?.isHoliday
+          nextEndTimeMap[symbol] = typeof status?.endTime === 'number' ? status.endTime : null
+          nextWindowsMap[symbol] = Array.isArray(status?.windows) ? status.windows : []
+        })
+        this.holidaySymbolMap = nextSymbolMap
+        this.holidayEndTimeMap = nextEndTimeMap
+        this.holidayWindowsMap = nextWindowsMap
       }
     })
   }

@@ -29,13 +29,13 @@ xxl:
   job:
     accessToken: default_token
     admin:
-      addresses: http://172.31.26.28:8081/xxl-job-admin
+      addresses: ${XXL_JOB_ADMIN_ADDRESSES:}
     executor:
       # 执行器名称
       appname: trade-social
       # 若使用docker部署xxl-job-admin并且本地开发机调试连接，需要开启指定ip，采用docker的internal配置
       # 若生产部署不涉及跨网段，可不配置ip
-      ip: 172.31.26.227
+      ip: ${XXL_JOB_EXECUTOR_IP:}
       port: 20060
       logpath: ../applogs/xxl-job/jobhandler
       logretentiondays: -1

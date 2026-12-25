@@ -61,4 +61,22 @@ declare namespace Holiday {
      */
     symbols: string
   }
+  type HolidayWindow = {
+    startTime: number
+    endTime: number
+  }
+  type SymbolHolidayStatus = {
+    /**
+     * true=当前处于假期中（休市），false=非假期
+     */
+    isHoliday: boolean
+    /**
+     * 合并重叠/相邻假期后的当前假期结束时间（UTC epoch ms）
+     */
+    endTime: number | null
+    /**
+     * 未来 35 天内已投影并合并的生效假期区间
+     */
+    windows: HolidayWindow[]
+  }
 }

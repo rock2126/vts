@@ -7,6 +7,7 @@ import io.jsonwebtoken.lang.Assert;
 import lombok.extern.slf4j.Slf4j;
 import org.springblade.common.utils.I18nUtil;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.trade.core.entity.AccountEntity;
 import org.trade.core.entity.AccountGroupEntity;
@@ -18,6 +19,7 @@ import org.trade.core.service.IAccountService;
 import org.trade.core.service.IHolidayService;
 import org.trade.core.serviceUtils.ITradeService;
 import org.trade.core.serviceUtils.ITradeValidateService;
+import org.trade.core.utils.QuoteFreshnessValidator;
 import org.trade.core.utils.SlowTradeStep;
 import org.trade.core.utils.TradeValidateUtils;
 import org.trade.core.vo.save.OrderCreateVO;
@@ -40,6 +42,9 @@ public class TradeValidateServiceImpl implements ITradeValidateService {
 	private IAccountService accountService;
 	@Autowired
 	private ITradeService tradeService;
+
+	@Value("${vts.trade.max-quote-age-ms:" + QuoteFreshnessValidator.DEFAULT_MAX_QUOTE_AGE_MS + "}")
+	private long maxQuoteAgeMs = QuoteFreshnessValidator.DEFAULT_MAX_QUOTE_AGE_MS;
 
 	/**
 	 * 基础信息验证
@@ -90,10 +95,13 @@ public class TradeValidateServiceImpl implements ITradeValidateService {
 		// 判断交易时间和假期
 		tradeTimeValidate(orderCreate.getType(), orderCreate.getCreateReason(), symbol.getSymbol(), symbolConf);
 
-		// 最高报价延迟
-		Long nowTime = System.currentTimeMillis();
-		Long priceTime = priceJson.getLong("id");
-		Assert.isTrue((nowTime - priceTime) < (symbolConf.getQuotationDelay() * 1000), I18nUtil.language("core.market_delay_pause_trade"));
+		// 最高报价延迟（校验非空、正数、未来时钟偏移 <= 5s 且未超过 min(quotationDelay, maxQuoteAgeMs)）
+		long nowTime = System.currentTimeMillis();
+		Long priceTime = QuoteFreshnessValidator.extractTimestamp(priceJson, "id", "ts");
+		long allowedAgeMs = QuoteFreshnessValidator.effectiveMaxAgeMs(symbolConf, maxQuoteAgeMs);
+		if (!QuoteFreshnessValidator.isTimestampFresh(priceTime, nowTime, allowedAgeMs)) {
+			throw new IllegalArgumentException(I18nUtil.language("core.market_delay_pause_trade"));
+		}
 
 		// 浮动杠杆模式下，杠杆倍数不能为空
 		JSONObject marginConf = JSON.parseObject(symbolConf.getPrepaymentConf());

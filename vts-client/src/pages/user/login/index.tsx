@@ -33,6 +33,13 @@ import RegisterValidateCode, { IValidateCodeType } from '../comp/RegisterValidat
 
 type ITabType = 'LOGIN' | 'REGISTER'
 
+const shouldSwitchToEmailMode = (value?: string) => {
+  const trimmed = String(value || '').trim()
+  if (!trimmed) return false
+  // Match email-like input/autofill (contains '@' with non-whitespace chars), never matching digits or '+areaCode phone'
+  return trimmed.includes('@') && !/\s/.test(trimmed)
+}
+
 function Login() {
   const intl = useIntl()
   const { global } = useStores()
@@ -106,9 +113,73 @@ function Login() {
   }, [])
 
   useEffect(() => {
-    // 确定用哪种方式登录或注册
+    // 确定用哪种方式登录或注册（若登录模式下表单已有邮箱值则不被异步 registerWay 覆盖）
+    const currentUsername = form.getFieldValue('username')
+    if (isLoginTab && shouldSwitchToEmailMode(currentUsername)) {
+      setIsEmailTab(true)
+      return
+    }
     setIsEmailTab(registerWay === 'EMAIL')
-  }, [registerWay])
+  }, [registerWay, isLoginTab, form])
+
+  // 当浏览器自动填充或用户输入邮箱到手机号输入框时，自动平滑切换到邮箱模式且保留已填邮箱与密码
+  const switchToEmailPreservingValues = (rawValue: string) => {
+    if (!isLoginTab || oneWay || isEmailTab || !shouldSwitchToEmailMode(rawValue)) return false
+    const trimmed = rawValue.trim()
+    const currentPassword = form.getFieldValue('password')
+    flushSync(() => {
+      setIsEmailTab(true)
+    })
+    form.setFieldsValue({
+      username: trimmed,
+      ...(currentPassword !== undefined ? { password: currentPassword } : {})
+    })
+    if (regEmail.test(trimmed)) {
+      form.validateFields(['username']).catch(() => {})
+    }
+    return true
+  }
+
+  // 检测监听到的 username 值变化（含表单赋值 / 受控输入）
+  useEffect(() => {
+    if (isLoginTab && !oneWay && !isEmailTab && shouldSwitchToEmailMode(username)) {
+      switchToEmailPreservingValues(String(username))
+    }
+  }, [username, isLoginTab, oneWay, isEmailTab])
+
+  // 兜底检测浏览器自动填充（Chrome/Safari 可能在挂载早期或无焦点时填充 DOM 而不立即触发 React onChange）
+  useEffect(() => {
+    if (!isLoginTab || oneWay || isEmailTab || loading) return
+    const checkAutofilledDom = () => {
+      const input = document.querySelector<HTMLInputElement>('input[name="username"], .phoneSelect input.ant-input')
+      const domValue = input?.value || ''
+      if (shouldSwitchToEmailMode(domValue)) {
+        switchToEmailPreservingValues(domValue)
+        return true
+      }
+      return false
+    }
+    if (checkAutofilledDom()) return
+    const t1 = window.setTimeout(checkAutofilledDom, 150)
+    const t2 = window.setTimeout(checkAutofilledDom, 500)
+    const t3 = window.setTimeout(checkAutofilledDom, 1200)
+    const handleAnimationStart = (e: AnimationEvent) => {
+      if (e.target instanceof HTMLInputElement) {
+        if (shouldSwitchToEmailMode(e.target.value)) {
+          switchToEmailPreservingValues(e.target.value)
+        } else {
+          checkAutofilledDom()
+        }
+      }
+    }
+    document.addEventListener('animationstart', handleAnimationStart, true)
+    return () => {
+      window.clearTimeout(t1)
+      window.clearTimeout(t2)
+      window.clearTimeout(t3)
+      document.removeEventListener('animationstart', handleAnimationStart, true)
+    }
+  }, [isLoginTab, oneWay, isEmailTab, loading])
 
   const className = useEmotionCss(({ token }) => {
     return {
@@ -167,11 +238,13 @@ function Login() {
   const handleSubmitLogin = async (values: User.LoginParams) => {
     try {
       setLoading(true)
+      const resolvedUsername = values.username?.trim()
+      const useEmailLogin = isEmailTab || shouldSwitchToEmailMode(resolvedUsername)
       const result = await login(
         {
-          username: values.username?.trim(),
+          username: resolvedUsername,
           password: md5(values.password as string),
-          phoneAreaCode,
+          phoneAreaCode: useEmailLogin ? '' : phoneAreaCode,
           tenanId: '000000',
           type: 'account',
           // grant_type: 'captcha',
@@ -394,7 +467,9 @@ function Login() {
               <ProFormText
                 name="username"
                 fieldProps={{
-                  size: 'large'
+                  size: 'large',
+                  type: 'email',
+                  autoComplete: 'username'
                 }}
                 placeholder={intl.formatMessage({ id: 'mt.shurudianziyouxiang' })}
                 required={false}
@@ -432,6 +507,21 @@ function Login() {
               <PhoneSelectFormItem
                 names={['username', 'phoneAreaCode']}
                 form={form}
+                inputProps={{
+                  autoComplete: isLoginTab ? 'username' : 'tel-national',
+                  onChange: (e) => {
+                    const nextValue = e.target.value
+                    if (isLoginTab && !oneWay && shouldSwitchToEmailMode(nextValue)) {
+                      switchToEmailPreservingValues(nextValue)
+                    }
+                  },
+                  onInput: (e) => {
+                    const nextValue = (e.target as HTMLInputElement).value
+                    if (isLoginTab && !oneWay && shouldSwitchToEmailMode(nextValue)) {
+                      switchToEmailPreservingValues(nextValue)
+                    }
+                  }
+                }}
                 label={
                   !oneWay ? (
                     <div className="flex items-center justify-between w-full">
@@ -460,6 +550,7 @@ function Login() {
               placeholder={intl.formatMessage({ id: 'mt.shurumima' })}
               fieldProps={{
                 size: 'large',
+                autoComplete: isLoginTab ? 'current-password' : 'new-password',
                 onFocus: () => {
                   pwdTipsRef?.current?.show()
                 },

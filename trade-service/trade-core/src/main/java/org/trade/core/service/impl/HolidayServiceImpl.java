@@ -28,8 +28,11 @@ import org.trade.core.entity.HolidayEntity;
 import org.trade.core.mapper.HolidayMapper;
 import org.trade.core.service.IHolidayService;
 import org.trade.core.vo.HolidayVO;
+import org.trade.core.vo.HolidayWindowVO;
+import org.trade.core.vo.SymbolHolidayStatusVO;
 import org.trade.core.vo.SymbolHolidayVO;
 
+import java.time.DateTimeException;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.*;
@@ -45,6 +48,7 @@ import java.util.*;
 public class HolidayServiceImpl extends ServiceImpl<HolidayMapper, HolidayEntity> implements IHolidayService {
 
 	private static final ZoneId HOLIDAY_ZONE = ZoneId.of("GMT+8");
+	private static final long HORIZON_DAYS = 35L;
 
 	@Autowired
 	private BladeRedis bladeRedis;
@@ -92,6 +96,93 @@ public class HolidayServiceImpl extends ServiceImpl<HolidayMapper, HolidayEntity
 		}
 		// 判断时间是否是假期
 		return holidayValidate;
+	}
+
+	@Override
+	public SymbolHolidayStatusVO symbolHolidayStatus(String symbol) {
+		return symbolHolidayStatus(symbol, LocalDateTime.now(HOLIDAY_ZONE));
+	}
+
+	@Override
+	public SymbolHolidayStatusVO symbolHolidayStatus(String symbol, LocalDateTime dateTime) {
+		LocalDateTime nowTime = dateTime != null ? dateTime : LocalDateTime.now(HOLIDAY_ZONE);
+		long nowMs = nowTime.atZone(HOLIDAY_ZONE).toInstant().toEpochMilli();
+		List<HolidayWindowVO> merged = resolveMergedHolidayWindows(symbol, nowTime);
+		for (HolidayWindowVO window : merged) {
+			if (window.getStartTime() <= nowMs && nowMs < window.getEndTime()) {
+				return new SymbolHolidayStatusVO(true, window.getEndTime(), merged);
+			}
+		}
+		return new SymbolHolidayStatusVO(false, null, merged);
+	}
+
+	private List<HolidayWindowVO> resolveMergedHolidayWindows(String symbol, LocalDateTime nowTime) {
+		Map<Object, Object> holidayMap = bladeRedis.getHashOps().entries(RedisKey.TRADE_SYMBOL_HOLIDAY + ":" + symbol);
+		if (holidayMap == null || holidayMap.isEmpty()) {
+			return Collections.emptyList();
+		}
+		long nowMs = nowTime.atZone(HOLIDAY_ZONE).toInstant().toEpochMilli();
+		long horizonMs = nowTime.plusDays(HORIZON_DAYS).atZone(HOLIDAY_ZONE).toInstant().toEpochMilli();
+		List<HolidayWindowVO> candidates = new ArrayList<>();
+		int baseYear = nowTime.getYear();
+		for (Object holidayVal : holidayMap.values()) {
+			if (!(holidayVal instanceof String holidayStr)) {
+				continue;
+			}
+			HolidayEntity holiday = JSON.parseObject(holidayStr, HolidayEntity.class);
+			if (holiday == null || holiday.getStartTime() == null || holiday.getEndTime() == null) {
+				continue;
+			}
+			LocalDateTime rawStart = holiday.getStartTime();
+			LocalDateTime rawEnd = holiday.getEndTime();
+			if (!rawEnd.isAfter(rawStart)) {
+				continue;
+			}
+			if (Boolean.TRUE.equals(holiday.getRepeatYear())) {
+				int yearSpan = rawEnd.getYear() - rawStart.getYear();
+				for (int year = baseYear - 1; year <= baseYear + 1; year++) {
+					try {
+						LocalDateTime start = rawStart.withYear(year);
+						LocalDateTime end = rawEnd.withYear(year + yearSpan);
+						addIfInHorizon(candidates, start, end, nowMs, horizonMs);
+					} catch (DateTimeException ignored) {
+						// Skip non-existent recurring dates such as Feb 29 in non-leap years.
+					}
+				}
+			} else {
+				addIfInHorizon(candidates, rawStart, rawEnd, nowMs, horizonMs);
+			}
+		}
+		if (candidates.isEmpty()) {
+			return Collections.emptyList();
+		}
+		candidates.sort(Comparator.comparingLong(HolidayWindowVO::getStartTime)
+			.thenComparingLong(HolidayWindowVO::getEndTime));
+		List<HolidayWindowVO> merged = new ArrayList<>();
+		for (HolidayWindowVO next : candidates) {
+			if (merged.isEmpty()) {
+				merged.add(new HolidayWindowVO(next.getStartTime(), next.getEndTime()));
+				continue;
+			}
+			HolidayWindowVO prev = merged.get(merged.size() - 1);
+			if (next.getStartTime() <= prev.getEndTime()) {
+				if (next.getEndTime() > prev.getEndTime()) {
+					prev.setEndTime(next.getEndTime());
+				}
+			} else {
+				merged.add(new HolidayWindowVO(next.getStartTime(), next.getEndTime()));
+			}
+		}
+		return merged;
+	}
+
+	private static void addIfInHorizon(List<HolidayWindowVO> target, LocalDateTime start, LocalDateTime end,
+									   long nowMs, long horizonMs) {
+		long startMs = start.atZone(HOLIDAY_ZONE).toInstant().toEpochMilli();
+		long endMs = end.atZone(HOLIDAY_ZONE).toInstant().toEpochMilli();
+		if (endMs > startMs && endMs > nowMs && startMs < horizonMs) {
+			target.add(new HolidayWindowVO(startMs, endMs));
+		}
 	}
 
 	@Override

@@ -268,4 +268,90 @@ void main() {
     expect(filterSymbols(rows, watch, '全部', '黄金').single['symbol'], 'XAUUSD');
     expect(filterSymbols(rows, watch, '股票', '苹果').single['symbol'], 'AAPL');
   });
+  test('SymbolHolidayStatus parses new contract and skips holiday + weekend',
+      () {
+    expect(SymbolHolidayStatus.tryParse(null), isNull);
+    expect(SymbolHolidayStatus.tryParse(true), isNull);
+    expect(SymbolHolidayStatus.tryParse({'isHoliday': 'yes'}), isNull);
+    expect(SymbolHolidayStatus.tryParse({'isHoliday': false})?.tradingAllowed,
+        isTrue);
+
+    final xmasStart =
+        DateTime.parse('2026-12-25T06:10:00+08:00').millisecondsSinceEpoch;
+    final xmasEnd =
+        DateTime.parse('2026-12-26T06:10:00+08:00').millisecondsSinceEpoch;
+    final nyStart =
+        DateTime.parse('2027-01-01T07:10:00+08:00').millisecondsSinceEpoch;
+    final nyEnd =
+        DateTime.parse('2027-01-02T07:10:00+08:00').millisecondsSinceEpoch;
+
+    final parsed = SymbolHolidayStatus.tryParse({
+      'isHoliday': true,
+      'endTime': xmasEnd,
+      'windows': [
+        {'startTime': xmasStart, 'endTime': xmasEnd},
+        {'startTime': nyStart, 'endTime': nyEnd},
+        {'startTime': nyEnd, 'endTime': nyStart},
+        'malformed',
+      ],
+    })!;
+    expect(parsed.isHoliday, isTrue);
+    expect(parsed.tradingAllowed, isFalse);
+    expect(parsed.endTime, xmasEnd);
+    expect(parsed.windows.length, 2);
+
+    final hours = ContractHours.parse(jsonEncode(stocks()))!;
+    final now = DateTime.parse('2026-12-25T17:57:00+08:00');
+    final status = hours.status(
+      now,
+      holidayAllowed: parsed.tradingAllowed,
+      holidayEndTime: parsed.endTime,
+      holidayRanges: parsed.windows,
+    );
+    expect(status.state, SessionState.holiday);
+    // AAPL opens Monday 2026-12-28 09:30 EST (14:30 UTC / 22:30 CST)
+    expect(status.nextOpen, DateTime.utc(2026, 12, 28, 14, 30));
+
+    // Also verify GER40-style cross-year New Year holiday skips weekend to Monday 2027-01-04
+    final crossYear = ContractHours.parse([
+      for (final day in week)
+        {
+          'weekDay': day,
+          'timeZone': 'America/New_York',
+          'price': (day == 'SATURDAY' || day == 'SUNDAY') ? [] : [0, 1440],
+        }
+    ])!;
+    final dec31 = DateTime.parse('2026-12-31T12:00:00+08:00');
+    final nyCross = SymbolHolidayStatus.tryParse({
+      'isHoliday': true,
+      'endTime':
+          DateTime.parse('2027-01-02T08:30:00+08:00').millisecondsSinceEpoch,
+      'windows': [
+        {
+          'startTime': DateTime.parse('2026-12-31T08:30:00+08:00')
+              .millisecondsSinceEpoch,
+          'endTime': DateTime.parse('2027-01-02T08:30:00+08:00')
+              .millisecondsSinceEpoch,
+        }
+      ],
+    })!;
+    final crossStatus = crossYear.status(
+      dec31,
+      holidayAllowed: nyCross.tradingAllowed,
+      holidayEndTime: nyCross.endTime,
+      holidayRanges: nyCross.windows,
+    );
+    expect(crossStatus.state, SessionState.holiday);
+    // 2027-01-02 08:30 CST is Friday 19:30 EST, still open in [0,1440), so opens right at endTime!
+    expect(crossStatus.nextOpen, DateTime.parse('2027-01-02T00:30:00Z'));
+
+    // With MarketBook integration
+    final book = MarketBook()..replace([stock]);
+    addTearDown(book.dispose);
+    book.calendar({'AAPL': parsed.tradingAllowed},
+        holidayStatuses: {'AAPL': parsed});
+    final bookStatus = book.status(stock, at: now);
+    expect(bookStatus.state, SessionState.holiday);
+    expect(bookStatus.nextOpen, DateTime.utc(2026, 12, 28, 14, 30));
+  });
 }

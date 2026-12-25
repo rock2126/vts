@@ -54,7 +54,6 @@ services:
     environment:
       - MYSQL_ROOT_PASSWORD=root
       - MYSQL_DATABASE=bladex
-      - VTS_APPLY_SMS_PROVIDER_MIGRATION=1
       - VTS_SEED_SECRETS_JSON=${VTS_SEED_SECRETS_JSON:-}
       - TZ=Asia/Shanghai
     privileged: true
@@ -227,6 +226,12 @@ services:
     networks:
       vts_dev_net:
         ipv4_address: 172.36.0.61
+    healthcheck:
+      test: ["CMD", "curl", "--noproxy", "*", "-fsS", "--max-time", "5", "http://127.0.0.1:8000/actuator/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
 
   blade-admin:
     image: "${IMAGE_REGISTRY:-vts}/blade-admin:${IMAGE_VERSION:-4.7.0.RELEASE}"
@@ -258,6 +263,12 @@ services:
     networks:
       vts_dev_net:
         ipv4_address: 172.36.0.62
+    healthcheck:
+      test: ["CMD", "curl", "--noproxy", "*", "-fsS", "--max-time", "5", "http://127.0.0.1:7002/actuator/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
 
   blade-auth:
     image: "${IMAGE_REGISTRY:-vts}/blade-auth:${IMAGE_VERSION:-4.7.0.RELEASE}"
@@ -293,6 +304,12 @@ services:
     networks:
       vts_dev_net:
         ipv4_address: 172.36.0.63
+    healthcheck:
+      test: ["CMD", "curl", "--noproxy", "*", "-fsS", "--max-time", "5", "http://127.0.0.1:8100/actuator/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
 
   blade-log:
     image: "${IMAGE_REGISTRY:-vts}/blade-log:${IMAGE_VERSION:-4.7.0.RELEASE}"
@@ -328,6 +345,12 @@ services:
     networks:
       vts_dev_net:
         ipv4_address: 172.36.0.64
+    healthcheck:
+      test: ["CMD", "curl", "--noproxy", "*", "-fsS", "--max-time", "5", "http://127.0.0.1:8103/actuator/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
 
   blade-resource:
     image: "${IMAGE_REGISTRY:-vts}/blade-resource:${IMAGE_VERSION:-4.7.0.RELEASE}"
@@ -363,6 +386,12 @@ services:
     networks:
       vts_dev_net:
         ipv4_address: 172.36.0.65
+    healthcheck:
+      test: ["CMD", "curl", "--noproxy", "*", "-fsS", "--max-time", "5", "http://127.0.0.1:8010/actuator/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
 
   blade-system:
     image: "${IMAGE_REGISTRY:-vts}/blade-system:${IMAGE_VERSION:-4.7.0.RELEASE}"
@@ -447,6 +476,12 @@ services:
     networks:
       vts_dev_net:
         ipv4_address: 172.36.0.67
+    healthcheck:
+      test: ["CMD", "curl", "--noproxy", "*", "-fsS", "--max-time", "5", "http://127.0.0.1:8301/actuator/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
 
   blade-message:
     image: "${IMAGE_REGISTRY:-vts}/blade-message:${IMAGE_VERSION:-4.7.0.RELEASE}"
@@ -521,6 +556,12 @@ services:
     networks:
       vts_dev_net:
         ipv4_address: 172.36.0.69
+    healthcheck:
+      test: ["CMD", "curl", "--noproxy", "*", "-fsS", "--max-time", "5", "http://127.0.0.1:18000/actuator/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
 
   ####################################################################################################
   ###=================================  以下为交易平台服务模块  ===================================###
@@ -562,6 +603,12 @@ services:
     networks:
       vts_dev_net:
         ipv4_address: 172.36.0.80
+    healthcheck:
+      test: ["CMD", "curl", "--noproxy", "*", "-fsS", "--max-time", "5", "http://127.0.0.1:6001/actuator/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
 
   trade-crm:
     image: "${IMAGE_REGISTRY:-vts}/trade-crm:${IMAGE_VERSION:-4.7.0.RELEASE}"
@@ -599,6 +646,12 @@ services:
     networks:
       vts_dev_net:
         ipv4_address: 172.36.0.81
+    healthcheck:
+      test: ["CMD", "curl", "--noproxy", "*", "-fsS", "--max-time", "5", "http://127.0.0.1:6002/actuator/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
 
   trade-market:
     image: "${IMAGE_REGISTRY:-vts}/trade-market:${IMAGE_VERSION:-4.7.0.RELEASE}"
@@ -655,6 +708,12 @@ services:
     networks:
       vts_dev_net:
         ipv4_address: 172.36.0.82
+    healthcheck:
+      test: ["CMD", "curl", "--noproxy", "*", "-fsS", "--max-time", "5", "http://127.0.0.1:6003/actuator/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
 
   trade-websocket:
     image: "${IMAGE_REGISTRY:-vts}/trade-websocket:${IMAGE_VERSION:-4.7.0.RELEASE}"
@@ -693,6 +752,12 @@ services:
     networks:
       vts_dev_net:
         ipv4_address: 172.36.0.83
+    healthcheck:
+      test: ["CMD", "curl", "--noproxy", "*", "-fsS", "--max-time", "5", "http://127.0.0.1:6004/actuator/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
 
   trade-social:
     image: "${IMAGE_REGISTRY:-vts}/trade-social:${IMAGE_VERSION:-4.7.0.RELEASE}"
@@ -732,6 +797,12 @@ services:
     networks:
       vts_dev_net:
         ipv4_address: 172.36.0.84
+    healthcheck:
+      test: ["CMD", "curl", "--noproxy", "*", "-fsS", "--max-time", "5", "http://127.0.0.1:6006/actuator/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
 
   trade-operation:
     image: "${IMAGE_REGISTRY:-vts}/trade-operation:${IMAGE_VERSION:-4.7.0.RELEASE}"
@@ -769,6 +840,12 @@ services:
     networks:
       vts_dev_net:
         ipv4_address: 172.36.0.85
+    healthcheck:
+      test: ["CMD", "curl", "--noproxy", "*", "-fsS", "--max-time", "5", "http://127.0.0.1:6007/actuator/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
 
   trade-payment:
     image: "${IMAGE_REGISTRY:-vts}/trade-payment:${IMAGE_VERSION:-4.7.0.RELEASE}"
@@ -853,6 +930,12 @@ services:
     networks:
       vts_dev_net:
         ipv4_address: 172.36.0.87
+    healthcheck:
+      test: ["CMD", "curl", "--noproxy", "*", "-fsS", "--max-time", "5", "http://127.0.0.1:6005/actuator/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
 
   im-manager:
     image: "${IMAGE_REGISTRY:-vts}/im-manager:${IMAGE_VERSION:-4.7.0.RELEASE}"
@@ -895,6 +978,12 @@ services:
       - 6012:6012
     networks:
       - vts_dev_net
+    healthcheck:
+      test: ["CMD", "curl", "--noproxy", "*", "-fsS", "--max-time", "5", "http://127.0.0.1:6012/actuator/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
 
   trade-activity:
     image: "${IMAGE_REGISTRY:-vts}/trade-activity:${IMAGE_VERSION:-4.7.0.RELEASE}"
@@ -930,6 +1019,12 @@ services:
     networks:
       vts_dev_net:
         ipv4_address: 172.36.0.88
+    healthcheck:
+      test: ["CMD", "curl", "--noproxy", "*", "-fsS", "--max-time", "5", "http://127.0.0.1:6009/actuator/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
 
   trade-agent:
     image: "${IMAGE_REGISTRY:-vts}/trade-agent:${IMAGE_VERSION:-4.7.0.RELEASE}"
@@ -965,6 +1060,12 @@ services:
     networks:
       vts_dev_net:
         ipv4_address: 172.36.0.89
+    healthcheck:
+      test: ["CMD", "curl", "--noproxy", "*", "-fsS", "--max-time", "5", "http://127.0.0.1:1001/actuator/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
 
   ####################################################################################################
   ###=================================  以下为数据源服务模块  =====================================###
@@ -1096,6 +1197,12 @@ services:
     networks:
       vts_dev_net:
         ipv4_address: 172.36.0.180
+    healthcheck:
+      test: ["CMD", "curl", "--noproxy", "*", "-fsS", "--max-time", "5", "http://127.0.0.1/"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
 
   web-trade-crm-manager:
     image: "${IMAGE_REGISTRY:-vts}/web-trade-crm-manager:${IMAGE_VERSION:-4.7.0.RELEASE}"
@@ -1114,6 +1221,12 @@ services:
     networks:
       vts_dev_net:
         ipv4_address: 172.36.0.181
+    healthcheck:
+      test: ["CMD", "curl", "--noproxy", "*", "-fsS", "--max-time", "5", "http://127.0.0.1/"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
 
 
   web-tradingview:
@@ -1128,6 +1241,12 @@ services:
     networks:
       - vts_dev_net
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "--noproxy", "*", "-fsS", "--max-time", "5", "http://127.0.0.1/"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
 
 volumes:
   market-price-archive:
