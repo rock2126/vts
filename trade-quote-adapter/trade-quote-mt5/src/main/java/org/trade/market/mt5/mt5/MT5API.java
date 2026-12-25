@@ -1238,6 +1238,16 @@ public class MT5API {
 		return res;
 	}
 
+	public boolean isTradePingSupported() {
+		if (Connection == null || Account == null || Symbols == null || Symbols.Infos == null || Symbols.Infos.length == 0) {
+			return false;
+		}
+		if (Connection.TradeBuild <= 1349 || Connection.ProtectKey != null) {
+			return true;
+		}
+		return !IsInvestor() && PfxFile != null;
+	}
+
 	public boolean PingPong() {
 		try {
 			OrderClose(0, Symbols.Infos[0].Name, 0, -1, OrderType.Buy);

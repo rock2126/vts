@@ -67,6 +67,7 @@ public class Mt5ReconnectCron {
 	private static final ConcurrentHashMap<String, Boolean> lastPingOkMap = new ConcurrentHashMap<>();
 	private static final ConcurrentHashMap<String, AtomicInteger> consecutivePingFailureCountMap = new ConcurrentHashMap<>();
 	private final Set<String> registeredMetricSources = ConcurrentHashMap.newKeySet();
+	private final Set<String> connectionFallbackLoggedSources = ConcurrentHashMap.newKeySet();
 
 	/**
 	 * 同步行情定时监听
@@ -137,7 +138,16 @@ public class Mt5ReconnectCron {
 				continue;
 			}
 			try {
-				boolean ok = mt5API.PingPong();
+				boolean ok;
+				if (mt5API.isTradePingSupported()) {
+					ok = mt5API.PingPong();
+				} else {
+					if (connectionFallbackLoggedSources.add(key)) {
+						log.info("SKIP[adapter={}, quoteSource={}] skipping trade-based PingPong probe (account cannot sign trade requests); using Connected() instead",
+							ADAPTER_NAME, key);
+					}
+					ok = mt5API.Connected();
+				}
 				lastPingOkMap.put(key, ok);
 				if (ok) {
 					consecutivePingFailureCountMap.computeIfAbsent(key, k -> new AtomicInteger(0)).set(0);
@@ -221,6 +231,11 @@ public class Mt5ReconnectCron {
 			lastRealQuoteTimeMap.put(quoteSource, syncTime);
 			AtomicInteger consecutive = consecutiveReconnectCountMap.get(quoteSource);
 			int prevConsecutive = consecutive != null ? consecutive.getAndSet(0) : 0;
+			int consecutivePingFailures = getCounter(consecutivePingFailureCountMap, quoteSource);
+			// Do not falsely clear unhealthySinceMap / log HEALTHY recovery while ping/connection checks remain failing.
+			if (consecutivePingFailures >= Math.max(1, unhealthyReconnectThreshold)) {
+				return;
+			}
 			Long prevUnhealthySince = unhealthySinceMap.remove(quoteSource);
 			if (prevUnhealthySince != null || prevConsecutive > 0) {
 				log.info("RECOVERY[adapter={}, quoteSource={}] fresh quote received; status restored to HEALTHY (previousConsecutiveReconnects={}, unhealthyDurationMs={})",
@@ -235,20 +250,22 @@ public class Mt5ReconnectCron {
 	private void evaluateAndAlertHealth(String quoteSource, long nowMs, long continuousStaleMs, long timeoutMs,
 										int totalReconnects, int consecutiveReconnects) {
 		int consecutivePingFailures = getCounter(consecutivePingFailureCountMap, quoteSource);
+		boolean lastPingOk = lastPingOkMap.getOrDefault(quoteSource, true);
 		HealthStatus status = computeStatus(continuousStaleMs, timeoutMs, consecutiveReconnects, consecutivePingFailures);
 		if (status == HealthStatus.UNHEALTHY) {
 			unhealthySinceMap.putIfAbsent(quoteSource, nowMs);
 			if (tryAcquireAlertWindow(quoteSource, nowMs)) {
 				long alerts = alertCountMap.computeIfAbsent(quoteSource, k -> new AtomicLong(0L)).incrementAndGet();
-				log.error("ALERT[adapter={}, quoteSource={}] quote feed UNHEALTHY: staleDurationMs={}, timeoutMs={}, consecutiveReconnects={}, totalReconnects={}, unhealthySinceMs={}, alertCount={}",
+				log.error("ALERT[adapter={}, quoteSource={}] quote feed UNHEALTHY: staleDurationMs={}, timeoutMs={}, consecutiveReconnects={}, totalReconnects={}, lastPingOk={}, consecutivePingFailures={}, unhealthySinceMs={}, alertCount={}",
 					ADAPTER_NAME, quoteSource, continuousStaleMs, timeoutMs, consecutiveReconnects, totalReconnects,
-					unhealthySinceMap.get(quoteSource), alerts);
+					lastPingOk, consecutivePingFailures, unhealthySinceMap.get(quoteSource), alerts);
 			}
 		} else if (status == HealthStatus.DEGRADED) {
 			if (tryAcquireAlertWindow(quoteSource, nowMs)) {
 				long alerts = alertCountMap.computeIfAbsent(quoteSource, k -> new AtomicLong(0L)).incrementAndGet();
-				log.warn("ALERT[adapter={}, quoteSource={}] quote feed DEGRADED: staleDurationMs={}, timeoutMs={}, consecutiveReconnects={}, totalReconnects={}, alertCount={}",
-					ADAPTER_NAME, quoteSource, continuousStaleMs, timeoutMs, consecutiveReconnects, totalReconnects, alerts);
+				log.warn("ALERT[adapter={}, quoteSource={}] quote feed DEGRADED: staleDurationMs={}, timeoutMs={}, consecutiveReconnects={}, totalReconnects={}, lastPingOk={}, consecutivePingFailures={}, alertCount={}",
+					ADAPTER_NAME, quoteSource, continuousStaleMs, timeoutMs, consecutiveReconnects, totalReconnects,
+					lastPingOk, consecutivePingFailures, alerts);
 			}
 		}
 	}

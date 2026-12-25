@@ -859,10 +859,10 @@ services:
       - ./logs/trade-activity:/logs
     expose:
       - "6009"
-      - "20090"
+      - "60091"
     ports:
       - 6009:6009
-      - 20090:20090
+      - 60091:60091
     networks:
       vts_test_net:
         ipv4_address: 172.36.0.88
@@ -894,10 +894,10 @@ services:
       - ./logs/trade-agent:/logs
     expose:
       - "6010"
-      - "20100"
+      - "10011"
     ports:
       - 6010:6010
-      - 20100:20100
+      - 10011:10011
     networks:
       vts_test_net:
         ipv4_address: 172.36.0.89

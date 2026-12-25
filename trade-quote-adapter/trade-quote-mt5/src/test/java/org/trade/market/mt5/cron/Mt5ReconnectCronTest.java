@@ -6,14 +6,19 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.trade.market.mt5.conf.Mt5ConnectInfo;
 import org.trade.market.mt5.conf.Mt5ConnectStart;
+import org.trade.market.mt5.mt5.AccountRec;
+import org.trade.market.mt5.mt5.MT5API;
+import org.trade.market.mt5.mt5.SymbolInfo;
 import org.trade.market.service.IQuoteSourceMarketService;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -138,6 +143,128 @@ class Mt5ReconnectCronTest {
 		assertEquals(1, snapshots.get("MT5_FAIL").getReconnectFailureCount());
 		assertEquals(1, snapshots.get("MT5_OK").getTotalReconnectCount());
 		assertTrue(stubService.reconnectedSources.contains("MT5_OK"));
+	}
+
+	@Test
+	void tradePingSupportMatchesAccountCapabilities() throws Exception {
+		MT5API api = new MT5API(1L, "test", "localhost", 443);
+		api.Account = new AccountRec();
+		api.Symbols.Infos = new SymbolInfo[]{new SymbolInfo()};
+		setTradeBuild(api, 3000);
+
+		// No ProtectKey and no PfxFile -> cannot sign trade ping
+		assertFalse(api.isTradePingSupported());
+
+		// Investor mode with PfxFile -> still cannot send trade ping
+		api.Account.TradeFlags = 8;
+		api.PfxFile = new byte[]{1};
+		assertFalse(api.isTradePingSupported());
+
+		// Non-investor with PfxFile -> supported
+		api.Account.TradeFlags = 0;
+		assertTrue(api.isTradePingSupported());
+
+		// Legacy TradeBuild <= 1349 -> supported
+		api.PfxFile = null;
+		setTradeBuild(api, 1300);
+		assertTrue(api.isTradePingSupported());
+	}
+
+	@Test
+	void pingFailurePreventsFalseHealthyOscillationOnFreshQuotes() throws Exception {
+		RecordingQuoteService stubService = new RecordingQuoteService();
+		Mt5ReconnectCron cron = new Mt5ReconnectCron();
+		inject(cron, "quoteSourceMarketService", stubService);
+		cron.configureForTest(3, 2, 60_000L);
+
+		Mt5ConnectInfo info = new Mt5ConnectInfo();
+		info.setQuoteSourceCode("MT5_PING_FAIL");
+		info.setTimeout(180_000L);
+		Mt5ConnectStart.infoMap.put("MT5_PING_FAIL", info);
+
+		AtomicInteger pingCalls = new AtomicInteger();
+		MT5API failingApi = new MT5API(1L, "test", "localhost", 443) {
+			@Override
+			public boolean isTradePingSupported() {
+				return true;
+			}
+
+			@Override
+			public boolean PingPong() {
+				pingCalls.incrementAndGet();
+				return false;
+			}
+		};
+		Mt5ConnectStart.marketMap.put("MT5_PING_FAIL", failingApi);
+
+		long t0 = 1_700_000_000_000L;
+		Mt5ReconnectCron.syncTimeMap.put("MT5_PING_FAIL", t0);
+		cron.connectMonitor(t0 + 1_000L);
+		cron.connectMonitor(t0 + 21_000L);
+		cron.connectMonitor(t0 + 41_000L);
+
+		Mt5ReconnectCron.QuoteHealthSnapshot unhealthy = cron.getHealthSnapshot(t0 + 41_000L).get("MT5_PING_FAIL");
+		assertEquals(3, pingCalls.get());
+		assertEquals(3, unhealthy.getConsecutivePingFailures());
+		assertEquals(Mt5ReconnectCron.HealthStatus.UNHEALTHY, unhealthy.getStatus());
+		long unhealthySince = unhealthy.getUnhealthySinceMs();
+		assertTrue(unhealthySince > 0L);
+
+		// Fresh quote arrives while ping is still failing -> unhealthySinceMs MUST stay preserved (no false RECOVERY)
+		Mt5ReconnectCron.syncTimeMap.put("MT5_PING_FAIL", t0 + 60_000L);
+		cron.connectMonitor(t0 + 61_000L);
+		Mt5ReconnectCron.QuoteHealthSnapshot stillUnhealthy = cron.getHealthSnapshot(t0 + 61_000L).get("MT5_PING_FAIL");
+		assertEquals(Mt5ReconnectCron.HealthStatus.UNHEALTHY, stillUnhealthy.getStatus());
+		assertEquals(4, stillUnhealthy.getConsecutivePingFailures());
+		assertEquals(unhealthySince, stillUnhealthy.getUnhealthySinceMs());
+	}
+
+	@Test
+	void quoteOnlyAccountSkipsOrderClosePingAndStillDetectsDisconnect() throws Exception {
+		RecordingQuoteService stubService = new RecordingQuoteService();
+		Mt5ReconnectCron cron = new Mt5ReconnectCron();
+		inject(cron, "quoteSourceMarketService", stubService);
+		cron.configureForTest(3, 2, 60_000L);
+
+		Mt5ConnectInfo info = new Mt5ConnectInfo();
+		info.setQuoteSourceCode("MT5_INVESTOR");
+		info.setTimeout(180_000L);
+		Mt5ConnectStart.infoMap.put("MT5_INVESTOR", info);
+
+		AtomicInteger pingCalls = new AtomicInteger();
+		MT5API investorApi = new MT5API(1L, "test", "localhost", 443) {
+			@Override
+			public boolean PingPong() {
+				pingCalls.incrementAndGet();
+				throw new AssertionError("OrderClose-based PingPong must not be called for quote-only account");
+			}
+		};
+		investorApi.Account = new AccountRec();
+		investorApi.Account.TradeFlags = 8;
+		setTradeBuild(investorApi, 3000);
+		investorApi.Symbols.Infos = new SymbolInfo[]{new SymbolInfo()};
+		Mt5ConnectStart.marketMap.put("MT5_INVESTOR", investorApi);
+
+		long t0 = 1_700_000_000_000L;
+		Mt5ReconnectCron.syncTimeMap.put("MT5_INVESTOR", t0);
+		cron.connectMonitor(t0 + 1_000L);
+		cron.connectMonitor(t0 + 21_000L);
+		cron.connectMonitor(t0 + 41_000L);
+
+		assertEquals(0, pingCalls.get());
+		Mt5ReconnectCron.QuoteHealthSnapshot snap = cron.getHealthSnapshot(t0 + 41_000L).get("MT5_INVESTOR");
+		assertFalse(snap.isLastPingOk());
+		assertEquals(3, snap.getConsecutivePingFailures());
+		assertEquals(Mt5ReconnectCron.HealthStatus.UNHEALTHY, snap.getStatus());
+	}
+
+	private static void setTradeBuild(MT5API api, int tradeBuild) throws Exception {
+		Field connField = MT5API.class.getDeclaredField("Connection");
+		connField.setAccessible(true);
+		Object conn = connField.get(api);
+		Field buildField = conn.getClass().getDeclaredField("TradeBuild");
+		buildField.setAccessible(true);
+		buildField.setShort(conn, (short) tradeBuild);
 	}
 
 	private static void inject(Object target, String fieldName, Object value) throws Exception {

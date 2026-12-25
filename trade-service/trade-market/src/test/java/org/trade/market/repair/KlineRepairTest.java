@@ -88,14 +88,33 @@ class KlineRepairTest {
         verify(receipts).acknowledge(eq("XAU-USD"), eq(hour - 3_600_000), anyLong(), anyLong(), anyLong(), anyLong());
     }
 
-    @Test void persistedReceiptsSurviveSchedulerRecreation() throws Exception {
-        long hour = System.currentTimeMillis() / 3_600_000 * 3_600_000 - 3_600_000;
-        archive("EURUSD", hour);
+    @Test void persistedReceiptsSurviveSchedulerRecreationAndBatchLoadPerSymbol() throws Exception {
+        long baseHour = System.currentTimeMillis() / 3_600_000 * 3_600_000;
+        long recentHour = baseHour - 3_600_000;
+        long histHour1 = baseHour - 5 * 3_600_000;
+        long histHour2 = baseHour - 6 * 3_600_000;
+        archive("EURUSD", recentHour);
+        archive("EURUSD", histHour1);
+        archive("EURUSD", histHour2);
+        List<KlineArchiveMapper.Receipt> existing = new ArrayList<>();
+        for (long h : List.of(recentHour, histHour1, histHour2)) {
+            Path p = root.resolve("EURUSD").resolve("price-EURUSD-" + h + ".json");
+            existing.add(new KlineArchiveMapper.Receipt(h, Files.size(p), Files.getLastModifiedTime(p).toMillis(), h + 3_600_000));
+        }
         KlineWriter writer = mock(KlineWriter.class);
         KlineArchiveMapper receipts = mock(KlineArchiveMapper.class);
-        when(receipts.isDone(anyString(), anyLong(), anyLong(), anyLong(), anyLong(), anyLong())).thenReturn(1);
+        when(receipts.listReceipts(eq("EURUSD"), anyLong())).thenReturn(existing);
         new KlineArchiveRepair(writer, receipts, true, root.toString(), 2, 24, 4096).repair();
         verifyNoInteractions(writer);
+        verify(receipts, times(1)).listReceipts(eq("EURUSD"), anyLong());
+        verify(receipts, never()).isDone(anyString(), anyLong(), anyLong(), anyLong(), anyLong(), anyLong());
+
+        // Modifying one file causes only that file to be replayed while reusing the single batch load.
+        Path modifiedFile = root.resolve("EURUSD").resolve("price-EURUSD-" + histHour1 + ".json");
+        Files.writeString(modifiedFile, tick(histHour1 + 60_000, "10", "NORMAL") + "," + tick(histHour1 + 120_000, "11", "NORMAL"));
+        new KlineArchiveRepair(writer, receipts, true, root.toString(), 2, 24, 4096).repair();
+        verify(writer, times(1)).write(eq("EURUSD"), anyList(), eq(true));
+        verify(receipts, times(1)).acknowledge(eq("EURUSD"), eq(histHour1), anyLong(), anyLong(), eq(histHour1 + 3_600_000), anyLong());
     }
 
     @Test void brokerOnlyArchiveIgnoresFallbackTicksInTheSameMinute() throws IOException {

@@ -106,8 +106,9 @@
     <Logger name="org.springblade.core.tenant" level="INFO"/>
     <Logger name="org.springblade.core.version" level="INFO"/>
 
-    <!-- 减少nacos日志 -->
+    <!-- 减少nacos日志，并防止NacosConfigDataLoader在DEBUG下打印配置全文 -->
     <logger name="com.alibaba.nacos" level="ERROR"/>
+    <logger name="com.alibaba.cloud.nacos.configdata.NacosConfigDataLoader" level="INFO"/>
 
 
 </configuration>

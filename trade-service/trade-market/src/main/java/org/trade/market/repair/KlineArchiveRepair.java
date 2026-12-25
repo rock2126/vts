@@ -72,26 +72,38 @@ public class KlineArchiveRepair {
                 } catch (NumberFormatException ignored) { log.warn("跳过非法归档文件名 {}", name); }
             }
         }
+        if (files.isEmpty()) return;
+        Map<Long, KlineArchiveMapper.Receipt> doneByHour = new HashMap<>();
+        List<KlineArchiveMapper.Receipt> loaded = receipts.listReceipts(symbol, now - recheckMillis);
+        if (loaded != null) {
+            for (KlineArchiveMapper.Receipt receipt : loaded) {
+                doneByHour.put(receipt.getHour(), receipt);
+            }
+        }
         files.sort(Comparator.comparingLong(Archive::hour));
         long recentStart = end / 3_600_000 * 3_600_000 - 3_600_000;
         // 追新从较旧文件向现在；历史从较新文件向过去。回执逐文件持久化，缺文件不伪造空柱。
-        process(symbol, files.stream().filter(f -> f.hour >= recentStart).toList(), end, now, deadline);
+        process(symbol, files.stream().filter(f -> f.hour >= recentStart).toList(), doneByHour, end, now, deadline);
         List<Archive> history = new ArrayList<>(files.stream().filter(f -> f.hour < recentStart).toList());
         Collections.reverse(history);
-        process(symbol, history, end, now, deadline);
+        process(symbol, history, doneByHour, end, now, deadline);
     }
 
-    private void process(String symbol, List<Archive> files, long end, long now, long deadline) {
+    private void process(String symbol, List<Archive> files, Map<Long, KlineArchiveMapper.Receipt> doneByHour,
+                         long end, long now, long deadline) {
         int processed = 0;
         for (Archive file : files) {
             if (processed >= filesPerDirection || System.nanoTime() >= deadline) break;
             try {
                 long closedUntil = Math.min(end, file.hour + 3_600_000);
                 long size = Files.size(file.path), modified = Files.getLastModifiedTime(file.path).toMillis();
-                if (receipts.isDone(symbol, file.hour, size, modified, closedUntil, now - recheckMillis) > 0) continue;
+                KlineArchiveMapper.Receipt done = doneByHour.get(file.hour);
+                if (done != null && done.getSize() == size && done.getModified() == modified
+                    && done.getClosedUntil() >= closedUntil) continue;
                 PriceArchiveReader.Snapshot snapshot = reader.read(file.path, file.hour, closedUntil, maxBytes, requiredQuoteSource);
                 writer.write(symbol, snapshot.bars(), true);
                 receipts.acknowledge(symbol, file.hour, snapshot.size(), snapshot.modified(), closedUntil, now);
+                doneByHour.put(file.hour, new KlineArchiveMapper.Receipt(file.hour, snapshot.size(), snapshot.modified(), closedUntil));
                 processed++;
                 log.info("归档K线修复成功 symbol={} hour={} minutes={}", symbol, file.hour, snapshot.bars().size());
             } catch (Exception failure) {

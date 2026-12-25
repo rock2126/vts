@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="org.trade.market.mapper.KlineArchiveMapper">
+    <select id="listReceipts" resultType="org.trade.market.mapper.KlineArchiveMapper$Receipt">
+        SELECT file_hour AS hour, file_size AS size, modified_time AS modified, closed_until AS closedUntil
+        FROM market_kline_archive_receipt
+        WHERE symbol=#{symbol} AND checked_at &gt; #{recheckAfter}
+    </select>
     <select id="isDone" resultType="int">
         SELECT COUNT(*) FROM market_kline_archive_receipt
         WHERE symbol=#{symbol} AND file_hour=#{hour} AND file_size=#{size}
