@@ -874,5 +874,15 @@ export default {
   'mt.liuyue': '6 เดือน',
   'mt.yinian': '1 ปี',
   'mt.pingjunchicangzhouqi': 'รอบเวลาถือครองเฉลี่ย',
-  'mt.shangcijiaoyi': 'การเทรดล่าสุด'
+  'mt.shangcijiaoyi': 'การเทรดล่าสุด',
+  'mt.yiguadan': 'วางคำสั่งแล้ว',
+  'mt.yixiugai': 'แก้ไขแล้ว',
+  'mt.yichexiao': 'ยกเลิกแล้ว',
+  'mt.yigengxin': 'อัปเดตแล้ว',
+  'mt.mairuchengjiao': 'ซื้อสำเร็จ',
+  'mt.maichuchengjiao': 'ขายสำเร็จ',
+  'mt.chengjiaoliang': 'ปริมาณ',
+  'mt.fuzhi': 'คัดลอกเลขคำสั่ง',
+  'mt.tongzhishengyin_on': 'เสียงแจ้งเตือนเทรด: เปิด',
+  'mt.tongzhishengyin_off': 'เสียงแจ้งเตือนเทรด: ปิด'
 }

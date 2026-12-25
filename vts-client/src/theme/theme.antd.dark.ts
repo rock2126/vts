@@ -77,7 +77,7 @@ export default {
     colorBgContainer: gray[675]
   },
   Message: {
-    contentBg: 'rgba(1,1,1,0.6)'
+    contentBg: '#23262A'
   },
   Dropdown: {
     zIndexPopup: 1020 // 下拉菜单 z-index

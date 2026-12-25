@@ -81,7 +81,7 @@ function HistoryOrderDetail() {
       textArea.select() // 选中文本
       document.execCommand('copy') // 执行复制命令
       document.body.removeChild(textArea) // 移除临时文本区域
-      message.info(i18n.t('Position.Copy Success'))
+      message.success(i18n.t('Position.Copy Success'))
     }
   }
 

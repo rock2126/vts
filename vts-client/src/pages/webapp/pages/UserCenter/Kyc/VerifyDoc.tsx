@@ -55,7 +55,7 @@ export default function VerifyDoc() {
     })
       .then(async (res) => {
         if (res.success) {
-          message.info(i18n.t('common.operate.Op Success'))
+          message.success(i18n.t('common.operate.Op Success'))
           // 更新账户余额信息
           await user.fetchUserInfo(true)
           replace('/app/user-center/verify-status')

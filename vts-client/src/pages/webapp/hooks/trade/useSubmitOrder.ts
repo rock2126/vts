@@ -38,29 +38,29 @@ export default function useSubmitOrder() {
       orderParams.symbol !== (trade.recordModalItem.symbol || trade.activeSymbolName)
     ) {
       onSubmitEnd()
-      message.info(t('mt.caozuoshibai'))
+      message.error(t('mt.caozuoshibai'))
       return false
     }
     if (issue || trade.disabledTrade(symbol)) {
       onSubmitEnd()
-      message.info(t(issue || 'mt.zhanghubeijinyong'))
+      message.warning(t(issue || 'mt.zhanghubeijinyong'))
       return false
     }
     const count = Number(orderVolume)
     if (!count) {
-      message.info(t('pages.trade.Input Volume'))
+      message.warning(t('pages.trade.Input Volume'))
       onSubmitEnd()
       return false
     }
     if (!Number(maxOpenVolume)) {
       onSubmitEnd()
-      message.info(t('pages.trade.Balance Not Enough'))
+      message.warning(t('pages.trade.Balance Not Enough'))
       return false
     }
     // 限价、停损单
     if ((isStopLossLimit || isLimit) && !orderPrice) {
       onSubmitEnd()
-      message.info(t('pages.trade.Input Price'))
+      message.warning(t('pages.trade.Input Price'))
       return false
     }
 
@@ -68,12 +68,12 @@ export default function useSubmitOrder() {
 
     if (slFlag && sl) {
       onSubmitEnd()
-      message.info(spSlErrorMsg)
+      message.warning(spSlErrorMsg)
       return false
     }
     if (spFlag && sp) {
       onSubmitEnd()
-      message.info(spSlErrorMsg)
+      message.warning(spSlErrorMsg)
       return false
     }
     return true

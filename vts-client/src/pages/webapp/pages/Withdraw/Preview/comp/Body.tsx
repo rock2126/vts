@@ -104,7 +104,7 @@ const WithdrawalPreview = forwardRef(({ onDisabledChange }: WebviewComponentProp
     console.log('params', params)
 
     if (!params.password || !params.code) {
-      message.info(getIntl().formatMessage({ id: 'mt.qingshuruzhanghaomimayanzhengma' }))
+      message.warning(getIntl().formatMessage({ id: 'mt.qingshuruzhanghaomimayanzhengma' }))
       return
     }
 

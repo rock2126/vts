@@ -17,9 +17,9 @@ import {
 } from '@/services/api/tradeCore/order'
 import { getAllSymbols } from '@/services/api/tradeCore/symbol'
 import { isPCByWidth } from '@/utils'
-import { message } from '@/utils/message'
 import mitt from '@/utils/mitt'
 import { push } from '@/utils/navigator'
+import { notifyTradeExecution } from '@/utils/tradeNotification'
 import {
   STORAGE_GET_CONF_INFO,
   STORAGE_GET_HISTORY_SEARCH,
@@ -1117,23 +1117,33 @@ class TradeStore {
   // 下单操作
   // 携带持仓订单号则为平仓单，只需要传递持仓单号、交易账户ID、订单数量、订单类型和反向订单方向，其他参数无效
   createOrder = async (params: Order.CreateOrder) => {
-    const intl = getIntl()
     const orderType = params.type
-    // const isBuy = params.buySell === 'BUY'
     const res = await createOrder(params)
     if (res.success) {
+      const symbolName = res.data?.symbol || params.symbol
+      const symbolDecimal = this.symbolMapAll?.[symbolName]?.symbolDecimal
+      const priceDecimal = this.currentAccountInfo?.currencyDecimal ?? 2
+      const currency = this.currentAccountInfo?.currencyUnit || 'USD'
+
       // 市价单：买入卖出单
       if (['MARKET_ORDER'].includes(orderType)) {
-        // 更新持仓列表,通过ws推送更新
-        // this.getPositionList()
-        // 仅在订单全部成交后提示成功，Netting 也可能是加仓、减仓或反手。
+        // 仅在订单全部成交后弹出结构化成交卡片，Netting 模式按方向展示买入/卖出成交而非笼统“操作成功”
         if (res.data?.status === 'FINISH') {
-          const messageId = params.executeOrderId
-            ? 'mt.pingcangchenggong'
-            : res.data.mode === 'NETTING'
-            ? 'mt.caozuochenggong'
-            : 'mt.kaicangchenggong'
-          message.info(intl.formatMessage({ id: messageId }))
+          const event = params.executeOrderId ? 'CLOSE' : res.data.mode === 'NETTING' ? 'FILL' : 'OPEN'
+          notifyTradeExecution({
+            event,
+            orderId: res.data.id,
+            symbol: symbolName,
+            buySell: res.data.buySell || params.buySell,
+            volume: res.data.tradingVolume || res.data.orderVolume || params.orderVolume,
+            price: res.data.tradePrice,
+            profit: res.data.profit,
+            fees: res.data.handlingFees,
+            currency,
+            symbolDecimal,
+            priceDecimal,
+            markDeduped: true
+          })
         }
         // 激活Tab
         trade.setTabKey('POSITION')
@@ -1149,9 +1159,18 @@ class TradeStore {
           'STOP_LOSS_MARKET_SELL_ORDER'
         ].includes(orderType)
       ) {
-        // 更新挂单列表,通过ws推送更新
-        // this.getPendingList()
-        message.info(getIntl().formatMessage({ id: 'mt.guadanchenggong' }))
+        notifyTradeExecution({
+          event: 'PENDING',
+          orderId: res.data?.id,
+          symbol: symbolName,
+          buySell: res.data?.buySell || params.buySell,
+          volume: res.data?.orderVolume || params.orderVolume,
+          price: res.data?.limitPrice ?? params.limitPrice,
+          currency,
+          symbolDecimal,
+          priceDecimal,
+          markDeduped: true
+        })
         // 激活Tab
         trade.setTabKey('PENDING')
       }
@@ -1160,39 +1179,63 @@ class TradeStore {
   }
   // 修改止盈止损
   modifyStopProfitLoss = async (params: Order.ModifyStopProfitLossParams) => {
+    const target = this.positionList.find((item) => String(item.id) === String(params.bagOrderId))
     const res = await modifyStopProfitLoss(params)
     if (res.success) {
       // 更新持仓列表
       this.getPositionList(false)
-      // 更新止盈止损列表
-      // this.getStopLossProfitList()
-
-      message.info(getIntl().formatMessage({ id: 'mt.xiugaizhiyingzhisunchenggong' }))
-      // 激活Tab
-      // trade.setTabKey('STOPLOSS_PROFIT')
+      notifyTradeExecution({
+        event: 'TPSL',
+        orderId: params.bagOrderId,
+        symbol: target?.alias || target?.symbol,
+        buySell: target?.buySell,
+        takeProfit: params.takeProfit,
+        stopLoss: params.stopLoss,
+        symbolDecimal: target?.symbolDecimal,
+        markDeduped: true
+      })
     }
     return res
   }
   // 修改挂单
   modifyPendingOrder = async (params: Order.UpdatePendingOrderParams) => {
+    const target = this.pendingList.find((item) => String(item.id) === String(params.orderId))
     const res = await modifyPendingOrder(params)
     if (res.success) {
       // 更新挂单列表
       this.getPendingList()
-
-      message.info(getIntl().formatMessage({ id: 'mt.xiugaiguadanchenggong' }))
+      notifyTradeExecution({
+        event: 'MODIFY',
+        orderId: params.orderId,
+        symbol: target?.alias || target?.symbol,
+        buySell: target?.buySell,
+        volume: params.orderVolume || target?.orderVolume,
+        price: params.limitPrice ?? target?.limitPrice,
+        takeProfit: params.takeProfit,
+        stopLoss: params.stopLoss,
+        symbolDecimal: target?.symbolDecimal,
+        markDeduped: true
+      })
     }
     return res
   }
   // 取消挂单
   cancelOrder = async (params: API.IdParam) => {
+    const target = this.pendingList.find((item) => String(item.id) === String(params.id))
     const res = await cancelOrder(params)
     if (res.success) {
       // 更新挂单列表
       this.getPendingList()
-      // 更新止盈止损列表
-      // this.getStopLossProfitList()
-      message.info(getIntl().formatMessage({ id: 'mt.cexiaochenggong' }))
+      notifyTradeExecution({
+        event: 'CANCEL',
+        orderId: params.id,
+        symbol: target?.alias || target?.symbol,
+        buySell: target?.buySell,
+        volume: target?.orderVolume,
+        price: target?.limitPrice,
+        symbolDecimal: target?.symbolDecimal,
+        markDeduped: true
+      })
     }
     return res
   }

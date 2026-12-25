@@ -72,7 +72,7 @@ export default function KycStepTwoForm({ onSuccess }: { onSuccess: () => void })
       // submitBaseAuth
       submitBaseAuth({ ...values, identificationType }).then((res) => {
         if (res.success) {
-          message.info(intl.formatMessage({ id: 'mt.tijiaochenggong' }))
+          message.success(intl.formatMessage({ id: 'mt.tijiaochenggong' }))
           // 刷新用户信息
           fetchUserInfo()
 

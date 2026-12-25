@@ -864,5 +864,15 @@ export default {
   'mt.liuyue': '6 Bulan',
   'mt.yinian': '1 Tahun',
   'mt.pingjunchicangzhouqi': 'Periode Tahan Rata-rata',
-  'mt.shangcijiaoyi': 'Transaksi Terakhir'
+  'mt.shangcijiaoyi': 'Transaksi Terakhir',
+  'mt.yiguadan': 'Order Dipasang',
+  'mt.yixiugai': 'Diubah',
+  'mt.yichexiao': 'Dibatalkan',
+  'mt.yigengxin': 'Diperbarui',
+  'mt.mairuchengjiao': 'Beli Terpenuhi',
+  'mt.maichuchengjiao': 'Jual Terpenuhi',
+  'mt.chengjiaoliang': 'Volume',
+  'mt.fuzhi': 'Salin ID Order',
+  'mt.tongzhishengyin_on': 'Suara Transaksi: Aktif',
+  'mt.tongzhishengyin_off': 'Suara Transaksi: Nonaktif'
 }

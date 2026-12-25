@@ -71,7 +71,7 @@ export default function WalletAddress() {
   const onRemoveItem = async (item: Wallet.WithdrawalAddress) => {
     const res = await removeWithdrawalAddress({ id: item.id })
     if (res.success) {
-      message.info(getIntl().formatMessage({ id: 'mt.caozuochenggong' }))
+      message.success(getIntl().formatMessage({ id: 'mt.caozuochenggong' }))
       // 刷新列表
       reload()
     }

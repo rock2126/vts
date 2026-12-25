@@ -114,7 +114,7 @@ function BindPhone() {
       })
 
       if (res?.success) {
-        message.info(t('pages.userCenter.bingdingchenggong'), 2)
+        message.success(t('pages.userCenter.bingdingchenggong'), 2)
 
         await user.fetchUserInfo(true)
 
@@ -149,7 +149,7 @@ function BindPhone() {
       })
 
       if (result?.success) {
-        message.info(t('pages.userCenter.yanzhengmaquerensuccess'))
+        message.success(t('pages.userCenter.yanzhengmaquerensuccess'))
         global.countDownVerifyCode(defaultSeconds)
       }
     } catch (error: any) {

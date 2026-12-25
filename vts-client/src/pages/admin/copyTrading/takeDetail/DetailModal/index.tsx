@@ -98,7 +98,7 @@ export default ({
           }
         })
         .catch((error) => {
-          message.info(getIntl().formatMessage({ id: 'common.opFailed' }))
+          message.error(getIntl().formatMessage({ id: 'common.opFailed' }))
         })
   }, [info.leadId, open, endDatetime, state.time])
 
@@ -126,7 +126,7 @@ export default ({
         // setDetails(item.details)
       })
       .catch((error) => {
-        message.info(getIntl().formatMessage({ id: 'common.opFailed' }))
+        message.error(getIntl().formatMessage({ id: 'common.opFailed' }))
       })
   }
 

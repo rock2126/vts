@@ -154,7 +154,7 @@ export default function Apply() {
         contractProof: values.contractProof || ''
       })
       if (res?.success) {
-        message.info(getIntl().formatMessage({ id: 'common.opSuccess' }))
+        message.success(getIntl().formatMessage({ id: 'common.opSuccess' }))
         push('/copy-trading')
         return true
       }
@@ -162,7 +162,7 @@ export default function Apply() {
         message.info(res.msg)
       }
     } catch (error: any) {
-      message.info(error?.message || getIntl().formatMessage({ id: 'common.opFailed' }))
+      message.error(error?.message || getIntl().formatMessage({ id: 'common.opFailed' }))
     } finally {
       setSubmitting(false)
     }

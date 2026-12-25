@@ -10,6 +10,7 @@ import SwitchPcOrWapLayout from '@/layouts/SwitchPcOrWapLayout'
 // 撤销挂单弹窗确认提示
 export default forwardRef((props, ref) => {
   const [item, setItem] = useState<any>({})
+  const [loading, setLoading] = useState(false)
   const { ws, trade } = useStores()
 
   const popupRef = useRef<any>()
@@ -31,8 +32,15 @@ export default forwardRef((props, ref) => {
 
   // 确认撤销挂单
   const handleOk = async () => {
-    trade.cancelOrder({ id: item.id })
-    close()
+    setLoading(true)
+    try {
+      const res = await trade.cancelOrder({ id: item.id })
+      if (res?.success) {
+        close()
+      }
+    } finally {
+      setLoading(false)
+    }
   }
 
   const renderContent = () => {
@@ -48,7 +56,7 @@ export default forwardRef((props, ref) => {
           <Button className="!w-[45%]" onClick={close}>
             <FormattedMessage id="common.cancel" />
           </Button>
-          <Button className="!w-[45%]" onClick={handleOk} type="primary">
+          <Button className="!w-[45%]" onClick={handleOk} loading={loading} type="primary">
             <FormattedMessage id="common.queren" />
           </Button>
         </div>

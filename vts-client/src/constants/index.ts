@@ -61,6 +61,9 @@ export const KEY_ORDER_CONFIRM_CHECKED = NAMESPACE + '_' + 'order_confirm_checke
 // 平仓二次确认弹窗
 export const KEY_POSITION_CONFIRM_CHECKED = NAMESPACE + '_' + 'position_confirm_checked'
 
+// 交易成交通知音效静音
+export const KEY_TRADE_SOUND_MUTED = NAMESPACE + '_' + 'trade_sound_muted'
+
 // 是否弹窗展示弹窗添加桌面图标
 export const KEY_SHOW_PWD_ADD_MODAL = NAMESPACE + '_' + 'pwa_added'
 

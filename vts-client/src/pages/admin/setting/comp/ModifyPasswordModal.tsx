@@ -94,7 +94,7 @@ export default function ModifyPasswordModal({ trigger }: IProps) {
         const success = res.success
 
         if (success) {
-          message.info(intl.formatMessage({ id: 'common.opSuccess' }))
+          message.success(intl.formatMessage({ id: 'common.opSuccess' }))
 
           setTimeout(() => {
             push('/user/login')

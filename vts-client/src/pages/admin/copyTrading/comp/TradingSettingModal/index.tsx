@@ -167,10 +167,10 @@ export default ({ leadId, trigger, open, onOpenChange, onConfirm, followerId, re
           followerId: res.data?.followerId
         })
       } else {
-        message.info(res.msg || res.message || intl.formatMessage({ id: 'common.opFailed' }))
+        message.error(res.msg || res.message || intl.formatMessage({ id: 'common.opFailed' }))
       }
     } catch (err: any) {
-      message.info(err?.message || intl.formatMessage({ id: 'common.opFailed' }))
+      message.error(err?.message || intl.formatMessage({ id: 'common.opFailed' }))
     } finally {
       loadingRef.current?.close()
     }

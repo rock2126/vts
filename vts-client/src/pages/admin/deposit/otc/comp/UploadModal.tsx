@@ -34,7 +34,7 @@ function UploadModal(props: IProps, ref: any) {
 
   const handleSubmit = () => {
     if (imgs.length === 0) {
-      message.info(getIntl().formatMessage({ id: 'mt.qingshangchuangpingzheng' }))
+      message.warning(getIntl().formatMessage({ id: 'mt.qingshangchuangpingzheng' }))
       return
     }
 
@@ -43,7 +43,7 @@ function UploadModal(props: IProps, ref: any) {
       certificateUrl: imgs.filter(Boolean).join(',')
     }).then((res) => {
       if (res.success) {
-        message.info(getIntl().formatMessage({ id: 'common.submitSuccess' }))
+        message.success(getIntl().formatMessage({ id: 'common.submitSuccess' }))
         modalRef.current.close()
         push(`/deposit/wait`)
       }

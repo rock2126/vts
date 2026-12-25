@@ -76,7 +76,7 @@ export default function BindEmailPhoneForm(props: { onSuccess?: () => void }) {
     console.log('formData', formData)
 
     if (!formData.authImgsUrl) {
-      return message.info(intl.formatMessage({ id: 'common.qingshangchuantupian' }))
+      return message.warning(intl.formatMessage({ id: 'common.qingshangchuantupian' }))
     }
 
     const params = {
@@ -94,7 +94,7 @@ export default function BindEmailPhoneForm(props: { onSuccess?: () => void }) {
     setSubmitLoading(false)
 
     if (res.success) {
-      message.info(intl.formatMessage({ id: 'mt.tijiaochenggong' }))
+      message.success(intl.formatMessage({ id: 'mt.tijiaochenggong' }))
 
       // 刷新用户信息
       await fetchUserInfo()
@@ -154,10 +154,10 @@ export default function BindEmailPhoneForm(props: { onSuccess?: () => void }) {
               dropdownWidth={540}
               onSend={async () => {
                 if (!phone) {
-                  return message.info(intl.formatMessage({ id: 'mt.qingshurushoujihao' }))
+                  return message.warning(intl.formatMessage({ id: 'mt.qingshurushoujihao' }))
                 }
                 if (!phoneAreaCode) {
-                  return message.info(intl.formatMessage({ id: 'mt.qingxuanzequhao' }))
+                  return message.warning(intl.formatMessage({ id: 'mt.qingxuanzequhao' }))
                 }
                 const success = await validateCodeInputRef.current?.sendCode({
                   emailOrPhone: phone,
@@ -178,7 +178,7 @@ export default function BindEmailPhoneForm(props: { onSuccess?: () => void }) {
               formItemProps={{ style: { marginBottom: 24 } }}
               onSend={async () => {
                 if (!email) {
-                  message.info(intl.formatMessage({ id: 'mt.qingshuruyouxiang' }))
+                  message.warning(intl.formatMessage({ id: 'mt.qingshuruyouxiang' }))
                   throw {}
                 }
                 const success = await validateCodeInputRef.current?.sendCode({

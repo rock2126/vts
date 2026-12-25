@@ -395,7 +395,7 @@ export default function TakeDetail() {
                   setOpenEnd(false)
                   setStatus('disabled')
                 } else {
-                  message.info(intl.formatMessage({ id: 'mt.caozuoshibai' }))
+                  message.error(intl.formatMessage({ id: 'mt.caozuoshibai' }))
                 }
               })
               .finally(() => {

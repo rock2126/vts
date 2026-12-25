@@ -40,7 +40,7 @@ function RechargeSimulateModal({ trigger, info }: IProps) {
         const success = res.success
 
         if (success) {
-          message.info(intl.formatMessage({ id: 'mt.monizhanghurujinchenggong' }))
+          message.success(intl.formatMessage({ id: 'mt.monizhanghurujinchenggong' }))
 
           // 刷新账户列表
           fetchUserInfo(false)

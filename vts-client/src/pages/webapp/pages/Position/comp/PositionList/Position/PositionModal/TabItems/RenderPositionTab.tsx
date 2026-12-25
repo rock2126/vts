@@ -118,17 +118,17 @@ const RenderPositionTab = forwardRef((props: IProps, ref: ForwardedRef<RenderTab
   const submitPosition = useCallback(async () => {
     const reg = /^\d+(\.\d{0,2})?$/
     const countErrorMsg = t('pages.trade.Input Volume Error')
-    if (!count) return message.info(t('pages.trade.Input Volume'))
+    if (!count) return message.warning(t('pages.trade.Input Volume'))
     if (!reg.test(String(count))) {
-      message.info(countErrorMsg)
+      message.warning(countErrorMsg)
       return
     }
     if (count > orderVolume) {
-      message.info(countErrorMsg)
+      message.warning(countErrorMsg)
       return
     }
     if (count < 0.01) {
-      message.info(t('pages.trade.Input Volume Min Error', { min: 0.01 }))
+      message.warning(t('pages.trade.Input Volume Min Error', { min: 0.01 }))
       return
     }
     // 平仓下一个反方向的单

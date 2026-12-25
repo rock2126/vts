@@ -889,5 +889,15 @@ export default {
   'mt.liuyue': '6 Tháng',
   'mt.yinian': '1 Năm',
   'mt.pingjunchicangzhouqi': 'Chu kỳ giữ lệnh trung bình',
-  'mt.shangcijiaoyi': 'Giao dịch gần nhất'
+  'mt.shangcijiaoyi': 'Giao dịch gần nhất',
+  'mt.yiguadan': 'Đã đặt lệnh chờ',
+  'mt.yixiugai': 'Đã sửa đổi',
+  'mt.yichexiao': 'Đã hủy',
+  'mt.yigengxin': 'Đã cập nhật',
+  'mt.mairuchengjiao': 'Khớp mua',
+  'mt.maichuchengjiao': 'Khớp bán',
+  'mt.chengjiaoliang': 'Khối lượng',
+  'mt.fuzhi': 'Sao chép mã lệnh',
+  'mt.tongzhishengyin_on': 'Âm báo khớp lệnh: Bật',
+  'mt.tongzhishengyin_off': 'Âm báo khớp lệnh: Tắt'
 }

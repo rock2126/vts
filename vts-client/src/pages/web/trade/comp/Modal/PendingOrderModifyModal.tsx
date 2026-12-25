@@ -32,12 +32,12 @@ const ConfirmButton = observer(({ item, close }: { item: IPendingItem; close: ()
       const msg = intl.formatMessage({ id: 'mt.zhiyingzhisunshezhicuowu' })
 
       if (slFlag) {
-        message.info(msg)
+        message.warning(msg)
         return
       }
 
       if (spFlag) {
-        message.info(msg)
+        message.warning(msg)
         return
       }
 

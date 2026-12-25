@@ -1,6 +1,8 @@
 import { CopyOutlined } from '@ant-design/icons'
 import { useIntl } from '@umijs/max'
-import { message, Typography } from 'antd'
+import { Typography } from 'antd'
+
+import { message } from '@/utils/message'
 
 type IProps = {
   children: any

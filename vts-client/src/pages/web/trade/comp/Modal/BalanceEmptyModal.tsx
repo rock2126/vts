@@ -40,7 +40,7 @@ export default observer((props, ref) => {
           className="relative -top-4 mx-5"
           onClick={() => {
             close()
-            message.info(intl.formatMessage({ id: 'ui.currency' }))
+            message.warning(intl.formatMessage({ id: 'ui.currency' }))
           }}
         >
           <Button block onClick={close} type="primary">

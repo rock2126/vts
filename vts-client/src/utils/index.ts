@@ -407,7 +407,11 @@ export const copyContent = (cotVal: any, title = getIntl().formatMessage({ id: '
   window.getSelection()?.addRange(range) // 执行选中元素
 
   const copyStatus = document.execCommand('Copy') // 执行copy操作
-  message.info(copyStatus ? title : 'copy failed')
+  if (copyStatus) {
+    message.success(title)
+  } else {
+    message.error('copy failed')
+  }
   document.body.removeChild(pEle)
   window.getSelection()?.removeAllRanges() //清除页面中已有的selection
 }
@@ -609,9 +613,9 @@ export const copyToClipboard = (text: string) => {
   textarea.select()
   try {
     document.execCommand('copy')
-    message.info(getIntl().formatMessage({ id: 'mt.fuzhichenggong' }))
+    message.success(getIntl().formatMessage({ id: 'mt.fuzhichenggong' }))
   } catch (err) {
-    message.info(getIntl().formatMessage({ id: 'mt.caozuoshibai' }))
+    message.error(getIntl().formatMessage({ id: 'mt.caozuoshibai' }))
   }
   document.body.removeChild(textarea)
 }

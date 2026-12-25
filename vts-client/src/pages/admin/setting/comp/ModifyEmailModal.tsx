@@ -45,7 +45,7 @@ export default function ModifyEmailModal({ trigger }: IProps) {
         setSubmitLoading(false)
 
         if (success) {
-          message.info(intl.formatMessage({ id: 'common.opSuccess' }))
+          message.success(intl.formatMessage({ id: 'common.opSuccess' }))
 
           // 更新用户信息
           fetchUserInfo()
@@ -77,7 +77,7 @@ export default function ModifyEmailModal({ trigger }: IProps) {
         onSend={async () => {
           const email = form.getFieldValue('newEmail')
           if (!email) {
-            message.info(intl.formatMessage({ id: 'mt.qingshuruxinyouxiang' }))
+            message.warning(intl.formatMessage({ id: 'mt.qingshuruxinyouxiang' }))
             throw {}
           }
           const res = await sendCustomEmailCode({ email })

@@ -75,7 +75,7 @@ export default function Addresss() {
     if (values.id) {
       const res = await modifyWithdrawalBank({ id: values.id, remark: values.remark })
       if (res.success) {
-        message.info(intl.formatMessage({ id: 'common.opSuccess' }))
+        message.success(intl.formatMessage({ id: 'common.opSuccess' }))
         cryptoAddressRef.current?.onQuery()
         modalRef.current?.close()
       }
@@ -100,7 +100,7 @@ export default function Addresss() {
     removeWithdrawalAddress({ id: item.id })
       .then((res) => {
         if (res.success) {
-          message.info(getIntl().formatMessage({ id: 'mt.caozuochenggong' }))
+          message.success(getIntl().formatMessage({ id: 'mt.caozuochenggong' }))
           cryptoAddressRef.current?.onQuery()
         }
       })
@@ -113,7 +113,7 @@ export default function Addresss() {
     removeWithdrawalBank({ id: item?.id?.toString() ?? '' })
       .then((res) => {
         if (res.success) {
-          message.info(getIntl().formatMessage({ id: 'mt.caozuochenggong' }))
+          message.success(getIntl().formatMessage({ id: 'mt.caozuochenggong' }))
           bankCardRef.current?.onQuery()
         }
       })

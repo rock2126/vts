@@ -27,6 +27,16 @@ export default function useTrade(props?: IProps) {
 
   const [inputing, setInputing] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [submitFeedback, setSubmitFeedback] = useState<'idle' | 'filled' | 'pending'>('idle')
+  const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (feedbackTimerRef.current) {
+        clearTimeout(feedbackTimerRef.current)
+      }
+    }
+  }, [])
 
   const {
     setOrderSpslChecked,
@@ -643,28 +653,28 @@ export default function useTrade(props?: IProps) {
       orderParams.symbol !== (trade.recordModalItem.symbol || trade.activeSymbolName)
     ) {
       onSubmitEnd()
-      message.info(intl.formatMessage({ id: 'mt.caozuoshibai' }))
+      message.error(intl.formatMessage({ id: 'mt.caozuoshibai' }))
       return false
     }
     if (issue || trade.disabledTrade(symbol)) {
       onSubmitEnd()
-      message.info(intl.formatMessage({ id: issue || 'mt.zhanghubeijinyong' }))
+      message.warning(intl.formatMessage({ id: issue || 'mt.zhanghubeijinyong' }))
       return false
     }
     if (!count) {
-      message.info(intl.formatMessage({ id: 'mt.qingshurushoushu' }))
+      message.warning(intl.formatMessage({ id: 'mt.qingshurushoushu' }))
       onSubmitEnd()
       return false
     }
     if (!maxOpenVolumeRef.current) {
       onSubmitEnd()
-      message.info(intl.formatMessage({ id: 'mt.dangqianzhanghuyuebuzu' }))
+      message.warning(intl.formatMessage({ id: 'mt.dangqianzhanghuyuebuzu' }))
       return false
     }
     // 限价、停损单
     if (['LIMIT_ORDER', 'STOP_LIMIT_ORDER'].includes(orderType) && !orderPrice) {
       onSubmitEnd()
-      message.info(intl.formatMessage({ id: 'mt.qingshurujiage' }))
+      message.warning(intl.formatMessage({ id: 'mt.qingshurujiage' }))
       return false
     }
 
@@ -672,12 +682,12 @@ export default function useTrade(props?: IProps) {
 
     if (slFlagRef.current && sl) {
       onSubmitEnd()
-      message.info(spSlErrorMsg)
+      message.warning(spSlErrorMsg)
       return false
     }
     if (spFlagRef.current && sp) {
       onSubmitEnd()
-      message.info(spSlErrorMsg)
+      message.warning(spSlErrorMsg)
       return false
     }
 
@@ -731,6 +741,11 @@ export default function useTrade(props?: IProps) {
       const res = await trade.createOrder(orderParams)
 
       if (res.success) {
+        if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current)
+        setSubmitFeedback(orderType === 'MARKET_ORDER' ? 'filled' : 'pending')
+        feedbackTimerRef.current = setTimeout(() => {
+          setSubmitFeedback('idle')
+        }, 1200)
         resetSpSl()
         setOrderVolume(vmin)
         setOrderPrice('')
@@ -854,6 +869,7 @@ export default function useTrade(props?: IProps) {
     spByAmountScopeFlag: spFlag,
     slByAmountScopeFlag: slFlag,
     loading,
+    submitFeedback,
     hasQuote,
     buySell,
     availableMargin,

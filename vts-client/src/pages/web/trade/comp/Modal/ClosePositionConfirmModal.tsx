@@ -65,17 +65,17 @@ export default observer(
 
     const onFinish = useCallback(async () => {
       const reg = /^\d+(\.\d{0,2})?$/
-      if (!count) return message.info(intl.formatMessage({ id: 'common.qingshuru' }))
+      if (!count) return message.warning(intl.formatMessage({ id: 'common.qingshuru' }))
       if (!reg.test(count)) {
-        message.info(intl.formatMessage({ id: 'mt.shoushushuruyouwu' }))
+        message.warning(intl.formatMessage({ id: 'mt.shoushushuruyouwu' }))
         return
       }
       if (count > orderVolume) {
-        message.info(intl.formatMessage({ id: 'mt.shoushushuruyouwu' }))
+        message.warning(intl.formatMessage({ id: 'mt.shoushushuruyouwu' }))
         return
       }
       if (count < 0.01) {
-        message.info(intl.formatMessage({ id: 'mt.zuixiaopingcangshoushuwei0.01shou' }))
+        message.warning(intl.formatMessage({ id: 'mt.zuixiaopingcangshoushuwei0.01shou' }))
         return
       }
       // 平仓下一个反方向的单

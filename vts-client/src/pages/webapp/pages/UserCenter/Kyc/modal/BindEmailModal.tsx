@@ -128,7 +128,7 @@ function BindEmailModal(props: IProps, ref: any) {
 
       if (res?.success) {
         bottomSheetModalRef.current?.sheet.dismiss()
-        message.info(t('pages.userCenter.bingdingchenggong'))
+        message.success(t('pages.userCenter.bingdingchenggong'))
 
         // 刷新用户信息
         user.fetchUserInfo(true)
@@ -157,7 +157,7 @@ function BindEmailModal(props: IProps, ref: any) {
       })
 
       if (result?.success) {
-        message.info(t('pages.userCenter.yanzhengmaquerensuccess'))
+        message.success(t('pages.userCenter.yanzhengmaquerensuccess'))
         global.countDownVerifyCode(defaultSeconds)
       }
     } catch (error: any) {

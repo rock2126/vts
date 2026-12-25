@@ -884,5 +884,15 @@ export default {
   'mt.liuyue': '6ヶ月',
   'mt.yinian': '1年',
   'mt.pingjunchicangzhouqi': '平均保有期間',
-  'mt.shangcijiaoyi': '前回取引'
+  'mt.shangcijiaoyi': '前回取引',
+  'mt.yiguadan': '注文済み',
+  'mt.yixiugai': '変更済み',
+  'mt.yichexiao': 'キャンセル済み',
+  'mt.yigengxin': '更新済み',
+  'mt.mairuchengjiao': '買い約定',
+  'mt.maichuchengjiao': '売り約定',
+  'mt.chengjiaoliang': '約定数量',
+  'mt.fuzhi': '注文番号をコピー',
+  'mt.tongzhishengyin_on': '約定通知音：オン',
+  'mt.tongzhishengyin_off': '約定通知音：オフ'
 }

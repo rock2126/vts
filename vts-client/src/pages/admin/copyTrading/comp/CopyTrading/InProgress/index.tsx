@@ -82,7 +82,7 @@ export default ({ active, toSquare }: { active: boolean; toSquare: VoidFunction 
     loadingRef.current?.show()
 
     if (!followerId) {
-      message.info(intl.formatMessage({ id: 'mt.caozuoshibai' }))
+      message.error(intl.formatMessage({ id: 'mt.caozuoshibai' }))
       return
     }
 
@@ -92,7 +92,7 @@ export default ({ active, toSquare }: { active: boolean; toSquare: VoidFunction 
       })
         .then((res) => {
           if (res.success) {
-            message.info(intl.formatMessage({ id: 'mt.caozuochenggong' }))
+            message.success(intl.formatMessage({ id: 'mt.caozuochenggong' }))
             // 刷新页面
             window.location.reload()
           }

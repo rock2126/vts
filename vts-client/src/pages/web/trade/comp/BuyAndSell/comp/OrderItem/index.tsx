@@ -1,4 +1,5 @@
 // eslint-disable-next-line simple-import-sort/imports
+import { CheckOutlined } from '@ant-design/icons'
 import { Button, Form } from 'antd'
 import { observer } from 'mobx-react'
 import { forwardRef, useEffect, useMemo } from 'react'
@@ -27,25 +28,37 @@ type IProps = {
 
 const SubmitButton = observer(() => {
   const { trade } = useStores()
-  const { orderVolume, isBuy, loading, onSubmitOrder, disabledBtn, disabledTrade, symbol } = useTrade()
+  const { orderVolume, isBuy, loading, submitFeedback, onSubmitOrder, disabledBtn, disabledTrade, symbol } = useTrade()
   const closed = useMarketClosed(symbol)
   const ready = useOrderQuoteReady(symbol)
   const disabledSubmitBtn = closed || !ready || !trade.isMarketOpen(symbol) || disabledTrade || (!trade.recordModalItem.id && disabledBtn)
 
-  const BuySellButton = (
-    <>
-      {isBuy ? <FormattedMessage id="mt.querenmairu" /> : <FormattedMessage id="mt.querenmaichu" />} {orderVolume}{' '}
-      <FormattedMessage id="mt.lot" />
-    </>
-  )
+  const BuySellButton =
+    submitFeedback === 'filled' ? (
+      <span className="inline-flex items-center gap-1.5">
+        <CheckOutlined />
+        <FormattedMessage id="mt.yichengjiao" />
+      </span>
+    ) : submitFeedback === 'pending' ? (
+      <span className="inline-flex items-center gap-1.5">
+        <CheckOutlined />
+        <FormattedMessage id="mt.yiguadan" />
+      </span>
+    ) : (
+      <>
+        {isBuy ? <FormattedMessage id="mt.querenmairu" /> : <FormattedMessage id="mt.querenmaichu" />} {orderVolume}{' '}
+        <FormattedMessage id="mt.lot" />
+      </>
+    )
 
   return (
     <Button
       type="primary"
       style={{
-        background: isBuy ? 'var(--color-green-700)' : 'var(--color-red-600)',
+        background: submitFeedback === 'pending' ? 'var(--color-brand-primary)' : isBuy ? 'var(--color-green-700)' : 'var(--color-red-600)',
         color: 'white',
-        opacity: disabledSubmitBtn ? 0.65 : 1
+        opacity: disabledSubmitBtn ? 0.65 : 1,
+        transition: 'background-color 0.2s ease, opacity 0.2s ease'
       }}
       className="!h-[44px] !rounded-lg !text-[13px]"
       block

@@ -894,5 +894,15 @@ export default {
   'mt.liuyue': '6M',
   'mt.yinian': '1Y',
   'mt.pingjunchicangzhouqi': 'Average Holding Period',
-  'mt.shangcijiaoyi': 'Last Trade'
+  'mt.shangcijiaoyi': 'Last Trade',
+  'mt.yiguadan': 'Order Placed',
+  'mt.yixiugai': 'Modified',
+  'mt.yichexiao': 'Cancelled',
+  'mt.yigengxin': 'Updated',
+  'mt.mairuchengjiao': 'Buy Filled',
+  'mt.maichuchengjiao': 'Sell Filled',
+  'mt.chengjiaoliang': 'Volume',
+  'mt.fuzhi': 'Copy ID',
+  'mt.tongzhishengyin_on': 'Trade Sound: On',
+  'mt.tongzhishengyin_off': 'Trade Sound: Off'
 }

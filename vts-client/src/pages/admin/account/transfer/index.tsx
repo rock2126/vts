@@ -51,7 +51,7 @@ function TransferAccount() {
 
     if (res.success) {
       setStep('THREE')
-      message.info(intl.formatMessage({ id: 'common.opSuccess' }))
+      message.success(intl.formatMessage({ id: 'common.opSuccess' }))
 
       // 刷新用户信息
       fetchUserInfo(false)

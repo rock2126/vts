@@ -48,7 +48,7 @@ export default function ModifyPhoneModal({ trigger }: IProps) {
         setSubmitLoading(false)
 
         if (success) {
-          message.info(intl.formatMessage({ id: 'common.opSuccess' }))
+          message.success(intl.formatMessage({ id: 'common.opSuccess' }))
 
           // 更新用户信息
           fetchUserInfo()
@@ -74,7 +74,7 @@ export default function ModifyPhoneModal({ trigger }: IProps) {
           const phone = form.getFieldValue('newPhone')
           const phoneAreaCode = form.getFieldValue('phoneAreaCode')
           if (!phone) {
-            message.info(intl.formatMessage({ id: 'mt.qingshuruxinshouji' }))
+            message.warning(intl.formatMessage({ id: 'mt.qingshuruxinshouji' }))
             throw {}
           }
           const res = await sendCustomPhoneCode({ phone, phoneAreaCode })

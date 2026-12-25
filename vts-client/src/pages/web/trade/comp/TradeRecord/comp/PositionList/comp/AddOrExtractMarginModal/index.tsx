@@ -10,6 +10,7 @@ import { useTheme } from '@/context/themeProvider'
 import { addMargin, extractMargin } from '@/services/api/tradeCore/order'
 import { formatNum, getPrecisionByNumber, toFixed } from '@/utils'
 import { message } from '@/utils/message'
+import { notifyTradeExecution } from '@/utils/tradeNotification'
 import { calcForceClosePrice } from '@/utils/wsUtil'
 
 import { IPositionItem } from '../..'
@@ -29,6 +30,7 @@ function AddOrExtractMarginModal({ trigger, info, onClose }: IProps, ref: any) {
   const { trade } = useStores()
   const { availableMargin } = trade.getAccountBalance()
   const [inputValue, setInputValue] = useState(0)
+  const [submitLoading, setSubmitLoading] = useState(false)
   const modalRef = useRef<any>()
   const marginInputRef = useRef<any>()
   const { fetchUserInfo } = useModel('user')
@@ -64,24 +66,34 @@ function AddOrExtractMarginModal({ trigger, info, onClose }: IProps, ref: any) {
     : ''
 
   const handleSubmit = async () => {
-    if (!inputValue) return message.info(intl.formatMessage({ id: 'mt.qingshurubaozhengjin' }))
+    if (!inputValue) return message.warning(intl.formatMessage({ id: 'mt.qingshurubaozhengjin' }))
     const params = {
       [isAdd ? 'addMargin' : 'extractMargin']: inputValue,
       bagOrderId: info?.id // 持仓订单号
     }
-    console.log('params', params)
     const reqFn = isAdd ? addMargin : extractMargin
-    // @ts-ignore
-    const res = await reqFn(params)
-    const success = res.success
-
-    if (success) {
-      modalRef?.current?.close()
-      trade.getPositionList()
-      // 刷新账户信息
-      await fetchUserInfo(true)
-      message.info(intl.formatMessage({ id: 'common.opSuccess' }))
-      close()
+    setSubmitLoading(true)
+    try {
+      // @ts-ignore
+      const res = await reqFn(params)
+      if (res?.success) {
+        modalRef?.current?.close()
+        trade.getPositionList()
+        await fetchUserInfo(true)
+        notifyTradeExecution({
+          event: 'MARGIN',
+          orderId: info?.id,
+          symbol: info?.alias || info?.symbol,
+          marginDelta: inputValue,
+          isMarginAdd: isAdd,
+          currency: trade.currentAccountInfo?.currencyUnit || 'USD',
+          priceDecimal: trade.currentAccountInfo?.currencyDecimal ?? 2,
+          markDeduped: true
+        })
+        close()
+      }
+    } finally {
+      setSubmitLoading(false)
     }
   }
 
@@ -169,7 +181,7 @@ function AddOrExtractMarginModal({ trigger, info, onClose }: IProps, ref: any) {
               </div> */}
             </div>
           </div>
-          <Button type="primary" block onClick={handleSubmit}>
+          <Button type="primary" block loading={submitLoading} onClick={handleSubmit}>
             <FormattedMessage id="common.queren" />
           </Button>
         </div>

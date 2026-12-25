@@ -9,6 +9,7 @@ import { useI18n } from '@/pages/webapp/hooks/useI18n'
 import { addMargin, extractMargin } from '@/services/api/tradeCore/order'
 import { formatNum, getPrecisionByNumber, toFixed } from '@/utils'
 import { message } from '@/utils/message'
+import { notifyTradeExecution } from '@/utils/tradeNotification'
 import { covertProfit } from '@/utils/wsUtil'
 import { useModel } from '@umijs/max'
 import { Segmented } from 'antd'
@@ -81,7 +82,7 @@ const RenderMarginTab = forwardRef((props: IProps, ref: ForwardedRef<RenderTabRe
 
   // 保证金确认
   const submitMargin = useCallback(async () => {
-    if (!margin) return message.info(t('pages.trade.Input Margin'))
+    if (!margin) return message.warning(t('pages.trade.Input Margin'))
     const params = {
       [isAddMargin ? 'addMargin' : 'extractMargin']: margin,
       bagOrderId: item?.id // 持仓订单号
@@ -89,16 +90,21 @@ const RenderMarginTab = forwardRef((props: IProps, ref: ForwardedRef<RenderTabRe
     const reqFn = isAddMargin ? addMargin : extractMargin
     // @ts-ignore
     const res = await reqFn(params)
-    const success = res.success
-
-    if (success) {
-      // 关闭弹窗
+    if (res?.success) {
       close?.()
-      // 刷新账户信息
       await fetchUserInfo(true)
-      message.info(t('common.operate.Op Success'))
+      notifyTradeExecution({
+        event: 'MARGIN',
+        orderId: item?.id,
+        symbol: item?.alias || item?.symbol,
+        marginDelta: margin,
+        isMarginAdd: isAddMargin,
+        currency: trade.currentAccountInfo?.currencyUnit || 'USD',
+        priceDecimal: trade.currentAccountInfo?.currencyDecimal ?? 2,
+        markDeduped: true
+      })
     }
-  }, [item, t, close, trade, fetchUserInfo])
+  }, [item, t, close, trade, fetchUserInfo, margin, isAddMargin])
 
   useImperativeHandle(ref, () => ({
     submit: submitMargin

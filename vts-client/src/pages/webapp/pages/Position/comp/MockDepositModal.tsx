@@ -84,7 +84,7 @@ function MockDepositModal(props: IProps, ref: ForwardedRef<ModalRef>) {
         // 等待两秒
         await new Promise((resolve) => setTimeout(resolve, 2000))
 
-        message.info(t('common.operate.Success'))
+        message.success(t('common.operate.Success'))
       }
     } catch (error: any) {
       error.message && message.info(error.message)

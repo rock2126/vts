@@ -34,16 +34,16 @@ export const Provider = ({ children }: IProps): JSX.Element => {
   }, [code])
 
   return (
-    <NotificationProvider>
-      <LoadingProvider>
-        <StoresProvider>
-          <EnvProvider>
-            <ThemeProvider>
+    <LoadingProvider>
+      <StoresProvider>
+        <EnvProvider>
+          <ThemeProvider>
+            <NotificationProvider>
               <LanguageProvider>{children}</LanguageProvider>
-            </ThemeProvider>
-          </EnvProvider>
-        </StoresProvider>
-      </LoadingProvider>
-    </NotificationProvider>
+            </NotificationProvider>
+          </ThemeProvider>
+        </EnvProvider>
+      </StoresProvider>
+    </LoadingProvider>
   )
 }

@@ -60,10 +60,10 @@ const UploadSheetModal = ({ onChange, multiple = false, count = 0 }: IProps, ref
           return
         }
 
-        message.info(res.message || i18n.t('msg.error.Upload Failed'))
+        message.error(res.message || i18n.t('msg.error.Upload Failed'))
       })
       .catch((err) => {
-        message.info(err?.Message || i18n.t('msg.error.Upload Failed'))
+        message.error(err?.Message || i18n.t('msg.error.Upload Failed'))
       })
       .finally(() => {
         hideLoading()

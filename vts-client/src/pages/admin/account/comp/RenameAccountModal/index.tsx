@@ -47,7 +47,7 @@ function RenameAccountModal({ info }: IProps, ref: any) {
         const success = res.success
 
         if (success) {
-          message.info(intl.formatMessage({ id: 'common.opSuccess' }))
+          message.success(intl.formatMessage({ id: 'common.opSuccess' }))
 
           // 刷新账户列表
           fetchUserInfo(false)

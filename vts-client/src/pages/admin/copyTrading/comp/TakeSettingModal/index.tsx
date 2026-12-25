@@ -84,14 +84,14 @@ export default ({ info, trigger, open, onOpenChange, onConfirm }: IProps) => {
         ...values
       })
       if (res.success) {
-        message.info(getIntl().formatMessage({ id: 'common.opSuccess' }))
+        message.success(getIntl().formatMessage({ id: 'common.opSuccess' }))
         onOpenChange?.(false)
         onConfirm?.(values)
       } else {
-        message.info(res.msg || res.message || getIntl().formatMessage({ id: 'common.opFailed' }))
+        message.error(res.msg || res.message || getIntl().formatMessage({ id: 'common.opFailed' }))
       }
     } catch (err: any) {
-      message.info(err?.message || getIntl().formatMessage({ id: 'common.opFailed' }))
+      message.error(err?.message || getIntl().formatMessage({ id: 'common.opFailed' }))
     } finally {
       loadingRef.current?.close()
     }

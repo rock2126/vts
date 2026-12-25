@@ -871,5 +871,15 @@ export default {
   'mt.liuyue': '六月',
   'mt.yinian': '一年',
   'mt.pingjunchicangzhouqi': '平均持仓周期',
-  'mt.shangcijiaoyi': '上次交易'
+  'mt.shangcijiaoyi': '上次交易',
+  'mt.yiguadan': '已挂单',
+  'mt.yixiugai': '已修改',
+  'mt.yichexiao': '已撤销',
+  'mt.yigengxin': '已更新',
+  'mt.mairuchengjiao': '买入成交',
+  'mt.maichuchengjiao': '卖出成交',
+  'mt.chengjiaoliang': '成交量',
+  'mt.fuzhi': '复制单号',
+  'mt.tongzhishengyin_on': '成交通知音：开',
+  'mt.tongzhishengyin_off': '成交通知音：关'
 }

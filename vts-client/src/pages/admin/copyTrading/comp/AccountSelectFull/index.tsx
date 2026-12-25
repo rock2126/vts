@@ -61,7 +61,7 @@ export default function AccountSelect({
     const item = accountList.find((item) => item.leadId === key)
 
     if (!item) {
-      message.info(intl.formatMessage({ id: 'common.opFailed' }))
+      message.error(intl.formatMessage({ id: 'common.opFailed' }))
       return
     }
     setCurr(item)

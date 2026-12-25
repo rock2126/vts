@@ -43,7 +43,7 @@ function UploadModal(props: IProps, ref: ForwardedRef<ModalRef>) {
 
   const handleSubmit = () => {
     if (imgs.length === 0) {
-      message.info(getIntl().formatMessage({ id: 'mt.qingshangchuangpingzheng' }))
+      message.warning(getIntl().formatMessage({ id: 'mt.qingshangchuangpingzheng' }))
       return
     }
 
@@ -52,7 +52,7 @@ function UploadModal(props: IProps, ref: ForwardedRef<ModalRef>) {
       certificateUrl: imgs.filter(Boolean).join(',')
     }).then((res) => {
       if (res.success) {
-        message.info(getIntl().formatMessage({ id: 'common.submitSuccess' }))
+        message.success(getIntl().formatMessage({ id: 'common.submitSuccess' }))
         bottomSheetModalRef.current?.sheet?.dismiss()
         replace(appendHideParamIfNeeded(`/app/deposit/wait/${props.id}`))
       }

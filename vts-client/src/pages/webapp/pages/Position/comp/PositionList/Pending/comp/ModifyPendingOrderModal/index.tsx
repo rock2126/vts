@@ -60,11 +60,11 @@ function ModifyPendingOrderModal({ tabKey, trigger, item }: IProps, ref: Forward
     const msg = t('pages.trade.SpSl Set Error')
 
     if (slFlag) {
-      message.info(msg)
+      message.warning(msg)
       return
     }
     if (spFlag) {
-      message.info(msg)
+      message.warning(msg)
       return
     }
 

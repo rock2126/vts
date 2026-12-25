@@ -1,8 +1,8 @@
 import { AxiosResponse, getIntl } from '@umijs/max'
-import { message } from 'antd'
 import FileSaver from 'file-saver'
 import JSZip from 'jszip'
 
+import { message } from './message'
 import { request } from './request'
 
 export const onDownloadImg = (files: any[], name: string) => {
@@ -104,7 +104,7 @@ export function handleDownloadReport(url: string) {
       handleDownloadBlobFile(res, fileName)
       message.success(getIntl().formatMessage({ id: 'common.opSuccess' }))
     })
-    .catch((error) => {
-      message.success(getIntl().formatMessage({ id: 'common.opFailed' }))
+    .catch(() => {
+      message.error(getIntl().formatMessage({ id: 'common.opFailed' }))
     })
 }

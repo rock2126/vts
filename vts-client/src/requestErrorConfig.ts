@@ -75,7 +75,7 @@ export const errorConfig: RequestConfig = {
             return onLogout()
           } else {
             // 业务错误统一提示
-            errorMessage && !opts?.noMessage && message.info(errorMessage, undefined, `request-error:${errorMessage}`)
+            errorMessage && !opts?.noMessage && message.error(errorMessage, undefined, `request-error:${errorMessage}`)
           }
         }
       } else if (error.response) {
@@ -107,15 +107,15 @@ export const errorConfig: RequestConfig = {
         }
         statusText = errorMessage || statusText
         if (status !== 401) {
-          statusText && message.info(statusText)
+          statusText && message.error(statusText)
         }
       } else if (error.request) {
         // 请求已经成功发起，但没有收到响应
         // \`error.request\` 在浏览器中是 XMLHttpRequest 的实例，
         // 而在node.js中是 http.ClientRequest 的实例
-        message.info(getIntl().formatMessage({ id: 'ui.retry' }))
+        message.error(getIntl().formatMessage({ id: 'ui.retry' }))
       } else if (error.message?.startsWith('timeout')) {
-        message.info(getIntl().formatMessage({ id: 'ui.timeout' }))
+        message.error(getIntl().formatMessage({ id: 'ui.timeout' }))
       } else {
         // 发送请求时出了点问题
         // message.info('Request error, please retry.')

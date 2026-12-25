@@ -28,12 +28,12 @@ const ConfirmButton = observer(({ item, close }: { item: IPositionItem; close: (
     const msg = intl.formatMessage({ id: 'mt.zhiyingzhisunshezhicuowu' })
 
     if (slFlag) {
-      message.info(msg)
+      message.warning(msg)
       setSl(item.stopLoss)
       return
     }
     if (spFlag) {
-      message.info(msg)
+      message.warning(msg)
       setSp(item.takeProfit)
       return
     }

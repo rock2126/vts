@@ -55,11 +55,11 @@ function ResetPwd({ onBack, onConfirm, sendType }: IProps, ref: any) {
     const values = form.getFieldsValue()
     // console.log('values', values)
     if (!values.emailOrPhone) {
-      message.info(intl.formatMessage({ id: 'common.qingshuru' }))
+      message.warning(intl.formatMessage({ id: 'common.qingshuru' }))
     }
     // 手机方式
     if (!values.phoneAreaCode && !isEmailTab) {
-      message.info(intl.formatMessage({ id: 'common.qingxuanzequhao' }))
+      message.warning(intl.formatMessage({ id: 'common.qingxuanzequhao' }))
     }
     const success = await validateCodeInputRef.current?.sendCode?.({
       emailOrPhone: values.emailOrPhone?.trim(),
@@ -186,10 +186,10 @@ function ResetPwd({ onBack, onConfirm, sendType }: IProps, ref: any) {
                   onClick={() => {
                     const checkSuccess = validateCodeInputRef.current.checkCodeInput()
                     if (!form.getFieldValue('validateCode')) {
-                      return message.info(intl.formatMessage({ id: 'mt.qingshuruyanzhengma' }))
+                      return message.warning(intl.formatMessage({ id: 'mt.qingshuruyanzhengma' }))
                     }
                     if (!checkSuccess) {
-                      return message.info(intl.formatMessage({ id: 'mt.qingshuruyanzhengma' }))
+                      return message.warning(intl.formatMessage({ id: 'mt.qingshuruyanzhengma' }))
                     }
                     // 第三步表单
                     setStep('THREE')

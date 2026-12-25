@@ -247,7 +247,7 @@ function Login() {
     const pending = pendingFormRef.current
     const rawPassword = pending.password || password || values.password
     if (!rawPassword) {
-      message.info(intl.formatMessage({ id: 'common.opFailed' }))
+      message.error(intl.formatMessage({ id: 'common.opFailed' }))
       setLoading(false)
       return
     }
@@ -273,7 +273,7 @@ function Login() {
       // 关闭定时器
       validateCodeRef.current?.stopCountDown?.()
       setTabActiveKey('LOGIN')
-      message.info(intl.formatMessage({ id: 'mt.zhucechenggong' }))
+      message.success(intl.formatMessage({ id: 'mt.zhucechenggong' }))
 
       // 自动登录(无需验证码方式)
       const result = await login({

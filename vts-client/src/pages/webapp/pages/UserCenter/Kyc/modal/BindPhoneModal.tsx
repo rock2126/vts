@@ -120,7 +120,7 @@ const BindPhoneModal = forwardRef((props: IProps, ref: React.Ref<ModalRef>) => {
       })
 
       if (res?.success) {
-        message.info(t('pages.userCenter.bingdingchenggong'))
+        message.success(t('pages.userCenter.bingdingchenggong'))
 
         bottomSheetModalRef.current?.sheet.dismiss()
 
@@ -155,7 +155,7 @@ const BindPhoneModal = forwardRef((props: IProps, ref: React.Ref<ModalRef>) => {
       })
 
       if (result?.success) {
-        message.info(t('pages.userCenter.yanzhengmaquerensuccess'))
+        message.success(t('pages.userCenter.yanzhengmaquerensuccess'))
         global.countDownVerifyCode(defaultSeconds)
       }
     } catch (error: any) {

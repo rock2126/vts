@@ -69,7 +69,7 @@ function RegisterValidateCode({ onBack, onConfirm, sendType, type, open }: IProp
                 onClick={() => {
                   const checkSuccess = validateCodeInputRef.current.checkCodeInput()
                   if (!checkSuccess) {
-                    return message.info(intl.formatMessage({ id: 'mt.qingshuruyanzhengma' }))
+                    return message.warning(intl.formatMessage({ id: 'mt.qingshuruyanzhengma' }))
                   }
                   onConfirm()
                 }}

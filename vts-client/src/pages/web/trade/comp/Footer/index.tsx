@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { AudioMutedOutlined, SoundOutlined } from '@ant-design/icons'
 import { FormattedMessage } from '@umijs/max'
 import { useNetwork, useScroll } from 'ahooks'
 import { Button, Tooltip } from 'antd'
@@ -10,6 +11,7 @@ import SignalIcon from '@/components/Base/Svg/SignalIcon'
 import { useStores } from '@/context/mobxProvider'
 import { useTheme } from '@/context/themeProvider'
 import { useSwitchSymbol } from '@/pages/webapp/hooks/useSwitchSymbol'
+import { STORAGE_GET_TRADE_SOUND_MUTED, STORAGE_SET_TRADE_SOUND_MUTED } from '@/utils/storage'
 import PriceItem from './PriceItem'
 
 // 底部浮动条
@@ -22,9 +24,18 @@ function Footer() {
   let readyState = ws.socket?.readyState || ws.readyState || 0
   const isOnline = networkState.online
   const [openTips, setOpenTips] = useState<any>(false)
+  const [soundMuted, setSoundMuted] = useState<boolean>(() => STORAGE_GET_TRADE_SOUND_MUTED() === true)
   const disConnected = !isOnline || readyState === 3
   const scroll = useScroll(document)
   const isRefreshRef = useRef(false)
+
+  const toggleSoundMuted = () => {
+    setSoundMuted((prev) => {
+      const next = !prev
+      STORAGE_SET_TRADE_SOUND_MUTED(next)
+      return next
+    })
+  }
 
   const handleRefresh = () => {
     // 行情重新建立新的连接
@@ -129,6 +140,16 @@ function Footer() {
             </div>
           )} */}
         </div>
+      </Tooltip>
+      <Tooltip title={<FormattedMessage id={soundMuted ? 'mt.tongzhishengyin_off' : 'mt.tongzhishengyin_on'} />} placement="topLeft">
+        <button
+          type="button"
+          onClick={toggleSoundMuted}
+          className="flex h-full items-center border-r border-r-gray-200 dark:border-r-gray-700 px-3 text-weak hover:text-primary bg-transparent border-0 cursor-pointer transition-colors"
+          aria-label="Toggle trade notification sound"
+        >
+          {soundMuted ? <AudioMutedOutlined style={{ fontSize: 13 }} /> : <SoundOutlined style={{ fontSize: 13 }} />}
+        </button>
       </Tooltip>
       <div className="flex h-full flex-1 items-center overflow-x-auto overflow-y-hidden">
         <Marquee pauseOnHover speed={30} gradient={isDark ? false : true}>

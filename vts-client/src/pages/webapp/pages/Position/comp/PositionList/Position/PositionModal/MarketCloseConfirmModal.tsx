@@ -103,7 +103,7 @@ function MarketCloseConfirmModal({ trigger, item: rawItem, onClose }: IProps, re
     const count = item?.orderVolume || 0
 
     if (count < 0.01) {
-      message.info(t('pages.trade.Input Volume Min Error', { min: 0.01 }))
+      message.warning(t('pages.trade.Input Volume Min Error', { min: 0.01 }))
       return
     }
     // 平仓下一个反方向的单

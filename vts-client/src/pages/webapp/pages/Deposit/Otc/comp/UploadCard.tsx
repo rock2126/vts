@@ -73,7 +73,7 @@ export default function ({ setImgs, imgs }: IProps) {
         onDone(data)
       } else if (status === 'error') {
         console.log('error', info)
-        message.info(info.file.error?.message || `${info.file.name} file upload failed.`)
+        message.error(info.file.error?.message || `${info.file.name} file upload failed.`)
       }
       hideLoading()
     },

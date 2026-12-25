@@ -1,28 +1,46 @@
-import { notification } from 'antd'
-import { createContext, useContext } from 'react'
+import { bindMessageApi } from '@/utils/message'
+import { bindNotificationApi } from '@/utils/tradeNotification'
+import { message, notification } from 'antd'
+import type { NotificationInstance } from 'antd/es/notification/interface'
+import { createContext, useContext, useEffect } from 'react'
 
 interface IProps {
   children: JSX.Element
 }
 
 type ProviderType = {
-  api: any
+  api: NotificationInstance
 }
 
 const Context = createContext<ProviderType>({} as ProviderType)
 
 export const NotificationProvider = ({ children }: IProps) => {
-  const [api, contextHolder] = notification.useNotification()
+  const [notificationApi, notificationContextHolder] = notification.useNotification({
+    placement: 'bottomLeft',
+    bottom: 44,
+    maxCount: 3,
+    stack: { threshold: 3 }
+  })
+  const [messageApi, messageContextHolder] = message.useMessage({
+    top: 82,
+    maxCount: 3
+  })
 
-  const exposed = {
-    api
-  }
+  useEffect(() => {
+    bindNotificationApi(notificationApi)
+    bindMessageApi(messageApi)
+    return () => {
+      bindNotificationApi(null)
+      bindMessageApi(null)
+    }
+  }, [notificationApi, messageApi])
 
   return (
-    <Context.Provider value={exposed}>
+    <Context.Provider value={{ api: notificationApi }}>
       <>
         {children}
-        {contextHolder}
+        {notificationContextHolder}
+        {messageContextHolder}
       </>
     </Context.Provider>
   )

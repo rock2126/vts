@@ -90,7 +90,7 @@ function AddAccountComp() {
                 if (res.success) {
                   setTimeout(() => {
                     loadingRef?.current?.close()
-                    message.info(intl.formatMessage({ id: 'mt.chuangjianchanghuchenggong' }))
+                    message.success(intl.formatMessage({ id: 'mt.chuangjianchanghuchenggong' }))
                     push(`/account?key=${searchKey}`)
                   }, 5000)
                 } else {

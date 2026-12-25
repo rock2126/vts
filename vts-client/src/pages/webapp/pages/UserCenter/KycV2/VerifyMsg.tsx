@@ -140,7 +140,7 @@ const Messages = forwardRef(
         identificationType: data.identificationType as API.IdentificationType
       }).then(async (res) => {
         if (res.success) {
-          message.info(i18n.t('common.operate.Op Success'))
+          message.success(i18n.t('common.operate.Op Success'))
 
           onSuccess()
 

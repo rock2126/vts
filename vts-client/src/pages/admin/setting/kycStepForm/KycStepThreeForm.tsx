@@ -47,7 +47,7 @@ export default function KycStepThreeForm({ onSuccess, onClose }: { onSuccess: ()
     const formData = form.getFieldsValue()
 
     if (!formData.authImgsUrl) {
-      return message.info(intl.formatMessage({ id: 'common.qingshangchuantupian' }))
+      return message.warning(intl.formatMessage({ id: 'common.qingshangchuantupian' }))
     }
 
     setSubmitLoading(true)
@@ -58,7 +58,7 @@ export default function KycStepThreeForm({ onSuccess, onClose }: { onSuccess: ()
     setSubmitLoading(false)
 
     if (res.success) {
-      message.info(intl.formatMessage({ id: 'mt.tijiaochenggong' }))
+      message.success(intl.formatMessage({ id: 'mt.tijiaochenggong' }))
 
       // 刷新用户信息
       await fetchUserInfo()

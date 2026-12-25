@@ -46,11 +46,11 @@ const RenderSpSlTab = forwardRef((props: IProps, ref: ForwardedRef<RenderTabRef>
         // 关闭弹窗
         close?.()
       } else {
-        message.info(msg)
+        message.warning(msg)
         close?.()
       }
     } catch (error) {
-      message.info(JSON.stringify(error))
+      message.error(error instanceof Error ? error.message : msg)
       close?.()
     }
   }
