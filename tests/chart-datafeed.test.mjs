@@ -43,3 +43,23 @@ test('对象树使用品种的上市市场，缺失时回退到图表市场', as
     assert.equal(info.listed_exchange, expected)
   }
 })
+
+test('disposed feeds ignore pending results, timers and late subscriptions', async () => {
+  const events = new EventEmitter()
+  const { promise, resolve } = Promise.withResolvers()
+  const chart = feed(events, () => promise)
+  const calls = []
+  const record = () => calls.push('unexpected')
+  chart.onReady(record)
+  chart.searchSymbols('', '', '', record)
+  const pending = chart.resolveSymbol('A', record, record)
+  chart.getDataFeedBarCallback = ({ onHistoryCallback }) => promise.then(onHistoryCallback)
+  chart.getBars({}, '1', {}, record, record)
+  chart.dispose()
+  chart.subscribeBars({}, '1', record, 'late', record)
+  resolve({ symbol: 'A' })
+  await pending
+  await new Promise(done => setTimeout(done, 0))
+  assert.deepEqual(calls, [])
+  assert.equal(events.listenerCount('symbol_change'), 0)
+})

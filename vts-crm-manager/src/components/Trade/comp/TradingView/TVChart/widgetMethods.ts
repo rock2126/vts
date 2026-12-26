@@ -15,7 +15,7 @@ export const setSymbol = (symbol, tvWidget: IChartingLibraryWidget) => {
     dataReady: () => {
       console.log('切换品种成功')
       setTimeout(() => {
-        stores.kline.setSwitchSymbolLoading(false)
+        if (stores.kline.tvWidget === tvWidget) stores.kline.setSwitchSymbolLoading(false)
       }, 100)
     }
   })

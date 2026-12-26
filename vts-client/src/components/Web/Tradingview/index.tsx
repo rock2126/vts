@@ -1,5 +1,5 @@
 // eslint-disable-next-line simple-import-sort/imports
-import { ChartStyle, LanguageCode, ThemeName, widget } from '@/libs/charting_library'
+import { ChartStyle, IChartingLibraryWidget, LanguageCode, ThemeName, widget } from '@/libs/charting_library'
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 
 import { useStores } from '@/context/mobxProvider'
@@ -21,7 +21,9 @@ import { ColorType, applyOverrides, createWatermarkLogo, setCSSCustomProperty, s
 import getWidgetOpts from './widgetOpts'
 
 const Tradingview = (props: any, ref: any) => {
-  const chartContainerRef = useRef<HTMLDivElement>() as React.MutableRefObject<HTMLInputElement>
+  const chartContainerRef = useRef<HTMLDivElement>(null)
+  const widgetRef = useRef<IChartingLibraryWidget | null>(null)
+  const requestedSymbol = useRef<string>()
   const { kline, trade } = useStores()
   const { isMobile, isIpad, isMobileOrIpad, isPc, isPwaApp } = useEnv()
   const symbolName = trade.activeSymbolName
@@ -50,35 +52,46 @@ const Tradingview = (props: any, ref: any) => {
       colorType: 1 as ColorType, // 1绿涨红跌 2红涨绿跌
       isMobile: !isPc
     }
-  }, [symbolName, themeMode, isPc])
+  }, [symbolName, themeMode, isPc, intl.locale])
 
   const bgGradientStartColor = isDark ? '#161A1E' : '#FFFFFF'
   const bgGradientEndColor = bgGradientStartColor
 
-  const loadingTimer = useRef<any>(null)
+  const attachment = useRef<MutationObserver | null>(null)
+  const loadingTimer = useRef<ReturnType<typeof setTimeout>>()
   const paramsRef = useRef(params)
   paramsRef.current = params // Always reflect latest params in callbacks
 
   // 清理函数
   const clean = () => {
-    // 页面卸载时清理 store
-    kline.destroyed()
+    const current = widgetRef.current
+    widgetRef.current = null
+    requestedSymbol.current = undefined
+    attachment.current?.disconnect()
+    attachment.current = null
     clearTimeout(loadingTimer.current)
-    // 清除定时器
-    if (loadingTimer.current) {
-      clearTimeout(loadingTimer.current)
-      loadingTimer.current = null
-    }
+    loadingTimer.current = undefined
+    if (current && current === kline.tvWidget) kline.destroyed()
     setTvWidget(null)
   }
 
-  const initChart = useCallback(() => {
-    // 先清理之前的实例
-    clean()
-
-    // Use paramsRef.current to always get the latest params, avoiding stale closure
+  const initChart = useCallback(function initialize() {
     const currentParams = paramsRef.current
-    if (!currentParams.symbol) return // Guard: don't init without a symbol
+    const container = chartContainerRef.current
+    if (!currentParams.symbol || !container) return
+
+    clean()
+    if (!container.isConnected) {
+      // A detached iframe has no contentWindow. Observe only while this mount is waiting.
+      const observer = new window.MutationObserver(() => {
+        if (attachment.current === observer && chartContainerRef.current === container && container.isConnected) initialize()
+      })
+      attachment.current = observer
+      observer.observe(container.ownerDocument, { childList: true, subtree: true })
+      return
+    }
+    setIsChartLoading(true)
+    setLoading(true)
 
     const showBottomMACD = 1 // 1 展示 2 隐藏
     const chartType = 1 as ChartStyle
@@ -91,15 +104,19 @@ const Tradingview = (props: any, ref: any) => {
     }
 
     // 注意：这里只初始化一次，后面不在通过params更新，需要使用对应的方法动态更新，否则需要重载页面才可以使用params
-    const widgetOptions = getWidgetOpts(currentParams, chartContainerRef.current, datafeedParams)
+    const widgetOptions = getWidgetOpts(currentParams, container, datafeedParams)
     const tvWidget = new widget(widgetOptions)
+    widgetRef.current = tvWidget
+    kline.setTvWidget(tvWidget, () => widgetOptions.datafeed.dispose())
+    const isCurrent = () => widgetRef.current === tvWidget && kline.tvWidget === tvWidget && container.isConnected
 
     // 延迟400ms设置loading状态，避免图表闪烁
     loadingTimer.current = setTimeout(() => {
-      setLoading(false)
+      if (isCurrent()) setLoading(false)
     }, 400)
 
-    tvWidget.onChartReady(async () => {
+    tvWidget.onChartReady(() => {
+      if (!isCurrent()) return
       setIsChartLoading(false)
       kline.setSwitchSymbolLoading(false)
 
@@ -198,10 +215,7 @@ const Tradingview = (props: any, ref: any) => {
     //   button.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" width="26" height="26"><g fill="currentColor" fill-rule="evenodd"><path fill-rule="nonzero" d="M14 17a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm0-1a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"></path><path d="M5.005 16A1.003 1.003 0 0 1 4 14.992v-1.984A.998.998 0 0 1 5 12h1.252a7.87 7.87 0 0 1 .853-2.06l-.919-.925c-.356-.397-.348-1 .03-1.379l1.42-1.42a1 1 0 0 1 1.416.007l.889.882A7.96 7.96 0 0 1 12 6.253V5c0-.514.46-1 1-1h2c.557 0 1 .44 1 1v1.253a7.96 7.96 0 0 1 2.06.852l.888-.882a1 1 0 0 1 1.416-.006l1.42 1.42a.999.999 0 0 1 .029 1.377s-.4.406-.918.926a7.87 7.87 0 0 1 .853 2.06H23c.557 0 1 .447 1 1.008v1.984A.998.998 0 0 1 23 16h-1.252a7.87 7.87 0 0 1-.853 2.06l.882.888a1 1 0 0 1 .006 1.416l-1.42 1.42a1 1 0 0 1-1.415-.007l-.889-.882a7.96 7.96 0 0 1-2.059.852v1.248c0 .56-.45 1.005-1.008 1.005h-1.984A1.004 1.004 0 0 1 12 22.995v-1.248a7.96 7.96 0 0 1-2.06-.852l-.888.882a1 1 0 0 1-1.416.006l-1.42-1.42a1 1 0 0 1 .007-1.415l.882-.888A7.87 7.87 0 0 1 6.252 16H5.005zm3.378-6.193l-.227.34A6.884 6.884 0 0 0 7.14 12.6l-.082.4H5.005C5.002 13 5 13.664 5 14.992c0 .005.686.008 2.058.008l.082.4c.18.883.52 1.71 1.016 2.453l.227.34-1.45 1.46c-.004.003.466.477 1.41 1.422l1.464-1.458.34.227a6.959 6.959 0 0 0 2.454 1.016l.399.083v2.052c0 .003.664.005 1.992.005.005 0 .008-.686.008-2.057l.399-.083a6.959 6.959 0 0 0 2.454-1.016l.34-.227 1.46 1.45c.003.004.477-.466 1.422-1.41l-1.458-1.464.227-.34A6.884 6.884 0 0 0 20.86 15.4l.082-.4h2.053c.003 0 .005-.664.005-1.992 0-.005-.686-.008-2.058-.008l-.082-.4a6.884 6.884 0 0 0-1.016-2.453l-.227-.34 1.376-1.384.081-.082-1.416-1.416-1.465 1.458-.34-.227a6.959 6.959 0 0 0-2.454-1.016L15 7.057V5c0-.003-.664-.003-1.992 0-.005 0-.008.686-.008 2.057l-.399.083a6.959 6.959 0 0 0-2.454 1.016l-.34.227-1.46-1.45c-.003-.004-.477.466-1.421 1.408l1.457 1.466z"></path></g></svg>`
     //   button.addEventListener('click', (e: any) => {})
     // })
-
-    // 记录k线实例
-    kline.setTvWidget(tvWidget, () => widgetOptions.datafeed.dispose())
-  }, [theme, intl.locale])
+  }, [themeMode, intl.locale, isPc])
 
   useEffect(() => {
     if (!tvWidget) return
@@ -244,50 +258,30 @@ const Tradingview = (props: any, ref: any) => {
     }
   }, [tvWidget])
 
-  const reload = useCallback(() => {
-    setIsChartLoading(true)
-    setLoading(true)
-    // 初始化图表实例
-    initChart()
-  }, [initChart, theme, intl.locale])
+  useImperativeHandle(ref, () => ({ reload: initChart, clean }))
 
-  useImperativeHandle(ref, () => {
-    return {
-      reload,
-      clean
-    }
-  })
-
+  // 首次获得品种或主题、语言变化时重建。普通品种切换复用现有实例。
+  const hasSymbol = !!symbolName
   useEffect(() => {
-    if (!symbolName || kline.tvWidget) return
-    reload()
-  }, [params, kline.tvWidget])
-
-  // 切换主题重载
-  useEffect(() => {
-    if (symbolName) {
-      reload()
-    }
-  }, [theme, intl.locale])
-
-  useEffect(() => {
-    return () => {
-      clean()
-    }
-  }, [])
+    if (hasSymbol) initChart()
+    return clean
+  }, [hasSymbol, initChart])
 
   // 监听切换品种
   useEffect(() => {
-    if (!symbolName || switchSymbolLoading || !kline.tvWidget) return
+    const current = widgetRef.current
+    if (!symbolName || switchSymbolLoading || !current || current !== kline.tvWidget || requestedSymbol.current === symbolName) return
 
     // 立即设置loading状态
     kline.setSwitchSymbolLoading(true)
 
     // 实例已经初始化，直接切换品种
-    kline.tvWidget.onChartReady(() => {
-      setSymbol(symbolName, kline.tvWidget)
+    current.onChartReady(() => {
+      if (widgetRef.current !== current || kline.tvWidget !== current || !chartContainerRef.current?.isConnected) return
+      requestedSymbol.current = paramsRef.current.symbol
+      setSymbol(paramsRef.current.symbol, current)
     })
-  }, [symbolName])
+  }, [symbolName, switchSymbolLoading])
 
   const className = useEmotionCss(({ token }) => {
     return {

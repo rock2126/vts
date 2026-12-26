@@ -1,5 +1,5 @@
 // eslint-disable-next-line simple-import-sort/imports
-import { ChartStyle, LanguageCode, ThemeName, widget } from '@/libs/charting_library'
+import { ChartStyle, IChartingLibraryWidget, LanguageCode, ThemeName, widget } from '@/libs/charting_library'
 import { useEffect, useRef, useState } from 'react'
 
 import { useStores } from '@/context/mobxProvider'
@@ -20,7 +20,9 @@ import getWidgetOpts from './widgetOpts'
 
 export default observer(() => {
   const { openTradeSidebar } = useModel('global') // 交易侧边栏
-  const chartContainerRef = useRef<HTMLDivElement>() as React.MutableRefObject<HTMLInputElement>
+  const chartContainerRef = useRef<HTMLDivElement>(null)
+  const widgetRef = useRef<IChartingLibraryWidget | null>(null)
+  const requestedSymbol = useRef<string>()
   const { kline, trade } = useStores()
   const { isMobile, isIpad, isMobileOrIpad, isPc } = useEnv()
   const symbolInfo = trade.getActiveSymbolInfo()
@@ -49,6 +51,10 @@ export default observer(() => {
   }
 
   const initChart = () => {
+    const container = chartContainerRef.current
+    if (!container?.isConnected || kline.tvWidget) return
+    setIsChartLoading(true)
+    setLoading(true)
     const showBottomMACD = 1 // 1 展示 2 隐藏
     const chartType = 1 as ChartStyle
     const theme = params.theme
@@ -65,27 +71,32 @@ export default observer(() => {
     // }
 
     // 注意：这里只初始化一次，后面不在通过params更新，需要使用对应的方法动态更新，否则需要重载页面才可以使用params
-    const widgetOptions = getWidgetOpts(params, chartContainerRef.current, datafeedParams)
+    const widgetOptions = getWidgetOpts(params, container, datafeedParams)
     const tvWidget = new widget(widgetOptions)
 
-    setTimeout(() => {
-      setLoading(false)
+    widgetRef.current = tvWidget
+    kline.setTvWidget(tvWidget, () => widgetOptions.datafeed.dispose())
+    window.tvWidget = tvWidget
+    const isCurrent = () => widgetRef.current === tvWidget && kline.tvWidget === tvWidget && container.isConnected
+    const timer = setTimeout(() => {
+      if (isCurrent()) setLoading(false)
     }, 800)
 
-    tvWidget.onChartReady(async () => {
+    tvWidget.onChartReady(() => {
+      if (!isCurrent()) return
       setIsChartLoading(false)
       kline.setSwitchSymbolLoading(false)
 
       // 动态设置css变量
       setCSSCustomProperty({ tvWidget, theme })
 
-      setSymbol(symbolName, tvWidget)
 
       // 监听分时等时间周期变化
       tvWidget
         .activeChart()
         .onIntervalChanged()
         .subscribe(null, (interval, timeframeObj) => {
+          if (!isCurrent()) return
           // console.log('interval', interval, timeframeObj)
 
           // 记录当前切换的分辨率
@@ -102,7 +113,7 @@ export default observer(() => {
           klineStore.activeSymbolInfo.onResetCacheNeededCallback?.() // 重置缓存
           setTimeout(() => {
             // Force the chart to re-request data. Before calling this function the onResetCacheNeededCallback callback from IDatafeedChartApi.subscribeBars should be called.
-            tvWidget.activeChart().resetData()
+            if (isCurrent()) tvWidget.activeChart().resetData()
           }, 100)
         })
 
@@ -199,35 +210,30 @@ export default observer(() => {
     // })
 
     // 记录k线实例
-    kline.setTvWidget(tvWidget, () => widgetOptions.datafeed.dispose())
-    // @ts-ignore
-    window.tvWidget = tvWidget
+    return () => {
+      clearTimeout(timer)
+      widgetRef.current = null
+      requestedSymbol.current = undefined
+      if (kline.tvWidget === tvWidget) kline.destroyed()
+    }
   }
 
-  const reload = () => {
-    setIsChartLoading(true)
-    setLoading(true)
-    // 初始化图表实例
-    initChart()
-  }
+  const hasSymbol = !!symbolName
+  useEffect(() => {
+    if (hasSymbol) return initChart()
+  }, [hasSymbol])
 
   useEffect(() => {
-    if (!symbolName || kline.tvWidget) return
-    reload()
-  }, [params, kline.tvWidget])
-
-  // 监听切换品种
-  useEffect(() => {
-    if (!symbolName || switchSymbolLoading || !kline.tvWidget) return
-
-    // 立即设置loading状态
+    const current = widgetRef.current
+    if (!symbolName || switchSymbolLoading || !current || current !== kline.tvWidget || requestedSymbol.current === symbolName) return
     kline.setSwitchSymbolLoading(true)
-
-    // 实例已经初始化，直接切换品种
-    kline.tvWidget.onChartReady(() => {
-      setSymbol(symbolName, kline.tvWidget)
+    current.onChartReady(() => {
+      if (widgetRef.current !== current || current !== kline.tvWidget || !chartContainerRef.current?.isConnected) return
+      const latest = trade.getActiveSymbolInfo()?.symbol
+      requestedSymbol.current = latest
+      setSymbol(latest, current)
     })
-  }, [symbolName])
+  }, [symbolName, switchSymbolLoading])
 
   const className = useEmotionCss(({ token }) => {
     return {

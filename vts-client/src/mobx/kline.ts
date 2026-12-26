@@ -87,12 +87,13 @@ class KlineStore {
       this.resetKlineCacheData()
     }
 
-    if (!this.tvWidget) return
+    const current = this.tvWidget
+    if (!current) return
 
     // @ts-ignore
     this.activeSymbolInfo.onResetCacheNeededCallback?.() // 重置缓存
     setTimeout(() => {
-      this.tvWidget.activeChart().resetData() // 重置数据
+      if (this.tvWidget === current) current.activeChart().resetData() // 重置数据
     }, 100)
   }
 
@@ -104,9 +105,9 @@ class KlineStore {
 
     // 正好等于60s刷新一次
     if (resolution === '1' && seconds === 60) {
-      // 强制刷新
+      const current = this.tvWidget
       setTimeout(() => {
-        this.forceRefreshKlineData()
+        if (current && this.tvWidget === current) this.forceRefreshKlineData()
       }, 2000)
     }
   }
@@ -186,6 +187,7 @@ class KlineStore {
    */
   getDataFeedBarCallback = async (obj) => {
     const { symbolInfo, resolution, firstDataRequest, to } = obj
+    const owner = this.tvWidget
     this.datafeedBarCallbackObj = obj
     const end = firstDataRequest ? to : this.lastBarTime || to
     let page
@@ -197,13 +199,15 @@ class KlineStore {
         (time) => dayjs(time).format('YYYY-MM-DD HH:mm:ss')
       )
     } catch (error) {
+      if (this.tvWidget !== owner) return
       obj.onErrorCallback(error instanceof Error ? error.message : 'Chart history unavailable')
       return
     } finally {
       runInAction(() => {
-        this.loading = false
+        if (this.tvWidget === owner) this.loading = false
       })
     }
+    if (this.tvWidget !== owner) return
     if (this.activeSymbolInfo.symbolInfo?.symbol !== symbolInfo.symbol || this.activeSymbolInfo.resolution !== resolution) {
       obj.onHistoryCallback([], { noData: true })
       return
@@ -256,11 +260,9 @@ class KlineStore {
   // 重置实例
   @action
   destroyed = () => {
-    // 等待图表加载完成再关闭,否则销毁实例会导致之前未加载完成的实例报错
-    if (this.isChartLoading) {
-      console.log('⏳ 图表仍在加载中，延迟销毁')
-      return
-    }
+    // v28 remove() 会清除 ready 回调并移除 iframe，加载期间也必须释放。
+    this.isChartLoading = false
+    this.switchSymbolLoading = false
     if (this.tvWidget) {
       this.tvWidget.remove?.()
       // 重置tradingview实例，否则报错

@@ -58,13 +58,6 @@ const TradingviewWrapper = ({ style }: IProps) => {
   }, [switchSymbolLoading])
 
   useEffect(() => {
-    return () => {
-      // 重置tradingview实例
-      kline.destroyed()
-    }
-  }, [])
-
-  useEffect(() => {
     setForceUpdateKey((prev) => prev + 1)
   }, [isOnline])
 
@@ -80,10 +73,10 @@ const TradingviewWrapper = ({ style }: IProps) => {
       //   })
       // }
 
-      if (kline.tvWidget) {
-        // 不需要重载k线实例
-        kline.tvWidget.onChartReady(() => {
-          kline.forceRefreshKlineData()
+      const current = kline.tvWidget
+      if (current) {
+        current.onChartReady(() => {
+          if (current === kline.tvWidget) kline.forceRefreshKlineData()
         })
       }
     },

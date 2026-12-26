@@ -12,23 +12,33 @@ export class ChartDatafeed {
     this.setActiveSymbolInfo = setActiveSymbolInfo
     this.removeActiveSymbol = removeActiveSymbol
     this.getDataFeedBarCallback = getDataFeedBarCallback
+    this.disposed = false
     this.resetHandlers = new Map()
   }
 
+  defer(callback, value) {
+    if (this.disposed) return
+    setTimeout(() => {
+      if (!this.disposed) callback(value)
+    }, 0)
+  }
+
   onReady(callback) {
-    setTimeout(() => callback({ supported_resolutions: [...supportedResolutions] }), 0)
+    this.defer(callback, { supported_resolutions: [...supportedResolutions] })
   }
 
   async resolveSymbol(name, onResolved, onError) {
+    if (this.disposed) return
     let info
     try {
       info = await this.loadSymbol(name)
       if (!info?.symbol) throw new Error('unknown_symbol')
     } catch {
-      setTimeout(() => onError('unknown_symbol'), 0)
+      this.defer(onError, 'unknown_symbol')
       return
     }
 
+    if (this.disposed) return
     const precision = info.symbolDecimal ?? 2
     const symbol = {
       ...info, name: info.symbol, ticker: info.symbol, precision, pricescale: 10 ** precision,
@@ -40,7 +50,7 @@ export class ChartDatafeed {
       session: '0000-0000|0000-0000:1234567;1',
       timezone: /[DWMY]$/.test(this.resolution() || '') ? 'Etc/UTC' : 'Asia/Shanghai'
     }
-    setTimeout(() => onResolved(symbol), 0)
+    this.defer(onResolved, symbol)
   }
 
   searchSymbols(input, exchange, type, callback) {
@@ -48,15 +58,21 @@ export class ChartDatafeed {
       symbol: item.name, full_name: item.name, ticker: item.name, type: item.type,
       description: this.localized ? item.description || item.name : item.name, exchange: this.localized ? item.exchange || '' : ''
     }))
-    setTimeout(() => callback(matches), 0)
+    this.defer(callback, matches)
   }
 
   getBars(symbolInfo, resolution, period, onHistoryCallback, onErrorCallback) {
+    if (this.disposed) return
     this.setActiveSymbolInfo({ symbolInfo, resolution })
-    this.getDataFeedBarCallback({ ...period, symbolInfo, resolution, onHistoryCallback, onErrorCallback })
+    this.getDataFeedBarCallback({
+      ...period, symbolInfo, resolution,
+      onHistoryCallback: (...args) => { if (!this.disposed) onHistoryCallback(...args) },
+      onErrorCallback: (...args) => { if (!this.disposed) onErrorCallback(...args) }
+    })
   }
 
   subscribeBars(symbolInfo, resolution, onRealtimeCallback, subscriberUID, onResetCacheNeededCallback) {
+    if (this.disposed) return
     this.unsubscribeBars(subscriberUID)
     this.setActiveSymbolInfo({ symbolInfo, resolution, onRealtimeCallback, subscriberUID, onResetCacheNeededCallback })
     const reset = () => onResetCacheNeededCallback()
@@ -73,6 +89,7 @@ export class ChartDatafeed {
   }
 
   dispose() {
+    this.disposed = true
     for (const uid of this.resetHandlers.keys()) this.unsubscribeBars(uid)
   }
 }
