@@ -322,10 +322,12 @@ class WsStore {
 
   // 强制刷新k线数据
   forceRefreshKlineData = () => {
+    const widget = this.tvWidget
+    if (!widget) return
     // @ts-ignore
     this.activeSymbolInfo.onResetCacheNeededCallback?.() // 重置缓存
     setTimeout(() => {
-      this.tvWidget.activeChart().resetData() // 重置数据
+      if (this.tvWidget === widget) widget.activeChart().resetData() // 重置数据
     }, 100)
   }
 

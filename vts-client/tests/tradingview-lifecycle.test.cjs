@@ -274,3 +274,104 @@ test('CRM latest selection wins and old refresh timers are harmless', async t =>
   t.mock.timers.tick(100)
   assert.equal(widget.resets, previous)
 })
+
+function embeddedChart(t) {
+  const src = '../../vts-tradingview/src/'
+  const ws = load(src + 'stores/ws.ts', {
+    dayjs: {}, 'js-base64': {}, 'number-precision': { enableBoundaryChecking() {} },
+    'reconnecting-websocket': {}, '@/env': {}, '@/utils/request': {}, '@/utils/tools': {},
+    '../../../packages/kline-chart.mjs': {}
+  })
+  const events = []
+  const widgets = []
+  let resolveTheme
+  const theme = new Promise(resolve => { resolveTheme = resolve })
+  class Chart {
+    constructor() { widgets.push(this) }
+    onChartReady(fn) { this.ready = fn }
+    activeChart() { return this }
+    onIntervalChanged() { return { subscribe: (_, fn) => { this.interval = fn } } }
+    getTimezoneApi() { return this }
+    onTimezoneChanged() { return { subscribe() {} } }
+    setTimezone() {}
+    createStudy() {}
+    changeTheme() { return theme }
+    resetData() { events.push('reset') }
+    setSymbol(symbol) { events.push(symbol) }
+    remove() { events.push('remove') }
+  }
+  const router = { query: { theme: 'dark' } }
+  const Component = load(src + 'components/Tradingview/index.tsx', {
+    'public/static/charting_library/charting_library.esm.js': { widget: Chart },
+    '@/context/mobxProvider': { useStores: () => ({ ws }) },
+    './constant': { ThemeConst: {}, STORAGE_GET_CHART_PROPS() {}, STORAGE_REMOVE_CHART_PROPS() {} },
+    './widgetMethods': { setCSSCustomProperty() {}, setChartStyleProperties: () => events.push('style'), applyOverrides() {} },
+    './widgetOpts': () => ({ datafeed: { dispose: () => events.push('dispose') } }),
+    '@/context/configProvider': { useConfig: () => ({}) }, 'next/router': { useRouter: () => router },
+    vconsole: class {}, '@/utils/getInjectParams': { getInjectParams: () => ({}) },
+    '@/utils/mitt': { emit() {} }, 'react-device-detect': {}, '@/stores': { ws, global: { setSymbolInfo() {} } },
+    '@/utils/storage': { STORAGE_SET_TRADINGVIEW_RESOLUTION() {} }
+  })
+  const host = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(host)
+  const render = () => act(() => root.render(React.createElement(Component, { query: router.query })))
+  render()
+  const close = () => { act(() => root.unmount()); host.remove() }
+  t.after(close)
+  return { ws, widgets, resolveTheme, events, close, replace() { router.query = { theme: 'light' }; render() } }
+}
+
+test('embedded chart discards work queued before a router change', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const { ws, widgets, resolveTheme, events, replace } = embeddedChart(t)
+  let ready
+  act(() => { ready = widgets[0].ready() })
+  widgets[0].interval('1')
+  ws.forceRefreshKlineData()
+  replace()
+  resolveTheme()
+  await ready
+  act(() => t.mock.timers.tick(140))
+  assert.equal(ws.tvWidget, widgets[1])
+  assert.deepEqual(events, ['remove', 'dispose'])
+  act(() => { ready = widgets[1].ready() })
+  await ready
+  ws.forceRefreshKlineData()
+  act(() => t.mock.timers.tick(140))
+  assert.deepEqual(events.slice(2), ['style', 'reset'])
+})
+
+test('embedded chart releases both references on unmount', t => {
+  const { ws, close } = embeddedChart(t)
+  close()
+  assert.equal(ws.tvWidget, null)
+  assert.equal(window.tvWidget, undefined)
+})
+
+test('embedded RN symbol messages target only the latest selection on the original chart', t => {
+  const previous = process.env.APP_MODE
+  t.after(() => {
+    if (previous === undefined) delete process.env.APP_MODE
+    else process.env.APP_MODE = previous
+  })
+  process.env.APP_MODE = '1'
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const { widgets, events, replace } = embeddedChart(t)
+  const send = symbol => window.dispatchEvent(new window.MessageEvent('message', {
+    data: JSON.stringify({ type: 'changeSymbol', payload: { symbol } })
+  }))
+  const callbacks = []
+  widgets[0].onChartReady = fn => callbacks.push(fn)
+  send('A')
+  t.mock.timers.tick(100)
+  send('B')
+  send('C')
+  t.mock.timers.tick(100)
+  callbacks.forEach(fn => fn())
+  assert.deepEqual(events, ['reset', 'C'])
+  send('D')
+  replace()
+  widgets[1].onChartReady = fn => fn()
+  act(() => t.mock.timers.tick(100))
+  assert.deepEqual(events, ['reset', 'C', 'remove', 'dispose'])
+})

@@ -61,6 +61,7 @@ const Tradingview = () => {
   // 监听RN内部消息，通过内嵌h5页面实现RN与h5的通信
   useEffect(() => {
     if (process.env.APP_MODE !== '1') return
+    let selection = 0
     const messageHandler = (e: any) => {
       // console.log("监听消息", e)
       const data = e?.data ? JSON.parse(e?.data) : undefined
@@ -82,20 +83,22 @@ const Tradingview = () => {
         mitt.emit('symbol_change')
         const symbolName = payload?.symbol
 
+        const widget = ws.tvWidget
+        const request = ++selection
+        if (!widget) return
+        const current = () => widget === ws.tvWidget && request === selection
         setTimeout(() => {
-          if (!symbolName) return
-          // 实例存在
-          if (ws.tvWidget) {
-            ws.tvWidget.onChartReady(() => {
-              // 实例已经初始化，直接切换品种
-              ws.tvWidget.activeChart().resetData()
-              ws.tvWidget.activeChart().setSymbol(symbolName, {
-                dataReady: () => {
-                  console.log('切换品种成功')
-                }
-              })
+          if (!current()) return
+          widget.onChartReady(() => {
+            if (!current()) return
+            // 实例已经初始化，直接切换品种
+            widget.activeChart().resetData()
+            widget.activeChart().setSymbol(symbolName, {
+              dataReady: () => {
+                console.log('切换品种成功')
+              }
             })
-          }
+          })
         }, 100)
       }
     }
@@ -108,6 +111,7 @@ const Tradingview = () => {
     }
 
     return () => {
+      selection++
       // 清理事件监听器
       if (isAndroid) {
         document.removeEventListener('message', messageHandler)
@@ -118,7 +122,7 @@ const Tradingview = () => {
   }, [])
 
   useEffect(() => {
-    console.log('Tradingview组件初始化')
+    if (!chartContainerRef.current?.isConnected) return
     const showBottomMACD = Number(query.showBottomMACD || 1) // 1 展示 2 隐藏
     const chartType = (query.chartType !== '' ? Number(query.chartType || 1) : 1) as ChartStyle
     const theme = params.theme
@@ -137,11 +141,13 @@ const Tradingview = () => {
     const widgetOptions = getWidgetOpts(params, chartContainerRef.current, datafeedParams)
     const tvWidget: IChartingLibraryWidget = new widget(widgetOptions) as IChartingLibraryWidget
 
-    setTimeout(() => {
+    let disposed = false
+    const reveal = setTimeout(() => {
       setLoading(false)
     }, 200)
 
     tvWidget.onChartReady(async () => {
+      if (disposed) return
       setIsChartLoading(false)
 
       // 动态设置css变量
@@ -152,6 +158,7 @@ const Tradingview = () => {
         .activeChart()
         .onIntervalChanged()
         .subscribe(null, (interval, timeframeObj) => {
+          if (disposed) return
           console.log('interval', interval, timeframeObj)
 
           // 记录当前切换的分辨率
@@ -164,12 +171,7 @@ const Tradingview = () => {
             tvWidget.activeChart().getTimezoneApi().setTimezone('Asia/Shanghai')
           }
 
-          // @ts-ignore
-          ws.activeSymbolInfo.onResetCacheNeededCallback?.() // 重置缓存
-          setTimeout(() => {
-            // Force the chart to re-request data. Before calling this function the onResetCacheNeededCallback callback from IDatafeedChartApi.subscribeBars should be called.
-            tvWidget.activeChart().resetData()
-          }, 100)
+          ws.forceRefreshKlineData()
         })
 
       // 监听时区切换
@@ -209,7 +211,12 @@ const Tradingview = () => {
       // 当您的网站主题发生变化时，您应该切换图表的主题。为此，请使用 changeTheme 方法动态更改主题
       // theme 值存储在图表的配置中。因此，如果恢复具有深色主题的图表，您可能会在浅色主题中看到黑色图表背景。在这种情况下，您应该使用 changeTheme 方法再次应用主题
       if (query.theme && !params.bgGradientStartColor) {
-        await tvWidget.changeTheme(theme)
+        try {
+          await tvWidget.changeTheme(theme)
+        } catch (error) {
+          if (!disposed) throw error
+        }
+        if (disposed) return
       }
 
       // 设置k线柱样式
@@ -268,12 +275,19 @@ const Tradingview = () => {
 
     // 记录k线实例
     ws.setTvWidget(tvWidget)
-    // @ts-ignore
-    window.tvWidget = tvWidget
+    const host = window as Window & { tvWidget?: IChartingLibraryWidget }
+    host.tvWidget = tvWidget
 
     return () => {
-      tvWidget.remove()
-      widgetOptions.datafeed.dispose()
+      disposed = true
+      clearTimeout(reveal)
+      if (ws.tvWidget === tvWidget) ws.setTvWidget(null)
+      if (host.tvWidget === tvWidget) delete host.tvWidget
+      try {
+        tvWidget.remove()
+      } finally {
+        widgetOptions.datafeed.dispose()
+      }
     }
   }, [router.query])
 
