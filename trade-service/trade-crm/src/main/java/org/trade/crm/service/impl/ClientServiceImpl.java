@@ -19,13 +19,12 @@ package org.trade.crm.service.impl;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import io.jsonwebtoken.lang.Assert;
 import lombok.extern.slf4j.Slf4j;
 import org.springblade.common.constant.RedisLockConstant;
 import org.springblade.common.utils.I18nUtil;
-import org.springblade.core.mp.support.Condition;
-import org.springblade.core.mp.support.Query;
 import org.springblade.core.redis.lock.RedisLock;
 import org.springblade.core.secure.utils.AuthUtil;
 import org.springblade.core.tool.api.R;
@@ -158,9 +157,9 @@ public class ClientServiceImpl extends ServiceImpl<ClientMapper, ClientEntity> i
 	}
 
 	private ClientDetailVO getClientDetailVO(ClientSearchVO clientSearch) {
-		Query query = new Query().setCurrent(1).setSize(10);
-		IPage<ClientPageVO> pages = selectClientPage(Condition.getPage(query), clientSearch);
-		Assert.isTrue(pages.getTotal() > 0, I18nUtil.language("validate.not_null", "clientSearch"));
+		Assert.notNull(clientSearch.getClientId(), I18nUtil.language("validate.not_null", "clientId"));
+		IPage<ClientPageVO> pages = selectClientPage(new Page<>(1, 1, false), clientSearch);
+		Assert.isTrue(!pages.getRecords().isEmpty(), I18nUtil.language("validate.not_null", "clientSearch"));
 		ClientPageVO clientPageVO = pages.getRecords().get(0);
 
 		ClientDetailVO clientDetail = new ClientDetailVO();
