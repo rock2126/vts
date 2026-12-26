@@ -46,12 +46,8 @@ export default function AreaCodeSelect({
   const { isMobileOrIpad } = useEnv()
   const intl = useIntl()
   const { lng } = useLang()
-  const { list, run } = useModel('areaList')
+  const { list } = useModel('areaList')
   const [langKey, setLangKey] = useState(0) // 用于触发重新渲染的 key
-
-  useEffect(() => {
-    run?.()
-  }, [])
 
   const options = list
     ?.filter((item) => item.areaCode !== '0')

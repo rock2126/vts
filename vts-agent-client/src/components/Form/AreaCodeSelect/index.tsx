@@ -2,7 +2,7 @@ import { ProFormSelect } from '@ant-design/pro-components'
 import { ProFormSelectProps } from '@ant-design/pro-form/es/components/Select'
 import { FormattedMessage, useIntl, useModel } from '@umijs/max'
 import { FormInstance } from 'antd/lib'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 import Picker, { PickerIProps } from '@/components/Base/MobilePicker'
 import SelectSuffixIcon from '@/components/Base/SelectSuffixIcon'
@@ -45,12 +45,8 @@ export default function AreaCodeSelect({
   const { isMobileOrIpad } = useEnv()
   const intl = useIntl()
   const { lng } = useLang()
-  const { list, run } = useModel('areaList')
+  const { list } = useModel('areaList')
   const [langKey, setLangKey] = useState(0) // 用于触发重新渲染的 key
-
-  useEffect(() => {
-    run?.()
-  }, [])
 
   const options = list
     ?.filter((item) => item.areaCode !== '0')
