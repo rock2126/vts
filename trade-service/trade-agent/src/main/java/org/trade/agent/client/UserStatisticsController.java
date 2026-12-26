@@ -57,6 +57,9 @@ public class UserStatisticsController extends BladeController {
 	@GetMapping("/commissionCount")
 	@Operation(summary = "佣金折线图统计", description = "")
 	public R<List<CommissionDataVO>> commissionCount(InvitesCountDTO invitesCountDTO) {
+		if (invitesCountDTO == null || invitesCountDTO.getCountTimeType() == null) {
+			throw new IllegalArgumentException("countTimeType is required");
+		}
 		List<CommissionDataVO> commissionDataVOList = userStatisticsService.commissionLineCount(invitesCountDTO);
 		if (!CollectionUtils.isEmpty(commissionDataVOList)) {
 			commissionDataVOList.forEach(commissionDataVO -> {

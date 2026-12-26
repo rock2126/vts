@@ -165,8 +165,8 @@ public class AccountApiController extends BladeController {
 	@Operation(summary = "交易账户-删除", description = "传入id")
 	public R remove(@Parameter(description = "主键ID", required = true) @NotNull(message = "{param.not_null}") @RequestParam String id) {
 		AccountEntity accountVerify = accountService.getById(id);
-		Assert.isTrue(commonService.operateClientAuth(accountVerify.getClientId()), I18nUtil.language("validate.no_data_permission"));
 		Assert.notNull(accountVerify, I18nUtil.language("validate.not_null", "account"));
+		Assert.isTrue(commonService.operateClientAuth(accountVerify.getClientId()), I18nUtil.language("validate.no_data_permission"));
 
 		AccountUpdateVO accountUpdate = new AccountUpdateVO();
 		accountUpdate.setId(accountVerify.getId());

@@ -28,6 +28,15 @@ class AccountReadTest {
         }
     }
 
+    @Test void missingAccountCannotBeRemovedOrReachScopeChecks() {
+        try (var ignored = mockStatic(I18nUtil.class)) {
+            assertThrows(IllegalArgumentException.class, () -> api.remove("99"));
+            verify(accounts).getById("99");
+            verifyNoMoreInteractions(accounts);
+            verifyNoInteractions(groups, scope);
+        }
+    }
+
     @Test void onlyAuthorizedDetailsReadTheGroup() {
         var row = new AccountPageVO();
         row.setClientId(5L);
