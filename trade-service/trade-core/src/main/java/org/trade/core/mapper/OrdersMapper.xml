@@ -96,10 +96,10 @@
         <!-- 排序 -->
         <choose>
             <when test="ordersSearch.orderByField != null and ordersSearch.orderByField != '' and ordersSearch.orderBy != null">
-                order by o.${ordersSearch.orderByField} ${ordersSearch.orderBy}
+                order by o.${ordersSearch.orderByField} ${ordersSearch.orderBy}, o.id desc
             </when>
             <otherwise>
-                order by o.create_time desc
+                order by o.create_time desc, o.id desc
             </otherwise>
         </choose>
     </select>

@@ -95,10 +95,10 @@
         <!-- 排序 -->
         <choose>
             <when test="bagOrderSearch.orderByField != null and bagOrderSearch.orderByField != '' and bagOrderSearch.orderBy != null">
-                order by b.${bagOrderSearch.orderByField} ${bagOrderSearch.orderBy}
+                order by b.${bagOrderSearch.orderByField} ${bagOrderSearch.orderBy}, b.id desc
             </when>
             <otherwise>
-                order by b.create_time desc
+                order by b.create_time desc, b.id desc
             </otherwise>
         </choose>
     </select>

@@ -101,11 +101,11 @@ public class AccountApiController extends BladeController {
 	@Operation(summary = "交易账户-详情", description = "传入id")
 	public R<AccountPageVO> detail(@Parameter(description = "主键id", required = true) @NotNull(message = "{param.not_null}") @RequestParam Long id) {
 		AccountPageVO accountDetail = accountService.getAccountDetail(id);
+		Assert.notNull(accountDetail, I18nUtil.language("validate.not_null", "accountDetail"));
+		Assert.isTrue(commonService.operateClientAuth(accountDetail.getClientId()), I18nUtil.language("validate.no_data_permission"));
 		AccountGroupEntity accountGroup = accountGroupService.getAccountGroup(accountDetail.getAccountGroupId());
 		Assert.notNull(accountGroup, I18nUtil.language("validate.not_null", "accountGroup"));
 		accountDetail.setEnableQphbcfjy(accountGroup.getEnableQphbcfjy());
-		Assert.isTrue(commonService.operateClientAuth(accountDetail.getClientId()), I18nUtil.language("validate.no_data_permission"));
-		Assert.notNull(accountDetail, I18nUtil.language("validate.not_null", "accountDetail"));
 		return R.data(accountDetail);
 	}
 

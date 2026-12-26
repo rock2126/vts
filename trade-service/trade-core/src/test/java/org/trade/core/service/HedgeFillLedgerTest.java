@@ -36,8 +36,8 @@ class HedgeFillLedgerTest {
             var ddl = Pattern.compile("CREATE TABLE IF NOT EXISTS `" + table + "` \\(.*?\n\\)", Pattern.DOTALL)
                 .matcher(schema);
             assertTrue(ddl.find(), "Missing baseline table " + table);
-            // H2 MySQL mode supports these indexes but not MySQL's per-column collations.
-            db.execute(ddl.group().replaceAll(" COLLATE [a-zA-Z0-9_]+", ""));
+            // H2 MySQL mode supports these indexes but not MySQL's column character sets or collations.
+            db.execute(ddl.group().replaceAll(" (?:CHARACTER SET|COLLATE) [a-zA-Z0-9_]+", ""));
         }
         db.execute("CREATE TABLE trade_orders(id BIGINT PRIMARY KEY,lp_name VARCHAR,hedge_status INT,lp_order_id VARCHAR,lp_exec_price DECIMAL(30,10),lp_response TEXT)");
         db.update("INSERT INTO trade_orders(id) VALUES(11),(12)");

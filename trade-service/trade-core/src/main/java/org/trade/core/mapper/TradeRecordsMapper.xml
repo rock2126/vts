@@ -82,10 +82,10 @@
         <!-- 排序 -->
         <choose>
             <when test="tradeRecordsSearch.orderByField != null and tradeRecordsSearch.orderByField != '' and tradeRecordsSearch.orderBy != null">
-                order by r.${tradeRecordsSearch.orderByField} ${tradeRecordsSearch.orderBy}
+                order by r.${tradeRecordsSearch.orderByField} ${tradeRecordsSearch.orderBy}, r.id desc
             </when>
             <otherwise>
-                order by r.create_time desc
+                order by r.create_time desc, r.id desc
             </otherwise>
         </choose>
     </select>

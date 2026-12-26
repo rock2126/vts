@@ -102,7 +102,7 @@
         <if test="accountSearch.isSimulate != null">
             and ag.is_simulate = #{accountSearch.isSimulate}
         </if>
-        order by ag.is_simulate, a.create_time desc
+        order by ag.is_simulate, a.create_time desc, a.id desc
     </select>
 
     <!-- 账号交易品种 -->
